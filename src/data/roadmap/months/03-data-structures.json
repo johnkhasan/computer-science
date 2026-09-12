@@ -24,7 +24,7 @@
         {
           "title": "Princeton Algorithms",
           "type": "course",
-          "url": "https://algs4.cs.princeton.edu/",
+          "url": "https://algs4.cs.princeton.edu/13stacks",
           "free": true,
           "description": {
             "uz": "Bog'langan tuzilmalar va ularning tahlili haqidagi bo'lim.",
@@ -64,7 +64,7 @@
         {
           "title": "Princeton Algorithms",
           "type": "course",
-          "url": "https://algs4.cs.princeton.edu/",
+          "url": "https://algs4.cs.princeton.edu/13stacks",
           "free": true,
           "description": {
             "uz": "Stack va navbat (bags, queues, stacks) bo'limi.",
@@ -98,7 +98,7 @@
         {
           "title": "Princeton Algorithms",
           "type": "course",
-          "url": "https://algs4.cs.princeton.edu/",
+          "url": "https://algs4.cs.princeton.edu/34hash",
           "free": true,
           "description": {
             "uz": "Hash jadvallar va to'qnashuv strategiyalari bo'limi.",
@@ -142,7 +142,7 @@
         {
           "title": "Princeton Algorithms",
           "type": "course",
-          "url": "https://algs4.cs.princeton.edu/",
+          "url": "https://algs4.cs.princeton.edu/32bst",
           "free": true,
           "description": {
             "uz": "Binar qidiruv daraxtlari bo'limi.",

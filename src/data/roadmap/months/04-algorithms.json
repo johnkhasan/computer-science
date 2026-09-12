@@ -69,7 +69,7 @@
         {
           "title": "Princeton Algorithms",
           "type": "course",
-          "url": "https://algs4.cs.princeton.edu/",
+          "url": "https://algs4.cs.princeton.edu/20sorting",
           "free": true,
           "description": {
             "uz": "Elementar va samarali saralash algoritmlari bo'limi.",

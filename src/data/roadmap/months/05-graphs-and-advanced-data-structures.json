@@ -24,7 +24,7 @@
         {
           "title": "Princeton Algorithms",
           "type": "course",
-          "url": "https://algs4.cs.princeton.edu/",
+          "url": "https://algs4.cs.princeton.edu/40graphs",
           "free": true,
           "description": {
             "uz": "Graflar bo'limining kirish qismi.",
@@ -63,7 +63,7 @@
         {
           "title": "Princeton Algorithms",
           "type": "course",
-          "url": "https://algs4.cs.princeton.edu/",
+          "url": "https://algs4.cs.princeton.edu/41graph",
           "free": true,
           "description": {
             "uz": "Grafni aylanib chiqish algoritmlari bo'limi.",
@@ -103,7 +103,7 @@
         {
           "title": "Princeton Algorithms",
           "type": "course",
-          "url": "https://algs4.cs.princeton.edu/",
+          "url": "https://algs4.cs.princeton.edu/24pq",
           "free": true,
           "description": {
             "uz": "Ustuvor navbatlar va tries bo'limlari.",
@@ -146,7 +146,7 @@
         {
           "title": "Princeton Algorithms",
           "type": "course",
-          "url": "https://algs4.cs.princeton.edu/",
+          "url": "https://algs4.cs.princeton.edu/15uf",
           "free": true,
           "description": {
             "uz": "Union-Find va yo'naltirilgan graflar bo'limlari.",

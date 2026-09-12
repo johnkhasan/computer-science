@@ -24,7 +24,7 @@
         {
           "title": "Nand2Tetris",
           "type": "course",
-          "url": "https://www.nand2tetris.org/",
+          "url": "https://www.nand2tetris.org/course",
           "free": true,
           "description": {
             "uz": "Registrlar va RAM ni qurish loyihasi.",
@@ -50,7 +50,7 @@
         {
           "title": "Nand2Tetris",
           "type": "course",
-          "url": "https://www.nand2tetris.org/",
+          "url": "https://www.nand2tetris.org/course",
           "free": true,
           "description": {
             "uz": "CPU va buyruqlarning bajarilish sikli bo'limi.",
@@ -83,7 +83,7 @@
         {
           "title": "Nand2Tetris",
           "type": "course",
-          "url": "https://www.nand2tetris.org/",
+          "url": "https://www.nand2tetris.org/course",
           "free": true,
           "description": {
             "uz": "Assembly dasturlash va assembler bo'limi.",
@@ -111,7 +111,7 @@
         {
           "title": "Nand2Tetris",
           "type": "course",
-          "url": "https://www.nand2tetris.org/",
+          "url": "https://www.nand2tetris.org/course",
           "free": true,
           "description": {
             "uz": "Apparat qismiga oid loyihalarni yakunlash.",

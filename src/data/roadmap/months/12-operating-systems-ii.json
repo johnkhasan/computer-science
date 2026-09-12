@@ -42,7 +42,7 @@
         {
           "title": "Operating Systems: Three Easy Pieces",
           "type": "book",
-          "url": "https://pages.cs.wisc.edu/~remzi/OSTEP/",
+          "url": "https://pages.cs.wisc.edu/~remzi/OSTEP/vm-intro.pdf",
           "free": true,
           "description": {
             "uz": "Manzil fazosi abstraksiyasi va manzillarni tarjima qilish boblari.",
@@ -85,7 +85,7 @@
         {
           "title": "Operating Systems: Three Easy Pieces",
           "type": "book",
-          "url": "https://pages.cs.wisc.edu/~remzi/OSTEP/",
+          "url": "https://pages.cs.wisc.edu/~remzi/OSTEP/vm-paging.pdf",
           "free": true,
           "description": {
             "uz": "Sahifalash, ko'p darajali sahifa jadvallari va TLB haqidagi boblar.",
@@ -129,7 +129,7 @@
         {
           "title": "Operating Systems: Three Easy Pieces",
           "type": "book",
-          "url": "https://pages.cs.wisc.edu/~remzi/OSTEP/",
+          "url": "https://pages.cs.wisc.edu/~remzi/OSTEP/file-intro.pdf",
           "free": true,
           "description": {
             "uz": "Qat'iylik qismi: disklar, inodelar, kataloglar va jurnal (journaling).",
@@ -173,7 +173,7 @@
         {
           "title": "Operating Systems: Three Easy Pieces",
           "type": "book",
-          "url": "https://pages.cs.wisc.edu/~remzi/OSTEP/",
+          "url": "https://pages.cs.wisc.edu/~remzi/OSTEP/threads-locks.pdf",
           "free": true,
           "description": {
             "uz": "Qulflar, shart o'zgaruvchilari, semaforlar va deadlock shartlari.",

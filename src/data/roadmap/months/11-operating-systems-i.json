@@ -34,7 +34,7 @@
         {
           "title": "Operating Systems: Three Easy Pieces",
           "type": "book",
-          "url": "https://pages.cs.wisc.edu/~remzi/OSTEP/",
+          "url": "https://pages.cs.wisc.edu/~remzi/OSTEP/intro.pdf",
           "free": true,
           "description": {
             "uz": "Kirish boblari: OS nima uchun kerak va yadro qanday vositachilik qiladi.",
@@ -78,7 +78,7 @@
         {
           "title": "Operating Systems: Three Easy Pieces",
           "type": "book",
-          "url": "https://pages.cs.wisc.edu/~remzi/OSTEP/",
+          "url": "https://pages.cs.wisc.edu/~remzi/OSTEP/cpu-intro.pdf",
           "free": true,
           "description": {
             "uz": "Jarayon abstraksiyasi va jarayon API haqidagi boblar.",
@@ -119,7 +119,7 @@
         {
           "title": "Operating Systems: Three Easy Pieces",
           "type": "book",
-          "url": "https://pages.cs.wisc.edu/~remzi/OSTEP/",
+          "url": "https://pages.cs.wisc.edu/~remzi/OSTEP/threads-intro.pdf",
           "free": true,
           "description": {
             "uz": "Parallellik qismi: oqimlar, ular ulashadigan xotira va yuzaga keladigan muammolar.",
@@ -162,7 +162,7 @@
         {
           "title": "Operating Systems: Three Easy Pieces",
           "type": "book",
-          "url": "https://pages.cs.wisc.edu/~remzi/OSTEP/",
+          "url": "https://pages.cs.wisc.edu/~remzi/OSTEP/cpu-sched.pdf",
           "free": true,
           "description": {
             "uz": "Rejalashtirish boblari: FIFO, SJF, round-robin va ko'p darajali navbat.",

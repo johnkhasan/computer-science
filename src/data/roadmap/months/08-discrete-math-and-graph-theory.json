@@ -25,7 +25,7 @@
         {
           "title": "MIT Mathematics for Computer Science",
           "type": "course",
-          "url": "https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2010/",
+          "url": "https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2010/resources/mit6_042jf10_chap05/",
           "free": true,
           "description": {
             "uz": "Graflar nazariyasiga bag'ishlangan ma'ruzalar.",
@@ -51,7 +51,7 @@
         {
           "title": "MIT Mathematics for Computer Science",
           "type": "course",
-          "url": "https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2010/",
+          "url": "https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2010/resources/mit6_042jf10_chap05/",
           "free": true,
           "description": {
             "uz": "Daraxtlar va qamrovchi daraxtlar haqidagi ma'ruzalar.",
@@ -61,7 +61,7 @@
         {
           "title": "Princeton Algorithms",
           "type": "course",
-          "url": "https://algs4.cs.princeton.edu/",
+          "url": "https://algs4.cs.princeton.edu/43mst",
           "free": true,
           "description": {
             "uz": "Qamrovchi daraxtlarning amaliy, algoritmik tomoni.",
@@ -81,7 +81,7 @@
         {
           "title": "MIT Mathematics for Computer Science",
           "type": "course",
-          "url": "https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2010/",
+          "url": "https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2010/resources/mit6_042jf10_chap14/",
           "free": true,
           "description": {
             "uz": "Ehtimollik asoslari bo'yicha ma'ruzalar.",
@@ -107,7 +107,7 @@
         {
           "title": "MIT Mathematics for Computer Science",
           "type": "course",
-          "url": "https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2010/",
+          "url": "https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2010/resources/mit6_042jf10_chap15/",
           "free": true,
           "description": {
             "uz": "Diskret ehtimollik ma'ruzalari va yakuniy takrorlash.",

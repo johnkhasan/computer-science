@@ -25,7 +25,7 @@
         {
           "title": "MIT Mathematics for Computer Science",
           "type": "course",
-          "url": "https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2010/",
+          "url": "https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2010/resources/mit6_042jf10_chap01/",
           "free": true,
           "description": {
             "uz": "Kursning mantiq va mulohazalarga bag'ishlangan ma'ruzalari.",
@@ -58,7 +58,7 @@
         {
           "title": "MIT Mathematics for Computer Science",
           "type": "course",
-          "url": "https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2010/",
+          "url": "https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2010/resources/mit6_042jf10_chap07/",
           "free": true,
           "description": {
             "uz": "To'plamlar, munosabatlar va funksiyalar haqidagi ma'ruzalar.",
@@ -88,7 +88,7 @@
         {
           "title": "MIT Mathematics for Computer Science",
           "type": "course",
-          "url": "https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2010/",
+          "url": "https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2010/resources/mit6_042jf10_chap02/",
           "free": true,
           "description": {
             "uz": "Isbotlash usullariga bag'ishlangan ma'ruzalar.",
@@ -131,7 +131,7 @@
         {
           "title": "MIT Mathematics for Computer Science",
           "type": "course",
-          "url": "https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2010/",
+          "url": "https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2010/resources/mit6_042jf10_chap11/",
           "free": true,
           "description": {
             "uz": "Sanash, kombinatorika va rekurrent munosabatlar ma'ruzalari.",
