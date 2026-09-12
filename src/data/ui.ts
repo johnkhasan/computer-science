@@ -27,6 +27,7 @@ const strings = {
     goHome: 'Bosh sahifaga qaytish',
     lessonOf: 'dan',
     loading: 'Yuklanmoqda...',
+    footerNote: "React + JSON kontent, to'liq offlayn ishlaydi",
   },
   en: {
     home: 'Home',
@@ -54,6 +55,7 @@ const strings = {
     goHome: 'Back to home',
     lessonOf: 'of',
     loading: 'Loading...',
+    footerNote: 'React + JSON content, runs fully offline',
   },
 } as const
 

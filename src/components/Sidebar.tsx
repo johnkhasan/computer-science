@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useApp } from '../context/AppContext'
+import { t } from '../data/ui'
 
 export default function Sidebar({
   mobileOpen,
@@ -44,7 +45,7 @@ export default function Sidebar({
     <aside className={`sidebar${mobileOpen ? ' mobile-open' : ''}${desktopCollapsed ? ' desktop-collapsed' : ''}`}>
       <div className="brand">
         <span className="logo">CS</span>
-        <span>CS Akademiya</span>
+        <span>{t(lang, 'siteName')}</span>
       </div>
       <div className="nav-scroll">
         {modules.map((m) => {

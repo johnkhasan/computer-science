@@ -50,6 +50,10 @@ export default function Topbar({ onMenuClick }: { onMenuClick: () => void }) {
   const pct = overallProgress
   const themeOrder: Theme[] = ['system', 'light', 'dark']
 
+  useEffect(() => {
+    document.title = title === t(lang, 'siteName') ? title : `${title} — ${t(lang, 'siteName')}`
+  }, [title, lang])
+
   return (
     <div className="topbar">
       <button className="menu-btn" onClick={onMenuClick} aria-label="Sidebar">

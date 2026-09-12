@@ -51,7 +51,9 @@ export default function HomePage() {
           )
         })}
       </div>
-      <div className="footer-note">CS Akademiya &middot; React + JSON content, runs fully offline</div>
+      <div className="footer-note">
+        {t(lang, 'siteName')} &middot; {t(lang, 'footerNote')}
+      </div>
     </div>
   )
 }
