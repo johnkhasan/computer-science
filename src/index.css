@@ -598,9 +598,13 @@ a:hover{text-decoration:underline;}
 .resource-row{
   display:flex;align-items:center;gap:10px;flex-wrap:wrap;
   color:var(--text);text-decoration:none;font-size:.9rem;
+  border:1px solid var(--border);border-radius:var(--radius);
+  padding:8px 12px;background:var(--bg);
 }
-.resource-row:hover{color:var(--accent);text-decoration:none;}
-.resource-title{font-weight:600;}
+.resource-row:hover{border-color:var(--accent);background:var(--accent-soft);}
+.resource-row:hover .resource-title{text-decoration:underline;}
+.resource-title{font-weight:600;color:var(--accent);}
+.resource-title::after{content:'↗';margin-left:5px;font-weight:400;font-size:.8em;}
 .tag{
   font-size:.64rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;
   padding:2px 7px;border-radius:99px;background:var(--code-bg);color:var(--text-dim);

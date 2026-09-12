@@ -52,7 +52,7 @@
         {
           "title": "MIT 6.828 — xv6",
           "type": "course",
-          "url": "https://pdos.csail.mit.edu/6.828/2023/xv6.html",
+          "url": "https://pdos.csail.mit.edu/6.828/2026/xv6.html",
           "free": true,
           "description": {
             "uz": "xv6 har bir jarayonga qanday qilib o'z manzil fazosini berishini ko'ring.",
@@ -95,7 +95,7 @@
         {
           "title": "MIT 6.828 — xv6",
           "type": "course",
-          "url": "https://pdos.csail.mit.edu/6.828/2023/xv6.html",
+          "url": "https://pdos.csail.mit.edu/6.828/2026/xv6.html",
           "free": true,
           "description": {
             "uz": "RISC-V sahifa jadvallarining haqiqiy amalga oshirilishi.",
@@ -183,7 +183,7 @@
         {
           "title": "MIT 6.828 — xv6",
           "type": "course",
-          "url": "https://pdos.csail.mit.edu/6.828/2023/xv6.html",
+          "url": "https://pdos.csail.mit.edu/6.828/2026/xv6.html",
           "free": true,
           "description": {
             "uz": "xv6 laboratoriyalari va manba kodi — loyiha uchun asosiy material.",

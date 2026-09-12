@@ -82,7 +82,7 @@
         {
           "title": "Harvard CS50 — Memory",
           "type": "course",
-          "url": "https://cs50.harvard.edu/x/",
+          "url": "https://cs50.harvard.edu/x/weeks/4/",
           "free": true,
           "description": {
             "uz": "Xotira, stack va heap haqidagi ma'ruza.",

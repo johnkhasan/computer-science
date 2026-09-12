@@ -36,7 +36,7 @@
         {
           "title": "Harvard CS50 — Week 0",
           "type": "course",
-          "url": "https://cs50.harvard.edu/x/",
+          "url": "https://cs50.harvard.edu/x/weeks/0/",
           "free": true,
           "description": {
             "uz": "CS50 ning kirish ma'ruzasi: hisoblash, ikkilik sanoq va algoritmlar.",
@@ -81,7 +81,7 @@
         {
           "title": "Harvard CS50 — C",
           "type": "course",
-          "url": "https://cs50.harvard.edu/x/",
+          "url": "https://cs50.harvard.edu/x/weeks/1/",
           "free": true,
           "description": {
             "uz": "CS50 ning C tiliga bag'ishlangan haftalari.",
@@ -116,7 +116,7 @@
         {
           "title": "Harvard CS50 — Arrays",
           "type": "course",
-          "url": "https://cs50.harvard.edu/x/",
+          "url": "https://cs50.harvard.edu/x/weeks/2/",
           "free": true,
           "description": {
             "uz": "Massivlar, satrlar va xotira haqidagi ma'ruza.",
@@ -150,7 +150,7 @@
         {
           "title": "Harvard CS50 — Algorithms",
           "type": "course",
-          "url": "https://cs50.harvard.edu/x/",
+          "url": "https://cs50.harvard.edu/x/weeks/3/",
           "free": true,
           "description": {
             "uz": "Qidiruv, saralash va murakkablik haqidagi ma'ruza.",
