@@ -1,0 +1,824 @@
+{
+  "id": "data-structures",
+  "order": 3,
+  "icon": "🧱",
+  "title": { "uz": "Ma'lumotlar tuzilmalari", "en": "Data Structures" },
+  "description": {
+    "uz": "Massivlar, bog'langan ro'yxatlar, steklar, navbatlar, xesh-jadvallar, daraxtlar va graflar — ma'lumotlarni xotirada tashkil qilishning asosiy usullari, ularning vaqt-xotira murakkabligi va real loyihalarda qo'llanilishi.",
+    "en": "Arrays, linked lists, stacks, queues, hash tables, trees, and graphs — the fundamental ways to organize data in memory, how to reason about their time/space complexity, and where each shows up in real systems."
+  },
+  "lessons": [
+    {
+      "id": "data-structures-01-arrays",
+      "title": { "uz": "Massivlar (Arrays)", "en": "Arrays" },
+      "summary": {
+        "uz": "Massivlar xotirada qanday joylashishini, tasodifiy kirish nega O(1) ekanini va statik/dinamik massivlar farqini o'rganamiz.",
+        "en": "We learn how arrays sit in memory, why random access is O(1), and what separates static from dynamic arrays."
+      },
+      "blocks": [
+        { "type": "p", "text": {
+          "uz": "**Massiv (array)** — bir xil turdagi elementlarni xotiraning uzluksiz (ketma-ket) blokida saqlaydigan eng sodda ma'lumotlar tuzilmasi. Har bir element o'zining **indeksi** orqali murojaat qilinadi, indekslash odatda 0 dan boshlanadi. Massiv shu qadar fundamentalki, deyarli barcha boshqa ma'lumotlar tuzilmalari (steklar, navbatlar, xesh-jadvallar) ichida massivdan foydalanadi yoki undan ilhomlanadi.",
+          "en": "An **array** is the simplest data structure: it stores elements of the same type in a contiguous (back-to-back) block of memory. Each element is accessed via its **index**, usually starting at 0. Arrays are so fundamental that almost every other data structure — stacks, queues, hash tables — either uses an array internally or takes inspiration from it."
+        }},
+        { "type": "h3", "text": { "uz": "Xotirada qanday joylashadi?", "en": "How arrays sit in memory" } },
+        { "type": "p", "text": {
+          "uz": "Massivning kaliti — uning elementlari xotirada *ketma-ket, uzilishsiz* joylashishi. Agar massiv `arr` xotiraning `base_address` manzilidan boshlansa va har bir element `size` baytni egallasa, i-indeksdagi elementning manzili quyidagi formula bilan hisoblanadi:",
+          "en": "The key property of an array is that its elements sit in memory *back-to-back, with no gaps*. If an array `arr` starts at memory address `base_address` and each element occupies `size` bytes, the address of the element at index i is computed with this formula:"
+        }},
+        { "type": "code", "code": "address(arr[i]) = base_address + i * size\n\nArray:    [ 10 ][ 20 ][ 30 ][ 40 ][ 50 ]\nIndex:      0     1     2     3     4\nAddress:  100   104   108   112   116   (assuming each element is 4 bytes)" },
+        { "type": "p", "text": {
+          "uz": "Aynan shu formula tufayli istalgan indeksga bevosita, bir amalda o'tish mumkin — bu **tasodifiy kirish (random access)** deb ataladi va O(1) vaqt talab qiladi, ya'ni massiv necha elementdan iborat bo'lishidan qat'i nazar doimiy vaqt.",
+          "en": "Because of this formula, any index can be reached directly, in a single step — this is called **random access** and takes O(1) time, meaning constant time regardless of how many elements the array holds."
+        }},
+        { "type": "h3", "text": { "uz": "Asosiy amallar va murakkabligi", "en": "Core operations and their complexity" } },
+        { "type": "table", "headers": {
+          "uz": ["Amal", "Tavsif", "Vaqt murakkabligi"],
+          "en": ["Operation", "Description", "Time complexity"]
+        }, "rows": [
+          { "uz": ["Kirish (access)", "arr[i] orqali elementni o'qish", "O(1) — doimiy vaqt"], "en": ["Access", "Reading arr[i]", "O(1) — constant time"] },
+          { "uz": ["Qidiruv (search)", "Tartiblanmagan massivda berilgan qiymatni topish", "O(n) — chiziqli"], "en": ["Search", "Finding a value in an unsorted array", "O(n) — linear"] },
+          { "uz": ["Qo'shish oxiriga", "Bo'sh joy bo'lsa qo'shish (dinamik massivda)", "O(1) amortizatsiyalangan"], "en": ["Insert at the end", "Appending when free space exists (dynamic array)", "O(1) amortized"] },
+          { "uz": ["Qo'shish/o'chirish o'rtaga yoki boshiga", "Qolgan elementlarni siljitish kerak", "O(n) — chiziqli"], "en": ["Insert/delete in the middle or front", "Remaining elements must shift", "O(n) — linear"] }
+        ]},
+        { "type": "callout", "variant": "note", "title": { "uz": "Big-O eslatmasi", "en": "Quick Big-O reminder" }, "text": {
+          "uz": "O(1) — kirish hajmidan mustaqil, doimiy vaqt; O(n) — kirish hajmi *n* ga proporsional o'sadigan vaqt; O(log n) — kirish hajmi ikki barobar oshganda vaqt atigi bitta qadamga oshadi (masalan, tartiblangan massivda ikkilik qidiruv). Bu tushunchalar \"Algoritmlar\" modulida Big-O notatsiyasi orqali chuqurroq yoritiladi.",
+          "en": "O(1) means constant time, independent of input size; O(n) means the time grows proportionally with input size *n*; O(log n) means the time grows by only one extra step each time the input doubles (e.g., binary search on a sorted array). These ideas are covered in depth using Big-O notation in the Algorithms module."
+        }},
+        { "type": "h3", "text": { "uz": "Nega o'rtaga qo'shish/o'chirish qimmat?", "en": "Why is inserting/deleting in the middle expensive?" } },
+        { "type": "p", "text": {
+          "uz": "Massivda ketma-ketlikni saqlab qolish uchun, agar biz 2-indeksga yangi element qo'shmoqchi bo'lsak, undan keyingi barcha elementlarni bir pozitsiyaga o'ngga siljitishimiz kerak:",
+          "en": "To keep the array contiguous, if we want to insert a new element at index 2, every element after it must shift one position to the right:"
+        }},
+        { "type": "code", "code": "Before:         [ 10 ][ 20 ][ 30 ][ 40 ]\nInsert 99 at index 2:\nStep 1:         [ 10 ][ 20 ][  _ ][ 30 ][ 40 ]   <- gap opened, 30 and 40 shift right\nStep 2:         [ 10 ][ 20 ][ 99 ][ 30 ][ 40 ]   <- 99 placed" },
+        { "type": "p", "text": {
+          "uz": "Eng yomon holatda (0-indeksga qo'shish) barcha *n* ta element siljishi kerak bo'ladi — shuning uchun bu amal O(n). Xuddi shu mantiq o'chirish uchun ham amal qiladi: o'rtadan biror elementni olib tashlasangiz, undan keyingi barcha elementlar bo'shagan joyni to'ldirish uchun chapga siljiydi.",
+          "en": "In the worst case (inserting at index 0), all *n* elements have to shift — that's why this operation is O(n). The same logic applies to deletion: removing an element from the middle requires every element after it to shift left to fill the gap."
+        }},
+        { "type": "h3", "text": { "uz": "Statik va dinamik massivlar", "en": "Static vs. dynamic arrays" } },
+        { "type": "p", "text": {
+          "uz": "Ba'zi tillarda (C, Java massivlari) massiv hajmi yaratilganda qat'iy belgilanadi — bunga **statik massiv** deyiladi: uni to'ldirib bo'lgach, kattalashtirib bo'lmaydi. Python ro'yxatlari, Java `ArrayList`, JavaScript massivlari esa **dinamik massiv** — ular to'lganda avtomatik ravishda kattaroq (odatda 2 barobar) yangi massiv yaratib, eski elementlarni ko'chiradi.",
+          "en": "In some languages (C arrays, Java arrays), the array's size is fixed at creation time — this is a **static array**: once full, it cannot grow. Python lists, Java's `ArrayList`, and JavaScript arrays are **dynamic arrays** — when they fill up, they automatically allocate a bigger array (usually double the size) and copy the old elements over."
+        }},
+        { "type": "h4", "text": { "uz": "Amortizatsiyalangan tahlil: nega o'rtacha O(1) deyiladi?", "en": "Amortized analysis: why is it called average O(1)?" } },
+        { "type": "p", "text": {
+          "uz": "Ko'chirish amali qimmat (O(n)) — chunki barcha elementlar yangi massivga nusxalanadi. Lekin bu amal kamdan-kam (massiv har safar 2 barobar kattalashganda) sodir bo'ladi, shuning uchun ko'p sonli qo'shish amallari bo'yicha *o'rtacha* hisoblasak, har bir qo'shish O(1) bo'lib chiqadi. Bu — **amortizatsiyalangan tahlil (amortized analysis)** deb ataladi.",
+          "en": "The resize-and-copy operation is expensive (O(n)) — because every element is copied into the new array. But it happens rarely (only when the array doubles), so if we average the cost *over many* append operations, each append comes out to O(1). This is called **amortized analysis**."
+        }},
+        { "type": "code", "code": "Capacity: 4   [ 1 ][ 2 ][ 3 ][ 4 ]                 (full, next push triggers growth)\nGrowth:   allocate new array of capacity 8, copy all 4 elements -> costs O(n) this one time\nCapacity: 8   [ 1 ][ 2 ][ 3 ][ 4 ][ 5 ][ _ ][ _ ][ _ ]\n\nPushes 1-4:  O(1) each\nPush 5:      O(n) - triggers resize + copy\nPushes 6-8:  O(1) each\nAverage (amortized) cost per push, over many pushes: O(1)" },
+        { "type": "h3", "text": { "uz": "Ko'p o'lchamli massivlar", "en": "Multi-dimensional arrays" } },
+        { "type": "p", "text": {
+          "uz": "Massivlar bir o'lchamli bo'lishi shart emas. **2D massiv (matritsa)** qatorlar va ustunlardan iborat bo'lib, xotirada odatda **qator bo'yicha tartib (row-major order)**da, ya'ni bir qatorning barcha elementlari ketma-ket, so'ng keyingi qator kelib joylashadi:",
+          "en": "Arrays don't have to be one-dimensional. A **2D array (matrix)** consists of rows and columns, and in memory it's typically stored in **row-major order** — all elements of one row placed back-to-back, followed by the next row:"
+        }},
+        { "type": "code", "code": "2D array (3 rows x 4 columns):\n\nmatrix[0] -> [ 1  2  3  4 ]\nmatrix[1] -> [ 5  6  7  8 ]\nmatrix[2] -> [ 9 10 11 12 ]\n\nFlattened in memory (row-major order):\n[ 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12 ]\n\naddress(matrix[r][c]) = base_address + (r * num_columns + c) * size" },
+        { "type": "h3", "text": { "uz": "Kod misoli (psevdokod)", "en": "Code example (pseudocode)" } },
+        { "type": "code", "code": "function linear_search(arr, target):\n    for i from 0 to length(arr) - 1:\n        if arr[i] == target:\n            return i\n    return -1\n\nfunction insert_at(arr, index, value):\n    append a placeholder slot to the end of arr\n    for i from length(arr) - 1 down to index + 1:\n        arr[i] = arr[i - 1]      # shift right\n    arr[index] = value\n    return arr" },
+        { "type": "h3", "text": { "uz": "Real hayotdagi qo'llanilishi", "en": "Real-world uses" } },
+        { "type": "ul", "items": [
+          { "uz": "Rasm piksellari, audio signal namunalari — barchasi massiv sifatida saqlanadi.", "en": "Image pixels, audio sample buffers — both stored as arrays." },
+          { "uz": "Matritsalar (2D massivlar) — grafika, ilmiy hisoblash, neyron tarmoqlarda.", "en": "Matrices (2D arrays) — used in graphics, scientific computing, neural networks." },
+          { "uz": "Buferlar — fayl yoki tarmoq ma'lumotlarini vaqtincha saqlash uchun.", "en": "Buffers — for temporarily holding file or network data." },
+          { "uz": "Boshqa tuzilmalarning \"poydevori\" — xesh-jadval, stek, navbat ko'pincha massiv ustida quriladi.", "en": "The \"foundation\" of other structures — hash tables, stacks, and queues are often built on top of an array." }
+        ]},
+        { "type": "callout", "variant": "tip", "title": { "uz": "Analogiya", "en": "Analogy" }, "text": {
+          "uz": "Massivni ko'cha bo'ylab qatorlashgan, raqamlangan pochta qutilaridek tasavvur qiling. Har bir qutining raqami (indeksi) orqali bevosita boryolasiz (O(1)), lekin agar ikkita quti orasiga yangi quti qo'ymoqchi bo'lsangiz, keyingi barcha qutilarni bir pozitsiyaga surishga to'g'ri keladi.",
+          "en": "Think of an array as a row of numbered mailboxes along a street. You can walk directly to any mailbox by its number (O(1)), but if you want to insert a new box between two existing ones, every box after it has to shift over by one position."
+        }}
+      ],
+      "keyTerms": [
+        { "term": { "uz": "Indeks (index)", "en": "Index" }, "definition": { "uz": "Massiv elementining pozitsiyasini bildiruvchi son, odatda 0 dan boshlanadi.", "en": "A number identifying an element's position in an array, usually starting at 0." } },
+        { "term": { "uz": "Tasodifiy kirish (random access)", "en": "Random access" }, "definition": { "uz": "Istalgan indeksga bevosita, O(1) vaqtda murojaat qilish imkoniyati.", "en": "The ability to directly reach any index in O(1) time." } },
+        { "term": { "uz": "Uzluksiz xotira (contiguous memory)", "en": "Contiguous memory" }, "definition": { "uz": "Elementlar xotirada bir-biriga tutash, uzilishsiz joylashishi.", "en": "Elements laid out back-to-back in memory with no gaps." } },
+        { "term": { "uz": "Dinamik massiv (dynamic array)", "en": "Dynamic array" }, "definition": { "uz": "To'lganda avtomatik kattalashuvchi massiv (masalan, Python list, JS array).", "en": "An array that automatically grows when full (e.g., Python list, JS array)." } },
+        { "term": { "uz": "Amortizatsiyalangan vaqt (amortized time)", "en": "Amortized time" }, "definition": { "uz": "Ko'p amallar bo'yicha o'rtacha hisoblangan vaqt murakkabligi, ba'zi qimmat amallarni hisobga olgan holda.", "en": "The average time complexity computed over many operations, accounting for occasional expensive ones." } },
+        { "term": { "uz": "Qator bo'yicha tartib (row-major order)", "en": "Row-major order" }, "definition": { "uz": "2D massiv elementlarini xotirada qator-qator bo'yicha ketma-ket joylashtirish usuli.", "en": "The layout scheme where a 2D array's rows are stored one after another in memory." } }
+      ],
+      "exercises": [
+        { "prompt": { "uz": "8 ta elementdan iborat, har bir element 4 bayt bo'lgan massiv 200-manzildan boshlansa, arr[5] elementining manzilini hisoblang.", "en": "Given an 8-element array with 4-byte elements starting at address 200, compute the memory address of arr[5]." }, "hint": { "uz": "address(arr[i]) = base_address + i * size formulasidan foydalaning.", "en": "Use the formula address(arr[i]) = base_address + i * size." } },
+        { "prompt": { "uz": "Nega dinamik massiv har safar to'lganda hajmini aynan 2 barobarga oshiradi, masalan +1 elementga emas? Amortizatsiyalangan vaqtga ta'sirini muhokama qiling.", "en": "Why does a dynamic array double its capacity each time it's full, rather than growing by just +1 element? Discuss the effect on amortized time." } },
+        { "prompt": { "uz": "3 qatorli, 3 ustunli massivda (r=1, c=2) elementining row-major formuladagi ofsetini hisoblang.", "en": "For a 3-row, 3-column array, compute the offset of element (r=1, c=2) using the row-major formula." }, "hint": { "uz": "offset = r * num_columns + c", "en": "offset = r * num_columns + c" } }
+      ],
+      "quiz": [
+        {
+          "q": { "uz": "Massivda arr[i] orqali elementga kirish nima uchun O(1)?", "en": "Why is accessing arr[i] in an array O(1)?" },
+          "options": [
+            { "uz": "Chunki massiv har doim kichik hajmda bo'ladi", "en": "Because arrays are always small" },
+            { "uz": "Chunki elementning manzili bevosita formula orqali hisoblanadi, qidirish shart emas", "en": "Because the element's address is computed directly with a formula, no search needed" },
+            { "uz": "Chunki kompyuter barcha elementlarni oldindan yodlab qo'yadi", "en": "Because the computer memorizes all elements in advance" },
+            { "uz": "Chunki massivlar har doim tartiblangan bo'ladi", "en": "Because arrays are always sorted" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "address(arr[i]) = base_address + i*size formulasi tufayli istalgan indeksga hech qanday qidiruvsiz, bevosita bir amalda yetib borish mumkin.", "en": "Thanks to the formula address(arr[i]) = base_address + i*size, any index can be reached directly in one step with no search required." }
+        },
+        {
+          "q": { "uz": "Massivning boshiga (0-indeksga) yangi element qo'shish nega O(n) vaqt talab qiladi?", "en": "Why does inserting a new element at the start (index 0) of an array take O(n) time?" },
+          "options": [
+            { "uz": "Chunki massiv indeksi manfiy bo'lib qoladi", "en": "Because the array index becomes negative" },
+            { "uz": "Chunki barcha mavjud elementlarni bir pozitsiyaga siljitish kerak", "en": "Because all existing elements must shift by one position" },
+            { "uz": "Chunki massiv avtomatik o'chib ketadi", "en": "Because the array gets automatically deleted" },
+            { "uz": "Bu amal aslida O(1) da bajariladi", "en": "This operation actually runs in O(1)" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "Ketma-ketlikni saqlab qolish uchun boshidan qo'shilgan element barcha keyingi n ta elementni bir pozitsiyaga o'ngga surishga majbur qiladi.", "en": "To keep the array contiguous, inserting at the front forces all n subsequent elements to shift right by one position." }
+        },
+        {
+          "q": { "uz": "Dinamik massiv (masalan, Python list) to'lib qolganda nima sodir bo'ladi?", "en": "What happens when a dynamic array (like a Python list) becomes full?" },
+          "options": [
+            { "uz": "Dastur xatolik bilan to'xtaydi", "en": "The program crashes with an error" },
+            { "uz": "Kattaroq yangi massiv ajratilib, elementlar ko'chiriladi", "en": "A larger new array is allocated and elements are copied over" },
+            { "uz": "Eng oxirgi element avtomatik o'chiriladi", "en": "The last element is automatically deleted" },
+            { "uz": "Massiv o'z-o'zidan tartiblanadi", "en": "The array sorts itself automatically" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "To'lgan dinamik massiv odatda 2 barobar kattaroq yangi massiv ajratadi va barcha eski elementlarni shu yangi massivga ko'chiradi.", "en": "A full dynamic array typically allocates a new array of roughly double the capacity and copies every old element into it." }
+        },
+        {
+          "q": { "uz": "2D massiv (matritsa) row-major tartibda xotirada qanday joylashadi?", "en": "How is a 2D array (matrix) laid out in memory under row-major order?" },
+          "options": [
+            { "uz": "Har bir ustunning barcha elementlari ketma-ket, so'ng keyingi ustun keladi", "en": "All elements of each column back-to-back, then the next column" },
+            { "uz": "Elementlar tasodifiy tartibda joylashadi", "en": "Elements are placed in random order" },
+            { "uz": "Har bir qatorning barcha elementlari ketma-ket, so'ng keyingi qator keladi", "en": "All elements of each row back-to-back, then the next row" },
+            { "uz": "Faqat diagonal elementlar saqlanadi", "en": "Only diagonal elements are stored" }
+          ],
+          "correct": 2,
+          "explanation": { "uz": "Row-major tartibda birinchi qatorning barcha elementlari, so'ng ikkinchi qatorning barcha elementlari va h.k. ketma-ket xotirada joylashadi.", "en": "In row-major order, all elements of the first row are stored, then all elements of the second row, and so on, sequentially in memory." }
+        }
+      ]
+    },
+
+    {
+      "id": "data-structures-02-linked-lists",
+      "title": { "uz": "Bog'langan ro'yxatlar (Linked Lists)", "en": "Linked Lists" },
+      "summary": {
+        "uz": "Tugunlar va ko'rsatkichlar orqali qurilgan tuzilmani, bir va ikki tomonlama ro'yxatlarni, hamda ularning massivdan farqini o'rganamiz.",
+        "en": "We explore structures built from nodes and pointers, singly vs. doubly linked lists, and how they differ from arrays."
+      },
+      "blocks": [
+        { "type": "p", "text": {
+          "uz": "Massivdan farqli o'laroq, **bog'langan ro'yxat (linked list)** elementlarni xotiraning uzluksiz blokida emas, balki alohida-alohida **tugunlar (nodes)** ko'rinishida saqlaydigan chiziqli tuzilma. Har bir tugun ikki qismdan iborat: *ma'lumot (data)* va *keyingi tugunga ko'rsatkich (pointer/reference)*. Tugunlar xotirada istalgan joyda joylashishi mumkin — ularni bog'lab turadigan narsa faqat ko'rsatkichlar.",
+          "en": "Unlike an array, a **linked list** stores elements not in one contiguous block of memory, but as separate **nodes** scattered around memory. Each node has two parts: the *data* and a *pointer/reference* to the next node. Nodes can live anywhere in memory — what ties them together is purely the pointers."
+        }},
+        { "type": "h3", "text": { "uz": "Tuzilishi", "en": "Structure" } },
+        { "type": "code", "code": "[ 10 | *]--->[ 20 | *]--->[ 30 | *]--->[ 40 | NULL]\n  head" },
+        { "type": "p", "text": {
+          "uz": "Bu yerda `head` — ro'yxatning birinchi tuguniga ishora qiluvchi o'zgaruvchi. Oxirgi tugunning ko'rsatkichi `NULL` (yoki `None`) bo'ladi — bu ro'yxat tugaganini bildiradi.",
+          "en": "Here `head` is a variable pointing to the first node of the list. The last node's pointer is `NULL` (or `None`), signaling the end of the list."
+        }},
+        { "type": "h3", "text": { "uz": "Bir tomonlama, ikki tomonlama va aylanma ro'yxatlar", "en": "Singly, doubly, and circular linked lists" } },
+        { "type": "p", "text": {
+          "uz": "**Bir tomonlama (singly linked list)**da har bir tugun faqat keyingi tugunga ishora qiladi — orqaga qaytish imkonsiz. **Ikki tomonlama (doubly linked list)**da esa har bir tugun ham keyingi, ham oldingi tugunga ishora qiladi:",
+          "en": "In a **singly linked list**, each node only points to the next node — you can't go backward. In a **doubly linked list**, each node points both forward and backward:"
+        }},
+        { "type": "code", "code": "NULL<--[* | 10 | *]<-->[* | 20 | *]<-->[* | 30 | *]-->NULL\n       head                                    tail" },
+        { "type": "p", "text": {
+          "uz": "Bu ikki yo'nalishda yurishga imkon beradi, lekin har bir tugun qo'shimcha ko'rsatkich saqlagani uchun ko'proq xotira talab qiladi. Yana bir variant — **aylanma bog'langan ro'yxat (circular linked list)**, unda oxirgi tugun `NULL` ga emas, balki qaytadan `head` ga ishora qiladi:",
+          "en": "This lets you traverse in both directions, but each node needs an extra pointer, which costs more memory. Another variant is a **circular linked list**, where the last node points back to `head` instead of `NULL`:"
+        }},
+        { "type": "code", "code": "   +------------------------------------------+\n   v                                          |\n[ 10 | *]--->[ 20 | *]--->[ 30 | *]--->[ 40 | *]\n  head                                (points back to head, not NULL)" },
+        { "type": "p", "text": {
+          "uz": "Aylanma ro'yxatlar navbatlarni doiraviy tarzda aylanib chiqish kerak bo'lgan holatlarda (masalan, o'yinchilar navbati yoki round-robin rejalashtirish) foydali.",
+          "en": "Circular lists are useful when you need to cycle through items repeatedly (e.g., a rotating turn order among players, or round-robin scheduling)."
+        }},
+        { "type": "h3", "text": { "uz": "Asosiy amallar va murakkabligi", "en": "Core operations and their complexity" } },
+        { "type": "table", "headers": {
+          "uz": ["Amal", "Tavsif", "Vaqt murakkabligi"],
+          "en": ["Operation", "Description", "Time complexity"]
+        }, "rows": [
+          { "uz": ["Boshiga qo'shish", "Yangi tugunni head qilib qo'yish", "O(1)"], "en": ["Insert at front", "Make the new node the head", "O(1)"] },
+          { "uz": ["Oxiriga qo'shish", "tail ko'rsatkichi bo'lmasa, oxirigacha yurish kerak", "O(n) (yoki O(1) agar tail saqlansa)"], "en": ["Insert at end", "Requires walking to the end unless a tail pointer is kept", "O(n) (or O(1) if tail is tracked)"] },
+          { "uz": ["O'chirish (tugun ma'lum bo'lsa)", "Faqat ko'rsatkichlarni qayta bog'lash", "O(1)"], "en": ["Delete (node already known)", "Just re-link pointers", "O(1)"] },
+          { "uz": ["Qidiruv / n-chi elementga kirish", "Boshidan boshlab yurish kerak", "O(n)"], "en": ["Search / access the n-th element", "Must walk from the start", "O(n)"] }
+        ]},
+        { "type": "p", "text": {
+          "uz": "Massivdan asosiy farq: bog'langan ro'yxatda **tasodifiy kirish yo'q** — 5-elementga yetish uchun 0-, 1-, 2-, 3-, 4-elementlar orqali ketma-ket o'tish kerak, shuning uchun bu O(n). Ammo boshiga qo'shish/o'chirish juda arzon — chunki elementlarni siljitish shart emas, faqat ko'rsatkichlarni o'zgartirish kifoya.",
+          "en": "The key difference from arrays: a linked list has **no random access** — to reach the 5th element, you must walk through elements 0, 1, 2, 3, 4 in order, so this is O(n). But inserting/deleting at the front is cheap — because no elements need to shift, only pointers change."
+        }},
+        { "type": "h3", "text": { "uz": "Qo'shish jarayoni vizual tarzda", "en": "Insertion, visualized" } },
+        { "type": "code", "code": "Before:   [10]-->[30]-->[40]-->NULL\nInserting 20 between 10 and 30:\n1) Create a new node: [20 | *]\n2) Point [20].next to [30]\n3) Point [10].next to [20]\n\nResult:   [10]-->[20]-->[30]-->[40]-->NULL" },
+        { "type": "h3", "text": { "uz": "O'chirish jarayoni vizual tarzda", "en": "Deletion, visualized" } },
+        { "type": "p", "text": {
+          "uz": "O'chirish esa deyarli teskari amal: o'chirilayotgan tugundan oldingi tugunning ko'rsatkichini to'g'ridan-to'g'ri o'chiriladigan tugundan keyingi tugunga qaratamiz — bu tugunni \"chetlab o'tadi\":",
+          "en": "Deletion is almost the reverse operation: we redirect the pointer of the node before the one being deleted to point directly to the node after it — \"skipping over\" the deleted node:"
+        }},
+        { "type": "code", "code": "Before:  [10]-->[20]-->[30]-->NULL\nDeleting 20 (previous node is 10):\n1) Find the node before the target: 10\n2) Point 10.next directly to 30 (skip 20): 10.next = 30\n3) Node 20 is no longer reachable and can be reclaimed\n\nAfter:   [10]-->[30]-->NULL" },
+        { "type": "h3", "text": { "uz": "Kod misoli (psevdokod)", "en": "Code example (pseudocode)" } },
+        { "type": "code", "code": "class Node:\n    data\n    next\n\nclass LinkedList:\n    head\n\n    function push_front(data):\n        new_node = Node(data)\n        new_node.next = head\n        head = new_node\n\n    function traverse():\n        current = head\n        while current is not None:\n            print(current.data)\n            current = current.next\n\n    function delete_value(value):\n        if head is None: return\n        if head.data == value:\n            head = head.next\n            return\n        prev = head\n        while prev.next is not None and prev.next.data != value:\n            prev = prev.next\n        if prev.next is not None:\n            prev.next = prev.next.next   # skip over the deleted node" },
+        { "type": "h3", "text": { "uz": "Real hayotdagi qo'llanilishi", "en": "Real-world uses" } },
+        { "type": "ul", "items": [
+          { "uz": "Musiqa pleyeridagi \"keyingi qo'shiq\" ro'yxati.", "en": "A \"next song\" queue in a music player." },
+          { "uz": "\"Undo\" (bekor qilish) tarixi — har bir amal oldingi amalga bog'langan holda saqlanadi.", "en": "Undo history — each action is linked to the previous one." },
+          { "uz": "Steklar va navbatlarni amalga oshirish uchun ichki tuzilma sifatida.", "en": "The underlying structure used to implement stacks and queues." },
+          { "uz": "Operatsion tizimlarda xotira bloklarini boshqarish (free list).", "en": "Operating systems' management of free memory blocks (a \"free list\")." }
+        ]},
+        { "type": "callout", "variant": "tip", "title": { "uz": "Analogiya", "en": "Analogy" }, "text": {
+          "uz": "Bog'langan ro'yxatni \"xazina qidiruvi\" o'yiniga o'xshating — har bir maktub sizga keyingi maktub qayerda yashiringanini aytadi, lekin uni topish uchun avvalgi barcha maktublarni birma-bir o'qib chiqishingiz kerak. Massivda esa siz to'g'ridan-to'g'ri \"5-uy\"ga borishingiz mumkin.",
+          "en": "Think of a linked list as a treasure hunt — each clue tells you where the next clue is hidden, but to find it you have to read every prior clue in order. In an array, you can walk directly to \"house number 5.\""
+        }}
+      ],
+      "keyTerms": [
+        { "term": { "uz": "Tugun (node)", "en": "Node" }, "definition": { "uz": "Ma'lumot va keyingi tugunga ko'rsatkichdan iborat bog'langan ro'yxat birligi.", "en": "A linked list unit containing data and a pointer to the next node." } },
+        { "term": { "uz": "Head", "en": "Head" }, "definition": { "uz": "Ro'yxatning birinchi tuguniga ishora qiluvchi o'zgaruvchi.", "en": "The variable pointing to the first node of the list." } },
+        { "term": { "uz": "Bir tomonlama ro'yxat (singly linked list)", "en": "Singly linked list" }, "definition": { "uz": "Har bir tugun faqat keyingi tugunga ishora qiladigan ro'yxat.", "en": "A list where each node points only to the next node." } },
+        { "term": { "uz": "Ikki tomonlama ro'yxat (doubly linked list)", "en": "Doubly linked list" }, "definition": { "uz": "Har bir tugun ham keyingi, ham oldingi tugunga ishora qiladigan ro'yxat.", "en": "A list where each node points to both the next and previous node." } },
+        { "term": { "uz": "Aylanma ro'yxat (circular linked list)", "en": "Circular linked list" }, "definition": { "uz": "Oxirgi tugun NULL o'rniga qayta boshiga (head) ishora qiladigan ro'yxat.", "en": "A list where the last node points back to the head instead of NULL." } }
+      ],
+      "exercises": [
+        { "prompt": { "uz": "Bir tomonlama bog'langan ro'yxatning oxiriga (tail) yangi tugun qo'shish funksiyasini psevdokodda yozing, agar `tail` ko'rsatkichi saqlanmasa.", "en": "Write pseudocode for appending a new node to the end (tail) of a singly linked list, assuming no `tail` pointer is kept." }, "hint": { "uz": "head'dan boshlab, next si NULL bo'lgan tugunga yetguncha yuring.", "en": "Start from head and walk until you find the node whose next is NULL." } },
+        { "prompt": { "uz": "Nima uchun ikki tomonlama ro'yxatda tugunni o'chirish (uning o'zi ma'lum bo'lganda) bir tomonlama ro'yxatga qaraganda osonroq? Tushuntiring.", "en": "Why is deleting a known node easier in a doubly linked list compared to a singly linked list? Explain." } },
+        { "prompt": { "uz": "Aylanma bog'langan ro'yxatdan foydalanish mos keladigan yana bitta real hayotiy misol toping.", "en": "Come up with one more real-world scenario where a circular linked list would be a natural fit." } }
+      ],
+      "quiz": [
+        {
+          "q": { "uz": "Bog'langan ro'yxatda n-chi elementga kirish nega O(n) vaqt talab qiladi?", "en": "Why does accessing the n-th element of a linked list take O(n) time?" },
+          "options": [
+            { "uz": "Chunki tugunlar tasodifiy kirishni qo'llab-quvvatlamaydi, boshidan yurish kerak", "en": "Because nodes don't support random access; you must walk from the start" },
+            { "uz": "Chunki ro'yxat har doim juda uzun bo'ladi", "en": "Because the list is always very long" },
+            { "uz": "Chunki har bir tugun massivga aylantiriladi", "en": "Because each node gets converted into an array" },
+            { "uz": "Bu amal aslida O(1) da bajariladi", "en": "This actually runs in O(1)" }
+          ],
+          "correct": 0,
+          "explanation": { "uz": "Tugunlar xotirada tarqoq joylashgani uchun manzilni formula bilan hisoblab bo'lmaydi — n-chi tugunga yetish uchun 0-dan boshlab ketma-ket yurish shart.", "en": "Since nodes are scattered in memory, there's no formula to compute an address directly — reaching the n-th node requires walking sequentially from the start." }
+        },
+        {
+          "q": { "uz": "Bir tomonlama va ikki tomonlama bog'langan ro'yxat o'rtasidagi asosiy farq nima?", "en": "What is the main difference between a singly and a doubly linked list?" },
+          "options": [
+            { "uz": "Ikki tomonlamada har bir tugun keyingi va oldingi tugunga ham ishora qiladi", "en": "In a doubly linked list, each node points to both the next and previous node" },
+            { "uz": "Bir tomonlama ro'yxat tezroq qidiradi", "en": "A singly linked list searches faster" },
+            { "uz": "Ikki tomonlama ro'yxatda tugunlar bo'lmaydi", "en": "A doubly linked list has no nodes" },
+            { "uz": "Ular farqsiz, faqat nomi boshqacha", "en": "They are identical, just named differently" }
+          ],
+          "correct": 0,
+          "explanation": { "uz": "Ikki tomonlama ro'yxatdagi qo'shimcha 'prev' ko'rsatkichi ikki yo'nalishda yurishga imkon beradi, biroq har bir tugun ko'proq xotira sarflaydi.", "en": "The extra 'prev' pointer in a doubly linked list allows traversal in both directions, at the cost of more memory per node." }
+        },
+        {
+          "q": { "uz": "Ro'yxatning boshiga (head) yangi tugun qo'shish nega tez (O(1))?", "en": "Why is inserting a new node at the head fast (O(1))?" },
+          "options": [
+            { "uz": "Chunki faqat bir nechta ko'rsatkichni qayta yo'naltirish kifoya, elementlarni siljitish shart emas", "en": "Because only a couple of pointers need to be redirected, no elements need to shift" },
+            { "uz": "Chunki head har doim bo'sh bo'ladi", "en": "Because the head is always empty" },
+            { "uz": "Chunki ro'yxat avtomatik qisqaradi", "en": "Because the list automatically shrinks" },
+            { "uz": "Bu amal aslida O(n)", "en": "This operation is actually O(n)" }
+          ],
+          "correct": 0,
+          "explanation": { "uz": "Yangi tugunning next'ini eski head'ga, so'ng head o'zgaruvchisini yangi tugunga qaratish yetarli — bu doimiy vaqt talab qiladi.", "en": "Pointing the new node's next to the old head, then reassigning head to the new node, is all that's needed — a constant-time operation." }
+        },
+        {
+          "q": { "uz": "Aylanma bog'langan ro'yxat (circular linked list) oddiy bog'langan ro'yxatdan nimasi bilan farq qiladi?", "en": "How does a circular linked list differ from an ordinary linked list?" },
+          "options": [
+            { "uz": "Unda tugunlar umuman bo'lmaydi", "en": "It has no nodes at all" },
+            { "uz": "Oxirgi tugun NULL o'rniga qayta ro'yxat boshiga (head) ishora qiladi", "en": "The last node points back to the head instead of NULL" },
+            { "uz": "U faqat bitta tugundan iborat bo'lishi mumkin", "en": "It can only ever contain one node" },
+            { "uz": "Unda ko'rsatkichlar umuman ishlatilmaydi", "en": "It uses no pointers at all" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "Aylanma ro'yxatda oxirgi tugunning ko'rsatkichi qaytadan head'ga yo'naltiriladi, shu tufayli ro'yxat 'aylana' shaklini oladi.", "en": "In a circular list, the last node's pointer is redirected back to the head, giving the list a closed-loop shape." }
+        }
+      ]
+    },
+
+    {
+      "id": "data-structures-03-stacks-queues",
+      "title": { "uz": "Steklar va navbatlar (Stacks & Queues)", "en": "Stacks and Queues" },
+      "summary": {
+        "uz": "LIFO va FIFO tamoyillariga asoslangan cheklovchi tuzilmalarni, ularning qo'llanilishini va deque tushunchasini o'rganamiz.",
+        "en": "We study order-restricted structures built on LIFO and FIFO principles, and introduce the double-ended queue."
+      },
+      "blocks": [
+        { "type": "p", "text": {
+          "uz": "Stek va navbat — ikkalasi ham elementlarni *ma'lum bir tartibda* qo'shish va olib tashlashni cheklovchi maxsus chiziqli tuzilmalar. Ular massiv yoki bog'langan ro'yxat ustida qurilishi mumkin, lekin ularning qiymati — qanday qilib emas, balki *qaysi tartibda* ishlashida.",
+          "en": "Stacks and queues are both restricted linear structures that constrain the *order* in which elements are added and removed. They can be built on top of an array or a linked list — their value lies not in *how* they work internally, but in *what order* they enforce."
+        }},
+        { "type": "h3", "text": { "uz": "Stek (Stack) — LIFO tamoyili", "en": "The Stack — the LIFO principle" } },
+        { "type": "p", "text": {
+          "uz": "**Stek** — \"Last In, First Out\" (LIFO) tamoyiliga asoslangan tuzilma: eng oxirgi qo'shilgan element birinchi bo'lib olib tashlanadi. Buni bir-birining ustiga qo'yilgan likopchalar to'plamiga o'xshatish mumkin — siz faqat eng yuqoridagi likopchani olishingiz yoki eng yuqoriga yangisini qo'yishingiz mumkin.",
+          "en": "A **stack** follows \"Last In, First Out\" (LIFO): the most recently added element is the first one removed. Think of a stack of plates — you can only take the top plate off, or place a new one on top."
+        }},
+        { "type": "code", "code": "push(30)      push(40)       pop() -> returns 40\n  |40|          |40|            |  |\n  |30|          |30|            |30|\n  |20|   ->     |20|     ->     |20|\n  |10|          |10|            |10|\n  ----          ----            ----" },
+        { "type": "h3", "text": { "uz": "Stek amallari va murakkabligi", "en": "Stack operations and their complexity" } },
+        { "type": "table", "headers": { "uz": ["Amal", "Tavsif", "Vaqt murakkabligi"], "en": ["Operation", "Description", "Time complexity"] }, "rows": [
+          { "uz": ["push(x)", "Elementni stekning tepasiga qo'yish", "O(1)"], "en": ["push(x)", "Place an element on top of the stack", "O(1)"] },
+          { "uz": ["pop()", "Tepadagi elementni olib tashlash va qaytarish", "O(1)"], "en": ["pop()", "Remove and return the top element", "O(1)"] },
+          { "uz": ["peek() / top()", "Tepadagi elementni olib tashlamasdan ko'rish", "O(1)"], "en": ["peek() / top()", "Look at the top element without removing it", "O(1)"] }
+        ]},
+        { "type": "p", "text": {
+          "uz": "Stek odatda dinamik massiv yoki bog'langan ro'yxat (head orqali push/pop) yordamida amalga oshiriladi — ikkalasida ham barcha amallar O(1).",
+          "en": "A stack is typically implemented with a dynamic array or a linked list (push/pop at the head) — both give O(1) for every operation."
+        }},
+        { "type": "h4", "text": { "uz": "Stekning qo'llanilishi", "en": "Uses of the stack" } },
+        { "type": "ul", "items": [
+          { "uz": "**Funksiya chaqiruvlari steki (call stack)** — dastur bir funksiyani chaqirganda, uning \"qaytish manzili\" stekka qo'yiladi; funksiya tugagach, u stekdan olinadi.", "en": "**The function call stack** — when a program calls a function, its \"return address\" is pushed onto the stack; once the function finishes, it's popped off." },
+          { "uz": "**\"Undo\" (bekor qilish) amali** — har bir amal stekka qo'yiladi, \"undo\" bosilganda oxirgi amal olib tashlanadi.", "en": "**Undo functionality** — each action is pushed onto a stack, and hitting \"undo\" pops the last action off." },
+          { "uz": "**Qavslarni tekshirish** — masalan, `((a+b)*c)` ifodasida qavslar to'g'ri joylashganini tekshirish uchun stekdan foydalaniladi.", "en": "**Bracket matching** — e.g., checking that parentheses are balanced in `((a+b)*c)` uses a stack." },
+          { "uz": "**DFS (chuqurlik bo'yicha qidiruv)** algoritmi — graf/daraxt tugunlarini stek yordamida tashrif buyuriladi.", "en": "**DFS (depth-first search)** — graph/tree nodes are visited using a stack." }
+        ]},
+        { "type": "h3", "text": { "uz": "Navbat (Queue) — FIFO tamoyili", "en": "The Queue — the FIFO principle" } },
+        { "type": "p", "text": {
+          "uz": "**Navbat** — \"First In, First Out\" (FIFO) tamoyiliga asoslanadi: birinchi qo'shilgan element birinchi bo'lib olib tashlanadi — xuddi do'kondagi navbat kabi.",
+          "en": "A **queue** follows \"First In, First Out\" (FIFO): the first element added is the first one removed — just like a line at a store."
+        }},
+        { "type": "code", "code": "enqueue(10)  enqueue(20)  enqueue(30)   dequeue() -> returns 10\nfront->[10]      [10][20]      [10][20][30]        [20][30]<-back\n                                                      front->[20]" },
+        { "type": "h3", "text": { "uz": "Navbat amallari va murakkabligi", "en": "Queue operations and their complexity" } },
+        { "type": "table", "headers": { "uz": ["Amal", "Tavsif", "Vaqt murakkabligi"], "en": ["Operation", "Description", "Time complexity"] }, "rows": [
+          { "uz": ["enqueue(x)", "Elementni navbat oxiriga (back) qo'shish", "O(1)"], "en": ["enqueue(x)", "Add an element to the back", "O(1)"] },
+          { "uz": ["dequeue()", "Navbat boshidagi (front) elementni olib tashlash", "O(1)"], "en": ["dequeue()", "Remove the element from the front", "O(1)"] },
+          { "uz": ["peek() / front()", "Boshidagi elementni ko'rish", "O(1)"], "en": ["peek() / front()", "Look at the front element", "O(1)"] }
+        ]},
+        { "type": "callout", "variant": "warning", "title": { "uz": "Diqqat: naiv massiv ustidagi navbat", "en": "Watch out: a queue naively built on an array" }, "text": {
+          "uz": "Agar navbat oddiy massiv ustida qurilsa va `dequeue()` har safar barcha qolgan elementlarni chapga siljitsa, bu O(n) bo'lib qoladi. Shuning uchun amaliyotda navbatlar **doiraviy massiv (circular buffer)** yoki bog'langan ro'yxat (ikkala uchiga ham ko'rsatkich bilan) yordamida amalga oshiriladi — bunda barcha amallar O(1) bo'ladi.",
+          "en": "If a queue is built on a plain array and `dequeue()` shifts every remaining element left each time, it becomes O(n). In practice, queues are implemented with a **circular buffer** or a linked list (with pointers to both ends), keeping every operation O(1)."
+        }},
+        { "type": "p", "text": {
+          "uz": "Doiraviy bufer g'oyasi shu: `front` va `back` indekslarini haqiqiy siljitish o'rniga, ular massiv chegarasidan chiqib ketganda modul (`%`) amali orqali \"o'ralib\" boshiga qaytadi:",
+          "en": "The idea behind a circular buffer: instead of physically shifting elements, the `front` and `back` indices \"wrap around\" to the start using the modulo (`%`) operator when they hit the array boundary:"
+        }},
+        { "type": "code", "code": "Circular buffer of capacity 5:\n\nindex:   0     1     2     3     4\nvalue: [ 30 ][ 40 ][  _ ][  _ ][ 10 ]\n               ^back              ^front  (front=4, back=1, wraps instead of shifting)\n\ndequeue() advances front: front = (front + 1) % capacity\nenqueue() advances back:  back  = (back + 1) % capacity" },
+        { "type": "h4", "text": { "uz": "Navbatning qo'llanilishi", "en": "Uses of the queue" } },
+        { "type": "ul", "items": [
+          { "uz": "**Vazifalarni rejalashtirish** — protsessor navbatga qo'yilgan vazifalarni ketma-ket bajaradi.", "en": "**Task scheduling** — a processor works through queued tasks in order." },
+          { "uz": "**BFS (kenglik bo'yicha qidiruv)** algoritmi — graf/daraxt tugunlarini navbat yordamida qatlam-qatlam tashrif buyuriladi.", "en": "**BFS (breadth-first search)** — graph/tree nodes are visited layer-by-layer using a queue." },
+          { "uz": "**Chop etish navbati, xabarlar navbati** — hujjatlar/xabarlar kelgan tartibda qayta ishlanadi.", "en": "**Print queues, message queues** — documents/messages are processed in the order they arrive." }
+        ]},
+        { "type": "h3", "text": { "uz": "Ikki tomonlama navbat (Deque)", "en": "The Double-Ended Queue (Deque)" } },
+        { "type": "p", "text": {
+          "uz": "**Deque (double-ended queue)** — stek va navbatning umumlashtirilgan shakli: elementlarni ham oldidan, ham orqasidan qo'shish yoki olib tashlash mumkin. Python'dagi `collections.deque` aynan shu tuzilma bo'lib, ikkala uchida ham O(1) amallarni ta'minlaydi.",
+          "en": "A **deque (double-ended queue)** generalizes both the stack and the queue: elements can be added or removed from *either* end. Python's `collections.deque` is exactly this structure, offering O(1) operations at both ends."
+        }},
+        { "type": "code", "code": "Deque: insertion/removal allowed at BOTH ends\n\naddFront(x) -> [front] ... [back] <- addBack(y)\n\nExample: deque = [20, 30, 40]\naddFront(10)  -> [10, 20, 30, 40]\naddBack(50)   -> [10, 20, 30, 40, 50]\nremoveFront() -> removes 10 -> [20, 30, 40, 50]" },
+        { "type": "h3", "text": { "uz": "Kod misoli (psevdokod)", "en": "Code example (pseudocode)" } },
+        { "type": "code", "code": "class Stack:\n    items = []\n\n    function push(x):\n        items.append(x)      # append to end - O(1)\n\n    function pop():\n        return items.pop_last()   # remove from end - O(1)\n\nclass Queue:\n    items = empty deque       # deque gives O(1) at both ends\n\n    function enqueue(x):\n        items.append_back(x)\n\n    function dequeue():\n        return items.pop_front()" },
+        { "type": "callout", "variant": "note", "title": { "uz": "Eslab qoling", "en": "Remember" }, "text": {
+          "uz": "Stek — \"oxirgi kirgan birinchi chiqadi\" (LIFO), navbat — \"birinchi kirgan birinchi chiqadi\" (FIFO). Ikkalasi ham juda oddiy, lekin ular algoritmlar (DFS/BFS) va real tizimlar (call stack, task scheduler) ning yuragida yotadi.",
+          "en": "A stack is \"last in, first out\" (LIFO); a queue is \"first in, first out\" (FIFO). Both are simple, yet they sit at the heart of core algorithms (DFS/BFS) and real systems (the call stack, task schedulers)."
+        }}
+      ],
+      "keyTerms": [
+        { "term": { "uz": "LIFO", "en": "LIFO" }, "definition": { "uz": "\"Last In, First Out\" — oxirgi qo'shilgan element birinchi olinadi (stek tamoyili).", "en": "\"Last In, First Out\" — the most recently added element is removed first (the stack's principle)." } },
+        { "term": { "uz": "FIFO", "en": "FIFO" }, "definition": { "uz": "\"First In, First Out\" — birinchi qo'shilgan element birinchi olinadi (navbat tamoyili).", "en": "\"First In, First Out\" — the first element added is removed first (the queue's principle)." } },
+        { "term": { "uz": "push / pop", "en": "push / pop" }, "definition": { "uz": "Stekka element qo'shish (push) va tepadan olib tashlash (pop) amallari.", "en": "The operations for adding an element to a stack (push) and removing the top one (pop)." } },
+        { "term": { "uz": "enqueue / dequeue", "en": "enqueue / dequeue" }, "definition": { "uz": "Navbat oxiriga qo'shish (enqueue) va boshidan olib tashlash (dequeue) amallari.", "en": "The operations for adding to the back of a queue (enqueue) and removing from the front (dequeue)." } },
+        { "term": { "uz": "Doiraviy bufer (circular buffer)", "en": "Circular buffer" }, "definition": { "uz": "Front/back indekslari modul amali orqali \"o'ralib\" qaytadigan, massiv ustida qurilgan samarali navbat amalga oshirilishi.", "en": "An efficient array-based queue implementation where front/back indices \"wrap around\" using the modulo operator." } },
+        { "term": { "uz": "Deque", "en": "Deque" }, "definition": { "uz": "Ham oldidan, ham orqasidan O(1) qo'shish/olib tashlashni qo'llab-quvvatlaydigan ikki tomonlama navbat.", "en": "A double-ended queue supporting O(1) insertion/removal at both the front and the back." } }
+      ],
+      "exercises": [
+        { "prompt": { "uz": "Stek yordamida `((a+b)*c)` ifodasidagi qavslar to'g'ri muvozanatlanganini tekshiruvchi algoritmni psevdokodda yozing.", "en": "Write pseudocode for an algorithm that uses a stack to check whether the parentheses in `((a+b)*c)` are balanced." }, "hint": { "uz": "Ochilgan qavsni stekka qo'ying, yopilgan qavs kelganda stekdan oling; oxirida stek bo'sh bo'lishi kerak.", "en": "Push an opening bracket onto the stack; on a closing bracket, pop from the stack; the stack must be empty at the end." } },
+        { "prompt": { "uz": "Nima uchun navbatni oddiy massiv ustida (siljitish bilan) emas, balki doiraviy bufer bilan amalga oshirish afzal? Aniq misol bilan tushuntiring.", "en": "Why is implementing a queue with a circular buffer preferable to a plain array with shifting? Explain with a concrete example." } },
+        { "prompt": { "uz": "Deque yordamida ham stek, ham navbat xatti-harakatini qanday qilib bitta tuzilma orqali amalga oshirish mumkinligini tushuntiring.", "en": "Explain how a deque can be used to implement both stack-like and queue-like behavior with a single structure." } }
+      ],
+      "quiz": [
+        {
+          "q": { "uz": "Stekning asosiy tamoyili qanday nomlanadi?", "en": "What is the stack's core principle called?" },
+          "options": [
+            { "uz": "FIFO — birinchi kirgan birinchi chiqadi", "en": "FIFO — first in, first out" },
+            { "uz": "LIFO — oxirgi kirgan birinchi chiqadi", "en": "LIFO — last in, first out" },
+            { "uz": "Tasodifiy tartibda chiqadi", "en": "Random order" },
+            { "uz": "Har doim tartiblangan tartibda chiqadi", "en": "Always sorted order" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "Stekda eng oxirgi qo'shilgan element birinchi bo'lib olib tashlanadi — bu LIFO (Last In, First Out) deb ataladi.", "en": "In a stack, the most recently added element is the first one removed — this is called LIFO (Last In, First Out)." }
+        },
+        {
+          "q": { "uz": "Quyidagilardan qaysi biri navbat (queue) ning tabiiy qo'llanilishi hisoblanadi?", "en": "Which of the following is a natural use case for a queue?" },
+          "options": [
+            { "uz": "Funksiya chaqiruvlarini boshqarish (call stack)", "en": "Managing function calls (the call stack)" },
+            { "uz": "Vazifalarni kelgan tartibda bajarish (task scheduling)", "en": "Processing tasks in the order they arrived (task scheduling)" },
+            { "uz": "Qavslarni muvofiqligini tekshirish", "en": "Checking bracket matching" },
+            { "uz": "'Undo' funksiyasini amalga oshirish", "en": "Implementing 'undo' functionality" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "Vazifalar kelgan tartibda bajarilishi kerak bo'lganda FIFO tamoyili mos keladi — bu navbatning tabiiy qo'llanilishi.", "en": "When tasks must be processed in the order they arrive, the FIFO principle fits naturally — a classic queue use case." }
+        },
+        {
+          "q": { "uz": "Navbatni oddiy massiv ustida amalga oshirib, dequeue() da barcha elementlarni chapga siljitsak, bu amal murakkabligi qanday bo'ladi?", "en": "If a queue is built on a plain array and dequeue() shifts all elements left, what is that operation's complexity?" },
+          "options": [
+            { "uz": "O(1)", "en": "O(1)" },
+            { "uz": "O(log n)", "en": "O(log n)" },
+            { "uz": "O(n)", "en": "O(n)" },
+            { "uz": "O(1) amortizatsiyalangan", "en": "O(1) amortized" }
+          ],
+          "correct": 2,
+          "explanation": { "uz": "Har bir dequeue() qolgan barcha elementlarni bir pozitsiyaga siljitishni talab qilsa, bu chiziqli, ya'ni O(n) amal bo'ladi.", "en": "If every dequeue() requires shifting all remaining elements by one position, that's a linear operation — O(n)." }
+        },
+        {
+          "q": { "uz": "Deque (ikki tomonlama navbat) ni oddiy navbatdan farqlovchi asosiy xususiyat nima?", "en": "What is the key feature that distinguishes a deque from an ordinary queue?" },
+          "options": [
+            { "uz": "Deque faqat bitta element saqlay oladi", "en": "A deque can only hold one element" },
+            { "uz": "Deque'da elementlarni ham oldidan, ham orqasidan qo'shish/olib tashlash mumkin", "en": "A deque allows adding/removing elements from both the front and the back" },
+            { "uz": "Deque hech qanday elementni saqlamaydi", "en": "A deque doesn't store any elements" },
+            { "uz": "Deque faqat tartiblangan ma'lumotlar bilan ishlaydi", "en": "A deque only works with sorted data" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "Oddiy navbat faqat orqasidan qo'shish, oldidan olib tashlashga ruxsat beradi; deque esa ikkala uchda ham bu amallarni qo'llab-quvvatlaydi.", "en": "A plain queue only allows adding at the back and removing at the front; a deque supports both operations at either end." }
+        }
+      ]
+    },
+
+    {
+      "id": "data-structures-04-hash-tables",
+      "title": { "uz": "Xesh-jadvallar (Hash Tables)", "en": "Hash Tables" },
+      "summary": {
+        "uz": "Xesh-funksiyalar, to'qnashuvlarni yechish usullari va yuklama koeffitsienti orqali o'rtacha O(1) tezlikka qanday erishilishini o'rganamiz.",
+        "en": "We learn how hash functions, collision resolution, and load factor combine to give average O(1) performance."
+      },
+      "blocks": [
+        { "type": "p", "text": {
+          "uz": "**Xesh-jadval (hash table)** — *kalit-qiymat (key-value)* juftlari ko'rinishidagi ma'lumotlarni saqlaydigan va ularga o'rtacha holatda O(1) vaqtda kirish imkonini beruvchi ma'lumotlar tuzilmasi. U Python'dagi `dict`, JavaScript'dagi obyekt/`Map`, Java'dagi `HashMap` kabi tuzilmalarning asosini tashkil qiladi.",
+          "en": "A **hash table** is a data structure that stores *key-value* pairs and provides average-case O(1) access to them. It's the foundation behind Python's `dict`, JavaScript objects/`Map`, and Java's `HashMap`."
+        }},
+        { "type": "h3", "text": { "uz": "Qanday ishlaydi: xesh-funksiya", "en": "How it works: the hash function" } },
+        { "type": "p", "text": {
+          "uz": "Xesh-jadval ichida odatiy massiv yashiringan. Har bir kalit **xesh-funksiya (hash function)** orqali songa aylantiriladi, va shu son massivdagi \"chelak (bucket)\" indeksini bildiradi:",
+          "en": "Under the hood, a hash table is just an array. Each key is turned into a number by a **hash function**, and that number determines which \"bucket\" index in the array the key-value pair belongs in:"
+        }},
+        { "type": "code", "code": "key 'apple' -> hash('apple') = 47  -> 47 % 10 = 7 -> bucket 7\nkey 'pear'  -> hash('pear')  = 132 -> 132 % 10 = 2 -> bucket 2\n\nArray (10 buckets):\n[0][1][ pear:5 ][3][4][5][6][ apple:12 ][8][9]\n        bucket 2                bucket 7" },
+        { "type": "p", "text": {
+          "uz": "Yaxshi xesh-funksiya uch xususiyatga ega bo'lishi kerak: (1) bir xil kalit uchun har doim bir xil sonni qaytarishi (deterministlik), (2) hisoblash tez bo'lishi, va (3) turli kalitlar uchun natijalarni imkon qadar tekis (bir xilda) taqsimlashi — bu **to'qnashuvlar (collisions)** sonini kamaytiradi. Yomon xesh-funksiya (masalan, ko'p kalitlarni bitta chelakka to'plab qo'yadigan) jadvalni sekinlashtiradi.",
+          "en": "A good hash function needs three properties: (1) it always returns the same number for the same key (determinism), (2) it's fast to compute, and (3) it spreads different keys as evenly as possible across buckets — reducing **collisions**. A poor hash function (one that piles many keys into the same bucket) slows the whole table down."
+        }},
+        { "type": "h3", "text": { "uz": "To'qnashuvlar va ularni yechish", "en": "Collisions and how to resolve them" } },
+        { "type": "p", "text": {
+          "uz": "Ba'zan ikkita turli kalit bir xil chelakka tushib qolishi mumkin — bu **to'qnashuv (collision)** deyiladi. Buni yechishning ikki asosiy usuli bor: **zanjirlash (chaining)** va **ochiq addreslash (open addressing)**.",
+          "en": "Sometimes two different keys land in the same bucket — this is a **collision**. There are two main ways to resolve it: **chaining** and **open addressing**."
+        }},
+        { "type": "h4", "text": { "uz": "1. Zanjirlash (chaining) — misol qadam-baqadam", "en": "1. Chaining — a step-by-step example" } },
+        { "type": "p", "text": {
+          "uz": "Zanjirlashda har bir chelak o'zi bog'langan ro'yxat saqlaydi; to'qnashgan barcha kalitlar shu ro'yxatga qo'shiladi. Faraz qilaylik, jadval hajmi 5 va `hash(kalit) = belgilar kodlari yig'indisi % 5`:",
+          "en": "In chaining, each bucket holds a linked list; all colliding keys are appended to it. Suppose the table size is 5 and `hash(key) = sum of character codes % 5`:"
+        }},
+        { "type": "code", "code": "Table size = 5, hash(key) = sum_of_char_codes(key) % 5\n\nput('cat', 1):  hash('cat') = 312 % 5 = 2  -> bucket 2: [('cat', 1)]\nput('dog', 2):  hash('dog') = 314 % 5 = 4  -> bucket 4: [('dog', 2)]\nput('act', 3):  hash('act') = 312 % 5 = 2  -> COLLISION with 'cat' in bucket 2!\n                chaining: bucket 2 becomes [('cat', 1), ('act', 3)]\n\nget('act'):     hash('act') = 2 -> look in bucket 2 -> scan chain\n                'cat' != 'act' -> next -> 'act' == 'act' -> return 3" },
+        { "type": "h4", "text": { "uz": "2. Ochiq addreslash (open addressing) — misol", "en": "2. Open addressing — an example" } },
+        { "type": "p", "text": {
+          "uz": "Ochiq addreslashda to'qnashuv yuz berganda, jadvaldagi keyingi bo'sh joy (masalan, **linear probing** — birma-bir keyingi indeksni tekshirish orqali) qidiriladi va element o'sha yerga joylashtiriladi:",
+          "en": "In open addressing, when a collision occurs, the table looks for the next free slot (e.g., via **linear probing** — checking the next index one by one) and places the element there:"
+        }},
+        { "type": "code", "code": "Table size = 5, all slots initially empty\n\nput('cat', 1): hash = 2 -> slot 2 empty -> place there:\n               [ _ ][ _ ][cat:1][ _ ][ _ ]\n\nput('act', 3): hash = 2 -> slot 2 taken -> probe slot 3 (empty) -> place there:\n               [ _ ][ _ ][cat:1][act:3][ _ ]\n\nget('act'):    hash = 2 -> slot 2 has 'cat', not a match -> probe slot 3\n               -> 'act' found -> return 3" },
+        { "type": "h3", "text": { "uz": "Asosiy amallar va murakkabligi", "en": "Core operations and their complexity" } },
+        { "type": "table", "headers": { "uz": ["Amal", "O'rtacha holat", "Eng yomon holat"], "en": ["Operation", "Average case", "Worst case"] }, "rows": [
+          { "uz": ["Qo'shish (insert)", "O(1)", "O(n) — barcha kalitlar bitta chelakka tushsa"], "en": ["Insert", "O(1)", "O(n) — if all keys land in one bucket"] },
+          { "uz": ["Qidiruv (search)", "O(1)", "O(n)"], "en": ["Search", "O(1)", "O(n)"] },
+          { "uz": ["O'chirish (delete)", "O(1)", "O(n)"], "en": ["Delete", "O(1)", "O(n)"] }
+        ]},
+        { "type": "p", "text": {
+          "uz": "Eng yomon holat juda kamdan-kam uchraydi — yaxshi xesh-funksiya va yetarlicha jadval hajmi bilan, deyarli har doim O(1) ga yaqin ishlaydi. Shu sababli xesh-jadval ko'pincha \"o'rtacha O(1)\" tuzilma deb ataladi.",
+          "en": "The worst case is rare in practice — with a good hash function and a reasonably sized table, operations run close to O(1) almost every time. That's why hash tables are often described as \"average O(1)\" structures."
+        }},
+        { "type": "h3", "text": { "uz": "Yuklama koeffitsienti (load factor) va o'lchamni oshirish", "en": "Load factor and resizing" } },
+        { "type": "p", "text": {
+          "uz": "Jadvaldagi elementlar sonining chelaklar soniga nisbati **yuklama koeffitsienti** deyiladi (masalan, 10 ta chelakda 7 ta element bo'lsa, load factor = 0.7). Bu ko'rsatkich muayyan chegaradan (odatda 0.7) oshsa, jadval o'zini avtomatik kattalashtiradi: yangi, kattaroq massiv yaratiladi va barcha elementlar qayta xeshlanib, ko'chiriladi. Bu — dinamik massivning \"o'sish\" mantig'iga juda o'xshash va shuningdek amortizatsiyalangan O(1) beradi.",
+          "en": "The ratio of stored elements to the number of buckets is called the **load factor** (e.g., 7 elements in 10 buckets gives a load factor of 0.7). When this exceeds a certain threshold (commonly 0.7), the table automatically grows: a new, bigger array is allocated, and every element is re-hashed and copied over. This closely mirrors how a dynamic array grows, and likewise yields amortized O(1)."
+        }},
+        { "type": "h3", "text": { "uz": "Kod misoli (soddalashtirilgan psevdokod)", "en": "Code example (simplified pseudocode)" } },
+        { "type": "code", "code": "class SimpleHashTable:\n    size = 10\n    buckets = array of 10 empty lists\n\n    function _hash(key):\n        return sum_of_char_codes(key) % size\n\n    function put(key, value):\n        index = _hash(key)\n        for pair in buckets[index]:\n            if pair.key == key:\n                pair.value = value   # update existing key\n                return\n        buckets[index].append((key, value))\n\n    function get(key):\n        index = _hash(key)\n        for pair in buckets[index]:\n            if pair.key == key:\n                return pair.value\n        return None" },
+        { "type": "h3", "text": { "uz": "Real hayotdagi qo'llanilishi", "en": "Real-world uses" } },
+        { "type": "ul", "items": [
+          { "uz": "Lug'atlar/xaritalar (dictionary/map) — deyarli har bir dasturlash tilida.", "en": "Dictionaries/maps — in almost every programming language." },
+          { "uz": "Keshlash (caching) — tez-tez so'raladigan natijalarni saqlash uchun.", "en": "Caching — storing frequently requested results." },
+          { "uz": "To'plamlar (sets) — takrorlanmas elementlarni tez tekshirish uchun.", "en": "Sets — for fast membership checks on unique elements." },
+          { "uz": "Ma'lumotlar bazasi indekslari — qatorlarni tez topish uchun.", "en": "Database indexes — for quickly locating rows." },
+          { "uz": "Parollarni xeshlash (xavfsizlik) — kriptografik xesh-funksiyalar orqali.", "en": "Password hashing (security) — via cryptographic hash functions." }
+        ]},
+        { "type": "callout", "variant": "tip", "title": { "uz": "Analogiya", "en": "Analogy" }, "text": {
+          "uz": "Xesh-jadvalni katta kutubxonaga o'xshating, unda har bir kitob mualliflar familiyasining birinchi harfiga qarab ma'lum bir javonga joylashtiriladi. Kitobni topish uchun butun kutubxonani aylanib chiqish shart emas — to'g'ridan-to'g'ri kerakli javonga borasiz. Agar bitta javonga juda ko'p kitob to'planib qolsa (to'qnashuv), o'sha javon ichida qidirishga to'g'ri keladi.",
+          "en": "Picture a large library where books are shelved based on the first letter of the author's last name. To find a book, you don't wander through the whole library — you go straight to the right shelf. If too many books pile up on one shelf (a collision), you have to search within that shelf."
+        }}
+      ],
+      "keyTerms": [
+        { "term": { "uz": "Xesh-funksiya (hash function)", "en": "Hash function" }, "definition": { "uz": "Kalitni songa (chelak indeksiga) aylantiruvchi funksiya.", "en": "A function that converts a key into a number (a bucket index)." } },
+        { "term": { "uz": "To'qnashuv (collision)", "en": "Collision" }, "definition": { "uz": "Ikki xil kalitning bir xil chelakka tushib qolishi.", "en": "Two different keys mapping to the same bucket." } },
+        { "term": { "uz": "Zanjirlash (chaining)", "en": "Chaining" }, "definition": { "uz": "Har bir chelakda bog'langan ro'yxat saqlab, to'qnashgan kalitlarni shu ro'yxatga qo'shish orqali to'qnashuvni yechish usuli.", "en": "A collision-resolution method that stores a linked list in each bucket and appends colliding keys to it." } },
+        { "term": { "uz": "Ochiq addreslash (open addressing)", "en": "Open addressing" }, "definition": { "uz": "To'qnashuv yuz berganda jadvaldagi keyingi bo'sh joyni qidirish orqali to'qnashuvni yechish usuli.", "en": "A collision-resolution method that searches for the next free slot in the table when a collision occurs." } },
+        { "term": { "uz": "Yuklama koeffitsienti (load factor)", "en": "Load factor" }, "definition": { "uz": "Jadvaldagi elementlar sonining chelaklar soniga nisbati.", "en": "The ratio of stored elements to the number of buckets in the table." } },
+        { "term": { "uz": "Chelak (bucket)", "en": "Bucket" }, "definition": { "uz": "Xesh-jadval ichidagi massivning bitta yacheykasi, unga bir yoki bir nechta kalit-qiymat jufti joylashishi mumkin.", "en": "A single slot in the hash table's underlying array, which may hold one or more key-value pairs." } }
+      ],
+      "exercises": [
+        { "prompt": { "uz": "Jadval hajmi 7 bo'lganda, `hash(kalit) = belgilar kodlari yig'indisi % 7` formulasi bilan 'sun' va 'nus' kalitlari uchun to'qnashuv sodir bo'ladimi, tekshiring (ular bir xil harflardan iborat).", "en": "With table size 7 and `hash(key) = sum of character codes % 7`, check whether the keys 'sun' and 'nus' (same letters) collide." }, "hint": { "uz": "Ikkala so'zning harflari bir xil bo'lgani uchun belgilar kodlari yig'indisi ham bir xil bo'ladi.", "en": "Since both words contain the same letters, their character-code sums will be identical." } },
+        { "prompt": { "uz": "Yuklama koeffitsienti 0.9 bo'lgan xesh-jadval nima uchun sekinlasha boshlaydi? Zanjirlash va ochiq addreslash nuqtai nazaridan tushuntiring.", "en": "Why does a hash table with a load factor of 0.9 start to slow down? Explain from the perspective of both chaining and open addressing." } },
+        { "prompt": { "uz": "Xesh-jadval yordamida berilgan ro'yxatda takrorlanuvchi elementlarni topish algoritmini psevdokodda yozing.", "en": "Write pseudocode for an algorithm that finds duplicate elements in a list using a hash table." }, "hint": { "uz": "Har bir elementni ko'rgan sari uni xesh-to'plamga (set) qo'shing va u allaqachon to'plamda bor-yo'qligini tekshiring.", "en": "As you see each element, check whether it's already in a hash set, then add it." } }
+      ],
+      "quiz": [
+        {
+          "q": { "uz": "Xesh-jadvalda kalit qaysi chelakka tushishini nima belgilaydi?", "en": "In a hash table, what determines which bucket a key falls into?" },
+          "options": [
+            { "uz": "Kalitning alifbo tartibidagi o'rni", "en": "The key's alphabetical position" },
+            { "uz": "Xesh-funksiya kalitni songa aylantiradi va shu son chelak indeksini beradi", "en": "The hash function converts the key to a number, which gives the bucket index" },
+            { "uz": "Kalit har doim tasodifiy chelakka joylashtiriladi", "en": "The key is always placed in a random bucket" },
+            { "uz": "Jadvalning birinchi bo'sh joyi", "en": "The first free slot in the table" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "Xesh-funksiya kalitni deterministik ravishda songa aylantiradi, va shu son (odatda jadval hajmiga bo'lish qoldig'i) chelak indeksini beradi.", "en": "The hash function deterministically converts the key into a number, and that number (typically modulo the table size) gives the bucket index." }
+        },
+        {
+          "q": { "uz": "'To'qnashuv (collision)' nima?", "en": "What is a 'collision'?" },
+          "options": [
+            { "uz": "Ikki xil kalit bir xil chelakka tushib qolishi", "en": "Two different keys landing in the same bucket" },
+            { "uz": "Xesh-funksiya xato natija qaytarishi", "en": "The hash function returning an incorrect result" },
+            { "uz": "Jadval hajmi manfiy bo'lib qolishi", "en": "The table size becoming negative" },
+            { "uz": "Kalit va qiymat mos kelmasligi", "en": "A key and value not matching" }
+          ],
+          "correct": 0,
+          "explanation": { "uz": "To'qnashuv — bu ikki turli kalitning xesh-funksiya natijasida bir xil chelak indeksiga ega bo'lib qolishi.", "en": "A collision occurs when two distinct keys happen to hash to the same bucket index." }
+        },
+        {
+          "q": { "uz": "Xesh-jadvalda qidiruv amalining o'rtacha vaqt murakkabligi qanday?", "en": "What is the average-case time complexity of search in a hash table?" },
+          "options": [
+            { "uz": "O(n)", "en": "O(n)" },
+            { "uz": "O(log n)", "en": "O(log n)" },
+            { "uz": "O(1)", "en": "O(1)" },
+            { "uz": "O(n^2)", "en": "O(n^2)" }
+          ],
+          "correct": 2,
+          "explanation": { "uz": "Yaxshi xesh-funksiya va oqilona yuklama koeffitsienti bilan har bir chelakda bir nechtagina element bo'ladi, shuning uchun qidiruv o'rtacha O(1) bo'ladi.", "en": "With a good hash function and reasonable load factor, each bucket holds only a handful of elements, so search averages out to O(1)." }
+        },
+        {
+          "q": { "uz": "Yuklama koeffitsienti (load factor) belgilangan chegaradan oshsa, xesh-jadval odatda nima qiladi?", "en": "When the load factor exceeds a set threshold, what does a hash table typically do?" },
+          "options": [
+            { "uz": "Yangi elementlarni qabul qilishni to'xtatadi", "en": "It stops accepting new elements" },
+            { "uz": "Kattaroq yangi massiv ajratib, barcha elementlarni qayta xeshlab ko'chiradi", "en": "It allocates a larger array and re-hashes/copies all elements over" },
+            { "uz": "Eski elementlarni tasodifiy o'chirib tashlaydi", "en": "It randomly deletes old elements" },
+            { "uz": "Hech narsa qilmaydi, ishlashda davom etadi", "en": "It does nothing and keeps running as-is" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "Yuklama koeffitsienti chegaradan oshsa, jadval kattaroq massiv ajratib, barcha mavjud kalitlarni qayta xeshlab yangi joyga ko'chiradi — bu dinamik massivning kattalashuviga o'xshaydi.", "en": "When the load factor crosses the threshold, the table allocates a bigger array and re-hashes every existing key into it — similar to how a dynamic array grows." }
+        }
+      ]
+    },
+
+    {
+      "id": "data-structures-05-trees-bst",
+      "title": { "uz": "Daraxtlar va ikkilik qidiruv daraxti (Trees & BST)", "en": "Trees and Binary Search Trees" },
+      "summary": {
+        "uz": "Ierarxik tuzilmalarni, BST tartib xususiyatini, aylanib chiqish usullarini va daraxtning muvozanatli bo'lishi nega muhimligini o'rganamiz.",
+        "en": "We explore hierarchical structures, the BST ordering property, traversal orders, and why keeping a tree balanced matters."
+      },
+      "blocks": [
+        { "type": "p", "text": {
+          "uz": "**Daraxt (tree)** — ierarxik (bir-biriga bo'ysunuvchi darajali) tuzilmani ifodalovchi ma'lumotlar tuzilmasi. Massiv va bog'langan ro'yxat chiziqli bo'lsa (bir qatorda), daraxt — *tarmoqlanuvchi* tuzilma: har bir tugun bir nechta \"farzand\" tugunlarga ega bo'lishi mumkin.",
+          "en": "A **tree** is a data structure representing hierarchical (branching) relationships. While arrays and linked lists are linear (a single row), a tree is a *branching* structure: each node can have multiple \"child\" nodes."
+        }},
+        { "type": "h3", "text": { "uz": "Asosiy atamalar", "en": "Core terminology" } },
+        { "type": "code", "code": "              (8)          <- root\n             /   \\\n          (3)     (10)      <- internal nodes\n         /   \\        \\\n       (1)   (6)      (14)  <- some leaves, some internal\n             /  \\      /\n           (4)  (7)  (13)   <- leaves (no children)" },
+        { "type": "ul", "items": [
+          { "uz": "**Ildiz (root)** — daraxtning eng yuqori tuguni (ota-onasi yo'q).", "en": "**Root** — the topmost node of the tree (has no parent)." },
+          { "uz": "**Ota-bola munosabati (parent/child)** — har bir tugun boshqa tugunlarning \"ota\"si bo'lishi mumkin.", "en": "**Parent/child relationship** — every node can be the \"parent\" of other nodes." },
+          { "uz": "**Barg (leaf)** — farzandi yo'q tugun.", "en": "**Leaf** — a node with no children." },
+          { "uz": "**Balandlik (height)** — ildizdan eng uzoq bargacha bo'lgan \"qavatlar\" soni.", "en": "**Height** — the number of \"levels\" from the root to the farthest leaf." },
+          { "uz": "**Ikkilik daraxt (binary tree)** — har bir tugun ko'pi bilan 2 ta farzandga (chap va o'ng) ega bo'lgan daraxt.", "en": "**Binary tree** — a tree where each node has at most 2 children (left and right)." }
+        ]},
+        { "type": "h3", "text": { "uz": "Ikkilik qidiruv daraxti (Binary Search Tree, BST)", "en": "Binary Search Tree (BST)" } },
+        { "type": "p", "text": {
+          "uz": "BST — bu maxsus tartib xususiyatiga ega ikkilik daraxt: **har bir tugun uchun, chap qism daraxtidagi barcha qiymatlar undan kichik, o'ng qism daraxtidagi barcha qiymatlar esa undan katta** bo'lishi shart. Yuqoridagi diagramma aynan shu xususiyatga amal qiladi (masalan, 8 ning chap tomonida faqat 8 dan kichik sonlar — 3, 1, 6, 4, 7; o'ng tomonida esa 8 dan katta sonlar — 10, 14, 13).",
+          "en": "A BST is a binary tree with a special ordering property: **for every node, all values in its left subtree are smaller, and all values in its right subtree are larger**. The diagram above follows exactly this property (e.g., everything left of 8 is smaller than 8 — 3, 1, 6, 4, 7; everything right of 8 is larger — 10, 14, 13)."
+        }},
+        { "type": "h3", "text": { "uz": "BST amallari", "en": "BST operations" } },
+        { "type": "p", "text": {
+          "uz": "Bu tartib xususiyati tufayli qidiruv har bir qadamda daraxtning yarmini \"kesib tashlash\" imkonini beradi — xuddi ikkilik qidiruvga o'xshab:",
+          "en": "This ordering property lets a search \"cut away\" half the tree at every step — much like binary search:"
+        }},
+        { "type": "code", "code": "Searching for 7 (starting at root 8):\n8 > 7   -> go left (3)\n3 < 7   -> go right (6)\n6 < 7   -> go right (7)\n7 == 7  -> found!" },
+        { "type": "table", "headers": { "uz": ["Amal", "O'rtacha (muvozanatli daraxt)", "Eng yomon holat"], "en": ["Operation", "Average (balanced tree)", "Worst case"] }, "rows": [
+          { "uz": ["Qidiruv", "O(log n)", "O(n)"], "en": ["Search", "O(log n)", "O(n)"] },
+          { "uz": ["Qo'shish", "O(log n)", "O(n)"], "en": ["Insert", "O(log n)", "O(n)"] },
+          { "uz": ["O'chirish", "O(log n)", "O(n)"], "en": ["Delete", "O(log n)", "O(n)"] }
+        ]},
+        { "type": "p", "text": {
+          "uz": "O(log n) — kirish hajmi ikki barobar oshganda amallar soni atigi bir qadamga ko'payadi degani. Eng yomon holat esa daraxt \"chiziqqa aylanib qolganda\" yuzaga keladi (masalan, elementlar 1, 2, 3, 4, 5 tartibida ketma-ket qo'shilsa) — bunda daraxt aslida bog'langan ro'yxatga aylanadi va qidiruv O(n) bo'lib qoladi. Shu sababli amaliyotda **o'z-o'zini muvozanatlaydigan daraxtlar** (AVL, Red-Black tree) ishlatiladi — ular qo'shish/o'chirishdan so'ng avtomatik ravishda qayta tuzilib, balandlikni doim O(log n) darajasida ushlab turadi.",
+          "en": "O(log n) means that when the input size doubles, the number of operations grows by just one extra step. The worst case happens when the tree degenerates into a \"line\" (e.g., elements inserted in already-sorted order 1, 2, 3, 4, 5) — the tree effectively becomes a linked list and search drops to O(n). That's why practical systems use **self-balancing trees** (AVL trees, Red-Black trees) — they automatically restructure themselves after insertions/deletions to keep the height at O(log n)."
+        }},
+        { "type": "code", "code": "Degenerate BST from inserting 1, 2, 3, 4, 5 in sorted order:\n\n(1)\n  \\\n  (2)\n    \\\n    (3)\n      \\\n      (4)\n        \\\n        (5)\n\nThis is really just a linked list in disguise -- search is O(n), not O(log n)." },
+        { "type": "h3", "text": { "uz": "Daraxtni aylanib chiqish (traversal)", "en": "Tree traversal" } },
+        { "type": "p", "text": {
+          "uz": "Daraxt tugunlarini tashrif buyurishning uchta klassik usuli bor. Yuqoridagi (8, 3, 10, 1, 6, 14, 4, 7, 13) BST uchun har biri quyidagi ketma-ketlikni beradi:",
+          "en": "There are three classic ways to visit tree nodes. For the BST above (8, 3, 10, 1, 6, 14, 4, 7, 13), each produces the following sequence:"
+        }},
+        { "type": "code", "code": "Inorder   (left, self, right):  1, 3, 4, 6, 7, 8, 10, 13, 14   (sorted!)\nPreorder  (self, left, right):  8, 3, 1, 6, 4, 7, 10, 14, 13\nPostorder (left, right, self):  1, 4, 7, 6, 3, 13, 14, 10, 8" },
+        { "type": "ul", "items": [
+          { "uz": "**Inorder (chap-o'zi-o'ng)** — BST uchun bu tartiblangan ketma-ketlik beradi — ma'lumotlarni o'sish tartibida chiqarish kerak bo'lganda ishlatiladi.", "en": "**Inorder (left-self-right)** — for a BST, this produces a sorted sequence — used whenever data needs to come out in ascending order." },
+          { "uz": "**Preorder (o'zi-chap-o'ng)** — daraxtni nusxalash yoki qayta qurishda foydali (ildizni birinchi yozib qo'yish kerak bo'lganda).", "en": "**Preorder (self-left-right)** — useful for copying or rebuilding a tree (when the root must be written first)." },
+          { "uz": "**Postorder (chap-o'ng-o'zi)** — tugunlarni xotiradan o'chirishda foydali (avval farzandlar, keyin ota o'chiriladi).", "en": "**Postorder (left-right-self)** — useful for deleting nodes from memory (children are freed before the parent)." }
+        ]},
+        { "type": "h3", "text": { "uz": "BST'dan tugun o'chirish: uchta holat", "en": "Deleting a node from a BST: three cases" } },
+        { "type": "p", "text": {
+          "uz": "BST'dan tugun o'chirish uni qo'shishdan ancha murakkabroq, chunki tartib xususiyatini saqlab qolish kerak. Uchta holat mavjud:",
+          "en": "Deleting a node from a BST is trickier than inserting, because the ordering property must be preserved. There are three cases:"
+        }},
+        { "type": "code", "code": "Case 1 - deleting a leaf (e.g. delete 4, a leaf):\n   Just remove it; nothing else changes.\n\nCase 2 - deleting a node with one child (e.g. delete 14, whose only child is 13):\n   Replace 14 directly with its child 13.\n\n      (10)                (10)\n         \\        ->          \\\n         (14)                 (13)\n         /\n       (13)\n\nCase 3 - deleting a node with two children (e.g. delete 3, children 1 and 6):\n   Find the inorder successor (smallest value in the right subtree of 3) = 4.\n   Replace 3's value with 4, then delete the original leaf node 4.\n\n      (3)                 (4)\n     /   \\                /   \\\n   (1)   (6)     ->     (1)   (6)\n         /  \\                 /  \\\n       (4)  (7)             (_)  (7)" },
+        { "type": "h3", "text": { "uz": "Kod misoli (psevdokod)", "en": "Code example (pseudocode)" } },
+        { "type": "code", "code": "class TreeNode:\n    value\n    left = None\n    right = None\n\nfunction insert(node, value):\n    if node is None:\n        return TreeNode(value)\n    if value < node.value:\n        node.left = insert(node.left, value)\n    else:\n        node.right = insert(node.right, value)\n    return node\n\nfunction search(node, value):\n    if node is None or node.value == value:\n        return node\n    if value < node.value:\n        return search(node.left, value)\n    return search(node.right, value)\n\nfunction inorder(node, result):\n    if node is not None:\n        inorder(node.left, result)\n        result.append(node.value)\n        inorder(node.right, result)" },
+        { "type": "h3", "text": { "uz": "Real hayotdagi qo'llanilishi", "en": "Real-world uses" } },
+        { "type": "ul", "items": [
+          { "uz": "Fayl tizimlari — papkalar va fayllar ierarxiyasi tabiiy ravishda daraxt.", "en": "File systems — folders and files naturally form a tree hierarchy." },
+          { "uz": "Ma'lumotlar bazasi indekslari (B-tree, B+ tree) — tez qidiruv uchun.", "en": "Database indexes (B-tree, B+ tree) — for fast lookups." },
+          { "uz": "Avtomatik to'ldirish (autocomplete) — prefiks daraxtlari (trie).", "en": "Autocomplete — using prefix trees (tries)." },
+          { "uz": "HTML/DOM tuzilmasi — brauzerdagi har bir sahifa daraxt shaklida tashkil etiladi.", "en": "The HTML/DOM structure — every web page is organized as a tree in the browser." }
+        ]},
+        { "type": "callout", "variant": "warning", "title": { "uz": "Muhim", "en": "Important" }, "text": {
+          "uz": "BST samaradorligi uning *muvozanatli* ekanligiga bog'liq. Agar elementlar tasodifiy tartibda qo'shilsa, daraxt taxminan muvozanatli bo'ladi va O(log n) ta'minlanadi; agar tartiblangan ketma-ketlikda qo'shilsa, daraxt \"chiziqqa\" aylanib, samaradorlik yo'qoladi.",
+          "en": "A BST's efficiency depends on it being *balanced*. If elements are inserted in random order, the tree tends to stay roughly balanced and O(log n) holds; if elements are inserted in sorted order, the tree degenerates into a \"line\" and its efficiency is lost."
+        }}
+      ],
+      "keyTerms": [
+        { "term": { "uz": "Ildiz (root)", "en": "Root" }, "definition": { "uz": "Daraxtning ota-onasi yo'q, eng yuqori tuguni.", "en": "The topmost node of a tree, with no parent." } },
+        { "term": { "uz": "Barg (leaf)", "en": "Leaf" }, "definition": { "uz": "Hech qanday farzandga ega bo'lmagan tugun.", "en": "A node with no children." } },
+        { "term": { "uz": "Balandlik (height)", "en": "Height" }, "definition": { "uz": "Ildizdan eng uzoq bargacha bo'lgan qavatlar soni.", "en": "The number of levels from the root to the farthest leaf." } },
+        { "term": { "uz": "Ikkilik qidiruv daraxti (BST)", "en": "Binary Search Tree (BST)" }, "definition": { "uz": "Har bir tugun uchun chap qism daraxt kichik, o'ng qism daraxt katta qiymatlardan iborat bo'lgan ikkilik daraxt.", "en": "A binary tree where every node's left subtree holds smaller values and right subtree holds larger values." } },
+        { "term": { "uz": "Muvozanatli daraxt (balanced tree)", "en": "Balanced tree" }, "definition": { "uz": "Barcha barglar ildizdan taxminan bir xil masofada joylashgan, balandligi O(log n) bo'lgan daraxt.", "en": "A tree whose leaves all sit at roughly the same distance from the root, keeping height at O(log n)." } },
+        { "term": { "uz": "Aylanib chiqish (traversal)", "en": "Traversal" }, "definition": { "uz": "Daraxtning barcha tugunlarini ma'lum tartibda (inorder, preorder, postorder) tashrif buyurish jarayoni.", "en": "The process of visiting all of a tree's nodes in a defined order (inorder, preorder, postorder)." } }
+      ],
+      "exercises": [
+        { "prompt": { "uz": "Quyidagi qiymatlarni bo'sh BST'ga ketma-ket qo'shing: 15, 7, 20, 3, 10, 17, 25. Natijaviy daraxtni chizing.", "en": "Insert the following values one by one into an empty BST: 15, 7, 20, 3, 10, 17, 25. Draw the resulting tree." }, "hint": { "uz": "Har bir yangi qiymatni ildizdan boshlab, kichikroq bo'lsa chapga, kattaroq bo'lsa o'ngga yo'naltiring.", "en": "Starting at the root each time, go left if the new value is smaller, right if larger." } },
+        { "prompt": { "uz": "Yuqoridagi mashqda hosil bo'lgan daraxt uchun inorder, preorder va postorder aylanib chiqish natijalarini yozing.", "en": "For the tree you built in the exercise above, write out the results of inorder, preorder, and postorder traversal." } },
+        { "prompt": { "uz": "Nima uchun elementlarni allaqachon tartiblangan ro'yxatdan (masalan, 1,2,3,4,5) BST'ga ketma-ket qo'shish yomon g'oya? Muqobil yechim taklif qiling.", "en": "Why is it a bad idea to insert elements from an already-sorted list (e.g., 1,2,3,4,5) into a BST one by one? Suggest an alternative." }, "hint": { "uz": "Elementlarni tasodifiy aralashtirib qo'shish yoki o'z-o'zini muvozanatlaydigan daraxtdan foydalanishni o'ylab ko'ring.", "en": "Consider shuffling the elements before inserting, or using a self-balancing tree." } }
+      ],
+      "quiz": [
+        {
+          "q": { "uz": "Ikkilik qidiruv daraxti (BST) ning asosiy xususiyati nima?", "en": "What is the core property of a binary search tree (BST)?" },
+          "options": [
+            { "uz": "Har bir tugun aynan 2 ta farzandga ega bo'lishi shart", "en": "Every node must have exactly 2 children" },
+            { "uz": "Har bir tugun uchun chap qism daraxt kichik, o'ng qism daraxt katta qiymatlardan iborat", "en": "For every node, the left subtree holds smaller values and the right subtree holds larger values" },
+            { "uz": "Barcha tugunlar bir xil qiymatga ega bo'lishi kerak", "en": "All nodes must have the same value" },
+            { "uz": "Daraxtning faqat bitta tuguni bo'lishi mumkin", "en": "The tree can only have one node" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "BST'ning ta'rifi shu: har bir tugun uchun chap qism daraxtdagi barcha qiymatlar undan kichik, o'ng qism daraxtdagilar esa undan katta bo'lishi kerak.", "en": "That's precisely the BST's defining property: for every node, all values in its left subtree are smaller and all values in its right subtree are larger." }
+        },
+        {
+          "q": { "uz": "BST muvozanatlanmagan (masalan, elementlar tartiblangan holda qo'shilgan) bo'lsa, qidiruv murakkabligi qanday bo'lib qoladi?", "en": "If a BST is unbalanced (e.g., elements inserted in sorted order), what does search complexity degrade to?" },
+          "options": [
+            { "uz": "O(1)", "en": "O(1)" },
+            { "uz": "O(log n)", "en": "O(log n)" },
+            { "uz": "O(n)", "en": "O(n)" },
+            { "uz": "Murakkablik o'zgarmaydi", "en": "The complexity stays the same" }
+          ],
+          "correct": 2,
+          "explanation": { "uz": "Tartiblangan holda ketma-ket qo'shilgan elementlar daraxtni aslida bog'langan ro'yxatga aylantiradi, shuning uchun qidiruv O(n) bo'lib qoladi.", "en": "Elements inserted in already-sorted order turn the tree into what is effectively a linked list, so search degrades to O(n)." }
+        },
+        {
+          "q": { "uz": "BST da inorder aylanib chiqish (traversal) natijasi nima beradi?", "en": "What does an inorder traversal of a BST produce?" },
+          "options": [
+            { "uz": "Tasodifiy tartibdagi qiymatlar", "en": "Values in random order" },
+            { "uz": "Tartiblangan (o'sish tartibida) qiymatlar ketma-ketligi", "en": "Values in sorted (ascending) order" },
+            { "uz": "Faqat barg tugunlar", "en": "Only the leaf nodes" },
+            { "uz": "Faqat ildiz tugun", "en": "Only the root node" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "Inorder (chap-o'zi-o'ng) tartibida BST tugunlarini aylanib chiqish har doim qiymatlarni o'sish tartibida beradi.", "en": "Visiting a BST's nodes in inorder (left-self-right) order always yields the values in ascending sorted order." }
+        },
+        {
+          "q": { "uz": "BST'dan ikkita farzandga ega bo'lgan tugunni o'chirishda odatda nima qilinadi?", "en": "When deleting a BST node that has two children, what is typically done?" },
+          "options": [
+            { "uz": "Butun quyi daraxt o'chirib tashlanadi", "en": "The entire subtree is deleted" },
+            { "uz": "Tugun o'zgarmasdan qoldiriladi", "en": "The node is left unchanged" },
+            { "uz": "Inorder o'rinbosari (o'ng quyi daraxtdagi eng kichik qiymat) bilan almashtiriladi", "en": "It's replaced with its inorder successor (the smallest value in its right subtree)" },
+            { "uz": "Butun daraxt qayta quriladi", "en": "The whole tree is rebuilt from scratch" }
+          ],
+          "correct": 2,
+          "explanation": { "uz": "Ikki farzandli tugun o'chirilganda, tartib xususiyatini saqlash uchun uning qiymati inorder o'rinbosari bilan almashtiriladi, so'ng o'sha o'rinbosar (odatda barg) o'chiriladi.", "en": "To preserve the ordering property, a node with two children has its value replaced by its inorder successor, and that successor (usually a leaf) is then removed instead." }
+        }
+      ]
+    },
+
+    {
+      "id": "data-structures-06-graphs",
+      "title": { "uz": "Graflar va ularning tasvirlanishi", "en": "Graphs and Their Representation" },
+      "summary": {
+        "uz": "Cho'qqi va qirralardan iborat eng umumiy tuzilmani, uni tasvirlashning ikki usulini va BFS/DFS farqini o'rganamiz.",
+        "en": "We study the most general structure — vertices and edges — its two main representations, and the difference between BFS and DFS."
+      },
+      "blocks": [
+        { "type": "p", "text": {
+          "uz": "**Graf (graph)** — ob'ektlar (**cho'qqilar / vertices**) va ular orasidagi bog'lanishlar (**qirralar / edges**)dan iborat eng umumiy ma'lumotlar tuzilmasi. Daraxt aslida grafning maxsus holati (siklsiz, bitta ildizli graf), lekin graf undan ancha kengroq — cho'qqilar orasida istalgan sondagi va istalgan yo'nalishdagi bog'lanishlar bo'lishi mumkin.",
+          "en": "A **graph** is the most general data structure: it consists of **vertices** (objects) and **edges** (connections between them). A tree is actually a special case of a graph (acyclic, single-rooted), but a graph is far more general — vertices can have any number of connections in any direction."
+        }},
+        { "type": "h3", "text": { "uz": "Graf turlari", "en": "Types of graphs" } },
+        { "type": "code", "code": "Undirected graph:              Directed graph (digraph):\n    A --- B                        A --> B\n    |     |                        ^     |\n    |     |                        |     v\n    C --- D                        C <-- D" },
+        { "type": "ul", "items": [
+          { "uz": "**Yo'naltirilmagan (undirected)** — qirra ikki tomonlama bog'lanishni bildiradi (do'stlik: agar A B ning do'sti bo'lsa, B ham A ning do'sti).", "en": "**Undirected** — an edge represents a mutual connection (friendship: if A is B's friend, B is also A's friend)." },
+          { "uz": "**Yo'naltirilgan (directed / digraph)** — qirra faqat bir tomonga yo'naltirilgan (Instagram'da follow qilish: A B ni kuzatishi shart emas B ham A ni kuzatsin).", "en": "**Directed (digraph)** — an edge points in only one direction (following on Instagram: A following B doesn't mean B follows A)." },
+          { "uz": "**Vaznli (weighted)** — har bir qirra qandaydir \"narx\" yoki \"masofa\"ga ega (masalan, shaharlar orasidagi masofa).", "en": "**Weighted** — each edge carries a \"cost\" or \"distance\" (e.g., the distance between cities)." },
+          { "uz": "**Vaznsiz (unweighted)** — qirralar faqat bog'lanish borligini bildiradi, hech qanday qo'shimcha qiymatsiz.", "en": "**Unweighted** — edges simply indicate a connection exists, with no extra value attached." }
+        ]},
+        { "type": "p", "text": {
+          "uz": "Vaznli graf misoli — shaharlar orasidagi masofalarni ifodalovchi tarmoq:",
+          "en": "An example of a weighted graph — a network representing distances between cities:"
+        }},
+        { "type": "code", "code": "Weighted graph (distances between cities, in km):\n\n      (Tashkent)\n       /      \\\n    120km     280km\n     /            \\\n (Samarkand)---310km---(Bukhara)" },
+        { "type": "h3", "text": { "uz": "Graflarni tasvirlash usullari", "en": "Ways to represent a graph" } },
+        { "type": "p", "text": { "uz": "Grafni kompyuter xotirasida saqlashning ikki asosiy usuli mavjud.", "en": "There are two main ways to store a graph in memory." } },
+        { "type": "h4", "text": { "uz": "1. Qo'shnilik matritsasi (Adjacency Matrix)", "en": "1. Adjacency Matrix" } },
+        { "type": "p", "text": {
+          "uz": "N ta cho'qqiga ega graf uchun N x N o'lchamli ikki o'lchamli massiv quriladi: `matrix[i][j] = 1` agar i va j orasida qirra bo'lsa, aks holda 0.",
+          "en": "For a graph with N vertices, build an N x N two-dimensional array: `matrix[i][j] = 1` if there is an edge between i and j, otherwise 0."
+        }},
+        { "type": "code", "code": "Graph: A -- B\n       |    |\n       C -- D\n\n     A  B  C  D\n  A [0, 1, 1, 0]\n  B [1, 0, 0, 1]\n  C [1, 0, 0, 1]\n  D [0, 1, 1, 0]" },
+        { "type": "ul", "items": [
+          { "uz": "Ikki cho'qqi orasida qirra bor-yo'qligini tekshirish — O(1).", "en": "Checking whether an edge exists between two vertices — O(1)." },
+          { "uz": "Xotira sarfi — O(V²) (V — cho'qqilar soni), hatto qirralar kam bo'lsa ham.", "en": "Memory usage — O(V²) (V = number of vertices), even if edges are few." },
+          { "uz": "Barcha qo'shnilarni topish — O(V) (butun qatorni ko'rib chiqish kerak).", "en": "Finding all neighbors — O(V) (must scan an entire row)." }
+        ]},
+        { "type": "h4", "text": { "uz": "2. Qo'shnilik ro'yxati (Adjacency List)", "en": "2. Adjacency List" } },
+        { "type": "p", "text": {
+          "uz": "Har bir cho'qqi uchun faqat uning haqiqiy qo'shnilari ro'yxati (odatda bog'langan ro'yxat yoki massiv) saqlanadi:",
+          "en": "For each vertex, store only a list of its actual neighbors (typically a linked list or array):"
+        }},
+        { "type": "code", "code": "A: [B, C]\nB: [A, D]\nC: [A, D]\nD: [B, C]\n\nWeighted version (city graph from above):\nTashkent:  [(Samarkand, 120), (Bukhara, 280)]\nSamarkand: [(Tashkent, 120), (Bukhara, 310)]\nBukhara:   [(Tashkent, 280), (Samarkand, 310)]" },
+        { "type": "ul", "items": [
+          { "uz": "Xotira sarfi — O(V + E) (V — cho'qqilar, E — qirralar soni) — siyrak (kam qirrali) graflar uchun ancha tejamli.", "en": "Memory usage — O(V + E) (V = vertices, E = edges) — much more efficient for sparse (few-edge) graphs." },
+          { "uz": "Barcha qo'shnilarni topish — o'sha cho'qqining ro'yxati uzunligiga teng, odatda ancha tez.", "en": "Finding all neighbors — proportional to that vertex's list length, typically fast." },
+          { "uz": "Ikki cho'qqi orasida qirra borligini tekshirish — O(daraja) — matritsadan sekinroq, lekin real hayotdagi ko'p graflar (masalan, ijtimoiy tarmoqlar) siyrak bo'lgani uchun bu deyarli muammo emas.", "en": "Checking whether an edge exists between two vertices — O(degree) — slower than the matrix, but most real-world graphs (e.g., social networks) are sparse, so this is rarely an issue." }
+        ]},
+        { "type": "table", "headers": { "uz": ["Xususiyat", "Qo'shnilik matritsasi", "Qo'shnilik ro'yxati"], "en": ["Property", "Adjacency matrix", "Adjacency list"] }, "rows": [
+          { "uz": ["Xotira", "O(V²)", "O(V + E)"], "en": ["Memory", "O(V²)", "O(V + E)"] },
+          { "uz": ["Qirra borligini tekshirish", "O(1)", "O(daraja)"], "en": ["Check if edge exists", "O(1)", "O(degree)"] },
+          { "uz": ["Barcha qo'shnilarni sanash", "O(V)", "O(daraja)"], "en": ["List all neighbors", "O(V)", "O(degree)"] },
+          { "uz": ["Qachon yaxshi", "Zich (dense) graflar uchun", "Siyrak (sparse) graflar uchun"], "en": ["Best for", "Dense graphs", "Sparse graphs"] }
+        ]},
+        { "type": "h3", "text": { "uz": "Kod misoli: qo'shnilik ro'yxati (psevdokod)", "en": "Code example: adjacency list (pseudocode)" } },
+        { "type": "code", "code": "graph = {\n    'A': ['B', 'C'],\n    'B': ['A', 'D'],\n    'C': ['A', 'D'],\n    'D': ['B', 'C'],\n}\n\nfunction get_neighbors(graph, node):\n    return graph.get(node, [])\n\nprint(get_neighbors(graph, 'A'))   # ['B', 'C']" },
+        { "type": "h3", "text": { "uz": "Graflarni aylanib chiqish: BFS va DFS", "en": "Traversing graphs: BFS vs. DFS" } },
+        { "type": "p", "text": {
+          "uz": "Graf tugunlarini tashrif buyurishning ikki asosiy algoritmi bor — **DFS (chuqurlik bo'yicha qidiruv)**, u stek (yoki rekursiya) yordamida amalga oshiriladi, va **BFS (kenglik bo'yicha qidiruv)**, u navbat yordamida amalga oshiriladi. DFS avval bir yo'nalishda imkon qadar chuqur kirib boradi, BFS esa qatlam-qatlam, kengroq tarzda tekshiradi:",
+          "en": "There are two main algorithms for visiting graph nodes — **DFS (depth-first search)**, implemented using a stack (or recursion), and **BFS (breadth-first search)**, implemented using a queue. DFS dives as deep as possible in one direction first, while BFS explores layer by layer, breadth first:"
+        }},
+        { "type": "code", "code": "DFS(graph, start):                      BFS(graph, start):\n    stack = [start]                         queue = [start]\n    visited = {}                            visited = {start}\n    while stack is not empty:                while queue is not empty:\n        node = stack.pop()                       node = queue.dequeue()\n        if node not in visited:                  process(node)\n            visited.add(node)                     for neighbor in graph[node]:\n            process(node)                             if neighbor not in visited:\n            for neighbor in graph[node]:                  visited.add(neighbor)\n                stack.push(neighbor)                      queue.enqueue(neighbor)\n\nDFS goes deep first (uses a stack)      BFS goes wide first, layer by layer (uses a queue)" },
+        { "type": "p", "text": {
+          "uz": "Bu algoritmlar \"Algoritmlar\" modulida batafsil o'rganiladi — hozircha shuni bilish kifoyaki, ularning ikkalasi ham yuqorida ko'rgan stek va navbat tuzilmalariga asoslanadi. BFS odatda **eng qisqa yo'lni (vaznsiz grafda)** topish uchun, DFS esa **siklni aniqlash** yoki **barcha yo'llarni sanab chiqish** kabi vazifalar uchun qulayroq.",
+          "en": "These algorithms are covered in depth in the Algorithms module — for now, it's enough to know that both build directly on the stack and queue structures covered earlier. BFS is typically better suited for finding the **shortest path (in an unweighted graph)**, while DFS is more convenient for tasks like **cycle detection** or **enumerating all paths**."
+        }},
+        { "type": "h3", "text": { "uz": "Sikllar va bog'langanlik", "en": "Cycles and connectivity" } },
+        { "type": "p", "text": {
+          "uz": "**Sikl (cycle)** — bir cho'qqidan boshlanib, qirralar bo'ylab yurib, o'sha cho'qqiga qaytib kelish mumkin bo'lgan yo'l. Siklsiz graf **asiklik (acyclic)** deb ataladi — daraxt aynan shu turdagi grafning maxsus holati. Graf **bog'langan (connected)** deyiladi, agar undagi istalgan ikki cho'qqi orasida qandaydir yo'l mavjud bo'lsa; aks holda u bir nechta \"bo'lak (component)\"larga ajraladi.",
+          "en": "A **cycle** is a path that starts at a vertex, follows edges, and returns to that same vertex. A graph with no cycles is called **acyclic** — a tree is exactly this kind of graph. A graph is called **connected** if there's some path between any two of its vertices; otherwise it splits into multiple \"components.\""
+        }},
+        { "type": "h3", "text": { "uz": "Real hayotdagi qo'llanilishi", "en": "Real-world uses" } },
+        { "type": "ul", "items": [
+          { "uz": "Ijtimoiy tarmoqlar — foydalanuvchilar cho'qqilar, do'stlik/follow qirralar.", "en": "Social networks — users are vertices, friendships/follows are edges." },
+          { "uz": "Xaritalar va navigatsiya — shaharlar/chorrahalar cho'qqilar, yo'llar vaznli qirralar (Google Maps'dagi eng qisqa yo'lni topish).", "en": "Maps and navigation — cities/intersections are vertices, roads are weighted edges (finding the shortest route on Google Maps)." },
+          { "uz": "Internet va tarmoq marshrutlash — routerlar cho'qqilar, ulanishlar qirralar.", "en": "The internet and network routing — routers are vertices, connections are edges." },
+          { "uz": "Bog'liqliklar grafigi (dependency graph) — dasturiy paketlar orasidagi bog'liqliklar (masalan, npm, pip paketlari).", "en": "Dependency graphs — dependencies between software packages (e.g., npm, pip packages)." },
+          { "uz": "Tavsiya tizimlari — foydalanuvchi va mahsulotlar orasidagi bog'lanishlar.", "en": "Recommendation systems — connections between users and products." }
+        ]},
+        { "type": "callout", "variant": "tip", "title": { "uz": "Qachon qaysi tasvirlashni tanlash kerak?", "en": "Which representation to choose?" }, "text": {
+          "uz": "Agar grafingizda qirralar soni cho'qqilar soniga nisbatan kam bo'lsa (siyrak graf — masalan, ijtimoiy tarmoq), qo'shnilik ro'yxatini tanlang — xotira tejaladi. Agar deyarli har bir juft cho'qqi orasida qirra bo'lsa (zich graf) va tez-tez \"bu ikkisi bog'langanmi?\" savolini berish kerak bo'lsa, qo'shnilik matritsasi qulayroq.",
+          "en": "If your graph has far fewer edges than the maximum possible (a sparse graph — e.g., a social network), choose an adjacency list — it saves memory. If nearly every pair of vertices is connected (a dense graph) and you frequently need to ask \"are these two connected?\", an adjacency matrix is more convenient."
+        }}
+      ],
+      "keyTerms": [
+        { "term": { "uz": "Cho'qqi (vertex)", "en": "Vertex" }, "definition": { "uz": "Grafdagi bitta ob'ekt yoki tugun.", "en": "A single object or node in a graph." } },
+        { "term": { "uz": "Qirra (edge)", "en": "Edge" }, "definition": { "uz": "Ikki cho'qqi orasidagi bog'lanish.", "en": "A connection between two vertices." } },
+        { "term": { "uz": "Qo'shnilik matritsasi (adjacency matrix)", "en": "Adjacency matrix" }, "definition": { "uz": "Grafni V x V o'lchamli ikki o'lchamli massiv sifatida tasvirlash usuli.", "en": "A way to represent a graph as a V x V two-dimensional array." } },
+        { "term": { "uz": "Qo'shnilik ro'yxati (adjacency list)", "en": "Adjacency list" }, "definition": { "uz": "Har bir cho'qqi uchun uning qo'shnilari ro'yxatini saqlash orqali grafni tasvirlash usuli.", "en": "A way to represent a graph by storing each vertex's list of neighbors." } },
+        { "term": { "uz": "BFS (kenglik bo'yicha qidiruv)", "en": "BFS (breadth-first search)" }, "definition": { "uz": "Navbat yordamida grafni qatlam-qatlam aylanib chiquvchi algoritm.", "en": "An algorithm that traverses a graph layer by layer using a queue." } },
+        { "term": { "uz": "DFS (chuqurlik bo'yicha qidiruv)", "en": "DFS (depth-first search)" }, "definition": { "uz": "Stek (yoki rekursiya) yordamida bir yo'nalishda imkon qadar chuqur kiruvchi algoritm.", "en": "An algorithm that dives as deep as possible in one direction using a stack (or recursion)." } }
+      ],
+      "exercises": [
+        { "prompt": { "uz": "5 ta cho'qqi va 4 ta qirraga ega bog'langan (connected) grafni chizing va uning qo'shnilik ro'yxatini yozing.", "en": "Draw a connected graph with 5 vertices and 4 edges, and write out its adjacency list." }, "hint": { "uz": "Bog'langan graf uchun har bir cho'qqidan kamida bitta qirra chiqishi kerak.", "en": "For the graph to be connected, every vertex needs at least one edge reaching it." } },
+        { "prompt": { "uz": "Yuqoridagi mashqda hosil bo'lgan graf uchun, biror cho'qqidan boshlab BFS va DFS orqali tashrif buyurish tartibini qo'lda yozing.", "en": "For the graph from the exercise above, manually trace the visiting order produced by BFS and by DFS starting from some vertex." } },
+        { "prompt": { "uz": "Nima uchun zich (dense) graf uchun qo'shnilik matritsasi, siyrak (sparse) graf uchun esa qo'shnilik ro'yxati afzalroq? O'z so'zlaringiz bilan tushuntiring.", "en": "Why is an adjacency matrix preferable for a dense graph, while an adjacency list is preferable for a sparse graph? Explain in your own words." } }
+      ],
+      "quiz": [
+        {
+          "q": { "uz": "Yo'naltirilgan (directed) va yo'naltirilmagan (undirected) graf o'rtasidagi farq nima?", "en": "What is the difference between a directed and an undirected graph?" },
+          "options": [
+            { "uz": "Yo'naltirilgan grafda qirralar faqat bir tomonga ishora qiladi, yo'naltirilmaganda ikki tomonlama", "en": "In a directed graph, edges point one way; in an undirected graph, edges are mutual" },
+            { "uz": "Yo'naltirilmagan graf faqat bitta cho'qqiga ega bo'ladi", "en": "An undirected graph can only have one vertex" },
+            { "uz": "Ular bir xil narsa, faqat nomi boshqacha", "en": "They are the same thing, just named differently" },
+            { "uz": "Yo'naltirilgan grafda qirralar bo'lmaydi", "en": "A directed graph has no edges" }
+          ],
+          "correct": 0,
+          "explanation": { "uz": "Yo'naltirilgan grafda har bir qirra faqat bir yo'nalishni bildiradi (masalan, follow qilish), yo'naltirilmagan grafda esa qirra ikki tomonlama bog'lanishni anglatadi (masalan, do'stlik).", "en": "In a directed graph, each edge represents a one-way relationship (e.g., following someone); in an undirected graph, an edge represents a mutual connection (e.g., friendship)." }
+        },
+        {
+          "q": { "uz": "Siyrak (sparse) graf uchun qaysi tasvirlash usuli xotira jihatidan samaraliroq?", "en": "For a sparse graph, which representation is more memory-efficient?" },
+          "options": [
+            { "uz": "Qo'shnilik matritsasi (adjacency matrix)", "en": "Adjacency matrix" },
+            { "uz": "Qo'shnilik ro'yxati (adjacency list)", "en": "Adjacency list" },
+            { "uz": "Ikkalasi ham bir xil xotira sarflaydi", "en": "Both use exactly the same memory" },
+            { "uz": "Hech biri, graf umuman saqlanmaydi", "en": "Neither — a graph can't be stored at all" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "Qo'shnilik ro'yxati O(V + E) xotira sarflaydi, bu siyrak graflarda O(V²) sarflovchi matritsadan ancha kam.", "en": "An adjacency list uses O(V + E) memory, which is far less than a matrix's O(V²) when the graph is sparse." }
+        },
+        {
+          "q": { "uz": "Qo'shnilik matritsasida ikki cho'qqi orasida qirra borligini tekshirish qanday murakkablikka ega?", "en": "In an adjacency matrix, what is the complexity of checking whether an edge exists between two vertices?" },
+          "options": [
+            { "uz": "O(V)", "en": "O(V)" },
+            { "uz": "O(1)", "en": "O(1)" },
+            { "uz": "O(V²)", "en": "O(V²)" },
+            { "uz": "O(log V)", "en": "O(log V)" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "matrix[i][j] elementiga bevosita murojaat qilish yetarli, shuning uchun bu tekshiruv O(1) da bajariladi.", "en": "It's enough to directly access matrix[i][j], so this check runs in O(1)." }
+        },
+        {
+          "q": { "uz": "BFS va DFS o'rtasidagi asosiy farq nima?", "en": "What is the key difference between BFS and DFS?" },
+          "options": [
+            { "uz": "BFS navbat yordamida qatlam-qatlam, DFS stek yordamida chuqurlikka qarab yuradi", "en": "BFS uses a queue to go layer by layer, while DFS uses a stack to go deep first" },
+            { "uz": "BFS faqat daraxtlarda, DFS faqat graflarda ishlaydi", "en": "BFS only works on trees, DFS only works on graphs" },
+            { "uz": "Ikkalasi ham bir xil tartibda tugunlarga tashrif buyuradi", "en": "Both visit nodes in exactly the same order" },
+            { "uz": "DFS har doim eng qisqa yo'lni topadi, BFS esa topa olmaydi", "en": "DFS always finds the shortest path, while BFS cannot" }
+          ],
+          "correct": 0,
+          "explanation": { "uz": "BFS navbatga asoslanib grafni qatlam-qatlam kengroq tarzda, DFS esa stekka (yoki rekursiyaga) asoslanib bir yo'nalishda imkon qadar chuqur tekshiradi.", "en": "BFS relies on a queue to explore the graph breadth-first, layer by layer, while DFS relies on a stack (or recursion) to dive as deep as possible in one direction first." }
+        }
+      ]
+    }
+  ]
+}

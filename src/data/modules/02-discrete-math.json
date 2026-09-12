@@ -1,0 +1,841 @@
+{
+  "id": "discrete-math",
+  "order": 2,
+  "icon": "🔢",
+  "title": { "uz": "Diskret matematika", "en": "Discrete Mathematics" },
+  "description": {
+    "uz": "Mantiq, to'plamlar, funksiyalar, kombinatorika, graflar va matematik induksiya — algoritmlar va dasturlashning matematik tili bilan chuqur tanishing.",
+    "en": "Logic, sets, functions, combinatorics, graphs, and mathematical induction — a deep dive into the mathematical language behind algorithms and programming."
+  },
+  "lessons": [
+    {
+      "id": "discrete-math-01-propositional-logic",
+      "title": { "uz": "Mantiq va mulohazalar algebrasi", "en": "Propositional Logic" },
+      "summary": {
+        "uz": "Mulohazalar, mantiqiy bog'lovchilar va chinlik jadvallari — har bir `if` shartining matematik asosini o'rganamiz.",
+        "en": "Propositions, logical connectives, and truth tables — the mathematical foundation behind every `if` statement you write."
+      },
+      "blocks": [
+        { "type": "p", "text": {
+          "uz": "Mantiq (logic) — bu fikrlash qoidalarini aniq va rasmiy tarzda ifodalash usuli. Diskret matematikaning bu bo'limi **mulohazalar algebrasi (propositional logic)** deb ataladi va u dasturlashning eng chuqur qatlamida — har bir `if` shart, har bir bulean o'zgaruvchi, hatto protsessor sxemasining o'zida ham — yashiringan. Bu darsda biz mulohazalarni qanday tuzish, ularni chinlik jadvallari orqali tahlil qilish va formulalarni soddalashtirishni o'rganamiz.",
+          "en": "Logic is the formal, precise way of expressing the rules of reasoning. This branch of discrete mathematics is called **propositional logic**, and it hides in the deepest layer of programming — inside every `if` statement, every boolean variable, and even inside processor circuits themselves. In this lesson we'll learn how to build propositions, analyze them with truth tables, and simplify logical formulas."
+        }},
+        { "type": "h3", "text": { "uz": "Mulohaza nima?", "en": "What is a proposition?" } },
+        { "type": "p", "text": {
+          "uz": "Mulohaza (proposition) — bu yoki rost (true), yoki yolg'on (false) bo'lgan, lekin ikkalasi bir vaqtda bo'la olmaydigan gap. Masalan, \"7 — tub son\" mulohaza (rost), \"Toshkent — Fransiya poytaxti\" ham mulohaza (yolg'on). Lekin \"Bugun ob-havo qanday?\" mulohaza emas, chunki u rost yoki yolg'on bo'la olmaydi — bu savol. Xuddi shunday, \"x + 1 = 5\" ham o'z-o'zidan mulohaza emas, chunki x qiymati aniq emas (bunga *predikat* deyiladi va u keyingi darsdagi funksiyalar mavzusiga yaqin turadi).",
+          "en": "A proposition is a statement that is either true or false, but never both at once. For example, \"7 is a prime number\" is a proposition (true), and \"Tashkent is the capital of France\" is also a proposition (false). But \"What's the weather like today?\" is not a proposition, since it cannot be true or false — it's a question. Similarly, \"x + 1 = 5\" is not a proposition by itself, since x isn't fixed (this is called a *predicate*, and it's closely related to the functions we study in the next lesson)."
+        }},
+        { "type": "p", "text": {
+          "uz": "Mulohazalarni odatda kichik harflar (p, q, r) bilan belgilaymiz. Bunday belgilash bizga uzun gaplarni qisqa simvollar bilan ifodalash va ular ustida amallar bajarish imkonini beradi — xuddi dasturlashda uzun ifodalarni o'zgaruvchiga saqlaganimizdek.",
+          "en": "We usually denote propositions with lowercase letters like p, q, r. This notation lets us express long statements as short symbols and perform operations on them — much like storing a long expression in a variable in code."
+        }},
+        { "type": "h3", "text": { "uz": "Asosiy mantiqiy amallar", "en": "Basic logical connectives" } },
+        { "type": "p", "text": { "uz": "Oddiy mulohazalardan murakkabroq mulohazalar tuzish uchun mantiqiy bog'lovchilar (logical connectives) ishlatiladi:", "en": "Logical connectives combine simple propositions into more complex ones:" } },
+        { "type": "ul", "items": [
+          { "uz": "**Inkor (NOT, ¬p)** — p ning teskarisi. Agar p rost bo'lsa, ¬p yolg'on.", "en": "**Negation (NOT, ¬p)** — the opposite of p. If p is true, ¬p is false." },
+          { "uz": "**Konyunksiya (AND, p ∧ q)** — faqat ikkalasi ham rost bo'lganda rost.", "en": "**Conjunction (AND, p ∧ q)** — true only when both are true." },
+          { "uz": "**Dizyunksiya (OR, p ∨ q)** — kamida bittasi rost bo'lganda rost.", "en": "**Disjunction (OR, p ∨ q)** — true when at least one is true." },
+          { "uz": "**Implikatsiya (IF...THEN, p → q)** — \"agar p bo'lsa, u holda q\" degani. Faqat p rost va q yolg'on bo'lgandagina yolg'on bo'ladi.", "en": "**Implication (IF...THEN, p → q)** — means \"if p, then q.\" It is false only when p is true and q is false." },
+          { "uz": "**Ekvivalentlik (IFF, p ↔ q)** — p va q bir xil qiymatga ega bo'lganda rost.", "en": "**Biconditional (IFF, p ↔ q)** — true when p and q share the same value." }
+        ]},
+        { "type": "h3", "text": { "uz": "Chinlik jadvali (truth table)", "en": "Truth tables" } },
+        { "type": "p", "text": { "uz": "Har bir amalning barcha mumkin bo'lgan holatlarini ko'rsatuvchi jadval — chinlik jadvali deyiladi. n ta mulohaza uchun 2ⁿ ta qator kerak bo'ladi (chunki har bir mulohaza 2 ta qiymat qabul qilishi mumkin):", "en": "A table listing every possible combination of values for an operation is called a truth table. For n propositions we need 2ⁿ rows, since each proposition can independently take 2 values:" } },
+        { "type": "table", "headers": { "uz": ["p", "q", "¬p", "p ∧ q", "p ∨ q", "p → q", "p ↔ q"], "en": ["p", "q", "¬p", "p ∧ q", "p ∨ q", "p → q", "p ↔ q"] }, "rows": [
+          { "uz": ["R", "R", "Y", "R", "R", "R", "R"], "en": ["T", "T", "F", "T", "T", "T", "T"] },
+          { "uz": ["R", "Y", "Y", "Y", "R", "Y", "Y"], "en": ["T", "F", "F", "F", "T", "F", "F"] },
+          { "uz": ["Y", "R", "R", "Y", "R", "R", "Y"], "en": ["F", "T", "T", "F", "T", "T", "F"] },
+          { "uz": ["Y", "Y", "R", "Y", "Y", "R", "R"], "en": ["F", "F", "T", "F", "F", "T", "T"] }
+        ]},
+        { "type": "callout", "variant": "tip", "title": { "uz": "Implikatsiyani tushunish", "en": "Understanding implication" }, "text": {
+          "uz": "(R = rost, Y = yolg'on). Implikatsiya qatoriga alohida e'tibor bering: p yolg'on bo'lsa, p → q har doim rost hisoblanadi — bu ko'plab boshlovchilarni ajablantiradi, lekin mantiqan to'g'ri: \"Agar men parvoz qilsam, Yer yassi\" gapi rost hisoblanadi, chunki shart (men parvoz qilaman) hech qachon bajarilmagan. Dasturlashda buni shunday tasavvur qiling: `if (false) { anythingHappensHere(); }` bloki hech qachon ishga tushmaydi, shuning uchun uning ichida nima yozilishidan qat'i nazar, butun `if` operatori \"nosoz\" (yolg'on) emas.",
+          "en": "(T = true, F = false). Pay special attention to the implication row: when p is false, p → q is always considered true — this surprises many beginners, but it makes logical sense: \"If I can fly, then the Earth is flat\" is considered true, because the condition (I can fly) is never satisfied. In programming terms, think of it this way: an `if (false) { anythingHappensHere(); }` block never runs, so whatever is written inside it never makes the whole statement \"broken\" (false)."
+        }},
+        { "type": "h3", "text": { "uz": "Amallar ustuvorligi (operator precedence)", "en": "Operator precedence" } },
+        { "type": "p", "text": {
+          "uz": "Xuddi arifmetikada `*` ni `+` dan oldin bajarganimiz kabi, mantiqiy amallarning ham ustuvorlik tartibi bor: **¬** (eng kuchli) → **∧** → **∨** → **→** → **↔** (eng kuchsiz). Noaniqlikni oldini olish uchun murakkab ifodalarda qavslardan foydalanish tavsiya etiladi — bu aynan dasturlash tillaridagi `&&`, `||`, `!` ustuvorligiga o'xshaydi.",
+          "en": "Just like arithmetic evaluates `*` before `+`, logical operators also have a precedence order: **¬** (highest) → **∧** → **∨** → **→** → **↔** (lowest). To avoid ambiguity in complex expressions, it's best practice to use parentheses — exactly as you would with `&&`, `||`, and `!` in a programming language."
+        }},
+        { "type": "code", "code": "Ifoda: ¬p ∨ q ∧ r\n\nUstuvorlik bo'yicha bu quyidagicha o'qiladi:\n(¬p) ∨ (q ∧ r)\n\nAgar p = Y (false), q = R (true), r = Y (false):\n¬p = R\nq ∧ r = R ∧ Y = Y\n¬p ∨ (q ∧ r) = R ∨ Y = R  ->  natija: rost (true)" },
+        { "type": "h3", "text": { "uz": "Tavtologiya, ziddiyat va qoniqtiriluvchi formulalar", "en": "Tautologies, contradictions, and satisfiable formulas" } },
+        { "type": "p", "text": {
+          "uz": "Agar mulohaza barcha kiritilgan qiymatlarda doim rost bo'lsa — bu **tavtologiya** (masalan, p ∨ ¬p). Agar u doim yolg'on bo'lsa — **ziddiyat (contradiction)** (masalan, p ∧ ¬p). Agar formula kamida bitta holatda rost bo'lsa — u **qoniqtiriluvchi (satisfiable)** deyiladi (masalan, p ∧ q — bu p=R, q=R holatida rost). Bu tushunchalar dasturlarda \"har doim true qaytaruvchi shart\" (ortiqcha, keraksiz kod) yoki \"hech qachon bajarilmaydigan kod bo'lagi\" (dead code, masalan `if (x > 5 && x < 3)`) ni aniqlashda muhim.",
+          "en": "If a proposition is always true no matter the input values, it's called a **tautology** (e.g., p ∨ ¬p). If it's always false, it's a **contradiction** (e.g., p ∧ ¬p). If a formula is true for at least one assignment of values, it's called **satisfiable** (e.g., p ∧ q is true when p=T, q=T). These ideas matter in programming for spotting a condition that \"always returns true\" (redundant, unnecessary code) or a block of code that can \"never execute\" (dead code, e.g. `if (x > 5 && x < 3)`)."
+        }},
+        { "type": "h3", "text": { "uz": "Amaliy misol: De Morgan qonunini isbotlash", "en": "Worked example: proving De Morgan's law" } },
+        { "type": "p", "text": {
+          "uz": "Ikki formulaning **teng kuchli (logically equivalent)** ekanligini isbotlashning eng ishonchli usuli — ularning chinlik jadvallarini solishtirish: agar barcha qatorlarda ustunlar mos kelsa, formulalar teng kuchli. Buni ¬(p ∧ q) va ¬p ∨ ¬q uchun tekshiramiz:",
+          "en": "The most reliable way to prove two formulas are **logically equivalent** is to compare their truth tables: if the columns match in every row, the formulas are equivalent. Let's verify this for ¬(p ∧ q) and ¬p ∨ ¬q:"
+        }},
+        { "type": "ol", "items": [
+          { "uz": "p va q uchun barcha 4 ta kombinatsiyani yozamiz.", "en": "List all 4 combinations of p and q." },
+          { "uz": "Har bir qator uchun p ∧ q, so'ng uning inkori ¬(p ∧ q) ni hisoblaymiz.", "en": "For each row, compute p ∧ q, then its negation ¬(p ∧ q)." },
+          { "uz": "Har bir qator uchun ¬p, ¬q, va ¬p ∨ ¬q ni hisoblaymiz.", "en": "For each row, compute ¬p, ¬q, and ¬p ∨ ¬q." },
+          { "uz": "Ikkita natija ustunini (¬(p ∧ q) va ¬p ∨ ¬q) solishtiramiz — agar ular har bir qatorda bir xil bo'lsa, formulalar teng kuchli.", "en": "Compare the two result columns (¬(p ∧ q) and ¬p ∨ ¬q) — if they match on every row, the formulas are equivalent." }
+        ]},
+        { "type": "table", "headers": { "uz": ["p", "q", "p ∧ q", "¬(p ∧ q)", "¬p", "¬q", "¬p ∨ ¬q"], "en": ["p", "q", "p ∧ q", "¬(p ∧ q)", "¬p", "¬q", "¬p ∨ ¬q"] }, "rows": [
+          { "uz": ["R", "R", "R", "Y", "Y", "Y", "Y"], "en": ["T", "T", "T", "F", "F", "F", "F"] },
+          { "uz": ["R", "Y", "Y", "R", "Y", "R", "R"], "en": ["T", "F", "F", "T", "F", "T", "T"] },
+          { "uz": ["Y", "R", "Y", "R", "R", "Y", "R"], "en": ["F", "T", "F", "T", "T", "F", "T"] },
+          { "uz": ["Y", "Y", "Y", "R", "R", "R", "R"], "en": ["F", "F", "F", "T", "T", "T", "T"] }
+        ]},
+        { "type": "p", "text": {
+          "uz": "4-ustun (¬(p ∧ q)) va 7-ustun (¬p ∨ ¬q) har bir qatorda bir xil qiymatga ega — demak, formulalar isbotlandi: ¬(p ∧ q) ≡ ¬p ∨ ¬q.",
+          "en": "Column 4 (¬(p ∧ q)) and column 7 (¬p ∨ ¬q) match on every single row — so the identity is proven: ¬(p ∧ q) ≡ ¬p ∨ ¬q."
+        }},
+        { "type": "code", "code": "De Morgan qonunlari:\n¬(p ∧ q) ≡ ¬p ∨ ¬q\n¬(p ∨ q) ≡ ¬p ∧ ¬q\n\nQo'shimcha: distributivlik qonuni\np ∧ (q ∨ r) ≡ (p ∧ q) ∨ (p ∧ r)\np ∨ (q ∧ r) ≡ (p ∨ q) ∧ (p ∨ r)" },
+        { "type": "p", "text": {
+          "uz": "Masalan, \"agar (x > 0 va y > 0) bo'lmasa\" sharti \"x ≤ 0 yoki y ≤ 0\" shartiga teng. Bu qonun murakkab if shartlarini soddalashtirish yoki teskarisini (negation) yozishda juda foydali — masalan, `!(a && b)` ni `!a || !b` ga aylantirish kompilyator optimizatsiyalarida ham, qo'lda kod yozishda ham tez-tez uchraydi.",
+          "en": "For instance, \"not (x > 0 and y > 0)\" is equivalent to \"x ≤ 0 or y ≤ 0\". This law is extremely useful for simplifying complex if-conditions or writing their negation — turning `!(a && b)` into `!a || !b` shows up constantly, both in compiler optimizations and in everyday code."
+        }},
+        { "type": "callout", "variant": "warning", "title": { "uz": "Keng tarqalgan xato", "en": "Common mistake" }, "text": {
+          "uz": "Ko'p boshlovchilar p → q ning inkorini ¬p → ¬q deb noto'g'ri hisoblaydi. Aslida ¬p → ¬q — bu p → q ning **teskarisi (inverse)**, unga teng kuchli emas! p → q ning to'g'ri inkori: p ∧ ¬q (\"p rost, lekin q yolg'on\" holati). Shuningdek p → q ga teng kuchli formula uning **kontrapozitivi (contrapositive)**: ¬q → ¬p — bu esa amaliyotda tez-tez foydali bo'ladi.",
+          "en": "Many beginners incorrectly think the negation of p → q is ¬p → ¬q. In fact ¬p → ¬q is the **inverse** of p → q, and it is not logically equivalent to it! The correct negation of p → q is: p ∧ ¬q (\"p is true but q is false\"). What IS equivalent to p → q is its **contrapositive**: ¬q → ¬p — which is frequently useful in practice."
+        }},
+        { "type": "table", "headers": { "uz": ["Mantiqiy amal", "Python", "JavaScript/Java/C"], "en": ["Logical operator", "Python", "JavaScript/Java/C"] }, "rows": [
+          { "uz": ["¬p", "not p", "!p"], "en": ["¬p", "not p", "!p"] },
+          { "uz": ["p ∧ q", "p and q", "p && q"], "en": ["p ∧ q", "p and q", "p && q"] },
+          { "uz": ["p ∨ q", "p or q", "p || q"], "en": ["p ∨ q", "p or q", "p || q"] },
+          { "uz": ["p ↔ q", "p == q", "p === q"], "en": ["p ↔ q", "p == q", "p === q"] }
+        ]},
+        { "type": "callout", "variant": "note", "title": { "uz": "CS bilan bog'liqlik", "en": "Connection to CS" }, "text": {
+          "uz": "Har qanday `if`, `while`, yoki bulean o'zgaruvchi — bu mulohazalar algebrasining amaliy ko'rinishi. Protsessorning o'zi ham AND, OR, NOT mantiqiy elementlaridan (logic gates) tuzilgan — ya'ni bu mavzu nafaqat nazariy, balki apparat darajasida ham asosiy hisoblanadi. Tavtologiyalarni aniqlash statik tahlil vositalarida (linter'larda) \"bu shart har doim true\" degan ogohlantirishlarni berish uchun ishlatiladi.",
+          "en": "Every `if`, `while`, or boolean variable is a practical instance of propositional logic. The processor itself is built out of AND, OR, and NOT logic gates — so this topic is foundational not just in theory, but at the hardware level too. Detecting tautologies is exactly how static analysis tools (linters) generate warnings like \"this condition is always true.\""
+        }}
+      ],
+      "keyTerms": [
+        { "term": { "uz": "Mulohaza (proposition)", "en": "Proposition" }, "definition": { "uz": "Yoki rost, yoki yolg'on bo'lgan, aniq baholanadigan gap.", "en": "A statement that has a definite, unambiguous truth value — either true or false." } },
+        { "term": { "uz": "Mantiqiy bog'lovchi", "en": "Logical connective" }, "definition": { "uz": "Mulohazalarni birlashtirib, murakkabroq mulohaza hosil qiladigan amal (¬, ∧, ∨, →, ↔).", "en": "An operator (¬, ∧, ∨, →, ↔) that combines propositions into a more complex one." } },
+        { "term": { "uz": "Chinlik jadvali", "en": "Truth table" }, "definition": { "uz": "Mulohazaning barcha mumkin bo'lgan kirish qiymatlari uchun natijasini ko'rsatuvchi jadval.", "en": "A table showing the result of a proposition for every possible combination of input values." } },
+        { "term": { "uz": "Tavtologiya", "en": "Tautology" }, "definition": { "uz": "Barcha kirish qiymatlarida doim rost bo'lgan formula.", "en": "A formula that is always true regardless of its inputs' values." } },
+        { "term": { "uz": "Ziddiyat (contradiction)", "en": "Contradiction" }, "definition": { "uz": "Barcha kirish qiymatlarida doim yolg'on bo'lgan formula.", "en": "A formula that is always false regardless of its inputs' values." } },
+        { "term": { "uz": "Mantiqiy teng kuchlilik", "en": "Logical equivalence" }, "definition": { "uz": "Ikki formulaning barcha kirish qiymatlarida bir xil natija berishi (masalan, De Morgan qonunlari).", "en": "The property of two formulas producing identical results for every input combination (e.g., De Morgan's laws)." } }
+      ],
+      "exercises": [
+        { "prompt": { "uz": "(p → q) ∧ (q → p) formulasi uchun chinlik jadvalini tuzing va uni p ↔ q bilan solishtiring — ular teng kuchlimi?", "en": "Build a truth table for (p → q) ∧ (q → p) and compare it with p ↔ q — are they logically equivalent?" }, "hint": { "uz": "4 ta qator (p,q kombinatsiyalari) yetarli. Har bir qatorda ikkala formula natijasini hisoblang.", "en": "Four rows (combinations of p, q) are enough. Compute both formulas' results in each row." } },
+        { "prompt": { "uz": "\"Agar dastur kompilyatsiya qilinsa VA testlar o'tsa, deploy qilinadi\" degan qoidaning inkorini De Morgan qonuni yordamida tabiiy tilda yozing.", "en": "Using De Morgan's law, write the negation of the rule \"if the program compiles AND the tests pass, then it gets deployed\" in plain language." }, "hint": { "uz": "Avval qoidani p ∧ q → r ko'rinishida yozing, so'ng ¬(p ∧ q) qismini soddalashtiring.", "en": "First express the rule as p ∧ q → r, then simplify the ¬(p ∧ q) part." } },
+        { "prompt": { "uz": "p ∨ ¬p, p ∧ ¬p va p → p formulalarining har biri tavtologiya, ziddiyat yoki na u, na bu ekanligini aniqlang.", "en": "Determine whether each of p ∨ ¬p, p ∧ ¬p, and p → p is a tautology, a contradiction, or neither." } }
+      ],
+      "quiz": [
+        {
+          "q": { "uz": "Agar p yolg'on bo'lsa, p → q mulohazasining qiymati qanday bo'ladi?", "en": "When p is false, what is the value of p → q?" },
+          "options": [
+            { "uz": "Har doim rost", "en": "Always true" },
+            { "uz": "Har doim yolg'on", "en": "Always false" },
+            { "uz": "q ning qiymatiga bog'liq bo'lib qoladi", "en": "It still depends on q" },
+            { "uz": "Aniqlanmagan", "en": "Undefined" }
+          ],
+          "correct": 0,
+          "explanation": { "uz": "Implikatsiya faqat p rost va q yolg'on bo'lganda yolg'on bo'ladi. p yolg'on bo'lgan barcha boshqa holatlarda p → q avtomatik rost hisoblanadi — bu \"vacuous truth\" deb ataladi.", "en": "An implication is false only when p is true and q is false. Whenever p is false, p → q is automatically considered true — this is called \"vacuous truth.\"" }
+        },
+        {
+          "q": { "uz": "De Morgan qonuniga ko'ra ¬(p ∧ q) nimaga teng?", "en": "According to De Morgan's law, what does ¬(p ∧ q) equal?" },
+          "options": [
+            { "uz": "¬p ∧ ¬q", "en": "¬p ∧ ¬q" },
+            { "uz": "¬p ∨ ¬q", "en": "¬p ∨ ¬q" },
+            { "uz": "p ∨ q", "en": "p ∨ q" },
+            { "uz": "p ∧ q", "en": "p ∧ q" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "De Morgan qonuni bo'yicha konyunksiyaning inkori — inkorlarning dizyunksiyasiga teng: ¬(p ∧ q) ≡ ¬p ∨ ¬q. Buni chinlik jadvali orqali darsda isbotladik.", "en": "By De Morgan's law, the negation of a conjunction equals the disjunction of the negations: ¬(p ∧ q) ≡ ¬p ∨ ¬q. We proved this with a truth table in the lesson." }
+        },
+        {
+          "q": { "uz": "Quyidagilardan qaysi biri tavtologiyaga misol bo'ladi?", "en": "Which of these is an example of a tautology?" },
+          "options": [
+            { "uz": "p ∧ ¬p (har doim yolg'on)", "en": "p ∧ ¬p (always false)" },
+            { "uz": "p ∨ ¬p (har doim rost)", "en": "p ∨ ¬p (always true)" },
+            { "uz": "p ∧ q", "en": "p ∧ q" },
+            { "uz": "p → q", "en": "p → q" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "p ∨ ¬p formulasida p qanday qiymat olishidan qat'i nazar, p yoki ¬p dan albatta bittasi rost bo'ladi, shuning uchun bu formula har doim rost — ya'ni tavtologiya.", "en": "In p ∨ ¬p, regardless of p's value, either p or ¬p is always true, so the whole formula is always true — making it a tautology." }
+        },
+        {
+          "q": { "uz": "p → q ning to'g'ri (unga teng kuchli) kontrapozitivi qaysi?", "en": "Which is the correct contrapositive (logically equivalent form) of p → q?" },
+          "options": [
+            { "uz": "¬p → ¬q", "en": "¬p → ¬q" },
+            { "uz": "q → p", "en": "q → p" },
+            { "uz": "¬q → ¬p", "en": "¬q → ¬p" },
+            { "uz": "¬p ∧ q", "en": "¬p ∧ q" }
+          ],
+          "correct": 2,
+          "explanation": { "uz": "p → q ning kontrapozitivi ¬q → ¬p bo'lib, u asl formulaga teng kuchli. ¬p → ¬q esa teskarisi (inverse) bo'lib, umuman teng kuchli emas — bu darsdagi 'Keng tarqalgan xato' bo'limida ta'kidlangan.", "en": "The contrapositive of p → q is ¬q → ¬p, and it is logically equivalent to the original. ¬p → ¬q is the inverse, which is NOT equivalent — as highlighted in the lesson's 'Common mistake' callout." }
+        }
+      ]
+    },
+
+    {
+      "id": "discrete-math-02-set-theory",
+      "title": { "uz": "To'plamlar nazariyasi", "en": "Set Theory" },
+      "summary": {
+        "uz": "To'plamlar, ularning amallari va bulmalar to'plami — massivlar, Set va Map kabi ma'lumotlar tuzilmalarining matematik poydevori.",
+        "en": "Sets, set operations, and power sets — the mathematical foundation underneath arrays, Sets, and Maps in every programming language."
+      },
+      "blocks": [
+        { "type": "p", "text": {
+          "uz": "To'plamlar nazariyasi (set theory) — matematikaning eng asosiy tillaridan biri bo'lib, deyarli barcha zamonaviy dasturlash tillari va ma'lumotlar tuzilmalari uning tushunchalariga tayanadi: massivlar, ma'lumotlar bazalari, hatto tip tizimlari ham to'plam mantig'idan foydalanadi.",
+          "en": "Set theory is one of the most fundamental languages of mathematics, and nearly every modern programming language and data structure leans on its concepts: arrays, databases, even type systems use set logic under the hood."
+        }},
+        { "type": "h3", "text": { "uz": "To'plam nima?", "en": "What is a set?" } },
+        { "type": "p", "text": {
+          "uz": "To'plam (set) — bu aniq belgilangan, takrorlanmaydigan obyektlar (elementlar) yig'indisi. To'plamni odatda katta harflar bilan (A, B, S) belgilaymiz, elementlarni esa jingalak qavs ichida sanab chiqamiz: A = {1, 2, 3, 4}. Element to'plamga tegishli bo'lsa \"∈\" belgisi, tegishli bo'lmasa \"∉\" belgisi ishlatiladi: 2 ∈ A, lekin 5 ∉ A.",
+          "en": "A set is a well-defined collection of distinct objects (elements). We usually denote sets with capital letters (A, B, S) and list their elements inside curly braces: A = {1, 2, 3, 4}. When an element belongs to a set we write \"∈\", and when it doesn't, \"∉\": 2 ∈ A, but 5 ∉ A."
+        }},
+        { "type": "p", "text": {
+          "uz": "Ba'zi maxsus to'plamlar: **∅** (bo'sh to'plam — hech qanday element yo'q), **ℕ** (natural sonlar: 0, 1, 2, ...), **ℤ** (butun sonlar), **ℚ** (ratsional sonlar), **ℝ** (haqiqiy sonlar). To'plamning elementlar sonini uning **kardinalligi (cardinality)** deb ataymiz va |A| bilan belgilaymiz — masalan, A = {1,2,3,4} bo'lsa, |A| = 4.",
+          "en": "Some special sets: **∅** (the empty set — no elements), **ℕ** (natural numbers: 0, 1, 2, ...), **ℤ** (integers), **ℚ** (rational numbers), **ℝ** (real numbers). The number of elements in a set is called its **cardinality**, written |A| — for example, if A = {1,2,3,4}, then |A| = 4."
+        }},
+        { "type": "h3", "text": { "uz": "To'plamlarni ifodalash usullari", "en": "Ways to describe a set" } },
+        { "type": "ul", "items": [
+          { "uz": "**Ro'yxat orqali (roster method):** A = {2, 4, 6, 8}", "en": "**Roster method:** A = {2, 4, 6, 8}" },
+          { "uz": "**Shart orqali (set-builder notation):** A = {x | x juft son va 0 < x < 10} — \"x shunday-ki, x juft son va 0 dan 10 gacha\" deb o'qiladi", "en": "**Set-builder notation:** A = {x | x is even and 0 < x < 10} — read as \"the set of all x such that x is even and between 0 and 10\"" }
+        ]},
+        { "type": "h4", "text": { "uz": "Chekli va cheksiz to'plamlar", "en": "Finite and infinite sets" } },
+        { "type": "p", "text": {
+          "uz": "A = {2, 4, 6, 8} kabi to'plam — **chekli (finite)**, chunki uning elementlarini sanab tugatish mumkin. ℕ yoki ℝ kabi to'plamlar esa **cheksiz (infinite)** — ularning kardinalligi cheksizdir. Dasturlashda biz deyarli har doim chekli to'plamlar (masalan, foydalanuvchilar ro'yxati) bilan ishlaymiz, lekin nazariy CS'da (masalan, algoritm barcha mumkin bo'lgan kirishlar to'plamida ishlashi kerakligini isbotlashda) cheksiz to'plamlar tez-tez uchraydi.",
+          "en": "A set like A = {2, 4, 6, 8} is **finite** because its elements can be counted and exhausted. Sets like ℕ or ℝ are **infinite** — their cardinality is unbounded. In programming we almost always work with finite sets (e.g., a list of users), but in theoretical CS (e.g., proving an algorithm works over the infinite set of all possible inputs), infinite sets come up constantly."
+        }},
+        { "type": "h3", "text": { "uz": "To'plamlar ustidagi amallar", "en": "Operations on sets" } },
+        { "type": "table", "headers": { "uz": ["Amal", "Belgi", "Ta'rif"], "en": ["Operation", "Notation", "Definition"] }, "rows": [
+          { "uz": ["Birlashma (Union)", "A ∪ B", "A yoki B ga tegishli barcha elementlar"], "en": ["Union", "A ∪ B", "All elements in A or B"] },
+          { "uz": ["Kesishma (Intersection)", "A ∩ B", "Ham A, ham B ga tegishli elementlar"], "en": ["Intersection", "A ∩ B", "Elements in both A and B"] },
+          { "uz": ["Ayirma (Difference)", "A − B", "A da bor, lekin B da yo'q elementlar"], "en": ["Difference", "A − B", "Elements in A but not in B"] },
+          { "uz": ["Simmetrik ayirma", "A △ B", "Faqat A yoki faqat B ga tegishli elementlar (ikkalasiga birga tegishli emas)"], "en": ["Symmetric difference", "A △ B", "Elements in exactly one of A or B (not both)"] },
+          { "uz": ["To'ldiruvchi (Complement)", "A'", "Universal to'plamda bor, A da yo'q elementlar"], "en": ["Complement", "A'", "Elements in the universal set but not in A"] }
+        ]},
+        { "type": "p", "text": { "uz": "Misol: A = {1, 2, 3, 4}, B = {3, 4, 5, 6} bo'lsa:", "en": "Example: if A = {1, 2, 3, 4} and B = {3, 4, 5, 6}:" } },
+        { "type": "code", "code": "A ∪ B = {1, 2, 3, 4, 5, 6}\nA ∩ B = {3, 4}\nA − B = {1, 2}\nB − A = {5, 6}\nA △ B = {1, 2, 5, 6}   (A ∪ B dan A ∩ B ni ayirish orqali ham topiladi)" },
+        { "type": "h3", "text": { "uz": "Qism to'plam va bulmalar to'plami (power set)", "en": "Subsets and the power set" } },
+        { "type": "p", "text": {
+          "uz": "Agar A ning har bir elementi B ga ham tegishli bo'lsa, A — B ning **qism to'plami (subset)** deyiladi: A ⊆ B. Har qanday to'plam o'zining qism to'plami hisoblanadi, shuningdek bo'sh to'plam har qanday to'plamning qism to'plamidir (chunki ∅ ning \"tegishli bo'lmagan\" elementi yo'q). Agar A ⊆ B, lekin A ≠ B bo'lsa, A — B ning **qat'iy qism to'plami (proper subset)** deyiladi va A ⊂ B deb yoziladi.",
+          "en": "If every element of A also belongs to B, A is a **subset** of B: A ⊆ B. Every set is a subset of itself, and the empty set is a subset of every set (since ∅ has no element that could fail to belong). If A ⊆ B but A ≠ B, then A is a **proper subset** of B, written A ⊂ B."
+        }},
+        { "type": "p", "text": {
+          "uz": "n ta elementdan iborat to'plamning barcha qism to'plamlari to'plami — **bulmalar to'plami (power set)** deyiladi va u 2ⁿ ta element (jumladan bo'sh to'plam va to'plamning o'zi) ga ega bo'ladi.",
+          "en": "The set of all subsets of an n-element set is called its **power set**, and it has 2ⁿ elements (including the empty set and the set itself)."
+        }},
+        { "type": "h4", "text": { "uz": "Amaliy misol: {a, b, c} ning bulmalar to'plami", "en": "Worked example: the power set of {a, b, c}" } },
+        { "type": "p", "text": {
+          "uz": "{a, b, c} to'plami 3 ta elementga ega, shuning uchun uning bulmalar to'plamida 2³ = 8 ta qism to'plam bo'ladi. Ularni tizimli ravishda (har bir element bor/yo'qligini sanab) hosil qilamiz:",
+          "en": "The set {a, b, c} has 3 elements, so its power set has 2³ = 8 subsets. We can generate them systematically by considering, for each element, whether it's included or not:"
+        }},
+        { "type": "code", "code": "P({a,b,c}) =\n{\n  ∅,\n  {a}, {b}, {c},\n  {a,b}, {a,c}, {b,c},\n  {a,b,c}\n}\n\nJami: 8 ta = 2^3 element" },
+        { "type": "h3", "text": { "uz": "Dekart ko'paytmasi (Cartesian product)", "en": "The Cartesian product" } },
+        { "type": "p", "text": {
+          "uz": "Ikki to'plamning Dekart ko'paytmasi A × B — A dan olingan birinchi va B dan olingan ikkinchi elementlardan tashkil topgan barcha tartiblangan juftliklar to'plamidir: A × B = {(a, b) | a ∈ A, b ∈ B}. Muhim xususiyat: |A × B| = |A| × |B|. Bu tushuncha keyingi darsda funksiyalar va munosabatlarni ta'riflashda asosiy vosita bo'ladi.",
+          "en": "The Cartesian product of two sets, A × B, is the set of all ordered pairs whose first element comes from A and second from B: A × B = {(a, b) | a ∈ A, b ∈ B}. An important property: |A × B| = |A| × |B|. This concept becomes the main tool for defining functions and relations in the next lesson."
+        }},
+        { "type": "code", "code": "A = {1, 2}, B = {x, y}\n\nA x B = {(1,x), (1,y), (2,x), (2,y)}\n|A x B| = |A| x |B| = 2 x 2 = 4" },
+        { "type": "callout", "variant": "warning", "title": { "uz": "Keng tarqalgan xato", "en": "Common mistake" }, "text": {
+          "uz": "{∅} va ∅ bir xil narsa emas! ∅ — hech qanday elementi bo'lmagan to'plam, {∅} esa — ichida bitta element (ya'ni bo'sh to'plamning o'zi) bo'lgan to'plam, demak |{∅}| = 1. Shuningdek A ⊆ B (qism to'plam, teng bo'lishi mumkin) bilan A ⊂ B (qat'iy qism to'plam, teng bo'lmasligi kerak) ni farqlashni unutmang — bu dasturlashdagi `<=` va `<` farqiga juda o'xshaydi.",
+          "en": "{∅} and ∅ are not the same thing! ∅ is a set with zero elements, while {∅} is a set containing one element (the empty set itself), so |{∅}| = 1. Also remember to distinguish A ⊆ B (subset, may be equal) from A ⊂ B (proper subset, must not be equal) — this mirrors the difference between `<=` and `<` in code."
+        }},
+        { "type": "table", "headers": { "uz": ["To'plam amali", "Python (set)", "SQL"], "en": ["Set operation", "Python (set)", "SQL"] }, "rows": [
+          { "uz": ["A ∪ B", "a | b yoki a.union(b)", "UNION"], "en": ["A ∪ B", "a | b or a.union(b)", "UNION"] },
+          { "uz": ["A ∩ B", "a & b yoki a.intersection(b)", "INNER JOIN (mantiqan)"], "en": ["A ∩ B", "a & b or a.intersection(b)", "INNER JOIN (conceptually)"] },
+          { "uz": ["A − B", "a - b yoki a.difference(b)", "EXCEPT"], "en": ["A − B", "a - b or a.difference(b)", "EXCEPT"] },
+          { "uz": ["A ⊆ B", "a.issubset(b)", "—"], "en": ["A ⊆ B", "a.issubset(b)", "—"] }
+        ]},
+        { "type": "callout", "variant": "note", "title": { "uz": "CS bilan bog'liqlik", "en": "Connection to CS" }, "text": {
+          "uz": "Python'dagi `set` tipi, SQL'dagi `DISTINCT`, `JOIN` (kesishmaga o'xshash) va `UNION` operatorlari, hatto ma'lumotlar bazasidagi \"unique\" cheklovlari — barchasi to'plamlar nazariyasining bevosita amaliy qo'llanilishidir. Qidiruv mexanizmlari (masalan, Google) ham indekslarni to'plam kesishmasi sifatida qayta ishlaydi, JavaScript'dagi `Set` va `Map` obyektlari ham aynan shu nazariyaga asoslangan.",
+          "en": "Python's `set` type, SQL's `DISTINCT` keyword, `JOIN` (similar to intersection), and `UNION` operators, even \"unique\" constraints in a database, are all direct practical applications of set theory. Search engines (like Google) also process indexes as intersections of sets, and JavaScript's `Set` and `Map` objects are built directly on this same theory."
+        }}
+      ],
+      "keyTerms": [
+        { "term": { "uz": "To'plam (set)", "en": "Set" }, "definition": { "uz": "Aniq belgilangan, takrorlanmaydigan elementlar yig'indisi.", "en": "A well-defined collection of distinct elements." } },
+        { "term": { "uz": "Bo'sh to'plam", "en": "Empty set" }, "definition": { "uz": "Hech qanday elementga ega bo'lmagan to'plam, ∅ bilan belgilanadi.", "en": "A set containing no elements, denoted ∅." } },
+        { "term": { "uz": "Qism to'plam (subset)", "en": "Subset" }, "definition": { "uz": "A ning har bir elementi B ga ham tegishli bo'lsa, A ⊆ B deb yoziladi.", "en": "A is a subset of B (A ⊆ B) if every element of A also belongs to B." } },
+        { "term": { "uz": "Bulmalar to'plami (power set)", "en": "Power set" }, "definition": { "uz": "n elementli to'plamning barcha 2ⁿ ta qism to'plamidan tuzilgan to'plam.", "en": "The set of all 2ⁿ subsets of an n-element set." } },
+        { "term": { "uz": "Dekart ko'paytmasi", "en": "Cartesian product" }, "definition": { "uz": "A × B — A va B elementlaridan tuzilgan barcha tartiblangan juftliklar to'plami.", "en": "A × B — the set of all ordered pairs built from elements of A and B." } },
+        { "term": { "uz": "Kardinallik", "en": "Cardinality" }, "definition": { "uz": "To'plamdagi elementlar soni, |A| bilan belgilanadi.", "en": "The number of elements in a set, written |A|." } }
+      ],
+      "exercises": [
+        { "prompt": { "uz": "{x, y, z} to'plamining bulmalar to'plamini (power set) to'liq yozing.", "en": "Write out the complete power set of {x, y, z}." }, "hint": { "uz": "3 elementli to'plamning bulmalar to'plamida 2³ = 8 ta qism to'plam bo'ladi.", "en": "A 3-element set's power set has 2³ = 8 subsets." } },
+        { "prompt": { "uz": "A = {2, 4, 6, 8, 10} va B = {4, 8, 12} berilgan. A ∪ B, A ∩ B, A − B va A △ B ni hisoblang.", "en": "Given A = {2, 4, 6, 8, 10} and B = {4, 8, 12}, compute A ∪ B, A ∩ B, A − B, and A △ B." } },
+        { "prompt": { "uz": "\"∅ istalgan to'plam A uchun A ning qism to'plamidir\" degan tasdiq nima uchun to'g'ri ekanini o'z so'zlaringiz bilan tushuntiring.", "en": "In your own words, explain why the statement \"∅ is a subset of every set A\" is true." }, "hint": { "uz": "Qism to'plam ta'rifini eslang: A ning HAR BIR elementi B ga tegishli bo'lishi kerak. Bo'sh to'plamda umuman element yo'q...", "en": "Recall the definition of a subset: EVERY element of A must belong to B. The empty set has no elements at all..." } }
+      ],
+      "quiz": [
+        {
+          "q": { "uz": "A = {1,2,3}, B = {2,3,4} bo'lsa, A ∩ B nechaga teng?", "en": "If A = {1,2,3} and B = {2,3,4}, what is A ∩ B?" },
+          "options": [
+            { "uz": "{1,2,3,4}", "en": "{1,2,3,4}" },
+            { "uz": "{2,3}", "en": "{2,3}" },
+            { "uz": "{1}", "en": "{1}" },
+            { "uz": "{4}", "en": "{4}" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "Kesishma (∩) faqat ikkala to'plamda ham mavjud bo'lgan elementlarni o'z ichiga oladi. 2 va 3 ham A da, ham B da bor, shuning uchun A ∩ B = {2,3}.", "en": "Intersection (∩) contains only the elements present in both sets. Both 2 and 3 appear in A and in B, so A ∩ B = {2,3}." }
+        },
+        {
+          "q": { "uz": "n ta elementli to'plamning bulmalar to'plami (power set) nechta elementga ega?", "en": "How many elements does the power set of an n-element set have?" },
+          "options": [
+            { "uz": "n", "en": "n" },
+            { "uz": "n²", "en": "n²" },
+            { "uz": "2ⁿ", "en": "2ⁿ" },
+            { "uz": "n!", "en": "n!" }
+          ],
+          "correct": 2,
+          "explanation": { "uz": "Har bir element uchun \"qism to'plamga kiritish yoki kiritmaslik\" degan 2 ta tanlov mavjud, va bu tanlovlar n marta mustaqil takrorlanadi, shuning uchun jami 2ⁿ ta variant hosil bo'ladi.", "en": "For each element there are 2 independent choices — include it in a subset or not — repeated n times, giving 2ⁿ total combinations." }
+        },
+        {
+          "q": { "uz": "Agar A ning har bir elementi B ga ham tegishli bo'lsa, bu qanday munosabatni bildiradi?", "en": "If every element of A also belongs to B, what does this indicate?" },
+          "options": [
+            { "uz": "A — B ning to'ldiruvchisi", "en": "A is the complement of B" },
+            { "uz": "A ⊆ B (A — B ning qism to'plami)", "en": "A ⊆ B (A is a subset of B)" },
+            { "uz": "A ∩ B = ∅", "en": "A ∩ B = ∅" },
+            { "uz": "A va B kesishmaydi", "en": "A and B are disjoint" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "Bu aynan qism to'plam (subset) ta'rifi: A ning barcha elementlari B da ham mavjud bo'lsa, A ⊆ B deb yoziladi.", "en": "This is exactly the definition of a subset: when all elements of A are also in B, we write A ⊆ B." }
+        },
+        {
+          "q": { "uz": "A = {1,2}, B = {a,b,c} bo'lsa, |A × B| nechaga teng?", "en": "If A = {1,2} and B = {a,b,c}, what is |A × B|?" },
+          "options": [
+            { "uz": "5", "en": "5" },
+            { "uz": "6", "en": "6" },
+            { "uz": "8", "en": "8" },
+            { "uz": "3", "en": "3" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "|A x B| = |A| x |B| = 2 x 3 = 6. Har bir A elementi B ning har bir elementi bilan juftlashadi, shuning uchun 2x3=6 ta tartiblangan juftlik hosil bo'ladi.", "en": "|A x B| = |A| x |B| = 2 x 3 = 6. Each element of A pairs with each element of B, producing 2x3=6 ordered pairs." }
+        }
+      ]
+    },
+
+    {
+      "id": "discrete-math-03-functions-relations",
+      "title": { "uz": "Funksiyalar va munosabatlar", "en": "Functions and Relations" },
+      "summary": {
+        "uz": "Munosabatlar, ekvivalentlik sinflari va funksiya turlari — dasturlashdagi funksiyalar va hash-funksiyalarning matematik nazariyasi.",
+        "en": "Relations, equivalence classes, and types of functions — the mathematical theory behind functions and hash functions in programming."
+      },
+      "blocks": [
+        { "type": "p", "text": {
+          "uz": "Munosabatlar (relations) va funksiyalar (functions) — obyektlar orasidagi bog'liqlikni tasvirlashning matematik usuli. Bu tushunchalar dasturlashdagi funksiyalar, ma'lumotlar bazasidagi jadval bog'lanishlari va hash-funksiyalarning nazariy asosini tashkil qiladi.",
+          "en": "Relations and functions are the mathematical way of describing connections between objects. These concepts form the theoretical backbone of functions in programming, table relationships in databases, and hash functions."
+        }},
+        { "type": "h3", "text": { "uz": "Munosabat nima?", "en": "What is a relation?" } },
+        { "type": "p", "text": {
+          "uz": "A va B to'plamlari orasidagi **munosabat (relation)** R — bu A × B ning istalgan qism to'plami: R ⊆ A × B. Agar (a, b) ∈ R bo'lsa, \"a R b\" deb yoziladi va \"a b bilan bog'liq\" deb o'qiladi. Misol: A = {1, 2, 3} to'plamida \"kichikroq\" munosabatini R = {(1,2), (1,3), (2,3)} deb aniqlash mumkin — bu yerda (1,2) ∈ R chunki 1 < 2.",
+          "en": "A **relation** R between sets A and B is any subset of A × B: R ⊆ A × B. If (a, b) ∈ R, we write \"a R b,\" read as \"a is related to b.\" Example: on the set A = {1, 2, 3}, we can define the \"less than\" relation as R = {(1,2), (1,3), (2,3)} — here (1,2) ∈ R because 1 < 2."
+        }},
+        { "type": "h3", "text": { "uz": "Munosabatning xossalari", "en": "Properties of relations" } },
+        { "type": "ul", "items": [
+          { "uz": "**Refleksivlik (reflexive)** — har bir a uchun (a, a) ∈ R (masalan, \"teng\" munosabati).", "en": "**Reflexive** — for every a, (a, a) ∈ R (e.g., the \"equal to\" relation)." },
+          { "uz": "**Simmetriklik (symmetric)** — agar (a, b) ∈ R bo'lsa, (b, a) ham R ga tegishli (masalan, \"birodar bo'lish\").", "en": "**Symmetric** — if (a, b) ∈ R, then (b, a) ∈ R too (e.g., \"is a sibling of\")." },
+          { "uz": "**Antisimmetriklik (antisymmetric)** — agar (a, b) ∈ R va (b, a) ∈ R bo'lsa, unda albatta a = b (masalan, \"kichik yoki teng\" (≤) munosabati).", "en": "**Antisymmetric** — if (a, b) ∈ R and (b, a) ∈ R, then necessarily a = b (e.g., the \"less than or equal\" (≤) relation)." },
+          { "uz": "**Tranzitivlik (transitive)** — agar (a, b) ∈ R va (b, c) ∈ R bo'lsa, (a, c) ham R ga tegishli (masalan, \"kichikroq\" munosabati).", "en": "**Transitive** — if (a, b) ∈ R and (b, c) ∈ R, then (a, c) ∈ R too (e.g., \"less than\")." }
+        ]},
+        { "type": "p", "text": {
+          "uz": "Agar munosabat bir vaqtda refleksiv, simmetrik va tranzitiv bo'lsa, u **ekvivalentlik munosabati (equivalence relation)** deb ataladi. Bunday munosabat to'plamni bir-biriga kesishmaydigan \"ekvivalentlik sinflari\"ga bo'ladi — masalan, \"bir xil qoldiq bilan 3 ga bo'linish\" munosabati butun sonlarni 3 ta sinfga ajratadi. (Refleksiv, antisimmetrik va tranzitiv munosabat esa **qisman tartiblash (partial order)** deb ataladi — masalan, ⊆ munosabati.)",
+          "en": "A relation that is reflexive, symmetric, and transitive at the same time is called an **equivalence relation**. Such a relation partitions a set into disjoint \"equivalence classes\" — for example, \"has the same remainder mod 3\" splits the integers into 3 classes. (A relation that is reflexive, antisymmetric, and transitive is instead called a **partial order** — e.g., the ⊆ relation.)"
+        }},
+        { "type": "h4", "text": { "uz": "Amaliy misol: mod 3 ekvivalentlik sinflari", "en": "Worked example: equivalence classes mod 3" } },
+        { "type": "p", "text": {
+          "uz": "\"a R b agar a va b 3 ga bo'linganda bir xil qoldiq bersa\" munosabatini ko'raylik. Bu munosabat refleksiv (har bir son o'zi bilan bir xil qoldiqqa ega), simmetrik va tranzitiv — demak, ekvivalentlik munosabati. U butun sonlarni 3 ta sinfga bo'ladi:",
+          "en": "Consider the relation \"a R b if a and b leave the same remainder when divided by 3.\" This relation is reflexive (every number shares its own remainder), symmetric, and transitive — so it's an equivalence relation. It splits the integers into 3 classes:"
+        }},
+        { "type": "code", "code": "[0] = { ..., -3, 0, 3, 6, 9, ... }   (3 ga qoldiqsiz bo'linadiganlar)\n[1] = { ..., -2, 1, 4, 7, 10, ... }  (3 ga bo'lganda qoldiq 1)\n[2] = { ..., -1, 2, 5, 8, 11, ... }  (3 ga bo'lganda qoldiq 2)" },
+        { "type": "h3", "text": { "uz": "Funksiya nima?", "en": "What is a function?" } },
+        { "type": "p", "text": {
+          "uz": "**Funksiya (function)** f: A → B — bu maxsus munosabat bo'lib, unda A ning har bir elementi B ning aynan bitta elementiga mos keladi. A — **aniqlanish sohasi (domain)**, B — **qiymatlar sohasi (codomain)**, f(A) esa haqiqatda erishiladigan qiymatlar to'plami — **diapazon (range)** deb ataladi.",
+          "en": "A **function** f: A → B is a special kind of relation where every element of A maps to exactly one element of B. A is the **domain**, B is the **codomain**, and the set of values actually produced, f(A), is called the **range**."
+        }},
+        { "type": "callout", "variant": "warning", "title": { "uz": "Keng tarqalgan xato", "en": "Common mistake" }, "text": {
+          "uz": "Har bir munosabat funksiya emas! Funksiya bo'lishi uchun A ning har bir elementidan aniq bitta o'q chiqishi kerak (ikkitaga bo'linib ketishi mumkin emas), lekin B ning bir elementiga bir nechta A elementi mos kelishi mumkin. Masalan, \"x² + y² = 1\" munosabati funksiya emas, chunki bitta x qiymatiga ikkita y qiymati (musbat va manfiy) mos kelishi mumkin.",
+          "en": "Not every relation is a function! To be a function, every element of A must have exactly one arrow leaving it (it cannot branch into two), though multiple elements of A can map to the same element of B. For example, the relation \"x² + y² = 1\" is not a function, because one value of x can correspond to two values of y (positive and negative)."
+        }},
+        { "type": "h3", "text": { "uz": "Funksiya turlari", "en": "Types of functions" } },
+        { "type": "ul", "items": [
+          { "uz": "**In'ektiv (injective / one-to-one)** — har xil kirishlar har doim har xil chiqish beradi: agar f(x1) = f(x2) bo'lsa, x1 = x2.", "en": "**Injective (one-to-one)** — different inputs always give different outputs: if f(x1) = f(x2), then x1 = x2." },
+          { "uz": "**Syur'ektiv (surjective / onto)** — B ning har bir elementi kamida bitta A elementidan olinadi, ya'ni range = codomain.", "en": "**Surjective (onto)** — every element of B is hit by at least one element of A, i.e. range = codomain." },
+          { "uz": "**Biyektiv (bijective)** — ham in'ektiv, ham syur'ektiv; bunday funksiya A va B orasida \"bir-birga to'g'ri kelish\" (one-to-one correspondence) hosil qiladi va teskari funksiyaga ega bo'ladi.", "en": "**Bijective** — both injective and surjective; such a function creates a perfect \"one-to-one correspondence\" between A and B and has an inverse function." }
+        ]},
+        { "type": "code", "code": "f(x) = x^2   (A=R, B=R):  in'ektiv emas (f(2)=f(-2)=4), syur'ektiv emas (manfiy son chiqmaydi)\nf(x) = x + 1 (A=R, B=R):  ham in'ektiv, ham syur'ektiv -> biyektiv" },
+        { "type": "h4", "text": { "uz": "Amaliy misol: chekli to'plamlar orasidagi funksiya", "en": "Worked example: a function between finite sets" } },
+        { "type": "p", "text": {
+          "uz": "A = {1, 2, 3}, B = {a, b, c, d} bo'lsin. Quyidagi jadval f funksiyasini aniqlaydi:",
+          "en": "Let A = {1, 2, 3} and B = {a, b, c, d}. The table below defines a function f:"
+        }},
+        { "type": "table", "headers": { "uz": ["x", "f(x)"], "en": ["x", "f(x)"] }, "rows": [
+          { "uz": ["1", "a"], "en": ["1", "a"] },
+          { "uz": ["2", "b"], "en": ["2", "b"] },
+          { "uz": ["3", "c"], "en": ["3", "c"] }
+        ]},
+        { "type": "p", "text": {
+          "uz": "Bu funksiya **in'ektiv** — har xil x lar har xil f(x) beradi. Lekin **syur'ektiv emas** — B ning \"d\" elementiga hech qanday A elementi mos kelmaydi (range = {a,b,c} ≠ codomain = {a,b,c,d}). Demak, biyektiv ham emas.",
+          "en": "This function is **injective** — different x values give different f(x) values. But it is **not surjective** — no element of A maps to \"d\" in B (range = {a,b,c} ≠ codomain = {a,b,c,d}). So it is not bijective either."
+        }},
+        { "type": "h3", "text": { "uz": "Funksiyalar kompozitsiyasi", "en": "Function composition" } },
+        { "type": "p", "text": {
+          "uz": "Agar f: A → B va g: B → C bo'lsa, ularning **kompozitsiyasi** (f∘g emas, balki g∘f, chunki avval f, keyin g qo'llanadi — yozuvda esa (g∘f)(x) = g(f(x))) yangi funksiya hosil qiladi: A dan to'g'ridan-to'g'ri C ga o'tadigan. Bu dasturlashdagi funksiyalarni birin-ketin chaqirish (`h(x) = g(f(x))`) bilan bir xil g'oya.",
+          "en": "If f: A → B and g: B → C, their **composition** (g∘f)(x) = g(f(x)) — f is applied first, then g — produces a new function that goes directly from A to C. This is exactly the idea of chaining function calls in code, like `h(x) = g(f(x))`."
+        }},
+        { "type": "code", "code": "f(x) = x + 1\ng(x) = x^2\n\n(g o f)(x) = g(f(x)) = g(x+1) = (x+1)^2\n\nMisol: x = 3 bo'lsa,\nf(3) = 4\ng(f(3)) = g(4) = 16" },
+        { "type": "p", "text": {
+          "uz": "Bijektiv funksiyaning **teskari funksiyasi (inverse function)** f⁻¹ mavjud bo'lib, u f ning amalini \"orqaga qaytaradi\": f⁻¹(f(x)) = x. Teskari funksiya faqat va faqat funksiya biyektiv bo'lgandagina mavjud bo'ladi — chunki teskari funksiya ham har bir kirishga aniq bitta chiqish berishi kerak.",
+          "en": "A bijective function has an **inverse function** f⁻¹ that \"undoes\" f's operation: f⁻¹(f(x)) = x. An inverse function exists if and only if the original function is bijective — since the inverse must also map every input to exactly one output."
+        }},
+        { "type": "callout", "variant": "note", "title": { "uz": "CS bilan bog'liqlik", "en": "Connection to CS" }, "text": {
+          "uz": "Dasturlashdagi har bir \"sof funksiya\" (pure function) — matematik funksiya g'oyasining amaliy ko'rinishi. Hash-funksiyalar odatda in'ektiv bo'lishga harakat qiladi (kolliziyalarni kamaytirish uchun), ma'lumotlar bazasidagi \"primary key → row\" bog'lanishi esa biyektiv munosabatga misol. Ekvivalentlik munosabatlari esa keshlash (caching) va guruhlashda (masalan, SQL'dagi GROUP BY — u aynan bir xil qiymatga ega qatorlarni ekvivalentlik sinflariga ajratadi) qo'llaniladi. Funksiyalar kompozitsiyasi esa dasturlashdagi middleware zanjirlari va React/Redux'dagi funksional kompozitsiyaning nazariy asosidir.",
+          "en": "Every \"pure function\" in programming is a practical instance of the mathematical idea of a function. Hash functions generally aim to be as close to injective as possible (to minimize collisions), and a \"primary key → row\" mapping in a database is an example of a bijective relation. Equivalence relations show up in caching and grouping operations (SQL's GROUP BY, for instance, partitions rows into equivalence classes by shared values). Function composition is the theoretical basis for middleware chains in web frameworks and functional composition in libraries like React/Redux."
+        }}
+      ],
+      "keyTerms": [
+        { "term": { "uz": "Munosabat (relation)", "en": "Relation" }, "definition": { "uz": "A × B ning istalgan qism to'plami; elementlar orasidagi bog'liqlikni bildiradi.", "en": "Any subset of A × B; represents a connection between elements." } },
+        { "term": { "uz": "Ekvivalentlik munosabati", "en": "Equivalence relation" }, "definition": { "uz": "Bir vaqtda refleksiv, simmetrik va tranzitiv bo'lgan munosabat; to'plamni sinflarga bo'ladi.", "en": "A relation that is reflexive, symmetric, and transitive at once; it partitions a set into classes." } },
+        { "term": { "uz": "Funksiya (function)", "en": "Function" }, "definition": { "uz": "Aniqlanish sohasining har bir elementini qiymatlar sohasining aynan bitta elementiga mos qo'yuvchi munosabat.", "en": "A relation mapping every element of the domain to exactly one element of the codomain." } },
+        { "term": { "uz": "In'ektiv funksiya", "en": "Injective function" }, "definition": { "uz": "Har xil kirishlar har doim har xil chiqish beradigan funksiya.", "en": "A function where different inputs always produce different outputs." } },
+        { "term": { "uz": "Syur'ektiv funksiya", "en": "Surjective function" }, "definition": { "uz": "Qiymatlar sohasining har bir elementiga kamida bitta kirish mos keladigan funksiya.", "en": "A function where every element of the codomain is mapped to by at least one input." } },
+        { "term": { "uz": "Biyektiv funksiya", "en": "Bijective function" }, "definition": { "uz": "Ham in'ektiv, ham syur'ektiv bo'lgan, teskari funksiyaga ega funksiya.", "en": "A function that is both injective and surjective, and therefore has an inverse." } }
+      ],
+      "exercises": [
+        { "prompt": { "uz": "{1,2,3} to'plamida R = {(1,1),(2,2),(3,3),(1,2),(2,1)} munosabati berilgan. Uning refleksiv, simmetrik va tranzitiv ekanligini tekshiring.", "en": "Given the relation R = {(1,1),(2,2),(3,3),(1,2),(2,1)} on the set {1,2,3}, check whether it is reflexive, symmetric, and transitive." }, "hint": { "uz": "Har bir xossani ta'rifiga qarab, R dagi barcha juftliklarni tekshirib chiqing.", "en": "Check each pair in R against the definition of each property one at a time." } },
+        { "prompt": { "uz": "f(x) = 2x + 3 funksiyasi (A=B=ℝ bo'lganda) in'ektivmi, syur'ektivmi, biyektivmi? Asoslab bering.", "en": "For f(x) = 2x + 3 with A=B=R, is the function injective, surjective, bijective? Justify your answer." } },
+        { "prompt": { "uz": "f(x) = x + 2 va g(x) = 3x berilgan. (g∘f)(x) va (f∘g)(x) ni hisoblang — ular bir xil natija beradimi?", "en": "Given f(x) = x + 2 and g(x) = 3x, compute (g∘f)(x) and (f∘g)(x) — do they give the same result?" }, "hint": { "uz": "(g∘f)(x) = g(f(x)) ekanini eslang, tartib muhim.", "en": "Recall (g∘f)(x) = g(f(x)) — order matters." } }
+      ],
+      "quiz": [
+        {
+          "q": { "uz": "Qaysi uchta xossa birgalikda ekvivalentlik munosabatini tashkil qiladi?", "en": "Which three properties together form an equivalence relation?" },
+          "options": [
+            { "uz": "Refleksiv, simmetrik, tranzitiv", "en": "Reflexive, symmetric, transitive" },
+            { "uz": "Faqat simmetrik", "en": "Symmetric only" },
+            { "uz": "In'ektiv va syur'ektiv", "en": "Injective and surjective" },
+            { "uz": "Faqat tranzitiv", "en": "Transitive only" }
+          ],
+          "correct": 0,
+          "explanation": { "uz": "Ekvivalentlik munosabati aynan shu uchta xossaning birgalikdagi ta'rifi: refleksiv, simmetrik va tranzitiv bo'lishi kerak. Faqat shunda to'plamni ekvivalentlik sinflariga bo'lish mumkin.", "en": "An equivalence relation is defined precisely as satisfying all three properties together: reflexive, symmetric, and transitive. Only then can a set be partitioned into equivalence classes." }
+        },
+        {
+          "q": { "uz": "f(x) = x² funksiyasi haqida (A=B=ℝ bo'lganda) qaysi gap to'g'ri?", "en": "For f(x) = x² with A=B=R, which statement is correct?" },
+          "options": [
+            { "uz": "Biyektiv", "en": "It is bijective" },
+            { "uz": "In'ektiv, lekin syur'ektiv emas", "en": "It is injective but not surjective" },
+            { "uz": "Na in'ektiv, na syur'ektiv", "en": "It is neither injective nor surjective" },
+            { "uz": "Syur'ektiv, lekin in'ektiv emas", "en": "It is surjective but not injective" }
+          ],
+          "correct": 2,
+          "explanation": { "uz": "f(2)=f(-2)=4 bo'lgani uchun in'ektiv emas (har xil kirish bir xil chiqish beryapti), va manfiy sonlar hech qachon f(x) qiymati bo'la olmagani uchun syur'ektiv ham emas.", "en": "It's not injective because f(2)=f(-2)=4 (different inputs give the same output), and it's not surjective because negative numbers are never produced as outputs." }
+        },
+        {
+          "q": { "uz": "Biyektiv funksiyaning muhim xususiyati nima?", "en": "What is the key property of a bijective function?" },
+          "options": [
+            { "uz": "U hech qachon mavjud bo'la olmaydi", "en": "It can never exist" },
+            { "uz": "U teskari funksiyaga ega bo'ladi", "en": "It has an inverse function" },
+            { "uz": "U doim chiziqli bo'ladi", "en": "It is always linear" },
+            { "uz": "U faqat sonlar to'plamlari uchun aniqlanadi", "en": "It is only defined for sets of numbers" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "Biyektiv funksiya ham in'ektiv, ham syur'ektiv bo'lgani uchun har bir chiqishdan aniq bitta kirishga qaytish mumkin — bu esa teskari funksiya f⁻¹ ni hosil qiladi.", "en": "Because a bijective function is both injective and surjective, every output can be traced back to exactly one input — which is exactly what defines the inverse function f⁻¹." }
+        },
+        {
+          "q": { "uz": "f(x) = x+1 va g(x) = x*2 bo'lsa, (g∘f)(3) nechaga teng?", "en": "If f(x) = x+1 and g(x) = x*2, what is (g∘f)(3)?" },
+          "options": [
+            { "uz": "7", "en": "7" },
+            { "uz": "8", "en": "8" },
+            { "uz": "6", "en": "6" },
+            { "uz": "4", "en": "4" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "(g∘f)(3) = g(f(3)) = g(3+1) = g(4) = 4*2 = 8. Avval f qo'llaniladi, keyin natijaga g qo'llaniladi.", "en": "(g∘f)(3) = g(f(3)) = g(3+1) = g(4) = 4*2 = 8. First f is applied, then g is applied to the result." }
+        }
+      ]
+    },
+
+    {
+      "id": "discrete-math-04-combinatorics",
+      "title": { "uz": "Kombinatorika: sanash qoidalari", "en": "Combinatorics: Counting Rules" },
+      "summary": {
+        "uz": "Ko'paytma va yig'indi qoidalari, permutatsiya va kombinatsiya — parol mustahkamligini va algoritm murakkabligini hisoblash vositalari.",
+        "en": "The multiplication and addition principles, permutations, and combinations — the tools for calculating password strength and algorithm complexity."
+      },
+      "blocks": [
+        { "type": "p", "text": {
+          "uz": "Kombinatorika — \"necha xil usul bilan qilish mumkin?\" degan savolga javob beruvchi matematika bo'limi. Algoritmlarning bajarilish vaqtini hisoblashda, parolning mustahkamligini baholashda va ehtimollar nazariyasida kombinatorika markaziy o'rin tutadi.",
+          "en": "Combinatorics is the branch of math that answers \"in how many ways can this be done?\" It plays a central role in estimating an algorithm's running time, evaluating password strength, and in probability theory."
+        }},
+        { "type": "h3", "text": { "uz": "Yig'indi va ko'paytma qoidalari", "en": "The addition and multiplication principles" } },
+        { "type": "p", "text": {
+          "uz": "**Ko'paytma qoidasi (multiplication principle):** agar birinchi ish m usulda, ikkinchi ish esa (birinchisidan qat'i nazar) n usulda bajarilsa, ikkalasini birgalikda bajarish m × n usulda mumkin. Masalan, 3 xil ko'ylak va 4 xil shim bo'lsa, 3 × 4 = 12 xil kiyinish kombinatsiyasi mavjud.",
+          "en": "**Multiplication principle:** if a first task can be done in m ways, and a second task (regardless of the first) in n ways, both together can be done in m × n ways. For example, with 3 shirts and 4 pairs of pants, there are 3 × 4 = 12 possible outfits."
+        }},
+        { "type": "p", "text": {
+          "uz": "**Yig'indi qoidasi (addition principle):** agar ish A yoki B usullaridan biri bilan bajarilishi mumkin bo'lsa (A va B bir-birini istisno qiladi), umumiy usullar soni |A| + |B| ga teng.",
+          "en": "**Addition principle:** if a task can be done by method A or method B (and A, B are mutually exclusive), the total number of ways is |A| + |B|."
+        }},
+        { "type": "h4", "text": { "uz": "Amaliy misol: ikkala qoidani birlashtirish", "en": "Worked example: combining both rules" } },
+        { "type": "p", "text": {
+          "uz": "Restoranda tushlik menyusi: 3 xil salat va 4 xil asosiy taom bor. Mijoz yoki (faqat salat) yoki (salat + asosiy taom birga) buyurtma qilishi mumkin. Nechta variant mavjud?",
+          "en": "A restaurant's lunch menu has 3 salads and 4 main courses. A customer can order either (just a salad) or (a salad plus a main course together). How many total options are there?" }
+        },
+        { "type": "code", "code": "Variant A: faqat salat -> 3 usul\nVariant B: salat + asosiy taom -> ko'paytma qoidasi bo'yicha 3 x 4 = 12 usul\n\nA va B bir-birini istisno qiladi (mijoz ikkalasini bir vaqtda tanlay olmaydi),\nshuning uchun yig'indi qoidasi bo'yicha:\nJami = 3 + 12 = 15 usul" },
+        { "type": "h3", "text": { "uz": "Faktorial va permutatsiyalar", "en": "Factorials and permutations" } },
+        { "type": "p", "text": {
+          "uz": "n ta har xil obyektni tartib bilan joylashtirish usullari sonini **n faktorial (n!)** bilan hisoblaymiz: n! = n × (n−1) × (n−2) × ... × 2 × 1, va 0! = 1 deb qabul qilingan.",
+          "en": "The number of ways to arrange n distinct objects in order is given by **n factorial (n!)**: n! = n × (n−1) × (n−2) × ... × 2 × 1, with 0! defined as 1."
+        }},
+        { "type": "code", "code": "5! = 5 x 4 x 3 x 2 x 1 = 120" },
+        { "type": "p", "text": {
+          "uz": "Agar n ta obyektdan faqat r tasini tanlab, tartib bilan joylashtirish kerak bo'lsa, bu **permutatsiya (permutation)** deyiladi:",
+          "en": "If we choose and arrange only r objects out of n (order matters), this is called a **permutation**:"
+        }},
+        { "type": "code", "code": "P(n, r) = n! / (n - r)!\n\nMisol: 10 ta sportchidan 3 tasini oltin-kumush-bronza uchun tanlash:\nP(10, 3) = 10! / 7! = 10 x 9 x 8 = 720 usul" },
+        { "type": "h3", "text": { "uz": "Kombinatsiyalar (combinations)", "en": "Combinations" } },
+        { "type": "p", "text": {
+          "uz": "Agar tartib muhim bo'lmasa (faqat qaysi elementlar tanlanganini bilish kerak bo'lsa), bu **kombinatsiya (combination)** deyiladi:",
+          "en": "When order does not matter (we only care which elements are chosen), this is called a **combination**:"
+        }},
+        { "type": "code", "code": "C(n, r) = n! / (r! x (n - r)!)\n\nMisol: 10 ta o'yinchidan 3 tasini jamoaga (pozitsiyasiz) tanlash:\nC(10, 3) = 10! / (3! x 7!) = 720 / 6 = 120 usul" },
+        { "type": "p", "text": {
+          "uz": "C(n, r) qiymatlari **Paskal uchburchagi (Pascal's triangle)** deb ataluvchi struktura orqali ham hisoblanishi mumkin va binomial formulada (a + b)ⁿ ning ochilishida koeffitsient sifatida ishlatiladi. Masalan, (a+b)⁴ ning koeffitsientlari — C(4,0), C(4,1), C(4,2), C(4,3), C(4,4) — ya'ni 1, 4, 6, 4, 1.",
+          "en": "C(n, r) values can also be computed via **Pascal's triangle**, and they appear as coefficients in the binomial expansion of (a + b)^n. For example, the coefficients of (a+b)^4 are C(4,0), C(4,1), C(4,2), C(4,3), C(4,4) — that is, 1, 4, 6, 4, 1."
+        }},
+        { "type": "h3", "text": { "uz": "Takrorlanish bilan sanash", "en": "Counting with repetition" } },
+        { "type": "p", "text": {
+          "uz": "Ba'zan bir xil elementni bir necha marta tanlash mumkin bo'ladi. Agar har bir tanlovda m ta variant bo'lsa va tanlov n marta mustaqil ravishda takrorlansa (masalan, parolning har bir belgisi), umumiy variantlar soni **mⁿ** ga teng bo'ladi — bu shunchaki ko'paytma qoidasining n marta qo'llanilishi.",
+          "en": "Sometimes the same element can be chosen more than once. If each choice has m options and the choice is repeated independently n times (like each character of a password), the total number of possibilities is **mⁿ** — simply the multiplication principle applied n times in a row."
+        }},
+        { "type": "table", "headers": { "uz": ["Savol", "Formula"], "en": ["Question", "Formula"] }, "rows": [
+          { "uz": ["Tartib muhim, takrorlanish yo'q", "P(n, r) = n! / (n−r)!"], "en": ["Order matters, no repetition", "P(n, r) = n! / (n-r)!"] },
+          { "uz": ["Tartib muhim emas, takrorlanish yo'q", "C(n, r) = n! / (r!(n−r)!)"], "en": ["Order doesn't matter, no repetition", "C(n, r) = n! / (r!(n-r)!)"] },
+          { "uz": ["Har bir tanlov m variantdan, n marta takrorlanadi", "mⁿ (ko'paytma qoidasi)"], "en": ["Each choice has m options, repeated n times", "m^n (multiplication principle)"] }
+        ]},
+        { "type": "h4", "text": { "uz": "Amaliy misol: parol mustahkamligi", "en": "Worked example: password strength" } },
+        { "type": "p", "text": {
+          "uz": "Parol 8 ta belgidan iborat bo'lib, har bir belgi 62 ta variantdan (26 kichik + 26 katta lotin harfi + 10 raqam) tashkil topgan bo'lsin. Tartib muhim (har bir pozitsiya farqli) va takrorlanish ruxsat etilgan (bir xil belgi bir necha marta ishlatilishi mumkin):",
+          "en": "Suppose a password has 8 characters, each chosen from 62 possibilities (26 lowercase + 26 uppercase Latin letters + 10 digits). Order matters (each position is distinct) and repetition is allowed (the same character can be reused):"
+        }},
+        { "type": "code", "code": "Variantlar soni = 62^8 = 218,340,105,584,896 ga yaqin (~218 trillion)\n\nBu shuning uchun muhimki: brute-force (barcha variantni sinash) hujum\nbunday parolni sinab ko'rish uchun juda ko'p vaqt talab qiladi." },
+        { "type": "callout", "variant": "warning", "title": { "uz": "Keng tarqalgan xato", "en": "Common mistake" }, "text": {
+          "uz": "Eng ko'p uchraydigan xato — P(n,r) va C(n,r) ni aralashtirib yuborish. O'zingizga savol bering: \"tanlangan elementlarning tartibi natijaga ta'sir qiladimi?\" Agar ha (masalan, 1-2-3 o'rinlar uchun g'oliblarni tanlash) — bu permutatsiya. Agar yo'q (masalan, jamoa a'zolarini tanlash, pozitsiyasiz) — bu kombinatsiya. Har doim C(n,r) ≤ P(n,r), chunki kombinatsiya bir xil elementlarning barcha tartiblanishlarini bitta deb hisoblaydi.",
+          "en": "The most common mistake is confusing P(n,r) and C(n,r). Ask yourself: \"does the order of the chosen elements affect the outcome?\" If yes (e.g., picking winners for 1st-2nd-3rd place), it's a permutation. If no (e.g., picking team members with no positions), it's a combination. Always C(n,r) ≤ P(n,r), since combination counts every ordering of the same elements as just one outcome."
+        }},
+        { "type": "callout", "variant": "note", "title": { "uz": "CS bilan bog'liqlik", "en": "Connection to CS" }, "text": {
+          "uz": "Parolning mustahkamligini hisoblash aynan ko'paytma qoidasiga asoslanadi (yuqoridagi misolda ko'rganimizdek). Algoritmlarning eng yomon holatdagi bajarilish vaqtini baholashda (masalan, barcha kombinatsiyalarni sinab ko'ruvchi brute-force algoritmlar, sayohatchi savdogar masalasida n! ta yo'l) va ehtimollar nazariyasida (masalan, hash-kolliziya ehtimolini hisoblaydigan \"tug'ilgan kun paradoksi\") kombinatorika asosiy vosita hisoblanadi.",
+          "en": "Estimating password strength relies directly on the multiplication principle (as we saw above). Combinatorics is central to analyzing an algorithm's worst-case running time (e.g., brute-force algorithms that try every combination, or the n! possible routes in the traveling salesman problem) and to probability theory (e.g., the \"birthday paradox\" used to estimate the chance of a hash collision)."
+        }}
+      ],
+      "keyTerms": [
+        { "term": { "uz": "Ko'paytma qoidasi", "en": "Multiplication principle" }, "definition": { "uz": "Ketma-ket bajariladigan mustaqil ishlarning umumiy variantlari soni ularning variantlar sonini ko'paytirish orqali topiladi.", "en": "The total number of ways to perform independent sequential tasks equals the product of each task's number of options." } },
+        { "term": { "uz": "Yig'indi qoidasi", "en": "Addition principle" }, "definition": { "uz": "O'zaro istisno qiluvchi variantlarning umumiy soni ularning sonlarini qo'shish orqali topiladi.", "en": "The total number of mutually exclusive options equals the sum of each option's count." } },
+        { "term": { "uz": "Faktorial (n!)", "en": "Factorial (n!)" }, "definition": { "uz": "n ta har xil obyektni tartib bilan joylashtirish usullari soni: n x (n-1) x ... x 1.", "en": "The number of ways to arrange n distinct objects in order: n x (n-1) x ... x 1." } },
+        { "term": { "uz": "Permutatsiya P(n,r)", "en": "Permutation P(n,r)" }, "definition": { "uz": "n ta obyektdan r tasini tartib bilan tanlash usullari soni.", "en": "The number of ways to choose and arrange r objects out of n, where order matters." } },
+        { "term": { "uz": "Kombinatsiya C(n,r)", "en": "Combination C(n,r)" }, "definition": { "uz": "n ta obyektdan r tasini tartibsiz tanlash usullari soni.", "en": "The number of ways to choose r objects out of n, where order does not matter." } },
+        { "term": { "uz": "Paskal uchburchagi", "en": "Pascal's triangle" }, "definition": { "uz": "C(n,r) qiymatlarini uchburchak shaklida tashkil qiluvchi struktura, binomial koeffitsientlarni beradi.", "en": "A triangular arrangement of C(n,r) values that gives the binomial coefficients." } }
+      ],
+      "exercises": [
+        { "prompt": { "uz": "P(7, 3) ni hisoblang.", "en": "Compute P(7, 3)." }, "hint": { "uz": "P(n,r) = n! / (n-r)! formulasidan foydalaning.", "en": "Use the formula P(n,r) = n! / (n-r)!." } },
+        { "prompt": { "uz": "C(8, 2) ni hisoblang va uni P(8, 2) bilan solishtiring — nima uchun C kichikroq ekanini tushuntiring.", "en": "Compute C(8, 2) and compare it with P(8, 2) — explain why C is smaller." } },
+        { "prompt": { "uz": "4 xonali PIN-kod (0-9 raqamlaridan, takrorlanishga ruxsat berilgan) uchun nechta variant mavjud? Formulani ko'rsating.", "en": "How many possible 4-digit PIN codes are there (digits 0-9, repetition allowed)? Show the formula you used." }, "hint": { "uz": "Bu ko'paytma qoidasining mⁿ ko'rinishi.", "en": "This is the mⁿ form of the multiplication principle." } }
+      ],
+      "quiz": [
+        {
+          "q": { "uz": "5! (5 faktorial) nechaga teng?", "en": "What is 5! (5 factorial)?" },
+          "options": [
+            { "uz": "25", "en": "25" },
+            { "uz": "120", "en": "120" },
+            { "uz": "60", "en": "60" },
+            { "uz": "20", "en": "20" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "5! = 5 x 4 x 3 x 2 x 1 = 120.", "en": "5! = 5 x 4 x 3 x 2 x 1 = 120." }
+        },
+        {
+          "q": { "uz": "Tartib muhim bo'lmaganda qaysi formuladan foydalaniladi?", "en": "Which formula is used when order does not matter?" },
+          "options": [
+            { "uz": "Permutatsiya P(n, r)", "en": "Permutation P(n, r)" },
+            { "uz": "Kombinatsiya C(n, r)", "en": "Combination C(n, r)" },
+            { "uz": "nʳ", "en": "n^r" },
+            { "uz": "n + r", "en": "n + r" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "Kombinatsiya C(n,r) faqat qaysi elementlar tanlanganini hisobga oladi, tartibni emas — shuning uchun tartib muhim bo'lmagan holatlarda ishlatiladi.", "en": "Combination C(n,r) counts only which elements are chosen, ignoring order — that's exactly when order doesn't matter." }
+        },
+        {
+          "q": { "uz": "C(10, 3) nechaga teng?", "en": "What is C(10, 3)?" },
+          "options": [
+            { "uz": "720", "en": "720" },
+            { "uz": "30", "en": "30" },
+            { "uz": "120", "en": "120" },
+            { "uz": "1000", "en": "1000" }
+          ],
+          "correct": 2,
+          "explanation": { "uz": "C(10,3) = 10! / (3! x 7!) = 720 / 6 = 120.", "en": "C(10,3) = 10! / (3! x 7!) = 720 / 6 = 120." }
+        },
+        {
+          "q": { "uz": "Har biri 26 ta variantga ega bo'lgan 3 ta pozitsiya (takrorlanishga ruxsat berilgan) uchun nechta kombinatsiya mumkin?", "en": "How many combinations are possible for 3 positions, each with 26 options and repetition allowed?" },
+          "options": [
+            { "uz": "26 x 3 = 78", "en": "26 x 3 = 78" },
+            { "uz": "26³ = 17,576", "en": "26³ = 17,576" },
+            { "uz": "P(26,3) = 15,600", "en": "P(26,3) = 15,600" },
+            { "uz": "3²⁶", "en": "3^26" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "Takrorlanishga ruxsat berilgan va har bir tanlov mustaqil bo'lgani uchun bu mⁿ holati: 26 x 26 x 26 = 26³ = 17,576.", "en": "Since repetition is allowed and each choice is independent, this is the mⁿ case: 26 x 26 x 26 = 26³ = 17,576." }
+        }
+      ]
+    },
+
+    {
+      "id": "discrete-math-05-graph-theory",
+      "title": { "uz": "Graflar nazariyasiga kirish", "en": "Introduction to Graph Theory" },
+      "summary": {
+        "uz": "Uchlar, qirralar, daraxtlar va graf ifodalash usullari — tarmoqlar, GPS marshrutlari va ijtimoiy tarmoqlar ortidagi matematika.",
+        "en": "Vertices, edges, trees, and ways to represent graphs — the math underneath networks, GPS routing, and social graphs."
+      },
+      "blocks": [
+        { "type": "p", "text": {
+          "uz": "Graf (graph) — obyektlar orasidagi bog'lanishlarni tasvirlaydigan matematik struktura. Ijtimoiy tarmoqlar, yo'l xaritalari, internet, hatto dasturdagi funksiya chaqiruvlari — bularning barchasi graf sifatida ifodalanishi mumkin, shuning uchun graflar nazariyasi algoritmlar fanining eng amaliy bo'limlaridan biri hisoblanadi.",
+          "en": "A graph is a mathematical structure that represents connections between objects. Social networks, road maps, the internet, even function call chains in a program — all of these can be represented as graphs, which is why graph theory is one of the most practical branches of algorithmic science."
+        }},
+        { "type": "h3", "text": { "uz": "Graf nima?", "en": "What is a graph?" } },
+        { "type": "p", "text": {
+          "uz": "Graf G = (V, E) ikkita to'plamdan iborat: **V** — **uchlar (vertices/nodes)** to'plami va **E** — **qirralar (edges)** to'plami, ya'ni uchlar orasidagi bog'lanishlar. Qirra ikkita uchni bog'laydi va V × V ning bir elementi (yoki qism to'plami) sifatida ifodalanadi.",
+          "en": "A graph G = (V, E) consists of two sets: **V**, the set of **vertices (nodes)**, and **E**, the set of **edges** — the connections between vertices. An edge connects two vertices and can be thought of as an element (or subset) of V × V."
+        }},
+        { "type": "ul", "items": [
+          { "uz": "**Yo'naltirilmagan graf (undirected graph)** — qirralar ikki tomonlama: agar A B bilan bog'langan bo'lsa, B ham A bilan bog'langan (masalan, do'stlik munosabati Facebook'da).", "en": "**Undirected graph** — edges go both ways: if A is connected to B, B is also connected to A (e.g., a friendship on Facebook)." },
+          { "uz": "**Yo'naltirilgan graf (directed graph, digraph)** — qirralar yo'nalishga ega: A → B degani A dan B ga qirra bor, lekin B dan A ga bo'lmasligi mumkin (masalan, Twitter/X'dagi \"follow qilish\").", "en": "**Directed graph (digraph)** — edges have direction: A → B means there's an edge from A to B, but not necessarily from B to A (e.g., \"following\" someone on Twitter/X)." }
+        ]},
+        { "type": "h3", "text": { "uz": "Asosiy tushunchalar", "en": "Core concepts" } },
+        { "type": "ul", "items": [
+          { "uz": "**Daraja (degree)** — uchga tegishli qirralar soni. Yo'naltirilgan grafda kirish darajasi (in-degree) va chiqish darajasi (out-degree) alohida hisoblanadi.", "en": "**Degree** — the number of edges attached to a vertex. In a directed graph, in-degree and out-degree are counted separately." },
+          { "uz": "**Yo'l (path)** — bir uchdan boshqasiga qirralar orqali borish ketma-ketligi, unda uchlar takrorlanmaydi.", "en": "**Path** — a sequence of edges going from one vertex to another, without repeating vertices." },
+          { "uz": "**Sikl (cycle)** — boshlanish va tugash uchi bir xil bo'lgan yo'l.", "en": "**Cycle** — a path whose start and end vertex are the same." },
+          { "uz": "**Bog'langan graf (connected graph)** — istalgan ikki uch orasida yo'l mavjud bo'lgan graf.", "en": "**Connected graph** — a graph where a path exists between any two vertices." }
+        ]},
+        { "type": "h4", "text": { "uz": "Amaliy misol: kichik graf tahlili", "en": "Worked example: analyzing a small graph" } },
+        { "type": "p", "text": {
+          "uz": "4 ta uchdan iborat yo'naltirilmagan graf berilgan: V = {A, B, C, D}, E = {(A,B), (A,C), (B,C), (C,D)}. Har bir uchning darajasini hisoblaymiz:",
+          "en": "Consider an undirected graph with 4 vertices: V = {A, B, C, D}, E = {(A,B), (A,C), (B,C), (C,D)}. Let's compute each vertex's degree:"
+        }},
+        { "type": "table", "headers": { "uz": ["Uch", "Bog'langan qirralar", "Daraja"], "en": ["Vertex", "Connected edges", "Degree"] }, "rows": [
+          { "uz": ["A", "(A,B), (A,C)", "2"], "en": ["A", "(A,B), (A,C)", "2"] },
+          { "uz": ["B", "(A,B), (B,C)", "2"], "en": ["B", "(A,B), (B,C)", "2"] },
+          { "uz": ["C", "(A,C), (B,C), (C,D)", "3"], "en": ["C", "(A,C), (B,C), (C,D)", "3"] },
+          { "uz": ["D", "(C,D)", "1"], "en": ["D", "(C,D)", "1"] }
+        ]},
+        { "type": "h3", "text": { "uz": "Daraja yig'indisi teoremasi (handshake lemma)", "en": "The handshake lemma" } },
+        { "type": "p", "text": {
+          "uz": "Har qanday yo'naltirilmagan grafda barcha uchlar darajalarining yig'indisi qirralar sonining ikki barobariga teng: ∑deg(v) = 2|E|. Bu shunchaki har bir qirra ikkita uchning darajasiga bittadan qo'shilishi bilan izohlanadi. Natijada, toq darajali uchlar soni har doim juft bo'lishi kerak.",
+          "en": "In any undirected graph, the sum of all vertex degrees equals twice the number of edges: ∑deg(v) = 2|E|. This follows because each edge adds exactly one to the degree of each of its two endpoints. A consequence: the number of odd-degree vertices must always be even."
+        }},
+        { "type": "code", "code": "Yuqoridagi misolda: deg(A)+deg(B)+deg(C)+deg(D) = 2+2+3+1 = 8\n|E| = 4 (qirralar: (A,B),(A,C),(B,C),(C,D))\n2|E| = 2 x 4 = 8  -> mos keladi! (tasdiqlandi)" },
+        { "type": "h3", "text": { "uz": "Daraxtlar (trees) — grafning maxsus turi", "en": "Trees — a special kind of graph" } },
+        { "type": "p", "text": {
+          "uz": "**Daraxt** — sikllari bo'lmagan bog'langan graf. n ta uchdan iborat daraxt aynan n−1 ta qirraga ega. Daraxtlar fayl tizimlari (papka-fayl ierarxiyasi), ma'lumotlar tuzilmalari (binar daraxtlar) va qaror qabul qilish algoritmlarida keng qo'llaniladi.",
+          "en": "A **tree** is a connected graph with no cycles. A tree with n vertices has exactly n−1 edges. Trees are widely used in file systems (folder-file hierarchies), data structures (binary trees), and decision-making algorithms."
+        }},
+        { "type": "h3", "text": { "uz": "Maxsus graf turlari", "en": "Special graph types" } },
+        { "type": "p", "text": {
+          "uz": "**To'liq graf (complete graph, Kₙ)** — har bir uch qolgan barcha uchlar bilan bevosita bog'langan graf; unda C(n,2) = n(n-1)/2 ta qirra bor. **Ikki qismli graf (bipartite graph)** — uchlarni ikkita guruhga bo'lish mumkin bo'lib, qirralar faqat guruhlar orasida bo'ladi, guruh ichida hech qachon bo'lmaydi (masalan, \"foydalanuvchilar\" va \"mahsulotlar\" o'rtasidagi \"sotib olgan\" munosabati). Bipartit graflar tavsiya tizimlari (recommendation systems) va vazifalarni taqsimlashda (masalan, ishchilarni ishlarga mos qo'yish) muhim rol o'ynaydi.",
+          "en": "A **complete graph (Kₙ)** has every vertex directly connected to every other vertex; it has C(n,2) = n(n-1)/2 edges. A **bipartite graph** can have its vertices split into two groups such that edges only run between groups, never within one (e.g., a \"purchased\" relation between \"users\" and \"products\"). Bipartite graphs play a key role in recommendation systems and task assignment problems (e.g., matching workers to jobs)."
+        }},
+        { "type": "h3", "text": { "uz": "Graflarni kompyuterda ifodalash", "en": "Representing graphs in a computer" } },
+        { "type": "p", "text": { "uz": "Graf dasturda odatda ikki usulda saqlanadi:", "en": "A graph is typically stored in a program in one of two ways:" } },
+        { "type": "code", "code": "Qo'shnilik matritsasi:               Qo'shnilik ro'yxati:\n    A  B  C                              A: [B, C]\nA [ 0  1  1 ]                            B: [A]\nB [ 1  0  0 ]                            C: [A]\nC [ 1  0  0 ]" },
+        { "type": "table", "headers": { "uz": ["Xususiyat", "Qo'shnilik matritsasi", "Qo'shnilik ro'yxati"], "en": ["Property", "Adjacency matrix", "Adjacency list"] }, "rows": [
+          { "uz": ["Xotira sarfi", "O(V²)", "O(V + E)"], "en": ["Memory usage", "O(V²)", "O(V + E)"] },
+          { "uz": ["Qirra borligini tekshirish", "O(1) — tez", "O(daraja) — sekinroq"], "en": ["Checking if an edge exists", "O(1) — fast", "O(degree) — slower"] },
+          { "uz": ["Eng mos holat", "Zich (dense) graflar", "Siyrak (sparse) graflar"], "en": ["Best suited for", "Dense graphs", "Sparse graphs"] }
+        ]},
+        { "type": "callout", "variant": "warning", "title": { "uz": "Keng tarqalgan xato", "en": "Common mistake" }, "text": {
+          "uz": "\"Yo'l (path)\" va \"yurish (walk)\" tushunchalarini aralashtirib yubormang: yo'lda uchlar takrorlanmasligi kerak, yurishda esa xohlagancha uch va qirra qayta bosib o'tilishi mumkin. Shuningdek, \"sodda graf (simple graph)\" o'z-o'ziga qirrasi (self-loop) va bir xil ikki uch orasida bir nechta qirrasi (multi-edge) bo'lmagan grafni bildiradi — ko'pchilik nazariy natijalar (masalan, handshake lemma) aynan sodda graflar uchun eng oson isbotlanadi.",
+          "en": "Don't confuse \"path\" with \"walk\": a path may not repeat vertices, while a walk can revisit vertices and edges freely. Also, a \"simple graph\" specifically means one without self-loops or multiple edges between the same pair of vertices — most basic theoretical results (like the handshake lemma) are stated and proved for simple graphs first."
+        }},
+        { "type": "callout", "variant": "note", "title": { "uz": "CS bilan bog'liqlik", "en": "Connection to CS" }, "text": {
+          "uz": "GPS-navigatordagi eng qisqa yo'lni topish (Dijkstra algoritmi), ijtimoiy tarmoqdagi \"do'stlar do'sti\"ni topish, veb-sahifalarni Google PageRank orqali baholash, hatto kompilyatordagi funksiya chaqiruvlari grafigi — bularning barchasi graflar nazariyasi ustiga qurilgan. Ma'lumotlar tuzilmalari va algoritmlar modulida bu mavzu chuqurroq (BFS, DFS, eng qisqa yo'l algoritmlari) davom ettiriladi.",
+          "en": "Finding the shortest route in a GPS navigator (Dijkstra's algorithm), finding \"friends of friends\" on a social network, ranking web pages with Google's PageRank, even a compiler's function call graph — all of these are built on graph theory. This topic continues in more depth (BFS, DFS, shortest-path algorithms) in the Data Structures and Algorithms module."
+        }}
+      ],
+      "keyTerms": [
+        { "term": { "uz": "Graf (graph)", "en": "Graph" }, "definition": { "uz": "Uchlar (V) va ular orasidagi qirralar (E) to'plamidan tashkil topgan struktura, G = (V, E).", "en": "A structure made of a set of vertices (V) and a set of edges (E) connecting them, G = (V, E)." } },
+        { "term": { "uz": "Uch (vertex)", "en": "Vertex" }, "definition": { "uz": "Grafdagi asosiy obyekt/nuqta.", "en": "A basic object/point in a graph." } },
+        { "term": { "uz": "Qirra (edge)", "en": "Edge" }, "definition": { "uz": "Ikki uch orasidagi bog'lanish.", "en": "A connection between two vertices." } },
+        { "term": { "uz": "Daraja (degree)", "en": "Degree" }, "definition": { "uz": "Uchga tegishli qirralar soni.", "en": "The number of edges attached to a vertex." } },
+        { "term": { "uz": "Bog'langan graf", "en": "Connected graph" }, "definition": { "uz": "Istalgan ikki uch orasida yo'l mavjud bo'lgan graf.", "en": "A graph in which a path exists between any two vertices." } },
+        { "term": { "uz": "Daraxt (tree)", "en": "Tree" }, "definition": { "uz": "Sikllari bo'lmagan bog'langan graf; n uch uchun n-1 qirraga ega.", "en": "A connected graph with no cycles; has n-1 edges for n vertices." } }
+      ],
+      "exercises": [
+        { "prompt": { "uz": "5 ta uchli va quyidagi qirralarga ega grafni tasavvur qiling: (1,2),(2,3),(3,4),(4,5),(5,1),(1,3). Har bir uchning darajasini hisoblang va handshake lemmasini tekshiring.", "en": "Imagine a graph with 5 vertices and edges (1,2),(2,3),(3,4),(4,5),(5,1),(1,3). Compute each vertex's degree and verify the handshake lemma." }, "hint": { "uz": "Har bir qirra ikkita uchning darajasiga bittadan qo'shadi.", "en": "Each edge adds one to the degree of each of its two endpoints." } },
+        { "prompt": { "uz": "8 ta uchga ega bog'langan grafda eng kam nechta qirra bo'lishi kerak? Bu qanday graf turiga mos keladi?", "en": "What is the minimum number of edges a connected graph with 8 vertices can have? What type of graph does this correspond to?" } },
+        { "prompt": { "uz": "V={A,B,C} va E={(A,B),(B,C),(A,C)} bo'lgan grafni qo'shnilik matritsasi va qo'shnilik ro'yxati ko'rinishida yozing.", "en": "Represent the graph with V={A,B,C} and E={(A,B),(B,C),(A,C)} as both an adjacency matrix and an adjacency list." } }
+      ],
+      "quiz": [
+        {
+          "q": { "uz": "Yo'naltirilmagan grafda barcha uchlar darajalari yig'indisi nimaga teng?", "en": "In an undirected graph, what does the sum of all vertex degrees equal?" },
+          "options": [
+            { "uz": "|E|", "en": "|E|" },
+            { "uz": "2|E|", "en": "2|E|" },
+            { "uz": "|V|", "en": "|V|" },
+            { "uz": "|V| − 1", "en": "|V| − 1" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "Har bir qirra ikkita uchning darajasiga bittadan qo'shgani uchun, barcha darajalar yig'indisi qirralar sonining ikki barobariga teng bo'ladi: ∑deg(v) = 2|E|.", "en": "Since each edge contributes one to the degree of each of its two endpoints, the sum of all degrees equals twice the number of edges: ∑deg(v) = 2|E|." }
+        },
+        {
+          "q": { "uz": "Daraxt (tree) qanday graf hisoblanadi?", "en": "What kind of graph is a tree?" },
+          "options": [
+            { "uz": "Sikli bo'lmagan bog'langan graf", "en": "A connected graph with no cycles" },
+            { "uz": "Har doim yo'naltirilgan graf", "en": "Always a directed graph" },
+            { "uz": "Qirralari bo'lmagan graf", "en": "A graph with no edges" },
+            { "uz": "Faqat bitta uchdan iborat graf", "en": "A graph with only one vertex" }
+          ],
+          "correct": 0,
+          "explanation": { "uz": "Daraxt ta'rifi bo'yicha bog'langan (istalgan ikki uch orasida yo'l bor) va sikli yo'q graf hisoblanadi.", "en": "By definition, a tree is a connected graph (a path exists between any two vertices) that contains no cycles." }
+        },
+        {
+          "q": { "uz": "n ta uchga ega bo'lgan daraxt nechta qirraga ega?", "en": "How many edges does a tree with n vertices have?" },
+          "options": [
+            { "uz": "n", "en": "n" },
+            { "uz": "n + 1", "en": "n + 1" },
+            { "uz": "n − 1", "en": "n − 1" },
+            { "uz": "2n", "en": "2n" }
+          ],
+          "correct": 2,
+          "explanation": { "uz": "Daraxtning asosiy xususiyati: n ta uchga ega bo'lgan har qanday daraxt aynan n-1 ta qirraga ega — bitta ortiqcha qirra sikl hosil qiladi, bitta kam qirra esa grafni bog'lanmagan qiladi.", "en": "A tree's defining property: any tree with n vertices has exactly n-1 edges — one extra edge would create a cycle, one fewer would disconnect the graph." }
+        },
+        {
+          "q": { "uz": "Ikki qismli (bipartite) grafning asosiy xususiyati nima?", "en": "What is the defining property of a bipartite graph?" },
+          "options": [
+            { "uz": "Uning sikllari umuman bo'lmaydi", "en": "It never has cycles" },
+            { "uz": "Uchlarni ikki guruhga bo'lish mumkin, qirralar faqat guruhlar orasida bo'ladi", "en": "Vertices can be split into two groups with edges only between groups" },
+            { "uz": "Har bir uch bir xil darajaga ega", "en": "Every vertex has the same degree" },
+            { "uz": "Faqat yo'naltirilgan bo'ladi", "en": "It is always directed" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "Bipartit grafda uchlar ikki guruhga bo'linadi va qirralar faqat bir guruhdagi uchdan ikkinchi guruhdagi uchga boradi, hech qachon bir guruh ichida bo'lmaydi — bu tavsiya tizimlari va vazifa taqsimotida keng qo'llaniladi.", "en": "In a bipartite graph, vertices split into two groups, and edges only connect a vertex in one group to a vertex in the other, never within the same group — this is heavily used in recommendation systems and assignment problems." }
+        }
+      ]
+    },
+
+    {
+      "id": "discrete-math-06-mathematical-induction",
+      "title": { "uz": "Matematik induksiya usuli bilan isbotlash", "en": "Proof by Mathematical Induction" },
+      "summary": {
+        "uz": "Baza holati va induktiv qadam orqali cheksiz ko'p holatni bir yo'la isbotlash — rekursiv algoritm to'g'riligini isbotlashning matematik asosi.",
+        "en": "Proving infinitely many cases at once with a base case and inductive step — the mathematical foundation for proving recursive algorithms correct."
+      },
+      "blocks": [
+        { "type": "p", "text": {
+          "uz": "Matematik induksiya — cheksiz ko'p holat (masalan, \"barcha natural sonlar uchun\") uchun bir vaqtning o'zida isbot berish usuli. Bu usul algoritmning to'g'riligini isbotlashda, rekursiv funksiyalarni tekshirishda va tsikl invariantlarini asoslashda dasturchilar uchun asosiy vosita hisoblanadi.",
+          "en": "Mathematical induction is a technique for proving a statement true for infinitely many cases at once (e.g., \"for all natural numbers\"). It's a core tool for programmers: proving an algorithm's correctness, verifying recursive functions, and justifying loop invariants."
+        }},
+        { "type": "h3", "text": { "uz": "Induksiya g'oyasi: domino effekti", "en": "The idea behind induction: the domino effect" } },
+        { "type": "p", "text": {
+          "uz": "Domino toshlarining uzun qatorini tasavvur qiling. Agar (1) birinchi domino yiqilishini bilsangiz va (2) har qanday domino yiqilganda undan keyingisi ham albatta yiqilishini bilsangiz — demak, barcha dominolar yiqiladi, qanchalik uzun bo'lmasin. Matematik induksiya aynan shu mantiqqa asoslanadi.",
+          "en": "Picture a long row of dominoes. If you know (1) the first domino falls, and (2) whenever any domino falls, the next one is guaranteed to fall too — then all the dominoes fall, no matter how long the row is. Mathematical induction is built on exactly this logic."
+        }},
+        { "type": "h3", "text": { "uz": "Induksiya isbotining tuzilishi", "en": "The structure of an inductive proof" } },
+        { "type": "p", "text": {
+          "uz": "P(n) — n ga bog'liq biror tasdiq bo'lsin (masalan, \"1 + 2 + ... + n = n(n+1)/2\"). P(n) barcha natural n ≥ n₀ uchun rost ekanligini isbotlash uchun ikki qadam bajariladi:",
+          "en": "Let P(n) be some statement depending on n (e.g., \"1 + 2 + ... + n = n(n+1)/2\"). To prove P(n) is true for all natural n ≥ n0, two steps are required:"
+        }},
+        { "type": "ol", "items": [
+          { "uz": "**Baza holati (base case)** — P(n₀) rostligini to'g'ridan-to'g'ri tekshirish (odatda n₀ = 0 yoki 1).", "en": "**Base case** — directly verify that P(n0) is true (usually n0 = 0 or 1)." },
+          { "uz": "**Induktiv qadam (inductive step)** — P(k) rost deb faraz qilib (bu *induktiv faraz* deyiladi), P(k+1) ham rost ekanligini isbotlash, ixtiyoriy k ≥ n₀ uchun.", "en": "**Inductive step** — assuming P(k) is true (called the *inductive hypothesis*), prove that P(k+1) is also true, for an arbitrary k ≥ n0." }
+        ]},
+        { "type": "p", "text": {
+          "uz": "Agar ikkala qadam ham to'g'ri bajarilsa, P(n) barcha n ≥ n₀ uchun rost bo'ladi — chunki baza rost, u P(n₀+1) ni rost qiladi, bu esa P(n₀+2) ni rost qiladi, va hokazo — cheksizlikka qadar.",
+          "en": "If both steps hold, P(n) is true for all n ≥ n0 — because the base case makes P(n0+1) true, which makes P(n0+2) true, and so on, forever."
+        }},
+        { "type": "h3", "text": { "uz": "Misol: 1 dan n gacha bo'lgan sonlar yig'indisi", "en": "Example: the sum of numbers from 1 to n" } },
+        { "type": "p", "text": { "uz": "Isbotlanadigan tasdiq: P(n): 1 + 2 + ... + n = n(n+1)/2, barcha n ≥ 1 uchun.", "en": "Statement to prove: P(n): 1 + 2 + ... + n = n(n+1)/2, for all n ≥ 1." } },
+        { "type": "code", "code": "Baza holati (n=1): chap tomon = 1, o'ng tomon = 1(1+1)/2 = 1. Rost.\n\nInduktiv qadam: P(k) rost deb faraz qilamiz:\n  1 + 2 + ... + k = k(k+1)/2\n\nP(k+1) ni isbotlaymiz:\n  1 + 2 + ... + k + (k+1) = k(k+1)/2 + (k+1)     [induktiv faraz bo'yicha]\n                          = (k+1)(k/2 + 1)\n                          = (k+1)(k+2)/2\n\nBu aynan P(k+1) formulasi (n=k+1 qo'yilganda), demak isbotlandi." },
+        { "type": "h4", "text": { "uz": "Yana bir misol: kvadratlar yig'indisi", "en": "Another example: the sum of squares" } },
+        { "type": "p", "text": {
+          "uz": "Isbotlanadigan tasdiq: P(n): 1² + 2² + ... + n² = n(n+1)(2n+1)/6, barcha n ≥ 1 uchun.",
+          "en": "Statement to prove: P(n): 1² + 2² + ... + n² = n(n+1)(2n+1)/6, for all n ≥ 1."
+        }},
+        { "type": "code", "code": "Baza holati (n=1): chap tomon = 1^2 = 1, o'ng tomon = 1*2*3/6 = 1. Rost.\n\nInduktiv qadam: P(k) rost deb faraz qilamiz:\n  1^2 + 2^2 + ... + k^2 = k(k+1)(2k+1)/6\n\nP(k+1) ni isbotlaymiz:\n  1^2+...+k^2+(k+1)^2 = k(k+1)(2k+1)/6 + (k+1)^2      [induktiv faraz bo'yicha]\n                      = (k+1) * [ k(2k+1)/6 + (k+1) ]\n                      = (k+1) * [ (2k^2+k+6k+6)/6 ]\n                      = (k+1)(2k^2+7k+6)/6\n                      = (k+1)(k+2)(2k+3)/6\n\nBu aynan P(k+1) formulasi (n=k+1 qo'yilganda: (k+1)(k+2)(2(k+1)+1)/6), demak isbotlandi." },
+        { "type": "h3", "text": { "uz": "Kuchli induksiya (strong induction)", "en": "Strong induction" } },
+        { "type": "p", "text": {
+          "uz": "Ba'zan P(k+1) ni isbotlash uchun faqat P(k) emas, balki P(n₀), P(n₀+1), ..., P(k) — barcha oldingi holatlar kerak bo'ladi. Bu **kuchli induksiya** deb ataladi va, masalan, \"har qanday n>1 son tub sonlarning ko'paytmasi sifatida ifodalanishi mumkin\" kabi tasdiqlarni isbotlashda ishlatiladi (chunki n ni bo'luvchilarga ajratganda, ular n dan kichik, lekin bittadan katta bo'lishi mumkin, ammo aynan k ga teng bo'lishi shart emas).",
+          "en": "Sometimes proving P(k+1) requires not just P(k), but all previous cases P(n0), P(n0+1), ..., P(k). This is called **strong induction**, and it's used, for example, to prove statements like \"every integer n>1 can be written as a product of primes\" (since when you factor n, its factors could be any size smaller than n but greater than 1, not necessarily exactly k)."
+        }},
+        { "type": "h4", "text": { "uz": "Kuchli induksiya misoli: har bir son tub sonlar ko'paytmasi", "en": "Strong induction example: every integer is a product of primes" } },
+        { "type": "p", "text": {
+          "uz": "Isbotlanadigan tasdiq: har qanday butun n > 1 tub sonlarning ko'paytmasi sifatida yozilishi mumkin. Baza holati: n=2 — 2 ning o'zi tub son, demak tasdiq rost. Induktiv qadam (kuchli): barcha 2 ≤ m < k+1 uchun tasdiq rost deb faraz qilamiz. Agar k+1 tub son bo'lsa, tayyor. Aks holda, k+1 = a × b (1 < a, b < k+1) ko'rinishida yoziladi; induktiv faraz bo'yicha a va b ham tub sonlar ko'paytmasi, demak k+1 ham shunday.",
+          "en": "Statement to prove: every integer n > 1 can be written as a product of primes. Base case: n=2 — 2 is itself prime, so the statement holds. Inductive step (strong): assume the statement holds for all 2 ≤ m < k+1. If k+1 is prime, we're done. Otherwise, k+1 = a × b (with 1 < a, b < k+1); by the inductive hypothesis both a and b are products of primes, so k+1 is too."
+        }},
+        { "type": "h3", "text": { "uz": "Nega bu dasturchilar uchun muhim?", "en": "Why this matters for programmers" } },
+        { "type": "p", "text": {
+          "uz": "Rekursiv algoritmning to'g'riligini isbotlash aynan induksiya mantig'iga to'g'ri keladi: agar algoritm kichikroq masala uchun to'g'ri ishlashini (baza holati) va kattaroq masalani kichikroq masala yechimidan to'g'ri qurishini (induktiv qadam) ko'rsata olsangiz, algoritm barcha o'lchamlar uchun to'g'ri ishlaydi. Tsikl invarianti (loop invariant) usuli ham aynan shu g'oyaning iterativ dasturlardagi ko'rinishi.",
+          "en": "Proving a recursive algorithm's correctness follows exactly the logic of induction: if you can show the algorithm works correctly on the smallest case (base case) and that it correctly builds a solution for a larger problem from the solution to a smaller one (inductive step), the algorithm works correctly for every size. The loop invariant technique is exactly this same idea applied to iterative programs."
+        }},
+        { "type": "h4", "text": { "uz": "Amaliy misol: rekursiv faktorial funksiyaning to'g'riligi", "en": "Worked example: correctness of a recursive factorial function" } },
+        { "type": "code", "code": "function factorial(n):\n    if n == 0:\n        return 1                      # baza holati\n    else:\n        return n * factorial(n - 1)   # induktiv qadam\n\nIsbot (induksiya bilan):\nBaza holati (n=0): factorial(0) = 1 = 0!. Rost.\n\nInduktiv qadam: factorial(k) = k! to'g'ri ishlaydi deb faraz qilamiz.\nfactorial(k+1) = (k+1) * factorial(k) = (k+1) * k! = (k+1)!\nDemak, factorial(k+1) ham to'g'ri natija beradi." },
+        { "type": "p", "text": {
+          "uz": "Bu — funksiyaning **har bir** n uchun alohida sinovdan o'tkazish emas (bu cheksiz ko'p test talab qiladi), balki funksiyaning barcha n ≥ 0 uchun to'g'ri ishlashini bir marta, umumiy tarzda isbotlashdir.",
+          "en": "This is not testing the function separately for **every** n (which would require infinitely many tests), but proving once and for all, in general, that the function works correctly for every n ≥ 0."
+        }},
+        { "type": "callout", "variant": "warning", "title": { "uz": "Keng tarqalgan xato", "en": "Common mistake" }, "text": {
+          "uz": "Induktiv faraz — \"P(k) rost\" deb faraz qilish emas, \"P(k) rost bo'lsa, P(k+1) ham rost bo'lishini\" isbotlashdir. Ko'p talabalar bu joyda adashishadi: siz P(n) ni har bir n uchun alohida isbotlamayapsiz, balki \"domino effekti\" ishlashini isbotlayapsiz. Yana bir keng tarqalgan xato — noto'g'ri baza holatini tanlash (masalan, n₀=1 kerak bo'lganda n₀=0 dan boshlash) yoki induktiv qadamda induktiv farazdan umuman foydalanmaslik (bu holda isbot to'liq emas).",
+          "en": "The inductive hypothesis isn't simply \"assume P(k) is true\" as the whole proof — it's proving that \"if P(k) is true, then P(k+1) is true.\" Many students trip up here: you're not proving P(n) separately for every n, you're proving that the \"domino effect\" works. Another common mistake is choosing the wrong base case (e.g., starting at n0=0 when n0=1 is needed) or never actually using the inductive hypothesis in the inductive step (which makes the proof incomplete)."
+        }},
+        { "type": "callout", "variant": "note", "title": { "uz": "CS bilan bog'liqlik", "en": "Connection to CS" }, "text": {
+          "uz": "Tsikl invarianti (loop invariant) — bu tsiklning har bir iteratsiyasidan oldin va keyin rost bo'lishi kerak bo'lgan shart. Uni isbotlash uchun ham xuddi induksiyadagidek uch qadam qo'llaniladi: initsializatsiya (baza holati), saqlanish (induktiv qadam) va tugatish. Bu usul saralash algoritmlari (masalan, Insertion Sort) va boshqa iterativ algoritmlarning to'g'riligini rasmiy isbotlashda keng qo'llaniladi.",
+          "en": "A loop invariant is a condition that must hold before and after every iteration of a loop. Proving one uses the same three-part structure as induction: initialization (base case), maintenance (inductive step), and termination. This technique is widely used to formally prove the correctness of sorting algorithms (like Insertion Sort) and other iterative algorithms."
+        }}
+      ],
+      "keyTerms": [
+        { "term": { "uz": "Matematik induksiya", "en": "Mathematical induction" }, "definition": { "uz": "Cheksiz ko'p holat uchun bir vaqtda isbot beradigan usul, baza holati va induktiv qadamga asoslanadi.", "en": "A proof technique that establishes a statement for infinitely many cases at once, based on a base case and an inductive step." } },
+        { "term": { "uz": "Baza holati (base case)", "en": "Base case" }, "definition": { "uz": "Induksiyaning eng kichik n qiymati uchun to'g'ridan-to'g'ri tekshiriladigan qadami.", "en": "The step where the statement is directly verified for the smallest value of n." } },
+        { "term": { "uz": "Induktiv qadam", "en": "Inductive step" }, "definition": { "uz": "P(k) rost bo'lganda P(k+1) ham rost ekanligini isbotlash qadami.", "en": "The step that proves if P(k) is true, then P(k+1) is also true." } },
+        { "term": { "uz": "Induktiv faraz", "en": "Inductive hypothesis" }, "definition": { "uz": "Induktiv qadamda foydalaniladigan, \"P(k) rost\" deb qilingan faraz.", "en": "The assumption used in the inductive step, that \"P(k) is true.\"" } },
+        { "term": { "uz": "Kuchli induksiya", "en": "Strong induction" }, "definition": { "uz": "P(k+1) ni isbotlash uchun faqat P(k) emas, balki barcha oldingi P(n₀)...P(k) holatlaridan foydalanadigan induksiya turi.", "en": "A form of induction where proving P(k+1) uses all previous cases P(n0)...P(k), not just P(k)." } },
+        { "term": { "uz": "Tsikl invarianti (loop invariant)", "en": "Loop invariant" }, "definition": { "uz": "Tsiklning har bir iteratsiyasidan oldin va keyin rost bo'lishi kerak bo'lgan shart; iterativ algoritmlar to'g'riligini isbotlashda ishlatiladi.", "en": "A condition that must hold before and after every loop iteration; used to prove the correctness of iterative algorithms." } }
+      ],
+      "exercises": [
+        { "prompt": { "uz": "Matematik induksiya yordamida isbotlang: 1 + 3 + 5 + ... + (2n−1) = n², barcha n ≥ 1 uchun.", "en": "Prove by induction: 1 + 3 + 5 + ... + (2n−1) = n², for all n ≥ 1." }, "hint": { "uz": "Baza holatini n=1 dan boshlang, so'ng P(k) rost deb faraz qilib, tenglamaning ikkala tomoniga (2(k+1)−1) ni qo'shing.", "en": "Start the base case at n=1, then assume P(k) is true and add (2(k+1)-1) to both sides of the equation." } },
+        { "prompt": { "uz": "Matematik induksiya yordamida isbotlang: 2ⁿ > n, barcha n ≥ 1 uchun.", "en": "Prove by induction: 2ⁿ > n, for all n ≥ 1." }, "hint": { "uz": "Induktiv qadamda 2^(k+1) = 2 x 2^k ekanidan va 2^k > k faraz qilinganidan foydalaning.", "en": "In the inductive step, use the fact that 2^(k+1) = 2 x 2^k and the assumption that 2^k > k." } },
+        { "prompt": { "uz": "Rekursiv Fibonachchi funksiyasi to'g'ri ishlashini isbotlash uchun qanday baza holati va induktiv faraz kerak bo'lishini tushuntiring (Fibonachchi ikkita oldingi qadamga bog'liq ekanini eslang).", "en": "Explain what base case(s) and inductive hypothesis would be needed to prove a recursive Fibonacci function correct (remember Fibonacci depends on the two previous terms)." }, "hint": { "uz": "Fibonachchi uchun ikkita baza holati (n=0 va n=1) va kuchli induksiya kerak bo'lishi mumkin.", "en": "Fibonacci may need two base cases (n=0 and n=1) and strong induction." } }
+      ],
+      "quiz": [
+        {
+          "q": { "uz": "Induksiya isbotining ikkita asosiy qadami qaysilar?", "en": "What are the two core steps of an inductive proof?" },
+          "options": [
+            { "uz": "Baza holati va induktiv qadam", "en": "Base case and inductive step" },
+            { "uz": "Faqat baza holati", "en": "Only the base case" },
+            { "uz": "Faqat induktiv qadam", "en": "Only the inductive step" },
+            { "uz": "Tasodifiy tanlash va tekshirish", "en": "Random sampling and checking" }
+          ],
+          "correct": 0,
+          "explanation": { "uz": "Induksiya isboti har doim ikkita qadamdan iborat: eng kichik holatni to'g'ridan-to'g'ri tekshirish (baza) va \"agar P(k) rost bo'lsa, P(k+1) ham rost\" ekanligini ko'rsatish (induktiv qadam).", "en": "An inductive proof always consists of two steps: directly verifying the smallest case (base case) and showing that \"if P(k) is true, then P(k+1) is true\" (inductive step)." }
+        },
+        {
+          "q": { "uz": "Induktiv qadamda aslida nima isbotlanadi?", "en": "What is actually proven in the inductive step?" },
+          "options": [
+            { "uz": "P(k) rostligi mustaqil ravishda", "en": "That P(k) is true, independently" },
+            { "uz": "Agar P(k) rost bo'lsa, P(k+1) ham rost bo'lishi", "en": "That if P(k) is true, then P(k+1) is also true" },
+            { "uz": "P(0) rostligi", "en": "That P(0) is true" },
+            { "uz": "P(n) barcha n uchun yolg'onligi", "en": "That P(n) is false for all n" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "Induktiv qadamda P(k) ning o'zi isbotlanmaydi — u faraz qilib olinadi. Isbotlanadigan narsa: shu faraz asosida P(k+1) ham albatta rost bo'lishi (bu 'domino effekti' g'oyasi).", "en": "The inductive step doesn't prove P(k) itself — it's assumed. What's proven is that, given that assumption, P(k+1) must also be true (the 'domino effect' idea)." }
+        },
+        {
+          "q": { "uz": "Kuchli induksiya oddiy induksiyadan nimasi bilan farq qiladi?", "en": "How does strong induction differ from ordinary induction?" },
+          "options": [
+            { "uz": "Faqat P(k) emas, barcha oldingi holatlar ham faraz qilinadi", "en": "It assumes not just P(k), but all previous cases as well" },
+            { "uz": "Unda baza holati kerak emas", "en": "It doesn't require a base case" },
+            { "uz": "U faqat juft sonlar uchun ishlaydi", "en": "It only works for even numbers" },
+            { "uz": "U hech qachon amaliyotda ishlatilmaydi", "en": "It is never used in practice" }
+          ],
+          "correct": 0,
+          "explanation": { "uz": "Kuchli induksiyada induktiv qadamda faqat P(k) emas, balki P(n₀) dan P(k) gacha bo'lgan barcha holatlar rost deb faraz qilinadi — bu, masalan, tub ko'paytuvchilarga ajratishni isbotlashda zarur bo'ladi.", "en": "In strong induction, the inductive step assumes not just P(k) but all cases from P(n0) through P(k) are true — this is necessary, for example, to prove prime factorization." }
+        },
+        {
+          "q": { "uz": "Tsikl invarianti (loop invariant) usuli nima uchun matematik induksiyaga o'xshaydi?", "en": "Why is the loop invariant technique similar to mathematical induction?" },
+          "options": [
+            { "uz": "Chunki ikkalasi ham tasodifiy sinovlarga asoslanadi", "en": "Because both rely on random testing" },
+            { "uz": "Chunki ikkalasi ham initsializatsiya/baza va saqlanish/induktiv qadam mantig'idan foydalanadi", "en": "Because both use initialization/base and maintenance/inductive-step logic" },
+            { "uz": "Chunki ular umuman bog'liq emas", "en": "Because they are actually unrelated" },
+            { "uz": "Chunki tsikl invarianti faqat rekursiv funksiyalarda ishlatiladi", "en": "Because loop invariants are only used in recursive functions" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "Tsikl invariantini isbotlash induksiyaning uch bosqichiga mos keladi: initsializatsiya (baza holatiga o'xshash), saqlanish (induktiv qadamga o'xshash) va tugatish — shuning uchun iterativ algoritmlar to'g'riligini isbotlashda induksiya mantig'i qo'llaniladi.", "en": "Proving a loop invariant mirrors induction's three parts: initialization (like the base case), maintenance (like the inductive step), and termination — which is why induction's logic is applied to prove iterative algorithms correct." }
+        }
+      ]
+    }
+  ]
+}

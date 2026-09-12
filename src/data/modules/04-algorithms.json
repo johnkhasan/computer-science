@@ -1,0 +1,760 @@
+{
+  "id": "algorithms",
+  "order": 4,
+  "icon": "⚙️",
+  "title": { "uz": "Algoritmlar", "en": "Algorithms" },
+  "description": {
+    "uz": "Algoritmik murakkablik, qidiruv va saralash algoritmlari, ochko'z strategiyalar, dinamik dasturlash va graf algoritmlarini chuqur o'rganamiz.",
+    "en": "A deep dive into algorithmic complexity, search and sort algorithms, greedy strategies, dynamic programming, and graph algorithms."
+  },
+  "lessons": [
+    {
+      "id": "algorithms-01-big-o",
+      "title": { "uz": "Algoritmik murakkablik va Big-O notatsiyasi", "en": "Algorithmic Complexity and Big-O Notation" },
+      "summary": {
+        "uz": "Algoritmning tezligini sekundlarda emas, o'sish sur'ati bilan qanday o'lchashni, asosiy murakkablik sinflarini va vaqt/xotira o'rtasidagi murosani o'rganamiz.",
+        "en": "Learn how to measure an algorithm's speed by growth rate rather than seconds, the main complexity classes, and the tradeoff between time and memory."
+      },
+      "blocks": [
+        { "type": "p", "text": {
+          "uz": "Bir xil masalani turli usullar bilan yechish mumkin, va ular deyarli har doim \"tezlik\" jihatidan farq qiladi. Ammo tezlikni sekundlarda o'lchash noto'g'ri — chunki bu protsessor turiga, dasturlash tiliga, hatto o'sha kuni kompyuter qancha band ekaniga bog'liq bo'lib qoladi. Shuning uchun CS da algoritmning tezligini **kirish hajmi o'sishi bilan bajariladigan amallar sonining o'sishi** orqali o'lchaymiz. Bu yondashuv **Big-O notatsiyasi** deb ataladi va u algoritmning eng yomon holatdagi o'sish sur'atini ifodalaydi.",
+          "en": "The same problem can be solved in many different ways, and the resulting solutions almost always differ in \"speed.\" But measuring speed in seconds is misleading — it depends on the processor, the programming language, even how busy the machine happens to be that day. That's why in CS we measure an algorithm's speed by **how the number of operations grows as the input size grows**. This approach is called **Big-O notation**, and it describes an algorithm's growth rate in the worst case."
+        }},
+        { "type": "h3", "text": { "uz": "Nega vaqtni sekundlarda emas, o'sish sur'ati bilan o'lchaymiz?", "en": "Why growth rate instead of seconds?" } },
+        { "type": "p", "text": {
+          "uz": "Faraz qiling, ikkita algoritm bor: biri superkompyuterda ishlaydi, ikkinchisi — oddiy noutbukda. Sekin algoritm kuchli mashinada tezroq ishlashi mumkin, lekin bu uning \"algoritmik jihatdan yaxshi\" ekanini bildirmaydi. Big-O apparatga bog'liq bo'lmagan, faqat algoritmning tuzilishiga bog'liq bo'lgan o'lchov beradi: kirish hajmi *n* ikki barobar ko'paysa, amallar soni qanday o'zgaradi? Bu savolga javob berish orqali biz ikkita algoritmni \"adolatli\" solishtirishimiz mumkin.",
+          "en": "Imagine two algorithms: one runs on a supercomputer, the other on a cheap laptop. The slower algorithm might finish faster on the powerful machine, but that doesn't make it \"algorithmically better.\" Big-O gives us a hardware-independent measure based purely on the algorithm's structure: if the input size *n* doubles, how does the number of operations change? Answering this lets us compare two algorithms \"fairly.\""
+        }},
+        { "type": "h3", "text": { "uz": "Eng ko'p uchraydigan murakkablik darajalari", "en": "The most common complexity classes" } },
+        { "type": "ul", "items": [
+          { "uz": "**O(1) — doimiy vaqt.** Kirish hajmidan qat'i nazar, amallar soni o'zgarmaydi. Masalan, massivning ma'lum indeksidagi elementni olish — ro'yxat 10 elementdan iborat bo'lsa ham, 10 million elementdan iborat bo'lsa ham, bitta amal.", "en": "**O(1) — constant time.** The number of operations doesn't depend on input size at all. For example, accessing an array element by index — whether the list has 10 elements or 10 million, it's one operation." },
+          { "uz": "**O(log n) — logarifmik vaqt.** Har bir qadamda masala hajmi ikki barobar kamayadi. Binar qidiruv shunga misol: 1 million elementli saralangan ro'yxatda ham atigi ~20 ta taqqoslash bilan elementni topish mumkin.", "en": "**O(log n) — logarithmic time.** The problem size is cut in half at every step. Binary search is the classic example: even in a sorted list of 1 million items, you can find an element with only about 20 comparisons." },
+          { "uz": "**O(n) — chiziqli vaqt.** Amallar soni kirish hajmiga to'g'ridan-to'g'ri proporsional. Masalan, ro'yxatdagi barcha elementlarni bittalab ko'rib chiqish (chiziqli qidiruv).", "en": "**O(n) — linear time.** The number of operations is directly proportional to the input size. Scanning every element in a list one by one (linear search) is an example." },
+          { "uz": "**O(n log n) — chiziqli-logarifmik vaqt.** Ko'pgina samarali saralash algoritmlari (merge sort, o'rtacha holatda quick sort) shu toifaga kiradi — ro'yxatni bo'lib-bo'lib qayta birlashtirish natijasi.", "en": "**O(n log n) — linearithmic time.** Many efficient sorting algorithms (merge sort, quicksort on average) fall in this class — the result of repeatedly splitting and then recombining a list." },
+          { "uz": "**O(n²) — kvadratik vaqt.** Odatda ikkita ichma-ich joylashgan sikl bo'lganda paydo bo'ladi — har bir element uchun boshqa barcha elementlar bilan taqqoslash (bubble sort shunga misol).", "en": "**O(n²) — quadratic time.** Usually arises from two nested loops — comparing every element against every other element (bubble sort is a classic example)." },
+          { "uz": "**O(2ⁿ) — eksponensial vaqt.** Kirish hajmi har bir qo'shimcha elementda amallar sonini ikki baravar oshiradi. Masalan, barcha kichik to'plamlarni sanab chiqish (brute-force yechimlar). Bunday algoritmlar hatto n=40 bo'lganda ham amalda ishlatib bo'lmas darajada sekin bo'lib qoladi.", "en": "**O(2ⁿ) — exponential time.** The number of operations doubles with every additional input element. Enumerating all subsets of a set (brute-force solutions) is a typical example. Such algorithms become impractically slow even for n around 40." }
+        ]},
+        { "type": "h3", "text": { "uz": "O'sish sur'atlarini solishtirish: konkret sonlar", "en": "Comparing growth rates: concrete numbers" } },
+        { "type": "p", "text": {
+          "uz": "Quyidagi jadval kirish hajmi *n* o'sishi bilan har bir murakkablik darajasida taxminan nechta amal bajarilishini ko'rsatadi. Diqqat bilan n=10 va n=1,000 qatorlarini solishtiring:",
+          "en": "The table below shows roughly how many operations each complexity class requires as input size *n* grows. Pay attention to how the n=10 and n=1,000 rows compare:"
+        }},
+        { "type": "table", "headers": {
+          "uz": ["n", "O(log n)", "O(n)", "O(n log n)", "O(n²)", "O(2ⁿ)"],
+          "en": ["n", "O(log n)", "O(n)", "O(n log n)", "O(n²)", "O(2ⁿ)"]
+        }, "rows": [
+          { "uz": ["10", "~3", "10", "~33", "100", "1,024"], "en": ["10", "~3", "10", "~33", "100", "1,024"] },
+          { "uz": ["1,000", "~10", "1,000", "~9,966", "1,000,000", "hisoblab bo'lmaydi"], "en": ["1,000", "~10", "1,000", "~9,966", "1,000,000", "infeasible"] },
+          { "uz": ["1,000,000", "~20", "1,000,000", "~19,931,569", "10¹²", "hisoblab bo'lmaydi"], "en": ["1,000,000", "~20", "1,000,000", "~19,931,569", "10¹²", "infeasible"] }
+        ]},
+        { "type": "p", "text": {
+          "uz": "n = 10 dan n = 1,000 gacha o'sishda O(log n) atigi ~3 dan ~10 gacha o'sadi, O(n) esa 10 dan 1,000 gacha — 100 barobar. Ammo O(n²) 100 dan 1,000,000 gacha, ya'ni 10,000 barobar o'sadi! Bu — n ikki daraja o'sganda O(n²) ning nechog'lik tez \"portlab ketishini\" ko'rsatadi.",
+          "en": "Going from n = 10 to n = 1,000, O(log n) only grows from ~3 to ~10, while O(n) grows 100-fold (10 to 1,000). But O(n²) grows from 100 to 1,000,000 — a 10,000-fold increase! This shows how explosively O(n²) blows up as n grows by two orders of magnitude."
+        }},
+        { "type": "callout", "variant": "tip", "title": { "uz": "Vizual tasavvur", "en": "Visualize it" }, "text": {
+          "uz": "O'sish sur'atlarini \"tezlik\" bo'yicha tartiblasak: O(1) < O(log n) < O(n) < O(n log n) < O(n²) < O(2ⁿ) < O(n!). Bu zanjirni yodda tutish — algoritm tanlashda birinchi qadam.",
+          "en": "Ordering growth rates from fastest to slowest: O(1) < O(log n) < O(n) < O(n log n) < O(n²) < O(2ⁿ) < O(n!). Keeping this chain in mind is the first step in choosing the right algorithm."
+        }},
+        { "type": "h3", "text": { "uz": "Eng yomon, o'rtacha va eng yaxshi holat", "en": "Worst, average, and best case" } },
+        { "type": "p", "text": { "uz": "Ko'pincha algoritmning murakkabligini uchta holatda tahlil qilamiz:", "en": "We often analyze an algorithm's complexity across three scenarios:" } },
+        { "type": "ul", "items": [
+          { "uz": "**Eng yomon holat (worst case)** — algoritm eng ko'p amal bajaradigan kirish. Big-O odatda shu holatni ifodalaydi, chunki u kafolatlangan yuqori chegarani beradi.", "en": "**Worst case** — the input that makes the algorithm perform the most operations. Big-O typically describes this case, since it gives a guaranteed upper bound." },
+          { "uz": "**O'rtacha holat (average case)** — barcha mumkin kirishlar bo'yicha o'rtacha ko'rsatkich.", "en": "**Average case** — the expected performance across all possible inputs." },
+          { "uz": "**Eng yaxshi holat (best case)** — algoritm eng kam amal bajaradigan, \"baxtli\" kirish holati.", "en": "**Best case** — the \"luckiest\" input, where the algorithm performs the fewest operations." }
+        ]},
+        { "type": "p", "text": {
+          "uz": "Masalan, chiziqli qidiruvda qidirilayotgan element ro'yxatning birinchi elementi bo'lsa — bu eng yaxshi holat, O(1). Agar u ro'yxatda umuman bo'lmasa yoki oxirida bo'lsa — bu eng yomon holat, O(n). Dasturchilar odatda kafolatlangan yomon holatga tayanib qaror qabul qilishadi, chunki real hayotda \"omad\"ga umid qilib bo'lmaydi.",
+          "en": "For example, in linear search, if the target is the very first element, that's the best case, O(1). If it's absent entirely or at the very end, that's the worst case, O(n). Engineers usually plan around the guaranteed worst case, since you can't rely on \"luck\" in production."
+        }},
+        { "type": "h3", "text": { "uz": "Fazoviy murakkablik (Space Complexity)", "en": "Space complexity" } },
+        { "type": "p", "text": {
+          "uz": "Big-O nafaqat vaqtni, balki algoritm ishlatadigan **qo'shimcha xotira** hajmini ham o'lchash uchun ishlatiladi. Masalan, merge sort tezligi bo'yicha ajoyib (O(n log n)), lekin u qo'shimcha O(n) xotira talab qiladi, chunki elementlarni vaqtincha saqlash uchun yangi massiv yaratadi. Ba'zan dasturchi tezlik va xotira o'rtasida murosaga kelishi kerak bo'ladi — bu \"time-space tradeoff\" deb ataladi.",
+          "en": "Big-O is also used to measure the **extra memory** an algorithm uses, not just time. For instance, merge sort has excellent time complexity (O(n log n)), but it needs O(n) extra memory because it creates new arrays to temporarily hold elements. Sometimes a programmer must trade off speed against memory — this is known as the \"time-space tradeoff.\""
+        }},
+        { "type": "h4", "text": { "uz": "Chuqurroq misol: nima uchun O(n²) katta n da halokatli bo'ladi", "en": "A deeper example: why O(n²) becomes catastrophic at large n" } },
+        { "type": "code", "code": "Faraz: kompyuter sekundiga 1 milliard (10^9) amal bajaradi.\n\nn = 1,000 uchun O(n^2) algoritm:\n  amallar soni = 1,000^2 = 1,000,000\n  vaqt = 1,000,000 / 10^9 sekund = 0.001 sekund  (sezilmaydi)\n\nn = 1,000,000 uchun O(n^2) algoritm:\n  amallar soni = (1,000,000)^2 = 10^12\n  vaqt = 10^12 / 10^9 sekund = 1,000 sekund = ~16.7 daqiqa\n\nShu bir xil n = 1,000,000 uchun O(n log n) algoritm:\n  amallar soni ~ 19,931,569\n  vaqt = 19,931,569 / 10^9 sekund = ~0.02 sekund\n\nXulosa: n 1,000 marta o'sganda, O(n^2) vaqti 1,000,000 marta o'sadi\n(chunki (1000n)^2 = 1,000,000 x n^2), O(n log n) esa taxminan\nfaqat 1,000 x log(1000) marta o'sadi." },
+        { "type": "p", "text": {
+          "uz": "Bu — Big-O ning amaliy ahamiyati: kichik kirishda farq sezilmaydi, lekin katta ma'lumotlar (millionlab foydalanuvchi, yozuv) bilan ishlaydigan real tizimlarda noto'g'ri algoritm tanlash tizimni butunlay ishdan chiqarishi mumkin.",
+          "en": "This is the practical importance of Big-O: at small input sizes the difference is invisible, but in real systems working with millions of users or records, choosing the wrong algorithm can bring a system to its knees."
+        }}
+      ],
+      "keyTerms": [
+        { "term": { "uz": "Big-O notatsiyasi", "en": "Big-O notation" }, "definition": { "uz": "Algoritm bajaradigan amallar sonining kirish hajmi o'sishiga nisbatan qanday o'sishini ifodalovchi matematik yozuv.", "en": "Mathematical notation expressing how the number of operations an algorithm performs grows relative to input size." } },
+        { "term": { "uz": "Murakkablik (complexity)", "en": "Complexity" }, "definition": { "uz": "Algoritmning kirish hajmi o'sishi bilan qancha vaqt yoki xotira talab qilishini tavsiflovchi o'lchov.", "en": "A measure describing how much time or memory an algorithm requires as input size grows." } },
+        { "term": { "uz": "Eng yomon holat (worst case)", "en": "Worst case" }, "definition": { "uz": "Algoritm eng ko'p amal bajaradigan kirish holati; Big-O odatda shu holatga asoslanadi.", "en": "The input scenario that forces an algorithm to perform the most operations; Big-O is usually based on this case." } },
+        { "term": { "uz": "O'sish sur'ati (growth rate)", "en": "Growth rate" }, "definition": { "uz": "Kirish hajmi o'zgarishi bilan amallar sonining qanday tezlikda o'zgarishi.", "en": "How quickly the number of operations changes as input size changes." } },
+        { "term": { "uz": "Fazoviy murakkablik (space complexity)", "en": "Space complexity" }, "definition": { "uz": "Algoritm ishlashi uchun talab qilinadigan qo'shimcha xotira miqdorining o'lchovi.", "en": "A measure of how much extra memory an algorithm requires to run." } }
+      ],
+      "exercises": [
+        { "prompt": { "uz": "Ikkita ichma-ich joylashgan sikldan iborat kodni tasavvur qiling: tashqi sikl n marta, ichki sikl ham n marta aylanadi va har safar bitta taqqoslash bajaradi. Bu kodning vaqt murakkabligini aniqlang va nima uchun ekanini tushuntiring.", "en": "Imagine code with two nested loops: the outer loop runs n times, the inner loop also runs n times, performing one comparison each time. Determine this code's time complexity and explain why." }, "hint": { "uz": "Har bir tashqi qadam uchun ichki sikl to'liq bir marta aylanadi — jami amallar sonini ko'paytmadan toping.", "en": "For every outer step, the inner loop runs all the way through once — find the total operation count as a product." } },
+        { "prompt": { "uz": "n = 2,000 bo'lganda O(n²) va O(n log n) algoritmlari taxminan nechta amal bajarishini hisoblang (jadvaldagi usuldan foydalaning) va farqni sharhlang.", "en": "Calculate roughly how many operations an O(n²) algorithm and an O(n log n) algorithm perform when n = 2,000 (use the method from the table) and comment on the difference." } }
+      ],
+      "quiz": [
+        {
+          "q": { "uz": "Binar qidiruv qaysi murakkablik sinfiga tegishli?", "en": "Which complexity class does binary search belong to?" },
+          "options": [
+            { "uz": "O(n)", "en": "O(n)" },
+            { "uz": "O(log n)", "en": "O(log n)" },
+            { "uz": "O(n²)", "en": "O(n²)" },
+            { "uz": "O(2ⁿ)", "en": "O(2ⁿ)" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "Binar qidiruv har qadamda qidiruv doirasini ikki barobar kamaytiradi, shuning uchun uning murakkabligi O(log n) hisoblanadi.", "en": "Binary search halves the search range at every step, which is exactly why its complexity is O(log n)." }
+        },
+        {
+          "q": { "uz": "Ikkita ichma-ich joylashgan sikl odatda qaysi murakkablikni beradi?", "en": "Two nested loops typically produce which complexity?" },
+          "options": [
+            { "uz": "O(log n)", "en": "O(log n)" },
+            { "uz": "O(n log n)", "en": "O(n log n)" },
+            { "uz": "O(n²)", "en": "O(n²)" },
+            { "uz": "O(1)", "en": "O(1)" }
+          ],
+          "correct": 2,
+          "explanation": { "uz": "Har bir tashqi qadam uchun ichki sikl to'liq n marta bajariladi, shuning uchun jami amallar soni taxminan n x n = n² ga teng.", "en": "For each of the n outer steps the inner loop runs n times, so the total operation count is roughly n x n = n²." }
+        },
+        {
+          "q": { "uz": "Big-O notatsiyasi asosan nimani ifodalaydi?", "en": "What does Big-O notation primarily express?" },
+          "options": [
+            { "uz": "Algoritmning aniq bajarilish vaqtini sekundlarda", "en": "The algorithm's exact runtime in seconds" },
+            { "uz": "Kirish hajmi o'sishi bilan amallar sonining o'sish sur'atini", "en": "How the number of operations grows as input size grows" },
+            { "uz": "Dasturlash tilining tezligini", "en": "The speed of the programming language" },
+            { "uz": "Kompyuterning protsessor chastotasini", "en": "The computer's processor clock speed" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "Big-O apparatga yoki tilga bog'liq bo'lmagan, faqat algoritm strukturasidan kelib chiqadigan o'sish sur'atini ifodalaydi.", "en": "Big-O expresses a growth rate that depends only on the algorithm's structure, not on hardware or language." }
+        },
+        {
+          "q": { "uz": "Merge sort qo'shimcha O(n) xotira talab qilishi qaysi tushunchaga misol bo'ladi?", "en": "Merge sort needing extra O(n) memory is an example of which concept?" },
+          "options": [
+            { "uz": "Vaqt murakkabligi (time complexity)", "en": "Time complexity" },
+            { "uz": "Fazoviy murakkablik (space complexity)", "en": "Space complexity" },
+            { "uz": "Eng yaxshi holat (best case)", "en": "Best case" },
+            { "uz": "Big-O bunga umuman aloqasi yo'q", "en": "Big-O has nothing to do with this" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "Algoritm ishlashi uchun zarur bo'lgan qo'shimcha xotira hajmi fazoviy murakkablik (space complexity) deb ataladi, va u ham Big-O bilan ifodalanadi.", "en": "The amount of extra memory an algorithm needs is called space complexity, and it is also expressed using Big-O." }
+        }
+      ]
+    },
+
+    {
+      "id": "algorithms-02-search",
+      "title": { "uz": "Qidiruv algoritmlari: chiziqli va binar qidiruv", "en": "Search Algorithms: Linear and Binary Search" },
+      "summary": {
+        "uz": "Chiziqli va binar qidiruv algoritmlarini pseudocode va qadam-baqadam misollar orqali o'rganamiz hamda ularning murakkabligini solishtiramiz.",
+        "en": "Learn linear and binary search through pseudocode and step-by-step traces, and compare their complexity."
+      },
+      "blocks": [
+        { "type": "p", "text": {
+          "uz": "Qidiruv (searching) — berilgan ro'yxatda ma'lum bir qiymatni topish jarayoni. Bu CS dagi eng asosiy masalalardan biri, va uni yechishning ikkita klassik usuli bor: chiziqli qidiruv va binar qidiruv. Ular orasidagi farq — Big-O tushunchasining amaliyotda qanday katta ahamiyat kasb etishini yaqqol ko'rsatadi.",
+          "en": "Searching means finding whether — and where — a given value exists in a list. It's one of the most fundamental problems in CS, and there are two classic ways to solve it: linear search and binary search. The difference between them is a perfect illustration of why Big-O matters in practice."
+        }},
+        { "type": "h3", "text": { "uz": "Chiziqli qidiruv (Linear Search)", "en": "Linear Search" } },
+        { "type": "p", "text": {
+          "uz": "Eng oddiy usul: ro'yxatning boshidan boshlab har bir elementni birma-bir tekshirib chiqamiz, toki kerakli element topilmaguncha yoki ro'yxat tugamaguncha. Bu usul **saralanmagan** ro'yxatlarda ham ishlaydi.",
+          "en": "The simplest approach: start from the beginning of the list and check each element one by one until we find the target or run out of elements. This works even on **unsorted** lists."
+        }},
+        { "type": "code", "code": "function linear_search(list, target):\n    for each index i from 0 to length(list)-1:\n        if list[i] == target:\n            return i\n    return -1  // not found" },
+        { "type": "h4", "text": { "uz": "Misol bilan tahlil", "en": "Worked example" } },
+        { "type": "p", "text": { "uz": "Ro'yxat: `[5, 3, 8, 1, 9, 2]`, maqsad: `9`.", "en": "List: `[5, 3, 8, 1, 9, 2]`, target: `9`." } },
+        { "type": "code", "code": "i=0: list[0]=5, 5 != 9, continue\ni=1: list[1]=3, 3 != 9, continue\ni=2: list[2]=8, 8 != 9, continue\ni=3: list[3]=1, 1 != 9, continue\ni=4: list[4]=9, 9 == 9, found! return 4" },
+        { "type": "p", "text": { "uz": "Murakkabligi: eng yomon holatda (element oxirida yoki umuman yo'q) — **O(n)**. Eng yaxshi holatda (birinchi element) — O(1).", "en": "Complexity: in the worst case (target is last or missing entirely) — **O(n)**. In the best case (target is first) — O(1)." } },
+        { "type": "h4", "text": { "uz": "Chegaraviy holat: element ro'yxatda umuman yo'q", "en": "Edge case: the target isn't in the list at all" } },
+        { "type": "code", "code": "list = [5, 3, 8, 1, 9, 2], target = 7\n\ni=0: 5 != 7\ni=1: 3 != 7\ni=2: 8 != 7\ni=3: 1 != 7\ni=4: 9 != 7\ni=5: 2 != 7\nloop ends without a match -> return -1\n\n6 comparisons were made even though nothing was found —\nthis IS the worst case, and it is exactly n comparisons for a\nlist of length n." },
+        { "type": "p", "text": {
+          "uz": "Bu shuni ko'rsatadiki, \"topilmadi\" natijasi ham eng yomon holat hisoblanadi — algoritm butun ro'yxatni oxirigacha ko'rib chiqishga majbur bo'ladi.",
+          "en": "This shows that a \"not found\" result is also a worst-case scenario — the algorithm is forced to scan the entire list to the end."
+        }},
+        { "type": "h3", "text": { "uz": "Binar qidiruv (Binary Search)", "en": "Binary Search" } },
+        { "type": "p", "text": {
+          "uz": "Agar ro'yxat **saralangan** bo'lsa, ancha samaraliroq usuldan foydalanish mumkin: har safar ro'yxatning o'rtasidagi elementni tekshirib, qidirilayotgan qiymat undan katta yoki kichikligiga qarab, qidiruv doirasini yarmiga qisqartiramiz.",
+          "en": "If the list is **sorted**, a much more efficient approach is possible: check the middle element each time, and depending on whether the target is greater or smaller, cut the search range in half."
+        }},
+        { "type": "code", "code": "function binary_search(list, target):\n    left = 0\n    right = length(list) - 1\n    while left <= right:\n        mid = (left + right) / 2  // integer division\n        if list[mid] == target:\n            return mid\n        if list[mid] < target:\n            left = mid + 1   // search right half\n        else:\n            right = mid - 1  // search left half\n    return -1  // not found" },
+        { "type": "h4", "text": { "uz": "Misol bilan tahlil", "en": "Worked example" } },
+        { "type": "p", "text": { "uz": "Saralangan ro'yxat: `[1, 3, 5, 7, 9, 11, 13, 15]` (8 ta element, indeks 0-7), maqsad: `13`.", "en": "Sorted list: `[1, 3, 5, 7, 9, 11, 13, 15]` (8 elements, indices 0-7), target: `13`." } },
+        { "type": "code", "code": "Step 1: left=0, right=7, mid=3, list[3]=7. 7 < 13, so left = 4\nStep 2: left=4, right=7, mid=5, list[5]=11. 11 < 13, so left = 6\nStep 3: left=6, right=7, mid=6, list[6]=13. Found! return 6" },
+        { "type": "p", "text": {
+          "uz": "Faqat 3 ta taqqoslash bilan 8 elementli ro'yxatda javob topildi. 1 million elementli saralangan ro'yxatda ham binar qidiruv atigi ~20 ta taqqoslash talab qiladi, chunki har qadamda qidiruv doirasi ikki barobar kamayadi: log₂(1,000,000) ≈ 20.",
+          "en": "Only 3 comparisons were needed for an 8-element list. Even in a sorted list of 1 million elements, binary search needs only about 20 comparisons, since the search range is cut in half at every step: log₂(1,000,000) ≈ 20."
+        }},
+        { "type": "h4", "text": { "uz": "Chegaraviy holat: elementni topib bo'lmasa", "en": "Edge case: the target cannot be found" } },
+        { "type": "code", "code": "list = [1, 3, 5, 7, 9, 11, 13, 15], target = 6\n\nStep 1: left=0, right=7, mid=3, list[3]=7. 7 > 6, so right = 2\nStep 2: left=0, right=2, mid=1, list[1]=3. 3 < 6, so left = 2\nStep 3: left=2, right=2, mid=2, list[2]=5. 5 < 6, so left = 3\nNow left=3 > right=2 -> loop ends -> return -1\n\nOnly 3 comparisons were needed to conclude 6 is absent, thanks\nto the range shrinking by half each time — even for 'not found'." },
+        { "type": "h3", "text": { "uz": "Chiziqli va binar qidiruvni solishtirish", "en": "Comparing linear and binary search" } },
+        { "type": "table", "headers": {
+          "uz": ["Xususiyat", "Chiziqli qidiruv", "Binar qidiruv"],
+          "en": ["Property", "Linear search", "Binary search"]
+        }, "rows": [
+          { "uz": ["Murakkablik (eng yomon)", "O(n)", "O(log n)"], "en": ["Worst-case complexity", "O(n)", "O(log n)"] },
+          { "uz": ["Ro'yxat saralangan bo'lishi shart", "Yo'q", "Ha"], "en": ["Requires sorted list", "No", "Yes"] },
+          { "uz": ["Implementatsiya", "Juda oddiy", "Biroz murakkabroq"], "en": ["Implementation", "Very simple", "Slightly more complex"] },
+          { "uz": ["1M elementda taqqoslashlar", "~1,000,000", "~20"], "en": ["Comparisons for 1M items", "~1,000,000", "~20"] }
+        ]},
+        { "type": "callout", "variant": "note", "title": { "uz": "Muhim eslatma", "en": "Important caveat" }, "text": {
+          "uz": "Binar qidiruv tezroq, lekin bepul emas — ro'yxatni avval saralash kerak (bu odatda O(n log n) vaqt talab qiladi). Agar ro'yxat faqat bir marta qidiriladigan bo'lsa, saralash xarajati foydadan oshib ketishi mumkin. Lekin agar bir xil ro'yxatda ko'p marta qidiruv qilinsa, saralab olish keyinchalik katta yutuq beradi.",
+          "en": "Binary search is faster, but not free — the list must first be sorted (usually O(n log n) time). If a list is searched only once, the cost of sorting might outweigh the benefit. But if the same list is searched many times, sorting it upfront pays off enormously."
+        }}
+      ],
+      "keyTerms": [
+        { "term": { "uz": "Chiziqli qidiruv (linear search)", "en": "Linear search" }, "definition": { "uz": "Ro'yxatdagi har bir elementni birma-bir, boshidan tekshirib boruvchi qidiruv usuli.", "en": "A search method that checks each element of a list one by one, from the beginning." } },
+        { "term": { "uz": "Binar qidiruv (binary search)", "en": "Binary search" }, "definition": { "uz": "Saralangan ro'yxatda o'rta elementni tekshirib, qidiruv doirasini har qadamda yarmiga qisqartiruvchi usul.", "en": "A method that checks the middle element of a sorted list and halves the search range at each step." } },
+        { "term": { "uz": "Oldindan shart (precondition)", "en": "Precondition" }, "definition": { "uz": "Algoritm to'g'ri ishlashi uchun bajarilishi shart bo'lgan shart — binar qidiruv uchun bu ro'yxat saralangan bo'lishi.", "en": "A condition that must hold for an algorithm to work correctly — for binary search, this is that the list must be sorted." } },
+        { "term": { "uz": "Qidiruv doirasi (search range)", "en": "Search range" }, "definition": { "uz": "Algoritm hozirgi qadamda qidiruvni davom ettirayotgan chegaralar (left va right indekslar).", "en": "The bounds (left and right indices) within which the algorithm is currently searching." } },
+        { "term": { "uz": "Eng yomon holat (worst case)", "en": "Worst case" }, "definition": { "uz": "Element topilmagan yoki eng oxirida joylashgan holat — algoritm eng ko'p amal bajaradigan stsenariy.", "en": "The scenario where the target is missing or at the very end — the case requiring the most operations." } }
+      ],
+      "exercises": [
+        { "prompt": { "uz": "Saralangan ro'yxat `[2, 4, 6, 8, 10, 12, 14, 16, 18]` da binar qidiruv yordamida `16` sonini qadam-baqadam qo'lda toping (left, right, mid qiymatlarini har qadamda yozib boring).", "en": "Using binary search, manually trace finding `16` in the sorted list `[2, 4, 6, 8, 10, 12, 14, 16, 18]`, step by step (write down left, right, mid at each step)." }, "hint": { "uz": "9 ta element bor, indekslar 0 dan 8 gacha. mid = (left+right)/2 formulasini har qadamda qo'llang.", "en": "There are 9 elements, indices 0 through 8. Apply mid = (left+right)/2 at each step." } },
+        { "prompt": { "uz": "Chiziqli qidiruv funksiyasini shunday o'zgartiringki, u qidirilayotgan qiymat uchraydigan **barcha** indekslarni ro'yxat qilib qaytarsin (faqat birinchisini emas). Pseudocode yozing.", "en": "Modify the linear search function so it returns **all** indices where the target occurs (not just the first). Write the pseudocode." }, "hint": { "uz": "Topilganda darhol qaytarish o'rniga, natijalar ro'yxatiga qo'shib, siklni davom ettiring.", "en": "Instead of returning immediately on a match, append to a results list and keep looping." } }
+      ],
+      "quiz": [
+        {
+          "q": { "uz": "Binar qidiruvni ishlatish uchun ro'yxat qanday bo'lishi kerak?", "en": "What must be true of a list to use binary search?" },
+          "options": [
+            { "uz": "Ro'yxat saralangan bo'lishi kerak", "en": "The list must be sorted" },
+            { "uz": "Ro'yxat juft sonli elementlardan iborat bo'lishi kerak", "en": "The list must have an even number of elements" },
+            { "uz": "Ro'yxat faqat musbat sonlardan iborat bo'lishi kerak", "en": "The list must contain only positive numbers" },
+            { "uz": "Hech qanday shart yo'q", "en": "There is no requirement" }
+          ],
+          "correct": 0,
+          "explanation": { "uz": "Binar qidiruv o'rtadagi element bilan taqqoslab qaysi yarimda qidirishni hal qiladi — bu faqat ro'yxat saralangan bo'lsagina mantiqan to'g'ri ishlaydi.", "en": "Binary search decides which half to search by comparing against the middle element — this only makes logical sense if the list is sorted." }
+        },
+        {
+          "q": { "uz": "1,024 elementli saralangan ro'yxatda binar qidiruv taxminan nechta taqqoslash talab qiladi?", "en": "Roughly how many comparisons does binary search need for a sorted list of 1,024 elements?" },
+          "options": [
+            { "uz": "~1024", "en": "~1024" },
+            { "uz": "~512", "en": "~512" },
+            { "uz": "~10", "en": "~10" },
+            { "uz": "~2", "en": "~2" }
+          ],
+          "correct": 2,
+          "explanation": { "uz": "log₂(1,024) = 10, chunki 2¹⁰ = 1,024 — binar qidiruv har qadamda doirani yarmiga qisqartirgani uchun ~10 qadamda javob topiladi.", "en": "log₂(1,024) = 10, since 2^10 = 1,024 — because binary search halves the range each step, the answer is found in about 10 steps." }
+        },
+        {
+          "q": { "uz": "Chiziqli qidiruvning eng yomon holatdagi murakkabligi qanday?", "en": "What is the worst-case complexity of linear search?" },
+          "options": [
+            { "uz": "O(1)", "en": "O(1)" },
+            { "uz": "O(log n)", "en": "O(log n)" },
+            { "uz": "O(n)", "en": "O(n)" },
+            { "uz": "O(n²)", "en": "O(n²)" }
+          ],
+          "correct": 2,
+          "explanation": { "uz": "Element ro'yxatda yo'q yoki oxirida bo'lsa, algoritm barcha n ta elementni tekshirishga majbur bo'ladi — bu O(n).", "en": "If the target is missing or at the end, the algorithm is forced to check all n elements — this is O(n)." }
+        },
+        {
+          "q": { "uz": "Nega bir marta qidiriladigan, saralanmagan ro'yxatni oldindan saralab, keyin binar qidiruv qo'llash foydasiz bo'lishi mumkin?", "en": "Why might sorting an unsorted list first and then using binary search be a bad idea if it's searched only once?" },
+          "options": [
+            { "uz": "Chunki saralash O(n log n) vaqt talab qiladi va bu chiziqli qidiruvning O(n) xarajatidan oshib ketishi mumkin", "en": "Because sorting takes O(n log n) time, which can outweigh linear search's O(n) cost" },
+            { "uz": "Chunki binar qidiruv saralangan ro'yxatlarda ishlamaydi", "en": "Because binary search doesn't work on sorted lists" },
+            { "uz": "Chunki saralash har doim natijani noto'g'ri qiladi", "en": "Because sorting always produces an incorrect result" },
+            { "uz": "Bunday holat mavjud emas — bu doim foydali", "en": "This case doesn't exist — it's always beneficial" }
+          ],
+          "correct": 0,
+          "explanation": { "uz": "Bir martalik qidiruv uchun O(n log n) saralash xarajati, oddiy O(n) chiziqli qidiruvdan ko'proq vaqt olishi mumkin — saralash faqat ko'p marta qidiruv qilinganda foyda beradi.", "en": "For a single search, the O(n log n) sorting cost can exceed a plain O(n) linear search — sorting pays off only when the list will be searched many times." }
+        }
+      ]
+    },
+
+    {
+      "id": "algorithms-03-sorting",
+      "title": { "uz": "Saralash algoritmlari: bubble, merge va quick sort", "en": "Sorting Algorithms: Bubble, Merge, and Quick Sort" },
+      "summary": {
+        "uz": "Bubble, merge va quick sort algoritmlarini pseudocode, qadam-baqadam misollar va chegaraviy holatlar orqali chuqur o'rganamiz.",
+        "en": "A deep look at bubble, merge, and quick sort through pseudocode, worked traces, and edge cases."
+      },
+      "blocks": [
+        { "type": "p", "text": {
+          "uz": "Saralash (sorting) — ro'yxat elementlarini ma'lum tartibda (odatda o'sish tartibida) joylashtirish jarayoni. Bu ko'plab boshqa algoritmlar (masalan, binar qidiruv) uchun zaruriy oldindan shart bo'lgani sababli, CS da eng ko'p tadqiq qilingan masalalardan biri hisoblanadi. Keling, uchta klassik saralash algoritmini ko'rib chiqamiz — sodda, lekin sekin (bubble sort) dan boshlab, samarali (merge sort, quick sort) gacha.",
+          "en": "Sorting means arranging list elements in a particular order (usually ascending). Because it's a prerequisite for many other algorithms (such as binary search), it's one of the most studied problems in CS. Let's look at three classic sorting algorithms — starting with the simple but slow bubble sort, then moving to the efficient merge sort and quick sort."
+        }},
+        { "type": "h3", "text": { "uz": "Bubble Sort (Pufakcha saralash)", "en": "Bubble Sort" } },
+        { "type": "p", "text": {
+          "uz": "Eng oddiy g'oya: qo'shni elementlarni juftma-juft taqqoslab, agar noto'g'ri tartibda bo'lsa, ularni almashtiramiz (swap). Bu jarayonni butun ro'yxat bo'ylab bir necha marta takrorlaymiz, toki hech qanday almashtirish kerak bo'lmay qolguncha. Katta elementlar asta-sekin ro'yxat oxiriga \"ko'tarilib\" boradi — xuddi suvdagi pufakchalar kabi.",
+          "en": "The simplest idea: compare adjacent elements pairwise, and swap them if they're out of order. Repeat this pass over the whole list until no swaps are needed. Large elements gradually \"bubble up\" to the end of the list — like bubbles rising in water."
+        }},
+        { "type": "code", "code": "function bubble_sort(list):\n    n = length(list)\n    repeat (n-1) times:\n        swapped = false\n        for each i from 0 to n-2:\n            if list[i] > list[i+1]:\n                swap(list[i], list[i+1])\n                swapped = true\n        if swapped == false:\n            break  // list is already sorted" },
+        { "type": "h4", "text": { "uz": "Misol bilan tahlil: [5, 2, 4, 1]", "en": "Worked example: [5, 2, 4, 1]" } },
+        { "type": "code", "code": "Pass 1: [5,2,4,1] -> compare (5,2): swap -> [2,5,4,1]\n        compare (5,4): swap -> [2,4,5,1]\n        compare (5,1): swap -> [2,4,1,5]\nPass 2: [2,4,1,5] -> compare (2,4): stays\n        compare (4,1): swap -> [2,1,4,5]\n        compare (4,5): stays\nPass 3: [2,1,4,5] -> compare (2,1): swap -> [1,2,4,5]\n        rest stay -> no swaps, done\n\nResult: [1, 2, 4, 5]" },
+        { "type": "p", "text": { "uz": "Murakkabligi: eng yomon va o'rtacha holatda **O(n²)**, chunki ikkita ichma-ich sikl bor. Fazoviy murakkabligi O(1) — qo'shimcha xotira deyarli kerak emas (joyida saralash / in-place).", "en": "Complexity: **O(n²)** in the worst and average case, due to two nested loops. Space complexity is O(1) — barely any extra memory is needed (it sorts in-place)." } },
+        { "type": "h4", "text": { "uz": "Chegaraviy holat: allaqachon saralangan ro'yxat", "en": "Edge case: an already-sorted list" } },
+        { "type": "code", "code": "list = [1, 2, 3, 4]\n\nPass 1: compare (1,2): stays; (2,3): stays; (3,4): stays\n        swapped stayed false the whole pass -> break immediately\n\nOnly n-1 = 3 comparisons were made, zero swaps, and the loop\nexits early thanks to the 'swapped' flag. This is bubble sort's\nBEST case: O(n) instead of O(n^2)." },
+        { "type": "p", "text": {
+          "uz": "Bu shuni ko'rsatadiki, `swapped` bayrog'i (flag) bo'lmasa, bubble sort saralangan ro'yxatda ham keraksiz (n-1)² ta taqqoslash bajarar edi. Bayroq qo'shish — kichik, ammo muhim optimallashtirish.",
+          "en": "This shows that without the `swapped` flag, bubble sort would perform unnecessary (n-1)² comparisons even on an already-sorted list. Adding the flag is a small but meaningful optimization."
+        }},
+        { "type": "h3", "text": { "uz": "Merge Sort (Birlashtirib saralash)", "en": "Merge Sort" } },
+        { "type": "p", "text": {
+          "uz": "Merge sort \"böl va hukmronlik qil\" (divide and conquer) strategiyasiga asoslanadi: ro'yxatni ikkiga bo'lamiz, har bir yarmini rekursiv tarzda saralaymiz, so'ngra ikkita saralangan yarmni birlashtiramiz (merge).",
+          "en": "Merge sort follows the \"divide and conquer\" strategy: split the list in half, recursively sort each half, then merge the two sorted halves back together."
+        }},
+        { "type": "code", "code": "function merge_sort(list):\n    if length(list) <= 1:\n        return list  // already sorted\n    mid = length(list) / 2\n    left = merge_sort(list[0:mid])\n    right = merge_sort(list[mid:end])\n    return merge(left, right)\n\nfunction merge(left, right):\n    result = empty list\n    while left and right are both non-empty:\n        if left[0] <= right[0]:\n            result.append(left[0]); remove from left\n        else:\n            result.append(right[0]); remove from right\n    append any remaining elements to result\n    return result" },
+        { "type": "h4", "text": { "uz": "Misol bilan tahlil: [5, 2, 4, 1]", "en": "Worked example: [5, 2, 4, 1]" } },
+        { "type": "code", "code": "Split:  [5,2,4,1] -> [5,2] and [4,1]\n        [5,2] -> [5] and [2]\n        [4,1] -> [4] and [1]\n\nMerge:  [5] and [2] -> [2,5]\n        [4] and [1] -> [1,4]\n        [2,5] and [1,4] -> compare: 1<2 -> [1]\n                            2<4 -> [1,2]\n                            4<5 -> [1,2,4]\n                            5 remains -> [1,2,4,5]\n\nResult: [1, 2, 4, 5]" },
+        { "type": "p", "text": { "uz": "Murakkabligi: har doim **O(n log n)** — bo'lish log n bosqich, har bosqichda barcha elementlarni birlashtirish O(n) vaqt oladi. Fazoviy murakkabligi O(n), chunki birlashtirish uchun qo'shimcha massivlar yaratiladi.", "en": "Complexity: always **O(n log n)** — splitting takes log n levels, and merging at each level takes O(n) time. Space complexity is O(n), since merging creates new temporary arrays." } },
+        { "type": "h3", "text": { "uz": "Quick Sort (Tez saralash)", "en": "Quick Sort" } },
+        { "type": "p", "text": {
+          "uz": "Quick sort ham \"böl va hukmronlik qil\" strategiyasidan foydalanadi, lekin boshqacha yondashuv bilan: ro'yxatdan bitta **pivot** (tayanch element) tanlanadi, so'ng barcha elementlar pivotdan kichiklari chapga, kattalari o'ngga taqsimlanadi (partitioning). Keyin har ikkala qism rekursiv tarzda saralanadi.",
+          "en": "Quick sort also uses \"divide and conquer,\" but with a different approach: pick one **pivot** element from the list, then partition all elements smaller than the pivot to the left and larger ones to the right. Then recursively sort both parts."
+        }},
+        { "type": "code", "code": "function quick_sort(list):\n    if length(list) <= 1:\n        return list\n    pivot = list[last element]\n    smaller = all elements less than pivot\n    larger = all elements greater than or equal to pivot\n    return quick_sort(smaller) + [pivot] + quick_sort(larger)" },
+        { "type": "h4", "text": { "uz": "Misol bilan tahlil: [5, 2, 4, 1], pivot = oxirgi element", "en": "Worked example: [5, 2, 4, 1], pivot = last element" } },
+        { "type": "code", "code": "[5,2,4,1], pivot=1\n  smaller (< 1): []\n  larger (>= 1): [5,2,4]\n  -> [] + [1] + quick_sort([5,2,4])\n\nquick_sort([5,2,4]), pivot=4\n  smaller: [2]\n  larger: [5]\n  -> quick_sort([2]) + [4] + quick_sort([5]) = [2] + [4] + [5] = [2,4,5]\n\nFinal result: [1] + [2,4,5] = [1, 2, 4, 5]" },
+        { "type": "p", "text": {
+          "uz": "Murakkabligi: o'rtacha holatda **O(n log n)**, lekin eng yomon holatda **O(n²)**. Amalda pivotni tasodifiy tanlash bu yomon holatni kamdan-kam uchraydigan qiladi, shuning uchun quick sort amaliyotda odatda merge sortdan ham tezroq ishlaydi (kam xotira ishlatgani va yaxshi keshlanishi tufayli).",
+          "en": "Complexity: **O(n log n)** on average, but **O(n²)** in the worst case. In practice, choosing the pivot randomly makes this bad case rare, so quick sort often outperforms even merge sort in practice (due to lower memory use and better cache behavior)."
+        }},
+        { "type": "h4", "text": { "uz": "Chegaraviy holat: allaqachon saralangan massiv (eng yomon holat)", "en": "Edge case: an already-sorted array (the worst case)" } },
+        { "type": "code", "code": "list = [1, 2, 3, 4], pivot = last element, always\n\nquick_sort([1,2,3,4]), pivot=4\n  smaller: [1,2,3]  larger: []\n  -> quick_sort([1,2,3]) + [4] + []\n\nquick_sort([1,2,3]), pivot=3\n  smaller: [1,2]  larger: []\n  -> quick_sort([1,2]) + [3] + []\n\nquick_sort([1,2]), pivot=2\n  smaller: [1]  larger: []\n  -> quick_sort([1]) + [2] + []\n\nEvery call produces one empty side and shrinks the other side by\nexactly 1 -> n recursive calls, each doing O(n) work to partition\n-> O(n^2) total, exactly like bubble sort!" },
+        { "type": "p", "text": {
+          "uz": "Bu misol shuni ko'rsatadiki, pivotni har doim \"oxirgi element\" qilib tanlash — saralangan (yoki teskari saralangan) massivlarda eng yomon holatga olib keladi. Shuning uchun amaliy implementatsiyalarda pivot ko'pincha tasodifiy yoki \"uchta medianasi\" (median-of-three) usuli bilan tanlanadi.",
+          "en": "This example shows that always choosing the pivot as the \"last element\" leads to the worst case on sorted (or reverse-sorted) arrays. That's why practical implementations often pick the pivot randomly or via the \"median-of-three\" method."
+        }},
+        { "type": "h3", "text": { "uz": "Uchta algoritmni solishtirish", "en": "Comparing the three algorithms" } },
+        { "type": "table", "headers": {
+          "uz": ["Algoritm", "O'rtacha holat", "Eng yomon holat", "Xotira", "Barqarorlik*"],
+          "en": ["Algorithm", "Average case", "Worst case", "Memory", "Stable*"]
+        }, "rows": [
+          { "uz": ["Bubble Sort", "O(n²)", "O(n²)", "O(1)", "Ha"], "en": ["Bubble Sort", "O(n²)", "O(n²)", "O(1)", "Yes"] },
+          { "uz": ["Merge Sort", "O(n log n)", "O(n log n)", "O(n)", "Ha"], "en": ["Merge Sort", "O(n log n)", "O(n log n)", "O(n)", "Yes"] },
+          { "uz": ["Quick Sort", "O(n log n)", "O(n²)", "O(log n)", "Yo'q"], "en": ["Quick Sort", "O(n log n)", "O(n²)", "O(log n)", "No"] }
+        ]},
+        { "type": "p", "text": { "uz": "*Barqarorlik (stability) — bir xil qiymatga ega elementlarning nisbiy tartibi saralashdan keyin ham saqlanib qolishini bildiradi.", "en": "*Stability means elements with equal values keep their relative order after sorting." } },
+        { "type": "callout", "variant": "tip", "title": { "uz": "Qachon qaysi birini ishlatish kerak?", "en": "When to use which?" }, "text": {
+          "uz": "Bubble sort faqat o'quv maqsadida yoki juda kichik ro'yxatlar uchun mos. Katta hajmdagi real loyihalarda odatda quick sort (tezligi uchun) yoki merge sort (barqarorligi va kafolatlangan O(n log n) uchun) ishlatiladi. Ko'p dasturlash tillarining standart kutubxonalari (masalan, Python, Java) bu ikkalasining gibrid variantlaridan foydalanadi.",
+          "en": "Bubble sort is really only suitable for teaching or very small lists. Real-world projects at scale typically use quick sort (for speed) or merge sort (for stability and a guaranteed O(n log n)). Standard libraries in many languages (e.g., Python, Java) actually use hybrid variants of these two."
+        }}
+      ],
+      "keyTerms": [
+        { "term": { "uz": "Böl va hukmronlik qil (divide and conquer)", "en": "Divide and conquer" }, "definition": { "uz": "Masalani kichik qismlarga bo'lib, ularni alohida yechib, so'ng natijalarni birlashtiruvchi strategiya.", "en": "A strategy that splits a problem into smaller parts, solves each separately, and combines the results." } },
+        { "term": { "uz": "Pivot", "en": "Pivot" }, "definition": { "uz": "Quick sortda ro'yxatni ikkiga bo'lish uchun tanlangan tayanch element.", "en": "The reference element chosen in quick sort to split the list into two parts." } },
+        { "term": { "uz": "Taqsimlash (partitioning)", "en": "Partitioning" }, "definition": { "uz": "Elementlarni pivotdan kichik va katta guruhlarga ajratish jarayoni.", "en": "The process of dividing elements into groups smaller and larger than the pivot." } },
+        { "term": { "uz": "Barqarorlik (stability)", "en": "Stability" }, "definition": { "uz": "Bir xil qiymatga ega elementlarning saralashdan oldingi nisbiy tartibi saqlanib qolish xususiyati.", "en": "A property where elements with equal values retain their original relative order after sorting." } },
+        { "term": { "uz": "Joyida saralash (in-place)", "en": "In-place sorting" }, "definition": { "uz": "Qo'shimcha katta hajmdagi xotira talab qilmasdan, asl massiv ichida saralaydigan usul.", "en": "A sorting method that rearranges the original array without needing significant extra memory." } },
+        { "term": { "uz": "Rekursiya", "en": "Recursion" }, "definition": { "uz": "Funksiyaning o'zini-o'zi kichikroq masala uchun chaqirish orqali yechim topish usuli.", "en": "A technique where a function calls itself to solve a smaller version of the problem." } }
+      ],
+      "exercises": [
+        { "prompt": { "uz": "Merge sort algoritmi yordamida `[8, 3, 7, 1]` ro'yxatini qadam-baqadam (bo'lish va birlashtirish bosqichlarini alohida ko'rsatib) saralang.", "en": "Sort the list `[8, 3, 7, 1]` step by step using merge sort (show the split phase and the merge phase separately)." }, "hint": { "uz": "Avval ro'yxatni ikkitagacha bo'laklarga bo'ling, keyin pastdan yuqoriga birlashtirib boring.", "en": "First split the list down to single elements, then merge back upward." } },
+        { "prompt": { "uz": "Quick sort algoritmida pivot sifatida har doim **birinchi** elementni tanlasak, `[4, 3, 2, 1]` ro'yxatini saralashda nechta rekursiv chaqiruv kerak bo'lishini kuzatib chiqing va bu qaysi holatga (eng yaxshi/o'rtacha/eng yomon) mos kelishini ayting.", "en": "If quick sort always picks the **first** element as pivot, trace how many recursive calls are needed to sort `[4, 3, 2, 1]`, and say which case (best/average/worst) this matches." }, "hint": { "uz": "Teskari saralangan massivda birinchi element har doim eng katta bo'ladi — bu bubble sortdagi kabi holatga o'xshaydi.", "en": "In a reverse-sorted array, the first element is always the largest — this behaves similarly to the sorted-array case shown in the lesson." } }
+      ],
+      "quiz": [
+        {
+          "q": { "uz": "Bubble sortning o'rtacha va eng yomon holatdagi murakkabligi qanday?", "en": "What is bubble sort's average and worst-case complexity?" },
+          "options": [
+            { "uz": "O(n log n)", "en": "O(n log n)" },
+            { "uz": "O(n)", "en": "O(n)" },
+            { "uz": "O(n²)", "en": "O(n²)" },
+            { "uz": "O(log n)", "en": "O(log n)" }
+          ],
+          "correct": 2,
+          "explanation": { "uz": "Bubble sort ikkita ichma-ich sikldan iborat (har o'tishda barcha qo'shni juftlarni taqqoslash), shuning uchun o'rtacha va eng yomon holatda O(n²) bo'ladi.", "en": "Bubble sort involves two nested loops (comparing every adjacent pair on each pass), giving it O(n²) average and worst-case complexity." }
+        },
+        {
+          "q": { "uz": "Merge sort qaysi strategiyaga asoslangan?", "en": "Which strategy is merge sort based on?" },
+          "options": [
+            { "uz": "Greedy (ochko'z) strategiya", "en": "Greedy strategy" },
+            { "uz": "Böl va hukmronlik qil (divide and conquer)", "en": "Divide and conquer" },
+            { "uz": "Dinamik dasturlash", "en": "Dynamic programming" },
+            { "uz": "Brute force", "en": "Brute force" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "Merge sort ro'yxatni ikkiga bo'lib, har birini alohida saralab, so'ng birlashtiradi — bu klassik böl va hukmronlik qil yondashuvi.", "en": "Merge sort splits the list in half, sorts each half independently, then merges them — the classic divide-and-conquer pattern." }
+        },
+        {
+          "q": { "uz": "Quick sortning eng yomon holatdagi murakkabligi nechaga teng va qachon yuzaga keladi?", "en": "What is quick sort's worst-case complexity, and when does it occur?" },
+          "options": [
+            { "uz": "O(log n), pivot tasodifiy tanlanganda", "en": "O(log n), when the pivot is chosen randomly" },
+            { "uz": "O(n²), pivot doim eng kichik yoki eng katta element bo'lganda", "en": "O(n²), when the pivot is always the smallest or largest element" },
+            { "uz": "O(n log n), har doim", "en": "O(n log n), always" },
+            { "uz": "O(1), ro'yxat bo'sh bo'lganda", "en": "O(1), when the list is empty" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "Agar pivot har doim eng kichik yoki eng katta bo'lib chiqsa (masalan, saralangan massivda oxirgi elementni pivot qilib olsak), taqsimlash muvozanatsiz bo'ladi va murakkablik O(n²) ga tushib qoladi.", "en": "If the pivot always turns out to be the smallest or largest element (e.g., picking the last element as pivot on a sorted array), partitioning becomes unbalanced and complexity degrades to O(n²)." }
+        },
+        {
+          "q": { "uz": "\"Barqaror\" (stable) saralash algoritmi degani nima?", "en": "What does a \"stable\" sorting algorithm mean?" },
+          "options": [
+            { "uz": "U hech qachon xatolik bermaydi", "en": "It never produces an error" },
+            { "uz": "Bir xil qiymatli elementlarning nisbiy tartibi saralashdan keyin ham saqlanadi", "en": "Elements with equal values keep their relative order after sorting" },
+            { "uz": "U faqat butun sonlarni saralay oladi", "en": "It can only sort integers" },
+            { "uz": "U har doim O(1) xotira ishlatadi", "en": "It always uses O(1) memory" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "Barqarorlik — teng qiymatli elementlarning boshlang'ich nisbiy tartibini saralashdan keyin ham o'zgarishsiz qoldirish xususiyatidir; bu ba'zi amaliy holatlarda (masalan, bir necha ustun bo'yicha saralashda) muhim.", "en": "Stability means equal-valued elements retain their original relative order after sorting; this matters in practical cases such as sorting by multiple columns." }
+        }
+      ]
+    },
+
+    {
+      "id": "algorithms-04-greedy",
+      "title": { "uz": "Ochko'z algoritmlar (Greedy)", "en": "Greedy Algorithms" },
+      "summary": {
+        "uz": "Greedy strategiyaning asosiy g'oyasini, tanga qaytarish va faoliyatni tanlash misollarini, va greedy qachon ishlab, qachon ishlamasligini o'rganamiz.",
+        "en": "Learn the core idea of the greedy strategy through coin change and activity selection, and when greedy does — and doesn't — work."
+      },
+      "blocks": [
+        { "type": "p", "text": {
+          "uz": "**Ochko'z (greedy) algoritm** — bu har bir qadamda, kelajakni o'ylamasdan, o'sha lahzada eng yaxshi ko'ringan tanlovni qiladigan strategiya. G'oya shuki: agar biz har bir qadamda \"mahalliy optimal\" (locally optimal) qarorni qabul qilsak, ba'zi masalalarda bu bizni \"global optimal\" (butun masala uchun eng yaxshi) yechimga olib keladi. Muhim ogohlantirish: bu *har doim* ishlamaydi — ba'zi masalalar uchun greedy yondashuv noto'g'ri (optimal bo'lmagan) natija beradi.",
+          "en": "A **greedy algorithm** is a strategy that, at every step, makes whatever choice looks best right now, without considering the future. The idea is: if we make the \"locally optimal\" decision at each step, for some problems this leads us to the \"globally optimal\" solution for the whole problem. Important warning: this does *not* always work — for some problems, the greedy approach produces an incorrect (suboptimal) result."
+        }},
+        { "type": "h3", "text": { "uz": "Greedy algoritmning asosiy g'oyasi", "en": "The core idea of greedy algorithms" } },
+        { "type": "ol", "items": [
+          { "uz": "Mumkin bo'lgan tanlovlar orasidan hozircha eng yaxshi ko'ringanini tanla.", "en": "Among the available choices, pick whichever looks best right now." },
+          { "uz": "Bu tanlovni qat'iy qabul qil — orqaga qaytib qayta ko'rib chiqma (backtracking yo'q).", "en": "Commit to that choice permanently — never go back and reconsider it (no backtracking)." },
+          { "uz": "Masala kichraygan hodisada qadamni takrorla, toki masala to'liq yechilguncha.", "en": "Repeat the step on the shrunken problem, until the whole problem is solved." }
+        ]},
+        { "type": "p", "text": {
+          "uz": "Bu yondashuvning afzalligi — u odatda juda tez (ko'pincha O(n log n) yoki O(n)) va oson tushuniladi. Kamchiligi — u har doim to'g'ri (optimal) javob berishini isbotlash kerak, aks holda noto'g'ri natijaga olib kelishi mumkin.",
+          "en": "The advantage of this approach is that it's usually very fast (often O(n log n) or O(n)) and easy to understand. The drawback is that you must prove it always gives the correct (optimal) answer, otherwise it can lead to a wrong result."
+        }},
+        { "type": "h3", "text": { "uz": "Klassik misol: tanga qaytarish masalasi (Coin Change)", "en": "Classic example: the coin change problem" } },
+        { "type": "p", "text": {
+          "uz": "Faraz qilaylik, sizda 1, 5, 10, 25 tiyinlik tangalar bor va 41 tiyin qaytarishingiz kerak, buning uchun eng kam sondagi tanga ishlatib. Greedy strategiya: har doim eng katta mumkin bo'lgan tangani tanlaymiz.",
+          "en": "Suppose you have coins worth 1, 5, 10, and 25 cents, and need to give 41 cents in change using the fewest coins possible. The greedy strategy: always pick the largest possible coin."
+        }},
+        { "type": "code", "code": "Amount to give: 41\n1. Largest coin <= 41: 25. Pick it. Remaining: 41-25=16. Coins: [25]\n2. Largest coin <= 16: 10. Pick it. Remaining: 16-10=6. Coins: [25,10]\n3. Largest coin <= 6: 5. Pick it. Remaining: 6-5=1. Coins: [25,10,5]\n4. Largest coin <= 1: 1. Pick it. Remaining: 1-1=0. Coins: [25,10,5,1]\n\nResult: 4 coins (25+10+5+1=41)" },
+        { "type": "p", "text": {
+          "uz": "Bu misolda greedy strategiya haqiqatan ham eng optimal (eng kam sondagi tanga) yechimni beradi. Ammo bu tanga nominallariga bog'liq! Agar tangalar to'plami `{1, 3, 4}` bo'lsa va 6 ni qaytarish kerak bo'lsa, greedy 4+1+1 = 3 ta tanga tanlaydi, holbuki optimal yechim 3+3 = 2 ta tanga edi. Demak, greedy coin change faqat ma'lum \"yaxshi\" tanga tizimlarida (masalan, AQSh yoki O'zbekiston tanga nominallarida) to'g'ri ishlaydi, umumiy holatda esa bu masala dinamik dasturlash bilan yechiladi.",
+          "en": "In this case, the greedy strategy genuinely gives the optimal (fewest-coin) solution. But this depends on the coin denominations! If the coin set is `{1, 3, 4}` and we need to make 6, greedy picks 4+1+1 = 3 coins, whereas the optimal solution is 3+3 = 2 coins. So greedy coin change only works correctly for certain \"well-behaved\" coin systems (like US or Uzbek denominations); in the general case this problem is solved with dynamic programming."
+        }},
+        { "type": "code", "code": "Counterexample with coins {1, 3, 4}, amount = 6:\n\nGreedy: largest coin <= 6 is 4. Pick it. Remaining = 2\n        largest coin <= 2 is 1. Pick it. Remaining = 1\n        largest coin <= 1 is 1. Pick it. Remaining = 0\n        Greedy result: [4, 1, 1] -> 3 coins\n\nOptimal: [3, 3] -> 2 coins\n\nGreedy failed here because taking the biggest coin (4) left an\nawkward remainder (2) that couldn't be paid efficiently." },
+        { "type": "h3", "text": { "uz": "Klassik misol: faoliyatni tanlash masalasi (Activity Selection)", "en": "Classic example: the activity selection problem" } },
+        { "type": "p", "text": {
+          "uz": "Bir xonada bir nechta tadbir o'tkazish so'raladi, har birining boshlanish va tugash vaqti bor. Maqsad — bir vaqtda faqat bitta tadbir bo'lishini ta'minlagan holda, **maksimal sondagi** tadbirni tanlash. Greedy strategiya: har doim **eng erta tugaydigan** tadbirni tanlaymiz (chunki u xonani tezroq bo'shatadi, qolgan tadbirlar uchun ko'proq joy qoldiradi).",
+          "en": "Several events request the use of a single room, each with a start and end time. The goal is to select the **maximum number** of events while ensuring only one event happens at a time. The greedy strategy: always pick the event that **finishes earliest** (since it frees the room soonest, leaving more room for the remaining events)."
+        }},
+        { "type": "code", "code": "Events (start, end): (1,4), (3,5), (0,6), (5,7), (8,9), (5,9)\nSort by finish time: (1,4), (3,5), (0,6), (5,7), (8,9), (5,9)\n\n1. Pick (1,4). Last finish = 4\n2. (3,5): starts at 3 < 4, conflicts, skip\n3. (0,6): starts at 0 < 4, conflicts, skip\n4. (5,7): starts at 5 >= 4, pick. Last finish = 7\n5. (8,9): starts at 8 >= 7, pick. Last finish = 9\n6. (5,9): starts at 5 < 9, conflicts, skip\n\nResult: (1,4), (5,7), (8,9) — 3 events total" },
+        { "type": "p", "text": {
+          "uz": "Bu masalada greedy strategiya **har doim** optimal yechim beradi — buni matematik isbotlash mumkin (almashtirish argumenti / exchange argument orqali): agar optimal yechimda eng erta tugaydigan tadbir tanlanmagan bo'lsa, uni tanlangan boshqa tadbir bilan almashtirsak, natija yomonlashmaydi.",
+          "en": "For this problem, the greedy strategy **always** gives the optimal solution — this can be proven mathematically (via an exchange argument): if an optimal solution didn't include the earliest-finishing event, swapping it in for whatever was chosen instead never makes the result worse."
+        }},
+        { "type": "h3", "text": { "uz": "Greedy qachon ishlaydi?", "en": "When does greedy work?" } },
+        { "type": "p", "text": { "uz": "Greedy algoritm faqat masala ikkita xususiyatga ega bo'lganda kafolatlangan optimal natija beradi:", "en": "A greedy algorithm is guaranteed to produce an optimal result only when the problem has two properties:" } },
+        { "type": "ul", "items": [
+          { "uz": "**Greedy tanlov xususiyati (greedy choice property)** — mahalliy optimal tanlov global optimal yechimning bir qismi bo'lishi mumkin.", "en": "**Greedy choice property** — a locally optimal choice can be part of a globally optimal solution." },
+          { "uz": "**Optimal kichik tuzilma (optimal substructure)** — masalaning optimal yechimi uning kichik masalalarining optimal yechimlaridan tuzilishi mumkin.", "en": "**Optimal substructure** — an optimal solution to the problem can be built from optimal solutions to its subproblems." }
+        ]},
+        { "type": "h4", "text": { "uz": "Chuqurroq misol: fraksional vs 0/1 ryukzak", "en": "A deeper example: fractional vs. 0/1 knapsack" } },
+        { "type": "p", "text": {
+          "uz": "Fraksional ryukzak masalasida (buyumlarni qisman olish mumkin bo'lganda) greedy strategiya — buyumlarni **qiymat/og'irlik nisbati** bo'yicha kamayish tartibida tanlash — har doim optimal natija beradi, chunki har qanday buyumning bir qismini olish mumkin. Ammo 0/1 ryukzak masalasida (buyum yo butunlay olinadi, yo umuman olinmaydi) xuddi shu greedy strategiya ko'pincha noto'g'ri natija beradi, chunki eng qimmat nisbatli buyumni butunlay olish qolgan sig'imni yomon to'ldirishi mumkin. Bu farq — nima uchun 0/1 ryukzak masalasi keyingi darsda dinamik dasturlash bilan yechilishini tushuntiradi.",
+          "en": "In the fractional knapsack problem (where items can be taken partially), the greedy strategy — picking items in decreasing order of **value-to-weight ratio** — always gives the optimal result, because any fraction of an item can be taken. But in the 0/1 knapsack problem (an item is either fully taken or not at all), that same greedy strategy often fails, because taking the whole highest-ratio item can fill the remaining capacity poorly. This distinction explains why the 0/1 knapsack problem is solved with dynamic programming in the next lesson."
+        }},
+        { "type": "callout", "variant": "warning", "title": { "uz": "Ogohlantirish", "en": "Warning" }, "text": {
+          "uz": "Greedy algoritmlar tez va sodda, lekin ular \"ko'r\" strategiya — orqaga qaytib qarorni qayta ko'rib chiqmaydi. Shuning uchun har doim yangi masalaga greedy yondashuvni qo'llashdan oldin, u haqiqatan ham optimal natija berishini isbotlash yoki tekshirish kerak. Aks holda dinamik dasturlash kabi to'liqroq usullarga murojaat qilish lozim.",
+          "en": "Greedy algorithms are fast and simple, but they're a \"blind\" strategy — they never go back and reconsider a decision. So before applying a greedy approach to a new problem, you must always prove or verify that it truly yields an optimal result. Otherwise, you should turn to more thorough methods like dynamic programming."
+        }}
+      ],
+      "keyTerms": [
+        { "term": { "uz": "Greedy tanlov xususiyati", "en": "Greedy choice property" }, "definition": { "uz": "Har bir qadamda qilingan mahalliy optimal tanlov global optimal yechimning bir qismi bo'la olishi xususiyati.", "en": "The property that a locally optimal choice made at each step can be part of a globally optimal solution." } },
+        { "term": { "uz": "Optimal kichik tuzilma", "en": "Optimal substructure" }, "definition": { "uz": "Masalaning optimal yechimi uning kichik masalalarining optimal yechimlaridan tuzilishi mumkinligi xususiyati.", "en": "The property that an optimal solution to a problem can be constructed from optimal solutions to its subproblems." } },
+        { "term": { "uz": "Almashtirish argumenti (exchange argument)", "en": "Exchange argument" }, "definition": { "uz": "Greedy yechimning optimal ekanini isbotlash uchun ishlatiladigan usul — muqobil yechimni greedy tanlovga almashtirib, natija yomonlashmasligini ko'rsatish.", "en": "A proof technique for showing a greedy solution is optimal by swapping in the greedy choice and showing the result never gets worse." } },
+        { "term": { "uz": "Mahalliy optimal (locally optimal)", "en": "Locally optimal" }, "definition": { "uz": "Berilgan qadamda mavjud tanlovlar orasida eng yaxshi ko'ringan variant.", "en": "The best-looking option among the choices available at a given step." } },
+        { "term": { "uz": "Qarshi misol (counterexample)", "en": "Counterexample" }, "definition": { "uz": "Greedy strategiyaning umuman to'g'ri emasligini ko'rsatuvchi aniq holat — masalan, {1,3,4} tanga tizimidagi 6 misoli.", "en": "A concrete case showing a greedy strategy is not universally correct — for example, the amount 6 with coin set {1,3,4}." } }
+      ],
+      "exercises": [
+        { "prompt": { "uz": "Tanga tizimi `{1, 5, 10}` bo'lganda, 12 ni qaytarish uchun greedy strategiyani qo'llang va natijani eng optimal yechim bilan solishtiring. Bu tizimda greedy ishlaydimi?", "en": "With coin system `{1, 5, 10}`, apply the greedy strategy to make change for 12 and compare it with the truly optimal solution. Does greedy work for this system?" }, "hint": { "uz": "Har safar eng katta mumkin bo'lgan tangani tanlab, natijada nechta tanga kerak bo'lishini hisoblang.", "en": "Each time, pick the largest possible coin and count how many coins the result needs." } },
+        { "prompt": { "uz": "Tadbirlar ro'yxati (boshlanish, tugash): (1,3), (2,4), (3,5), (0,7). Faoliyatni tanlash algoritmini qo'llab, maksimal nechta bir-biriga to'g'ri kelmaydigan tadbir tanlash mumkinligini toping.", "en": "Given events (start, end): (1,3), (2,4), (3,5), (0,7), apply the activity selection algorithm to find the maximum number of non-overlapping events you can pick." }, "hint": { "uz": "Avval tadbirlarni tugash vaqti bo'yicha saralang, so'ng har doim so'nggi tanlangan tadbirning tugash vaqtidan katta yoki teng boshlanish vaqtiga ega bo'lgan birinchi tadbirni tanlang.", "en": "First sort events by finish time, then always pick the first event whose start time is greater than or equal to the last chosen event's finish time." } }
+      ],
+      "quiz": [
+        {
+          "q": { "uz": "Greedy algoritm har bir qadamda nima qiladi?", "en": "What does a greedy algorithm do at each step?" },
+          "options": [
+            { "uz": "Barcha mumkin yechimlarni sanab chiqadi", "en": "Enumerates all possible solutions" },
+            { "uz": "Kelajakni hisobga olmasdan, hozirgi eng yaxshi ko'ringan tanlovni qiladi", "en": "Makes whatever choice looks best right now, without considering the future" },
+            { "uz": "Qarorlarni orqaga qaytib qayta ko'rib chiqadi", "en": "Goes back and reconsiders its decisions" },
+            { "uz": "Har doim eng kichik elementni tanlaydi", "en": "Always picks the smallest element" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "Greedy strategiya har bir qadamda faqat hozirgi lahzada eng yaxshi ko'ringan tanlovni qiladi va bu qarorga qat'iy amal qiladi, orqaga qaytmaydi.", "en": "The greedy strategy makes only the choice that looks best in the current moment at each step, and commits to it without ever looking back." }
+        },
+        {
+          "q": { "uz": "Tanga qaytarish masalasida greedy strategiya qachon noto'g'ri natija berishi mumkin?", "en": "When can the greedy strategy give a wrong result in the coin change problem?" },
+          "options": [
+            { "uz": "Tanga nominallari 'yaxshi' tizim (masalan 1,5,10,25) bo'lmaganda, masalan {1,3,4}", "en": "When the coin denominations aren't a 'well-behaved' system, e.g. {1,3,4}" },
+            { "uz": "Faqat qaytariladigan summa juft son bo'lganda", "en": "Only when the amount to give is an even number" },
+            { "uz": "Greedy hech qachon noto'g'ri natija bermaydi", "en": "Greedy never gives a wrong result" },
+            { "uz": "Faqat summa 0 bo'lganda", "en": "Only when the amount is 0" }
+          ],
+          "correct": 0,
+          "explanation": { "uz": "{1,3,4} kabi tizimlarda eng katta tangani tanlash noqulay qoldiq qoldirib, umumiy tanga sonini optimal darajadan ko'proq qilib qo'yishi mumkin — masalan 6 uchun greedy 3 ta, optimal esa 2 ta tanga beradi.", "en": "In systems like {1,3,4}, taking the largest coin can leave an awkward remainder that increases the total coin count beyond optimal — e.g. for 6, greedy uses 3 coins while the optimum is 2." }
+        },
+        {
+          "q": { "uz": "Faoliyatni tanlash masalasida greedy strategiya qaysi tanlovni ustuvor qiladi?", "en": "In the activity selection problem, which choice does the greedy strategy prioritize?" },
+          "options": [
+            { "uz": "Eng uzoq davom etadigan tadbirni", "en": "The event that lasts longest" },
+            { "uz": "Eng erta boshlanadigan tadbirni", "en": "The event that starts earliest" },
+            { "uz": "Eng erta tugaydigan tadbirni", "en": "The event that finishes earliest" },
+            { "uz": "Eng ko'p ishtirokchisi bo'lgan tadbirni", "en": "The event with the most participants" }
+          ],
+          "correct": 2,
+          "explanation": { "uz": "Eng erta tugaydigan tadbirni tanlash xonani tezroq bo'shatadi, shuning uchun qolgan tadbirlar uchun ko'proq joy qoladi — bu strategiya isbotlangan optimal natija beradi.", "en": "Picking the earliest-finishing event frees the room soonest, leaving the most room for remaining events — this strategy is provably optimal." }
+        },
+        {
+          "q": { "uz": "Fraksional ryukzak masalasida greedy nima uchun har doim optimal ishlaydi, 0/1 ryukzakda esa ishlamaydi?", "en": "Why does greedy always work for fractional knapsack but not for 0/1 knapsack?" },
+          "options": [
+            { "uz": "Chunki fraksional versiyada buyumlarning bir qismini olish mumkin, shuning uchun eng yaxshi nisbatdan boshlab sig'imni to'liq va aniq to'ldirish mumkin", "en": "Because in the fractional version items can be partially taken, so capacity can be filled exactly, starting from the best ratio" },
+            { "uz": "Chunki 0/1 ryukzakda buyumlar og'irligi bo'lmaydi", "en": "Because in 0/1 knapsack items have no weight" },
+            { "uz": "Chunki fraksional ryukzak har doim kichikroq masala", "en": "Because the fractional knapsack is always a smaller problem" },
+            { "uz": "Ikkalasida ham greedy bir xil natija beradi", "en": "Greedy gives the same result in both cases" }
+          ],
+          "correct": 0,
+          "explanation": { "uz": "Buyumlarni bo'laklarga bo'lish mumkinligi qoldiqni aniq to'ldirishga imkon beradi, shuning uchun qiymat/og'irlik nisbati bo'yicha greedy tanlov hech qachon 'yomon qoldiq' qoldirmaydi — 0/1 holatda esa bunday moslashuvchanlik yo'q.", "en": "Being able to split items lets the remaining capacity be filled exactly, so the value-to-weight greedy choice never leaves a 'bad remainder' — the 0/1 case lacks that flexibility." }
+        }
+      ]
+    },
+
+    {
+      "id": "algorithms-05-dynamic-programming",
+      "title": { "uz": "Dinamik dasturlash (Dynamic Programming)", "en": "Dynamic Programming" },
+      "summary": {
+        "uz": "Overlapping subproblems va optimal substructure tushunchalarini, memoization va tabulation usullarini, Fibonachchi va ryukzak misollari orqali o'rganamiz.",
+        "en": "Learn overlapping subproblems and optimal substructure, memoization and tabulation, through the Fibonacci and knapsack examples."
+      },
+      "blocks": [
+        { "type": "p", "text": {
+          "uz": "**Dinamik dasturlash (Dynamic Programming, DP)** — murakkab masalani kichikroq kichik masalalarga (subproblems) bo'lib, ularning yechimlarini **saqlab qo'yish** (kesh, memoization) orqali takroriy hisoblashlardan qochish strategiyasi. DP nomi biroz chalkash tuyulishi mumkin — bu odatdagi \"dastur yozish\" bilan bog'liq emas, balki matematik optimallashtirish usuli hisoblanadi.",
+          "en": "**Dynamic Programming (DP)** is a strategy for breaking a complex problem into smaller subproblems and avoiding redundant recomputation by **storing** their solutions (caching, memoization). The name can be a bit misleading — it has nothing to do with \"programming\" in the everyday sense; it's a mathematical optimization technique."
+        }},
+        { "type": "h3", "text": { "uz": "DP qachon qo'llaniladi?", "en": "When does DP apply?" } },
+        { "type": "p", "text": { "uz": "Dinamik dasturlash quyidagi ikkita xususiyatga ega masalalar uchun mos keladi:", "en": "Dynamic programming is well suited to problems with two properties:" } },
+        { "type": "ul", "items": [
+          { "uz": "**Bir-biriga ustma-ust tushadigan kichik masalalar (overlapping subproblems)** — masalani rekursiv yechishda bir xil kichik masala bir necha marta qayta-qayta hisoblanadi.", "en": "**Overlapping subproblems** — when solving the problem recursively, the same smaller subproblem gets recomputed over and over." },
+          { "uz": "**Optimal kichik tuzilma (optimal substructure)** — katta masalaning optimal yechimi uning kichik masalalarining optimal yechimlaridan tuzilishi mumkin (greedy bilan umumiy xususiyat, lekin DP kichik masalalarni *hammasini* ko'rib chiqadi, greedy esa faqat bittasini tanlaydi).", "en": "**Optimal substructure** — the optimal solution to the big problem can be built from optimal solutions to its subproblems (a property shared with greedy, but DP considers *all* subproblems while greedy commits to just one choice)." }
+        ]},
+        { "type": "h3", "text": { "uz": "Klassik misol: Fibonachchi sonlari", "en": "Classic example: Fibonacci numbers" } },
+        { "type": "p", "text": {
+          "uz": "Fibonachchi ketma-ketligi: F(0)=0, F(1)=1, F(n) = F(n-1) + F(n-2). Agar buni sodda rekursiya bilan hisoblasak:",
+          "en": "The Fibonacci sequence: F(0)=0, F(1)=1, F(n) = F(n-1) + F(n-2). If we compute this with plain recursion:"
+        }},
+        { "type": "code", "code": "function fib(n):\n    if n <= 1: return n\n    return fib(n-1) + fib(n-2)" },
+        { "type": "p", "text": { "uz": "Bu yechim to'g'ri, lekin juda sekin — F(5) ni hisoblash uchun F(3) ikki marta, F(2) uch marta qayta hisoblanadi:", "en": "This is correct, but very slow — computing F(5) recomputes F(3) twice, F(2) three times:" } },
+        { "type": "code", "code": "                    fib(5)\n                 /          \\\n             fib(4)          fib(3)\n            /      \\        /      \\\n        fib(3)    fib(2)  fib(2)   fib(1)\n        /    \\\n    fib(2)  fib(1)   <- fib(2) and fib(3) are recomputed multiple times!" },
+        { "type": "p", "text": {
+          "uz": "Bu rekursiyaning murakkabligi O(2ⁿ) — eksponensial, chunki har chaqiruv ikkita yangi chaqiruv yaratadi. **Memoization** (natijalarni keshda saqlash) yordamida buni tuzatamiz:",
+          "en": "This recursion's complexity is O(2ⁿ) — exponential, since each call spawns two more calls. We fix this with **memoization** (caching results):"
+        }},
+        { "type": "code", "code": "cache = empty map\nfunction fib_memo(n):\n    if n <= 1: return n\n    if n exists in cache: return cache[n]\n    result = fib_memo(n-1) + fib_memo(n-2)\n    cache[n] = result\n    return result" },
+        { "type": "p", "text": {
+          "uz": "Endi har bir F(k) faqat bir marta hisoblanadi, murakkablik O(n) ga tushadi — eksponensialdan chiziqligacha! Buni \"yuqoridan pastga\" (top-down) DP deb ataymiz. Alternativ variant — \"pastdan yuqoriga\" (bottom-up), ya'ni kichik qiymatlardan boshlab jadval to'ldirib borish:",
+          "en": "Now each F(k) is computed only once, dropping complexity from exponential to O(n) — linear! This is called \"top-down\" DP. An alternative is \"bottom-up,\" building a table starting from the smallest values:"
+        }},
+        { "type": "code", "code": "function fib_bottom_up(n):\n    table = array of length n+1\n    table[0] = 0\n    table[1] = 1\n    for each i from 2 to n:\n        table[i] = table[i-1] + table[i-2]\n    return table[n]" },
+        { "type": "h3", "text": { "uz": "Klassik misol: 0/1 ryukzak masalasi (Knapsack)", "en": "Classic example: the 0/1 knapsack problem" } },
+        { "type": "p", "text": {
+          "uz": "0/1 ryukzak masalasi: sizda sig'imi `W` bo'lgan ryukzak bor, va har biri o'z og'irligi (weight) va qiymati (value) bo'lgan buyumlar to'plami bor. Maqsad — umumiy og'irlik W dan oshmagan holda, umumiy qiymatni maksimallashtiradigan buyumlar to'plamini tanlash (har bir buyum yo butunlay olinadi, yo umuman olinmaydi). Bu masalani greedy bilan yechish umuman ishlamaydi (oldingi darsda ko'rganimizdek), chunki bu yerda \"mahalliy eng yaxshi tanlov\" umumiy optimal yechimga olib kelmaydi. Buning o'rniga DP jadval quramiz: `dp[i][w]` — dastlabki `i` ta buyum orasidan, sig'im `w` bo'lganda erishish mumkin bo'lgan maksimal qiymat.",
+          "en": "The 0/1 knapsack problem: you have a knapsack with capacity `W`, and a set of items, each with a weight and a value. The goal is to choose a subset of items — each either fully taken or not taken at all — whose total weight does not exceed W while maximizing total value. As we saw in the previous lesson, greedy simply doesn't work for this problem, because here a \"locally best choice\" doesn't lead to the globally optimal solution. Instead, DP builds a table: `dp[i][w]` — the maximum value achievable using the first `i` items with capacity `w`."
+        }},
+        { "type": "code", "code": "for each item i and capacity w:\n    if weight(item i) > w:\n        dp[i][w] = dp[i-1][w]  // can't take it, skip\n    else:\n        dp[i][w] = max(\n            dp[i-1][w],                              // don't take item i\n            dp[i-1][w - weight(i)] + value(i)         // take item i\n        )" },
+        { "type": "h4", "text": { "uz": "Konkret sonlar bilan misol", "en": "A concrete numeric example" } },
+        { "type": "p", "text": {
+          "uz": "Buyumlar: 1-buyum (og'irlik=2, qiymat=3), 2-buyum (og'irlik=3, qiymat=4), 3-buyum (og'irlik=4, qiymat=5). Ryukzak sig'imi W=5. Jadvalni qo'lda to'ldiramiz (qatorlar — buyumlar, ustunlar — sig'im 0 dan 5 gacha):",
+          "en": "Items: item 1 (weight=2, value=3), item 2 (weight=3, value=4), item 3 (weight=4, value=5). Knapsack capacity W=5. We fill the table by hand (rows are items, columns are capacity 0 through 5):"
+        }},
+        { "type": "code", "code": "dp[0][w] = 0 for all w (no items yet)\n\nItem 1 (w=2, v=3):\n  dp[1][0]=0 dp[1][1]=0 dp[1][2]=3 dp[1][3]=3 dp[1][4]=3 dp[1][5]=3\n  (capacity 2,3,4,5 can all fit item 1, so we take its value 3)\n\nItem 2 (w=3, v=4):\n  dp[2][0]=0 dp[2][1]=0 dp[2][2]=3 (item 2 doesn't fit)\n  dp[2][3]=max(dp[1][3]=3, dp[1][0]+4=4) = 4   (take item 2 instead)\n  dp[2][4]=max(dp[1][4]=3, dp[1][1]+4=4) = 4\n  dp[2][5]=max(dp[1][5]=3, dp[1][2]+4=3+4=7) = 7  (take both item 1 and 2!)\n\nItem 3 (w=4, v=5):\n  dp[3][0..3] = same as dp[2][0..3] (item 3 doesn't fit in <=3)\n  dp[3][4]=max(dp[2][4]=4, dp[2][0]+5=5) = 5   (take only item 3)\n  dp[3][5]=max(dp[2][5]=7, dp[2][1]+5=0+5=5) = 7  (keep items 1+2, better than item 3 alone)\n\nAnswer: dp[3][5] = 7, achieved by taking item 1 (w=2,v=3) and item 2\n(w=3,v=4): total weight 5, total value 7." },
+        { "type": "p", "text": {
+          "uz": "Bu misol shuni ko'rsatadiki, har bir katakcha faqat ikkita oldingi natijaga ('buyumni olamiz' yoki 'olmaymiz') tayanib hisoblanadi va hech qachon qayta hisoblanmaydi — bu esa DP ning eng kuchli tomonidir. Bu masalaning murakkabligi O(n × W) ga teng — bu \"pseudo-polynomial\" murakkablik deb ataladi, chunki u W ning qiymatiga (bitlar soniga emas, sonning o'ziga) bog'liq.",
+          "en": "This example shows that each cell is computed from only two prior results ('take it' or 'don't take it') and is never recomputed — this is DP's key strength. This problem's complexity is O(n × W) — known as \"pseudo-polynomial\" complexity, because it depends on the value of W itself (not the number of bits needed to represent it)."
+        }},
+        { "type": "h3", "text": { "uz": "DP ning ikki asosiy usuli", "en": "The two main DP techniques" } },
+        { "type": "table", "headers": {
+          "uz": ["Usul", "Ta'rifi", "Afzalligi"],
+          "en": ["Technique", "Description", "Advantage"]
+        }, "rows": [
+          { "uz": ["Top-down (memoization)", "Rekursiya + kesh", "Yozish oson, faqat kerakli kichik masalalar hisoblanadi"], "en": ["Top-down (memoization)", "Recursion + cache", "Easier to write, only computes needed subproblems"] },
+          { "uz": ["Bottom-up (tabulation)", "Kichikdan kattaga jadval to'ldirish", "Rekursiya xarajatisiz, ko'pincha tezroq va xotira jihatidan optimallashtirsa bo'ladi"], "en": ["Bottom-up (tabulation)", "Filling a table from small to large", "No recursion overhead, often faster and easier to optimize for memory"] }
+        ]},
+        { "type": "callout", "variant": "tip", "title": { "uz": "Greedy va DP orasidagi farq", "en": "Greedy vs. DP" }, "text": {
+          "uz": "Greedy har bir qadamda faqat bitta (ko'rinishda eng yaxshi) tanlovni qiladi va orqaga qaytmaydi. DP esa barcha mumkin variantlarni (kichik masalalar orqali) ko'rib chiqadi va ular orasidan haqiqatan ham eng yaxshisini tanlaydi — shuning uchun DP sekinroq, lekin har doim to'g'ri (optimal) natija kafolatlaydi, agar masala optimal kichik tuzilmaga ega bo'lsa.",
+          "en": "Greedy makes only one (seemingly best) choice at each step and never looks back. DP considers all possible options (via subproblems) and picks the genuinely best one among them — so DP is slower, but always guarantees a correct (optimal) result, provided the problem has optimal substructure."
+        }}
+      ],
+      "keyTerms": [
+        { "term": { "uz": "Memoization", "en": "Memoization" }, "definition": { "uz": "Rekursiv chaqiruvlar natijalarini keshda saqlab, qayta hisoblashning oldini oluvchi \"yuqoridan pastga\" (top-down) usul.", "en": "A \"top-down\" technique that caches the results of recursive calls to avoid recomputation." } },
+        { "term": { "uz": "Tabulation (bottom-up)", "en": "Tabulation (bottom-up)" }, "definition": { "uz": "Kichik qiymatlardan boshlab jadvalni bosqichma-bosqich to'ldirib boruvchi, rekursiyasiz DP usuli.", "en": "A recursion-free DP technique that fills a table step by step starting from the smallest values." } },
+        { "term": { "uz": "Ustma-ust tushadigan kichik masalalar", "en": "Overlapping subproblems" }, "definition": { "uz": "Rekursiv yechimda bir xil kichik masalaning bir necha marta qayta hisoblanishi.", "en": "The same smaller subproblem being recomputed multiple times in a recursive solution." } },
+        { "term": { "uz": "Optimal kichik tuzilma", "en": "Optimal substructure" }, "definition": { "uz": "Katta masalaning optimal yechimi uning kichik masalalarining optimal yechimlaridan tuzilishi mumkinligi.", "en": "The property that a big problem's optimal solution can be built from optimal solutions to its subproblems." } },
+        { "term": { "uz": "Kichik masala (subproblem)", "en": "Subproblem" }, "definition": { "uz": "Asosiy masalaning kichikroq, mustaqil hal qilinadigan qismi.", "en": "A smaller, independently solvable piece of the main problem." } },
+        { "term": { "uz": "Pseudo-polynomial murakkablik", "en": "Pseudo-polynomial complexity" }, "definition": { "uz": "Algoritmning murakkabligi kirish sonining o'zi qiymatiga (masalan W) bog'liq bo'lib, uning bit uzunligiga bog'liq bo'lmasligi.", "en": "Complexity that depends on the numeric value of an input (like W) rather than the number of bits needed to represent it." } }
+      ],
+      "exercises": [
+        { "prompt": { "uz": "Buyumlar: (og'irlik=1, qiymat=1), (og'irlik=3, qiymat=4), (og'irlik=4, qiymat=5), ryukzak sig'imi W=4. `dp[i][w]` jadvalini darsda ko'rsatilgan usulda qo'lda to'ldiring va maksimal qiymatni toping.", "en": "Given items (weight=1, value=1), (weight=3, value=4), (weight=4, value=5), knapsack capacity W=4, fill the `dp[i][w]` table by hand using the method shown in the lesson, and find the maximum value." }, "hint": { "uz": "Har bir buyum uchun 'olamiz' va 'olmaymiz' variantlarini solishtirib, kattasini tanlang.", "en": "For each item, compare the 'take it' and 'don't take it' options and pick the larger." } },
+        { "prompt": { "uz": "`fib_memo` (top-down) pseudocode'ini `fib_bottom_up` uslubiga o'xshab, rekursiyasiz, faqat sikl va jadval yordamida qayta yozing.", "en": "Rewrite the `fib_memo` (top-down) pseudocode in the style of `fib_bottom_up` — without recursion, using only a loop and a table." } }
+      ],
+      "quiz": [
+        {
+          "q": { "uz": "Dinamik dasturlash qaysi ikkita xususiyatga ega masalalar uchun mos keladi?", "en": "Dynamic programming suits problems with which two properties?" },
+          "options": [
+            { "uz": "Chiziqli tartib va kichik hajm", "en": "Linear ordering and small size" },
+            { "uz": "Ustma-ust tushadigan kichik masalalar va optimal kichik tuzilma", "en": "Overlapping subproblems and optimal substructure" },
+            { "uz": "Faqat butun sonlar bilan ishlash", "en": "Working only with integers" },
+            { "uz": "Faqat rekursiv chaqiruvlar", "en": "Only recursive calls" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "DP aynan shu ikkita xususiyat — ustma-ust tushadigan kichik masalalar va optimal kichik tuzilma — mavjud bo'lgan masalalarda samarali ishlaydi.", "en": "DP is effective precisely when a problem has these two properties: overlapping subproblems and optimal substructure." }
+        },
+        {
+          "q": { "uz": "Memoization Fibonachchi hisoblashning murakkabligini qanday o'zgartiradi?", "en": "How does memoization change the complexity of computing Fibonacci numbers?" },
+          "options": [
+            { "uz": "O(n)dan O(2ⁿ) ga oshiradi", "en": "Increases it from O(n) to O(2ⁿ)" },
+            { "uz": "O(2ⁿ)dan O(n) ga kamaytiradi", "en": "Reduces it from O(2ⁿ) to O(n)" },
+            { "uz": "Hech qanday o'zgarish bo'lmaydi", "en": "No change occurs" },
+            { "uz": "O(n)dan O(log n) ga kamaytiradi", "en": "Reduces it from O(n) to O(log n)" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "Kesh yordamida har bir F(k) faqat bir marta hisoblanadi, shuning uchun murakkablik eksponensial O(2ⁿ) dan chiziqli O(n) ga tushadi.", "en": "With caching, each F(k) is computed only once, so the complexity drops from exponential O(2ⁿ) to linear O(n)." }
+        },
+        {
+          "q": { "uz": "Nega ryukzak (knapsack) masalasi odatda greedy bilan emas, DP bilan yechiladi?", "en": "Why is the knapsack problem typically solved with DP rather than greedy?" },
+          "options": [
+            { "uz": "Chunki greedy juda sekin ishlaydi", "en": "Because greedy is too slow" },
+            { "uz": "Chunki mahalliy eng yaxshi tanlov umumiy optimal yechimga olib kelmaydi", "en": "Because a locally best choice doesn't lead to the globally optimal solution" },
+            { "uz": "Chunki knapsack masalasida faqat bitta buyum bo'ladi", "en": "Because the knapsack problem only ever has one item" },
+            { "uz": "Chunki DP har doim tezroq ishlaydi", "en": "Because DP always runs faster" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "0/1 ryukzakda eng qimmat buyumni butunlay olish qolgan sig'imni yomon to'ldirishi mumkin, shuning uchun DP barcha variantlarni ko'rib chiqib haqiqiy optimal yechimni topadi.", "en": "In 0/1 knapsack, taking the most valuable item whole can fill the remaining capacity poorly, so DP examines all options to find the truly optimal solution." }
+        },
+        {
+          "q": { "uz": "0/1 ryukzak masalasining O(n × W) murakkabligi nima uchun \"pseudo-polynomial\" deb ataladi?", "en": "Why is the O(n x W) complexity of the 0/1 knapsack problem called \"pseudo-polynomial\"?" },
+          "options": [
+            { "uz": "Chunki u W ning o'zi qiymatiga bog'liq, W ni ifodalash uchun kerak bo'lgan bitlar soniga emas", "en": "Because it depends on the actual value of W, not the number of bits needed to represent W" },
+            { "uz": "Chunki u polinomial murakkablikdan tezroq", "en": "Because it's faster than polynomial complexity" },
+            { "uz": "Chunki bu murakkablik faqat nazariy, amalda hech qachon kuzatilmaydi", "en": "Because this complexity is purely theoretical and never observed in practice" },
+            { "uz": "Chunki n va W har doim teng bo'lishi kerak", "en": "Because n and W must always be equal" }
+          ],
+          "correct": 0,
+          "explanation": { "uz": "W kattalashsa (masalan, ikki barobar), jadval hajmi ham ikki barobar o'sadi — bu W ning raqamiy qiymatiga bog'liq, W ni kodlash uchun kerak bo'lgan bit sonining polinomial funksiyasiga emas, shuning uchun 'pseudo-polynomial' deyiladi.", "en": "If W doubles, the table size also doubles — this depends on W's numeric value, not on a polynomial function of the number of bits needed to encode W, which is why it's called 'pseudo-polynomial.'" }
+        }
+      ]
+    },
+
+    {
+      "id": "algorithms-06-graph-bfs-dfs",
+      "title": { "uz": "Graf algoritmlari: BFS va DFS", "en": "Graph Algorithms: BFS and DFS" },
+      "summary": {
+        "uz": "Graf tushunchasi, BFS va DFS algoritmlarini pseudocode va qadam-baqadam misollar orqali, hamda ularning qachon qo'llanilishini o'rganamiz.",
+        "en": "Graph fundamentals, and the BFS and DFS traversal algorithms through pseudocode and worked traces, plus when to use each."
+      },
+      "blocks": [
+        { "type": "p", "text": {
+          "uz": "**Graf (graph)** — bir-biri bilan bog'langan obyektlarni modellashtirish uchun ishlatiladigan tuzilma: **tugunlar (vertices/nodes)** va ularni bog'lovchi **qirralar (edges)**dan iborat. Graflar ijtimoiy tarmoqlar, xaritalar, veb-sahifalar orasidagi havolalar, kompyuter tarmoqlari kabi ko'plab real dunyo tizimlarini modellashtirish uchun ishlatiladi. Graflarni \"kezib chiqish\" (traversal) uchun ikkita asosiy algoritm mavjud: **BFS** va **DFS**.",
+          "en": "A **graph** is a structure used to model connected objects: **vertices (nodes)** connected by **edges**. Graphs model many real-world systems — social networks, maps, links between web pages, computer networks. There are two fundamental algorithms for \"traversing\" a graph: **BFS** and **DFS**."
+        }},
+        { "type": "h3", "text": { "uz": "Graf asoslari", "en": "Graph basics" } },
+        { "type": "ul", "items": [
+          { "uz": "**Yo'naltirilgan graf (directed)** — qirralar faqat bir tomonga yo'nalgan (masalan, Twitter'da \"follow qilish\").", "en": "**Directed graph** — edges point in only one direction (e.g., \"following\" on Twitter)." },
+          { "uz": "**Yo'naltirilmagan graf (undirected)** — qirralar ikki tomonlama (masalan, Facebook'da \"do'stlik\").", "en": "**Undirected graph** — edges go both ways (e.g., \"friendship\" on Facebook)." },
+          { "uz": "**Qo'shni ro'yxati (adjacency list)** — har bir tugun uchun uning qo'shnilari ro'yxatini saqlaydigan format; xotirasi O(V+E).", "en": "**Adjacency list** — for each node, a list of its neighbors; uses O(V+E) memory." },
+          { "uz": "**Qo'shnilik matritsasi (adjacency matrix)** — n×n o'lchamli jadval, har bir katakcha ikki tugun orasida qirra bor-yo'qligini bildiradi; xotirasi O(V²).", "en": "**Adjacency matrix** — an n×n table where each cell shows whether an edge exists between two nodes; uses O(V²) memory." }
+        ]},
+        { "type": "h3", "text": { "uz": "BFS — Kenglik bo'yicha qidiruv (Breadth-First Search)", "en": "BFS — Breadth-First Search" } },
+        { "type": "p", "text": {
+          "uz": "BFS boshlang'ich tugundan boshlab, uning **barcha to'g'ridan-to'g'ri qo'shnilarini** avval ko'rib chiqadi, keyingina keyingi \"qatlam\"ga o'tadi. Bu \"suvga tosh tashlaganda hosil bo'lgan to'lqinlar\" kabi — markazdan tashqariga qatlama-qatlam tarqaladi. BFS **navbat (queue)** ma'lumotlar tuzilmasidan foydalanadi.",
+          "en": "BFS starts at a source node and first visits **all of its direct neighbors** before moving on to the next \"layer.\" It's like ripples spreading outward from a stone dropped in water — layer by layer, outward from the center. BFS uses a **queue** data structure."
+        }},
+        { "type": "code", "code": "function BFS(graph, start):\n    queue = [start]\n    visited = {start}\n    result = []\n    while queue is not empty:\n        node = dequeue (remove first element)\n        result.append(node)\n        for each neighbor in graph[node]:\n            if neighbor not in visited:\n                visited.add(neighbor)\n                enqueue(neighbor)\n    return result" },
+        { "type": "h4", "text": { "uz": "Misol bilan tahlil", "en": "Worked example" } },
+        { "type": "p", "text": { "uz": "Graf (qo'shni ro'yxati): A-B, A-C, B-D, C-D, D-E. Boshlang'ich tugun: A.", "en": "Graph (adjacency list): A-B, A-C, B-D, C-D, D-E. Start node: A." } },
+        { "type": "code", "code": "Queue: [A], Visited: {A}\n1. Dequeue A. Result: [A]. A's neighbors: B, C — both new\n   Queue: [B, C], Visited: {A,B,C}\n2. Dequeue B. Result: [A,B]. B's neighbors: A(visited), D(new)\n   Queue: [C, D], Visited: {A,B,C,D}\n3. Dequeue C. Result: [A,B,C]. C's neighbors: A(visited), D(visited)\n   Queue: [D]\n4. Dequeue D. Result: [A,B,C,D]. D's neighbors: B(visited), C(visited), E(new)\n   Queue: [E], Visited: {A,B,C,D,E}\n5. Dequeue E. Result: [A,B,C,D,E]. Neighbors already visited or none\n\nBFS order: A, B, C, D, E" },
+        { "type": "p", "text": {
+          "uz": "BFS ning eng muhim xususiyati: **yo'naltirilmagan va vaznsiz** grafda u boshlang'ich tugundan har bir boshqa tugungacha bo'lgan **eng qisqa yo'lni** (eng kam qirra soni bo'yicha) topadi. Shuning uchun BFS GPS xaritalar, ijtimoiy tarmoqlardagi \"N-darajali aloqalar\" kabi masalalarda ishlatiladi.",
+          "en": "BFS's key property: in an **undirected and unweighted** graph, it finds the **shortest path** (by number of edges) from the start node to every other node. This is why BFS is used for things like GPS-style shortest routes and finding \"N-degree connections\" in social networks."
+        }},
+        { "type": "h3", "text": { "uz": "DFS — Chuqurlik bo'yicha qidiruv (Depth-First Search)", "en": "DFS — Depth-First Search" } },
+        { "type": "p", "text": {
+          "uz": "DFS boshlang'ich tugundan boshlab, imkon qadar **chuqurroq** boradi — bitta yo'nalishda oxirigacha yurib, faqat tupikka kelganda orqaga qaytadi (backtrack). DFS **stek (stack)** tuzilmasidan (yoki rekursiyadan, chunki rekursiya o'zi ham stekdan foydalanadi) foydalanadi.",
+          "en": "DFS starts at a source node and goes as **deep** as possible along one direction before backtracking, only turning back when it hits a dead end. DFS uses a **stack** (or recursion, since recursion itself uses a call stack)."
+        }},
+        { "type": "code", "code": "function DFS(graph, node, visited):\n    if node in visited:\n        return\n    visited.add(node)\n    output(node)\n    for each neighbor in graph[node]:\n        DFS(graph, neighbor, visited)" },
+        { "type": "h4", "text": { "uz": "Misol bilan tahlil", "en": "Worked example" } },
+        { "type": "p", "text": { "uz": "Xuddi shu graf: A-B, A-C, B-D, C-D, D-E. Boshlang'ich tugun: A.", "en": "Same graph: A-B, A-C, B-D, C-D, D-E. Start node: A." } },
+        { "type": "code", "code": "DFS(A): visited={A}, output A\n  DFS(B): visited={A,B}, output B\n    DFS(A): already visited, return\n    DFS(D): visited={A,B,D}, output D\n      DFS(B): already visited, return\n      DFS(C): visited={A,B,D,C}, output C\n        DFS(A): already visited, return\n        DFS(D): already visited, return\n      DFS(E): visited={A,B,D,C,E}, output E\n        (E has no unvisited neighbors)\n\nDFS order: A, B, D, C, E" },
+        { "type": "p", "text": {
+          "uz": "Diqqat qiling: DFS tartibi BFS tartibidan farq qiladi, chunki DFS avval B orqali eng chuqurga (D, so'ng C, so'ng E gacha) \"sho'ng'iydi\", faqat keyin orqaga qaytadi.",
+          "en": "Notice: the DFS order differs from BFS, since DFS \"dives\" as deep as possible through B first (down to D, then C, then E) before backtracking."
+        }},
+        { "type": "h4", "text": { "uz": "Chegaraviy holat: bog'lanmagan (disconnected) graf", "en": "Edge case: a disconnected graph" } },
+        { "type": "code", "code": "Graph: A-B, C-D  (two separate components, no edge connects them)\n\nBFS(graph, start=A):\n  Queue=[A] -> visit A, B\n  Result: [A, B]\n  C and D are NEVER reached, because there is no edge from A's\n  component to C's component!\n\nTo visit every node in a disconnected graph, you must loop over\nALL nodes and start a fresh BFS/DFS from any node not yet visited:\n\nfor each node in graph:\n    if node not in visited:\n        BFS(graph, node)   // or DFS" },
+        { "type": "p", "text": {
+          "uz": "Bu — amaliyotda tez-tez unutiladigan muhim chegaraviy holat: bitta boshlang'ich tugundan BFS yoki DFS ishga tushirish faqat o'sha tugun **bog'langan komponentidagi** barcha tugunlarni topadi. Butun grafni (barcha komponentlarni) qamrab olish uchun tashqi sikl yordamida hali tashrif buyurilmagan har bir tugundan qayta boshlash kerak. DFS, shuningdek, grafda **tsikl (cycle)** borligini aniqlash uchun ham ishlatiladi — agar qo'shni tugun tashrif buyurilgan va u joriy yo'lda hali \"faol\" bo'lsa, demak tsikl mavjud.",
+          "en": "This is an important, easily forgotten edge case in practice: starting BFS or DFS from a single node only discovers the nodes in that node's **connected component**. To cover an entire graph (all components), you need an outer loop that restarts the traversal from any node not yet visited. DFS is also used to detect **cycles** in a graph — if a neighbor has been visited and is still \"active\" on the current path, a cycle exists."
+        }},
+        { "type": "h3", "text": { "uz": "BFS va DFS ni solishtirish", "en": "Comparing BFS and DFS" } },
+        { "type": "table", "headers": {
+          "uz": ["Xususiyat", "BFS", "DFS"],
+          "en": ["Property", "BFS", "DFS"]
+        }, "rows": [
+          { "uz": ["Ma'lumotlar tuzilmasi", "Navbat (queue)", "Stek (stack) / rekursiya"], "en": ["Data structure", "Queue", "Stack / recursion"] },
+          { "uz": ["Xotira", "Ko'proq (butun qatlamni saqlaydi)", "Kamroq (faqat joriy yo'lni saqlaydi)"], "en": ["Memory", "More (holds a whole layer)", "Less (holds only the current path)"] },
+          { "uz": ["Eng qisqa yo'lni topadi (vaznsiz grafda)", "Ha", "Yo'q"], "en": ["Finds shortest path (unweighted graph)", "Yes", "No"] },
+          { "uz": ["Murakkablik", "O(V + E)", "O(V + E)"], "en": ["Complexity", "O(V + E)", "O(V + E)"] },
+          { "uz": ["Odatiy qo'llanilishi", "Eng qisqa yo'l, qatlama-qatlam qidiruv", "Tsikl aniqlash, topologik saralash, labirint yechish"], "en": ["Typical uses", "Shortest path, layer-by-layer search", "Cycle detection, topological sort, maze solving"] }
+        ]},
+        { "type": "p", "text": {
+          "uz": "Ikkalasining murakkabligi ham **O(V + E)** ga teng, bu yerda V — tugunlar soni, E — qirralar soni: chunki algoritm har bir tugunni bir marta va har bir qirrani bir marta ko'rib chiqadi.",
+          "en": "Both have complexity **O(V + E)**, where V is the number of vertices and E the number of edges, since the algorithm visits every node once and every edge once."
+        }},
+        { "type": "callout", "variant": "tip", "title": { "uz": "Qachon qaysi birini tanlash kerak?", "en": "Which one should you choose?" }, "text": {
+          "uz": "Agar sizga eng qisqa yo'l kerak bo'lsa (masalan, \"ikki foydalanuvchi orasidagi eng qisqa aloqa zanjiri\") — BFS dan foydalaning. Agar sizga faqat \"bog'lanish mavjudmi\" yoki chuqur qidiruv (masalan, labirintdan chiqish yo'lini topish, yoki barcha mumkin yechimlarni sanab chiqish) kerak bo'lsa — DFS ko'pincha soddaroq va kam xotira talab qiladi.",
+          "en": "If you need the shortest path (e.g., \"the shortest connection chain between two users\") — use BFS. If you just need to know \"is a connection possible\" or need a deep search (e.g., finding a way out of a maze, or enumerating all possible solutions) — DFS is often simpler and uses less memory."
+        }}
+      ],
+      "keyTerms": [
+        { "term": { "uz": "Tugun (vertex/node)", "en": "Vertex / node" }, "definition": { "uz": "Grafdagi asosiy element — bir obyektni ifodalaydi.", "en": "The basic element of a graph, representing one object." } },
+        { "term": { "uz": "Qirra (edge)", "en": "Edge" }, "definition": { "uz": "Ikki tugun orasidagi bog'lanishni ifodalovchi chiziq.", "en": "A connection representing a relationship between two vertices." } },
+        { "term": { "uz": "Qo'shni ro'yxati (adjacency list)", "en": "Adjacency list" }, "definition": { "uz": "Har bir tugun uchun uning qo'shnilari ro'yxatini saqlovchi, O(V+E) xotira talab qiluvchi graf tasviri.", "en": "A graph representation storing each node's neighbor list, using O(V+E) memory." } },
+        { "term": { "uz": "Qo'shnilik matritsasi (adjacency matrix)", "en": "Adjacency matrix" }, "definition": { "uz": "n×n o'lchamli jadval ko'rinishidagi graf tasviri, O(V²) xotira talab qiladi.", "en": "An n×n table representation of a graph, using O(V²) memory." } },
+        { "term": { "uz": "Navbat (queue)", "en": "Queue" }, "definition": { "uz": "Birinchi kirgan birinchi chiqadigan (FIFO) tartibda ishlaydigan ma'lumotlar tuzilmasi, BFS da ishlatiladi.", "en": "A first-in-first-out (FIFO) data structure, used by BFS." } },
+        { "term": { "uz": "Stek (stack)", "en": "Stack" }, "definition": { "uz": "Oxirgi kirgan birinchi chiqadigan (LIFO) tartibda ishlaydigan ma'lumotlar tuzilmasi, DFS da (yoki rekursiyada) ishlatiladi.", "en": "A last-in-first-out (LIFO) data structure, used by DFS (or implicitly via recursion)." } }
+      ],
+      "exercises": [
+        { "prompt": { "uz": "Graf: X-Y, X-Z, Y-W, Z-W, W-V (qo'shni ro'yxati). Boshlang'ich tugun X bo'lganda, BFS va DFS tartiblarini alohida-alohida qadam-baqadam yozing va ularni solishtiring.", "en": "Graph: X-Y, X-Z, Y-W, Z-W, W-V (adjacency list). Starting from node X, write out the BFS and DFS traversal orders step by step, separately, and compare them." }, "hint": { "uz": "BFS uchun navbatdan, DFS uchun stek yoki rekursiyadan foydalaning; har ikkalasida ham tashrif buyurilgan tugunlar to'plamini kuzatib boring.", "en": "Use a queue for BFS and a stack or recursion for DFS; track the visited set carefully in both cases." } },
+        { "prompt": { "uz": "Graf uchta bog'lanmagan komponentdan iborat: {A-B}, {C-D-E}, {F}. Faqat A dan boshlab DFS ishga tushirsangiz, nechta tugunga tashrif buyuriladi? Butun grafni qamrab olish uchun kodni qanday o'zgartirish kerak?", "en": "A graph has three disconnected components: {A-B}, {C-D-E}, {F}. If you run DFS starting only from A, how many nodes get visited? How would you modify the code to cover the entire graph?" }, "hint": { "uz": "Darsdagi \"bog'lanmagan graf\" bo'limidagi tashqi siklni eslang.", "en": "Recall the outer loop shown in the \"disconnected graph\" section of the lesson." } }
+      ],
+      "quiz": [
+        {
+          "q": { "uz": "BFS qaysi ma'lumotlar tuzilmasidan foydalanadi?", "en": "Which data structure does BFS use?" },
+          "options": [
+            { "uz": "Stek (stack)", "en": "Stack" },
+            { "uz": "Navbat (queue)", "en": "Queue" },
+            { "uz": "Bog'langan ro'yxat (linked list) faqat", "en": "Only a linked list" },
+            { "uz": "Ikkilik daraxt (binary tree)", "en": "Binary tree" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "BFS tugunlarni topilgan tartibda (FIFO) qayta ishlashi kerak, shuning uchun u navbat (queue) tuzilmasidan foydalanadi.", "en": "BFS must process nodes in the order they were discovered (FIFO), which is exactly what a queue provides." }
+        },
+        {
+          "q": { "uz": "Yo'naltirilmagan, vaznsiz grafda qaysi algoritm eng qisqa yo'lni kafolatlaydi?", "en": "In an undirected, unweighted graph, which algorithm guarantees the shortest path?" },
+          "options": [
+            { "uz": "DFS", "en": "DFS" },
+            { "uz": "BFS", "en": "BFS" },
+            { "uz": "Ikkalasi ham kafolatlamaydi", "en": "Neither guarantees it" },
+            { "uz": "Faqat bubble sort", "en": "Only bubble sort" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "BFS tugunlarni qatlama-qatlam (masofasi bo'yicha ortib boruvchi tartibda) kezib chiqadi, shuning uchun u eng kam qirra sonli yo'lni birinchi topadi.", "en": "BFS explores nodes layer by layer, in order of increasing distance, so it finds the path with the fewest edges first." }
+        },
+        {
+          "q": { "uz": "BFS va DFS ning ikkalasining ham murakkabligi qanday ifodalanadi?", "en": "How is the complexity of both BFS and DFS expressed?" },
+          "options": [
+            { "uz": "O(V²)", "en": "O(V²)" },
+            { "uz": "O(V + E)", "en": "O(V + E)" },
+            { "uz": "O(log V)", "en": "O(log V)" },
+            { "uz": "O(E²)", "en": "O(E²)" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "Har ikkala algoritm ham har bir tugunni bir marta va har bir qirrani bir marta ko'rib chiqadi, shuning uchun murakkablik tugunlar va qirralar sonining yig'indisiga proporsional, ya'ni O(V+E).", "en": "Both algorithms visit each vertex once and each edge once, so complexity is proportional to the sum of vertices and edges, i.e. O(V+E)." }
+        },
+        {
+          "q": { "uz": "Agar graf bir necha bog'lanmagan komponentdan iborat bo'lsa, faqat bitta boshlang'ich tugundan BFS ishga tushirilsa nima bo'ladi?", "en": "If a graph consists of several disconnected components, what happens when BFS is run from just one starting node?" },
+          "options": [
+            { "uz": "Barcha komponentlardagi barcha tugunlarga tashrif buyuriladi", "en": "All nodes in every component get visited" },
+            { "uz": "Faqat boshlang'ich tugun joylashgan komponentdagi tugunlarga tashrif buyuriladi, boshqa komponentlar butunlay o'tkazib yuboriladi", "en": "Only the nodes in the starting node's own component are visited; other components are skipped entirely" },
+            { "uz": "Algoritm xatolik beradi", "en": "The algorithm throws an error" },
+            { "uz": "BFS avtomatik ravishda barcha komponentlarni birlashtiradi", "en": "BFS automatically merges all components" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "BFS faqat qirralar orqali yetib boriladigan tugunlarni kezadi, shuning uchun boshqa komponentlardagi tugunlarga hech qachon yetib bormaydi — butun grafni qamrab olish uchun har bir tashrif buyurilmagan tugundan qayta boshlash kerak.", "en": "BFS only traverses nodes reachable via edges, so it never reaches nodes in other components — covering the whole graph requires restarting from every unvisited node." }
+        }
+      ]
+    }
+  ]
+}

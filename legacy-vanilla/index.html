@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CS Akademiya — Kompyuter fanlarini o'rganish</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand"><span class="logo">CS</span><span>CS Akademiya</span></div>
+    <div class="nav-scroll"></div>
+  </aside>
+  <div class="overlay" id="overlay"></div>
+  <div class="main">
+    <div class="topbar">
+      <button class="menu-btn" id="menuBtn">&#9776;</button>
+      <div class="topbar-title" id="topTitle">CS Akademiya</div>
+      <div class="progress-pill" id="progressPill"></div>
+      <div class="lang-toggle" id="langToggle"></div>
+    </div>
+    <main id="content" class="content"></main>
+  </div>
+</div>
+
+<!-- Content modules (each pushes into window.CS_MODULES) -->
+<script src="content/00-intro.js"></script>
+<script src="content/01-programming.js"></script>
+<script src="content/02-discrete-math.js"></script>
+<script src="content/03-data-structures.js"></script>
+<script src="content/04-algorithms.js"></script>
+<script src="content/05-oop.js"></script>
+<script src="content/06-architecture.js"></script>
+<script src="content/07-os.js"></script>
+<script src="content/08-networks.js"></script>
+<script src="content/09-databases.js"></script>
+<script src="content/10-git.js"></script>
+
+<!-- App shell (router, rendering, progress, i18n) -->
+<script src="app.js"></script>
+</body>
+</html>

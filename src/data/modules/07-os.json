@@ -1,0 +1,739 @@
+{
+  "id": "os",
+  "order": 7,
+  "icon": "🗂️",
+  "title": { "uz": "Operatsion tizimlar", "en": "Operating Systems" },
+  "description": {
+    "uz": "Operatsion tizimning vazifalari, jarayonlar va iplar, CPU rejalashtirish, xotirani boshqarish, fayl tizimlari hamda deadlock va sinxronizatsiya masalalari bilan chuqur tanishing.",
+    "en": "A deep dive into what an operating system does under the hood: process and thread management, CPU scheduling, memory management, file systems, and deadlock and synchronization."
+  },
+  "lessons": [
+    {
+      "id": "os-01-roles-and-types",
+      "title": { "uz": "Operatsion tizim vazifalari va turlari", "en": "Roles and Types of Operating Systems" },
+      "summary": {
+        "uz": "OT nima uchun kerakligini, uning uchta asosiy vazifasini, yadro/foydalanuvchi rejimlarini va turli OT turlarini o'rganamiz.",
+        "en": "We explore why an OS exists, its three core responsibilities, kernel vs. user mode, and the different types of operating systems."
+      },
+      "blocks": [
+        { "type": "p", "text": {
+          "uz": "**Operatsion tizim (OT, ingl. Operating System, OS)** — bu kompyuter apparat qismlari (CPU, xotira, disk, tarmoq kartasi va boshqalar) bilan foydalanuvchi dasturlari o'rtasida turuvchi dasturiy qatlam. U apparat resurslarini boshqaradi, dasturlarga ulardan xavfsiz va qulay tarzda foydalanish imkonini beradi. OT bo'lmasa, har bir dasturchi o'z dasturida diskka bevosita bit yozish yoki klaviaturadan signal o'qish kabi past darajadagi ishlarni qo'lda bajarishga majbur bo'lar edi.",
+          "en": "An **operating system (OS)** is the software layer that sits between a computer's hardware (CPU, memory, disk, network card, etc.) and the applications users run. It manages hardware resources and lets programs use them safely and conveniently. Without an OS, every programmer would have to manually handle low-level tasks like writing raw bits to disk or reading signals from a keyboard."
+        }},
+        { "type": "h3", "text": { "uz": "Operatsion tizimning uchta asosiy vazifasi", "en": "Three core responsibilities of an OS" } },
+        { "type": "ul", "items": [
+          { "uz": "**Resurslarni boshqarish (resource management)** — CPU vaqti, RAM, disk fazosi va I/O qurilmalari cheklangan resurslardir. OT ularni bir nechta dastur o'rtasida adolatli va samarali taqsimlaydi.", "en": "**Resource management** — CPU time, RAM, disk space, and I/O devices are all limited resources. The OS distributes them fairly and efficiently among multiple running programs." },
+          { "uz": "**Mavhumlashtirish (abstraction)** — OT murakkab apparat detallarini yashirib, dasturchiga sodda interfeys (masalan, \"faylga yoz\" buyrug'i) taqdim etadi. Dasturchi disk qanday tuzilganini bilishi shart emas.", "en": "**Abstraction** — the OS hides messy hardware details and presents programmers with a simple interface (e.g., a \"write to file\" call). A programmer doesn't need to know how the disk is physically organized." },
+          { "uz": "**Himoya va izolyatsiya (protection & isolation)** — OT bir dastur ikkinchisining xotirasiga aralashib ketishining oldini oladi va foydalanuvchilar o'rtasida ruxsatlarni boshqaradi.", "en": "**Protection and isolation** — the OS prevents one program from corrupting another program's memory and manages permissions between users." }
+        ]},
+        { "type": "h3", "text": { "uz": "OT arxitekturasi: yadro va foydalanuvchi rejimi", "en": "OS architecture: kernel mode and user mode" } },
+        { "type": "p", "text": {
+          "uz": "Zamonaviy protsessorlar ikkita ishlash rejimini qo'llab-quvvatlaydi: **yadro rejimi (kernel mode)** va **foydalanuvchi rejimi (user mode)**. Oddiy dasturlar foydalanuvchi rejimida ishlaydi va apparatga bevosita murojaat qila olmaydi. Diskka yozish yoki tarmoqqa ma'lumot yuborish kabi amallar uchun dastur **tizim chaqiruvi (system call)** orqali yadroga murojaat qiladi. OT ning markaziy qismi — **yadro (kernel)** — yadro rejimida ishlab, apparatga to'liq huquq bilan kira oladi.",
+          "en": "Modern processors support two execution modes: **kernel mode** and **user mode**. Ordinary applications run in user mode and cannot access hardware directly. To perform actions like writing to disk or sending network data, a program issues a **system call** that hands control to the kernel. The **kernel** — the core of the OS — runs in kernel mode with full hardware privileges."
+        }},
+        { "type": "code", "code": "Foydalanuvchi dasturi (user mode)\n      |\n      |  system call (masalan, read(), write())\n      v\nOperatsion tizim yadrosi (kernel mode)\n      |\n      v\nApparat (CPU, disk, xotira, tarmoq)" },
+        { "type": "h4", "text": { "uz": "Sonli misol: kontekst almashish narxi", "en": "Numeric example: the cost of a context switch" } },
+        { "type": "p", "text": {
+          "uz": "Har safar OT bir jarayondan ikkinchisiga o'tganda, u **kontekst almashish (context switch)** deb ataluvchi amalni bajaradi: joriy jarayonning registr qiymatlarini PCB ga saqlaydi, keyingi jarayonning qiymatlarini qayta yuklaydi. Bu amal foydali ish emas — u shunchaki \"boshqarish xarajati\" (overhead). Aytaylik, bitta kontekst almashish 5 mikrosekund (0.000005 sekund) vaqt oladi, va tizim sekundiga 1000 marta almashtirsa (juda kichik time quantum tanlangan bo'lsa):",
+          "en": "Every time the OS switches from one process to another, it performs a **context switch**: it saves the current process's register values into its PCB and loads the next process's values. This work is pure overhead — it's not useful computation. Suppose one context switch takes 5 microseconds (0.000005 seconds), and the system switches 1000 times per second (because a very small time quantum was chosen):"
+        }},
+        { "type": "code", "code": "1 kontekst almashish   = 5 mikrosekund\n1000 marta/sekundiga   = 1000 x 5 = 5000 mikrosekund = 5 millisekund\n\n1 sekund = 1,000,000 mikrosekund\nOverhead ulushi = 5000 / 1,000,000 = 0.5%\n\nAgar time quantum yanada kichraytirilib, sekundiga 100,000 marta\nalmashtirilsa: overhead = 100,000 x 5 / 1,000,000 = 50% -- foydali\nishlash vaqtining YARMI shunchaki almashishga sarflanadi!" },
+        { "type": "p", "text": {
+          "uz": "Shu sababli time quantumni juda kichik tanlash samaradorlikni pasaytiradi — bu keyingi darsda Round Robin algoritmi misolida yana ko'riladi.",
+          "en": "This is why choosing a very small time quantum hurts efficiency — we'll revisit this with the Round Robin algorithm in the next lesson."
+        }},
+        { "type": "h3", "text": { "uz": "Operatsion tizim turlari", "en": "Types of operating systems" } },
+        { "type": "ul", "items": [
+          { "uz": "**Ketma-ket (batch) OT** — eski tizimlar; vazifalar navbat bilan, foydalanuvchi ishtirokisiz bajariladi.", "en": "**Batch OS** — older systems where jobs run one after another without user interaction." },
+          { "uz": "**Ko'p dasturli (multiprogramming) OT** — bir nechta dastur xotirada saqlanadi, CPU biri kutayotganda ikkinchisiga o'tadi — resurslardan foydalanish samaradorligini oshiradi.", "en": "**Multiprogramming OS** — several programs reside in memory at once; when one is waiting, the CPU switches to another, improving resource use." },
+          { "uz": "**Vaqt bo'lish (time-sharing) OT** — CPU vaqti juda kichik bo'laklarga (time slice) bo'linib, bir nechta foydalanuvchi/dastur o'rtasida tez almashtiriladi — bu foydalanuvchiga \"hamma narsa bir vaqtda ishlayapti\" degan taassurot beradi. Windows, macOS, Linux — shu turga misol.", "en": "**Time-sharing OS** — CPU time is split into tiny slices and rapidly switched between multiple users/programs, giving the illusion that everything runs simultaneously. Windows, macOS, and Linux are examples of this type." },
+          { "uz": "**Real vaqtli (real-time) OT** — amallar qat'iy vaqt chegarasida bajarilishi shart bo'lgan tizimlar uchun (masalan, avtomobil dvigatelini boshqarish, tibbiy asboblar). Kechikish halokatga olib kelishi mumkin.", "en": "**Real-time OS** — used where operations must complete within strict time bounds (e.g., car engine control, medical devices). A delay could be catastrophic." },
+          { "uz": "**Taqsimlangan (distributed) OT** — bir nechta jismoniy mashinani yagona tizim sifatida boshqaradi (masalan, katta server klasterlari).", "en": "**Distributed OS** — manages several physical machines as a single system (e.g., large server clusters)." },
+          { "uz": "**Mobil OT** — Android, iOS kabi tizimlar, energiya tejash va ilovalar izolyatsiyasiga alohida e'tibor beradi.", "en": "**Mobile OS** — systems like Android and iOS, which place special emphasis on power saving and app isolation." }
+        ]},
+        { "type": "callout", "variant": "tip", "title": { "uz": "Analogiya", "en": "Analogy" }, "text": {
+          "uz": "Operatsion tizimni aeroportning dispetcherlik xizmatiga o'xshatish mumkin. Samolyotlar (dasturlar) parvozga chiqishni, qo'nishni va ma'lum yo'lakni (resurslarni) so'raydi. Dispetcher (OT) hech qaysi samolyot to'qnashmasligini, hamma navbat bilan xizmat olishini va resurslar oqilona taqsimlanishini ta'minlaydi — samolyotlar bir-biri bilan bevosita \"kelishib olishga\" urinmaydi.",
+          "en": "Think of an OS as an airport's air traffic control. Planes (programs) request takeoff, landing, and a specific runway (resources). The controller (the OS) ensures no planes collide, everyone is served in turn, and resources are allocated sensibly — planes never negotiate directly with each other."
+        }},
+        { "type": "h3", "text": { "uz": "Zamonaviy OT ning qo'shimcha vazifalari", "en": "Additional responsibilities of a modern OS" } },
+        { "type": "p", "text": {
+          "uz": "Yuqoridagilardan tashqari, zamonaviy OT quyidagilarni ham bajaradi: fayl tizimini boshqarish, tarmoq bilan ishlash, drayverlar orqali turli qurilmalarni qo'llab-quvvatlash, foydalanuvchi autentifikatsiyasi va xavfsizlik siyosatlarini ta'minlash, hamda dasturlarning ishga tushishi va tugashini nazorat qilish. Bu vazifalarning har biri keyingi darslarda batafsil ko'rib chiqiladi.",
+          "en": "Beyond the above, a modern OS also manages the file system, handles networking, supports various devices through drivers, enforces user authentication and security policies, and controls how programs start and terminate. Each of these is explored in depth in later lessons."
+        }}
+      ],
+      "keyTerms": [
+        { "term": { "uz": "Operatsion tizim (OT)", "en": "Operating system (OS)" }, "definition": { "uz": "Apparat va foydalanuvchi dasturlari orasida turuvchi, resurslarni boshqaruvchi dasturiy qatlam.", "en": "The software layer between hardware and applications that manages system resources." } },
+        { "term": { "uz": "Yadro (kernel)", "en": "Kernel" }, "definition": { "uz": "OT ning apparatga to'liq huquq bilan kira oladigan markaziy qismi.", "en": "The core part of the OS that has full, privileged access to the hardware." } },
+        { "term": { "uz": "Tizim chaqiruvi (system call)", "en": "System call" }, "definition": { "uz": "Foydalanuvchi dasturi yadrodan xizmat so'rash uchun ishlatadigan mexanizm.", "en": "The mechanism a user program uses to request a service from the kernel." } },
+        { "term": { "uz": "Kontekst almashish (context switch)", "en": "Context switch" }, "definition": { "uz": "CPU ni bir jarayondan ikkinchisiga o'tkazish jarayoni; registr holatini saqlash va qayta yuklashni o'z ichiga oladi.", "en": "The process of switching the CPU from one process to another, including saving and reloading register state." } },
+        { "term": { "uz": "Vaqt bo'lish (time-sharing)", "en": "Time-sharing" }, "definition": { "uz": "CPU vaqtini kichik bo'laklarga bo'lib, ko'p dastur/foydalanuvchi o'rtasida tez almashtirish usuli.", "en": "A technique that splits CPU time into small slices rapidly switched among many programs/users." } }
+      ],
+      "exercises": [
+        { "prompt": { "uz": "Kernel mode va user mode o'rtasidagi farqni, sizga tanish bo'lgan amaliy misol (masalan, faylga yozish) yordamida tushuntiring.", "en": "Explain the difference between kernel mode and user mode using a practical example you know (e.g., writing to a file)." }, "hint": { "uz": "Foydalanuvchi dasturi hech qachon diskka bevosita murojaat qilmaydi — u nima qiladi?", "en": "A user program never talks to the disk directly — what does it do instead?" } },
+        { "prompt": { "uz": "Sizning kundalik ishlatadigan qurilmangiz (noutbuk, telefon) qaysi OT turiga (yoki turlari kombinatsiyasiga) mos kelishini asoslab bering.", "en": "Argue which OS type (or combination of types) your everyday device (laptop, phone) fits into." } },
+        { "prompt": { "uz": "Agar bitta kontekst almashish 10 mikrosekund vaqt olsa va tizim sekundiga 50,000 marta almashsa, overhead ulushini foizda hisoblang.", "en": "If one context switch takes 10 microseconds and the system switches 50,000 times per second, calculate the overhead as a percentage." }, "hint": { "uz": "Darsdagi hisoblash usulini takrorlang: (jami almashish vaqti) / (1 sekund) x 100%.", "en": "Repeat the calculation method from the lesson: (total switching time) / (1 second) x 100%." } }
+      ],
+      "quiz": [
+        {
+          "q": { "uz": "Operatsion tizimning uchta asosiy vazifasidan biri emasligini toping.", "en": "Which of the following is NOT one of the OS's three core responsibilities?" },
+          "options": [
+            { "uz": "Resurslarni boshqarish", "en": "Resource management" },
+            { "uz": "Mavhumlashtirish", "en": "Abstraction" },
+            { "uz": "Veb-sahifa dizaynini yaratish", "en": "Designing web page layouts" },
+            { "uz": "Himoya va izolyatsiya", "en": "Protection and isolation" }
+          ],
+          "correct": 2,
+          "explanation": { "uz": "Veb-sahifa dizayni OT ning vazifasi emas — bu ilova darajasidagi ish. OT resurslarni boshqarish, mavhumlashtirish va himoya/izolyatsiya bilan shug'ullanadi.", "en": "Designing web layouts is an application-level concern, not an OS responsibility. The OS handles resource management, abstraction, and protection/isolation." }
+        },
+        {
+          "q": { "uz": "Dastur diskka yozish uchun yadroga qanday murojaat qiladi?", "en": "How does a program ask the kernel to write to disk?" },
+          "options": [
+            { "uz": "Bevosita apparatga signal yuborish orqali", "en": "By sending a signal directly to the hardware" },
+            { "uz": "Tizim chaqiruvi (system call) orqali", "en": "Through a system call" },
+            { "uz": "Foydalanuvchi rejimida yadro kodini qayta yozish orqali", "en": "By rewriting kernel code in user mode" },
+            { "uz": "Faqat administrator paroli orqali", "en": "Only via an administrator password" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "Foydalanuvchi dasturlari apparatga bevosita kira olmaydi; ular yadrodan xizmat so'rash uchun system call (masalan, write()) ishlatadi.", "en": "User programs cannot access hardware directly; they request kernel services through a system call such as write()." }
+        },
+        {
+          "q": { "uz": "Qat'iy vaqt chegaralariga rioya qilishi shart bo'lgan OT turi qanday nomlanadi?", "en": "What type of OS must meet strict timing deadlines?" },
+          "options": [
+            { "uz": "Batch OS", "en": "Batch OS" },
+            { "uz": "Real-time OS", "en": "Real-time OS" },
+            { "uz": "Mobil OT", "en": "Mobile OS" },
+            { "uz": "Taqsimlangan OT", "en": "Distributed OS" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "Real-time OS avtomobil yoki tibbiy asboblar kabi tizimlarda ishlatiladi, unda kechikish jiddiy oqibatlarga olib kelishi mumkin.", "en": "A real-time OS is used in systems like car engines or medical devices, where a delay could have serious consequences." }
+        },
+        {
+          "q": { "uz": "Time quantum juda kichik tanlansa, nima yuz beradi?", "en": "What happens if the time quantum is chosen to be very small?" },
+          "options": [
+            { "uz": "Kontekst almashish xarajati (overhead) ortadi va foydali ishlash vaqti kamayadi", "en": "Context-switch overhead grows and useful work time shrinks" },
+            { "uz": "Tizim tezroq ishlay boshlaydi, hech qanday kamchiligi yo'q", "en": "The system just gets faster with no downside" },
+            { "uz": "Jarayonlar butunlay to'xtab qoladi", "en": "Processes stop entirely" },
+            { "uz": "Diskka yozish imkonsiz bo'lib qoladi", "en": "Writing to disk becomes impossible" }
+          ],
+          "correct": 0,
+          "explanation": { "uz": "Darsdagi hisoblashda ko'rganimizdek, juda tez-tez almashish umumiy vaqtning katta qismini foydasiz overhead ga sarflaydi.", "en": "As shown in the lesson's calculation, switching too frequently wastes a large fraction of total time on unproductive overhead." }
+        }
+      ]
+    },
+
+    {
+      "id": "os-02-processes-and-threads",
+      "title": { "uz": "Jarayonlar va iplar (Processes & Threads)", "en": "Processes and Threads" },
+      "summary": {
+        "uz": "Jarayon va ip o'rtasidagi farqni, jarayon tarkibini va jarayonning umr bo'yi o'tadigan holatlarini chuqur o'rganamiz.",
+        "en": "A deep look at the difference between a process and a thread, what makes up a process, and the states a process moves through over its lifetime."
+      },
+      "blocks": [
+        { "type": "p", "text": {
+          "uz": "**Jarayon (process)** — bu bajarilayotgan dasturning bir nusxasi. Diskda saqlangan dastur fayli (masalan, `python.exe`) statik bo'lib, u ishga tushirilganda operatsion tizim unga xotira, CPU vaqti va boshqa resurslar ajratib, jarayonga aylantiradi. Bitta dastur fayli bir vaqtning o'zida bir nechta marta ishga tushirilishi mumkin — masalan, brauzerni ikki marta ochsangiz, ikkita alohida jarayon hosil bo'ladi.",
+          "en": "A **process** is a running instance of a program. A program file stored on disk (say, `python.exe`) is static; when it's launched, the operating system allocates memory, CPU time, and other resources to it, turning it into a process. The same program file can be launched multiple times simultaneously — open a browser twice, and you get two separate processes."
+        }},
+        { "type": "h3", "text": { "uz": "Jarayonning tarkibi", "en": "What makes up a process" } },
+        { "type": "ul", "items": [
+          { "uz": "**Kod segmenti** — bajariladigan mashina ko'rsatmalari.", "en": "**Code segment** — the executable machine instructions." },
+          { "uz": "**Ma'lumotlar segmenti** — global o'zgaruvchilar va statik ma'lumotlar.", "en": "**Data segment** — global variables and static data." },
+          { "uz": "**Heap** — dinamik ravishda ajratiladigan xotira (masalan, `malloc` yoki `new` orqali).", "en": "**Heap** — dynamically allocated memory (e.g., via `malloc` or `new`)." },
+          { "uz": "**Stek (stack)** — funksiya chaqiruvlari, lokal o'zgaruvchilar va qaytish manzillari saqlanadigan joy.", "en": "**Stack** — holds function calls, local variables, and return addresses." },
+          { "uz": "**Jarayon boshqaruv bloki (Process Control Block, PCB)** — OT tomonidan saqlanadigan, jarayon haqidagi metama'lumot: jarayon ID (PID), holati, registr qiymatlari, xotira xaritasi va h.k.", "en": "**Process Control Block (PCB)** — metadata the OS keeps about the process: its process ID (PID), state, register values, memory map, and so on." }
+        ]},
+        { "type": "h3", "text": { "uz": "Ip (thread) nima va u jarayondan nimasi bilan farq qiladi?", "en": "What is a thread, and how does it differ from a process?" } },
+        { "type": "p", "text": {
+          "uz": "**Ip (thread)** — bu jarayon ichidagi bajarish yo'nalishi (execution path). Bitta jarayon bir nechta ipga ega bo'lishi mumkin, va bu iplar *xuddi shu jarayonning kod, ma'lumot va heap xotirasini birgalikda ishlatadi* — faqat har bir ipning o'z steki va registrlari bo'ladi. Shu sababli iplar orasida ma'lumot almashish jarayonlar orasidagidan ancha tezroq va osonroq, lekin bu xuddi shu sababdan sinxronizatsiya muammolarini ham keltirib chiqaradi (buni \"Deadlock va sinxronizatsiya\" darsida ko'ramiz).",
+          "en": "A **thread** is an execution path within a process. A single process can have multiple threads, and those threads *share the same code, data, and heap memory of that process* — each thread only gets its own stack and registers. Because of this, sharing data between threads is much faster and easier than between processes, but for the same reason it introduces synchronization problems (covered in the \"Deadlock and Synchronization\" lesson)."
+        }},
+        { "type": "code", "code": "Jarayon (Process)\n+--------------------------------------------------+\n| Kod | Ma'lumot | Heap  (barcha iplar uchun umumiy) |\n|                                                    |\n|  Ip 1: [stek 1] [registrlar 1]                    |\n|  Ip 2: [stek 2] [registrlar 2]                    |\n|  Ip 3: [stek 3] [registrlar 3]                    |\n+--------------------------------------------------+" },
+        { "type": "table", "headers": { "uz": ["Xususiyat", "Jarayon (Process)", "Ip (Thread)"], "en": ["Property", "Process", "Thread"] }, "rows": [
+          { "uz": ["Xotira", "Har biri o'z alohida xotira maydoniga ega", "Bir jarayon ichidagi barcha iplar xotirani baham ko'radi"], "en": ["Memory", "Each has its own separate memory space", "All threads in a process share memory"] },
+          { "uz": ["Yaratish narxi", "Qimmat (yangi xotira maydoni kerak)", "Arzon (faqat stek va registr kerak)"], "en": ["Creation cost", "Expensive (needs a new memory space)", "Cheap (only needs a stack and registers)"] },
+          { "uz": ["Aloqa", "Murakkab (IPC — inter-process communication kerak)", "Oddiy (umumiy xotira orqali)"], "en": ["Communication", "Complex (needs IPC — inter-process communication)", "Simple (via shared memory)"] },
+          { "uz": ["Bir-biriga ta'sir", "Bir jarayon qulasa, boshqasiga ta'sir qilmaydi", "Bitta ip qulasa, butun jarayon qulashi mumkin"], "en": ["Fault isolation", "One process crashing doesn't affect another", "One thread crashing can crash the whole process"] }
+        ]},
+        { "type": "h4", "text": { "uz": "Sonli misol: 100 ta jarayon va 100 ta ip xotira narxini solishtirish", "en": "Numeric example: comparing memory cost of 100 processes vs. 100 threads" } },
+        { "type": "p", "text": {
+          "uz": "Aytaylik, dastur kodi va statik ma'lumotlari 20MB, har bir bajarish yo'nalishi uchun stek 1MB talab qiladi. Agar biz shu ishni 100 ta **alohida jarayon** sifatida bajarsak, har biri o'z kod+ma'lumot nusxasiga muhtoj (soddalik uchun nusxalanadi deb hisoblaymiz):",
+          "en": "Suppose the program's code and static data take 20MB, and each execution path needs a 1MB stack. If we run this work as 100 separate **processes**, each needs its own copy of code+data (assume it's duplicated for simplicity):"
+        }},
+        { "type": "code", "code": "100 ta JARAYON:\n  100 x (20MB kod/ma'lumot + 1MB stek) = 100 x 21MB = 2100MB\n\n100 ta IP (bitta jarayon ichida):\n  1 x 20MB (kod/ma'lumot bir marta, barchasi baham ko'radi)\n  + 100 x 1MB (har bir ipning o'z steki)\n  = 20MB + 100MB = 120MB\n\nFarq: 2100MB vs 120MB -- deyarli 17 marta kam xotira!" },
+        { "type": "p", "text": {
+          "uz": "Bu hisob nega ko'p ipli (multithreaded) dizayn ko'pincha ko'p jarayonli dizayndan xotira jihatidan ancha tejamliroq ekanini ko'rsatadi — garchi amaliyotda operatsion tizimlar kod segmentini nusxalash o'rniga \"copy-on-write\" kabi usullar bilan optimallashtirsa ham, umumiy tendensiya shu bo'lib qoladi.",
+          "en": "This calculation illustrates why a multithreaded design is often far more memory-efficient than a multiprocess one — even though real operating systems optimize process creation with tricks like copy-on-write instead of literally duplicating code, the general trend still holds."
+        }},
+        { "type": "h3", "text": { "uz": "Jarayon holatlari (Process states)", "en": "Process states" } },
+        { "type": "p", "text": {
+          "uz": "Jarayon o'z hayoti davomida bir nechta holatdan o'tadi. OT bu holatlarni PCB orqali kuzatib boradi:",
+          "en": "A process moves through several states over its lifetime, tracked by the OS via the PCB:"
+        }},
+        { "type": "code", "code": "            yaratildi\n                |\n                v\n             [NEW] -----------> [READY] <-----------+\n                                    |                |\n                          rejalashtiruvchi tanladi    | I/O yoki hodisa\n                                    |                | tugadi\n                                    v                |\n                               [RUNNING] --------> [WAITING]\n                                    |\n                    vaqt tugadi <--+--> ish tugadi\n                     (READY ga)        |\n                                       v\n                                 [TERMINATED]" },
+        { "type": "ul", "items": [
+          { "uz": "**New** — jarayon yaratilmoqda, lekin hali OT tomonidan qabul qilinmagan.", "en": "**New** — the process is being created but not yet accepted by the OS." },
+          { "uz": "**Ready** — jarayon bajarilishga tayyor, lekin CPU navbatini kutmoqda.", "en": "**Ready** — the process is ready to run but is waiting for its turn on the CPU." },
+          { "uz": "**Running** — jarayon aynan hozir CPU da bajarilmoqda.", "en": "**Running** — the process is currently executing on the CPU." },
+          { "uz": "**Waiting (Blocked)** — jarayon biror hodisani (masalan, disk o'qish tugashini yoki foydalanuvchi kiritishini) kutmoqda, shu payt CPU dan foydalana olmaydi.", "en": "**Waiting (Blocked)** — the process is waiting for some event (e.g., a disk read to finish or user input) and cannot use the CPU meanwhile." },
+          { "uz": "**Terminated** — jarayon ishini tugatgan, resurslar OT tomonidan qaytarib olinadi.", "en": "**Terminated** — the process has finished, and the OS reclaims its resources." }
+        ]},
+        { "type": "callout", "variant": "warning", "title": { "uz": "Muhim farq", "en": "A common confusion" }, "text": {
+          "uz": "\"Ready\" va \"Waiting\" holatlari ko'pincha adashtiriladi. Ready — jarayon CPU ni *olishga tayyor*, faqat navbat kutyapti. Waiting — jarayon CPU olsa ham hozircha ishlay olmaydi, chunki u boshqa bir narsani (masalan, disk javobini) kutmoqda.",
+          "en": "\"Ready\" and \"Waiting\" are often mixed up. Ready means the process is *ready to use* the CPU — it's just waiting for its turn. Waiting means that even if given the CPU, the process couldn't do anything useful yet, because it's blocked on something else (like a disk response)."
+        }},
+        { "type": "h3", "text": { "uz": "Ko'p ipli dasturlashning amaliy foydasi", "en": "Practical benefits of multithreading" } },
+        { "type": "p", "text": {
+          "uz": "Zamonaviy veb-brauzerlar har bir ochiq tabni alohida jarayon yoki ipda ishga tushiradi — shunda bitta tab qulasa, boshqalari ishlashda davom etadi. Server dasturlar esa har bir mijoz so'roviga alohida ip ajratadi, shunda yuzlab so'rov bir vaqtda, bir-biriga xalaqit bermay xizmat ko'rsatiladi.",
+          "en": "Modern web browsers run each open tab in a separate process or thread, so that if one tab crashes, the others keep running. Server applications assign a separate thread to each client request, so hundreds of requests can be served concurrently without blocking each other."
+        }}
+      ],
+      "keyTerms": [
+        { "term": { "uz": "Jarayon (process)", "en": "Process" }, "definition": { "uz": "Bajarilayotgan dasturning o'ziga xos xotira maydoniga ega bo'lgan nusxasi.", "en": "A running instance of a program with its own memory space." } },
+        { "term": { "uz": "Ip (thread)", "en": "Thread" }, "definition": { "uz": "Jarayon ichidagi bajarish yo'nalishi; bir jarayondagi barcha iplar kod, ma'lumot va heap ni baham ko'radi.", "en": "An execution path within a process; all threads in a process share its code, data, and heap." } },
+        { "term": { "uz": "PCB (Process Control Block)", "en": "PCB (Process Control Block)" }, "definition": { "uz": "OT jarayon haqida saqlaydigan metama'lumot yozuvi: PID, holat, registrlar, xotira xaritasi.", "en": "The metadata record the OS keeps about a process: PID, state, registers, memory map." } },
+        { "term": { "uz": "Jarayon holati", "en": "Process state" }, "definition": { "uz": "Jarayonning umr bo'yi bosib o'tadigan bosqichlaridan biri: New, Ready, Running, Waiting yoki Terminated.", "en": "One of the stages a process passes through during its lifetime: New, Ready, Running, Waiting, or Terminated." } },
+        { "term": { "uz": "IPC (Inter-Process Communication)", "en": "IPC (Inter-Process Communication)" }, "definition": { "uz": "Alohida xotira maydoniga ega jarayonlar orasida ma'lumot almashish mexanizmlari.", "en": "Mechanisms that let processes with separate memory spaces exchange data." } }
+      ],
+      "exercises": [
+        { "prompt": { "uz": "Nima uchun bitta ip qulab tushishi butun jarayonni qulatishi mumkin, lekin bitta jarayon qulab tushishi boshqa jarayonlarga ta'sir qilmaydi? O'z so'zingiz bilan tushuntiring.", "en": "Why can a single thread crashing bring down the entire process, while a process crashing doesn't affect other processes? Explain in your own words." }, "hint": { "uz": "Iplar nima ulashadi, jarayonlar esa nimani ulashmaydi?", "en": "What do threads share that processes don't?" } },
+        { "prompt": { "uz": "Sizga kod segmenti+ma'lumotlari 50MB, har bir bajarish yo'nalishi uchun stek 2MB bo'lgan dastur berilgan. 40 ta bajarish yo'nalishini (a) 40 ta alohida jarayon va (b) 1 ta jarayon ichidagi 40 ta ip sifatida ishga tushirilganda talab qilinadigan taxminiy xotirani hisoblang.", "en": "Given a program whose code+data is 50MB and each execution path needs a 2MB stack, calculate the approximate memory needed to run 40 execution paths as (a) 40 separate processes and (b) 40 threads within a single process." }, "hint": { "uz": "Darsdagi 100 jarayon/ip misolidagi formulani takrorlang.", "en": "Repeat the formula from the lesson's 100-process/thread example." } },
+        { "prompt": { "uz": "Jarayon holatlari diagrammasidan foydalanib, disk o'qishni kutayotgan jarayon qaysi holatdan qaysi holatga o'tishini va nima uchun ekanligini tasvirlang.", "en": "Using the process state diagram, describe which state transition a process waiting for a disk read goes through, and why." } }
+      ],
+      "quiz": [
+        {
+          "q": { "uz": "Bir jarayon ichidagi iplar odatda nimani birgalikda ishlatadi?", "en": "What do threads within the same process typically share?" },
+          "options": [
+            { "uz": "Faqat steklarini", "en": "Only their stacks" },
+            { "uz": "Kod, ma'lumot va heap xotirasini", "en": "Code, data, and heap memory" },
+            { "uz": "Faqat registrlarini", "en": "Only their registers" },
+            { "uz": "Hech narsani, har biri to'liq alohida", "en": "Nothing — each is fully separate" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "Iplar bir xil jarayonning kod, ma'lumot va heap xotirasini baham ko'radi; faqat stek va registrlari alohida.", "en": "Threads share the process's code, data, and heap memory; only the stack and registers are separate per thread." }
+        },
+        {
+          "q": { "uz": "Jarayon disk javobini kutayotganda qaysi holatda bo'ladi?", "en": "Which state is a process in while waiting for a disk response?" },
+          "options": [
+            { "uz": "Running", "en": "Running" },
+            { "uz": "Ready", "en": "Ready" },
+            { "uz": "Waiting", "en": "Waiting" },
+            { "uz": "New", "en": "New" }
+          ],
+          "correct": 2,
+          "explanation": { "uz": "Jarayon biror tashqi hodisani (disk javobini) kutayotganda Waiting (Blocked) holatida bo'ladi, chunki u hozircha CPU dan foydalana olmaydi.", "en": "A process waiting on an external event (a disk response) is in the Waiting (Blocked) state, since it cannot make use of the CPU right now." }
+        },
+        {
+          "q": { "uz": "Nima uchun ip yaratish jarayon yaratishdan arzonroq?", "en": "Why is creating a thread cheaper than creating a process?" },
+          "options": [
+            { "uz": "Chunki ip alohida xotira maydoniga muhtoj emas, faqat stek va registr kerak", "en": "Because a thread doesn't need its own memory space — only a stack and registers" },
+            { "uz": "Chunki iplar diskka yozmaydi", "en": "Because threads don't write to disk" },
+            { "uz": "Chunki ip CPU dan foydalanmaydi", "en": "Because threads don't use the CPU" },
+            { "uz": "Ular aslida bir xil narxga ega", "en": "They actually cost the same" }
+          ],
+          "correct": 0,
+          "explanation": { "uz": "Yangi jarayon yaratish butun xotira maydonini ajratishni talab qiladi, ip esa mavjud jarayon ichida faqat yangi stek va registrlar to'plamini talab qiladi.", "en": "Creating a new process requires allocating an entire memory space, while a thread only needs a new stack and register set within an existing process." }
+        },
+        {
+          "q": { "uz": "100 ta ip va 100 ta jarayonni solishtirgan sonli misolda, nega iplar ancha kam xotira talab qildi?", "en": "In the numeric example comparing 100 threads and 100 processes, why did threads require much less memory?" },
+          "options": [
+            { "uz": "Chunki iplar steksiz ishlaydi", "en": "Because threads run without a stack" },
+            { "uz": "Chunki barcha iplar kod va ma'lumot segmentini bitta marta baham ko'radi, faqat steklari alohida", "en": "Because all threads share the code and data segment once, with only their stacks separate" },
+            { "uz": "Chunki jarayonlar hech qanday xotira talab qilmaydi", "en": "Because processes require no memory at all" },
+            { "uz": "Bu tasodifiy natija, umuman qonuniyat yo'q", "en": "It's a coincidence, there's no general pattern" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "100 alohida jarayon kod/ma'lumotni 100 marta nusxalashi kerak bo'lsa, 100 ip bitta nusxadan foydalanib faqat steklari uchun qo'shimcha xotira talab qiladi.", "en": "100 separate processes must duplicate the code/data 100 times, whereas 100 threads reuse a single copy and only need extra memory for their stacks." }
+        }
+      ]
+    },
+
+    {
+      "id": "os-03-cpu-scheduling",
+      "title": { "uz": "CPU rejalashtirish algoritmlari", "en": "CPU Scheduling Algorithms" },
+      "summary": {
+        "uz": "FCFS, SJF, Round Robin va Priority rejalashtirish algoritmlarini sonli misollar va Gantt-diagrammalar bilan chuqur o'rganamiz.",
+        "en": "A deep dive into FCFS, SJF, Round Robin, and Priority scheduling, backed by worked numeric examples and Gantt-chart-style traces."
+      },
+      "blocks": [
+        { "type": "p", "text": {
+          "uz": "Bir vaqtning o'zida ko'plab jarayonlar CPU dan foydalanishga navbat kutadi, lekin har bir CPU yadrosi bir vaqtda faqat bitta ko'rsatmani bajara oladi. **CPU rejalashtiruvchisi (scheduler)** — bu OT ning \"Ready\" navbatidagi jarayonlar orasidan navbatdagisini tanlab, unga CPU vaqtini beruvchi qismi. Rejalashtirish algoritmi tanlovi tizim tezligi, adolatliligi va javob berish vaqtiga bevosita ta'sir qiladi.",
+          "en": "Many processes compete for CPU time at once, but each CPU core can execute only one instruction at a time. The **CPU scheduler** is the part of the OS that picks the next process from the \"Ready\" queue and hands it the CPU. The choice of scheduling algorithm directly affects system speed, fairness, and responsiveness."
+        }},
+        { "type": "h3", "text": { "uz": "Rejalashtirish mezonlari", "en": "Scheduling criteria" } },
+        { "type": "ul", "items": [
+          { "uz": "**CPU foydalanuvchanligi** — CPU imkon qadar band bo'lishi kerak.", "en": "**CPU utilization** — the CPU should be kept as busy as possible." },
+          { "uz": "**O'tkazish qobiliyati (throughput)** — birlik vaqt ichida tugatilgan jarayonlar soni.", "en": "**Throughput** — the number of processes completed per unit time." },
+          { "uz": "**Aylanish vaqti (turnaround time)** — jarayon kelib tushgandan tugagunga qadar o'tgan vaqt.", "en": "**Turnaround time** — the total time from a process's arrival to its completion." },
+          { "uz": "**Kutish vaqti (waiting time)** — jarayon \"Ready\" navbatida sarflagan jami vaqt.", "en": "**Waiting time** — the total time a process spends in the Ready queue." },
+          { "uz": "**Javob vaqti (response time)** — jarayon birinchi marta CPU olguncha kutgan vaqt (interaktiv tizimlar uchun muhim).", "en": "**Response time** — how long a process waits before getting the CPU for the first time (crucial for interactive systems)." }
+        ]},
+        { "type": "h3", "text": { "uz": "1. FCFS (First-Come, First-Served)", "en": "1. FCFS (First-Come, First-Served)" } },
+        { "type": "p", "text": {
+          "uz": "Eng oddiy algoritm: jarayonlar kelish tartibida navbat bilan xizmat ko'radi, hech qanday uzib qo'yish (preemption) bo'lmaydi. Kamchiligi — **\"convoy effekti\"**: agar birinchi jarayon uzoq ishlasa, qisqa jarayonlar ham uzoq kutib turadi.",
+          "en": "The simplest algorithm: processes are served in the order they arrive, with no preemption. Its downside is the **\"convoy effect\"**: if the first process runs a long time, even short processes must wait behind it."
+        }},
+        { "type": "code", "code": "Jarayon   Kelish vaqti   Bajarish vaqti (burst)\n  P1           0               24\n  P2           0                3\n  P3           0                3\n\nFCFS tartibi (P1, P2, P3):\nGantt: | P1 (0-24) | P2 (24-27) | P3 (27-30) |\n\nKutish vaqti: P1=0, P2=24, P3=27\nO'rtacha kutish vaqti = (0+24+27)/3 = 17\n\nAylanish vaqti: P1=24, P2=27, P3=30\nO'rtacha aylanish vaqti = (24+27+30)/3 = 27" },
+        { "type": "h3", "text": { "uz": "2. SJF (Shortest Job First)", "en": "2. SJF (Shortest Job First)" } },
+        { "type": "p", "text": {
+          "uz": "Bajarish vaqti eng qisqa bo'lgan jarayon birinchi tanlanadi. Bu o'rtacha kutish vaqtini matematik jihatdan minimallashtiradi (barcha jarayonlar bir vaqtda kelgan holda), lekin uzoq jarayonlar doimo kechiktirilishi mumkin — bu **\"ochlik\" (starvation)** deb ataladi.",
+          "en": "The process with the shortest burst time is picked next. This mathematically minimizes average waiting time (when all processes arrive at the same time), but long processes may be delayed indefinitely — a problem called **starvation**."
+        }},
+        { "type": "code", "code": "Xuddi shu jarayonlar, lekin SJF tartibida (P2, P3, P1):\nGantt: | P2 (0-3) | P3 (3-6) | P1 (6-30) |\n\nKutish vaqti: P2=0, P3=3, P1=6\nO'rtacha kutish vaqti = (0+3+6)/3 = 3   (FCFS dagi 17 dan ancha kam!)\n\nAylanish vaqti: P2=3, P3=6, P1=30\nO'rtacha aylanish vaqti = (3+6+30)/3 = 13   (FCFS dagi 27 dan kam)" },
+        { "type": "h3", "text": { "uz": "3. Round Robin (RR)", "en": "3. Round Robin (RR)" } },
+        { "type": "p", "text": {
+          "uz": "Har bir jarayonga kichik, teng vaqt bo'lagi — **time quantum** (masalan, 4ms) beriladi. Vaqt tugasa, jarayon \"Ready\" navbatining oxiriga qaytariladi va navbatdagi jarayon ishga tushadi. Bu *preemptive* (uzib qo'yiluvchi) algoritm bo'lib, barcha jarayonlarga adolatli tarzda CPU vaqtini taqsimlaydi va interaktiv tizimlar uchun juda mos keladi (javob vaqti past bo'ladi).",
+          "en": "Every process gets a small, equal slice of time — a **time quantum** (e.g., 4ms). When it expires, the process goes to the back of the Ready queue, and the next process runs. This is a *preemptive* algorithm that distributes CPU time fairly across processes and works well for interactive systems (low response time)."
+        }},
+        { "type": "code", "code": "Time quantum = 4\nJarayon   Bajarish vaqti\n  P1           5\n  P2           3\n  P3           4\n\nGantt: | P1(0-4) | P2(4-7) | P3(7-11) | P1(11-12) |\nP2 va P3, 4dan kam bo'lgani uchun bir martada tugaydi;\nP1 ga 5 kerak, shu sababli 4ms dan keyin qolgan 1ms uchun yana navbatga qaytadi.\n\nKutish vaqti: P1 = (11-4) = 7, P2 = (4-0) = 4, P3 = (7-0) = 7\nO'rtacha kutish vaqti = (7+4+7)/3 = 6" },
+        { "type": "callout", "variant": "warning", "title": { "uz": "Muhim savol", "en": "Key question" }, "text": {
+          "uz": "Time quantum qancha bo'lishi kerak? Juda kichik bo'lsa, jarayonlar orasida almashish (context switch) uchun sarflanadigan vaqt ulushi ortib, samaradorlik pasayadi (oldingi darsdagi 0.5% vs 50% overhead misolini eslang). Juda katta bo'lsa, RR aslida FCFS ga aylanib qoladi. Amalda 10-100 millisekund oralig'i keng qo'llaniladi.",
+          "en": "How big should the time quantum be? Too small, and the fraction of time spent on context switches grows, hurting efficiency (recall the 0.5% vs. 50% overhead example from the previous lesson). Too large, and RR effectively degenerates into FCFS. In practice, 10-100 milliseconds is a common range."
+        }},
+        { "type": "h3", "text": { "uz": "4. Priority Scheduling (ustuvorlik bo'yicha)", "en": "4. Priority Scheduling" } },
+        { "type": "p", "text": {
+          "uz": "Har bir jarayonga ustuvorlik (priority) raqami beriladi, eng yuqori ustuvorlikka ega jarayon birinchi bajariladi (odatda kichikroq raqam = yuqoriroq ustuvorlik). Bu ham \"ochlik\" muammosiga olib kelishi mumkin: past ustuvorlikdagi jarayon doim orqaga surilib, umuman ishga tushmasligi mumkin. Bu muammo **\"aging\" (qarish)** texnikasi bilan yechiladi — jarayon qancha uzoq kutsa, uning ustuvorligi shuncha oshib boradi, oxir-oqibat u ham navbatga yetadi.",
+          "en": "Each process is assigned a priority number, and the highest-priority process runs first (usually a smaller number means higher priority). This can also cause starvation: a low-priority process could be pushed back indefinitely and never run. This is solved with **aging** — the longer a process waits, the more its priority increases, so it eventually gets its turn."
+        }},
+        { "type": "h4", "text": { "uz": "Sonli misol: priority scheduling trace", "en": "Numeric example: a priority scheduling trace" } },
+        { "type": "code", "code": "Jarayon  Bajarish vaqti  Ustuvorlik (1=eng yuqori)\n  P1          10              3\n  P2           1              1\n  P3           2              4\n  P4           1              2\n\n(Barchasi 0-vaqtida keladi, non-preemptive)\nTartib ustuvorlik bo'yicha: P2 (1), P4 (2), P1 (3), P3 (4)\n\nGantt: | P2(0-1) | P4(1-2) | P1(2-12) | P3(12-14) |\n\nKutish vaqti: P2=0, P4=1, P1=2, P3=12\nO'rtacha kutish vaqti = (0+1+2+12)/4 = 3.75" },
+        { "type": "h3", "text": { "uz": "Algoritmlarni taqqoslash", "en": "Comparing the algorithms" } },
+        { "type": "table", "headers": { "uz": ["Algoritm", "Preemptive?", "Asosiy afzallik", "Asosiy kamchilik"], "en": ["Algorithm", "Preemptive?", "Main advantage", "Main drawback"] }, "rows": [
+          { "uz": ["FCFS", "Yo'q", "Oddiy, tushunarli", "Convoy effekti"], "en": ["FCFS", "No", "Simple, easy to understand", "Convoy effect"] },
+          { "uz": ["SJF", "Ixtiyoriy", "Minimal o'rtacha kutish vaqti", "Uzoq jarayonlar uchun ochlik"], "en": ["SJF", "Optional", "Minimal average waiting time", "Starvation for long jobs"] },
+          { "uz": ["Round Robin", "Ha", "Adolatli, javob vaqti past", "Kontekst almashish xarajati"], "en": ["Round Robin", "Yes", "Fair, low response time", "Context-switch overhead"] },
+          { "uz": ["Priority", "Ixtiyoriy", "Muhim vazifalarga tezroq xizmat", "Ochlik (aging bilan yechiladi)"], "en": ["Priority", "Optional", "Faster service for important tasks", "Starvation (fixed with aging)"] }
+        ]}
+      ],
+      "keyTerms": [
+        { "term": { "uz": "Rejalashtiruvchi (scheduler)", "en": "Scheduler" }, "definition": { "uz": "Ready navbatidan navbatdagi jarayonni tanlab, unga CPU vaqtini beruvchi OT komponenti.", "en": "The OS component that picks the next process from the Ready queue and gives it CPU time." } },
+        { "term": { "uz": "Bajarish vaqti (burst time)", "en": "Burst time" }, "definition": { "uz": "Jarayonning CPU da uzluksiz ishlashi uchun kerak bo'lgan vaqt.", "en": "The amount of CPU time a process needs to run to completion (or until it blocks)." } },
+        { "term": { "uz": "Aylanish vaqti (turnaround time)", "en": "Turnaround time" }, "definition": { "uz": "Jarayon kelib tushgandan tugagunga qadar o'tgan jami vaqt.", "en": "The total time from a process's arrival to its completion." } },
+        { "term": { "uz": "Kutish vaqti (waiting time)", "en": "Waiting time" }, "definition": { "uz": "Jarayonning Ready navbatida sarflagan jami vaqti.", "en": "The total time a process spends sitting in the Ready queue." } },
+        { "term": { "uz": "Ochlik (starvation)", "en": "Starvation" }, "definition": { "uz": "Jarayonning cheksiz yoki uzoq muddat CPU ololmasligi holati.", "en": "A situation where a process is indefinitely or excessively delayed from getting the CPU." } },
+        { "term": { "uz": "Time quantum", "en": "Time quantum" }, "definition": { "uz": "Round Robin algoritmida har bir jarayonga beriladigan kichik, teng vaqt bo'lagi.", "en": "The small, equal slice of time given to each process in Round Robin." } }
+      ],
+      "exercises": [
+        { "prompt": { "uz": "P1(burst=6), P2(burst=8), P3(burst=2) jarayonlari bir vaqtda kelgan deb faraz qiling. FCFS va SJF tartiblarida Gantt-diagrammasini chizing va har biri uchun o'rtacha kutish vaqtini hisoblang.", "en": "Assume processes P1(burst=6), P2(burst=8), P3(burst=2) all arrive at the same time. Draw the Gantt chart for both FCFS and SJF order, and compute the average waiting time for each." }, "hint": { "uz": "SJF da eng qisqa jarayon birinchi boradi — darsdagi misoldagi kabi jadval tuzing.", "en": "In SJF, the shortest job goes first — build a table like the one in the lesson." } },
+        { "prompt": { "uz": "Time quantum = 3 bo'lgan Round Robin uchun P1(burst=4), P2(burst=5), P3(burst=2) jarayonlarining Gantt-diagrammasini chizing va o'rtacha kutish vaqtini hisoblang.", "en": "For Round Robin with time quantum = 3, draw the Gantt chart for processes P1(burst=4), P2(burst=5), P3(burst=2) and compute the average waiting time." } },
+        { "prompt": { "uz": "Nima uchun SJF nazariy jihatdan optimal (eng kam o'rtacha kutish vaqtini beradi), lekin amaliyotda kamdan-kam foydalanilishini tushuntiring.", "en": "Explain why SJF is theoretically optimal (gives the lowest average waiting time) but is rarely used in practice as-is." }, "hint": { "uz": "SJF kelajakni (burst vaqtini) oldindan bilishni talab qiladi — bu real hayotda qanday muammo tug'diradi?", "en": "SJF requires knowing the future (burst time) in advance — what problem does that create in real life?" } }
+      ],
+      "quiz": [
+        {
+          "q": { "uz": "FCFS algoritmining asosiy kamchiligi nima deb ataladi?", "en": "What is the main drawback of FCFS scheduling called?" },
+          "options": [
+            { "uz": "Ochlik (starvation)", "en": "Starvation" },
+            { "uz": "Convoy effekti", "en": "The convoy effect" },
+            { "uz": "Aging", "en": "Aging" },
+            { "uz": "Deadlock", "en": "Deadlock" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "Convoy effekti — uzoq bajariladigan birinchi jarayon orqasida qisqa jarayonlarning ham uzoq kutib qolishi. Darsdagi misolda o'rtacha kutish vaqti 17 ga yetgani shu sababdan.", "en": "The convoy effect is when short processes get stuck waiting behind one long process. That's why the lesson's FCFS example had an average waiting time as high as 17." }
+        },
+        {
+          "q": { "uz": "Round Robin algoritmida jarayonga beriladigan kichik vaqt bo'lagi qanday nomlanadi?", "en": "What is the small fixed slice of time given to each process in Round Robin called?" },
+          "options": [
+            { "uz": "Burst time", "en": "Burst time" },
+            { "uz": "Time quantum", "en": "Time quantum" },
+            { "uz": "Turnaround time", "en": "Turnaround time" },
+            { "uz": "Priority level", "en": "Priority level" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "Time quantum — Round Robin da har bir jarayonga beriladigan teng, kichik vaqt bo'lagi (masalan, 4ms).", "en": "The time quantum is the small, equal slice of time (e.g., 4ms) each process gets in Round Robin." }
+        },
+        {
+          "q": { "uz": "Priority scheduling'dagi ochlik muammosi qaysi texnika bilan yechiladi?", "en": "Which technique fixes the starvation problem in priority scheduling?" },
+          "options": [
+            { "uz": "Aging (vaqt o'tishi bilan ustuvorlikni oshirish)", "en": "Aging (increasing priority over time)" },
+            { "uz": "Time quantumni kamaytirish", "en": "Reducing the time quantum" },
+            { "uz": "FCFS ga o'tish", "en": "Switching to FCFS" },
+            { "uz": "Jarayonni to'xtatib qo'yish", "en": "Terminating the process" }
+          ],
+          "correct": 0,
+          "explanation": { "uz": "Aging jarayon qancha uzoq kutsa, uning ustuvorligini shuncha oshiradi, natijada u oxir-oqibat CPU navbatiga yetadi.", "en": "Aging gradually raises a process's priority the longer it waits, so it eventually gets its turn on the CPU." }
+        },
+        {
+          "q": { "uz": "Darsdagi priority scheduling misolida qaysi jarayon eng ko'p kutdi va nega?", "en": "In the lesson's priority scheduling example, which process waited the longest, and why?" },
+          "options": [
+            { "uz": "P2, chunki uning ustuvorligi eng past edi", "en": "P2, because its priority was lowest" },
+            { "uz": "P3, chunki uning ustuvorlik raqami eng katta (4) bo'lib, u eng oxirida bajarilgan", "en": "P3, because its priority number was the largest (4), so it ran last" },
+            { "uz": "P1, chunki uning bajarish vaqti eng qisqa edi", "en": "P1, because its burst time was the shortest" },
+            { "uz": "Hammasi bir xil vaqt kutdi", "en": "All of them waited the same amount of time" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "Ustuvorlik raqami 4 bo'lgan P3 eng past ustuvorlikka ega bo'lgani uchun navbatning oxirida bajarildi va 12 birlik kutdi.", "en": "P3 had priority number 4, the lowest priority, so it ran last in the queue and waited 12 units." }
+        }
+      ]
+    },
+
+    {
+      "id": "os-04-memory-management",
+      "title": { "uz": "Xotirani boshqarish va virtual xotira", "en": "Memory Management and Virtual Memory" },
+      "summary": {
+        "uz": "Virtual xotira, sahifalash (paging), sahifa xatolari va sahifa almashtirish algoritmlarini sonli misollar bilan chuqur o'rganamiz.",
+        "en": "A deep dive into virtual memory, paging, page faults, and page replacement algorithms, backed by worked numeric examples."
+      },
+      "blocks": [
+        { "type": "p", "text": {
+          "uz": "Kompyuterdagi fizik RAM cheklangan, lekin bir vaqtning o'zida o'nlab, hatto yuzlab jarayon ishlab turadi. Operatsion tizim xotirani jarayonlar orasida taqsimlashi, ularni bir-biridan izolyatsiya qilishi va cheklangan fizik xotiradan iloji boricha samarali foydalanishi kerak. Buning yechimi — **virtual xotira (virtual memory)** tushunchasidir.",
+          "en": "Physical RAM on a computer is limited, yet dozens or even hundreds of processes may run at once. The operating system must divide memory among processes, isolate them from one another, and make the best use of limited physical memory. The solution to this is the concept of **virtual memory**."
+        }},
+        { "type": "h3", "text": { "uz": "Virtual xotira nima uchun kerak?", "en": "Why do we need virtual memory?" } },
+        { "type": "p", "text": {
+          "uz": "Virtual xotirasiz har bir jarayon bevosita fizik manzillar bilan ishlashi kerak edi — bu esa ikkita katta muammoni keltirib chiqaradi: (1) bir jarayon boshqasining xotirasiga tasodifan yoki qasddan kirib qolishi mumkin, (2) barcha jarayonlar birgalikda fizik RAM hajmidan ko'p xotira talab qilsa, ular ishga tushmay qoladi. Virtual xotira har bir jarayonga *o'zining alohida, uzluksiz manzil maydoni bor* degan illyuziyani beradi, holbuki haqiqatda bu manzillar fizik RAM ning turli joylariga (yoki hatto diskka) xaritalanadi.",
+          "en": "Without virtual memory, each process would work directly with physical addresses, creating two big problems: (1) one process could accidentally or maliciously access another's memory, and (2) if all processes together need more memory than physical RAM provides, they simply couldn't run. Virtual memory gives each process the illusion that it has *its own separate, continuous address space*, even though in reality those addresses are mapped to scattered locations in physical RAM (or even to disk)."
+        }},
+        { "type": "h3", "text": { "uz": "Sahifalash (Paging)", "en": "Paging" } },
+        { "type": "p", "text": {
+          "uz": "Eng keng tarqalgan virtual xotira usuli — **sahifalash (paging)**. Bunda virtual xotira teng o'lchamdagi bloklarga — **sahifalar (pages)** — bo'linadi (odatda 4KB), fizik xotira esa xuddi shunday o'lchamdagi **freymlar (frames)** ga bo'linadi. OT har bir jarayon uchun **sahifalar jadvali (page table)** yuritadi — bu jadval qaysi virtual sahifa qaysi fizik freymga mos kelishini ko'rsatadi.",
+          "en": "The most common virtual memory technique is **paging**. Virtual memory is divided into equal-sized blocks called **pages** (typically 4KB), and physical memory is divided into equal-sized **frames**. The OS maintains a **page table** for each process, mapping which virtual page corresponds to which physical frame."
+        }},
+        { "type": "code", "code": "Jarayon A ning virtual xotirasi        Fizik RAM\n+------------------+                   +------------------+\n| Sahifa 0         | ---- xaritalash -> | Freym 5          |\n| Sahifa 1         | ---- xaritalash -> | Freym 2          |\n| Sahifa 2         | ---- xaritalash -> | Freym 9          |\n+------------------+                   +------------------+\n\nSahifalar jadvali (Page Table) A uchun:\n  Sahifa 0 -> Freym 5\n  Sahifa 1 -> Freym 2\n  Sahifa 2 -> Freym 9" },
+        { "type": "h4", "text": { "uz": "Sonli misol: virtual manzilni sahifa raqami va siljishga ajratish", "en": "Numeric example: translating a virtual address into page number and offset" } },
+        { "type": "p", "text": {
+          "uz": "Sahifa o'lchami 4KB (4096 bayt) bo'lsin. Virtual manzil 10 000 (o'nlik) berilgan bo'lsa, uni qaysi sahifaga va sahifa ichidagi qaysi siljishga (offset) mos kelishini hisoblaymiz:",
+          "en": "Suppose the page size is 4KB (4096 bytes). Given the virtual address 10,000 (decimal), let's compute which page it falls in and its offset within that page:"
+        }},
+        { "type": "code", "code": "Sahifa o'lchami = 4096 bayt\nVirtual manzil  = 10000\n\nSahifa raqami = 10000 div 4096 = 2   (chunki 2 x 4096 = 8192 <= 10000 < 3 x 4096 = 12288)\nSiljish (offset) = 10000 mod 4096 = 10000 - 8192 = 1808\n\nDemak: virtual manzil 10000 -> Sahifa 2, siljish 1808\nAgar sahifalar jadvalida Sahifa 2 -> Freym 9 bo'lsa,\nhaqiqiy fizik manzil = 9 x 4096 + 1808 = 36864 + 1808 = 38672" },
+        { "type": "h3", "text": { "uz": "Sahifa xatosi (Page fault) va diskka almashtirish", "en": "Page faults and disk swapping" } },
+        { "type": "p", "text": {
+          "uz": "Ba'zan jarayonga kerakli sahifa fizik RAM da mavjud bo'lmaydi — chunki u diskning **almashtirish maydoni (swap space)** ga chiqarib yuborilgan bo'ladi. Bunday holatda **sahifa xatosi (page fault)** yuzaga keladi: OT jarayonni to'xtatadi, kerakli sahifani diskdan RAM ga yuklaydi (kerak bo'lsa, boshqa kam ishlatiladigan sahifani diskka chiqarib yuborib joy bo'shatadi) va keyin jarayonni davom ettiradi. Bu jarayon dastur uchun butunlay ko'rinmas — dastur o'zi ishlayotgan xotira fizik RAM da ekanligini ham, diskdaligini ham bilmaydi.",
+          "en": "Sometimes a page a process needs is not in physical RAM, because it has been moved out to the disk's **swap space**. In this case, a **page fault** occurs: the OS pauses the process, loads the needed page from disk into RAM (evicting some other, less-used page to disk if there's no free frame), and then resumes the process. This is completely invisible to the program itself — it has no idea whether the memory it's using is physically in RAM or was just fetched from disk."
+        }},
+        { "type": "callout", "variant": "tip", "title": { "uz": "Analogiya", "en": "Analogy" }, "text": {
+          "uz": "Virtual xotirani katta kutubxonaga o'xshatish mumkin. Sizning stolingiz (fizik RAM) faqat bir necha kitobni sig'diradi, lekin kutubxona katalogi (page table) sizga millionlab kitobga \"kirish huquqi bor\" degan taassurot beradi. Kerakli kitob stolingizda bo'lmasa, kutubxonachi (OT) uni omborxonadan (disk) olib kelib beradi — bu esa \"page fault\"ga o'xshaydi, biroz vaqt talab qiladi, lekin siz uchun shaffof tarzda amalga oshadi.",
+          "en": "Think of virtual memory as a huge library. Your desk (physical RAM) can only hold a few books at once, but the library catalog (page table) gives you the impression that you have \"access\" to millions of books. If a book isn't on your desk, the librarian (the OS) fetches it from the stacks (disk) — that's like a page fault: it takes a bit of time, but happens transparently to you."
+        }},
+        { "type": "h3", "text": { "uz": "Segmentatsiya (qisqacha)", "en": "Segmentation (briefly)" } },
+        { "type": "p", "text": {
+          "uz": "Paging dan tashqari, **segmentatsiya (segmentation)** usuli ham mavjud — bunda xotira mantiqiy qismlarga (kod, stek, heap kabi) bo'linadi, har bir segment turli o'lchamda bo'lishi mumkin. Zamonaviy tizimlarda ko'pincha paging va segmentatsiya birgalikda ishlatiladi.",
+          "en": "Besides paging, there's also **segmentation**, which divides memory into logical parts (code, stack, heap, etc.), each of which can be a different size. Modern systems often combine paging and segmentation."
+        }},
+        { "type": "h3", "text": { "uz": "Sahifa almashtirish siyosatlari (Page replacement)", "en": "Page replacement policies" } },
+        { "type": "p", "text": {
+          "uz": "Sahifa xatosi yuz berganda va RAM to'liq bo'lsa, qaysi sahifani diskka chiqarib yuborish kerakligini tanlash uchun algoritmlar ishlatiladi — masalan, **LRU (Least Recently Used)**, ya'ni eng uzoq vaqt ishlatilmagan sahifani chiqarib yuborish. Bu ma'lumotlar tuzilmalaridagi keshlash strategiyalariga juda o'xshash.",
+          "en": "When a page fault occurs and RAM is full, an algorithm decides which page to evict to disk — for instance, **LRU (Least Recently Used)**, which evicts the page that hasn't been used for the longest time. This is very similar to caching strategies used in data structures."
+        }},
+        { "type": "h4", "text": { "uz": "Sonli misol: LRU trace", "en": "Numeric example: an LRU trace" } },
+        { "type": "p", "text": {
+          "uz": "3 ta freym (frame) mavjud bo'lsin, va sahifalarga murojaat ketma-ketligi quyidagicha bo'lsin: 1, 2, 3, 1, 4, 5. LRU algoritmi bilan sahifa xatolari sonini hisoblaymiz:",
+          "en": "Suppose there are 3 frames available, and the page reference sequence is: 1, 2, 3, 1, 4, 5. Let's trace the number of page faults using LRU:"
+        }},
+        { "type": "code", "code": "Freymlar hajmi = 3\nMurojaat ketma-ketligi: 1  2  3  1  4  5\n\nQadam 1: murojaat 1 -> [1]             -- PAGE FAULT (bo'sh joy bor)\nQadam 2: murojaat 2 -> [1,2]           -- PAGE FAULT\nQadam 3: murojaat 3 -> [1,2,3]         -- PAGE FAULT (freymlar to'ldi)\nQadam 4: murojaat 1 -> [1,2,3] (1 eng yangi ishlatilgan) -- FAULT EMAS\nQadam 5: murojaat 4 -> eng uzoq ishlatilmagan (2) chiqariladi -> [1,3,4] -- PAGE FAULT\nQadam 6: murojaat 5 -> eng uzoq ishlatilmagan (3) chiqariladi -> [1,4,5] -- PAGE FAULT\n\nJami: 5 ta page fault, 1 ta fault emas (6 murojaatdan)" },
+        { "type": "p", "text": {
+          "uz": "Bu trace shuni ko'rsatadiki, sahifaga qayta murojaat qilinsa (4-qadamda 1 ga qayta murojaat) va u hali freymda bo'lsa, page fault yuz bermaydi — bu keshlashning asosiy foydasi.",
+          "en": "This trace shows that when a page is referenced again (step 4, referencing 1 again) and it's still in a frame, no page fault occurs — this is the core benefit of caching."
+        }}
+      ],
+      "keyTerms": [
+        { "term": { "uz": "Virtual xotira", "en": "Virtual memory" }, "definition": { "uz": "Har bir jarayonga o'zining alohida, uzluksiz manzil maydoni bor degan illyuziyani beruvchi texnika.", "en": "A technique giving each process the illusion of its own separate, continuous address space." } },
+        { "term": { "uz": "Sahifa (page) / Freym (frame)", "en": "Page / Frame" }, "definition": { "uz": "Virtual xotiraning teng bo'lakchasi (sahifa) va unga mos fizik xotiradagi bo'lakcha (freym).", "en": "An equal-sized chunk of virtual memory (a page) and its counterpart chunk of physical memory (a frame)." } },
+        { "term": { "uz": "Sahifalar jadvali (page table)", "en": "Page table" }, "definition": { "uz": "Virtual sahifalarni fizik freymlarga bog'laydigan, OT har bir jarayon uchun yurituvchi jadval.", "en": "The table the OS maintains per process, mapping virtual pages to physical frames." } },
+        { "term": { "uz": "Sahifa xatosi (page fault)", "en": "Page fault" }, "definition": { "uz": "Kerakli sahifa fizik RAM da bo'lmay, uni diskdan yuklash zarur bo'lgan holat.", "en": "The situation where a needed page isn't in physical RAM and must be loaded from disk." } },
+        { "term": { "uz": "LRU (Least Recently Used)", "en": "LRU (Least Recently Used)" }, "definition": { "uz": "Eng uzoq vaqt ishlatilmagan sahifani chiqarib yuboruvchi sahifa almashtirish algoritmi.", "en": "A page replacement algorithm that evicts the page unused for the longest time." } }
+      ],
+      "exercises": [
+        { "prompt": { "uz": "Sahifa o'lchami 4096 bayt bo'lsa, virtual manzil 20000 qaysi sahifaga va qaysi siljishga mos kelishini hisoblang.", "en": "If the page size is 4096 bytes, calculate which page and offset virtual address 20000 maps to." }, "hint": { "uz": "Darsdagi bo'lish-va-qoldiq formulasini qo'llang: sahifa = manzil div o'lcham, siljish = manzil mod o'lcham.", "en": "Apply the divide-and-remainder formula from the lesson: page = address div size, offset = address mod size." } },
+        { "prompt": { "uz": "2 ta freym mavjud bo'lganda, 1, 2, 1, 3, 2 murojaat ketma-ketligi uchun LRU algoritmi bo'yicha page fault'lar sonini hisoblang.", "en": "With only 2 frames available, count the page faults for the reference sequence 1, 2, 1, 3, 2 using LRU." }, "hint": { "uz": "Darsdagi 6-qadamli misolga o'xshab, har qadamda qaysi sahifa freymda borligini kuzatib boring.", "en": "As in the lesson's 6-step example, track which pages are in frames at each step." } },
+        { "prompt": { "uz": "Nima uchun virtual xotirasiz ikkita dastur bir-birining xotirasiga tasodifan kirib qolishi mumkinligini misol bilan tushuntiring.", "en": "Explain, with an example, why without virtual memory two programs could accidentally access each other's memory." } }
+      ],
+      "quiz": [
+        {
+          "q": { "uz": "Virtual xotiraning asosiy vazifasi nima?", "en": "What is the main purpose of virtual memory?" },
+          "options": [
+            { "uz": "CPU tezligini oshirish", "en": "To increase CPU speed" },
+            { "uz": "Har bir jarayonga alohida, izolyatsiyalangan manzil maydoni illyuziyasini berish", "en": "To give each process the illusion of its own isolated address space" },
+            { "uz": "Diskni butunlay bekor qilish", "en": "To eliminate the need for disks entirely" },
+            { "uz": "Faqat grafik dasturlar uchun xotira ajratish", "en": "To allocate memory only for graphics programs" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "Virtual xotira har bir jarayonni boshqalardan izolyatsiya qiladi va unga uzluksiz, alohida manzil maydoni bor degan illyuziya beradi, real xaritalash esa page table orqali amalga oshadi.", "en": "Virtual memory isolates each process from others and gives it the illusion of a continuous, private address space, while the actual mapping happens via the page table." }
+        },
+        {
+          "q": { "uz": "Sahifa xatosi (page fault) qachon yuz beradi?", "en": "When does a page fault occur?" },
+          "options": [
+            { "uz": "Jarayon tugaganda", "en": "When a process terminates" },
+            { "uz": "Kerakli sahifa fizik RAM da bo'lmay, diskda bo'lganda", "en": "When a needed page is not in physical RAM but on disk" },
+            { "uz": "CPU rejalashtiruvchisi ishlaganda", "en": "Whenever the CPU scheduler runs" },
+            { "uz": "Har safar dastur ishga tushganda", "en": "Every time a program launches" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "Page fault kerakli sahifa RAM da bo'lmagani sababli uni diskdan yuklash zarur bo'lganda yuz beradi.", "en": "A page fault happens when the needed page isn't in RAM and must be loaded from disk." }
+        },
+        {
+          "q": { "uz": "LRU algoritmi nimani anglatadi?", "en": "What does the LRU algorithm stand for and do?" },
+          "options": [
+            { "uz": "Eng ko'p ishlatilgan sahifani birinchi chiqarib yuborish", "en": "Evict the most-used page first" },
+            { "uz": "Eng uzoq vaqt ishlatilmagan sahifani chiqarib yuborish", "en": "Evict the page that hasn't been used for the longest time" },
+            { "uz": "Tasodifiy sahifani tanlab chiqarib yuborish", "en": "Evict a randomly chosen page" },
+            { "uz": "Hech qanday sahifani chiqarib yubormaslik", "en": "Never evict any page" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "LRU (Least Recently Used) eng uzoq vaqt ishlatilmagan sahifani tanlab, uni diskka chiqarib yuboradi.", "en": "LRU (Least Recently Used) selects the page that hasn't been accessed for the longest time and evicts it." }
+        },
+        {
+          "q": { "uz": "Darsdagi LRU trace misolida (3 freym, ketma-ketlik 1,2,3,1,4,5) nechta page fault yuz berdi?", "en": "In the lesson's LRU trace example (3 frames, sequence 1,2,3,1,4,5), how many page faults occurred?" },
+          "options": [
+            { "uz": "3 ta", "en": "3" },
+            { "uz": "4 ta", "en": "4" },
+            { "uz": "5 ta", "en": "5" },
+            { "uz": "6 ta", "en": "6" }
+          ],
+          "correct": 2,
+          "explanation": { "uz": "Birinchi uch murojaat (1,2,3) va yana ikkitasi (4,5) fault berdi, jami 5 ta; faqat 1 ga qayta murojaat (4-qadam) fault bermadi.", "en": "The first three references (1,2,3) plus two more (4,5) caused faults, totaling 5; only the repeat reference to 1 at step 4 did not fault." }
+        }
+      ]
+    },
+
+    {
+      "id": "os-05-file-systems",
+      "title": { "uz": "Fayl tizimlari", "en": "File Systems" },
+      "summary": {
+        "uz": "Fayl tizimining vazifalarini, inode va papka tuzilmasini, disk ajratish usullarini va jurnal yuritishni sonli misollar bilan o'rganamiz.",
+        "en": "We study what a file system does, the inode and directory structure, disk allocation methods, and journaling, with worked numeric examples."
+      },
+      "blocks": [
+        { "type": "p", "text": {
+          "uz": "Disk yoki SSD fizik jihatdan faqat xom baytlar ketma-ketligini saqlaydi — u \"papka\" yoki \"fayl\" degan tushunchani o'zi bilmaydi. **Fayl tizimi (file system)** — bu operatsion tizimning shu xom baytlarni tuzilgan, nomlangan fayllar va papkalar sifatida taqdim etuvchi qatlami. Fayl tizimi bo'lmasa, foydalanuvchi ma'lumotni faqat \"1024-baytdan boshlab 500 bayt\" kabi manzillar orqali topishga majbur bo'lardi.",
+          "en": "A disk or SSD physically stores only a sequence of raw bytes — it has no built-in notion of a \"folder\" or a \"file.\" A **file system** is the OS layer that presents those raw bytes as structured, named files and folders. Without a file system, users would have to locate data by raw addresses like \"500 bytes starting at offset 1024.\""
+        }},
+        { "type": "h3", "text": { "uz": "Fayl tizimining asosiy vazifalari", "en": "Core responsibilities of a file system" } },
+        { "type": "ul", "items": [
+          { "uz": "Fayllarni nomlash va ierarxik (papka ichida papka) tarzda tashkil qilish.", "en": "Naming files and organizing them hierarchically (folders within folders)." },
+          { "uz": "Fayl qayerda joylashganini (qaysi disk bloklarida) kuzatib borish.", "en": "Tracking where a file physically lives (which disk blocks)." },
+          { "uz": "Bo'sh va band disk maydonini boshqarish.", "en": "Managing free and used disk space." },
+          { "uz": "Ruxsatlar (kim o'qiy oladi, kim yoza oladi) va metama'lumotlarni saqlash.", "en": "Storing permissions (who can read, who can write) and metadata." },
+          { "uz": "Bir nechta jarayon bir faylga bir vaqtda kirishini muvofiqlashtirish.", "en": "Coordinating access when multiple processes touch the same file at once." }
+        ]},
+        { "type": "h3", "text": { "uz": "Inode tushunchasi", "en": "The inode concept" } },
+        { "type": "p", "text": {
+          "uz": "Ko'plab fayl tizimlarida (masalan, Linux'dagi ext4) har bir fayl **inode (index node)** deb ataluvchi metama'lumot yozuvi bilan bog'lanadi. Inode faylning *o'zi* emas, balki fayl haqidagi ma'lumotni saqlaydi: fayl hajmi, egasi va ruxsatlar, yaratilgan/o'zgartirilgan vaqt, hamda fayl ma'lumotlari joylashgan disk bloklariga ko'rsatkichlar.",
+          "en": "In many file systems (e.g., Linux's ext4), every file is linked to a metadata record called an **inode (index node)**. An inode doesn't hold the file's content itself — it holds information about the file: file size, owner and permissions, creation/modification timestamps, and pointers to the disk blocks where the file's data actually lives."
+        }},
+        { "type": "p", "text": {
+          "uz": "Muhim jihati shundaki — **fayl nomi inode ichida saqlanmaydi**. Fayl nomi va inode raqami orasidagi bog'lanish *papka (directory)* ichida saqlanadi. Papka — bu aslida \"fayl nomi -> inode raqami\" juftliklarini saqlovchi maxsus fayl, xolos.",
+          "en": "Importantly — **the file's name is not stored in the inode**. The mapping between a file's name and its inode number lives in the *directory* instead. A directory is really just a special file storing \"filename -> inode number\" pairs."
+        }},
+        { "type": "code", "code": "Papka \"/home/user/hujjatlar\" mazmuni:\n  \"hisobot.txt\"  -> inode 4521\n  \"rasm.png\"     -> inode 7788\n  \"kod.py\"       -> inode 1029\n\nInode 4521:\n  hajmi: 2048 bayt\n  egasi: user\n  ruxsatlar: rw-r--r--\n  disk bloklari: [88, 89, 140]" },
+        { "type": "p", "text": {
+          "uz": "Shu tuzilma tufayli bir faylga bir nechta nom berish mumkin (**hard link** deb ataladi) — chunki bir necha papka yozuvi bitta inode ga ishora qilishi mumkin.",
+          "en": "This structure is why a single file can have multiple names (called a **hard link**) — because several directory entries can point to the same inode."
+        }},
+        { "type": "h3", "text": { "uz": "Katalog (Directory) tuzilmasi", "en": "Directory structure" } },
+        { "type": "p", "text": {
+          "uz": "Fayl tizimlari odatda **daraxtsimon (ierarxik)** tuzilishga ega: ildiz papka (masalan, `/` yoki `C:\\`) ichida papkalar, ular ichida yana papkalar va fayllar joylashadi. Har bir faylga **to'liq yo'l (path)** orqali murojaat qilinadi, masalan `/home/user/hujjatlar/hisobot.txt`.",
+          "en": "File systems typically use a **tree-shaped (hierarchical)** structure: a root folder (e.g., `/` or `C:\\`) contains folders, which contain more folders and files. Every file is referenced by its **full path**, e.g., `/home/user/documents/report.txt`."
+        }},
+        { "type": "h3", "text": { "uz": "Disk maydonini ajratish usullari", "en": "Disk allocation methods" } },
+        { "type": "ul", "items": [
+          { "uz": "**Uzluksiz ajratish (contiguous allocation)** — fayl ketma-ket bloklarda saqlanadi; o'qish tez, lekin fragmentatsiya muammosi bor.", "en": "**Contiguous allocation** — a file is stored in consecutive blocks; reading is fast, but fragmentation is a problem." },
+          { "uz": "**Bog'langan ro'yxat (linked allocation)** — har bir blok keyingisiga ko'rsatkich saqlaydi; fragmentatsiya yo'q, lekin tasodifiy kirish (random access) sekin.", "en": "**Linked allocation** — each block stores a pointer to the next one; no fragmentation, but random access is slow." },
+          { "uz": "**Indekslangan ajratish (indexed allocation)** — inode kabi, barcha bloklarga ko'rsatkichlar bitta joyda (indeks blokida) saqlanadi — bugungi fayl tizimlarining aksariyati shu yondashuvga tayanadi.", "en": "**Indexed allocation** — like inodes, pointers to all blocks are gathered in one place (an index block) — most modern file systems rely on this approach." }
+        ]},
+        { "type": "h4", "text": { "uz": "Sonli misol: blok ajratish va ichki fragmentatsiya", "en": "Numeric example: block allocation and internal fragmentation" } },
+        { "type": "p", "text": {
+          "uz": "Disk bloklari 4096 bayt (4KB) o'lchamida bo'lsin. 10 000 baytli faylni saqlash uchun necha blok kerak bo'lishini va qancha joy behuda ketishini (ichki fragmentatsiya) hisoblaymiz:",
+          "en": "Suppose disk blocks are 4096 bytes (4KB) each. Let's calculate how many blocks are needed to store a 10,000-byte file, and how much space is wasted (internal fragmentation):"
+        }},
+        { "type": "code", "code": "Blok o'lchami = 4096 bayt\nFayl hajmi   = 10000 bayt\n\nKerakli bloklar soni = ceil(10000 / 4096) = ceil(2.44) = 3 blok\nAjratilgan jami joy  = 3 x 4096 = 12288 bayt\nIchki fragmentatsiya = 12288 - 10000 = 2288 bayt (behuda ketgan joy)\n\nDemak, oxirgi blokning faqat bir qismi haqiqiy ma'lumot bilan to'ladi,\nqolgan 2288 bayt ishlatilmay qoladi." },
+        { "type": "callout", "variant": "tip", "title": { "uz": "Analogiya", "en": "Analogy" }, "text": {
+          "uz": "Inode'ni kitobxona katalog kartochkasiga o'xshatish mumkin — u kitobning o'zi emas, balki \"kitob qaysi javonda, nechinchi qatorda\" degan ma'lumotni beradi. Papka esa — bu \"kitob nomi -> kartochka raqami\" ro'yxatini saqlovchi jild. Bir xil kartochkaga ikkita turli nom (masalan, ikki tilda) bilan murojaat qilish mumkin — bu xuddi hard link'ga o'xshaydi.",
+          "en": "Think of an inode as a library catalog card — it's not the book itself, but tells you \"which shelf, which row\" the book is on. A directory is the binder holding a list of \"book title -> card number\" entries. The same card can be referenced by two different titles (say, in two languages) — that's just like a hard link."
+        }},
+        { "type": "h3", "text": { "uz": "Jurnal yuritish (Journaling)", "en": "Journaling" } },
+        { "type": "p", "text": {
+          "uz": "Zamonaviy fayl tizimlari (ext4, NTFS) **jurnal (journal)** yuritadi — fayl tizimiga har qanday o'zgartirish kiritishdan oldin, bu o'zgarish alohida \"jurnal\" qismiga yoziladi. Agar tizim to'satdan o'chib qolsa (masalan, elektr uzilishi), OT qayta yoqilganda jurnalni tekshirib, yarim qolgan amallarni tugatadi yoki bekor qiladi — bu fayl tizimining buzilishining oldini oladi.",
+          "en": "Modern file systems (ext4, NTFS) maintain a **journal** — before making any change to the file system, that change is first written to a separate \"journal\" area. If the system suddenly powers off (e.g., a power outage), the OS checks the journal on restart and either finishes or rolls back any half-completed operation — this prevents file system corruption."
+        }}
+      ],
+      "keyTerms": [
+        { "term": { "uz": "Fayl tizimi (file system)", "en": "File system" }, "definition": { "uz": "Xom disk baytlarini tuzilgan, nomlangan fayl va papkalar sifatida taqdim etuvchi OT qatlami.", "en": "The OS layer that presents raw disk bytes as structured, named files and folders." } },
+        { "term": { "uz": "Inode", "en": "Inode" }, "definition": { "uz": "Fayl haqidagi metama'lumotni (hajmi, egasi, ruxsatlar, disk bloklari) saqlovchi yozuv.", "en": "A record storing metadata about a file (size, owner, permissions, disk blocks)." } },
+        { "term": { "uz": "Papka (directory)", "en": "Directory" }, "definition": { "uz": "Fayl nomi va inode raqami orasidagi bog'lanishlarni saqlovchi maxsus fayl.", "en": "A special file that stores the mapping between file names and inode numbers." } },
+        { "term": { "uz": "Hard link", "en": "Hard link" }, "definition": { "uz": "Bitta inode ga ishora qiluvchi bir nechta papka yozuvi (fayl nomi).", "en": "Multiple directory entries (file names) pointing to the same inode." } },
+        { "term": { "uz": "Jurnal yuritish (journaling)", "en": "Journaling" }, "definition": { "uz": "O'zgarishlarni amalga oshirishdan oldin alohida jurnalga yozib qo'yish orqali fayl tizimini buzilishdan himoya qilish usuli.", "en": "A technique that protects a file system from corruption by logging changes to a journal before applying them." } }
+      ],
+      "exercises": [
+        { "prompt": { "uz": "Blok o'lchami 2048 bayt bo'lsa, 5000 baytli faylni saqlash uchun necha blok kerakligini va ichki fragmentatsiya miqdorini hisoblang.", "en": "If the block size is 2048 bytes, calculate how many blocks are needed to store a 5000-byte file and the amount of internal fragmentation." }, "hint": { "uz": "Darsdagi ceil() formulasidan foydalaning.", "en": "Use the ceil() formula from the lesson." } },
+        { "prompt": { "uz": "Nima uchun fayl nomi inode ichida emas, balki papkada saqlanishi hard link imkoniyatini beradi? O'z so'zingiz bilan tushuntiring.", "en": "Explain in your own words why storing the file name in the directory rather than the inode is what makes hard links possible." } },
+        { "prompt": { "uz": "Uzluksiz, bog'langan va indekslangan ajratish usullaridan qaysi biri katta faylni tez o'qish uchun eng mos kelishini asoslang.", "en": "Argue which of contiguous, linked, and indexed allocation is best suited for quickly reading a large file." }, "hint": { "uz": "Qaysi usulda disk bloklari ketma-ket joylashgan bo'ladi?", "en": "In which method are the disk blocks arranged consecutively?" } }
+      ],
+      "quiz": [
+        {
+          "q": { "uz": "Inode nimani saqlaydi?", "en": "What does an inode store?" },
+          "options": [
+            { "uz": "Faqat fayl nomini", "en": "Only the file's name" },
+            { "uz": "Fayl haqidagi metama'lumot: hajmi, egasi, ruxsatlar va disk bloklariga ko'rsatkichlar", "en": "Metadata about the file: size, owner, permissions, and pointers to disk blocks" },
+            { "uz": "Faqat papka ierarxiyasini", "en": "Only the folder hierarchy" },
+            { "uz": "Foydalanuvchi parolini", "en": "The user's password" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "Inode faylning nomini emas, balki uning hajmi, egasi, ruxsatlari va ma'lumotlari joylashgan disk bloklariga ko'rsatkichlarni saqlaydi.", "en": "An inode does not store the file's name, but rather its size, owner, permissions, and pointers to the disk blocks holding its data." }
+        },
+        {
+          "q": { "uz": "Fayl nomi va inode o'rtasidagi bog'lanish qayerda saqlanadi?", "en": "Where is the mapping between a file's name and its inode stored?" },
+          "options": [
+            { "uz": "Papka (directory) ichida", "en": "Inside the directory" },
+            { "uz": "Inode ning o'zida", "en": "Inside the inode itself" },
+            { "uz": "CPU registrlarida", "en": "In CPU registers" },
+            { "uz": "RAM da vaqtincha", "en": "Temporarily in RAM only" }
+          ],
+          "correct": 0,
+          "explanation": { "uz": "Papka \"fayl nomi -> inode raqami\" juftliklarini saqlovchi maxsus fayl bo'lib, shu bog'lanishni ta'minlaydi.", "en": "A directory is a special file storing \"filename -> inode number\" pairs, which is where this mapping lives." }
+        },
+        {
+          "q": { "uz": "Jurnal yuritish (journaling) fayl tizimiga qanday foyda beradi?", "en": "What benefit does journaling provide a file system?" },
+          "options": [
+            { "uz": "Diskni tezlashtiradi, lekin xavfsizlikka ta'siri yo'q", "en": "It speeds up the disk but has no effect on safety" },
+            { "uz": "To'satdan o'chib qolganda yarim qolgan amallarni tiklab, buzilishning oldini oladi", "en": "It prevents corruption by recovering half-finished operations after a sudden shutdown" },
+            { "uz": "Fayllarni siqib, joy tejaydi", "en": "It compresses files to save space" },
+            { "uz": "Foydalanuvchi parollarini shifrlaydi", "en": "It encrypts user passwords" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "Jurnal o'zgarishlarni amalga oshirishdan oldin yozib qo'yadi, shunda to'satdan o'chishdan keyin yarim qolgan amallarni tugatish yoki bekor qilish mumkin bo'ladi.", "en": "The journal logs changes before they're applied, so half-finished operations can be completed or rolled back after a sudden shutdown." }
+        },
+        {
+          "q": { "uz": "Blok o'lchami 4096 bayt bo'lganda, 10000 baytli fayl uchun ichki fragmentatsiya qancha bo'ladi?", "en": "With a 4096-byte block size, what is the internal fragmentation for a 10,000-byte file?" },
+          "options": [
+            { "uz": "0 bayt", "en": "0 bytes" },
+            { "uz": "1288 bayt", "en": "1288 bytes" },
+            { "uz": "2288 bayt", "en": "2288 bytes" },
+            { "uz": "4096 bayt", "en": "4096 bytes" }
+          ],
+          "correct": 2,
+          "explanation": { "uz": "3 blok (12288 bayt) ajratiladi, 10000 bayt ishlatiladi, qolgan 12288-10000=2288 bayt behuda ketadi.", "en": "3 blocks (12288 bytes) are allocated, 10000 bytes are used, leaving 12288-10000=2288 bytes wasted." }
+        }
+      ]
+    },
+
+    {
+      "id": "os-06-deadlock-and-synchronization",
+      "title": { "uz": "Deadlock va sinxronizatsiya", "en": "Deadlock and Synchronization" },
+      "summary": {
+        "uz": "Poyga sharoiti, kritik seksiya, deadlockning to'rtta zaruriy sharti, ovqatlanayotgan faylasuflar masalasi va deadlockni oldini olish strategiyalarini chuqur o'rganamiz.",
+        "en": "A deep look at race conditions, critical sections, the four necessary conditions for deadlock, the dining philosophers problem, and deadlock-handling strategies."
+      },
+      "blocks": [
+        { "type": "p", "text": {
+          "uz": "Bir nechta jarayon yoki ip birgalikda umumiy resurslardan (xotira, fayl, printer va h.k.) foydalanganda, ular orasidagi harakatlarni to'g'ri muvofiqlashtirish talab etiladi. Bu muvofiqlashtirish yetarli bo'lmasa, ikkita jiddiy muammo yuzaga kelishi mumkin: **poyga sharoiti (race condition)** va **o'lik qulf (deadlock)**.",
+          "en": "When multiple processes or threads share common resources (memory, a file, a printer, etc.), their actions must be properly coordinated. Without enough coordination, two serious problems can arise: a **race condition** and a **deadlock**."
+        }},
+        { "type": "h3", "text": { "uz": "Poyga sharoiti va sinxronizatsiya zarurati", "en": "Race conditions and the need for synchronization" } },
+        { "type": "p", "text": {
+          "uz": "Agar ikkita ip bir umumiy o'zgaruvchini bir vaqtda o'zgartirsa, natija ularning bajarilish tartibiga bog'liq bo'lib qolishi mumkin — bu **poyga sharoiti (race condition)** deb ataladi. Bunday holatlarni oldini olish uchun kodning umumiy resursga tegadigan qismi — **kritik seksiya (critical section)** — bir vaqtning o'zida faqat bitta ip tomonidan bajarilishi ta'minlanishi kerak. Buning uchun **mutex (o'zaro istisno qulfi)** yoki **semafor** kabi sinxronizatsiya vositalari ishlatiladi: ip kritik seksiyaga kirishdan oldin qulfni oladi, ishni tugatgach qulfni qo'yib yuboradi, boshqa iplar esa shu vaqt ichida kutib turadi.",
+          "en": "If two threads modify a shared variable at the same time, the outcome can depend on the exact order in which their operations happen to interleave — this is called a **race condition**. To prevent this, the part of the code that touches a shared resource — the **critical section** — must be guaranteed to run in only one thread at a time. Synchronization tools like a **mutex (mutual exclusion lock)** or a **semaphore** are used for this: a thread acquires the lock before entering the critical section and releases it afterward, while other threads wait during that time."
+        }},
+        { "type": "h4", "text": { "uz": "Sonli misol: poyga sharoiti qanday noto'g'ri natija beradi", "en": "Numeric example: how a race condition produces the wrong result" } },
+        { "type": "p", "text": {
+          "uz": "Umumiy `counter = 0` o'zgaruvchisini ikkita ip birgalikda 1 ga oshiryapti deb faraz qiling. Har bir oshirish amali aslida uchta qadamdan iborat: o'qish, qo'shish, yozish. Agar mutex ishlatilmasa:",
+          "en": "Suppose a shared `counter = 0` variable is being incremented by two threads at once. Each increment is actually three steps: read, add, write. Without a mutex:"
+        }},
+        { "type": "code", "code": "Boshlang'ich holat: counter = 0\n\nIp A                         Ip B\n----                         ----\no'qiydi: counter=0\n                              o'qiydi: counter=0\nqo'shadi: 0+1=1\n                              qo'shadi: 0+1=1\nyozadi: counter=1\n                              yozadi: counter=1\n\nKutilgan natija: counter = 2 (ikkalasi ham +1 qilgani uchun)\nHAQIQIY natija:   counter = 1  <-- XATO! Bitta oshirish 'yo'qolib qoldi'\n\nSababi: ikkala ip ham eski qiymatni (0) o'qib olgan va ustidan yozgan." },
+        { "type": "p", "text": {
+          "uz": "Agar mutex ishlatilganda edi, Ip B Ip A kritik seksiyani tugatmaguncha kuta turardi, va natija to'g'ri (2) chiqardi.",
+          "en": "If a mutex had been used, thread B would have waited until thread A finished the critical section, and the result would correctly come out as 2."
+        }},
+        { "type": "h3", "text": { "uz": "Deadlock nima?", "en": "What is a deadlock?" } },
+        { "type": "p", "text": {
+          "uz": "**Deadlock (o'lik qulf)** — bu ikki yoki undan ortiq jarayon bir-birining egallab turgan resursini kutib, hech biri oldinga siljiy olmaydigan holat. Har bir jarayon nimadir kutadi, lekin hech kim kutayotgan narsani hech qachon olmaydi — natijada tizim \"muzlab qoladi\".",
+          "en": "A **deadlock** is a state where two or more processes are each waiting for a resource held by another, and none of them can make progress. Every process is waiting for something, but nobody ever gets what they're waiting for — the system effectively \"freezes.\""
+        }},
+        { "type": "h3", "text": { "uz": "Deadlock uchun zarur bo'lgan to'rtta shart", "en": "The four necessary conditions for deadlock" } },
+        { "type": "p", "text": {
+          "uz": "1971-yilda Edward Coffman tomonidan ta'riflangan bu shartlarning barchasi *bir vaqtda* bajarilishi deadlock yuzaga kelishi uchun zarur:",
+          "en": "Described by Edward Coffman in 1971, all four of these conditions must hold *simultaneously* for a deadlock to occur:"
+        }},
+        { "type": "ol", "items": [
+          { "uz": "**O'zaro istisno (Mutual exclusion)** — resurs bir vaqtning o'zida faqat bitta jarayon tomonidan ishlatilishi mumkin.", "en": "**Mutual exclusion** — a resource can be used by only one process at a time." },
+          { "uz": "**Ushlab turish va kutish (Hold and wait)** — jarayon kamida bitta resursni egallab turgan holda, boshqa resursni kutmoqda.", "en": "**Hold and wait** — a process is holding at least one resource while waiting to acquire another." },
+          { "uz": "**Uzib olib bo'lmaslik (No preemption)** — resurs uni egallagan jarayondan majburan tortib olinmaydi, faqat o'zi ixtiyoriy ravishda qo'yib yuborganda bo'shaydi.", "en": "**No preemption** — a resource cannot be forcibly taken away from the process holding it; it's only released voluntarily." },
+          { "uz": "**Aylana kutish (Circular wait)** — jarayonlar zanjiri mavjud bo'lib, P1 P2 ning resursini kutadi, P2 P3 nikini, ... va oxirgi jarayon P1 nikini kutadi — aylana hosil bo'ladi.", "en": "**Circular wait** — a chain of processes exists where P1 waits for a resource held by P2, P2 waits for one held by P3, ..., and the last process waits for one held by P1 — forming a cycle." }
+        ]},
+        { "type": "h3", "text": { "uz": "Klassik misol: Ovqatlanayotgan faylasuflar (Dining Philosophers)", "en": "A classic example: The Dining Philosophers" } },
+        { "type": "p", "text": {
+          "uz": "Beshta faylasuf davra shaklidagi stol atrofida o'tiribdi, har birining oldida bittadan taom bor, lekin ular orasida jami beshta vilka bor (har bir faylasuf o'ng va chap qo'shnisi bilan bitta vilkani baham ko'radi). Ovqatlanish uchun har bir faylasufga ikkita vilka kerak — chap va o'ng. Agar barcha faylasuflar bir vaqtda faqat chap tomondagi vilkani olsa va o'ng tomondagi vilka bo'shashini kuta boshlasa — hech kim hech qachon ovqatlana olmaydi, chunki har bir vilka allaqachon kimdir tomonidan band qilingan.",
+          "en": "Five philosophers sit around a circular table, each with a plate of food in front of them, but there are only five forks shared between them (each philosopher shares one fork with their left neighbor and one with their right). To eat, each philosopher needs two forks — the left and right ones. If every philosopher picks up their left fork at the same time and then waits for their right fork to become free, nobody can ever eat, because every fork is already held by someone."
+        }},
+        { "type": "code", "code": "Faylasuf 1 -- vilka A -- Faylasuf 2 -- vilka B -- Faylasuf 3\n    |                                                  |\n  vilka E                                           vilka C\n    |                                                  |\nFaylasuf 5 ------------- vilka D ------------ Faylasuf 4\n\nAgar HAR BIR faylasuf avval o'z chap vilkasini olsa:\nF1 -> A ni oladi (band), F2 -> B ni oladi (band), ...\nEndi hech kim o'ng vilkani ololmaydi -> DEADLOCK" },
+        { "type": "p", "text": {
+          "uz": "Bu misol yuqoridagi to'rtta shartning barchasini aks ettiradi: vilka bir vaqtda bitta faylasuf tomonidan ishlatiladi (mutual exclusion), har bir faylasuf bitta vilkani ushlab, ikkinchisini kutadi (hold and wait), vilkani majburan tortib olib bo'lmaydi (no preemption), va aylana shaklida kutish hosil bo'ladi (circular wait).",
+          "en": "This example illustrates all four conditions: a fork is used by only one philosopher at a time (mutual exclusion), each philosopher holds one fork while waiting for another (hold and wait), a fork can't be forcibly taken away (no preemption), and a circular waiting chain forms (circular wait)."
+        }},
+        { "type": "h3", "text": { "uz": "Deadlockning oldini olish, undan qochish va uni aniqlash", "en": "Preventing, avoiding, and detecting deadlock" } },
+        { "type": "ul", "items": [
+          { "uz": "**Oldini olish (prevention)** — yuqoridagi to'rtta shartdan kamida bittasini butunlay yo'q qilish. Masalan, \"aylana kutish\"ni yo'q qilish uchun barcha resurslarga global tartib raqami berib, har bir jarayon resurslarni faqat shu tartib bo'yicha (masalan, avval kichik raqamli vilkani) so'rashini talab qilish mumkin — bu faylasuflar masalasini butunlay hal qiladi.", "en": "**Prevention** — completely eliminate at least one of the four conditions above. For instance, to break \"circular wait,\" assign a global order number to all resources and require every process to request resources only in that order (e.g., always pick up the lower-numbered fork first) — this fully solves the dining philosophers problem." },
+          { "uz": "**Qochish (avoidance)** — Bankir algoritmi (Banker's Algorithm) kabi usullar, jarayon resurs so'raganda, agar bu tizimni \"xavfsiz bo'lmagan holat\"ga olib kelsa, so'rovni rad etadi.", "en": "**Avoidance** — techniques like the Banker's Algorithm reject a resource request if granting it would push the system into an \"unsafe state.\"" },
+          { "uz": "**Aniqlash va tiklash (detection & recovery)** — tizim vaqti-vaqti bilan resurs taqsimoti grafigini tekshirib, aylana borligini aniqlaydi, aniqlansa biror jarayonni to'xtatib yoki uning resursini majburan tortib olib deadlock'ni buzadi.", "en": "**Detection and recovery** — the system periodically checks a resource allocation graph for cycles; if one is found, it breaks the deadlock by terminating a process or forcibly taking away one of its resources." },
+          { "uz": "**E'tiborsiz qoldirish (ostrich algorithm)** — ba'zi tizimlarda deadlock juda kam uchraydi, shuning uchun uni oldini olish xarajati foydadan qimmatga tushadi — bunday holda tizim shunchaki uni e'tiborsiz qoldiradi (masalan, ko'plab umumiy operatsion tizimlar shunday qiladi).", "en": "**The \"ostrich algorithm\"** — in some systems deadlocks are so rare that the cost of preventing them outweighs the benefit, so the system simply ignores the problem (this is what many general-purpose OSes actually do)." }
+        ]},
+        { "type": "h4", "text": { "uz": "Sonli misol: resurslarga tartib berish orqali deadlockning oldini olish", "en": "Numeric example: preventing deadlock by ordering resources" } },
+        { "type": "p", "text": {
+          "uz": "Aytaylik, har bir vilkaga raqam berilgan: A=1, B=2, C=3, D=4, E=5. Qoida: har bir faylasuf har doim *kichikroq raqamli* vilkani avval so'rashi shart.",
+          "en": "Suppose each fork is numbered: A=1, B=2, C=3, D=4, E=5. Rule: every philosopher must always request the *lower-numbered* fork first."
+        }},
+        { "type": "code", "code": "Odatdagi qoida (chap keyin o'ng) bilan Faylasuf 5 ning vilkalari D(4) va E(5) edi -\nlekin Faylasuf 5 uchun 'chap' aslida E(5) va 'o'ng' D(4) bo'lgani uchun\naylana yopiladi.\n\nTartib qoidasi bilan: Faylasuf 5 ENDI avval D(4) ni, keyin E(5) ni so'raydi\n(kichik raqamni birinchi), boshqa hamma faylasuflar ham xuddi shunday chap/o'ng\ntartibida so'raydi.\n\nNatija: hech qanday faylasuf 'eng katta raqamli' vilkani ushlab, 'eng kichik\nraqamli' vilkani kutib qololmaydi -- zanjir doim o'suvchi tartibda bo'ladi,\nshuning uchun aylana (circular wait) hech qachon hosil bo'lmaydi -> DEADLOCK YO'Q." },
+        { "type": "callout", "variant": "note", "title": { "uz": "Eslab qoling", "en": "Remember" }, "text": {
+          "uz": "Race condition va deadlock — ikki xil muammo. Race condition — natijaning tasodifiy tartibga bog'liq bo'lib qolishi (noto'g'ri natija xavfi), deadlock esa — tizimning butunlay to'xtab qolishi (ilgarilash yo'qligi). Ikkalasi ham to'g'ri sinxronizatsiya orqali boshqariladi, lekin yechimlari har xil.",
+          "en": "Race conditions and deadlocks are different problems. A race condition means the outcome depends on unpredictable ordering (risk of wrong results); a deadlock means the system stops making progress at all (no results, ever). Both are managed through proper synchronization, but the fixes differ."
+        }}
+      ],
+      "keyTerms": [
+        { "term": { "uz": "Poyga sharoiti (race condition)", "en": "Race condition" }, "definition": { "uz": "Natijaning ip/jarayonlarning tasodifiy bajarilish tartibiga bog'liq bo'lib qolishi.", "en": "A situation where the outcome depends on the unpredictable interleaving of threads/processes." } },
+        { "term": { "uz": "Kritik seksiya (critical section)", "en": "Critical section" }, "definition": { "uz": "Umumiy resursga tegadigan, bir vaqtda faqat bitta ip tomonidan bajarilishi shart bo'lgan kod qismi.", "en": "The part of code that touches a shared resource and must run in only one thread at a time." } },
+        { "term": { "uz": "Mutex / Semafor", "en": "Mutex / Semaphore" }, "definition": { "uz": "Kritik seksiyaga bir vaqtda faqat bitta ipning kirishini ta'minlovchi sinxronizatsiya vositalari.", "en": "Synchronization tools that ensure only one thread enters a critical section at a time." } },
+        { "term": { "uz": "Deadlock (o'lik qulf)", "en": "Deadlock" }, "definition": { "uz": "Ikki yoki undan ortiq jarayonning bir-birining resursini kutib, hech biri oldinga siljiy olmaydigan holati.", "en": "A state where two or more processes each wait for a resource held by another, and none can proceed." } },
+        { "term": { "uz": "Aylana kutish (circular wait)", "en": "Circular wait" }, "definition": { "uz": "Jarayonlar zanjirining halqa hosil qilib, har biri navbatdagisining resursini kutishi.", "en": "A cyclic chain of processes, each waiting for a resource held by the next." } },
+        { "term": { "uz": "Bankir algoritmi (Banker's Algorithm)", "en": "Banker's Algorithm" }, "definition": { "uz": "Resurs so'rovini, u tizimni xavfsiz bo'lmagan holatga olib kelmasligini tekshirib, deadlockdan qochuvchi algoritm.", "en": "An algorithm that avoids deadlock by granting a resource request only if it keeps the system in a safe state." } }
+      ],
+      "exercises": [
+        { "prompt": { "uz": "Darsdagi counter=0 misolidagi kabi, ikkita ip umumiy `total` o'zgaruvchisini har biri 5 marta +1 qilsa (mutexsiz), nima uchun yakuniy natija 10 dan kam bo'lishi mumkinligini tushuntiring.", "en": "As in the lesson's counter=0 example, if two threads each increment a shared `total` variable 5 times (without a mutex), explain why the final result could be less than 10." }, "hint": { "uz": "Har bir oshirish uchta qadamdan (o'qish, qo'shish, yozish) iboratligini eslang.", "en": "Recall that each increment is three steps: read, add, write." } },
+        { "prompt": { "uz": "Ovqatlanayotgan faylasuflar masalasida, agar faqat 4 ta faylasuf bo'lib, ular orasida 5 ta vilka bo'lsa, deadlock hali ham yuz berishi mumkinmi? Asoslab bering.", "en": "In the dining philosophers problem, if there were only 4 philosophers but still 5 forks among them, could deadlock still occur? Justify your answer." } },
+        { "prompt": { "uz": "Deadlockning to'rtta shartidan qaysi birini yo'q qilish \"resurslarni oldindan bir yo'la barchasini so'rash\" siyosati bilan bog'liqligini aniqlang va tushuntiring.", "en": "Identify which of the four deadlock conditions the policy \"request all resources up front, all at once\" eliminates, and explain why." }, "hint": { "uz": "Bu siyosat jarayonning bir resursni ushlab, boshqasini kutishiga yo'l qo'yadimi?", "en": "Does this policy allow a process to hold one resource while waiting for another?" } }
+      ],
+      "quiz": [
+        {
+          "q": { "uz": "Deadlock yuzaga kelishi uchun necha shart bir vaqtda bajarilishi kerak?", "en": "How many conditions must hold simultaneously for a deadlock to occur?" },
+          "options": [
+            { "uz": "Ikkita", "en": "Two" },
+            { "uz": "Uchta", "en": "Three" },
+            { "uz": "To'rtta", "en": "Four" },
+            { "uz": "Beshta", "en": "Five" }
+          ],
+          "correct": 2,
+          "explanation": { "uz": "Edward Coffman ta'riflagan mutual exclusion, hold and wait, no preemption va circular wait — barcha to'rttasi bir vaqtda bajarilishi shart.", "en": "Edward Coffman's four conditions — mutual exclusion, hold and wait, no preemption, and circular wait — must all hold at once." }
+        },
+        {
+          "q": { "uz": "Faylasuflar masalasida qaysi shart 'har bir faylasuf o'ng vilkani kutayotgani' bilan ifodalanadi?", "en": "In the dining philosophers problem, which condition is illustrated by 'each philosopher waits for the right fork'?" },
+          "options": [
+            { "uz": "Mutual exclusion", "en": "Mutual exclusion" },
+            { "uz": "Hold and wait", "en": "Hold and wait" },
+            { "uz": "No preemption", "en": "No preemption" },
+            { "uz": "Barchasi to'g'ri, chunki bu holat barcha to'rtta shartni birgalikda ifodalaydi", "en": "All of them, since the scenario together illustrates all four conditions" }
+          ],
+          "correct": 3,
+          "explanation": { "uz": "Faylasuflar misoli mutual exclusion (vilka bittaga tegishli), hold and wait (chap vilkani ushlab, o'ngni kutish), no preemption va circular wait ning barchasini birgalikda ko'rsatadi.", "en": "The philosophers example jointly demonstrates mutual exclusion (a fork belongs to one holder), hold and wait (holding the left fork while waiting for the right), no preemption, and circular wait." }
+        },
+        {
+          "q": { "uz": "Race condition va deadlock o'rtasidagi asosiy farq nima?", "en": "What's the key difference between a race condition and a deadlock?" },
+          "options": [
+            { "uz": "Ular bir xil muammo", "en": "They are the same problem" },
+            { "uz": "Race condition — noto'g'ri natija xavfi, deadlock — tizimning butunlay to'xtab qolishi", "en": "A race condition risks a wrong result; a deadlock means the system stops making progress entirely" },
+            { "uz": "Deadlock faqat bitta ipli dasturlarda yuz beradi", "en": "Deadlock only happens in single-threaded programs" },
+            { "uz": "Race condition faqat disklarda yuz beradi", "en": "Race conditions only happen on disks" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "Race condition natijaning noto'g'ri (kutilmagan) bo'lib chiqishi xavfini keltirib chiqaradi, deadlock esa tizimni butunlay to'xtatib qo'yadi.", "en": "A race condition risks producing an incorrect (unexpected) result, while a deadlock halts the system's progress entirely." }
+        },
+        {
+          "q": { "uz": "Resurslarga global tartib raqami berish qaysi deadlock strategiyasiga misol bo'ladi?", "en": "Assigning a global order to resources is an example of which deadlock strategy?" },
+          "options": [
+            { "uz": "Aniqlash (detection)", "en": "Detection" },
+            { "uz": "Oldini olish (prevention)", "en": "Prevention" },
+            { "uz": "E'tiborsiz qoldirish (ostrich algorithm)", "en": "The ostrich algorithm" },
+            { "uz": "Tiklash (recovery)", "en": "Recovery" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "Resurslarga tartib berish \"aylana kutish\" shartini butunlay yo'q qiladi, bu esa oldini olish (prevention) strategiyasiga misoldir.", "en": "Ordering resources completely eliminates the \"circular wait\" condition, which is an example of the prevention strategy." }
+        }
+      ]
+    }
+  ]
+}
