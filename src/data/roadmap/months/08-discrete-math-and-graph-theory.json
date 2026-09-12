@@ -1,0 +1,155 @@
+{
+  "id": "month-08",
+  "order": 8,
+  "title": {
+    "uz": "Diskret matematika + graflar nazariyasi",
+    "en": "Discrete Math + Graph Theory"
+  },
+  "goal": {
+    "uz": "Graflar, daraxtlar va diskret ehtimollikni o'rganib, diskret matematikani yakunlash.",
+    "en": "Finish discrete mathematics with graphs, trees, and discrete probability."
+  },
+  "weeks": [
+    {
+      "id": "week-29",
+      "order": 1,
+      "monthId": "month-08",
+      "title": { "uz": "Graflar asoslari", "en": "Graph Fundamentals" },
+      "topics": [
+        { "uz": "Graflar", "en": "Graphs" },
+        { "uz": "Yo'llar", "en": "Paths" },
+        { "uz": "Sikllar", "en": "Cycles" },
+        { "uz": "Bog'langanlik", "en": "Connectivity" }
+      ],
+      "resources": [
+        {
+          "title": "MIT Mathematics for Computer Science",
+          "type": "course",
+          "url": "https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2010/",
+          "free": true,
+          "description": {
+            "uz": "Graflar nazariyasiga bag'ishlangan ma'ruzalar.",
+            "en": "The lectures devoted to graph theory."
+          }
+        }
+      ],
+      "hasCheckpoint": true
+    },
+    {
+      "id": "week-30",
+      "order": 2,
+      "monthId": "month-08",
+      "title": {
+        "uz": "Daraxtlar va qamrovchi daraxtlar",
+        "en": "Trees and Spanning Trees"
+      },
+      "topics": [
+        { "uz": "Daraxtlar", "en": "Trees" },
+        { "uz": "Qamrovchi daraxtlar", "en": "Spanning trees" }
+      ],
+      "resources": [
+        {
+          "title": "MIT Mathematics for Computer Science",
+          "type": "course",
+          "url": "https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2010/",
+          "free": true,
+          "description": {
+            "uz": "Daraxtlar va qamrovchi daraxtlar haqidagi ma'ruzalar.",
+            "en": "The lectures on trees and spanning trees."
+          }
+        },
+        {
+          "title": "Princeton Algorithms",
+          "type": "course",
+          "url": "https://algs4.cs.princeton.edu/",
+          "free": true,
+          "description": {
+            "uz": "Qamrovchi daraxtlarning amaliy, algoritmik tomoni.",
+            "en": "The practical, algorithmic side of spanning trees."
+          }
+        }
+      ],
+      "hasCheckpoint": true
+    },
+    {
+      "id": "week-31",
+      "order": 3,
+      "monthId": "month-08",
+      "title": { "uz": "Ehtimollik asoslari", "en": "Probability Basics" },
+      "topics": [{ "uz": "Ehtimollik asoslari", "en": "Probability basics" }],
+      "resources": [
+        {
+          "title": "MIT Mathematics for Computer Science",
+          "type": "course",
+          "url": "https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2010/",
+          "free": true,
+          "description": {
+            "uz": "Ehtimollik asoslari bo'yicha ma'ruzalar.",
+            "en": "The lectures covering the basics of probability."
+          }
+        }
+      ],
+      "hasCheckpoint": true
+    },
+    {
+      "id": "week-32",
+      "order": 4,
+      "monthId": "month-08",
+      "title": {
+        "uz": "Diskret ehtimollik + takrorlash",
+        "en": "Discrete Probability + Review"
+      },
+      "topics": [
+        { "uz": "Diskret ehtimollik", "en": "Discrete probability" },
+        { "uz": "Takrorlash", "en": "Review" }
+      ],
+      "resources": [
+        {
+          "title": "MIT Mathematics for Computer Science",
+          "type": "course",
+          "url": "https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2010/",
+          "free": true,
+          "description": {
+            "uz": "Diskret ehtimollik ma'ruzalari va yakuniy takrorlash.",
+            "en": "The discrete probability lectures and a final review."
+          }
+        }
+      ],
+      "project": {
+        "id": "project-graph-theory-playground",
+        "title": {
+          "uz": "Graflar nazariyasi laboratoriyasi",
+          "en": "Graph Theory Playground"
+        },
+        "technologies": ["JavaScript", "HTML", "CSS"],
+        "requirements": [
+          {
+            "label": {
+              "uz": "Graf yaratish: cho'qqi va qirralarni qo'shish hamda o'chirish",
+              "en": "Build a graph — add and remove vertices and edges"
+            }
+          },
+          {
+            "label": {
+              "uz": "Grafni interaktiv ko'rinishda chizish",
+              "en": "Draw the graph interactively"
+            }
+          },
+          {
+            "label": {
+              "uz": "Yo'l va sikllarni topib ko'rsatish",
+              "en": "Find and highlight paths and cycles"
+            }
+          },
+          {
+            "label": {
+              "uz": "Bog'langanlikni va qamrovchi daraxtni aniqlash",
+              "en": "Check connectivity and produce a spanning tree"
+            }
+          }
+        ]
+      },
+      "hasCheckpoint": true
+    }
+  ]
+}

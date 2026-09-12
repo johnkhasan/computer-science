@@ -1,0 +1,203 @@
+{
+  "id": "month-15",
+  "order": 15,
+  "title": {
+    "uz": "Ma'lumotlar bazalari I",
+    "en": "Databases I"
+  },
+  "goal": {
+    "uz": "Relyatsion modelni, SQL ni va tranzaksiyalarni ishonchli qiladigan qoidalarni tushunish.",
+    "en": "Understand the relational model, SQL, and the rules that make transactions reliable."
+  },
+  "book": {
+    "title": "Database System Concepts",
+    "type": "book",
+    "url": "https://db-book.com/",
+    "free": false,
+    "description": {
+      "uz": "Silberschatz darsligi — relyatsion nazariyadan tranzaksiyalargacha.",
+      "en": "The Silberschatz textbook, from relational theory through to transactions."
+    }
+  },
+  "weeks": [
+    {
+      "id": "week-57",
+      "order": 1,
+      "monthId": "month-15",
+      "title": { "uz": "Relyatsion model", "en": "The Relational Model" },
+      "topics": [
+        { "uz": "Relyatsion model", "en": "Relational model" },
+        { "uz": "Jadvallar", "en": "Tables" },
+        { "uz": "Kalitlar", "en": "Keys" },
+        { "uz": "Bog'lanishlar", "en": "Relationships" }
+      ],
+      "resources": [
+        {
+          "title": "Database System Concepts",
+          "type": "book",
+          "url": "https://db-book.com/",
+          "free": false,
+          "description": {
+            "uz": "Relyatsion model va relyatsion algebra boblari.",
+            "en": "The chapters on the relational model and relational algebra."
+          }
+        },
+        {
+          "title": "PostgreSQL documentation",
+          "type": "documentation",
+          "url": "https://www.postgresql.org/docs/",
+          "free": true,
+          "description": {
+            "uz": "Jadvallar, tiplar va kalitlarni amalda qanday e'lon qilish.",
+            "en": "How tables, types, and keys are actually declared."
+          }
+        }
+      ],
+      "practice": [
+        {
+          "uz": "Kichik ilova uchun ER diagramma chizing va uni jadvallarga aylantiring",
+          "en": "Draw an ER diagram for a small app and turn it into tables"
+        },
+        {
+          "uz": "Birlamchi va tashqi kalitlar bilan 4-5 jadval yarating",
+          "en": "Create 4-5 tables with primary and foreign keys"
+        }
+      ],
+      "hasCheckpoint": true
+    },
+    {
+      "id": "week-58",
+      "order": 2,
+      "monthId": "month-15",
+      "title": { "uz": "SQL so'rovlari", "en": "SQL Queries" },
+      "topics": [
+        { "uz": "SQL", "en": "SQL" },
+        { "uz": "SELECT", "en": "SELECT" },
+        { "uz": "JOIN", "en": "JOIN" },
+        { "uz": "GROUP BY", "en": "GROUP BY" },
+        { "uz": "Ichki so'rovlar (subqueries)", "en": "Subqueries" }
+      ],
+      "resources": [
+        {
+          "title": "Database System Concepts",
+          "type": "book",
+          "url": "https://db-book.com/",
+          "free": false,
+          "description": {
+            "uz": "SQL boblari: birlashtirish, agregatlar va ichki so'rovlar.",
+            "en": "The SQL chapters: joins, aggregates, and nested queries."
+          }
+        },
+        {
+          "title": "PostgreSQL documentation",
+          "type": "documentation",
+          "url": "https://www.postgresql.org/docs/",
+          "free": true,
+          "description": {
+            "uz": "So'rovlar bo'limi va SQL buyruqlari bo'yicha ma'lumotnoma.",
+            "en": "The queries section and the SQL command reference."
+          }
+        }
+      ],
+      "practice": [
+        {
+          "uz": "O'z bazangizda 20 ta so'rov yozing: filtrlash, JOIN, agregatlar",
+          "en": "Write 20 queries against your own database: filtering, joins, aggregates"
+        },
+        {
+          "uz": "Bitta murakkab so'rovni ichki so'rov va JOIN orqali ikki xil yechib ko'ring",
+          "en": "Solve one hard query two ways — with a subquery and with a join"
+        }
+      ],
+      "hasCheckpoint": true
+    },
+    {
+      "id": "week-59",
+      "order": 3,
+      "monthId": "month-15",
+      "title": { "uz": "Normalizatsiya va tranzaksiyalar", "en": "Normalization and Transactions" },
+      "topics": [
+        { "uz": "Normalizatsiya", "en": "Normalization" },
+        { "uz": "Cheklovlar (constraints)", "en": "Constraints" },
+        { "uz": "Tranzaksiyalar", "en": "Transactions" }
+      ],
+      "resources": [
+        {
+          "title": "Database System Concepts",
+          "type": "book",
+          "url": "https://db-book.com/",
+          "free": false,
+          "description": {
+            "uz": "Normal formalar va tranzaksiyalarga kirish boblari.",
+            "en": "The chapters on normal forms and the introduction to transactions."
+          }
+        },
+        {
+          "title": "PostgreSQL documentation",
+          "type": "documentation",
+          "url": "https://www.postgresql.org/docs/",
+          "free": true,
+          "description": {
+            "uz": "CHECK, UNIQUE, NOT NULL cheklovlari va BEGIN/COMMIT sintaksisi.",
+            "en": "CHECK, UNIQUE, and NOT NULL constraints plus BEGIN/COMMIT syntax."
+          }
+        }
+      ],
+      "practice": [
+        {
+          "uz": "Takrorlanuvchi ma'lumotli jadvalni 3NF gacha normallashtiring",
+          "en": "Normalize a table full of duplicated data up to 3NF"
+        },
+        {
+          "uz": "Pul o'tkazmasini bitta tranzaksiyada yozing va rollback ni sinang",
+          "en": "Write a money transfer inside one transaction and test the rollback"
+        }
+      ],
+      "hasCheckpoint": true
+    },
+    {
+      "id": "week-60",
+      "order": 4,
+      "monthId": "month-15",
+      "title": { "uz": "ACID, izolyatsiya va qulflar", "en": "ACID, Isolation, and Locks" },
+      "topics": [
+        { "uz": "ACID", "en": "ACID" },
+        { "uz": "Izolyatsiya darajalari", "en": "Isolation levels" },
+        { "uz": "Qulflar", "en": "Locks" }
+      ],
+      "resources": [
+        {
+          "title": "Database System Concepts",
+          "type": "book",
+          "url": "https://db-book.com/",
+          "free": false,
+          "description": {
+            "uz": "Bir vaqtda bajarish nazorati: izolyatsiya darajalari va qulflash protokollari.",
+            "en": "Concurrency control: isolation levels and locking protocols."
+          }
+        },
+        {
+          "title": "PostgreSQL documentation",
+          "type": "documentation",
+          "url": "https://www.postgresql.org/docs/",
+          "free": true,
+          "description": {
+            "uz": "Tranzaksiya izolyatsiyasi va aniq qulflash bo'limlari.",
+            "en": "The transaction isolation and explicit locking sections."
+          }
+        }
+      ],
+      "practice": [
+        {
+          "uz": "Ikki seansda bir vaqtda yozib, iflos va takrorlanmas o'qishlarni ko'ring",
+          "en": "Write from two sessions at once and reproduce dirty and non-repeatable reads"
+        },
+        {
+          "uz": "Har bir izolyatsiya darajasi qaysi anomaliyani to'sishini jadvalga soling",
+          "en": "Tabulate which anomaly each isolation level prevents"
+        }
+      ],
+      "hasCheckpoint": true
+    }
+  ]
+}

@@ -1,4 +1,4 @@
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { useApp } from '../context/AppContext'
 import { t } from '../data/ui'
 
@@ -29,6 +29,19 @@ export default function HomePage() {
           </div>
         )}
       </div>
+      <section className="panel roadmap-promo">
+        <div className="panel-head">
+          <div>
+            <span className="section-tag">{t(lang, 'rmSectionNote')}</span>
+            <h2>{t(lang, 'rmHeroTitle')}</h2>
+            <p className="muted small">{t(lang, 'rmHeroText')}</p>
+          </div>
+          <Link className="btn-primary" to="/roadmap">
+            {t(lang, 'rmSection')}
+          </Link>
+        </div>
+      </section>
+
       <h2 style={{ fontSize: '1.05rem', margin: '8px 0 2px' }}>{t(lang, 'modulesHeading')}</h2>
       <div className="module-grid">
         {modules.map((m) => {

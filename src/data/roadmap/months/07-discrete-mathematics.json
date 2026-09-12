@@ -1,0 +1,151 @@
+{
+  "id": "month-07",
+  "order": 7,
+  "title": {
+    "uz": "Diskret matematika",
+    "en": "Discrete Mathematics"
+  },
+  "goal": {
+    "uz": "Mantiq, to'plamlar, isbotlar va kombinatorika orqali matematik fikrlash poydevorini qurish.",
+    "en": "Build a foundation for mathematical reasoning through logic, sets, proofs, and combinatorics."
+  },
+  "weeks": [
+    {
+      "id": "week-25",
+      "order": 1,
+      "monthId": "month-07",
+      "title": { "uz": "Mantiq va mulohazalar", "en": "Logic and Propositions" },
+      "topics": [
+        { "uz": "Mantiq", "en": "Logic" },
+        { "uz": "Mulohazalar", "en": "Propositions" },
+        { "uz": "Rostlik jadvallari", "en": "Truth tables" },
+        { "uz": "Mantiqiy ekvivalentlik", "en": "Logical equivalence" }
+      ],
+      "resources": [
+        {
+          "title": "MIT Mathematics for Computer Science",
+          "type": "course",
+          "url": "https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2010/",
+          "free": true,
+          "description": {
+            "uz": "Kursning mantiq va mulohazalarga bag'ishlangan ma'ruzalari.",
+            "en": "The course lectures on logic and propositions."
+          }
+        }
+      ],
+      "practice": [
+        {
+          "uz": "Haftasiga 5–10 ta matematik masala yeching",
+          "en": "Solve 5–10 mathematical problems this week"
+        }
+      ],
+      "hasCheckpoint": true
+    },
+    {
+      "id": "week-26",
+      "order": 2,
+      "monthId": "month-07",
+      "title": {
+        "uz": "To'plamlar, munosabatlar, funksiyalar",
+        "en": "Sets, Relations, Functions"
+      },
+      "topics": [
+        { "uz": "To'plamlar", "en": "Sets" },
+        { "uz": "Munosabatlar", "en": "Relations" },
+        { "uz": "Funksiyalar", "en": "Functions" }
+      ],
+      "resources": [
+        {
+          "title": "MIT Mathematics for Computer Science",
+          "type": "course",
+          "url": "https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2010/",
+          "free": true,
+          "description": {
+            "uz": "To'plamlar, munosabatlar va funksiyalar haqidagi ma'ruzalar.",
+            "en": "The lectures on sets, relations, and functions."
+          }
+        }
+      ],
+      "practice": [
+        {
+          "uz": "Haftasiga 5–10 ta matematik masala yeching",
+          "en": "Solve 5–10 mathematical problems this week"
+        }
+      ],
+      "hasCheckpoint": true
+    },
+    {
+      "id": "week-27",
+      "order": 3,
+      "monthId": "month-07",
+      "title": { "uz": "Isbotlash usullari", "en": "Proof Techniques" },
+      "topics": [
+        { "uz": "Isbotlar", "en": "Proofs" },
+        { "uz": "Matematik induksiya", "en": "Induction" },
+        { "uz": "Ziddiyat orqali isbot", "en": "Contradiction" }
+      ],
+      "resources": [
+        {
+          "title": "MIT Mathematics for Computer Science",
+          "type": "course",
+          "url": "https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2010/",
+          "free": true,
+          "description": {
+            "uz": "Isbotlash usullariga bag'ishlangan ma'ruzalar.",
+            "en": "The lectures devoted to proof techniques."
+          }
+        },
+        {
+          "title": "MIT OpenCourseWare",
+          "type": "course",
+          "url": "https://ocw.mit.edu/",
+          "free": true,
+          "description": {
+            "uz": "Qo'shimcha ma'ruza va mashq to'plamlari.",
+            "en": "Additional lectures and problem sets."
+          }
+        }
+      ],
+      "practice": [
+        {
+          "uz": "Haftasiga 5–10 ta matematik masala yeching",
+          "en": "Solve 5–10 mathematical problems this week"
+        }
+      ],
+      "hasCheckpoint": true
+    },
+    {
+      "id": "week-28",
+      "order": 4,
+      "monthId": "month-07",
+      "title": {
+        "uz": "Sanash va kombinatorika",
+        "en": "Counting and Combinatorics"
+      },
+      "topics": [
+        { "uz": "Sanash", "en": "Counting" },
+        { "uz": "Kombinatorika", "en": "Combinatorics" },
+        { "uz": "Rekurrent munosabatlar", "en": "Recurrence" }
+      ],
+      "resources": [
+        {
+          "title": "MIT Mathematics for Computer Science",
+          "type": "course",
+          "url": "https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2010/",
+          "free": true,
+          "description": {
+            "uz": "Sanash, kombinatorika va rekurrent munosabatlar ma'ruzalari.",
+            "en": "The lectures on counting, combinatorics, and recurrences."
+          }
+        }
+      ],
+      "practice": [
+        {
+          "uz": "Haftasiga 5–10 ta matematik masala yeching",
+          "en": "Solve 5–10 mathematical problems this week"
+        }
+      ],
+      "hasCheckpoint": true
+    }
+  ]
+}

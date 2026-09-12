@@ -1,0 +1,228 @@
+{
+  "id": "month-14",
+  "order": 14,
+  "title": {
+    "uz": "Tarmoqlar II",
+    "en": "Networking II"
+  },
+  "goal": {
+    "uz": "HTTP, TLS va zamonaviy veb yetkazib berish infratuzilmasi qanday ishlashini tushunish.",
+    "en": "Understand how HTTP, TLS, and modern web delivery infrastructure work."
+  },
+  "weeks": [
+    {
+      "id": "week-53",
+      "order": 1,
+      "monthId": "month-14",
+      "title": { "uz": "HTTP asoslari", "en": "HTTP Fundamentals" },
+      "topics": [
+        { "uz": "HTTP", "en": "HTTP" },
+        { "uz": "HTTP metodlari", "en": "HTTP methods" },
+        { "uz": "Status kodlari", "en": "Status codes" },
+        { "uz": "Sarlavhalar (headers)", "en": "Headers" }
+      ],
+      "resources": [
+        {
+          "title": "MDN HTTP docs",
+          "type": "documentation",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP",
+          "free": true,
+          "description": {
+            "uz": "Metodlar, status kodlari va sarlavhalar bo'yicha to'liq ma'lumotnoma.",
+            "en": "The complete reference for methods, status codes, and headers."
+          }
+        },
+        {
+          "title": "Wireshark",
+          "type": "tool",
+          "url": "https://www.wireshark.org/",
+          "free": true,
+          "description": {
+            "uz": "Haqiqiy HTTP trafigini tutib olib, so'rov va javoblarni baytma-bayt ko'ring.",
+            "en": "Capture real HTTP traffic and see requests and responses byte by byte."
+          }
+        }
+      ],
+      "practice": [
+        {
+          "uz": "curl -v bilan so'rov yuboring va har bir sarlavhani izohlang",
+          "en": "Send a request with curl -v and explain every header"
+        },
+        {
+          "uz": "Eng ko'p uchraydigan status kodlarini ma'nosi bilan ro'yxatlang",
+          "en": "List the most common status codes with what each one means"
+        }
+      ],
+      "hasCheckpoint": true
+    },
+    {
+      "id": "week-54",
+      "order": 2,
+      "monthId": "month-14",
+      "title": { "uz": "HTTPS, TLS va sertifikatlar", "en": "HTTPS, TLS, and Certificates" },
+      "topics": [
+        { "uz": "HTTPS", "en": "HTTPS" },
+        { "uz": "TLS", "en": "TLS" },
+        { "uz": "Sertifikatlar", "en": "Certificates" }
+      ],
+      "resources": [
+        {
+          "title": "MDN HTTP docs",
+          "type": "documentation",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP",
+          "free": true,
+          "description": {
+            "uz": "HTTPS, xavfsizlik sarlavhalari va TLS bilan bog'liq bo'limlar.",
+            "en": "The sections on HTTPS, security headers, and TLS."
+          }
+        },
+        {
+          "title": "Computer Networking: A Top-Down Approach",
+          "type": "book",
+          "url": "https://gaia.cs.umass.edu/kurose_ross/index.php",
+          "free": false,
+          "description": {
+            "uz": "Tarmoq xavfsizligi bobi: kalitlar, sertifikatlar va TLS qo'l berishuvi.",
+            "en": "The network security chapter: keys, certificates, and the TLS handshake."
+          }
+        }
+      ],
+      "practice": [
+        {
+          "uz": "Wireshark da TLS qo'l berishuvini tutib oling va bosqichlarini nomlang",
+          "en": "Capture a TLS handshake in Wireshark and name each step"
+        },
+        {
+          "uz": "Sayt sertifikatini tekshirib, ishonch zanjirini oxirigacha kuzating",
+          "en": "Inspect a site certificate and follow its chain of trust to the root"
+        }
+      ],
+      "hasCheckpoint": true
+    },
+    {
+      "id": "week-55",
+      "order": 3,
+      "monthId": "month-14",
+      "title": { "uz": "WebSocket va yangi HTTP versiyalari", "en": "WebSockets and Modern HTTP" },
+      "topics": [
+        { "uz": "WebSocket", "en": "WebSockets" },
+        { "uz": "HTTP/2", "en": "HTTP/2" },
+        { "uz": "HTTP/3 asoslari", "en": "HTTP/3 basics" }
+      ],
+      "resources": [
+        {
+          "title": "MDN HTTP docs",
+          "type": "documentation",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP",
+          "free": true,
+          "description": {
+            "uz": "Protokol versiyalari evolyutsiyasi va WebSocket ga o'tish (upgrade).",
+            "en": "How the protocol versions evolved and how a WebSocket upgrade works."
+          }
+        },
+        {
+          "title": "Wireshark",
+          "type": "tool",
+          "url": "https://www.wireshark.org/",
+          "free": true,
+          "description": {
+            "uz": "HTTP/2 freymlari va WebSocket xabarlarini jonli kuzating.",
+            "en": "Watch HTTP/2 frames and WebSocket messages live."
+          }
+        }
+      ],
+      "practice": [
+        {
+          "uz": "Kichik WebSocket chat demosini yozing",
+          "en": "Build a small WebSocket chat demo"
+        },
+        {
+          "uz": "HTTP/1.1, HTTP/2 va HTTP/3 farqlarini jadvalga soling",
+          "en": "Tabulate the differences between HTTP/1.1, HTTP/2, and HTTP/3"
+        }
+      ],
+      "hasCheckpoint": true
+    },
+    {
+      "id": "week-56",
+      "order": 4,
+      "monthId": "month-14",
+      "title": { "uz": "CDN, teskari proksi va yuk taqsimlash", "en": "CDN, Reverse Proxy, Load Balancing" },
+      "topics": [
+        { "uz": "CDN", "en": "CDN" },
+        { "uz": "Teskari proksi (reverse proxy)", "en": "Reverse proxy" },
+        { "uz": "Yuk taqsimlash (load balancing)", "en": "Load balancing" }
+      ],
+      "resources": [
+        {
+          "title": "MDN HTTP docs",
+          "type": "documentation",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP",
+          "free": true,
+          "description": {
+            "uz": "Keshlash sarlavhalari va proksilar bilan bog'liq bo'limlar.",
+            "en": "The caching headers and proxy-related sections."
+          }
+        },
+        {
+          "title": "Computer Networking: A Top-Down Approach",
+          "type": "book",
+          "url": "https://gaia.cs.umass.edu/kurose_ross/index.php",
+          "free": false,
+          "description": {
+            "uz": "Kontent yetkazib berish tarmoqlari va tarqatilgan xizmatlar bo'limi.",
+            "en": "The section on content delivery networks and distributed services."
+          }
+        }
+      ],
+      "practice": [
+        {
+          "uz": "Nginx ni teskari proksi sifatida sozlang va ikki backend o'rtasida yukni taqsimlang",
+          "en": "Configure nginx as a reverse proxy balancing between two backends"
+        },
+        {
+          "uz": "Cache-Control sarlavhalarining kesh xatti-harakatiga ta'sirini sinab ko'ring",
+          "en": "Test how different Cache-Control headers change caching behaviour"
+        }
+      ],
+      "project": {
+        "id": "project-http-server",
+        "title": { "uz": "Oddiy HTTP server", "en": "Simple HTTP Server" },
+        "technologies": ["C", "Sockets", "HTTP"],
+        "requirements": [
+          {
+            "label": {
+              "uz": "TCP portni tinglash va ulanishlarni qabul qilish",
+              "en": "Listen on a TCP port and accept connections"
+            }
+          },
+          {
+            "label": {
+              "uz": "So'rov qatori, yo'l va sarlavhalarni tahlil qilish",
+              "en": "Parse the request line, path, and headers"
+            }
+          },
+          {
+            "label": {
+              "uz": "To'g'ri status kodlari bilan javob qaytarish (200, 400, 404, 500)",
+              "en": "Return responses with correct status codes (200, 400, 404, 500)"
+            }
+          },
+          {
+            "label": {
+              "uz": "Statik fayllarni mos Content-Type bilan uzatish",
+              "en": "Serve static files with the right Content-Type"
+            }
+          },
+          {
+            "label": {
+              "uz": "Keep-alive yoki bir nechta mijozni bir vaqtda xizmat qilishni qo'llab-quvvatlash",
+              "en": "Support keep-alive or serve multiple clients concurrently"
+            }
+          }
+        ]
+      },
+      "hasCheckpoint": true
+    }
+  ]
+}

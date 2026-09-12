@@ -1,0 +1,144 @@
+{
+  "id": "month-18",
+  "order": 18,
+  "title": {
+    "uz": "Dasturiy ta'minot arxitekturasi",
+    "en": "Software Architecture"
+  },
+  "goal": {
+    "uz": "Qatlamli va modulli arxitektura, bog'liqliklarni teskari aylantirish, API dizayni va kuzatuvchanlik orqali butun tizimni loyihalashni o'rganish.",
+    "en": "Learn to design a whole system using layered and modular architecture, dependency inversion, API design, and observability."
+  },
+  "weeks": [
+    {
+      "id": "week-69",
+      "order": 1,
+      "monthId": "month-18",
+      "title": { "uz": "Qatlamli va modulli arxitektura", "en": "Layered and Modular Architecture" },
+      "topics": [
+        { "uz": "Qatlamli arxitektura", "en": "Layered architecture" },
+        { "uz": "Modulli arxitektura", "en": "Modular architecture" }
+      ],
+      "resources": [
+        {
+          "title": "martinfowler.com articles",
+          "type": "documentation",
+          "url": "https://martinfowler.com/architecture/",
+          "free": true,
+          "description": {
+            "uz": "Qatlamlar va modul chegaralari haqidagi maqolalar.",
+            "en": "Essays on layers and module boundaries."
+          }
+        }
+      ],
+      "hasCheckpoint": true
+    },
+    {
+      "id": "week-70",
+      "order": 2,
+      "monthId": "month-18",
+      "title": { "uz": "Bog'liqliklarni teskari aylantirish", "en": "Dependency Inversion" },
+      "topics": [
+        { "uz": "Bog'liqliklarni teskari aylantirish (dependency inversion)", "en": "Dependency inversion" },
+        { "uz": "Olti burchakli (hexagonal) arxitektura", "en": "Hexagonal architecture" }
+      ],
+      "resources": [
+        {
+          "title": "martinfowler.com articles",
+          "type": "documentation",
+          "url": "https://martinfowler.com/architecture/",
+          "free": true,
+          "description": {
+            "uz": "Portlar va adapterlar yondashuvi hamda bog'liqliklarni boshqarish.",
+            "en": "The ports-and-adapters approach and managing dependencies."
+          }
+        },
+        {
+          "title": "Refactoring Guru",
+          "type": "documentation",
+          "url": "https://refactoring.guru/design-patterns",
+          "free": true,
+          "description": {
+            "uz": "Interfeyslar orqali bog'liqlikni kamaytiruvchi patternlar.",
+            "en": "Patterns that decouple code behind interfaces."
+          }
+        }
+      ],
+      "hasCheckpoint": true
+    },
+    {
+      "id": "week-71",
+      "order": 3,
+      "monthId": "month-18",
+      "title": { "uz": "API dizayni", "en": "API Design" },
+      "topics": [
+        { "uz": "API dizayni", "en": "API design" },
+        { "uz": "Versiyalash", "en": "Versioning" },
+        { "uz": "Xatolarni boshqarish", "en": "Error handling" }
+      ],
+      "resources": [
+        {
+          "title": "System Design Primer",
+          "type": "documentation",
+          "url": "https://github.com/donnemartin/system-design-primer",
+          "free": true,
+          "description": {
+            "uz": "API dizayni va xatolarni qaytarish bo'yicha amaliy qoidalar.",
+            "en": "Practical guidance on API design and returning errors."
+          }
+        },
+        {
+          "title": "martinfowler.com articles",
+          "type": "documentation",
+          "url": "https://martinfowler.com/architecture/",
+          "free": true,
+          "description": {
+            "uz": "API evolyutsiyasi va versiyalash strategiyalari.",
+            "en": "API evolution and versioning strategies."
+          }
+        }
+      ],
+      "hasCheckpoint": true
+    },
+    {
+      "id": "week-72",
+      "order": 4,
+      "monthId": "month-18",
+      "title": { "uz": "Kuzatuvchanlik", "en": "Observability" },
+      "topics": [
+        { "uz": "Kuzatuvchanlik (observability)", "en": "Observability" },
+        { "uz": "Loglash", "en": "Logging" },
+        { "uz": "Metrikalar", "en": "Metrics" },
+        { "uz": "Tracing", "en": "Tracing" }
+      ],
+      "resources": [
+        {
+          "title": "OpenTelemetry documentation",
+          "type": "documentation",
+          "url": "https://opentelemetry.io/docs/",
+          "free": true,
+          "description": {
+            "uz": "Loglar, metrikalar va tracing uchun yagona standart.",
+            "en": "The common standard for logs, metrics, and traces."
+          }
+        }
+      ],
+      "project": {
+        "id": "project-backend-architecture",
+        "title": {
+          "uz": "Ishlab chiqarish darajasidagi backend arxitekturasi",
+          "en": "Production-Grade Backend Architecture"
+        },
+        "technologies": ["Go", "OpenTelemetry"],
+        "requirements": [
+          { "label": { "uz": "Qatlamlar va modullarni loyihalang", "en": "Design the layers and modules" } },
+          { "label": { "uz": "Bog'liqliklar yo'nalishini ko'rsating", "en": "Show the direction of dependencies" } },
+          { "label": { "uz": "API va uning versiyalanishini hujjatlashtiring", "en": "Document the API and its versioning" } },
+          { "label": { "uz": "Xatolarni boshqarish strategiyasini yozing", "en": "Write out the error handling strategy" } },
+          { "label": { "uz": "Kuzatuvchanlik rejasini tavsiflang", "en": "Describe the observability plan" } }
+        ]
+      },
+      "hasCheckpoint": true
+    }
+  ]
+}

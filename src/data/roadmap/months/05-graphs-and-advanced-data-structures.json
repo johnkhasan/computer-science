@@ -1,0 +1,191 @@
+{
+  "id": "month-05",
+  "order": 5,
+  "title": {
+    "uz": "Graflar va murakkab ma'lumotlar tuzilmalari",
+    "en": "Graphs + Advanced Data Structures"
+  },
+  "goal": {
+    "uz": "Graflarni tasvirlash va aylanib chiqishni, hamda heap, trie va Union Find kabi tuzilmalarni o'zlashtirish.",
+    "en": "Master graph representation and traversal, along with structures such as heaps, tries, and union-find."
+  },
+  "weeks": [
+    {
+      "id": "week-17",
+      "order": 1,
+      "monthId": "month-05",
+      "title": { "uz": "Graflarni tasvirlash", "en": "Graph Representation" },
+      "topics": [
+        { "uz": "Graflarni tasvirlash", "en": "Graph representation" },
+        { "uz": "Qo'shnilik ro'yxati", "en": "Adjacency list" },
+        { "uz": "Qo'shnilik matritsasi", "en": "Adjacency matrix" }
+      ],
+      "resources": [
+        {
+          "title": "Princeton Algorithms",
+          "type": "course",
+          "url": "https://algs4.cs.princeton.edu/",
+          "free": true,
+          "description": {
+            "uz": "Graflar bo'limining kirish qismi.",
+            "en": "The opening part of the graphs section."
+          }
+        },
+        {
+          "title": "Introduction to Algorithms — CLRS",
+          "type": "book",
+          "url": "https://mitpress.mit.edu/9780262046305/introduction-to-algorithms/",
+          "free": false,
+          "description": {
+            "uz": "Graflarni tasvirlash usullari haqidagi bob.",
+            "en": "The chapter on graph representations."
+          }
+        }
+      ],
+      "practice": [
+        {
+          "uz": "Bir grafni ham qo'shnilik ro'yxati, ham matritsa ko'rinishida yozing",
+          "en": "Represent the same graph as an adjacency list and as a matrix"
+        }
+      ],
+      "hasCheckpoint": true
+    },
+    {
+      "id": "week-18",
+      "order": 2,
+      "monthId": "month-05",
+      "title": { "uz": "BFS va DFS", "en": "BFS and DFS" },
+      "topics": [
+        { "uz": "BFS (kenglik bo'yicha qidiruv)", "en": "BFS" },
+        { "uz": "DFS (chuqurlik bo'yicha qidiruv)", "en": "DFS" }
+      ],
+      "resources": [
+        {
+          "title": "Princeton Algorithms",
+          "type": "course",
+          "url": "https://algs4.cs.princeton.edu/",
+          "free": true,
+          "description": {
+            "uz": "Grafni aylanib chiqish algoritmlari bo'limi.",
+            "en": "The graph traversal section."
+          }
+        },
+        {
+          "title": "LeetCode",
+          "type": "tool",
+          "url": "https://leetcode.com/",
+          "free": true,
+          "description": {
+            "uz": "BFS va DFS masalalarini mashq qilish uchun.",
+            "en": "For practising BFS and DFS problems."
+          }
+        }
+      ],
+      "practice": [
+        {
+          "uz": "BFS va DFS ni yozing va yo'l topishda qo'llang",
+          "en": "Implement BFS and DFS and use them for path finding"
+        }
+      ],
+      "hasCheckpoint": true
+    },
+    {
+      "id": "week-19",
+      "order": 3,
+      "monthId": "month-05",
+      "title": { "uz": "Heap, ustuvor navbat va trie", "en": "Heap, Priority Queue, Trie" },
+      "topics": [
+        { "uz": "Heap", "en": "Heap" },
+        { "uz": "Ustuvor navbat", "en": "Priority Queue" },
+        { "uz": "Trie", "en": "Trie" }
+      ],
+      "resources": [
+        {
+          "title": "Princeton Algorithms",
+          "type": "course",
+          "url": "https://algs4.cs.princeton.edu/",
+          "free": true,
+          "description": {
+            "uz": "Ustuvor navbatlar va tries bo'limlari.",
+            "en": "The priority queues and tries sections."
+          }
+        },
+        {
+          "title": "MIT OpenCourseWare",
+          "type": "course",
+          "url": "https://ocw.mit.edu/",
+          "free": true,
+          "description": {
+            "uz": "Heap va ustuvor navbat haqidagi ma'ruzalar.",
+            "en": "Lectures on heaps and priority queues."
+          }
+        }
+      ],
+      "practice": [
+        {
+          "uz": "Binar heap asosida ustuvor navbat yozing",
+          "en": "Build a priority queue on top of a binary heap"
+        },
+        {
+          "uz": "Trie yordamida so'z prefikslari bo'yicha qidiruv yozing",
+          "en": "Write prefix search over a trie"
+        }
+      ],
+      "hasCheckpoint": true
+    },
+    {
+      "id": "week-20",
+      "order": 4,
+      "monthId": "month-05",
+      "title": { "uz": "Union Find va topologik saralash", "en": "Union Find and Topological Sort" },
+      "topics": [
+        { "uz": "Union Find", "en": "Union Find" },
+        { "uz": "Topologik saralash", "en": "Topological Sort" }
+      ],
+      "resources": [
+        {
+          "title": "Princeton Algorithms",
+          "type": "course",
+          "url": "https://algs4.cs.princeton.edu/",
+          "free": true,
+          "description": {
+            "uz": "Union-Find va yo'naltirilgan graflar bo'limlari.",
+            "en": "The union-find and directed graphs sections."
+          }
+        },
+        {
+          "title": "Introduction to Algorithms — CLRS",
+          "type": "book",
+          "url": "https://mitpress.mit.edu/9780262046305/introduction-to-algorithms/",
+          "free": false,
+          "description": {
+            "uz": "Ajratilgan to'plamlar va topologik saralash haqidagi boblar.",
+            "en": "The chapters on disjoint sets and topological sorting."
+          }
+        }
+      ],
+      "practice": [
+        {
+          "uz": "Union Find ni rank va yo'lni siqish bilan yozing",
+          "en": "Implement union-find with union by rank and path compression"
+        },
+        {
+          "uz": "Yo'naltirilgan grafni topologik tartibda saralang",
+          "en": "Topologically sort a directed graph"
+        }
+      ],
+      "project": {
+        "id": "project-graph-visualizer",
+        "title": { "uz": "Graf vizualizatori", "en": "Graph Visualizer" },
+        "technologies": ["JavaScript", "HTML", "CSS"],
+        "requirements": [
+          { "label": { "uz": "BFS", "en": "BFS" } },
+          { "label": { "uz": "DFS", "en": "DFS" } },
+          { "label": { "uz": "Dijkstra", "en": "Dijkstra" } },
+          { "label": { "uz": "Topologik saralash", "en": "Topological Sort" } }
+        ]
+      },
+      "hasCheckpoint": true
+    }
+  ]
+}

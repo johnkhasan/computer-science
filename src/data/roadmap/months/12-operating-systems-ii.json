@@ -1,0 +1,244 @@
+{
+  "id": "month-12",
+  "order": 12,
+  "title": {
+    "uz": "Operatsion tizimlar II",
+    "en": "Operating Systems II"
+  },
+  "goal": {
+    "uz": "Virtual xotira, fayl tizimlari va sinxronizatsiya qanday ishlashini tushunish.",
+    "en": "Understand how virtual memory, file systems, and synchronization actually work."
+  },
+  "checkpointItems": [
+    { "uz": "CPU", "en": "CPU" },
+    { "uz": "Xotira", "en": "Memory" },
+    { "uz": "Jarayon", "en": "Process" },
+    { "uz": "Oqim", "en": "Thread" },
+    { "uz": "Virtual xotira", "en": "Virtual memory" },
+    { "uz": "Fayl tizimi", "en": "File system" },
+    { "uz": "Tizim chaqiruvi", "en": "System call" }
+  ],
+  "book": {
+    "title": "Operating Systems: Three Easy Pieces",
+    "type": "book",
+    "url": "https://pages.cs.wisc.edu/~remzi/OSTEP/",
+    "free": true,
+    "description": {
+      "uz": "OSTEP ning xotira, qat'iylik va parallellik boblari shu oyning asosi.",
+      "en": "The memory, persistence, and concurrency chapters of OSTEP carry this month."
+    }
+  },
+  "weeks": [
+    {
+      "id": "week-45",
+      "order": 1,
+      "monthId": "month-12",
+      "title": { "uz": "Virtual xotira va manzil fazosi", "en": "Virtual Memory and Address Spaces" },
+      "topics": [
+        { "uz": "Virtual xotira", "en": "Virtual memory" },
+        { "uz": "Manzil fazolari", "en": "Address spaces" }
+      ],
+      "resources": [
+        {
+          "title": "Operating Systems: Three Easy Pieces",
+          "type": "book",
+          "url": "https://pages.cs.wisc.edu/~remzi/OSTEP/",
+          "free": true,
+          "description": {
+            "uz": "Manzil fazosi abstraksiyasi va manzillarni tarjima qilish boblari.",
+            "en": "The chapters on the address space abstraction and address translation."
+          }
+        },
+        {
+          "title": "MIT 6.828 — xv6",
+          "type": "course",
+          "url": "https://pdos.csail.mit.edu/6.828/2023/xv6.html",
+          "free": true,
+          "description": {
+            "uz": "xv6 har bir jarayonga qanday qilib o'z manzil fazosini berishini ko'ring.",
+            "en": "See how xv6 gives every process its own address space."
+          }
+        }
+      ],
+      "practice": [
+        {
+          "uz": "Jarayon manzil fazosining sxemasini chizing: kod, ma'lumot, heap, stek",
+          "en": "Sketch a process address space: code, data, heap, stack"
+        },
+        {
+          "uz": "/proc/<pid>/maps orqali ishlayotgan dasturning xotira xaritasini o'qing",
+          "en": "Read a running program's memory map through /proc/<pid>/maps"
+        }
+      ],
+      "hasCheckpoint": true
+    },
+    {
+      "id": "week-46",
+      "order": 2,
+      "monthId": "month-12",
+      "title": { "uz": "Paging va sahifa jadvallari", "en": "Paging and Page Tables" },
+      "topics": [
+        { "uz": "Paging (sahifalash)", "en": "Paging" },
+        { "uz": "Sahifa jadvallari", "en": "Page tables" }
+      ],
+      "resources": [
+        {
+          "title": "Operating Systems: Three Easy Pieces",
+          "type": "book",
+          "url": "https://pages.cs.wisc.edu/~remzi/OSTEP/",
+          "free": true,
+          "description": {
+            "uz": "Sahifalash, ko'p darajali sahifa jadvallari va TLB haqidagi boblar.",
+            "en": "The chapters on paging, multi-level page tables, and the TLB."
+          }
+        },
+        {
+          "title": "MIT 6.828 — xv6",
+          "type": "course",
+          "url": "https://pdos.csail.mit.edu/6.828/2023/xv6.html",
+          "free": true,
+          "description": {
+            "uz": "RISC-V sahifa jadvallarining haqiqiy amalga oshirilishi.",
+            "en": "A real, readable implementation of RISC-V page tables."
+          }
+        }
+      ],
+      "practice": [
+        {
+          "uz": "Virtual manzilni qo'lda fizik manzilga aylantiring",
+          "en": "Translate a virtual address to a physical one by hand"
+        },
+        {
+          "uz": "Ikki darajali sahifa jadvali bir darajaliga nisbatan qancha joy tejashini hisoblang",
+          "en": "Calculate how much space a two-level page table saves over a flat one"
+        }
+      ],
+      "hasCheckpoint": true
+    },
+    {
+      "id": "week-47",
+      "order": 3,
+      "monthId": "month-12",
+      "title": { "uz": "Fayl tizimlari va I/O", "en": "File Systems and I/O" },
+      "topics": [
+        { "uz": "Fayl tizimlari", "en": "File systems" },
+        { "uz": "Saqlash qurilmalari", "en": "Storage" },
+        { "uz": "Kiritish-chiqarish (I/O)", "en": "I/O" }
+      ],
+      "resources": [
+        {
+          "title": "Operating Systems: Three Easy Pieces",
+          "type": "book",
+          "url": "https://pages.cs.wisc.edu/~remzi/OSTEP/",
+          "free": true,
+          "description": {
+            "uz": "Qat'iylik qismi: disklar, inodelar, kataloglar va jurnal (journaling).",
+            "en": "The persistence part: disks, inodes, directories, and journaling."
+          }
+        },
+        {
+          "title": "Linux man pages",
+          "type": "documentation",
+          "url": "https://man7.org/linux/man-pages/",
+          "free": true,
+          "description": {
+            "uz": "stat, lseek, fsync va boshqa fayl I/O chaqiruvlari.",
+            "en": "stat, lseek, fsync, and the rest of the file I/O calls."
+          }
+        }
+      ],
+      "practice": [
+        {
+          "uz": "Katalogni rekursiv aylanib, fayl hajmlarini chiqaruvchi dastur yozing",
+          "en": "Write a program that walks a directory tree and reports file sizes"
+        },
+        {
+          "uz": "Inodelar, bloklar va kataloglar bir-biriga qanday bog'lanishini chizing",
+          "en": "Diagram how inodes, blocks, and directory entries connect"
+        }
+      ],
+      "hasCheckpoint": true
+    },
+    {
+      "id": "week-48",
+      "order": 4,
+      "monthId": "month-12",
+      "title": { "uz": "Qulflar, poyga holatlari va deadlock", "en": "Locks, Race Conditions, Deadlocks" },
+      "topics": [
+        { "uz": "Qulflar (locks)", "en": "Locks" },
+        { "uz": "Poyga holatlari (race conditions)", "en": "Race conditions" },
+        { "uz": "Deadlock", "en": "Deadlocks" }
+      ],
+      "resources": [
+        {
+          "title": "Operating Systems: Three Easy Pieces",
+          "type": "book",
+          "url": "https://pages.cs.wisc.edu/~remzi/OSTEP/",
+          "free": true,
+          "description": {
+            "uz": "Qulflar, shart o'zgaruvchilari, semaforlar va deadlock shartlari.",
+            "en": "Locks, condition variables, semaphores, and the conditions for deadlock."
+          }
+        },
+        {
+          "title": "MIT 6.828 — xv6",
+          "type": "course",
+          "url": "https://pdos.csail.mit.edu/6.828/2023/xv6.html",
+          "free": true,
+          "description": {
+            "uz": "xv6 laboratoriyalari va manba kodi — loyiha uchun asosiy material.",
+            "en": "The xv6 labs and source, the main material for this month's project."
+          }
+        }
+      ],
+      "practice": [
+        {
+          "uz": "Qulf bilan himoyalangan umumiy hisoblagich yozing va natijani solishtiring",
+          "en": "Protect a shared counter with a lock and compare the result"
+        },
+        {
+          "uz": "Deadlock keltirib chiqaradigan kod yozing, so'ng uni tuzating",
+          "en": "Write code that deadlocks, then fix it"
+        }
+      ],
+      "project": {
+        "id": "project-xv6-labs",
+        "title": { "uz": "xv6 laboratoriyalari", "en": "xv6 Labs" },
+        "technologies": ["C", "xv6", "RISC-V"],
+        "requirements": [
+          {
+            "label": {
+              "uz": "xv6 ni yig'ing va QEMU da ishga tushiring",
+              "en": "Build xv6 and boot it under QEMU"
+            }
+          },
+          {
+            "label": {
+              "uz": "Tizim chaqiruvlari bo'yicha laboratoriyani bajaring",
+              "en": "Complete the system calls lab"
+            }
+          },
+          {
+            "label": {
+              "uz": "Sahifa jadvallari bo'yicha laboratoriyani bajaring",
+              "en": "Complete the page tables lab"
+            }
+          },
+          {
+            "label": {
+              "uz": "Qulflar yoki fayl tizimi bo'yicha laboratoriyani bajaring",
+              "en": "Complete the locks or file system lab"
+            }
+          },
+          {
+            "label": {
+              "uz": "Har bir laboratoriyada nimani o'zgartirganingizni yozib qo'ying",
+              "en": "Write down what you changed in each lab and why"
+            }
+          }
+        ]
+      },
+      "hasCheckpoint": true
+    }
+  ]
+}

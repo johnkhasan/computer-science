@@ -1,0 +1,239 @@
+{
+  "id": "month-24",
+  "order": 24,
+  "title": {
+    "uz": "Yakuniy loyiha",
+    "en": "Final Project"
+  },
+  "goal": {
+    "uz": "Ikki yil davomida o'rganilgan hamma narsani bitta ishlaydigan tizimga birlashtirish.",
+    "en": "Bring everything learned over two years together into one working system."
+  },
+  "checkpointItems": [
+    {
+      "uz": "Mening tushunchamda nima o'zgardi?",
+      "en": "What changed in my understanding?"
+    },
+    {
+      "uz": "Qaysi mavzular men uchun eng kuchli?",
+      "en": "Which topics am I strongest in?"
+    },
+    {
+      "uz": "Qaysi mavzular hali zaif?",
+      "en": "Which topics are still weakest?"
+    },
+    {
+      "uz": "Endi men nimalarni qura olaman?",
+      "en": "What can I build now?"
+    },
+    {
+      "uz": "Qaysi sohada chuqurlashishim kerak?",
+      "en": "Which field should I specialize in?"
+    },
+    {
+      "uz": "Keyin nimani o'rganaman?",
+      "en": "What do I study next?"
+    }
+  ],
+  "weeks": [
+    {
+      "id": "week-93",
+      "order": 1,
+      "monthId": "month-24",
+      "title": {
+        "uz": "Loyihani rejalashtirish",
+        "en": "Project Planning"
+      },
+      "topics": [
+        { "uz": "Talablar", "en": "Requirements" },
+        { "uz": "Arxitektura", "en": "Architecture" },
+        { "uz": "API lar", "en": "APIs" },
+        { "uz": "Ma'lumotlar bazasi", "en": "Database" },
+        { "uz": "Xavfsizlik", "en": "Security" },
+        { "uz": "Masshtablanuvchanlik", "en": "Scalability" }
+      ],
+      "resources": [
+        {
+          "title": "System Design Primer",
+          "type": "documentation",
+          "url": "https://github.com/donnemartin/system-design-primer",
+          "free": true,
+          "description": {
+            "uz": "Arxitektura va masshtablash qarorlarini shakllantirish uchun.",
+            "en": "For shaping the architecture and scaling decisions."
+          }
+        },
+        {
+          "title": "Designing Data-Intensive Applications",
+          "type": "book",
+          "url": "https://dataintensive.net/",
+          "free": false,
+          "description": {
+            "uz": "Ma'lumotlar modeli va ishonchlilik bo'yicha qarorlar uchun.",
+            "en": "For decisions on the data model and reliability."
+          }
+        }
+      ],
+      "practice": [
+        { "uz": "Funksional va nofunksional talablarni yozing", "en": "Write the functional and non-functional requirements" },
+        { "uz": "Arxitektura sxemasini chizing", "en": "Draw the architecture diagram" },
+        { "uz": "API shartnomalarini belgilang", "en": "Define the API contracts" },
+        { "uz": "Ma'lumotlar bazasi sxemasini loyihalang", "en": "Design the database schema" }
+      ],
+      "hasCheckpoint": true
+    },
+    {
+      "id": "week-94",
+      "order": 2,
+      "monthId": "month-24",
+      "title": {
+        "uz": "Asosiy funksionallikni yozish",
+        "en": "Core Implementation"
+      },
+      "topics": [
+        { "uz": "Backend", "en": "Backend" },
+        { "uz": "Ma'lumotlar bazasi", "en": "Database" },
+        { "uz": "Autentifikatsiya", "en": "Authentication" }
+      ],
+      "resources": [
+        {
+          "title": "PostgreSQL Documentation",
+          "type": "documentation",
+          "url": "https://www.postgresql.org/docs/",
+          "free": true,
+          "description": {
+            "uz": "Sxema, indekslar va tranzaksiyalar bo'yicha rasmiy qo'llanma.",
+            "en": "The official guide to schemas, indexes, and transactions."
+          }
+        },
+        {
+          "title": "OWASP Cheat Sheet Series",
+          "type": "documentation",
+          "url": "https://cheatsheetseries.owasp.org/",
+          "free": true,
+          "description": {
+            "uz": "Autentifikatsiyani xavfsiz qilish bo'yicha tekshiruv ro'yxatlari.",
+            "en": "Checklists for getting authentication right."
+          }
+        }
+      ],
+      "practice": [
+        { "uz": "Backend servis va asosiy endpointlarni yozing", "en": "Build the backend service and its core endpoints" },
+        { "uz": "Migratsiyalar bilan bazani yarating", "en": "Create the database with migrations" },
+        { "uz": "Autentifikatsiya va rollarni ulang", "en": "Wire up authentication and roles" }
+      ],
+      "hasCheckpoint": true
+    },
+    {
+      "id": "week-95",
+      "order": 3,
+      "monthId": "month-24",
+      "title": {
+        "uz": "Infratuzilma",
+        "en": "Infrastructure"
+      },
+      "topics": [
+        { "uz": "Kesh", "en": "Cache" },
+        { "uz": "Navbat (queue)", "en": "Queue" },
+        { "uz": "WebSocket", "en": "WebSocket" },
+        { "uz": "Monitoring", "en": "Monitoring" }
+      ],
+      "resources": [
+        {
+          "title": "Redis Documentation",
+          "type": "documentation",
+          "url": "https://redis.io/docs/",
+          "free": true,
+          "description": {
+            "uz": "Kesh va navbat uchun ma'lumot tuzilmalari va naqshlari.",
+            "en": "Data structures and patterns for caching and queues."
+          }
+        },
+        {
+          "title": "Docker Documentation",
+          "type": "documentation",
+          "url": "https://docs.docker.com/",
+          "free": true,
+          "description": {
+            "uz": "Servislarni konteynerlarda birga ishga tushirish uchun.",
+            "en": "For running the services together in containers."
+          }
+        }
+      ],
+      "practice": [
+        { "uz": "Og'ir so'rovlarni keshlang", "en": "Cache the expensive queries" },
+        { "uz": "Fon vazifalari uchun navbat va workerlarni qo'shing", "en": "Add a queue and workers for background jobs" },
+        { "uz": "Real vaqt yangilanishlari uchun WebSocket ulang", "en": "Wire up WebSocket for real-time updates" },
+        { "uz": "Metrika, log va alertlarni sozlang", "en": "Set up metrics, logs, and alerts" }
+      ],
+      "hasCheckpoint": true
+    },
+    {
+      "id": "week-96",
+      "order": 4,
+      "monthId": "month-24",
+      "title": {
+        "uz": "Yakunlash va taqdimot",
+        "en": "Finalization and Demo"
+      },
+      "topics": [
+        { "uz": "Testlash", "en": "Testing" },
+        { "uz": "Hujjatlashtirish", "en": "Documentation" },
+        { "uz": "Deploy", "en": "Deployment" },
+        { "uz": "Arxitektura sxemasi", "en": "Architecture diagram" },
+        { "uz": "Demo", "en": "Demo" },
+        { "uz": "Retrospektiva", "en": "Retrospective" }
+      ],
+      "resources": [
+        {
+          "title": "Docker Documentation",
+          "type": "documentation",
+          "url": "https://docs.docker.com/",
+          "free": true,
+          "description": {
+            "uz": "Loyihani qadoqlash va deploy qilish uchun.",
+            "en": "For packaging and deploying the project."
+          }
+        },
+        {
+          "title": "System Design Primer",
+          "type": "documentation",
+          "url": "https://github.com/donnemartin/system-design-primer",
+          "free": true,
+          "description": {
+            "uz": "Yakuniy arxitektura sxemasini tekshirib chiqish uchun.",
+            "en": "For sanity-checking the final architecture diagram."
+          }
+        }
+      ],
+      "practice": [
+        { "uz": "Unit va integratsiya testlarini yozing", "en": "Write unit and integration tests" },
+        { "uz": "README va API hujjatlarini tayyorlang", "en": "Prepare the README and API documentation" },
+        { "uz": "Loyihani serverga deploy qiling", "en": "Deploy the project to a server" },
+        { "uz": "Yakuniy arxitektura sxemasini chizing", "en": "Draw the final architecture diagram" },
+        { "uz": "Demo yozib oling va retrospektiva yozing", "en": "Record a demo and write the retrospective" }
+      ],
+      "project": {
+        "id": "project-jarvis",
+        "title": {
+          "uz": "Javohir AI Assistant",
+          "en": "Javohir AI Assistant"
+        },
+        "technologies": ["PostgreSQL", "Redis", "Queue/Workers", "WebSocket", "LLM API"],
+        "requirements": [
+          { "label": { "uz": "GitHub integratsiyasi", "en": "GitHub integration" } },
+          { "label": { "uz": "ClickUp integratsiyasi", "en": "ClickUp integration" } },
+          { "label": { "uz": "Gmail integratsiyasi", "en": "Gmail integration" } },
+          { "label": { "uz": "Kalendar integratsiyasi", "en": "Calendar integration" } },
+          { "label": { "uz": "Telegram integratsiyasi", "en": "Telegram integration" } },
+          { "label": { "uz": "AI yordamchi", "en": "AI assistant" } },
+          { "label": { "uz": "Xotira", "en": "Memory" } },
+          { "label": { "uz": "Qidiruv", "en": "Search" } },
+          { "label": { "uz": "Bildirishnomalar", "en": "Notifications" } },
+          { "label": { "uz": "WebSocket orqali real vaqt aloqasi", "en": "WebSocket real-time channel" } }
+        ]
+      },
+      "hasCheckpoint": true
+    }
+  ]
+}

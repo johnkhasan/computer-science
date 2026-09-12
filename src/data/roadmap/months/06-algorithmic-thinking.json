@@ -1,0 +1,208 @@
+{
+  "id": "month-06",
+  "order": 6,
+  "title": {
+    "uz": "Algoritmik fikrlash",
+    "en": "Algorithmic Thinking"
+  },
+  "goal": {
+    "uz": "Ochko'z, dinamik dasturlash va backtracking yondashuvlarini o'zlashtirib, masalaga mos algoritmni tanlashni o'rganish.",
+    "en": "Learn the greedy, dynamic programming, and backtracking approaches, and pick the right one for a given problem."
+  },
+  "checkpointItems": [
+    {
+      "uz": "Masalaga mos ma'lumot strukturasini tanlay olish",
+      "en": "Choose an appropriate data structure for a problem"
+    },
+    {
+      "uz": "Tanlangan yechimning murakkabligini tushuntirib bera olish",
+      "en": "Explain the complexity of the chosen solution"
+    }
+  ],
+  "book": {
+    "title": "Grokking Algorithms",
+    "type": "book",
+    "url": "https://www.manning.com/books/grokking-algorithms",
+    "free": false,
+    "description": {
+      "uz": "Algoritmlarni rasmlar va sodda misollar orqali tushuntiradigan kitob.",
+      "en": "A book that explains algorithms through pictures and simple examples."
+    }
+  },
+  "weeks": [
+    {
+      "id": "week-21",
+      "order": 1,
+      "monthId": "month-06",
+      "title": { "uz": "Ochko'z algoritmlar", "en": "Greedy Algorithms" },
+      "topics": [{ "uz": "Ochko'z algoritmlar", "en": "Greedy algorithms" }],
+      "resources": [
+        {
+          "title": "Grokking Algorithms",
+          "type": "book",
+          "url": "https://www.manning.com/books/grokking-algorithms",
+          "free": false,
+          "description": {
+            "uz": "Ochko'z algoritmlar bobi.",
+            "en": "The chapter on greedy algorithms."
+          }
+        },
+        {
+          "title": "LeetCode",
+          "type": "tool",
+          "url": "https://leetcode.com/",
+          "free": true,
+          "description": {
+            "uz": "Haftalik masalalar uchun platforma.",
+            "en": "The platform for the weekly problem set."
+          }
+        }
+      ],
+      "practice": [
+        {
+          "uz": "3 ta Easy va 3 ta Medium LeetCode masalasi",
+          "en": "3 Easy and 3 Medium LeetCode problems"
+        }
+      ],
+      "hasCheckpoint": true
+    },
+    {
+      "id": "week-22",
+      "order": 2,
+      "monthId": "month-06",
+      "title": {
+        "uz": "Dinamik dasturlashga kirish",
+        "en": "Introduction to Dynamic Programming"
+      },
+      "topics": [
+        {
+          "uz": "Dinamik dasturlashga kirish",
+          "en": "Dynamic Programming introduction"
+        }
+      ],
+      "resources": [
+        {
+          "title": "Grokking Algorithms",
+          "type": "book",
+          "url": "https://www.manning.com/books/grokking-algorithms",
+          "free": false,
+          "description": {
+            "uz": "Dinamik dasturlash bobi.",
+            "en": "The chapter on dynamic programming."
+          }
+        },
+        {
+          "title": "CLRS — Introduction to Algorithms",
+          "type": "book",
+          "url": "https://mitpress.mit.edu/9780262046305/introduction-to-algorithms/",
+          "free": false,
+          "description": {
+            "uz": "Dinamik dasturlashning qat'iy, akademik bayoni.",
+            "en": "The rigorous, academic treatment of dynamic programming."
+          }
+        },
+        {
+          "title": "LeetCode",
+          "type": "tool",
+          "url": "https://leetcode.com/",
+          "free": true,
+          "description": {
+            "uz": "Haftalik masalalar uchun platforma.",
+            "en": "The platform for the weekly problem set."
+          }
+        }
+      ],
+      "practice": [
+        {
+          "uz": "3 ta Easy va 3 ta Medium LeetCode masalasi",
+          "en": "3 Easy and 3 Medium LeetCode problems"
+        }
+      ],
+      "hasCheckpoint": true
+    },
+    {
+      "id": "week-23",
+      "order": 3,
+      "monthId": "month-06",
+      "title": {
+        "uz": "Memoizatsiya va tabulyatsiya",
+        "en": "Memoization and Tabulation"
+      },
+      "topics": [
+        { "uz": "Memoizatsiya", "en": "Memoization" },
+        { "uz": "Tabulyatsiya", "en": "Tabulation" }
+      ],
+      "resources": [
+        {
+          "title": "CLRS — Introduction to Algorithms",
+          "type": "book",
+          "url": "https://mitpress.mit.edu/9780262046305/introduction-to-algorithms/",
+          "free": false,
+          "description": {
+            "uz": "Yuqoridan pastga va pastdan yuqoriga yondashuvlar taqqoslanadi.",
+            "en": "Compares the top-down and bottom-up approaches."
+          }
+        },
+        {
+          "title": "LeetCode",
+          "type": "tool",
+          "url": "https://leetcode.com/",
+          "free": true,
+          "description": {
+            "uz": "Haftalik masalalar uchun platforma.",
+            "en": "The platform for the weekly problem set."
+          }
+        }
+      ],
+      "practice": [
+        {
+          "uz": "3 ta Easy va 3 ta Medium LeetCode masalasi",
+          "en": "3 Easy and 3 Medium LeetCode problems"
+        }
+      ],
+      "hasCheckpoint": true
+    },
+    {
+      "id": "week-24",
+      "order": 4,
+      "monthId": "month-06",
+      "title": {
+        "uz": "Backtracking va rekursiya andozalari",
+        "en": "Backtracking and Recursion Patterns"
+      },
+      "topics": [
+        { "uz": "Backtracking (orqaga qaytish)", "en": "Backtracking" },
+        { "uz": "Rekursiya andozalari", "en": "Recursion patterns" }
+      ],
+      "resources": [
+        {
+          "title": "Grokking Algorithms",
+          "type": "book",
+          "url": "https://www.manning.com/books/grokking-algorithms",
+          "free": false,
+          "description": {
+            "uz": "Rekursiya va masalani bo'laklarga ajratish bo'limlari.",
+            "en": "The sections on recursion and breaking problems down."
+          }
+        },
+        {
+          "title": "LeetCode",
+          "type": "tool",
+          "url": "https://leetcode.com/",
+          "free": true,
+          "description": {
+            "uz": "Haftalik masalalar uchun platforma.",
+            "en": "The platform for the weekly problem set."
+          }
+        }
+      ],
+      "practice": [
+        {
+          "uz": "3 ta Easy va 3 ta Medium LeetCode masalasi",
+          "en": "3 Easy and 3 Medium LeetCode problems"
+        }
+      ],
+      "hasCheckpoint": true
+    }
+  ]
+}

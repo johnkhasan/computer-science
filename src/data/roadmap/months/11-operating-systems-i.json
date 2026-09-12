@@ -1,0 +1,196 @@
+{
+  "id": "month-11",
+  "order": 11,
+  "title": {
+    "uz": "Operatsion tizimlar I",
+    "en": "Operating Systems I"
+  },
+  "goal": {
+    "uz": "Operatsion tizim jarayonlar, oqimlar va protsessor vaqtini qanday boshqarishini tushunish.",
+    "en": "Understand how an operating system manages processes, threads, and CPU time."
+  },
+  "book": {
+    "title": "Operating Systems: Three Easy Pieces",
+    "type": "book",
+    "url": "https://pages.cs.wisc.edu/~remzi/OSTEP/",
+    "free": true,
+    "description": {
+      "uz": "Bepul OSTEP kitobi — virtualizatsiya, parallellik va qat'iylik uch qismda.",
+      "en": "The free OSTEP book, organised around virtualization, concurrency, and persistence."
+    }
+  },
+  "weeks": [
+    {
+      "id": "week-41",
+      "order": 1,
+      "monthId": "month-11",
+      "title": { "uz": "Operatsion tizim va yadro", "en": "The OS and the Kernel" },
+      "topics": [
+        { "uz": "Operatsion tizimning vazifalari", "en": "OS responsibilities" },
+        { "uz": "Yadro (kernel)", "en": "Kernel" },
+        { "uz": "Tizim chaqiruvlari (system calls)", "en": "System calls" }
+      ],
+      "resources": [
+        {
+          "title": "Operating Systems: Three Easy Pieces",
+          "type": "book",
+          "url": "https://pages.cs.wisc.edu/~remzi/OSTEP/",
+          "free": true,
+          "description": {
+            "uz": "Kirish boblari: OS nima uchun kerak va yadro qanday vositachilik qiladi.",
+            "en": "The introductory chapters: why an OS exists and how the kernel mediates access."
+          }
+        },
+        {
+          "title": "Linux man pages",
+          "type": "documentation",
+          "url": "https://man7.org/linux/man-pages/",
+          "free": true,
+          "description": {
+            "uz": "Tizim chaqiruvlarining rasmiy tavsifi — 2-bo'limdan boshlang.",
+            "en": "The authoritative description of system calls — start with section 2."
+          }
+        }
+      ],
+      "practice": [
+        {
+          "uz": "open, read, write, close chaqiruvlari bilan faylni nusxalovchi dastur yozing",
+          "en": "Write a file-copy program using open, read, write, and close directly"
+        },
+        {
+          "uz": "strace bilan oddiy dasturning tizim chaqiruvlarini kuzating",
+          "en": "Trace the system calls of a simple program with strace"
+        }
+      ],
+      "hasCheckpoint": true
+    },
+    {
+      "id": "week-42",
+      "order": 2,
+      "monthId": "month-11",
+      "title": { "uz": "Jarayonlar va kontekst almashinuvi", "en": "Processes and Context Switching" },
+      "topics": [
+        { "uz": "Jarayonlar (processes)", "en": "Processes" },
+        { "uz": "Jarayon hayot sikli", "en": "Process lifecycle" },
+        { "uz": "Kontekst almashinuvi", "en": "Context switching" }
+      ],
+      "resources": [
+        {
+          "title": "Operating Systems: Three Easy Pieces",
+          "type": "book",
+          "url": "https://pages.cs.wisc.edu/~remzi/OSTEP/",
+          "free": true,
+          "description": {
+            "uz": "Jarayon abstraksiyasi va jarayon API haqidagi boblar.",
+            "en": "The chapters on the process abstraction and the process API."
+          }
+        },
+        {
+          "title": "MIT 6.828 — xv6",
+          "type": "course",
+          "url": "https://pdos.csail.mit.edu/6.828/2023/xv6.html",
+          "free": true,
+          "description": {
+            "uz": "xv6 kodida jarayon tuzilmasi va kontekst almashinuvini o'qing.",
+            "en": "Read the real process struct and context switch code in xv6."
+          }
+        }
+      ],
+      "practice": [
+        { "uz": "fork, exec va wait bilan mini-shell yozing", "en": "Write a mini shell using fork, exec, and wait" },
+        {
+          "uz": "Jarayon holatlari diagrammasini xotiradan chizing",
+          "en": "Draw the process state diagram from memory"
+        }
+      ],
+      "hasCheckpoint": true
+    },
+    {
+      "id": "week-43",
+      "order": 3,
+      "monthId": "month-11",
+      "title": { "uz": "Oqimlar va parallellik", "en": "Threads and Concurrency" },
+      "topics": [
+        { "uz": "Oqimlar (threads)", "en": "Threads" },
+        { "uz": "Parallel bajarilish (concurrency)", "en": "Concurrency" },
+        { "uz": "Rejalashtirish (scheduling)", "en": "Scheduling" }
+      ],
+      "resources": [
+        {
+          "title": "Operating Systems: Three Easy Pieces",
+          "type": "book",
+          "url": "https://pages.cs.wisc.edu/~remzi/OSTEP/",
+          "free": true,
+          "description": {
+            "uz": "Parallellik qismi: oqimlar, ular ulashadigan xotira va yuzaga keladigan muammolar.",
+            "en": "The concurrency part: threads, the memory they share, and the trouble that follows."
+          }
+        },
+        {
+          "title": "Linux man pages",
+          "type": "documentation",
+          "url": "https://man7.org/linux/man-pages/",
+          "free": true,
+          "description": {
+            "uz": "pthreads API sahifalari — pthread_create va sherigi funksiyalar.",
+            "en": "The pthreads API pages — pthread_create and friends."
+          }
+        }
+      ],
+      "practice": [
+        {
+          "uz": "Massiv yig'indisini bir nechta oqimda hisoblang va bitta oqim bilan solishtiring",
+          "en": "Sum an array across several threads and compare it with the single-threaded version"
+        },
+        {
+          "uz": "Umumiy hisoblagichni qulfsiz oshirib, natija nega noto'g'ri chiqishini kuzating",
+          "en": "Increment a shared counter without a lock and observe why the result is wrong"
+        }
+      ],
+      "hasCheckpoint": true
+    },
+    {
+      "id": "week-44",
+      "order": 4,
+      "monthId": "month-11",
+      "title": { "uz": "CPU rejalashtirish + takrorlash", "en": "CPU Scheduling + Review" },
+      "topics": [
+        { "uz": "CPU rejalashtirish", "en": "CPU scheduling" },
+        { "uz": "Takrorlash", "en": "Review" }
+      ],
+      "resources": [
+        {
+          "title": "Operating Systems: Three Easy Pieces",
+          "type": "book",
+          "url": "https://pages.cs.wisc.edu/~remzi/OSTEP/",
+          "free": true,
+          "description": {
+            "uz": "Rejalashtirish boblari: FIFO, SJF, round-robin va ko'p darajali navbat.",
+            "en": "The scheduling chapters: FIFO, SJF, round-robin, and the multi-level feedback queue."
+          }
+        },
+        {
+          "title": "MIT OpenCourseWare",
+          "type": "course",
+          "url": "https://ocw.mit.edu/",
+          "free": true,
+          "description": {
+            "uz": "Operatsion tizimlar bo'yicha ma'ruzalar — takrorlash uchun ikkinchi nuqtai nazar.",
+            "en": "Operating systems lectures, useful as a second perspective while reviewing."
+          }
+        }
+      ],
+      "practice": [
+        {
+          "uz": "Bir nechta rejalashtirish siyosati uchun kutish va aylanma vaqtni qo'lda hisoblang",
+          "en": "Work out waiting and turnaround times by hand for several scheduling policies"
+        },
+        {
+          "uz": "Oy davomidagi asosiy tushunchalarni o'z so'zlaringiz bilan yozib chiqing",
+          "en": "Write out the month's core concepts in your own words"
+        }
+      ],
+      "hasCheckpoint": true
+    }
+  ]
+}

@@ -1,0 +1,212 @@
+{
+  "id": "month-22",
+  "order": 22,
+  "title": {
+    "uz": "Xavfsizlik",
+    "en": "Security"
+  },
+  "goal": {
+    "uz": "Ilovalar qanday buziladi va ularni himoya qilish uchun qanday qaror qabul qilish kerakligini o'rganish.",
+    "en": "Learn how applications get broken and what decisions keep them protected."
+  },
+  "weeks": [
+    {
+      "id": "week-85",
+      "order": 1,
+      "monthId": "month-22",
+      "title": {
+        "uz": "Autentifikatsiya, avtorizatsiya va sessiyalar",
+        "en": "Authentication, Authorization, and Sessions"
+      },
+      "topics": [
+        { "uz": "Autentifikatsiya", "en": "Authentication" },
+        { "uz": "Avtorizatsiya", "en": "Authorization" },
+        { "uz": "Sessiyalar", "en": "Sessions" }
+      ],
+      "resources": [
+        {
+          "title": "OWASP Cheat Sheet Series",
+          "type": "documentation",
+          "url": "https://cheatsheetseries.owasp.org/",
+          "free": true,
+          "description": {
+            "uz": "Autentifikatsiya va sessiyalarni boshqarish bo'yicha amaliy tavsiyalar.",
+            "en": "Practical guidance on authentication and session management."
+          }
+        },
+        {
+          "title": "MDN Web Security",
+          "type": "documentation",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/Security",
+          "free": true,
+          "description": {
+            "uz": "Cookie atributlari va brauzer tomonidagi xavfsizlik mexanizmlari.",
+            "en": "Cookie attributes and browser-side security mechanisms."
+          }
+        }
+      ],
+      "practice": [
+        { "uz": "Sessiyaga asoslangan login oqimini yozing", "en": "Implement a session-based login flow" },
+        { "uz": "Cookie larni Secure, HttpOnly, SameSite bilan sozlang", "en": "Configure cookies with Secure, HttpOnly, SameSite" },
+        { "uz": "Rollarga asoslangan tekshiruv qo'shing", "en": "Add a role-based access check" }
+      ],
+      "hasCheckpoint": true
+    },
+    {
+      "id": "week-86",
+      "order": 2,
+      "monthId": "month-22",
+      "title": {
+        "uz": "Parol xeshlash va kriptografiya",
+        "en": "Password Hashing and Cryptography"
+      },
+      "topics": [
+        { "uz": "Parol xeshlash", "en": "Password hashing" },
+        { "uz": "Shifrlash", "en": "Encryption" },
+        { "uz": "Kriptografiya asoslari", "en": "Cryptography basics" }
+      ],
+      "resources": [
+        {
+          "title": "OWASP Cheat Sheet Series",
+          "type": "documentation",
+          "url": "https://cheatsheetseries.owasp.org/",
+          "free": true,
+          "description": {
+            "uz": "Parol saqlash va kriptografik saqlash bo'yicha ko'rsatmalar.",
+            "en": "Guidance on password storage and cryptographic storage."
+          }
+        },
+        {
+          "title": "MDN Web Security",
+          "type": "documentation",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/Security",
+          "free": true,
+          "description": {
+            "uz": "TLS va brauzerdagi kriptografik API lar haqida ma'lumot.",
+            "en": "Background on TLS and cryptographic APIs in the browser."
+          }
+        }
+      ],
+      "practice": [
+        { "uz": "Parollarni Argon2 bilan xeshlang", "en": "Hash passwords with Argon2" },
+        { "uz": "Simmetrik va asimmetrik shifrlashni taqqoslang", "en": "Compare symmetric and asymmetric encryption" },
+        { "uz": "Ma'lumotni imzolang va imzoni tekshiring", "en": "Sign a payload and verify the signature" }
+      ],
+      "hasCheckpoint": true
+    },
+    {
+      "id": "week-87",
+      "order": 3,
+      "monthId": "month-22",
+      "title": {
+        "uz": "Veb hujumlari: XSS, CSRF, SQL Injection, SSRF",
+        "en": "Web Attacks: XSS, CSRF, SQL Injection, SSRF"
+      },
+      "topics": [
+        { "uz": "XSS", "en": "XSS" },
+        { "uz": "CSRF", "en": "CSRF" },
+        { "uz": "SQL Injection", "en": "SQL Injection" },
+        { "uz": "SSRF", "en": "SSRF" }
+      ],
+      "resources": [
+        {
+          "title": "OWASP Top Ten",
+          "type": "documentation",
+          "url": "https://owasp.org/www-project-top-ten/",
+          "free": true,
+          "description": {
+            "uz": "Eng keng tarqalgan o'nta veb zaifligi ro'yxati.",
+            "en": "The list of the ten most common web vulnerabilities."
+          }
+        },
+        {
+          "title": "OWASP Cheat Sheet Series",
+          "type": "documentation",
+          "url": "https://cheatsheetseries.owasp.org/",
+          "free": true,
+          "description": {
+            "uz": "Har bir hujum turi uchun aniq himoya usullari.",
+            "en": "Concrete defenses for each class of attack."
+          }
+        }
+      ],
+      "practice": [
+        { "uz": "Zaif ilovada XSS ni topib tuzating", "en": "Find and fix an XSS bug in a vulnerable app" },
+        { "uz": "SQL so'rovlarini parametrlangan holga keltiring", "en": "Convert SQL queries to parameterized statements" },
+        { "uz": "CSRF token himoyasini qo'shing", "en": "Add CSRF token protection" },
+        { "uz": "Tashqi so'rovlar uchun URL ruxsat ro'yxatini yozing", "en": "Write a URL allowlist for outbound requests" }
+      ],
+      "hasCheckpoint": true
+    },
+    {
+      "id": "week-88",
+      "order": 4,
+      "monthId": "month-22",
+      "title": {
+        "uz": "OAuth, JWT va xavfsizlik tekshiruvi",
+        "en": "OAuth, JWT, and Security Review"
+      },
+      "topics": [
+        { "uz": "OAuth", "en": "OAuth" },
+        { "uz": "JWT", "en": "JWT" },
+        { "uz": "So'rovlar chegarasi (rate limiting)", "en": "Rate limiting" },
+        { "uz": "Xavfsizlik tekshiruvi", "en": "Security review" }
+      ],
+      "resources": [
+        {
+          "title": "jwt.io — Introduction to JWT",
+          "type": "documentation",
+          "url": "https://jwt.io/introduction",
+          "free": true,
+          "description": {
+            "uz": "JWT tuzilishi, imzolash algoritmlari va tipik xatolar.",
+            "en": "JWT structure, signing algorithms, and typical mistakes."
+          }
+        },
+        {
+          "title": "OWASP Cheat Sheet Series",
+          "type": "documentation",
+          "url": "https://cheatsheetseries.owasp.org/",
+          "free": true,
+          "description": {
+            "uz": "OAuth, token saqlash va xavfsizlik ko'rigi ro'yxatlari.",
+            "en": "Checklists for OAuth, token storage, and security review."
+          }
+        },
+        {
+          "title": "OWASP Top Ten",
+          "type": "documentation",
+          "url": "https://owasp.org/www-project-top-ten/",
+          "free": true,
+          "description": {
+            "uz": "O'z kodingizni tekshirishda foydalaniladigan mezonlar.",
+            "en": "The criteria to review your own code against."
+          }
+        }
+      ],
+      "practice": [
+        { "uz": "OAuth authorization code oqimini amalga oshiring", "en": "Implement the OAuth authorization code flow" },
+        { "uz": "Access va refresh tokenlarni ajrating", "en": "Separate access and refresh tokens" },
+        { "uz": "Login endpointiga rate limiting qo'ying", "en": "Apply rate limiting to the login endpoint" },
+        { "uz": "O'z loyihangizga xavfsizlik ko'rigini o'tkazing", "en": "Run a security review over your own project" }
+      ],
+      "project": {
+        "id": "project-auth-service",
+        "title": {
+          "uz": "Xavfsiz autentifikatsiya xizmati",
+          "en": "Secure Authentication Service"
+        },
+        "technologies": ["Go", "PostgreSQL", "Redis"],
+        "requirements": [
+          { "label": { "uz": "Argon2 — parollarni xeshlash", "en": "Argon2 — password hashing" } },
+          { "label": { "uz": "Sessiyalar", "en": "Sessions" } },
+          { "label": { "uz": "Refresh tokenlar", "en": "Refresh tokens" } },
+          { "label": { "uz": "RBAC — rollarga asoslangan kirish nazorati", "en": "RBAC — role-based access control" } },
+          { "label": { "uz": "Rate limiting", "en": "Rate limiting" } },
+          { "label": { "uz": "Audit loglar", "en": "Audit logs" } }
+        ]
+      },
+      "hasCheckpoint": true
+    }
+  ]
+}

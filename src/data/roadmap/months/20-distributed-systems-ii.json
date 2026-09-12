@@ -1,0 +1,162 @@
+{
+  "id": "month-20",
+  "order": 20,
+  "title": {
+    "uz": "Taqsimlangan tizimlar II",
+    "en": "Distributed Systems II"
+  },
+  "goal": {
+    "uz": "Xabar navbatlari, hodisaga asoslangan arxitektura, keshlash va taqsimlangan qulflar yordamida kengayuvchan tizim qurishni o'rganish.",
+    "en": "Learn to build a system that scales using message queues, event-driven architecture, caching, and distributed locks."
+  },
+  "weeks": [
+    {
+      "id": "week-77",
+      "order": 1,
+      "monthId": "month-20",
+      "title": { "uz": "Xabar navbatlari va Kafka", "en": "Message Queues and Kafka" },
+      "topics": [
+        { "uz": "Xabar navbatlari", "en": "Message queues" },
+        { "uz": "Kafka tushunchalari", "en": "Kafka concepts" }
+      ],
+      "resources": [
+        {
+          "title": "Apache Kafka documentation",
+          "type": "documentation",
+          "url": "https://kafka.apache.org/documentation/",
+          "free": true,
+          "description": {
+            "uz": "Topic, partition, producer va consumer tushunchalari.",
+            "en": "Topics, partitions, producers, and consumers."
+          }
+        },
+        {
+          "title": "Designing Data-Intensive Applications",
+          "type": "book",
+          "url": "https://dataintensive.net/",
+          "free": false,
+          "description": {
+            "uz": "Xabar oqimlari va loglarga asoslangan brokerlar.",
+            "en": "Message streams and log-based brokers."
+          }
+        }
+      ],
+      "hasCheckpoint": true
+    },
+    {
+      "id": "week-78",
+      "order": 2,
+      "monthId": "month-20",
+      "title": { "uz": "Hodisaga asoslangan arxitektura", "en": "Event-Driven Architecture" },
+      "topics": [
+        { "uz": "Hodisaga asoslangan arxitektura", "en": "Event-driven architecture" }
+      ],
+      "resources": [
+        {
+          "title": "martinfowler.com articles",
+          "type": "documentation",
+          "url": "https://martinfowler.com/architecture/",
+          "free": true,
+          "description": {
+            "uz": "Hodisalar, event sourcing va CQRS haqidagi maqolalar.",
+            "en": "Essays on events, event sourcing, and CQRS."
+          }
+        },
+        {
+          "title": "Apache Kafka documentation",
+          "type": "documentation",
+          "url": "https://kafka.apache.org/documentation/",
+          "free": true,
+          "description": {
+            "uz": "Hodisalar oqimini amalda qurish uchun qo'llanma.",
+            "en": "The guide to building event streams in practice."
+          }
+        }
+      ],
+      "hasCheckpoint": true
+    },
+    {
+      "id": "week-79",
+      "order": 3,
+      "monthId": "month-20",
+      "title": { "uz": "Keshlash va Redis", "en": "Caching and Redis" },
+      "topics": [
+        { "uz": "Keshlash", "en": "Caching" },
+        { "uz": "Redis", "en": "Redis" },
+        { "uz": "Keshni bekor qilish (invalidation)", "en": "Cache invalidation" }
+      ],
+      "resources": [
+        {
+          "title": "Redis documentation",
+          "type": "documentation",
+          "url": "https://redis.io/docs/",
+          "free": true,
+          "description": {
+            "uz": "Ma'lumot turlari, TTL va keshlash namunalari.",
+            "en": "Data types, TTL, and caching patterns."
+          }
+        },
+        {
+          "title": "System Design Primer",
+          "type": "documentation",
+          "url": "https://github.com/donnemartin/system-design-primer",
+          "free": true,
+          "description": {
+            "uz": "Kesh strategiyalari va ularni bekor qilish usullari.",
+            "en": "Cache strategies and invalidation techniques."
+          }
+        }
+      ],
+      "hasCheckpoint": true
+    },
+    {
+      "id": "week-80",
+      "order": 4,
+      "monthId": "month-20",
+      "title": { "uz": "Taqsimlangan qulflar va rate limiting", "en": "Distributed Locks and Rate Limiting" },
+      "topics": [
+        { "uz": "Taqsimlangan qulflar", "en": "Distributed locks" },
+        { "uz": "Rate limiting", "en": "Rate limiting" }
+      ],
+      "resources": [
+        {
+          "title": "Redis documentation",
+          "type": "documentation",
+          "url": "https://redis.io/docs/",
+          "free": true,
+          "description": {
+            "uz": "Taqsimlangan qulflar va rate limiting namunalari.",
+            "en": "Distributed lock and rate limiting patterns."
+          }
+        },
+        {
+          "title": "Docker documentation",
+          "type": "documentation",
+          "url": "https://docs.docker.com/",
+          "free": true,
+          "description": {
+            "uz": "Loyihaning barcha xizmatlarini birga ishga tushirish uchun.",
+            "en": "For running all of the project's services together."
+          }
+        }
+      ],
+      "project": {
+        "id": "project-distributed-url-shortener",
+        "title": {
+          "uz": "Taqsimlangan URL qisqartiruvchi",
+          "en": "Distributed URL Shortener"
+        },
+        "technologies": ["Go", "PostgreSQL", "Redis", "Kafka", "Docker"],
+        "requirements": [
+          { "label": { "uz": "Load Balancer — so'rovlarni taqsimlash", "en": "Load Balancer — spread incoming requests" } },
+          { "label": { "uz": "API — qisqartirish va yo'naltirish", "en": "API — shorten and redirect" } },
+          { "label": { "uz": "Redis — keshlash qatlami", "en": "Redis — the cache layer" } },
+          { "label": { "uz": "PostgreSQL — doimiy saqlash", "en": "PostgreSQL — durable storage" } },
+          { "label": { "uz": "Queue — asinxron ishlarni navbatga qo'yish", "en": "Queue — enqueue asynchronous work" } },
+          { "label": { "uz": "Worker — navbatdagi ishlarni bajarish", "en": "Worker — process the queued work" } }
+        ]
+      },
+      "hasCheckpoint": true
+    }
+  ]
+}

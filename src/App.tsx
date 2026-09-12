@@ -1,11 +1,20 @@
 import { useEffect, useState } from 'react'
 import { Route, Routes, useLocation } from 'react-router-dom'
+import MobileNav from './components/MobileNav'
 import Sidebar from './components/Sidebar'
 import Topbar from './components/Topbar'
 import HomePage from './pages/HomePage'
 import ModulePage from './pages/ModulePage'
 import LessonPage from './pages/LessonPage'
 import NotFoundPage from './pages/NotFoundPage'
+import NotesPage from './pages/roadmap/NotesPage'
+import ProgressPage from './pages/roadmap/ProgressPage'
+import ProjectsPage from './pages/roadmap/ProjectsPage'
+import ResourcesPage from './pages/roadmap/ResourcesPage'
+import RoadmapMonthPage from './pages/roadmap/RoadmapMonthPage'
+import RoadmapPage from './pages/roadmap/RoadmapPage'
+import RoadmapWeekPage from './pages/roadmap/RoadmapWeekPage'
+import TodayPage from './pages/roadmap/TodayPage'
 import { useApp } from './context/AppContext'
 
 const MOBILE_BREAKPOINT = 880
@@ -39,9 +48,19 @@ export default function App() {
             <Route path="/" element={<HomePage />} />
             <Route path="/module/:moduleId" element={<ModulePage />} />
             <Route path="/lesson/:moduleId/:lessonId" element={<LessonPage />} />
+            {/* Part 2 — the 24-month external-resource roadmap. */}
+            <Route path="/roadmap" element={<RoadmapPage />} />
+            <Route path="/roadmap/:monthId" element={<RoadmapMonthPage />} />
+            <Route path="/roadmap/:monthId/:weekId" element={<RoadmapWeekPage />} />
+            <Route path="/today" element={<TodayPage />} />
+            <Route path="/progress" element={<ProgressPage />} />
+            <Route path="/resources" element={<ResourcesPage />} />
+            <Route path="/projects" element={<ProjectsPage />} />
+            <Route path="/notes" element={<NotesPage />} />
             <Route path="*" element={<NotFoundPage />} />
           </Routes>
         </main>
+        <MobileNav />
       </div>
     </div>
   )

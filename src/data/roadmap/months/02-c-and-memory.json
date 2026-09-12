@@ -1,0 +1,214 @@
+{
+  "id": "month-02",
+  "order": 2,
+  "title": {
+    "uz": "C va xotira",
+    "en": "C + Memory"
+  },
+  "goal": {
+    "uz": "C tilida pointerlar, stack va heap xotirasi hamda kompilyatsiya jarayonini o'zlashtirish.",
+    "en": "Master pointers, stack and heap memory, and the compilation process in C."
+  },
+  "book": {
+    "title": "The C Programming Language — K&R",
+    "type": "book",
+    "url": "https://www.oreilly.com/library/view/c-programming-language/9780133086249/",
+    "free": false,
+    "description": {
+      "uz": "C tilining klassik kitobi — oy davomida asosiy manba.",
+      "en": "The classic C book — the main reference for this month."
+    }
+  },
+  "weeks": [
+    {
+      "id": "week-05",
+      "order": 1,
+      "monthId": "month-02",
+      "title": { "uz": "Pointerlar", "en": "Pointers" },
+      "topics": [
+        { "uz": "Pointerlar", "en": "Pointers" },
+        { "uz": "Manzillar", "en": "Addresses" },
+        { "uz": "Dereferensiya", "en": "Dereferencing" },
+        { "uz": "Pointer arifmetikasi", "en": "Pointer arithmetic" }
+      ],
+      "resources": [
+        {
+          "title": "The C Programming Language — K&R",
+          "type": "book",
+          "url": "https://www.oreilly.com/library/view/c-programming-language/9780133086249/",
+          "free": false,
+          "description": {
+            "uz": "Pointerlar va manzillar haqidagi bob.",
+            "en": "The chapter on pointers and addresses."
+          }
+        },
+        {
+          "title": "cppreference — C",
+          "type": "documentation",
+          "url": "https://en.cppreference.com/w/c",
+          "free": true,
+          "description": {
+            "uz": "C tili uchun rasmiy uslubdagi ma'lumotnoma.",
+            "en": "A reference-grade guide to the C language."
+          }
+        }
+      ],
+      "practice": [
+        {
+          "uz": "Pointerlar orqali qiymatlarni o'qish va o'zgartirish mashqlari",
+          "en": "Exercises reading and modifying values through pointers"
+        },
+        {
+          "uz": "Massivni pointer arifmetikasi bilan aylanib chiqing",
+          "en": "Walk an array using pointer arithmetic"
+        }
+      ],
+      "hasCheckpoint": true
+    },
+    {
+      "id": "week-06",
+      "order": 2,
+      "monthId": "month-02",
+      "title": { "uz": "Stack, heap va dinamik xotira", "en": "Stack, Heap, Dynamic Memory" },
+      "topics": [
+        { "uz": "Stack", "en": "Stack" },
+        { "uz": "Heap", "en": "Heap" },
+        { "uz": "malloc", "en": "malloc" },
+        { "uz": "calloc", "en": "calloc" },
+        { "uz": "realloc", "en": "realloc" },
+        { "uz": "free", "en": "free" }
+      ],
+      "resources": [
+        {
+          "title": "Harvard CS50 — Memory",
+          "type": "course",
+          "url": "https://cs50.harvard.edu/x/",
+          "free": true,
+          "description": {
+            "uz": "Xotira, stack va heap haqidagi ma'ruza.",
+            "en": "The lecture on memory, the stack, and the heap."
+          }
+        },
+        {
+          "title": "cppreference — C",
+          "type": "documentation",
+          "url": "https://en.cppreference.com/w/c",
+          "free": true,
+          "description": {
+            "uz": "malloc, calloc, realloc va free funksiyalari ma'lumotnomasi.",
+            "en": "Reference for malloc, calloc, realloc, and free."
+          }
+        }
+      ],
+      "practice": [
+        {
+          "uz": "malloc va free bilan dinamik massiv yarating",
+          "en": "Allocate a dynamic array with malloc and free it"
+        },
+        {
+          "uz": "realloc yordamida massiv hajmini o'zgartiring",
+          "en": "Grow an array with realloc"
+        }
+      ],
+      "hasCheckpoint": true
+    },
+    {
+      "id": "week-07",
+      "order": 3,
+      "monthId": "month-02",
+      "title": { "uz": "Structlar va xotira xatolari", "en": "Structs and Memory Bugs" },
+      "topics": [
+        { "uz": "Structlar", "en": "Structs" },
+        { "uz": "Bog'langan tuzilmalar", "en": "Linked structures" },
+        { "uz": "Dinamik xotira", "en": "Dynamic memory" },
+        { "uz": "Xotira xatolari", "en": "Memory bugs" }
+      ],
+      "resources": [
+        {
+          "title": "Valgrind Documentation",
+          "type": "tool",
+          "url": "https://valgrind.org/docs/",
+          "free": true,
+          "description": {
+            "uz": "Xotira sizishi va noto'g'ri murojaatlarni topish vositasi.",
+            "en": "The tool for finding memory leaks and invalid accesses."
+          }
+        },
+        {
+          "title": "The C Programming Language — K&R",
+          "type": "book",
+          "url": "https://www.oreilly.com/library/view/c-programming-language/9780133086249/",
+          "free": false,
+          "description": {
+            "uz": "Structlar va o'ziga havola qiluvchi tuzilmalar haqidagi bob.",
+            "en": "The chapter on structures and self-referential structures."
+          }
+        }
+      ],
+      "practice": [
+        {
+          "uz": "Struct asosida oddiy bog'langan ro'yxat tuguni yozing",
+          "en": "Write a simple linked list node based on a struct"
+        },
+        {
+          "uz": "Dasturingizni Valgrind ostida ishlatib, sizishlarni tuzating",
+          "en": "Run your program under Valgrind and fix the leaks"
+        }
+      ],
+      "hasCheckpoint": true
+    },
+    {
+      "id": "week-08",
+      "order": 4,
+      "monthId": "month-02",
+      "title": { "uz": "Kompilyatsiya va debugging", "en": "Compilation and Debugging" },
+      "topics": [
+        { "uz": "Kompilyatsiya", "en": "Compilation" },
+        { "uz": "Linking", "en": "Linking" },
+        { "uz": "Debugging", "en": "Debugging" },
+        { "uz": "Segmentation fault", "en": "Segmentation faults" }
+      ],
+      "resources": [
+        {
+          "title": "GDB Documentation",
+          "type": "documentation",
+          "url": "https://sourceware.org/gdb/documentation/",
+          "free": true,
+          "description": {
+            "uz": "GNU debugger bilan dasturni qadam-baqadam tekshirish.",
+            "en": "Stepping through a program with the GNU debugger."
+          }
+        },
+        {
+          "title": "Valgrind Documentation",
+          "type": "tool",
+          "url": "https://valgrind.org/docs/",
+          "free": true,
+          "description": {
+            "uz": "Segmentation fault sabablarini aniqlashda yordam beradi.",
+            "en": "Helps pin down the cause of segmentation faults."
+          }
+        }
+      ],
+      "practice": [
+        {
+          "uz": "Ataylab buzilgan dasturni GDB bilan tuzating",
+          "en": "Debug a deliberately broken program with GDB"
+        }
+      ],
+      "project": {
+        "id": "project-dynamic-array",
+        "title": { "uz": "Dinamik massiv", "en": "Dynamic Array" },
+        "technologies": ["C"],
+        "requirements": [
+          { "label": { "uz": "push() — oxiriga element qo'shish", "en": "push() — append an element" } },
+          { "label": { "uz": "pop() — oxirgi elementni olib tashlash", "en": "pop() — remove the last element" } },
+          { "label": { "uz": "get() — indeks bo'yicha o'qish", "en": "get() — read by index" } },
+          { "label": { "uz": "set() — indeks bo'yicha yozish", "en": "set() — write by index" } },
+          { "label": { "uz": "resize() — sig'imni o'zgartirish", "en": "resize() — change the capacity" } }
+        ]
+      },
+      "hasCheckpoint": true
+    }
+  ]
+}

@@ -95,3 +95,97 @@ export interface LastVisited {
   m: string
   l: string
 }
+
+/* ------------------------------------------------------------------ *
+ * Part 2 — the 24-month external-resource roadmap.
+ * Entirely separate from the in-house module/lesson content above:
+ * different data files, different localStorage keys, different routes.
+ * ------------------------------------------------------------------ */
+
+export type TaskStatus = 'todo' | 'in-progress' | 'completed' | 'skipped'
+
+export type RoadmapTaskType = 'lecture' | 'reading' | 'coding' | 'exercise' | 'project' | 'review'
+
+export type RoadmapResourceType = 'course' | 'book' | 'documentation' | 'tool'
+
+export interface RoadmapResource {
+  title: string
+  type: RoadmapResourceType
+  url: string
+  free: boolean
+  description?: LocalizedText
+}
+
+export interface RoadmapTask {
+  id: string
+  weekId: string
+  day: number
+  title: LocalizedText
+  type: RoadmapTaskType
+  estimatedMinutes: number
+  url?: string
+}
+
+export interface RoadmapRequirement {
+  label: LocalizedText
+}
+
+export interface RoadmapProject {
+  id: string
+  title: LocalizedText
+  technologies: string[]
+  requirements: RoadmapRequirement[]
+}
+
+export interface RoadmapWeek {
+  id: string
+  order: number
+  monthId: string
+  title: LocalizedText
+  topics: LocalizedText[]
+  resources: RoadmapResource[]
+  /** Free-form practice notes from the spec ("3 Easy, 2 Medium on LeetCode"). */
+  practice?: LocalizedText[]
+  project?: RoadmapProject
+  hasCheckpoint: boolean
+}
+
+export interface RoadmapMonth {
+  id: string
+  order: number
+  title: LocalizedText
+  goal: LocalizedText
+  weeks: RoadmapWeek[]
+  book?: RoadmapResource
+  /** Things the learner should be able to explain at the monthly checkpoint. */
+  checkpointItems?: LocalizedText[]
+}
+
+export interface StudySession {
+  id: string
+  taskId?: string
+  startedAt: string
+  endedAt: string
+  durationMinutes: number
+}
+
+export interface WeeklyCheckpoint {
+  understanding: number
+  practice: number
+  confidence: number
+  completedAt: string
+}
+
+export interface MonthlyCheckpoint {
+  theory: number
+  practice: number
+  project: number
+  explanation: number
+  completedAt: string
+}
+
+export interface AlgorithmEntry {
+  id: string
+  category: string
+  date: string
+}

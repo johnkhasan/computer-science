@@ -1,0 +1,201 @@
+{
+  "id": "month-04",
+  "order": 4,
+  "title": {
+    "uz": "Algoritmlar",
+    "en": "Algorithms"
+  },
+  "goal": {
+    "uz": "Murakkablik tahlili, saralash va rekursiv algoritmlarni o'rganib, ularni taqqoslay olish.",
+    "en": "Learn complexity analysis, sorting, and recursive algorithms, and be able to compare them."
+  },
+  "weeks": [
+    {
+      "id": "week-13",
+      "order": 1,
+      "monthId": "month-04",
+      "title": { "uz": "Big-O va murakkablik", "en": "Big-O and Complexity" },
+      "topics": [
+        { "uz": "Big-O", "en": "Big-O" },
+        { "uz": "Vaqt murakkabligi", "en": "Time complexity" },
+        { "uz": "Xotira murakkabligi", "en": "Space complexity" },
+        { "uz": "Eng yaxshi/eng yomon/o'rtacha holat", "en": "Best/worst/average case" }
+      ],
+      "resources": [
+        {
+          "title": "Introduction to Algorithms — CLRS",
+          "type": "book",
+          "url": "https://mitpress.mit.edu/9780262046305/introduction-to-algorithms/",
+          "free": false,
+          "description": {
+            "uz": "Asimptotik tahlil haqidagi boblar.",
+            "en": "The chapters on asymptotic analysis."
+          }
+        },
+        {
+          "title": "LeetCode",
+          "type": "tool",
+          "url": "https://leetcode.com/",
+          "free": true,
+          "description": {
+            "uz": "Haftalik masala yechish platformasi.",
+            "en": "The platform for the weekly problem set."
+          }
+        }
+      ],
+      "practice": [
+        { "uz": "LeetCode: 3 ta Easy, 2 ta Medium", "en": "LeetCode: 3 Easy, 2 Medium" },
+        {
+          "uz": "Yozgan kodlaringizning murakkabligini qo'lda hisoblang",
+          "en": "Work out the complexity of your own code by hand"
+        }
+      ],
+      "hasCheckpoint": true
+    },
+    {
+      "id": "week-14",
+      "order": 2,
+      "monthId": "month-04",
+      "title": { "uz": "Saralash algoritmlari", "en": "Sorting Algorithms" },
+      "topics": [
+        { "uz": "Saralash", "en": "Sorting" },
+        { "uz": "Pufakchali saralash", "en": "Bubble sort" },
+        { "uz": "Tanlash bilan saralash", "en": "Selection sort" },
+        { "uz": "Qo'yish bilan saralash", "en": "Insertion sort" },
+        { "uz": "Merge sort", "en": "Merge sort" },
+        { "uz": "Quick sort", "en": "Quick sort" }
+      ],
+      "resources": [
+        {
+          "title": "Princeton Algorithms",
+          "type": "course",
+          "url": "https://algs4.cs.princeton.edu/",
+          "free": true,
+          "description": {
+            "uz": "Elementar va samarali saralash algoritmlari bo'limi.",
+            "en": "The elementary and efficient sorting sections."
+          }
+        },
+        {
+          "title": "LeetCode",
+          "type": "tool",
+          "url": "https://leetcode.com/",
+          "free": true,
+          "description": {
+            "uz": "Haftalik masala yechish platformasi.",
+            "en": "The platform for the weekly problem set."
+          }
+        }
+      ],
+      "practice": [
+        { "uz": "LeetCode: 3 ta Easy, 2 ta Medium", "en": "LeetCode: 3 Easy, 2 Medium" },
+        {
+          "uz": "Beshta saralash algoritmini ham qo'lda yozing",
+          "en": "Implement all five sorting algorithms by hand"
+        }
+      ],
+      "hasCheckpoint": true
+    },
+    {
+      "id": "week-15",
+      "order": 3,
+      "monthId": "month-04",
+      "title": { "uz": "Binar qidiruv va rekursiya", "en": "Binary Search and Recursion" },
+      "topics": [
+        { "uz": "Binar qidiruv", "en": "Binary search" },
+        { "uz": "Bo'lib tashla va hukmronlik qil", "en": "Divide and conquer" },
+        { "uz": "Rekursiya", "en": "Recursion" }
+      ],
+      "resources": [
+        {
+          "title": "Grokking Algorithms",
+          "type": "book",
+          "url": "https://www.manning.com/books/grokking-algorithms",
+          "free": false,
+          "description": {
+            "uz": "Binar qidiruv va rekursiyani sodda tushuntiruvchi kitob.",
+            "en": "A book that explains binary search and recursion in plain terms."
+          }
+        },
+        {
+          "title": "LeetCode",
+          "type": "tool",
+          "url": "https://leetcode.com/",
+          "free": true,
+          "description": {
+            "uz": "Haftalik masala yechish platformasi.",
+            "en": "The platform for the weekly problem set."
+          }
+        }
+      ],
+      "practice": [
+        { "uz": "LeetCode: 3 ta Easy, 2 ta Medium", "en": "LeetCode: 3 Easy, 2 Medium" },
+        {
+          "uz": "Binar qidiruvni ham iterativ, ham rekursiv yozing",
+          "en": "Write binary search both iteratively and recursively"
+        }
+      ],
+      "hasCheckpoint": true
+    },
+    {
+      "id": "week-16",
+      "order": 4,
+      "monthId": "month-04",
+      "title": { "uz": "Takrorlash va taqqoslash", "en": "Review and Comparison" },
+      "topics": [
+        { "uz": "Takrorlash", "en": "Review" },
+        { "uz": "Algoritmlarni taqqoslash", "en": "Algorithm comparison" },
+        { "uz": "Murakkablik tahlili", "en": "Complexity analysis" }
+      ],
+      "resources": [
+        {
+          "title": "Introduction to Algorithms — CLRS",
+          "type": "book",
+          "url": "https://mitpress.mit.edu/9780262046305/introduction-to-algorithms/",
+          "free": false,
+          "description": {
+            "uz": "Saralash algoritmlarini taqqoslash uchun ma'lumotnoma.",
+            "en": "The reference for comparing sorting algorithms."
+          }
+        },
+        {
+          "title": "LeetCode",
+          "type": "tool",
+          "url": "https://leetcode.com/",
+          "free": true,
+          "description": {
+            "uz": "Haftalik masala yechish platformasi.",
+            "en": "The platform for the weekly problem set."
+          }
+        }
+      ],
+      "practice": [
+        { "uz": "LeetCode: 3 ta Easy, 2 ta Medium", "en": "LeetCode: 3 Easy, 2 Medium" },
+        {
+          "uz": "Har bir saralash algoritmining murakkabligini jadvalga tushiring",
+          "en": "Tabulate the complexity of every sorting algorithm you wrote"
+        }
+      ],
+      "project": {
+        "id": "project-sorting-visualizer",
+        "title": { "uz": "Saralash vizualizatori", "en": "Sorting Visualizer" },
+        "technologies": ["JavaScript", "HTML", "CSS"],
+        "requirements": [
+          {
+            "label": {
+              "uz": "Saralash qadamlarini vizual ko'rsatish",
+              "en": "Show the sorting steps visually"
+            }
+          },
+          {
+            "label": {
+              "uz": "Bir nechta saralash algoritmini tanlash imkoniyati",
+              "en": "Let the user pick among several sorting algorithms"
+            }
+          }
+        ]
+      },
+      "hasCheckpoint": true
+    }
+  ]
+}

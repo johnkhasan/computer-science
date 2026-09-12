@@ -1,0 +1,159 @@
+{
+  "id": "month-10",
+  "order": 10,
+  "title": {
+    "uz": "Kompyuter arxitekturasi",
+    "en": "Computer Architecture"
+  },
+  "goal": {
+    "uz": "Xotira, CPU arxitekturasi va assembly bir-biriga qanday bog'lanib to'liq kompyuterni hosil qilishini tushunish.",
+    "en": "Understand how memory, CPU architecture, and assembly fit together into a complete computer."
+  },
+  "weeks": [
+    {
+      "id": "week-37",
+      "order": 1,
+      "monthId": "month-10",
+      "title": { "uz": "Xotira va registrlar", "en": "Memory and Registers" },
+      "topics": [
+        { "uz": "Xotira", "en": "Memory" },
+        { "uz": "RAM", "en": "RAM" },
+        { "uz": "Registrlar", "en": "Registers" }
+      ],
+      "resources": [
+        {
+          "title": "Nand2Tetris",
+          "type": "course",
+          "url": "https://www.nand2tetris.org/",
+          "free": true,
+          "description": {
+            "uz": "Registrlar va RAM ni qurish loyihasi.",
+            "en": "The project that builds registers and RAM."
+          }
+        }
+      ],
+      "hasCheckpoint": true
+    },
+    {
+      "id": "week-38",
+      "order": 2,
+      "monthId": "month-10",
+      "title": {
+        "uz": "CPU arxitekturasi va buyruq sikli",
+        "en": "CPU Architecture and the Instruction Cycle"
+      },
+      "topics": [
+        { "uz": "CPU arxitekturasi", "en": "CPU architecture" },
+        { "uz": "Buyruq sikli", "en": "Instruction cycle" }
+      ],
+      "resources": [
+        {
+          "title": "Nand2Tetris",
+          "type": "course",
+          "url": "https://www.nand2tetris.org/",
+          "free": true,
+          "description": {
+            "uz": "CPU va buyruqlarning bajarilish sikli bo'limi.",
+            "en": "The unit on the CPU and the fetch-execute cycle."
+          }
+        },
+        {
+          "title": "The Elements of Computing Systems",
+          "type": "book",
+          "url": "https://mitpress.mit.edu/9780262539807/the-elements-of-computing-systems/",
+          "free": false,
+          "description": {
+            "uz": "Kompyuter arxitekturasi boblari.",
+            "en": "The chapters on computer architecture."
+          }
+        }
+      ],
+      "hasCheckpoint": true
+    },
+    {
+      "id": "week-39",
+      "order": 3,
+      "monthId": "month-10",
+      "title": { "uz": "Assembly va mashina tili", "en": "Assembly and Machine Language" },
+      "topics": [
+        { "uz": "Assembly", "en": "Assembly" },
+        { "uz": "Mashina tili", "en": "Machine language" }
+      ],
+      "resources": [
+        {
+          "title": "Nand2Tetris",
+          "type": "course",
+          "url": "https://www.nand2tetris.org/",
+          "free": true,
+          "description": {
+            "uz": "Assembly dasturlash va assembler bo'limi.",
+            "en": "The unit on assembly programming and the assembler."
+          }
+        }
+      ],
+      "hasCheckpoint": true
+    },
+    {
+      "id": "week-40",
+      "order": 4,
+      "monthId": "month-10",
+      "title": {
+        "uz": "Kompyuter qurilishini takrorlash",
+        "en": "Computer Construction Review"
+      },
+      "topics": [
+        {
+          "uz": "Kompyuter qurilishini takrorlash",
+          "en": "Computer construction review"
+        }
+      ],
+      "resources": [
+        {
+          "title": "Nand2Tetris",
+          "type": "course",
+          "url": "https://www.nand2tetris.org/",
+          "free": true,
+          "description": {
+            "uz": "Apparat qismiga oid loyihalarni yakunlash.",
+            "en": "Wrapping up the hardware projects."
+          }
+        }
+      ],
+      "project": {
+        "id": "project-nand2tetris",
+        "title": {
+          "uz": "Nand2Tetris apparat loyihalari",
+          "en": "Nand2Tetris Hardware Projects"
+        },
+        "technologies": ["HDL", "Nand2Tetris"],
+        "requirements": [
+          {
+            "label": {
+              "uz": "NAND asosida asosiy mantiqiy elementlarni qurish",
+              "en": "Build the basic logic gates from NAND"
+            }
+          },
+          {
+            "label": {
+              "uz": "Arifmetik qismlar va ALU ni qurish",
+              "en": "Build the arithmetic chips and the ALU"
+            }
+          },
+          {
+            "label": {
+              "uz": "Registrlar va RAM ni qurish",
+              "en": "Build the registers and RAM"
+            }
+          },
+          {
+            "label": {
+              "uz": "CPU va to'liq kompyuterni yig'ish",
+              "en": "Assemble the CPU and the complete computer"
+            }
+          }
+        ]
+      },
+      "hasCheckpoint": true
+    }
+  ]
+}

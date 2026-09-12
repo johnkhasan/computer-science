@@ -1,0 +1,159 @@
+{
+  "id": "month-16",
+  "order": 16,
+  "title": {
+    "uz": "Ma'lumotlar bazalari II",
+    "en": "Databases II"
+  },
+  "goal": {
+    "uz": "Indekslar, so'rov optimizatsiyasi, replikatsiya va sharding orqali ma'lumotlar bazasini katta yuklamaga tayyorlashni o'rganish.",
+    "en": "Learn to scale a database with indexes, query optimization, replication, and sharding."
+  },
+  "book": {
+    "title": "Database System Concepts",
+    "type": "book",
+    "url": "https://db-book.com/",
+    "free": false,
+    "description": {
+      "uz": "Ma'lumotlar bazasi ichki tuzilishi bo'yicha klassik darslik.",
+      "en": "The classic textbook on database internals."
+    }
+  },
+  "weeks": [
+    {
+      "id": "week-61",
+      "order": 1,
+      "monthId": "month-16",
+      "title": { "uz": "Indekslar", "en": "Indexes" },
+      "topics": [
+        { "uz": "Indekslar", "en": "Indexes" },
+        { "uz": "B-daraxtlar", "en": "B-Trees" },
+        { "uz": "Hash indekslar", "en": "Hash indexes" }
+      ],
+      "resources": [
+        {
+          "title": "PostgreSQL documentation",
+          "type": "documentation",
+          "url": "https://www.postgresql.org/docs/",
+          "free": true,
+          "description": {
+            "uz": "Indeks turlari va ularni qachon ishlatish haqidagi rasmiy bo'lim.",
+            "en": "The official chapter on index types and when to use each one."
+          }
+        },
+        {
+          "title": "Database System Concepts",
+          "type": "book",
+          "url": "https://db-book.com/",
+          "free": false,
+          "description": {
+            "uz": "B-daraxt va hash indekslarning ichki tuzilishi.",
+            "en": "The internal structure of B-tree and hash indexes."
+          }
+        }
+      ],
+      "hasCheckpoint": true
+    },
+    {
+      "id": "week-62",
+      "order": 2,
+      "monthId": "month-16",
+      "title": { "uz": "So'rov optimizatsiyasi", "en": "Query Optimization" },
+      "topics": [
+        { "uz": "So'rov optimizatsiyasi", "en": "Query optimization" },
+        { "uz": "EXPLAIN", "en": "EXPLAIN" }
+      ],
+      "resources": [
+        {
+          "title": "PostgreSQL documentation",
+          "type": "documentation",
+          "url": "https://www.postgresql.org/docs/",
+          "free": true,
+          "description": {
+            "uz": "EXPLAIN va rejalashtiruvchi (planner) ishlash tartibi.",
+            "en": "How EXPLAIN works and how the planner chooses a plan."
+          }
+        },
+        {
+          "title": "Database System Concepts",
+          "type": "book",
+          "url": "https://db-book.com/",
+          "free": false,
+          "description": {
+            "uz": "So'rovlarni qayta ishlash va narx asosidagi optimizatsiya.",
+            "en": "Query processing and cost-based optimization."
+          }
+        }
+      ],
+      "hasCheckpoint": true
+    },
+    {
+      "id": "week-63",
+      "order": 3,
+      "monthId": "month-16",
+      "title": { "uz": "Replikatsiya", "en": "Replication" },
+      "topics": [{ "uz": "Replikatsiya", "en": "Replication" }],
+      "resources": [
+        {
+          "title": "PostgreSQL documentation",
+          "type": "documentation",
+          "url": "https://www.postgresql.org/docs/",
+          "free": true,
+          "description": {
+            "uz": "Streaming va mantiqiy replikatsiyani sozlash.",
+            "en": "Setting up streaming and logical replication."
+          }
+        }
+      ],
+      "hasCheckpoint": true
+    },
+    {
+      "id": "week-64",
+      "order": 4,
+      "monthId": "month-16",
+      "title": { "uz": "Partitsiyalash va sharding", "en": "Partitioning and Sharding" },
+      "topics": [
+        { "uz": "Partitsiyalash", "en": "Partitioning" },
+        { "uz": "Sharding", "en": "Sharding" }
+      ],
+      "resources": [
+        {
+          "title": "PostgreSQL documentation",
+          "type": "documentation",
+          "url": "https://www.postgresql.org/docs/",
+          "free": true,
+          "description": {
+            "uz": "Jadvalni partitsiyalash va deklarativ partitsiyalar.",
+            "en": "Table partitioning and declarative partitions."
+          }
+        },
+        {
+          "title": "Database System Concepts",
+          "type": "book",
+          "url": "https://db-book.com/",
+          "free": false,
+          "description": {
+            "uz": "Ma'lumotni tugunlar orasida taqsimlash yondashuvlari.",
+            "en": "Approaches to distributing data across nodes."
+          }
+        }
+      ],
+      "project": {
+        "id": "project-postgresql-app",
+        "title": {
+          "uz": "Ishlab chiqarish darajasidagi PostgreSQL ilovasi",
+          "en": "Production-Style PostgreSQL Application"
+        },
+        "technologies": ["PostgreSQL", "SQL"],
+        "requirements": [
+          { "label": { "uz": "Sxema — jadvallar va bog'lanishlar", "en": "Schema — tables and relationships" } },
+          { "label": { "uz": "Indekslar — tanlov va asoslash", "en": "Indexes — chosen and justified" } },
+          { "label": { "uz": "Tranzaksiyalar", "en": "Transactions" } },
+          { "label": { "uz": "So'rov rejalari (query plans)", "en": "Query plans" } },
+          { "label": { "uz": "Unumdorlikni hujjatlashtirish", "en": "Performance documentation" } }
+        ]
+      },
+      "hasCheckpoint": true
+    }
+  ]
+}

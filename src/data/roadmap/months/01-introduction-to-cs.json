@@ -1,0 +1,183 @@
+{
+  "id": "month-01",
+  "order": 1,
+  "title": {
+    "uz": "Kompyuter fanlariga kirish",
+    "en": "Introduction to Computer Science"
+  },
+  "goal": {
+    "uz": "Computer Science qanday fikrlashga asoslanganini tushunish.",
+    "en": "Understand the way of thinking that computer science is built on."
+  },
+  "checkpointItems": [
+    { "uz": "Algoritm", "en": "Algorithm" },
+    { "uz": "O'zgaruvchi", "en": "Variable" },
+    { "uz": "Funksiya", "en": "Function" },
+    { "uz": "Massiv", "en": "Array" },
+    { "uz": "Pointer", "en": "Pointer" },
+    { "uz": "Chiziqli qidiruv", "en": "Linear search" },
+    { "uz": "Binar qidiruv", "en": "Binary search" }
+  ],
+  "weeks": [
+    {
+      "id": "week-01",
+      "order": 1,
+      "monthId": "month-01",
+      "title": { "uz": "Hisoblash", "en": "Computation" },
+      "topics": [
+        { "uz": "Computer Science nima?", "en": "What is Computer Science?" },
+        { "uz": "Hisoblash (computation)", "en": "Computation" },
+        { "uz": "Algoritmlar", "en": "Algorithms" },
+        { "uz": "Muammo yechish", "en": "Problem solving" },
+        { "uz": "Abstraksiya", "en": "Abstraction" },
+        { "uz": "Dasturlash tillari", "en": "Programming languages" }
+      ],
+      "resources": [
+        {
+          "title": "Harvard CS50 — Week 0",
+          "type": "course",
+          "url": "https://cs50.harvard.edu/x/",
+          "free": true,
+          "description": {
+            "uz": "CS50 ning kirish ma'ruzasi: hisoblash, ikkilik sanoq va algoritmlar.",
+            "en": "The CS50 introductory lecture: computation, binary, and algorithms."
+          }
+        },
+        {
+          "title": "OSSU Computer Science",
+          "type": "course",
+          "url": "https://github.com/ossu/computer-science",
+          "free": true,
+          "description": {
+            "uz": "Ochiq manbali CS ta'lim yo'nalishi — qo'shimcha ma'lumot uchun.",
+            "en": "The open-source CS curriculum, useful as a reference track."
+          }
+        }
+      ],
+      "practice": [
+        { "uz": "5 ta algoritmik fikrlash mashqi", "en": "5 algorithmic thinking exercises" },
+        { "uz": "3 ta oddiy dasturlash masalasi", "en": "3 simple programming problems" },
+        {
+          "uz": "Yozma javob: \"Computer Science nima?\" va \"Algoritm nima?\"",
+          "en": "Written deliverable: explain \"What is Computer Science?\" and \"What is an algorithm?\""
+        }
+      ],
+      "hasCheckpoint": true
+    },
+    {
+      "id": "week-02",
+      "order": 2,
+      "monthId": "month-01",
+      "title": { "uz": "C asoslari", "en": "C Fundamentals" },
+      "topics": [
+        { "uz": "C sintaksisi", "en": "C syntax" },
+        { "uz": "O'zgaruvchilar", "en": "Variables" },
+        { "uz": "Tiplar", "en": "Types" },
+        { "uz": "Shartlar", "en": "Conditions" },
+        { "uz": "Sikllar", "en": "Loops" },
+        { "uz": "Funksiyalar", "en": "Functions" }
+      ],
+      "resources": [
+        {
+          "title": "Harvard CS50 — C",
+          "type": "course",
+          "url": "https://cs50.harvard.edu/x/",
+          "free": true,
+          "description": {
+            "uz": "CS50 ning C tiliga bag'ishlangan haftalari.",
+            "en": "The CS50 weeks devoted to the C language."
+          }
+        }
+      ],
+      "practice": [
+        { "uz": "Kalkulyator yozing", "en": "Write a calculator" },
+        { "uz": "Son topish o'yinini yozing", "en": "Write a number guessing game" },
+        { "uz": "Harorat konvertorini yozing", "en": "Write a temperature converter" },
+        { "uz": "Oddiy CLI menyu yozing", "en": "Write a simple CLI menu" }
+      ],
+      "hasCheckpoint": true
+    },
+    {
+      "id": "week-03",
+      "order": 3,
+      "monthId": "month-01",
+      "title": {
+        "uz": "Massivlar, satrlar, xotiraga kirish",
+        "en": "Arrays, Strings, Memory Introduction"
+      },
+      "topics": [
+        { "uz": "Massivlar", "en": "Arrays" },
+        { "uz": "Satrlar", "en": "Strings" },
+        { "uz": "Belgilar massivi", "en": "Character arrays" },
+        { "uz": "Xotira asoslari", "en": "Memory basics" },
+        { "uz": "Pointerlarga kirish", "en": "Pointers introduction" }
+      ],
+      "resources": [
+        {
+          "title": "Harvard CS50 — Arrays",
+          "type": "course",
+          "url": "https://cs50.harvard.edu/x/",
+          "free": true,
+          "description": {
+            "uz": "Massivlar, satrlar va xotira haqidagi ma'ruza.",
+            "en": "The lecture covering arrays, strings, and memory."
+          }
+        }
+      ],
+      "practice": [
+        { "uz": "Satrni teskari aylantiring", "en": "Reverse a string" },
+        { "uz": "Belgilarni sanang", "en": "Count characters" },
+        { "uz": "Eng katta/kichik elementni toping", "en": "Find max/min" },
+        {
+          "uz": "Oddiy satr utilitalarini yozing",
+          "en": "Implement simple string utilities"
+        }
+      ],
+      "hasCheckpoint": true
+    },
+    {
+      "id": "week-04",
+      "order": 4,
+      "monthId": "month-01",
+      "title": { "uz": "Algoritmlar + takrorlash", "en": "Algorithms + Review" },
+      "topics": [
+        { "uz": "Chiziqli qidiruv", "en": "Linear search" },
+        { "uz": "Binar qidiruv", "en": "Binary search" },
+        { "uz": "Saralashga kirish", "en": "Sorting introduction" },
+        { "uz": "Big-O intuitsiyasi", "en": "Big-O intuition" }
+      ],
+      "resources": [
+        {
+          "title": "Harvard CS50 — Algorithms",
+          "type": "course",
+          "url": "https://cs50.harvard.edu/x/",
+          "free": true,
+          "description": {
+            "uz": "Qidiruv, saralash va murakkablik haqidagi ma'ruza.",
+            "en": "The lecture on searching, sorting, and complexity."
+          }
+        }
+      ],
+      "practice": [
+        {
+          "uz": "Chiziqli va binar qidiruvni qo'lda yozing",
+          "en": "Implement linear and binary search by hand"
+        }
+      ],
+      "project": {
+        "id": "project-cli-task-manager",
+        "title": { "uz": "CLI Task Manager", "en": "CLI Task Manager" },
+        "technologies": ["C"],
+        "requirements": [
+          { "label": { "uz": "add — vazifa qo'shish", "en": "add — create a task" } },
+          { "label": { "uz": "list — vazifalarni ko'rsatish", "en": "list — show tasks" } },
+          { "label": { "uz": "complete — bajarilgan deb belgilash", "en": "complete — mark a task done" } },
+          { "label": { "uz": "delete — vazifani o'chirish", "en": "delete — remove a task" } },
+          { "label": { "uz": "save — faylga saqlash", "en": "save — write to a file" } },
+          { "label": { "uz": "load — fayldan o'qish", "en": "load — read from a file" } }
+        ]
+      },
+      "hasCheckpoint": true
+    }
+  ]
+}

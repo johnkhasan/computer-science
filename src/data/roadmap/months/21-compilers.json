@@ -1,0 +1,232 @@
+{
+  "id": "month-21",
+  "order": 21,
+  "title": {
+    "uz": "Kompilyatorlar",
+    "en": "Compilers"
+  },
+  "goal": {
+    "uz": "Dasturlash tili matndan bajariladigan kodga qanday aylanishini o'z tilingizni yozib tushunish.",
+    "en": "Understand how a programming language turns from text into running code by building your own."
+  },
+  "book": {
+    "title": "Crafting Interpreters",
+    "type": "book",
+    "url": "https://craftinginterpreters.com/",
+    "free": true,
+    "description": {
+      "uz": "Interpretator va bytecode virtual mashinasini noldan quradigan asosiy kitob.",
+      "en": "The core book that builds an interpreter and a bytecode virtual machine from scratch."
+    }
+  },
+  "weeks": [
+    {
+      "id": "week-81",
+      "order": 1,
+      "monthId": "month-21",
+      "title": {
+        "uz": "Til tushunchalari va leksik tahlil",
+        "en": "Language Concepts and Lexing"
+      },
+      "topics": [
+        { "uz": "Dasturlash tili tushunchalari", "en": "Programming language concepts" },
+        { "uz": "Leksik tahlil (lexing)", "en": "Lexing" }
+      ],
+      "resources": [
+        {
+          "title": "Crafting Interpreters",
+          "type": "book",
+          "url": "https://craftinginterpreters.com/",
+          "free": true,
+          "description": {
+            "uz": "Skanerlash bo'limi: manba matnini tokenlarga ajratish.",
+            "en": "The scanning chapters: turning source text into tokens."
+          }
+        },
+        {
+          "title": "Writing an Interpreter in Go",
+          "type": "book",
+          "url": "https://interpreterbook.com/",
+          "free": false,
+          "description": {
+            "uz": "Go tilida lekser yozishning bosqichma-bosqich bayoni.",
+            "en": "A step-by-step account of writing a lexer in Go."
+          }
+        }
+      ],
+      "practice": [
+        { "uz": "Sonlar va identifikatorlar uchun lekser yozing", "en": "Write a lexer for numbers and identifiers" },
+        { "uz": "Operator va ajratuvchi tokenlarni qo'shing", "en": "Add operator and delimiter tokens" },
+        { "uz": "Token oqimini chop etuvchi test yozing", "en": "Write a test that prints the token stream" }
+      ],
+      "hasCheckpoint": true
+    },
+    {
+      "id": "week-82",
+      "order": 2,
+      "monthId": "month-21",
+      "title": {
+        "uz": "Grammatika, parsing va AST",
+        "en": "Grammar, Parsing, and the AST"
+      },
+      "topics": [
+        { "uz": "Parsing", "en": "Parsing" },
+        { "uz": "Grammatika", "en": "Grammar" },
+        { "uz": "Abstrakt sintaksis daraxti (AST)", "en": "Abstract syntax tree (AST)" }
+      ],
+      "resources": [
+        {
+          "title": "Crafting Interpreters",
+          "type": "book",
+          "url": "https://craftinginterpreters.com/",
+          "free": true,
+          "description": {
+            "uz": "Grammatika, rekursiv tushuvchi parser va AST tugunlari.",
+            "en": "Grammar, the recursive descent parser, and AST nodes."
+          }
+        },
+        {
+          "title": "Writing an Interpreter in Go",
+          "type": "book",
+          "url": "https://interpreterbook.com/",
+          "free": false,
+          "description": {
+            "uz": "Pratt parsing va ifodalar ustuvorligi bilan ishlash.",
+            "en": "Pratt parsing and handling expression precedence."
+          }
+        }
+      ],
+      "practice": [
+        { "uz": "Ifodalar uchun grammatika yozing", "en": "Write a grammar for expressions" },
+        { "uz": "Rekursiv tushuvchi parser quring", "en": "Build a recursive descent parser" },
+        { "uz": "AST ni matn ko'rinishida chop eting", "en": "Print the AST in text form" }
+      ],
+      "hasCheckpoint": true
+    },
+    {
+      "id": "week-83",
+      "order": 3,
+      "monthId": "month-21",
+      "title": {
+        "uz": "Semantik tahlil va interpretator",
+        "en": "Semantic Analysis and the Interpreter"
+      },
+      "topics": [
+        { "uz": "Semantik tahlil", "en": "Semantic analysis" },
+        { "uz": "Interpretator", "en": "Interpreter" }
+      ],
+      "resources": [
+        {
+          "title": "Crafting Interpreters",
+          "type": "book",
+          "url": "https://craftinginterpreters.com/",
+          "free": true,
+          "description": {
+            "uz": "Nomlarni bog'lash, qamrov (scope) va daraxt bo'ylab hisoblash.",
+            "en": "Name resolution, scope, and tree-walking evaluation."
+          }
+        },
+        {
+          "title": "LLVM Documentation",
+          "type": "documentation",
+          "url": "https://llvm.org/docs/",
+          "free": true,
+          "description": {
+            "uz": "Haqiqiy kompilyator infratuzilmasi semantikani qanday tekshirishi haqida.",
+            "en": "How a real compiler infrastructure checks and lowers semantics."
+          }
+        }
+      ],
+      "practice": [
+        { "uz": "Qamrov va muhit (environment) tuzilmasini yozing", "en": "Implement scopes and an environment structure" },
+        { "uz": "Daraxt bo'ylab yuruvchi interpretator yozing", "en": "Write a tree-walking interpreter" },
+        { "uz": "Aniq xato xabarlarini qo'shing", "en": "Add precise error messages" }
+      ],
+      "hasCheckpoint": true
+    },
+    {
+      "id": "week-84",
+      "order": 4,
+      "monthId": "month-21",
+      "title": {
+        "uz": "Bytecode va virtual mashina",
+        "en": "Bytecode and the Virtual Machine"
+      },
+      "topics": [
+        { "uz": "Bytecode", "en": "Bytecode" },
+        { "uz": "Virtual mashina", "en": "Virtual machine" }
+      ],
+      "resources": [
+        {
+          "title": "Crafting Interpreters",
+          "type": "book",
+          "url": "https://craftinginterpreters.com/",
+          "free": true,
+          "description": {
+            "uz": "Bytecode kompilyatori va stack asosidagi virtual mashina.",
+            "en": "The bytecode compiler and the stack-based virtual machine."
+          }
+        },
+        {
+          "title": "LLVM Documentation",
+          "type": "documentation",
+          "url": "https://llvm.org/docs/",
+          "free": true,
+          "description": {
+            "uz": "Oraliq ko'rinish va kod generatsiyasini taqqoslash uchun.",
+            "en": "For comparing intermediate representations and code generation."
+          }
+        }
+      ],
+      "practice": [
+        { "uz": "Oddiy komandalar to'plamini loyihalang", "en": "Design a small instruction set" },
+        { "uz": "AST ni bytecode ga kompilyatsiya qiling", "en": "Compile the AST down to bytecode" },
+        { "uz": "Stack asosidagi VM ni yozing", "en": "Write a stack-based VM" }
+      ],
+      "project": {
+        "id": "project-javohirlang",
+        "title": { "uz": "JavohirLang", "en": "JavohirLang" },
+        "technologies": ["Go", "C"],
+        "requirements": [
+          {
+            "label": {
+              "uz": "Lekser — manba matnini tokenlarga ajratish",
+              "en": "Lexer — split source text into tokens"
+            }
+          },
+          {
+            "label": {
+              "uz": "Parser va AST — grammatikadan sintaksis daraxti qurish",
+              "en": "Parser and AST — build a syntax tree from the grammar"
+            }
+          },
+          {
+            "label": {
+              "uz": "Semantik tahlil — o'zgaruvchilar va qamrovni tekshirish",
+              "en": "Semantic analysis — check variables and scope"
+            }
+          },
+          {
+            "label": {
+              "uz": "Interpretator — ifoda va buyruqlarni hisoblash",
+              "en": "Interpreter — evaluate expressions and statements"
+            }
+          },
+          {
+            "label": {
+              "uz": "Bytecode va VM — kompilyatsiya qilib virtual mashinada bajarish",
+              "en": "Bytecode and VM — compile and run on a virtual machine"
+            }
+          },
+          {
+            "label": {
+              "uz": "`let x = 10; let y = 20; print(x + y);` dasturi 30 chiqarsin",
+              "en": "The program `let x = 10; let y = 20; print(x + y);` must output 30"
+            }
+          }
+        ]
+      },
+      "hasCheckpoint": true
+    }
+  ]
+}

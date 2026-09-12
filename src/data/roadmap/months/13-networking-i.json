@@ -1,0 +1,183 @@
+{
+  "id": "month-13",
+  "order": 13,
+  "title": {
+    "uz": "Tarmoqlar I",
+    "en": "Networking I"
+  },
+  "goal": {
+    "uz": "Tarmoqlar qanday qatlamlarga bo'linishini va ma'lumot bir mashinadan boshqasiga qanday yetib borishini tushunish.",
+    "en": "Understand how networks are layered and how data actually travels from one machine to another."
+  },
+  "book": {
+    "title": "Computer Networking: A Top-Down Approach",
+    "type": "book",
+    "url": "https://gaia.cs.umass.edu/kurose_ross/index.php",
+    "free": false,
+    "description": {
+      "uz": "Kurose va Ross darsligi — tarmoqlarni ilovadan pastga qarab tushuntiradi.",
+      "en": "The Kurose and Ross textbook, which explains networking from the application layer downwards."
+    }
+  },
+  "weeks": [
+    {
+      "id": "week-49",
+      "order": 1,
+      "monthId": "month-13",
+      "title": { "uz": "Tarmoq asoslari va qatlamlar", "en": "Network Fundamentals and Layering" },
+      "topics": [
+        { "uz": "Tarmoq asoslari", "en": "Network fundamentals" },
+        { "uz": "OSI modeli", "en": "OSI model" },
+        { "uz": "TCP/IP modeli", "en": "TCP/IP model" },
+        { "uz": "Ethernet", "en": "Ethernet" }
+      ],
+      "resources": [
+        {
+          "title": "Computer Networking: A Top-Down Approach",
+          "type": "book",
+          "url": "https://gaia.cs.umass.edu/kurose_ross/index.php",
+          "free": false,
+          "description": {
+            "uz": "Kirish bobi: qatlamlar, protokollar va paketlarning kechikishi.",
+            "en": "The opening chapter: layers, protocols, and where packet delay comes from."
+          }
+        },
+        {
+          "title": "MIT OpenCourseWare",
+          "type": "course",
+          "url": "https://ocw.mit.edu/",
+          "free": true,
+          "description": {
+            "uz": "Kompyuter tarmoqlari bo'yicha ma'ruzalar — kitobga qo'shimcha.",
+            "en": "Computer networks lectures to complement the book."
+          }
+        }
+      ],
+      "practice": [
+        {
+          "uz": "Brauzerdan serverga so'rov borishida qatlamlar qanday o'ralishini chizing",
+          "en": "Diagram how a browser request is encapsulated layer by layer on its way to a server"
+        },
+        {
+          "uz": "OSI va TCP/IP qatlamlarini yonma-yon jadvalga solishtiring",
+          "en": "Put the OSI and TCP/IP layers side by side in a table"
+        }
+      ],
+      "hasCheckpoint": true
+    },
+    {
+      "id": "week-50",
+      "order": 2,
+      "monthId": "month-13",
+      "title": { "uz": "IP, MAC va marshrutlash", "en": "IP, MAC, and Routing" },
+      "topics": [
+        { "uz": "IP protokoli", "en": "IP" },
+        { "uz": "MAC manzillar", "en": "MAC addresses" },
+        { "uz": "ARP", "en": "ARP" },
+        { "uz": "Marshrutlash", "en": "Routing" }
+      ],
+      "resources": [
+        {
+          "title": "Computer Networking: A Top-Down Approach",
+          "type": "book",
+          "url": "https://gaia.cs.umass.edu/kurose_ross/index.php",
+          "free": false,
+          "description": {
+            "uz": "Tarmoq va kanal qatlamlari boblari: IP adreslash, marshrutlash, ARP.",
+            "en": "The network and link layer chapters: IP addressing, routing, and ARP."
+          }
+        }
+      ],
+      "practice": [
+        {
+          "uz": "Berilgan tarmoq uchun subnet maskasi va manzillar diapazonini hisoblang",
+          "en": "Work out the subnet mask and address range for a given network"
+        },
+        {
+          "uz": "traceroute bilan paket yo'lini kuzating va har bir hop nimani bildirishini yozing",
+          "en": "Follow a packet with traceroute and write down what each hop means"
+        }
+      ],
+      "hasCheckpoint": true
+    },
+    {
+      "id": "week-51",
+      "order": 3,
+      "monthId": "month-13",
+      "title": { "uz": "TCP, UDP va soketlar", "en": "TCP, UDP, and Sockets" },
+      "topics": [
+        { "uz": "TCP", "en": "TCP" },
+        { "uz": "UDP", "en": "UDP" },
+        { "uz": "Portlar", "en": "Ports" },
+        { "uz": "Soketlar", "en": "Sockets" }
+      ],
+      "resources": [
+        {
+          "title": "Computer Networking: A Top-Down Approach",
+          "type": "book",
+          "url": "https://gaia.cs.umass.edu/kurose_ross/index.php",
+          "free": false,
+          "description": {
+            "uz": "Transport qatlami: ishonchli yetkazish, oqim va tirbandlik nazorati.",
+            "en": "The transport layer: reliable delivery, flow control, and congestion control."
+          }
+        },
+        {
+          "title": "Linux man pages",
+          "type": "documentation",
+          "url": "https://man7.org/linux/man-pages/",
+          "free": true,
+          "description": {
+            "uz": "socket, bind, listen, accept va connect chaqiruvlari.",
+            "en": "The socket, bind, listen, accept, and connect calls."
+          }
+        }
+      ],
+      "practice": [
+        {
+          "uz": "TCP soketlari ustida echo server va mijoz yozing",
+          "en": "Write an echo server and client over TCP sockets"
+        },
+        {
+          "uz": "Xuddi shu narsani UDP da yozing va farqini tushuntiring",
+          "en": "Write the same thing over UDP and explain the difference"
+        }
+      ],
+      "hasCheckpoint": true
+    },
+    {
+      "id": "week-52",
+      "order": 4,
+      "monthId": "month-13",
+      "title": { "uz": "DNS, DHCP va NAT", "en": "DNS, DHCP, and NAT" },
+      "topics": [
+        { "uz": "DNS", "en": "DNS" },
+        { "uz": "DHCP", "en": "DHCP" },
+        { "uz": "NAT", "en": "NAT" }
+      ],
+      "resources": [
+        {
+          "title": "Computer Networking: A Top-Down Approach",
+          "type": "book",
+          "url": "https://gaia.cs.umass.edu/kurose_ross/index.php",
+          "free": false,
+          "description": {
+            "uz": "DNS ierarxiyasi hamda DHCP va NAT ishlash tartibi.",
+            "en": "The DNS hierarchy plus how DHCP and NAT operate."
+          }
+        }
+      ],
+      "practice": [
+        {
+          "uz": "dig bilan domenni bosqichma-bosqich hal qiling va javoblarni izohlang",
+          "en": "Resolve a domain step by step with dig and interpret the answers"
+        },
+        {
+          "uz": "Uy routeringiz NAT orqali manzillarni qanday tarjima qilishini tushuntiring",
+          "en": "Explain how your home router translates addresses through NAT"
+        }
+      ],
+      "hasCheckpoint": true
+    }
+  ]
+}

@@ -1,0 +1,192 @@
+{
+  "id": "month-23",
+  "order": 23,
+  "title": {
+    "uz": "Murakkab algoritmlar + tizim dizayni",
+    "en": "Advanced Algorithms + System Design"
+  },
+  "goal": {
+    "uz": "Murakkab algoritmlarni va katta tizimlar qanday loyihalanishini bir vaqtda o'zlashtirish.",
+    "en": "Master advanced algorithms and the way large systems are designed, side by side."
+  },
+  "weeks": [
+    {
+      "id": "week-89",
+      "order": 1,
+      "monthId": "month-23",
+      "title": {
+        "uz": "Murakkab graf algoritmlari",
+        "en": "Advanced Graph Algorithms"
+      },
+      "topics": [
+        { "uz": "Murakkab graf algoritmlari", "en": "Advanced graph algorithms" },
+        { "uz": "Eng qisqa yo'llar", "en": "Shortest paths" }
+      ],
+      "resources": [
+        {
+          "title": "Introduction to Algorithms (CLRS)",
+          "type": "book",
+          "url": "https://mitpress.mit.edu/9780262046305/introduction-to-algorithms/",
+          "free": false,
+          "description": {
+            "uz": "Dijkstra, Bellman-Ford va Floyd-Warshall algoritmlari bo'limi.",
+            "en": "The chapters on Dijkstra, Bellman-Ford, and Floyd-Warshall."
+          }
+        },
+        {
+          "title": "MIT OpenCourseWare",
+          "type": "course",
+          "url": "https://ocw.mit.edu/",
+          "free": true,
+          "description": {
+            "uz": "Graf algoritmlari bo'yicha ma'ruzalar va isbotlar.",
+            "en": "Lectures and proofs covering graph algorithms."
+          }
+        }
+      ],
+      "practice": [
+        { "uz": "LeetCode: haftasiga 5 ta masala", "en": "LeetCode: 5 problems per week" },
+        { "uz": "Dijkstra va Bellman-Ford ni qo'lda yozing", "en": "Implement Dijkstra and Bellman-Ford by hand" }
+      ],
+      "hasCheckpoint": true
+    },
+    {
+      "id": "week-90",
+      "order": 2,
+      "monthId": "month-23",
+      "title": {
+        "uz": "Oqimlar, MST va murakkab DP",
+        "en": "Network Flow, MST, and Advanced DP"
+      },
+      "topics": [
+        { "uz": "Tarmoq oqimi (network flow)", "en": "Network flow" },
+        { "uz": "Minimal qamrovchi daraxt (MST)", "en": "Minimum spanning tree (MST)" },
+        { "uz": "Murakkab dinamik dasturlash", "en": "Advanced dynamic programming" }
+      ],
+      "resources": [
+        {
+          "title": "Introduction to Algorithms (CLRS)",
+          "type": "book",
+          "url": "https://mitpress.mit.edu/9780262046305/introduction-to-algorithms/",
+          "free": false,
+          "description": {
+            "uz": "Maksimal oqim, Kruskal/Prim va dinamik dasturlash boblari.",
+            "en": "The maximum flow, Kruskal/Prim, and dynamic programming chapters."
+          }
+        },
+        {
+          "title": "LeetCode",
+          "type": "tool",
+          "url": "https://leetcode.com/",
+          "free": true,
+          "description": {
+            "uz": "DP va graf masalalarini muntazam mashq qilish uchun.",
+            "en": "For regular practice on DP and graph problems."
+          }
+        }
+      ],
+      "practice": [
+        { "uz": "LeetCode: haftasiga 5 ta masala", "en": "LeetCode: 5 problems per week" },
+        { "uz": "Ford-Fulkerson va Kruskal ni yozing", "en": "Implement Ford-Fulkerson and Kruskal" },
+        { "uz": "Bitmask DP masalasini yeching", "en": "Solve a bitmask DP problem" }
+      ],
+      "hasCheckpoint": true
+    },
+    {
+      "id": "week-91",
+      "order": 3,
+      "monthId": "month-23",
+      "title": {
+        "uz": "NP, P vs NP va NP-to'liqlik",
+        "en": "NP, P vs NP, and NP-Completeness"
+      },
+      "topics": [
+        { "uz": "NP sinfi", "en": "NP" },
+        { "uz": "P vs NP", "en": "P vs NP" },
+        { "uz": "NP-to'liqlik", "en": "NP-completeness" }
+      ],
+      "resources": [
+        {
+          "title": "Introduction to Algorithms (CLRS)",
+          "type": "book",
+          "url": "https://mitpress.mit.edu/9780262046305/introduction-to-algorithms/",
+          "free": false,
+          "description": {
+            "uz": "NP-to'liqlik va keltirish (reduction) bo'yicha bob.",
+            "en": "The chapter on NP-completeness and reductions."
+          }
+        },
+        {
+          "title": "MIT OpenCourseWare",
+          "type": "course",
+          "url": "https://ocw.mit.edu/",
+          "free": true,
+          "description": {
+            "uz": "Hisoblash murakkabligi nazariyasi bo'yicha ma'ruzalar.",
+            "en": "Lectures on computational complexity theory."
+          }
+        }
+      ],
+      "practice": [
+        { "uz": "LeetCode: haftasiga 5 ta masala", "en": "LeetCode: 5 problems per week" },
+        { "uz": "SAT dan 3-SAT ga keltirishni yozib chiqing", "en": "Write out the reduction from SAT to 3-SAT" },
+        { "uz": "Bitta NP-to'liq masala uchun taqribiy yechim yozing", "en": "Write an approximation for one NP-complete problem" }
+      ],
+      "hasCheckpoint": true
+    },
+    {
+      "id": "week-92",
+      "order": 4,
+      "monthId": "month-23",
+      "title": {
+        "uz": "Tizim dizayni amaliyoti",
+        "en": "System Design Practice"
+      },
+      "topics": [
+        { "uz": "URL Shortener", "en": "URL Shortener" },
+        { "uz": "YouTube", "en": "YouTube" },
+        { "uz": "Instagram", "en": "Instagram" },
+        { "uz": "WhatsApp", "en": "WhatsApp" }
+      ],
+      "resources": [
+        {
+          "title": "System Design Primer",
+          "type": "documentation",
+          "url": "https://github.com/donnemartin/system-design-primer",
+          "free": true,
+          "description": {
+            "uz": "Tizim dizayni suhbatlariga tayyorlanish uchun asosiy manba.",
+            "en": "The main reference for preparing system design interviews."
+          }
+        },
+        {
+          "title": "Designing Data-Intensive Applications",
+          "type": "book",
+          "url": "https://dataintensive.net/",
+          "free": false,
+          "description": {
+            "uz": "Replikatsiya, sharding va ishonchlilik bo'yicha chuqur manba.",
+            "en": "A deep reference on replication, sharding, and reliability."
+          }
+        },
+        {
+          "title": "LeetCode",
+          "type": "tool",
+          "url": "https://leetcode.com/",
+          "free": true,
+          "description": {
+            "uz": "Algoritm mashqini shu haftada ham davom ettirish uchun.",
+            "en": "To keep the algorithm practice going through this week too."
+          }
+        }
+      ],
+      "practice": [
+        { "uz": "LeetCode: haftasiga 5 ta masala", "en": "LeetCode: 5 problems per week" },
+        { "uz": "Har bir tizim uchun sxema va API larni chizing", "en": "Draw a diagram and the APIs for each system" },
+        { "uz": "Har bir tizim uchun ma'lumotlar bazasi sxemasini yozing", "en": "Write the database schema for each system" },
+        { "uz": "Yuk hisob-kitoblarini (QPS, saqlash hajmi) bajaring", "en": "Do the load estimates (QPS, storage)" }
+      ],
+      "hasCheckpoint": true
+    }
+  ]
+}

@@ -1,0 +1,162 @@
+{
+  "id": "month-17",
+  "order": 17,
+  "title": {
+    "uz": "Dasturiy ta'minot muhandisligi",
+    "en": "Software Engineering"
+  },
+  "goal": {
+    "uz": "Toza kod, SOLID, dizayn patternlari va refaktoring orqali uzoq muddat saqlanadigan kod yozishni o'rganish.",
+    "en": "Learn to write code that lasts through clean code, SOLID, design patterns, and refactoring."
+  },
+  "book": {
+    "title": "Clean Code",
+    "type": "book",
+    "url": "https://www.oreilly.com/library/view/clean-code-a/9780136083238/",
+    "free": false,
+    "description": {
+      "uz": "Robert C. Martin ning o'qiladigan kod yozish bo'yicha kitobi.",
+      "en": "Robert C. Martin's book on writing code people can read."
+    }
+  },
+  "weeks": [
+    {
+      "id": "week-65",
+      "order": 1,
+      "monthId": "month-17",
+      "title": { "uz": "Toza kod", "en": "Clean Code" },
+      "topics": [
+        { "uz": "Toza kod", "en": "Clean Code" },
+        { "uz": "Nomlash", "en": "Naming" },
+        { "uz": "Funksiyalar", "en": "Functions" },
+        { "uz": "Modullar", "en": "Modules" }
+      ],
+      "resources": [
+        {
+          "title": "Clean Code",
+          "type": "book",
+          "url": "https://www.oreilly.com/library/view/clean-code-a/9780136083238/",
+          "free": false,
+          "description": {
+            "uz": "Nomlash, funksiyalar va modullar haqidagi boblar.",
+            "en": "The chapters on naming, functions, and modules."
+          }
+        }
+      ],
+      "hasCheckpoint": true
+    },
+    {
+      "id": "week-66",
+      "order": 2,
+      "monthId": "month-17",
+      "title": { "uz": "SOLID va bog'liqlik", "en": "SOLID and Coupling" },
+      "topics": [
+        { "uz": "SOLID", "en": "SOLID" },
+        { "uz": "Bog'liqlik (coupling)", "en": "Coupling" },
+        { "uz": "Yaxlitlik (cohesion)", "en": "Cohesion" }
+      ],
+      "resources": [
+        {
+          "title": "Clean Code",
+          "type": "book",
+          "url": "https://www.oreilly.com/library/view/clean-code-a/9780136083238/",
+          "free": false,
+          "description": {
+            "uz": "Sinflar va mas'uliyatlarni ajratish haqidagi boblar.",
+            "en": "The chapters on classes and separating responsibilities."
+          }
+        },
+        {
+          "title": "martinfowler.com articles",
+          "type": "documentation",
+          "url": "https://martinfowler.com/architecture/",
+          "free": true,
+          "description": {
+            "uz": "Bog'liqlik va yaxlitlik haqidagi qisqa maqolalar.",
+            "en": "Short essays on coupling and cohesion."
+          }
+        }
+      ],
+      "hasCheckpoint": true
+    },
+    {
+      "id": "week-67",
+      "order": 3,
+      "monthId": "month-17",
+      "title": { "uz": "Dizayn patternlari", "en": "Design Patterns" },
+      "topics": [{ "uz": "Dizayn patternlari", "en": "Design Patterns" }],
+      "resources": [
+        {
+          "title": "Design Patterns",
+          "type": "book",
+          "url": "https://www.oreilly.com/library/view/design-patterns-elements/0201633612/",
+          "free": false,
+          "description": {
+            "uz": "Gang of Four ning patternlar bo'yicha asl kitobi.",
+            "en": "The original Gang of Four catalogue of patterns."
+          }
+        },
+        {
+          "title": "Refactoring Guru",
+          "type": "documentation",
+          "url": "https://refactoring.guru/design-patterns",
+          "free": true,
+          "description": {
+            "uz": "Har bir pattern uchun misolli va rasmli tushuntirish.",
+            "en": "Each pattern explained with diagrams and code examples."
+          }
+        }
+      ],
+      "hasCheckpoint": true
+    },
+    {
+      "id": "week-68",
+      "order": 4,
+      "monthId": "month-17",
+      "title": { "uz": "Refaktoring, testlash, code review", "en": "Refactoring, Testing, Code Review" },
+      "topics": [
+        { "uz": "Refaktoring", "en": "Refactoring" },
+        { "uz": "Testlash", "en": "Testing" },
+        { "uz": "Code review", "en": "Code review" }
+      ],
+      "resources": [
+        {
+          "title": "Refactoring",
+          "type": "book",
+          "url": "https://martinfowler.com/books/refactoring.html",
+          "free": false,
+          "description": {
+            "uz": "Martin Fowler ning refaktoring usullari katalogi.",
+            "en": "Martin Fowler's catalogue of refactoring techniques."
+          }
+        },
+        {
+          "title": "Refactoring Guru",
+          "type": "documentation",
+          "url": "https://refactoring.guru/design-patterns",
+          "free": true,
+          "description": {
+            "uz": "Kod hidlari va ularni tuzatish yo'llari.",
+            "en": "Code smells and the moves that fix them."
+          }
+        }
+      ],
+      "project": {
+        "id": "project-architecture-refactor",
+        "title": {
+          "uz": "Eski loyihani refaktoring qilish",
+          "en": "Refactor an Old Project"
+        },
+        "technologies": ["Git"],
+        "requirements": [
+          { "label": { "uz": "Eski loyihangizdan birini tanlang", "en": "Pick one of your old projects" } },
+          { "label": { "uz": "Muammoli joylarni aniqlang", "en": "Identify the problem areas" } },
+          { "label": { "uz": "Nomlash va funksiyalarni tozalang", "en": "Clean up naming and functions" } },
+          { "label": { "uz": "Modullarni qayta ajrating", "en": "Re-separate the modules" } },
+          { "label": { "uz": "Refaktoringdan oldingi va keyingi holatni hujjatlashtiring", "en": "Document the before and after" } }
+        ]
+      },
+      "hasCheckpoint": true
+    }
+  ]
+}

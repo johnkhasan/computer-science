@@ -1,0 +1,158 @@
+{
+  "id": "month-19",
+  "order": 19,
+  "title": {
+    "uz": "Taqsimlangan tizimlar I",
+    "en": "Distributed Systems I"
+  },
+  "goal": {
+    "uz": "Ko'p mashinada ishlaydigan tizimlarda nosozlik, kechikish, CAP teoremasi, replikatsiya va sharding qanday ishlashini tushunish.",
+    "en": "Understand how failure, latency, the CAP theorem, replication, and sharding shape systems that run on many machines."
+  },
+  "book": {
+    "title": "Designing Data-Intensive Applications",
+    "type": "book",
+    "url": "https://dataintensive.net/",
+    "free": false,
+    "description": {
+      "uz": "Martin Kleppmann ning taqsimlangan ma'lumot tizimlari haqidagi kitobi.",
+      "en": "Martin Kleppmann's book on distributed data systems."
+    }
+  },
+  "weeks": [
+    {
+      "id": "week-73",
+      "order": 1,
+      "monthId": "month-19",
+      "title": { "uz": "Nosozlik va kechikish", "en": "Failure and Latency" },
+      "topics": [
+        { "uz": "Taqsimlangan tizimlar", "en": "Distributed systems" },
+        { "uz": "Nosozlik", "en": "Failure" },
+        { "uz": "Kechikish", "en": "Latency" }
+      ],
+      "resources": [
+        {
+          "title": "Designing Data-Intensive Applications",
+          "type": "book",
+          "url": "https://dataintensive.net/",
+          "free": false,
+          "description": {
+            "uz": "Ishonchsiz tarmoq va nosozliklar haqidagi boblar.",
+            "en": "The chapters on unreliable networks and faults."
+          }
+        },
+        {
+          "title": "System Design Primer",
+          "type": "documentation",
+          "url": "https://github.com/donnemartin/system-design-primer",
+          "free": true,
+          "description": {
+            "uz": "Kechikish raqamlari va tizim dizayni asoslari.",
+            "en": "Latency numbers and system design fundamentals."
+          }
+        }
+      ],
+      "hasCheckpoint": true
+    },
+    {
+      "id": "week-74",
+      "order": 2,
+      "monthId": "month-19",
+      "title": { "uz": "CAP teoremasi", "en": "The CAP Theorem" },
+      "topics": [
+        { "uz": "CAP teoremasi", "en": "CAP theorem" },
+        { "uz": "Izchillik (consistency)", "en": "Consistency" },
+        { "uz": "Mavjudlik (availability)", "en": "Availability" }
+      ],
+      "resources": [
+        {
+          "title": "Designing Data-Intensive Applications",
+          "type": "book",
+          "url": "https://dataintensive.net/",
+          "free": false,
+          "description": {
+            "uz": "Izchillik modellari va kelishuvlar haqidagi boblar.",
+            "en": "The chapters on consistency models and trade-offs."
+          }
+        },
+        {
+          "title": "System Design Primer",
+          "type": "documentation",
+          "url": "https://github.com/donnemartin/system-design-primer",
+          "free": true,
+          "description": {
+            "uz": "CAP va yakuniy izchillikning qisqa sharhi.",
+            "en": "A short overview of CAP and eventual consistency."
+          }
+        }
+      ],
+      "hasCheckpoint": true
+    },
+    {
+      "id": "week-75",
+      "order": 3,
+      "monthId": "month-19",
+      "title": { "uz": "Replikatsiya", "en": "Replication" },
+      "topics": [
+        { "uz": "Replikatsiya", "en": "Replication" },
+        { "uz": "Leader/follower", "en": "Leader/follower" }
+      ],
+      "resources": [
+        {
+          "title": "Designing Data-Intensive Applications",
+          "type": "book",
+          "url": "https://dataintensive.net/",
+          "free": false,
+          "description": {
+            "uz": "Bitta liderli replikatsiya va uning muammolari.",
+            "en": "Single-leader replication and the problems it brings."
+          }
+        },
+        {
+          "title": "PostgreSQL documentation",
+          "type": "documentation",
+          "url": "https://www.postgresql.org/docs/",
+          "free": true,
+          "description": {
+            "uz": "Leader/follower replikatsiyasining amaliy misoli.",
+            "en": "A working example of leader/follower replication."
+          }
+        }
+      ],
+      "hasCheckpoint": true
+    },
+    {
+      "id": "week-76",
+      "order": 4,
+      "monthId": "month-19",
+      "title": { "uz": "Partitsiyalash va sharding", "en": "Partitioning and Sharding" },
+      "topics": [
+        { "uz": "Partitsiyalash", "en": "Partitioning" },
+        { "uz": "Sharding", "en": "Sharding" }
+      ],
+      "resources": [
+        {
+          "title": "Designing Data-Intensive Applications",
+          "type": "book",
+          "url": "https://dataintensive.net/",
+          "free": false,
+          "description": {
+            "uz": "Partitsiyalash strategiyalari va qayta balanslash.",
+            "en": "Partitioning strategies and rebalancing."
+          }
+        },
+        {
+          "title": "System Design Primer",
+          "type": "documentation",
+          "url": "https://github.com/donnemartin/system-design-primer",
+          "free": true,
+          "description": {
+            "uz": "Sharding yondashuvlari va ularning kamchiliklari.",
+            "en": "Sharding approaches and their downsides."
+          }
+        }
+      ],
+      "hasCheckpoint": true
+    }
+  ]
+}

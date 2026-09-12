@@ -1,0 +1,188 @@
+{
+  "id": "month-03",
+  "order": 3,
+  "title": {
+    "uz": "Ma'lumotlar tuzilmalari",
+    "en": "Data Structures"
+  },
+  "goal": {
+    "uz": "Bog'langan ro'yxat, stack, navbat, hash jadval va daraxtlarni noldan yozib o'rganish.",
+    "en": "Learn linked lists, stacks, queues, hash tables, and trees by building each one from scratch."
+  },
+  "weeks": [
+    {
+      "id": "week-09",
+      "order": 1,
+      "monthId": "month-03",
+      "title": { "uz": "Bog'langan ro'yxatlar", "en": "Linked Lists" },
+      "topics": [
+        { "uz": "Bog'langan ro'yxatlar", "en": "Linked Lists" },
+        { "uz": "Bir tomonlama bog'langan ro'yxat", "en": "Singly linked list" },
+        { "uz": "Ikki tomonlama bog'langan ro'yxat", "en": "Doubly linked list" }
+      ],
+      "resources": [
+        {
+          "title": "Princeton Algorithms",
+          "type": "course",
+          "url": "https://algs4.cs.princeton.edu/",
+          "free": true,
+          "description": {
+            "uz": "Bog'langan tuzilmalar va ularning tahlili haqidagi bo'lim.",
+            "en": "The section on linked structures and their analysis."
+          }
+        },
+        {
+          "title": "Harvard CS50 — Data Structures",
+          "type": "course",
+          "url": "https://cs50.harvard.edu/x/",
+          "free": true,
+          "description": {
+            "uz": "Bog'langan ro'yxatlar haqidagi ma'ruza.",
+            "en": "The lecture covering linked lists."
+          }
+        }
+      ],
+      "practice": [
+        {
+          "uz": "Bir va ikki tomonlama ro'yxatni qo'shish, o'chirish va qidirish bilan yozing",
+          "en": "Implement singly and doubly linked lists with insert, delete, and search"
+        }
+      ],
+      "hasCheckpoint": true
+    },
+    {
+      "id": "week-10",
+      "order": 2,
+      "monthId": "month-03",
+      "title": { "uz": "Stack, navbat va deque", "en": "Stack, Queue, Deque" },
+      "topics": [
+        { "uz": "Stack", "en": "Stack" },
+        { "uz": "Navbat (Queue)", "en": "Queue" },
+        { "uz": "Deque", "en": "Deque" }
+      ],
+      "resources": [
+        {
+          "title": "Princeton Algorithms",
+          "type": "course",
+          "url": "https://algs4.cs.princeton.edu/",
+          "free": true,
+          "description": {
+            "uz": "Stack va navbat (bags, queues, stacks) bo'limi.",
+            "en": "The bags, queues, and stacks section."
+          }
+        }
+      ],
+      "practice": [
+        {
+          "uz": "Stack va navbatni ham massiv, ham bog'langan ro'yxat asosida yozing",
+          "en": "Implement a stack and a queue both with an array and with a linked list"
+        },
+        {
+          "uz": "Stack yordamida qavslar balansini tekshiring",
+          "en": "Check bracket balance using a stack"
+        }
+      ],
+      "hasCheckpoint": true
+    },
+    {
+      "id": "week-11",
+      "order": 3,
+      "monthId": "month-03",
+      "title": { "uz": "Hash jadvallar", "en": "Hash Tables" },
+      "topics": [
+        { "uz": "Hash jadvallar", "en": "Hash tables" },
+        { "uz": "Hash funksiyalari", "en": "Hash functions" },
+        { "uz": "To'qnashuvlarni hal qilish", "en": "Collision handling" }
+      ],
+      "resources": [
+        {
+          "title": "Princeton Algorithms",
+          "type": "course",
+          "url": "https://algs4.cs.princeton.edu/",
+          "free": true,
+          "description": {
+            "uz": "Hash jadvallar va to'qnashuv strategiyalari bo'limi.",
+            "en": "The section on hash tables and collision strategies."
+          }
+        },
+        {
+          "title": "Introduction to Algorithms — CLRS",
+          "type": "book",
+          "url": "https://mitpress.mit.edu/9780262046305/introduction-to-algorithms/",
+          "free": false,
+          "description": {
+            "uz": "Hashlash haqidagi bob — nazariy asoslar.",
+            "en": "The hashing chapter for the theory behind it."
+          }
+        }
+      ],
+      "practice": [
+        {
+          "uz": "Zanjirli (chaining) hash jadval yozing",
+          "en": "Implement a hash table with separate chaining"
+        },
+        {
+          "uz": "Ochiq adreslash bilan taqqoslab ko'ring",
+          "en": "Compare it against open addressing"
+        }
+      ],
+      "hasCheckpoint": true
+    },
+    {
+      "id": "week-12",
+      "order": 4,
+      "monthId": "month-03",
+      "title": { "uz": "Daraxtlar va BST", "en": "Trees and Binary Search Trees" },
+      "topics": [
+        { "uz": "Daraxtlar", "en": "Trees" },
+        { "uz": "Binar qidiruv daraxtlari", "en": "Binary Search Trees" },
+        { "uz": "Aylanib chiqish (traversal)", "en": "Traversals" }
+      ],
+      "resources": [
+        {
+          "title": "Princeton Algorithms",
+          "type": "course",
+          "url": "https://algs4.cs.princeton.edu/",
+          "free": true,
+          "description": {
+            "uz": "Binar qidiruv daraxtlari bo'limi.",
+            "en": "The binary search trees section."
+          }
+        },
+        {
+          "title": "MIT OpenCourseWare",
+          "type": "course",
+          "url": "https://ocw.mit.edu/",
+          "free": true,
+          "description": {
+            "uz": "Daraxt tuzilmalari bo'yicha qo'shimcha ma'ruzalar.",
+            "en": "Additional lectures on tree structures."
+          }
+        }
+      ],
+      "practice": [
+        {
+          "uz": "BST ga qo'shish, qidirish va o'chirishni yozing",
+          "en": "Implement insert, search, and delete on a BST"
+        },
+        {
+          "uz": "Inorder, preorder va postorder aylanishlarni yozing",
+          "en": "Write inorder, preorder, and postorder traversals"
+        }
+      ],
+      "project": {
+        "id": "project-data-structures-library",
+        "title": { "uz": "Ma'lumotlar tuzilmalari kutubxonasi", "en": "Data Structures Library" },
+        "technologies": ["C"],
+        "requirements": [
+          { "label": { "uz": "LinkedList", "en": "LinkedList" } },
+          { "label": { "uz": "Stack", "en": "Stack" } },
+          { "label": { "uz": "Queue", "en": "Queue" } },
+          { "label": { "uz": "HashMap", "en": "HashMap" } },
+          { "label": { "uz": "BST", "en": "BST" } }
+        ]
+      },
+      "hasCheckpoint": true
+    }
+  ]
+}

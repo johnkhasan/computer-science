@@ -1,0 +1,130 @@
+{
+  "id": "month-09",
+  "order": 9,
+  "title": {
+    "uz": "Kompyuter tashkiloti",
+    "en": "Computer Organization"
+  },
+  "goal": {
+    "uz": "Ikkilik sanoqdan mantiqiy elementlar orqali CPU va mashina buyruqlarigacha bo'lgan yo'lni tushunish.",
+    "en": "Understand the path from binary through logic gates up to the CPU and machine instructions."
+  },
+  "weeks": [
+    {
+      "id": "week-33",
+      "order": 1,
+      "monthId": "month-09",
+      "title": {
+        "uz": "Ikkilik sanoq va sonlarni ifodalash",
+        "en": "Binary and Number Representation"
+      },
+      "topics": [
+        { "uz": "Ikkilik sanoq", "en": "Binary" },
+        { "uz": "O'n oltilik sanoq", "en": "Hexadecimal" },
+        { "uz": "Bitlar", "en": "Bits" },
+        { "uz": "Baytlar", "en": "Bytes" },
+        { "uz": "Sonlarni ifodalash", "en": "Number representation" }
+      ],
+      "resources": [
+        {
+          "title": "Nand2Tetris — Part I",
+          "type": "course",
+          "url": "https://www.nand2tetris.org/",
+          "free": true,
+          "description": {
+            "uz": "Kursning ikkilik sanoq va sonlarni ifodalash bo'limi.",
+            "en": "The course unit on binary and number representation."
+          }
+        },
+        {
+          "title": "The Elements of Computing Systems",
+          "type": "book",
+          "url": "https://mitpress.mit.edu/9780262539807/the-elements-of-computing-systems/",
+          "free": false,
+          "description": {
+            "uz": "Nand2Tetris kursining hamroh kitobi.",
+            "en": "The companion book to the Nand2Tetris course."
+          }
+        }
+      ],
+      "hasCheckpoint": true
+    },
+    {
+      "id": "week-34",
+      "order": 2,
+      "monthId": "month-09",
+      "title": {
+        "uz": "Bul algebrasi va mantiqiy elementlar",
+        "en": "Boolean Algebra and Logic Gates"
+      },
+      "topics": [
+        { "uz": "Bul algebrasi", "en": "Boolean algebra" },
+        { "uz": "Mantiqiy elementlar", "en": "Logic gates" },
+        { "uz": "NAND", "en": "NAND" }
+      ],
+      "resources": [
+        {
+          "title": "Nand2Tetris — Part I",
+          "type": "course",
+          "url": "https://www.nand2tetris.org/",
+          "free": true,
+          "description": {
+            "uz": "NAND elementidan boshqa barcha elementlarni qurish loyihalari.",
+            "en": "The projects that build every other gate out of NAND."
+          }
+        }
+      ],
+      "hasCheckpoint": true
+    },
+    {
+      "id": "week-35",
+      "order": 3,
+      "monthId": "month-09",
+      "title": { "uz": "ALU, registrlar, CPU", "en": "ALU, Registers, CPU" },
+      "topics": [
+        { "uz": "ALU (arifmetik-mantiqiy qurilma)", "en": "ALU" },
+        { "uz": "Registrlar", "en": "Registers" },
+        { "uz": "CPU (protsessor)", "en": "CPU" }
+      ],
+      "resources": [
+        {
+          "title": "Nand2Tetris — Part I",
+          "type": "course",
+          "url": "https://www.nand2tetris.org/",
+          "free": true,
+          "description": {
+            "uz": "ALU, registrlar va CPU ni qurish loyihalari.",
+            "en": "The projects that build the ALU, registers, and CPU."
+          }
+        }
+      ],
+      "hasCheckpoint": true
+    },
+    {
+      "id": "week-36",
+      "order": 4,
+      "monthId": "month-09",
+      "title": {
+        "uz": "Mashina buyruqlari va assembly",
+        "en": "Machine Instructions and Assembly"
+      },
+      "topics": [
+        { "uz": "Mashina buyruqlari", "en": "Machine instructions" },
+        { "uz": "Assembly asoslari", "en": "Assembly basics" }
+      ],
+      "resources": [
+        {
+          "title": "Nand2Tetris — Part I",
+          "type": "course",
+          "url": "https://www.nand2tetris.org/",
+          "free": true,
+          "description": {
+            "uz": "Hack mashina tili va assembly bo'limi.",
+            "en": "The unit on the Hack machine language and assembly."
+          }
+        }
+      ],
+      "hasCheckpoint": true
+    }
+  ]
+}

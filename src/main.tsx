@@ -4,6 +4,7 @@ import { BrowserRouter } from 'react-router-dom'
 import './index.css'
 import App from './App'
 import { AppProvider } from './context/AppContext'
+import { RoadmapProvider } from './context/RoadmapContext'
 
 const rootEl = document.getElementById('root')
 if (!rootEl) throw new Error('Root element #root not found')
@@ -12,7 +13,9 @@ createRoot(rootEl).render(
   <StrictMode>
     <BrowserRouter>
       <AppProvider>
-        <App />
+        <RoadmapProvider>
+          <App />
+        </RoadmapProvider>
       </AppProvider>
     </BrowserRouter>
   </StrictMode>,
