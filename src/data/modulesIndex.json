@@ -156,6 +156,13 @@
           "uz": "Belgilarni kodlash: ASCII, Unicode va UTF-8 chuqur tahlili",
           "en": "Character Encoding Deep Dive: ASCII, Unicode, and UTF-8"
         }
+      },
+      {
+        "id": "bits-encoding-05-integer-representation",
+        "title": {
+          "uz": "Butun sonlarni ifodalash: ishorali sonlar, Two's Complement va Overflow",
+          "en": "Integer Representation: Signed Numbers, Two's Complement, and Overflow"
+        }
       }
     ]
   },
@@ -220,6 +227,13 @@
         "title": {
           "uz": "Ehtimollar nazariyasi asoslari",
           "en": "Probability Basics for Computer Science"
+        }
+      },
+      {
+        "id": "discrete-math-08-recurrence-relations",
+        "title": {
+          "uz": "Rekurrent munosabatlar",
+          "en": "Recurrence Relations"
         }
       }
     ]
@@ -306,6 +320,13 @@
         "title": {
           "uz": "Graf turlari va tasvirlash usullari: chuqurroq tahlil",
           "en": "Graph Types and Representations in Depth"
+        }
+      },
+      {
+        "id": "data-structures-11-disjoint-set",
+        "title": {
+          "uz": "Ajratilgan to'plamlar tuzilmasi (Disjoint Set / Union-Find)",
+          "en": "Disjoint Set (Union-Find)"
         }
       }
     ]
@@ -400,6 +421,13 @@
           "uz": "Keshlash strategiyalari: LRU, LFU va MFU",
           "en": "Caching Strategies: LRU, LFU, and MFU"
         }
+      },
+      {
+        "id": "algorithms-12-mst-union-find",
+        "title": {
+          "uz": "Minimal yoyilma daraxt: Kruskal va Prim algoritmlari",
+          "en": "Minimum Spanning Trees: Kruskal's and Prim's Algorithms"
+        }
       }
     ]
   },
@@ -443,6 +471,20 @@
         "title": {
           "uz": "Klassik qiyin masalalar: Sayohatchi sotuvchi, Ryukzak va Eng uzun yo'l",
           "en": "Classic Hard Problems: TSP, Knapsack, and Longest Path"
+        }
+      },
+      {
+        "id": "complexity-theory-05-amortized-analysis",
+        "title": {
+          "uz": "Amortizatsion tahlil",
+          "en": "Amortized Analysis"
+        }
+      },
+      {
+        "id": "complexity-theory-06-space-complexity-classes",
+        "title": {
+          "uz": "Fazoviy murakkablik sinflari: L, NL va PSPACE",
+          "en": "Space Complexity Classes: L, NL, and PSPACE"
         }
       }
     ]
@@ -502,6 +544,20 @@
           "uz": "SOLID tamoyillariga kirish",
           "en": "Introduction to SOLID Principles"
         }
+      },
+      {
+        "id": "oop-07-object-relationships",
+        "title": {
+          "uz": "Ob'ektlar orasidagi munosabatlar: Association, Aggregation, Composition",
+          "en": "Relationships Between Objects: Association, Aggregation, and Composition"
+        }
+      },
+      {
+        "id": "oop-08-constructors-static",
+        "title": {
+          "uz": "Konstruktor turlari, destruktor va static a'zolar",
+          "en": "Constructor Types, Destructors, and Static Members"
+        }
       }
     ]
   },
@@ -552,6 +608,13 @@
         "title": {
           "uz": "Dependency Injection va boshqa dizayn idiomalari",
           "en": "Dependency Injection and Other Design Idioms"
+        }
+      },
+      {
+        "id": "uml-design-patterns-06-more-behavioral-patterns",
+        "title": {
+          "uz": "Yana to'rtta xatti-harakat patterni: Chain of Responsibility, Mediator, State, Visitor",
+          "en": "Four More Behavioral Patterns: Chain of Responsibility, Mediator, State, Visitor"
         }
       }
     ]
@@ -610,6 +673,13 @@
         "title": {
           "uz": "Parallellik: pipelining va ko'p yadroli protsessorlar",
           "en": "Parallelism: Pipelining and Multicore Processors"
+        }
+      },
+      {
+        "id": "architecture-07-io-organization",
+        "title": {
+          "uz": "Kiritish-chiqarish tashkil etilishi: dasturli I/O, uzilishlar va DMA",
+          "en": "I/O Organization: Programmed I/O, Interrupts, and DMA"
         }
       }
     ]
@@ -697,6 +767,13 @@
           "uz": "CPU uzilishlari (interrupts)",
           "en": "CPU Interrupts"
         }
+      },
+      {
+        "id": "os-11-disk-scheduling",
+        "title": {
+          "uz": "Disk rejalashtirish algoritmlari",
+          "en": "Disk Scheduling Algorithms"
+        }
       }
     ]
   },
@@ -762,6 +839,27 @@
           "uz": "Soketlar va soket dasturlash asoslari",
           "en": "Sockets and Socket Programming Basics"
         }
+      },
+      {
+        "id": "networks-08-arp-and-devices",
+        "title": {
+          "uz": "ARP protokoli va tarmoq qurilmalari",
+          "en": "The ARP Protocol and Network Devices"
+        }
+      },
+      {
+        "id": "networks-09-routing-protocols",
+        "title": {
+          "uz": "Marshrutlash algoritmlari va protokollari",
+          "en": "Routing Algorithms and Protocols"
+        }
+      },
+      {
+        "id": "networks-10-application-protocols",
+        "title": {
+          "uz": "Boshqa amaliy qatlam protokollari: FTP va elektron pochta",
+          "en": "Other Application-Layer Protocols: FTP and Email"
+        }
       }
     ]
   },
@@ -774,8 +872,8 @@
       "en": "Security Fundamentals"
     },
     "description": {
-      "uz": "Ochiq kalitli kriptografiya, xeshlash algoritmlari va veb-ilovalarda uchraydigan eng keng tarqalgan zaifliklar (OWASP Top 10) bilan tanishib, ma'lumotlarni himoya qilishning asosiy tamoyillarini o'rganamiz.",
-      "en": "An introduction to public key cryptography, hashing algorithms, and the most common web application vulnerability categories (the OWASP Top 10), covering the core principles behind protecting data and systems."
+      "uz": "Ochiq kalitli kriptografiya, xeshlash algoritmlari, veb-ilovalarda uchraydigan eng keng tarqalgan zaifliklar (OWASP Top 10 — jumladan CSRF va autentifikatsiya/avtorizatsiya farqi) va umumiy xavfsiz kodlash tamoyillari bilan tanishib, ma'lumotlarni himoya qilishning asosiy tamoyillarini o'rganamiz.",
+      "en": "An introduction to public key cryptography, hashing algorithms, the most common web application vulnerability categories (the OWASP Top 10 — including CSRF and the authentication/authorization distinction), and general secure coding principles, covering the core ideas behind protecting data and systems."
     },
     "file": "./modules/14-security.json",
     "lessons": [
@@ -805,6 +903,13 @@
         "title": {
           "uz": "OWASP Top 10 zaifliklari",
           "en": "The OWASP Top 10"
+        }
+      },
+      {
+        "id": "security-05-secure-coding-principles",
+        "title": {
+          "uz": "Xavfsiz kodlash tamoyillari",
+          "en": "Secure Coding Principles"
         }
       }
     ]
@@ -892,6 +997,13 @@
           "uz": "Replikatsiya, sharding va federatsiya",
           "en": "Replication, Sharding, and Database Federation"
         }
+      },
+      {
+        "id": "databases-11-subqueries-set-operations",
+        "title": {
+          "uz": "Kichik so'rovlar (subquery) va to'plam amallari",
+          "en": "Subqueries and Set Operations"
+        }
       }
     ]
   },
@@ -950,6 +1062,27 @@
           "uz": "Real vaqtda aloqa: Long Polling, Short Polling, WebSocket va SSE",
           "en": "Real-Time Communication: Long Polling, Short Polling, WebSockets, and SSE"
         }
+      },
+      {
+        "id": "system-design-07-cap-theorem-consistency",
+        "title": {
+          "uz": "CAP teoremasi va konsistentlik modellari",
+          "en": "The CAP Theorem and Consistency Models"
+        }
+      },
+      {
+        "id": "system-design-08-replication-sharding",
+        "title": {
+          "uz": "Replikatsiya, sharding va konsistent heshlash",
+          "en": "Replication, Sharding, and Consistent Hashing"
+        }
+      },
+      {
+        "id": "system-design-09-microservices-vs-monolith",
+        "title": {
+          "uz": "Monolit va mikroservis arxitekturalari",
+          "en": "Monolith vs Microservices Architecture"
+        }
       }
     ]
   },
@@ -1007,6 +1140,20 @@
         "title": {
           "uz": "Git best practices va ish jarayoni (workflow)",
           "en": "Git Best Practices and Workflow"
+        }
+      },
+      {
+        "id": "git-07-stashing-and-undoing-changes",
+        "title": {
+          "uz": "Vaqtincha saqlash va o'zgarishlarni bekor qilish: stash, reset, revert",
+          "en": "Stashing and Undoing Changes: stash, reset, revert"
+        }
+      },
+      {
+        "id": "git-08-rebase-vs-merge",
+        "title": {
+          "uz": "Rebase: tarixni qayta yozish va merge bilan taqqoslash",
+          "en": "Rebase: Rewriting History and Comparing It to Merge"
         }
       }
     ]

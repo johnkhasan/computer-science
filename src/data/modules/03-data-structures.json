@@ -201,8 +201,18 @@
           "en": "Deletion is almost the reverse operation: we redirect the pointer of the node before the one being deleted to point directly to the node after it — \"skipping over\" the deleted node:"
         }},
         { "type": "code", "code": "Before:  [10]-->[20]-->[30]-->NULL\nDeleting 20 (previous node is 10):\n1) Find the node before the target: 10\n2) Point 10.next directly to 30 (skip 20): 10.next = 30\n3) Node 20 is no longer reachable and can be reclaimed\n\nAfter:   [10]-->[30]-->NULL" },
+        { "type": "h3", "text": { "uz": "Aylanib qolgan havolani aniqlash: Floydning sikl topish algoritmi", "en": "Detecting an accidental cycle: Floyd's cycle-finding algorithm" } },
+        { "type": "p", "text": {
+          "uz": "Ko'rsatkichlarni qo'lda boshqarish xatoga moyil: agar bir tugunning `next`i xato ravishda ro'yxatning oldingi tuguniga qaytarib yuborilsa, ro'yxat `NULL` bilan tugamay, **sikl (cycle)** hosil qiladi — oddiy `traverse()` funksiyasi bunda abadiy aylanib qoladi. Bu holatni O(1) xotira bilan aniqlash uchun **Floydning sikl topish algoritmi (tortoise and hare / toshbaqa va quyon)** ishlatiladi: ikkita ko'rsatkich head'dan boshlanadi — `slow` har safar 1 tugun, `fast` esa har safar 2 tugunga siljiydi.",
+          "en": "Manually wiring pointers is error-prone: if some node's `next` mistakenly points back to an earlier node in the list, the list never reaches `NULL` — it forms a **cycle**, and a naive `traverse()` would loop forever. To detect this in O(1) extra memory, we use **Floyd's cycle-finding algorithm** (the \"tortoise and hare\"): two pointers start at `head` — `slow` advances one node at a time, `fast` advances two nodes at a time."
+        }},
+        { "type": "code", "code": "List with a cycle: 1 -> 2 -> 3 -> 4 -> 5 -+\n                          ^-----------------+   (5.next points back to 2)\n\nstep 0: slow=1  fast=1\nstep 1: slow=2  fast=3\nstep 2: slow=3  fast=5\nstep 3: slow=4  fast=3   (fast wrapped around the loop)\nstep 4: slow=5  fast=4\nstep 5: slow=2  fast=2   <- slow == fast: CYCLE DETECTED\n\nIf the list had no cycle, 'fast' (or fast.next) would hit NULL first,\nwhich means there is no loop." },
+        { "type": "p", "text": {
+          "uz": "Agar ro'yxatda sikl bo'lmasa, `fast` ko'rsatkichi (yoki uning `next`i) oxir-oqibat `NULL` ga yetib boradi va algoritm \"sikl yo'q\" degan xulosaga keladi. Agar sikl bo'lsa, `fast` doim `slow` ni \"quvib yetadi\", chunki har qadamda ular orasidagi masofa 1 taga qisqaradi. Bu usul **O(n)** vaqt va atigi **O(1)** qo'shimcha xotira talab qiladi — muqobil yechim (har bir tashrif buyurilgan tugunni xesh-to'plamga saqlab, takrorlanishni tekshirish) esa O(n) qo'shimcha xotira talab qilardi.",
+          "en": "If the list has no cycle, the `fast` pointer (or its `next`) eventually hits `NULL`, and the algorithm concludes there's no loop. If there is a cycle, `fast` is guaranteed to eventually catch up to `slow`, since the gap between them shrinks by one node every step. This technique takes **O(n)** time and only **O(1)** extra memory — the alternative approach (storing every visited node in a hash set and checking for repeats) would need O(n) extra memory instead."
+        }},
         { "type": "h3", "text": { "uz": "Kod misoli (psevdokod)", "en": "Code example (pseudocode)" } },
-        { "type": "code", "code": "class Node:\n    data\n    next\n\nclass LinkedList:\n    head\n\n    function push_front(data):\n        new_node = Node(data)\n        new_node.next = head\n        head = new_node\n\n    function traverse():\n        current = head\n        while current is not None:\n            print(current.data)\n            current = current.next\n\n    function delete_value(value):\n        if head is None: return\n        if head.data == value:\n            head = head.next\n            return\n        prev = head\n        while prev.next is not None and prev.next.data != value:\n            prev = prev.next\n        if prev.next is not None:\n            prev.next = prev.next.next   # skip over the deleted node" },
+        { "type": "code", "code": "class Node:\n    data\n    next\n\nclass LinkedList:\n    head\n\n    function has_cycle():\n        slow = head\n        fast = head\n        while fast is not None and fast.next is not None:\n            slow = slow.next\n            fast = fast.next.next\n            if slow == fast:\n                return true    # cycle found\n        return false           # fast reached NULL - no cycle\n\n    function push_front(data):\n        new_node = Node(data)\n        new_node.next = head\n        head = new_node\n\n    function traverse():\n        current = head\n        while current is not None:\n            print(current.data)\n            current = current.next\n\n    function delete_value(value):\n        if head is None: return\n        if head.data == value:\n            head = head.next\n            return\n        prev = head\n        while prev.next is not None and prev.next.data != value:\n            prev = prev.next\n        if prev.next is not None:\n            prev.next = prev.next.next   # skip over the deleted node" },
         { "type": "h3", "text": { "uz": "Real hayotdagi qo'llanilishi", "en": "Real-world uses" } },
         { "type": "ul", "items": [
           { "uz": "Musiqa pleyeridagi \"keyingi qo'shiq\" ro'yxati.", "en": "A \"next song\" queue in a music player." },
@@ -220,12 +230,14 @@
         { "term": { "uz": "Head", "en": "Head" }, "definition": { "uz": "Ro'yxatning birinchi tuguniga ishora qiluvchi o'zgaruvchi.", "en": "The variable pointing to the first node of the list." } },
         { "term": { "uz": "Bir tomonlama ro'yxat (singly linked list)", "en": "Singly linked list" }, "definition": { "uz": "Har bir tugun faqat keyingi tugunga ishora qiladigan ro'yxat.", "en": "A list where each node points only to the next node." } },
         { "term": { "uz": "Ikki tomonlama ro'yxat (doubly linked list)", "en": "Doubly linked list" }, "definition": { "uz": "Har bir tugun ham keyingi, ham oldingi tugunga ishora qiladigan ro'yxat.", "en": "A list where each node points to both the next and previous node." } },
-        { "term": { "uz": "Aylanma ro'yxat (circular linked list)", "en": "Circular linked list" }, "definition": { "uz": "Oxirgi tugun NULL o'rniga qayta boshiga (head) ishora qiladigan ro'yxat.", "en": "A list where the last node points back to the head instead of NULL." } }
+        { "term": { "uz": "Aylanma ro'yxat (circular linked list)", "en": "Circular linked list" }, "definition": { "uz": "Oxirgi tugun NULL o'rniga qayta boshiga (head) ishora qiladigan ro'yxat.", "en": "A list where the last node points back to the head instead of NULL." } },
+        { "term": { "uz": "Floyd sikl topish algoritmi (tortoise and hare)", "en": "Floyd's cycle-finding algorithm (tortoise and hare)" }, "definition": { "uz": "Ikkita ko'rsatkich (biri 1, ikkinchisi 2 tugunga siljiydigan) yordamida bog'langan ro'yxatda sikl borligini O(1) qo'shimcha xotira bilan aniqlovchi usul.", "en": "A technique using two pointers (one moving 1 node, the other 2 nodes at a time) to detect a cycle in a linked list using O(1) extra memory." } }
       ],
       "exercises": [
         { "prompt": { "uz": "Bir tomonlama bog'langan ro'yxatning oxiriga (tail) yangi tugun qo'shish funksiyasini psevdokodda yozing, agar `tail` ko'rsatkichi saqlanmasa.", "en": "Write pseudocode for appending a new node to the end (tail) of a singly linked list, assuming no `tail` pointer is kept." }, "hint": { "uz": "head'dan boshlab, next si NULL bo'lgan tugunga yetguncha yuring.", "en": "Start from head and walk until you find the node whose next is NULL." } },
         { "prompt": { "uz": "Nima uchun ikki tomonlama ro'yxatda tugunni o'chirish (uning o'zi ma'lum bo'lganda) bir tomonlama ro'yxatga qaraganda osonroq? Tushuntiring.", "en": "Why is deleting a known node easier in a doubly linked list compared to a singly linked list? Explain." } },
-        { "prompt": { "uz": "Aylanma bog'langan ro'yxatdan foydalanish mos keladigan yana bitta real hayotiy misol toping.", "en": "Come up with one more real-world scenario where a circular linked list would be a natural fit." } }
+        { "prompt": { "uz": "Aylanma bog'langan ro'yxatdan foydalanish mos keladigan yana bitta real hayotiy misol toping.", "en": "Come up with one more real-world scenario where a circular linked list would be a natural fit." } },
+        { "prompt": { "uz": "7 tugunli ro'yxatda oxirgi tugun 4-tugunga qaytadan ishora qilsa (sikl hosil bo'lsa), slow/fast ko'rsatkichlari har qadamda qayerda turishini jadval qilib yozing, toki ular tenglashguncha.", "en": "For a 7-node list where the last node loops back to node 4 (forming a cycle), trace slow/fast pointer positions step by step until they meet." }, "hint": { "uz": "slow har safar 1 ta, fast har safar 2 ta tugunga siljiydi; ularning orasidagi masofa har qadamda 1 taga kamayadi.", "en": "slow moves 1 node, fast moves 2 nodes each step; the gap between them shrinks by 1 every step." } }
       ],
       "quiz": [
         {
@@ -271,6 +283,17 @@
           ],
           "correct": 1,
           "explanation": { "uz": "Aylanma ro'yxatda oxirgi tugunning ko'rsatkichi qaytadan head'ga yo'naltiriladi, shu tufayli ro'yxat 'aylana' shaklini oladi.", "en": "In a circular list, the last node's pointer is redirected back to the head, giving the list a closed-loop shape." }
+        },
+        {
+          "q": { "uz": "Floyd sikl topish algoritmida (tortoise and hare) `slow` va `fast` ko'rsatkichlari tenglashib qolsa, bu nimani bildiradi?", "en": "In Floyd's cycle-finding algorithm (tortoise and hare), what does it mean when the `slow` and `fast` pointers become equal?" },
+          "options": [
+            { "uz": "Ro'yxat bo'sh ekanini", "en": "That the list is empty" },
+            { "uz": "Ro'yxatda sikl (cycle) mavjudligini", "en": "That the list contains a cycle" },
+            { "uz": "Ro'yxat tartiblanmagan ekanini", "en": "That the list is not sorted" },
+            { "uz": "Xatolik yuz berganini", "en": "That an error has occurred" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "Agar ro'yxatda sikl bo'lmasa, tez ko'rsatkich hech qachon sekin ko'rsatkichga tenglashmay, oxir-oqibat NULL ga yetadi. Ular tenglashishi faqat siklda 'aylanib' yurishganda mumkin bo'ladi.", "en": "If there were no cycle, the fast pointer would never equal the slow one and would eventually reach NULL. The pointers can only become equal if they're both looping around inside a cycle." }
         }
       ]
     },
@@ -450,6 +473,30 @@
           "en": "In open addressing, when a collision occurs, the table looks for the next free slot (e.g., via **linear probing** — checking the next index one by one) and places the element there:"
         }},
         { "type": "code", "code": "Table size = 5, all slots initially empty\n\nput('cat', 1): hash = 2 -> slot 2 empty -> place there:\n               [ _ ][ _ ][cat:1][ _ ][ _ ]\n\nput('act', 3): hash = 2 -> slot 2 taken -> probe slot 3 (empty) -> place there:\n               [ _ ][ _ ][cat:1][act:3][ _ ]\n\nget('act'):    hash = 2 -> slot 2 has 'cat', not a match -> probe slot 3\n               -> 'act' found -> return 3" },
+        { "type": "h4", "text": { "uz": "Boshqa probing usullari: kvadratik probing va ikkilangan xeshlash", "en": "Other probing strategies: quadratic probing and double hashing" } },
+        { "type": "p", "text": {
+          "uz": "Yuqoridagi **chiziqli probing (linear probing)** (har safar keyingi indeksni tekshirish) sodda, lekin **birlamchi klasterlashuv (primary clustering)** degan muammoga olib keladi: to'ldirilgan uzun \"blok\"lar hosil bo'ladi, va har qanday yangi to'qnashuv shu blokni yanada uzaytiradi — bu esa keyingi qo'shishlarni sekinlashtiradi. Buni yumshatish uchun ikkita muqobil usul bor:",
+          "en": "The **linear probing** shown above (checking the next index each time) is simple, but leads to a problem called **primary clustering**: long, filled \"runs\" of slots build up, and any new collision only extends that run further — slowing down future insertions. Two alternatives soften this:"
+        }},
+        { "type": "ul", "items": [
+          { "uz": "**Kvadratik probing (quadratic probing)** — keyingi joy chiziqli emas, kvadratik masofada qidiriladi: `index = (hash(key) + i^2) % size`, ya'ni i=1,2,3,... uchun +1, +4, +9, ... qadamlar bilan. Bu birlamchi klasterlashuvni kamaytiradi, lekin bir xil boshlang'ich indeksga ega kalitlar hali ham bir xil probing ketma-ketligini bosib o'tadi (**ikkilamchi klasterlashuv**, ammo bu yumshoqroq muammo).", "en": "**Quadratic probing** — the next slot is searched at a quadratically growing distance: `index = (hash(key) + i^2) % size`, i.e., steps of +1, +4, +9, ... for i=1,2,3,.... This reduces primary clustering, though keys sharing the same starting index still follow the same probe sequence (**secondary clustering**, a milder issue)." },
+          { "uz": "**Ikkilangan xeshlash (double hashing)** — qadam o'lchami ham ikkinchi, mustaqil xesh-funksiya orqali hisoblanadi: `index = (h1(key) + i * h2(key)) % size`. Har xil kalitlar odatda har xil qadam o'lchamiga ega bo'lgani uchun, klasterlashuv deyarli yo'qoladi — narxi esa qo'shimcha xesh-funksiyani har safar hisoblash.", "en": "**Double hashing** — the step size itself is computed by a second, independent hash function: `index = (h1(key) + i * h2(key)) % size`. Since different keys typically get different step sizes, clustering is almost entirely eliminated — at the cost of computing a second hash function on every probe." }
+        ]},
+        { "type": "table", "headers": { "uz": ["Usul", "Keyingi joy formulasi", "Klasterlashuv", "Keshdan foydalanish"], "en": ["Method", "Next-slot formula", "Clustering", "Cache behavior"] }, "rows": [
+          { "uz": ["Chiziqli probing", "(h(key) + i) % size", "Birlamchi (kuchli)", "Eng yaxshi (ketma-ket xotira)"], "en": ["Linear probing", "(h(key) + i) % size", "Primary (strong)", "Best (sequential memory access)"] },
+          { "uz": ["Kvadratik probing", "(h(key) + i^2) % size", "Ikkilamchi (yengilroq)", "O'rtacha"], "en": ["Quadratic probing", "(h(key) + i^2) % size", "Secondary (milder)", "Moderate"] },
+          { "uz": ["Ikkilangan xeshlash", "(h1(key) + i*h2(key)) % size", "Deyarli yo'q", "Yomonroq (tarqoq kirish)"], "en": ["Double hashing", "(h1(key) + i*h2(key)) % size", "Almost none", "Worse (scattered access)"] }
+        ]},
+        { "type": "h4", "text": { "uz": "Ochiq addreslashda o'chirish: \"qabr toshi\" (tombstone) muammosi", "en": "Deletion under open addressing: the tombstone problem" } },
+        { "type": "p", "text": {
+          "uz": "Ochiq addreslashda elementni o'chirish ko'rinishidan ancha nozikroq. Agar biz slotni oddiygina \"bo'sh\" deb belgilasak, keyinchalik probing zanjiri orqali o'sha slotdan *keyin* joylashtirilgan boshqa kalitni qidirish vaqtida, qidiruv bo'sh slotga yetib borishi bilanoq \"topilmadi\" deb noto'g'ri xulosaga kelib to'xtab qoladi — garchi kerakli kalit haqiqatda probing zanjirining davomida turgan bo'lsa ham.",
+          "en": "Deleting an element under open addressing is trickier than it looks. If we simply mark a slot as \"empty,\" a later search for some other key that was placed *further along* the same probe chain will stop the moment it hits that empty slot and wrongly conclude \"not found\" — even though the key it's looking for is still sitting further down the chain."
+        }},
+        { "type": "code", "code": "Table size = 5, hash('cat') = hash('act') = 2 (collision, as before)\n[ _ ][ _ ][cat:1][act:3][ _ ]\n\nNaive delete('cat'): mark slot 2 as EMPTY\n[ _ ][ _ ][ EMPTY ][act:3][ _ ]\n\nget('act'): hash = 2 -> slot 2 is EMPTY -> search stops immediately\n            -> WRONG RESULT: 'act' is reported as not found, even though it's at slot 3!\n\nFix: mark slot 2 as a TOMBSTONE (deleted marker), not EMPTY\n[ _ ][ _ ][ TOMBSTONE ][act:3][ _ ]\n\nget('act'): hash = 2 -> slot 2 is a TOMBSTONE, not a match, but keep probing (don't stop!)\n            -> probe slot 3 -> 'act' found -> return 3\nput(new_key): a TOMBSTONE slot may be reused for a brand-new insertion" },
+        { "type": "p", "text": {
+          "uz": "Shuning uchun ochiq addreslashda o'chirilgan slot **\"qabr toshi\" (tombstone)** deb maxsus belgilanadi: qidiruv tombstone'dan o'tib davom etadi (chunki undan keyingi kalitlar hali ham bo'lishi mumkin), lekin yangi qo'shish shu tombstone joyini qayta ishlatishi mumkin. Agar tombstone'lar juda ko'payib ketsa, jadval samaradorligi pasayadi, shuning uchun ba'zi amalga oshirishlar vaqti-vaqti bilan butun jadvalni \"tozalab\", qayta quradi.",
+          "en": "That's why a deleted slot under open addressing is specially marked as a **tombstone**: a search keeps probing past a tombstone (since keys further down the chain might still be there), while a new insertion is free to reuse that tombstone's slot. If tombstones build up too much, table performance degrades, so some implementations periodically rebuild the whole table to clear them out."
+        }},
         { "type": "h3", "text": { "uz": "Asosiy amallar va murakkabligi", "en": "Core operations and their complexity" } },
         { "type": "table", "headers": { "uz": ["Amal", "O'rtacha holat", "Eng yomon holat"], "en": ["Operation", "Average case", "Worst case"] }, "rows": [
           { "uz": ["Qo'shish (insert)", "O(1)", "O(n) — barcha kalitlar bitta chelakka tushsa"], "en": ["Insert", "O(1)", "O(n) — if all keys land in one bucket"] },
@@ -486,12 +533,17 @@
         { "term": { "uz": "Zanjirlash (chaining)", "en": "Chaining" }, "definition": { "uz": "Har bir chelakda bog'langan ro'yxat saqlab, to'qnashgan kalitlarni shu ro'yxatga qo'shish orqali to'qnashuvni yechish usuli.", "en": "A collision-resolution method that stores a linked list in each bucket and appends colliding keys to it." } },
         { "term": { "uz": "Ochiq addreslash (open addressing)", "en": "Open addressing" }, "definition": { "uz": "To'qnashuv yuz berganda jadvaldagi keyingi bo'sh joyni qidirish orqali to'qnashuvni yechish usuli.", "en": "A collision-resolution method that searches for the next free slot in the table when a collision occurs." } },
         { "term": { "uz": "Yuklama koeffitsienti (load factor)", "en": "Load factor" }, "definition": { "uz": "Jadvaldagi elementlar sonining chelaklar soniga nisbati.", "en": "The ratio of stored elements to the number of buckets in the table." } },
-        { "term": { "uz": "Chelak (bucket)", "en": "Bucket" }, "definition": { "uz": "Xesh-jadval ichidagi massivning bitta yacheykasi, unga bir yoki bir nechta kalit-qiymat jufti joylashishi mumkin.", "en": "A single slot in the hash table's underlying array, which may hold one or more key-value pairs." } }
+        { "term": { "uz": "Chelak (bucket)", "en": "Bucket" }, "definition": { "uz": "Xesh-jadval ichidagi massivning bitta yacheykasi, unga bir yoki bir nechta kalit-qiymat jufti joylashishi mumkin.", "en": "A single slot in the hash table's underlying array, which may hold one or more key-value pairs." } },
+        { "term": { "uz": "Birlamchi klasterlashuv (primary clustering)", "en": "Primary clustering" }, "definition": { "uz": "Chiziqli probingda hosil bo'ladigan, to'ldirilgan slotlarning uzun \"blok\"lariga aylanib, keyingi to'qnashuvlarni yanada yomonlashtiradigan muammo.", "en": "The problem, seen in linear probing, where filled slots pile into long runs that make future collisions progressively worse." } },
+        { "term": { "uz": "Kvadratik probing (quadratic probing)", "en": "Quadratic probing" }, "definition": { "uz": "To'qnashuvda keyingi bo'sh joyni (hash(kalit) + i^2) % hajm formulasi bilan qidiruvchi ochiq addreslash usuli.", "en": "An open-addressing method that searches for the next free slot using (hash(key) + i^2) % size." } },
+        { "term": { "uz": "Ikkilangan xeshlash (double hashing)", "en": "Double hashing" }, "definition": { "uz": "Probing qadamining o'lchamini ikkinchi, mustaqil xesh-funksiya bilan hisoblovchi, klasterlashuvni deyarli yo'qotuvchi usul.", "en": "A collision-resolution technique that computes the probing step size with a second, independent hash function, nearly eliminating clustering." } },
+        { "term": { "uz": "Qabr toshi (tombstone)", "en": "Tombstone" }, "definition": { "uz": "Ochiq addreslashda o'chirilgan slotni belgilash uchun ishlatiladigan maxsus marker — qidiruv undan o'tib davom etadi, qo'shish esa uni qayta ishlatishi mumkin.", "en": "A special marker used for a deleted slot in open addressing — search keeps probing past it, while insertion may reuse it." } }
       ],
       "exercises": [
         { "prompt": { "uz": "Jadval hajmi 7 bo'lganda, `hash(kalit) = belgilar kodlari yig'indisi % 7` formulasi bilan 'sun' va 'nus' kalitlari uchun to'qnashuv sodir bo'ladimi, tekshiring (ular bir xil harflardan iborat).", "en": "With table size 7 and `hash(key) = sum of character codes % 7`, check whether the keys 'sun' and 'nus' (same letters) collide." }, "hint": { "uz": "Ikkala so'zning harflari bir xil bo'lgani uchun belgilar kodlari yig'indisi ham bir xil bo'ladi.", "en": "Since both words contain the same letters, their character-code sums will be identical." } },
         { "prompt": { "uz": "Yuklama koeffitsienti 0.9 bo'lgan xesh-jadval nima uchun sekinlasha boshlaydi? Zanjirlash va ochiq addreslash nuqtai nazaridan tushuntiring.", "en": "Why does a hash table with a load factor of 0.9 start to slow down? Explain from the perspective of both chaining and open addressing." } },
-        { "prompt": { "uz": "Xesh-jadval yordamida berilgan ro'yxatda takrorlanuvchi elementlarni topish algoritmini psevdokodda yozing.", "en": "Write pseudocode for an algorithm that finds duplicate elements in a list using a hash table." }, "hint": { "uz": "Har bir elementni ko'rgan sari uni xesh-to'plamga (set) qo'shing va u allaqachon to'plamda bor-yo'qligini tekshiring.", "en": "As you see each element, check whether it's already in a hash set, then add it." } }
+        { "prompt": { "uz": "Xesh-jadval yordamida berilgan ro'yxatda takrorlanuvchi elementlarni topish algoritmini psevdokodda yozing.", "en": "Write pseudocode for an algorithm that finds duplicate elements in a list using a hash table." }, "hint": { "uz": "Har bir elementni ko'rgan sari uni xesh-to'plamga (set) qo'shing va u allaqachon to'plamda bor-yo'qligini tekshiring.", "en": "As you see each element, check whether it's already in a hash set, then add it." } },
+        { "prompt": { "uz": "Nima uchun ochiq addreslashda elementni o'chirishda slotni oddiy 'bo'sh' deb belgilash xato natijaga olib kelishi mumkin? Aniq misol bilan tushuntiring.", "en": "Why can marking a slot simply 'empty' after deletion in open addressing lead to incorrect search results? Explain with a concrete example." }, "hint": { "uz": "Probing zanjirida o'chirilgan slotdan keyin joylashgan boshqa kalitni qidirish holatini ko'rib chiqing.", "en": "Consider searching for a different key that lies further along the probe chain, past the deleted slot." } }
       ],
       "quiz": [
         {
@@ -537,6 +589,17 @@
           ],
           "correct": 1,
           "explanation": { "uz": "Yuklama koeffitsienti chegaradan oshsa, jadval kattaroq massiv ajratib, barcha mavjud kalitlarni qayta xeshlab yangi joyga ko'chiradi — bu dinamik massivning kattalashuviga o'xshaydi.", "en": "When the load factor crosses the threshold, the table allocates a bigger array and re-hashes every existing key into it — similar to how a dynamic array grows." }
+        },
+        {
+          "q": { "uz": "Ochiq addreslashda o'chirilgan slotni oddiy 'bo'sh' deb belgilash o'rniga 'qabr toshi (tombstone)' bilan belgilash nima uchun zarur?", "en": "In open addressing, why must a deleted slot be marked as a 'tombstone' instead of simply 'empty'?" },
+          "options": [
+            { "uz": "Chunki 'bo'sh' belgisi jadval hajmini kamaytirib yuboradi", "en": "Because marking it 'empty' would shrink the table's size" },
+            { "uz": "Aks holda, probing zanjirida undan keyin joylashgan kalitlarni qidirish vaqtidan oldin noto'g'ri to'xtab qolishi mumkin", "en": "Otherwise, searching for keys placed further along the probe chain could stop prematurely and return the wrong result" },
+            { "uz": "Chunki xesh-funksiya tombstone bo'lmasa ishlamay qoladi", "en": "Because the hash function would stop working without a tombstone" },
+            { "uz": "Bu faqat zanjirlash (chaining) usulida kerak, ochiq addreslashda emas", "en": "This is only needed for chaining, not for open addressing" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "Agar slot 'bo'sh' deb belgilansa, qidiruv o'sha slotga yetganda to'xtab, aslida probing zanjirida davom etayotgan boshqa kalitni 'topilmadi' deb noto'g'ri xulosaga keladi. Tombstone qidiruvni davom ettirishga imkon beradi.", "en": "If the slot were marked 'empty', a search would stop there and wrongly report 'not found' for a key that actually lies further down the probe chain. A tombstone lets the search keep probing past it." }
         }
       ]
     },
@@ -730,6 +793,21 @@
           { "uz": ["Barcha qo'shnilarni sanash", "O(V)", "O(daraja)"], "en": ["List all neighbors", "O(V)", "O(degree)"] },
           { "uz": ["Qachon yaxshi", "Zich (dense) graflar uchun", "Siyrak (sparse) graflar uchun"], "en": ["Best for", "Dense graphs", "Sparse graphs"] }
         ]},
+        { "type": "h4", "text": { "uz": "3. Qirralar ro'yxati (Edge List)", "en": "3. Edge List" } },
+        { "type": "p", "text": {
+          "uz": "Grafni tasvirlashning yana bir, eng sodda usuli — **qirralar ro'yxati (edge list)**: bu yerda hech qanday cho'qqi-markazlashgan tuzilma yo'q, faqat barcha qirralar juftlik (yoki vaznli grafda uchlik) sifatida yagona ro'yxatda sanab o'tiladi:",
+          "en": "Another, even simpler way to represent a graph is the **edge list**: there's no vertex-centered structure at all — just every edge listed once as a pair (or, for a weighted graph, a triple):"
+        }},
+        { "type": "code", "code": "Graph: A -- B\n       |    |\n       C -- D\n\nEdge list: [(A,B), (A,C), (B,D), (C,D)]\n\nWeighted version (city graph from earlier):\nEdge list: [(Tashkent, Samarkand, 120), (Tashkent, Bukhara, 280), (Samarkand, Bukhara, 310)]" },
+        { "type": "ul", "items": [
+          { "uz": "Xotira sarfi — O(E), eng ixcham vakillik, ammo cho'qqilar orasidagi bog'liqlikni tez tekshirishga umuman moslashmagan.", "en": "Memory usage — O(E), the most compact representation, but poorly suited for quickly checking connectivity between vertices." },
+          { "uz": "Ikki cho'qqi orasida qirra borligini tekshirish yoki bitta cho'qqining barcha qo'shnilarini topish — O(E), chunki butun ro'yxatni skanerlash kerak.", "en": "Checking whether an edge exists between two vertices, or finding one vertex's neighbors — O(E), since the entire list must be scanned." },
+          { "uz": "Eng katta afzalligi: qirralarni **saralash** kerak bo'lgan algoritmlar uchun tabiiy format — masalan, Kruskal MST algoritmi barcha qirralarni vazniga qarab saralashdan boshlanadi, buni aynan qirralar ro'yxati ustida bajarish qulay.", "en": "Its biggest advantage: it's the natural format whenever edges need to be **sorted** — for example, Kruskal's MST algorithm starts by sorting all edges by weight, which is naturally done on an edge list." }
+        ]},
+        { "type": "callout", "variant": "note", "title": { "uz": "Uch usulni birga tanlash", "en": "Choosing among all three" }, "text": {
+          "uz": "Amalda ko'p algoritmlar bittadan ortiq tasvirlashdan foydalanadi: masalan, BFS/DFS uchun qo'shnilik ro'yxati qulay, ikki cho'qqi bog'langanmi degan tez-tez so'raladigan savol uchun qo'shnilik matritsasi qulay, Kruskal kabi qirralarni saralashga asoslangan algoritmlar uchun esa qirralar ro'yxati qulay.",
+          "en": "In practice, many algorithms lean on more than one representation: adjacency lists suit BFS/DFS, adjacency matrices suit frequent \"are these two connected?\" queries, and edge lists suit edge-sorting algorithms like Kruskal's."
+        }},
         { "type": "h3", "text": { "uz": "Kod misoli: qo'shnilik ro'yxati (psevdokod)", "en": "Code example: adjacency list (pseudocode)" } },
         { "type": "code", "code": "graph = {\n    'A': ['B', 'C'],\n    'B': ['A', 'D'],\n    'C': ['A', 'D'],\n    'D': ['B', 'C'],\n}\n\nfunction get_neighbors(graph, node):\n    return graph.get(node, [])\n\nprint(get_neighbors(graph, 'A'))   # ['B', 'C']" },
         { "type": "h3", "text": { "uz": "Graflarni aylanib chiqish: BFS va DFS", "en": "Traversing graphs: BFS vs. DFS" } },
@@ -765,13 +843,15 @@
         { "term": { "uz": "Qirra (edge)", "en": "Edge" }, "definition": { "uz": "Ikki cho'qqi orasidagi bog'lanish.", "en": "A connection between two vertices." } },
         { "term": { "uz": "Qo'shnilik matritsasi (adjacency matrix)", "en": "Adjacency matrix" }, "definition": { "uz": "Grafni V x V o'lchamli ikki o'lchamli massiv sifatida tasvirlash usuli.", "en": "A way to represent a graph as a V x V two-dimensional array." } },
         { "term": { "uz": "Qo'shnilik ro'yxati (adjacency list)", "en": "Adjacency list" }, "definition": { "uz": "Har bir cho'qqi uchun uning qo'shnilari ro'yxatini saqlash orqali grafni tasvirlash usuli.", "en": "A way to represent a graph by storing each vertex's list of neighbors." } },
+        { "term": { "uz": "Qirralar ro'yxati (edge list)", "en": "Edge list" }, "definition": { "uz": "Grafni faqat barcha qirralarni juftlik (yoki uchlik) sifatida sanab o'tuvchi, O(E) xotira talab qiladigan sodda tasvirlash usuli.", "en": "A simple graph representation that just lists every edge as a pair (or triple), using O(E) memory." } },
         { "term": { "uz": "BFS (kenglik bo'yicha qidiruv)", "en": "BFS (breadth-first search)" }, "definition": { "uz": "Navbat yordamida grafni qatlam-qatlam aylanib chiquvchi algoritm.", "en": "An algorithm that traverses a graph layer by layer using a queue." } },
         { "term": { "uz": "DFS (chuqurlik bo'yicha qidiruv)", "en": "DFS (depth-first search)" }, "definition": { "uz": "Stek (yoki rekursiya) yordamida bir yo'nalishda imkon qadar chuqur kiruvchi algoritm.", "en": "An algorithm that dives as deep as possible in one direction using a stack (or recursion)." } }
       ],
       "exercises": [
         { "prompt": { "uz": "5 ta cho'qqi va 4 ta qirraga ega bog'langan (connected) grafni chizing va uning qo'shnilik ro'yxatini yozing.", "en": "Draw a connected graph with 5 vertices and 4 edges, and write out its adjacency list." }, "hint": { "uz": "Bog'langan graf uchun har bir cho'qqidan kamida bitta qirra chiqishi kerak.", "en": "For the graph to be connected, every vertex needs at least one edge reaching it." } },
         { "prompt": { "uz": "Yuqoridagi mashqda hosil bo'lgan graf uchun, biror cho'qqidan boshlab BFS va DFS orqali tashrif buyurish tartibini qo'lda yozing.", "en": "For the graph from the exercise above, manually trace the visiting order produced by BFS and by DFS starting from some vertex." } },
-        { "prompt": { "uz": "Nima uchun zich (dense) graf uchun qo'shnilik matritsasi, siyrak (sparse) graf uchun esa qo'shnilik ro'yxati afzalroq? O'z so'zlaringiz bilan tushuntiring.", "en": "Why is an adjacency matrix preferable for a dense graph, while an adjacency list is preferable for a sparse graph? Explain in your own words." } }
+        { "prompt": { "uz": "Nima uchun zich (dense) graf uchun qo'shnilik matritsasi, siyrak (sparse) graf uchun esa qo'shnilik ro'yxati afzalroq? O'z so'zlaringiz bilan tushuntiring.", "en": "Why is an adjacency matrix preferable for a dense graph, while an adjacency list is preferable for a sparse graph? Explain in your own words." } },
+        { "prompt": { "uz": "Yuqoridagi mashqda chizgan grafingiz uchun qirralar ro'yxatini (edge list) yozing va nima uchun bu format qirralarni vazniga qarab saralashga eng qulay ekanini tushuntiring.", "en": "Write out the edge list for the graph you drew in the exercise above, and explain why this format is most convenient when edges need to be sorted by weight." } }
       ],
       "quiz": [
         {
@@ -817,6 +897,17 @@
           ],
           "correct": 0,
           "explanation": { "uz": "BFS navbatga asoslanib grafni qatlam-qatlam kengroq tarzda, DFS esa stekka (yoki rekursiyaga) asoslanib bir yo'nalishda imkon qadar chuqur tekshiradi.", "en": "BFS relies on a queue to explore the graph breadth-first, layer by layer, while DFS relies on a stack (or recursion) to dive as deep as possible in one direction first." }
+        },
+        {
+          "q": { "uz": "Qirralar ro'yxati (edge list) qaysi turdagi algoritmlar uchun ayniqsa qulay format hisoblanadi?", "en": "What kind of algorithms is the edge list representation especially convenient for?" },
+          "options": [
+            { "uz": "Ikki cho'qqi bog'langanmi degan savolni tez-tez berish kerak bo'lgan algoritmlar uchun", "en": "Algorithms that frequently need to ask whether two vertices are connected" },
+            { "uz": "Qirralarni vazniga qarab saralashga asoslangan algoritmlar (masalan, Kruskal MST) uchun", "en": "Algorithms based on sorting edges by weight (e.g., Kruskal's MST algorithm)" },
+            { "uz": "Faqat vaznsiz graflar uchun ishlatiladigan algoritmlar uchun", "en": "Algorithms that only work on unweighted graphs" },
+            { "uz": "Faqat daraxtlarda ishlaydigan algoritmlar uchun", "en": "Algorithms that only work on trees" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "Qirralar ro'yxati barcha qirralarni yagona ro'yxatda saqlagani uchun, ularni vazniga qarab saralash tabiiy va sodda — bu aynan Kruskal kabi MST algoritmlariga zarur bo'lgan format.", "en": "Because an edge list stores every edge in one flat list, sorting them by weight is natural and simple — exactly the format needed by MST algorithms like Kruskal's." }
         }
       ]
     },
@@ -1337,6 +1428,129 @@
           ],
           "correct": 1,
           "explanation": { "uz": "Zich grafda qirralar soni allaqachon cho'qqilar sonining kvadratiga yaqin bo'lgani uchun matritsaning xotira \"zarari\" kam bo'ladi, shu bilan birga u tezkor O(1) qirra tekshiruvini ta'minlaydi.", "en": "In a dense graph, the edge count is already close to the square of the vertex count, so the matrix's memory 'cost' is small, while it still provides fast O(1) edge checks." }
+        }
+      ]
+    },
+
+    {
+      "id": "data-structures-11-disjoint-set",
+      "title": { "uz": "Ajratilgan to'plamlar tuzilmasi (Disjoint Set / Union-Find)", "en": "Disjoint Set (Union-Find)" },
+      "summary": {
+        "uz": "Elementlarni guruhlarga bo'lib, ikkita guruh bir xil to'plamga tegishli ekanini tez aniqlash va ularni birlashtirish uchun mo'ljallangan Union-Find tuzilmasini, rank bo'yicha birlashtirish va yo'l siqish (path compression) optimallashtirishlarini, hamda uning Kruskal MST algoritmi va sikl aniqlashdagi markaziy rolini o'rganamiz.",
+        "en": "We learn the Union-Find structure for grouping elements and quickly answering whether two elements belong to the same group, the union-by-rank and path-compression optimizations that make it nearly constant time, and its central role in Kruskal's MST algorithm and cycle detection."
+      },
+      "blocks": [
+        { "type": "p", "text": {
+          "uz": "**Ajratilgan to'plamlar tuzilmasi (Disjoint Set Union, DSU)**, ko'pincha **Union-Find** deb ham ataladi — elementlarni bir-biriga kesishmaydigan (disjoint) guruhlarga bo'lib saqlaydigan va ikkita amalni juda tez bajaradigan ma'lumotlar tuzilmasi: **find(x)** — x qaysi guruhga tegishli ekanini aniqlash, va **union(x, y)** — x va y ni o'z ichiga olgan ikkita guruhni bittaga birlashtirish. Bu tuzilma o'zi mustaqil masala emas, balki graflar bilan bog'liq boshqa algoritmlarning (masalan, Kruskal MST) ichida ishlatiladigan \"yordamchi vosita\".",
+          "en": "A **Disjoint Set Union (DSU)**, more commonly called **Union-Find**, is a data structure that keeps elements partitioned into non-overlapping groups and supports two operations extremely fast: **find(x)** — determine which group x belongs to — and **union(x, y)** — merge the two groups containing x and y into one. It isn't a standalone problem so much as a \"helper tool\" used inside other graph algorithms (most notably Kruskal's MST)."
+        }},
+        { "type": "h3", "text": { "uz": "Sodda amalga oshirish: ota-massiv (parent array)", "en": "A simple implementation: the parent array" } },
+        { "type": "p", "text": {
+          "uz": "Union-Find odatda oddiy massiv yordamida amalga oshiriladi: `parent[i]` — i-elementning \"otasi\". Agar `parent[i] == i` bo'lsa, i o'z guruhining **ildizi (root)** hisoblanadi va shu ildiz butun guruhning \"nomi\" (vakili) sifatida ishlatiladi. Boshida har bir element o'zining alohida guruhida bo'ladi:",
+          "en": "Union-Find is typically implemented with a plain array: `parent[i]` is element i's \"parent\". If `parent[i] == i`, then i is the **root** of its group, and that root serves as the group's \"name\" (representative). Initially, every element sits in its own singleton group:"
+        }},
+        { "type": "code", "code": "make_set for elements 0..5:\nparent = [0, 1, 2, 3, 4, 5]   -- every element is its own root (5 separate groups)\n\nfunction find(x):\n    while parent[x] != x:\n        x = parent[x]\n    return x                  -- walks up to the root\n\nfind(3) = 3   (3 is its own root - it's alone in its group)" },
+        { "type": "h3", "text": { "uz": "Naiv union va uning muammosi", "en": "Naive union and its problem" } },
+        { "type": "p", "text": {
+          "uz": "Eng sodda `union(x, y)` shunchaki bitta ildizni ikkinchisiga osadi: `parent[find(x)] = find(y)`. Bu ishlaydi, lekin agar birlashtirishlar noqulay tartibda bajarilsa (masalan, doim yangi elementni oldingi zanjirga qo'shsak), natijada BST'dagi \"chiziqqa aylanib qolish\" muammosiga juda o'xshash holat yuzaga keladi — **uzun zanjir**:",
+          "en": "The simplest `union(x, y)` just attaches one root under the other: `parent[find(x)] = find(y)`. This works, but if unions happen in an unfavorable order (e.g., always chaining a new element onto the previous one), the result is strikingly similar to a BST degenerating into a \"line\" — a **long chain**:"
+        }},
+        { "type": "code", "code": "Naive unions in a bad order: union(1,0), union(2,1), union(3,2), union(4,3)\n\n4 -> 3 -> 2 -> 1 -> 0   (a degenerate chain, height = 4)\n\nfind(4) now must walk through 4, 3, 2, 1, 0 - that's O(n) instead of O(1)!" },
+        { "type": "h3", "text": { "uz": "Optimallashtirish 1: Rank bo'yicha birlashtirish (Union by Rank)", "en": "Optimization 1: Union by rank" } },
+        { "type": "p", "text": {
+          "uz": "**Rank bo'yicha birlashtirish**da har bir ildiz uchun **rank** (taxminan, o'sha daraxtning balandligiga yuqori chegara) saqlanadi. Union bajarilganda, har doim **kichikroq rankli daraxt kattaroq rankli daraxt ildiziga** osiladi — hech qachon aksincha emas. Bu daraxtni keraksiz uzaytirmaydi, faqat ikkala rank teng bo'lgandagina rank 1 taga oshadi:",
+          "en": "Under **union by rank**, every root tracks a **rank** (roughly, an upper bound on that tree's height). When performing a union, the tree with the **smaller rank** is always attached under the root of the tree with the **larger rank** — never the other way around. This never needlessly increases height; rank only increases by 1 when the two ranks were already equal:"
+        }},
+        { "type": "code", "code": "union(x, y):\n    rootX = find(x)\n    rootY = find(y)\n    if rootX == rootY: return          -- already in the same set\n    if rank[rootX] < rank[rootY]:\n        parent[rootX] = rootY\n    elif rank[rootX] > rank[rootY]:\n        parent[rootY] = rootX\n    else:\n        parent[rootY] = rootX\n        rank[rootX] = rank[rootX] + 1   -- only grows when ranks were tied\n\nWith union by rank, the same 5 elements from before stay shallow:\n\n        (root)\n       /   |   \\\n      1    2    3       <- height stays at 2, not 4\n\nfind() now takes at most O(log n) steps, guaranteed." },
+        { "type": "h3", "text": { "uz": "Optimallashtirish 2: Yo'l siqish (Path Compression)", "en": "Optimization 2: Path compression" } },
+        { "type": "p", "text": {
+          "uz": "**Yo'l siqish** — `find(x)` bajarilayotganda, ildizgacha bosib o'tilgan *barcha* tugunlarni to'g'ridan-to'g'ri ildizga bog'lab qo'yish g'oyasi. Natijada, kelasi safar shu tugunlardan birortasi uchun `find()` chaqirilganda, endi bir necha qadam o'rniga bitta qadamda ildizga yetib boriladi:",
+          "en": "**Path compression** is the idea of re-pointing *every* node visited on the way to the root, during a `find(x)` call, directly to that root. As a result, the next time `find()` is called on any of those nodes, it reaches the root in a single step instead of several:"
+        }},
+        { "type": "code", "code": "Before find(4), with a chain 4 -> 3 -> 2 -> 1 -> 0 (root):\n\nfunction find(x):\n    if parent[x] != x:\n        parent[x] = find(parent[x])   -- recursively find the root, then re-point x directly to it\n    return parent[x]\n\ncall find(4):\n  find(4) -> find(3) -> find(2) -> find(1) -> find(0) = 0 (root found)\n  on the way back up, every visited node is re-pointed straight to 0:\n\nAfter find(4):\nparent = [0, 0, 0, 0, 0]   -- 1, 2, 3, 4 now all point directly to the root 0\n\nA second call, find(3), now takes just ONE step instead of three." },
+        { "type": "h3", "text": { "uz": "Ikkalasini birga qo'llash: deyarli doimiy vaqt", "en": "Combining both: nearly constant time" } },
+        { "type": "p", "text": {
+          "uz": "Rank bo'yicha birlashtirish va yo'l siqishni **birga** qo'llaganda, `find` va `union` amallarining amortizatsiyalangan vaqt murakkabligi **O(α(n))** ga tushadi, bunda **α** — **teskari Akkerman funksiyasi (inverse Ackermann function)**. Bu funksiya shu qadar sekin o'sadiki, hatto butun ko'rinadigan koinotdagi atomlar sonicha *n* uchun ham α(n) qiymati 5 dan oshmaydi — amaliyotda bu deyarli **O(1)** degani.",
+          "en": "When union by rank and path compression are used **together**, the amortized time complexity of both `find` and `union` drops to **O(α(n))**, where **α** is the **inverse Ackermann function** — a function that grows so slowly that even for *n* as large as the number of atoms in the observable universe, α(n) never exceeds 5. In practice, this means **effectively O(1)**."
+        }},
+        { "type": "table", "headers": { "uz": ["Amalga oshirish", "find/union murakkabligi (eng yomon holat)"], "en": ["Implementation", "find/union complexity (worst case)"] }, "rows": [
+          { "uz": ["Naiv (optimallashtirilmagan)", "O(n)"], "en": ["Naive (no optimization)", "O(n)"] },
+          { "uz": ["Faqat rank bo'yicha birlashtirish", "O(log n)"], "en": ["Union by rank only", "O(log n)"] },
+          { "uz": ["Faqat yo'l siqish", "O(log n) amortizatsiyalangan"], "en": ["Path compression only", "O(log n) amortized"] },
+          { "uz": ["Ikkalasi birga", "O(α(n)) amortizatsiyalangan — deyarli O(1)"], "en": ["Both combined", "O(α(n)) amortized — practically O(1)"] }
+        ]},
+        { "type": "h3", "text": { "uz": "Kod misoli (psevdokod)", "en": "Code example (pseudocode)" } },
+        { "type": "code", "code": "class DisjointSet:\n    parent = [0, 1, 2, ..., n-1]   # each element starts as its own root\n    rank   = [0, 0, 0, ..., 0]\n\n    function find(x):\n        if parent[x] != x:\n            parent[x] = find(parent[x])   # path compression\n        return parent[x]\n\n    function union(x, y):\n        rootX = find(x)\n        rootY = find(y)\n        if rootX == rootY:\n            return false          # x and y were already in the same set\n        if rank[rootX] < rank[rootY]:\n            rootX, rootY = rootY, rootX\n        parent[rootY] = rootX     # attach smaller-rank tree under larger-rank root\n        if rank[rootX] == rank[rootY]:\n            rank[rootX] = rank[rootX] + 1\n        return true                # union performed\n\n    function connected(x, y):\n        return find(x) == find(y)" },
+        { "type": "h3", "text": { "uz": "Real hayotdagi qo'llanilishi", "en": "Real-world uses" } },
+        { "type": "ul", "items": [
+          { "uz": "**Kruskal MST algoritmi** — barcha qirralar vazniga qarab saralanadi, so'ng har bir qirra uchun `find(u) != find(v)` tekshiriladi (sikl hosil qilmasligi uchun) va shundagina `union(u, v)` chaqiriladi.", "en": "**Kruskal's MST algorithm** — all edges are sorted by weight, then for each edge `find(u) != find(v)` is checked (to avoid creating a cycle), and only then is `union(u, v)` called." },
+          { "uz": "**Yo'naltirilmagan grafda sikl aniqlash** — har bir qirra qo'shilishidan oldin uning ikkala uchi allaqachon bir xil to'plamda ekanini tekshirish orqali.", "en": "**Cycle detection in an undirected graph** — by checking, before adding each edge, whether its two endpoints are already in the same set." },
+          { "uz": "**Bog'langan komponentlarni topish (connected components)** — ijtimoiy tarmoqda \"bu ikki foydalanuvchi bir-biriga (bilvosita) bog'langanmi?\" kabi so'rovlarga tez javob berish.", "en": "**Finding connected components** — quickly answering \"are these two users (indirectly) connected?\" in a social network." },
+          { "uz": "**Rasm qayta ishlash** — rasmdagi bir-biriga tutash piksellarni bitta \"blob\" yoki mintaqaga guruhlash.", "en": "**Image processing** — grouping adjacent pixels of an image into the same \"blob\" or region." },
+          { "uz": "**Onlayn o'yinlarda/tarmoqlarda dinamik ulanish** — yangi ulanishlar qo'shilib borgan sari, \"ikki tugun bir tarmoqdami?\" degan savolga tez javob berish.", "en": "**Dynamic connectivity in networks/games** — quickly answering \"are these two nodes on the same network?\" as new connections are added over time." }
+        ]},
+        { "type": "callout", "variant": "tip", "title": { "uz": "Kruskal bilan bog'liqligi", "en": "The connection to Kruskal's algorithm" }, "text": {
+          "uz": "Oldingi darsda ko'rgan minimal yoyilma daraxt (MST) misolini eslang: Kruskal algoritmi qirralarni arzonidan boshlab tanlaydi, lekin sikl hosil qiladigan qirrani rad etadi. Aynan shu \"ikki cho'qqi allaqachon bog'langanmi?\" savoliga tezkor javob berish uchun Union-Find ishlatiladi — shuning uchun bu ikki tuzilma amaliyotda deyarli har doim birga o'qitiladi.",
+          "en": "Recall the minimum spanning tree (MST) example from the earlier lesson: Kruskal's algorithm picks edges cheapest-first but rejects any edge that would form a cycle. Answering \"are these two vertices already connected?\" quickly is exactly what Union-Find is for — which is why these two structures are almost always taught together."
+        }}
+      ],
+      "keyTerms": [
+        { "term": { "uz": "Ajratilgan to'plamlar (Disjoint Set / Union-Find)", "en": "Disjoint Set (Union-Find)" }, "definition": { "uz": "Elementlarni kesishmaydigan guruhlarga bo'lib saqlab, ular qaysi guruhga tegishli ekanini aniqlash (find) va guruhlarni birlashtirish (union) amallarini tez bajaruvchi tuzilma.", "en": "A structure that partitions elements into non-overlapping groups and quickly supports determining group membership (find) and merging groups (union)." } },
+        { "term": { "uz": "Find amali", "en": "Find operation" }, "definition": { "uz": "Berilgan elementning qaysi guruh ildiziga tegishli ekanini aniqlovchi amal.", "en": "The operation that determines which group's root a given element belongs to." } },
+        { "term": { "uz": "Union amali", "en": "Union operation" }, "definition": { "uz": "Ikkita elementni o'z ichiga olgan ikkita guruhni bitta guruhga birlashtiruvchi amal.", "en": "The operation that merges the two groups containing two given elements into one." } },
+        { "term": { "uz": "Rank bo'yicha birlashtirish (union by rank)", "en": "Union by rank" }, "definition": { "uz": "Har doim kichikroq rankli daraxtni kattaroq rankli daraxt ildiziga osish orqali daraxt balandligini past ushlab turuvchi optimallashtirish.", "en": "An optimization that keeps tree height low by always attaching the lower-rank tree under the higher-rank tree's root." } },
+        { "term": { "uz": "Yo'l siqish (path compression)", "en": "Path compression" }, "definition": { "uz": "Find amali bajarilayotganda yo'ldagi barcha tugunlarni to'g'ridan-to'g'ri ildizga bog'lab, keyingi so'rovlarni tezlashtiruvchi optimallashtirish.", "en": "An optimization that re-points every node on a find's path directly to the root, speeding up future queries." } },
+        { "term": { "uz": "Teskari Akkerman funksiyasi (inverse Ackermann function)", "en": "Inverse Ackermann function" }, "definition": { "uz": "Juda sekin o'suvchi funksiya (α); rank bo'yicha birlashtirish va yo'l siqish birga qo'llanganda Union-Find amallarining amortizatsiyalangan murakkabligini ifodalaydi.", "en": "An extremely slow-growing function (α) that expresses the amortized complexity of Union-Find operations when union by rank and path compression are combined." } }
+      ],
+      "exercises": [
+        { "prompt": { "uz": "6 ta elementga (0-5) ega bo'sh Union-Find'da quyidagi amallarni ketma-ket bajaring: union(0,1), union(2,3), union(4,5), union(1,3). Har bir amaldan keyingi guruhlarni yozing.", "en": "Starting from an empty Union-Find with 6 elements (0-5), perform these operations in order: union(0,1), union(2,3), union(4,5), union(1,3). Write out the groups after each operation." }, "hint": { "uz": "Har bir union ikkita guruhni bitta guruhga birlashtiradi; find(x) orqali x qaysi guruhda ekanini tekshiring.", "en": "Each union merges two groups into one; use find(x) to check which group x belongs to." } },
+        { "prompt": { "uz": "Nima uchun faqat 'rank bo'yicha birlashtirish'ni qo'llab, 'yo'l siqish'ni qo'llamasak, `find` baribir O(log n) bo'lib qoladi, lekin ikkalasini birga qo'llasak deyarli O(1) bo'lib qoladi? Tushuntiring.", "en": "Why does `find` remain O(log n) if we apply only union by rank without path compression, but becomes nearly O(1) when both optimizations are combined? Explain." } },
+        { "prompt": { "uz": "Kruskal MST algoritmida Union-Find qanday ishlatilishini tushuntiring: nima uchun `union(u, v)` chaqirishdan oldin `find(u) != find(v)` tekshirilishi shart?", "en": "Explain how Union-Find is used inside Kruskal's MST algorithm: why must `find(u) != find(v)` be checked before calling `union(u, v)`?" }, "hint": { "uz": "Agar find(u) == find(v) bo'lsa, bu qirrani qo'shish sikl hosil qiladi.", "en": "If find(u) == find(v), adding that edge would create a cycle." } }
+      ],
+      "quiz": [
+        {
+          "q": { "uz": "Union-Find tuzilmasidagi `find(x)` amali nimani qaytaradi?", "en": "What does the `find(x)` operation in a Union-Find structure return?" },
+          "options": [
+            { "uz": "x elementining qiymatini", "en": "The value stored at element x" },
+            { "uz": "x qaysi guruhga (to'plamga) tegishli ekanini bildiruvchi ildizni", "en": "The root representing which group (set) x belongs to" },
+            { "uz": "x dan keyingi elementni", "en": "The element that comes after x" },
+            { "uz": "Guruhdagi elementlar sonini", "en": "The number of elements in the group" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "find(x) parent ko'rsatkichlari bo'ylab yuqoriga yurib, x joylashgan guruhning ildizini (vakilini) qaytaradi.", "en": "find(x) walks up the parent pointers and returns the root (representative) of the group that x belongs to." }
+        },
+        {
+          "q": { "uz": "Rank bo'yicha birlashtirish (union by rank) qoidasiga ko'ra, ikki daraxt birlashtirilganda nima sodir bo'ladi?", "en": "Under the union-by-rank rule, what happens when two trees are merged?" },
+          "options": [
+            { "uz": "Har doim kattaroq rankli daraxt kichikroq rankli daraxt ostiga osiladi", "en": "The higher-rank tree is always attached under the lower-rank tree" },
+            { "uz": "Kichikroq rankli daraxt kattaroq rankli daraxt ildiziga osiladi", "en": "The lower-rank tree is attached under the higher-rank tree's root" },
+            { "uz": "Ikkala daraxt ham butunlay o'chirib tashlanadi", "en": "Both trees are deleted entirely" },
+            { "uz": "Rank tasodifiy tanlanadi", "en": "Rank is chosen randomly" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "Daraxt balandligini past ushlab turish uchun kichikroq rankli daraxt har doim kattaroq rankli daraxtning ildiziga osiladi.", "en": "To keep tree height low, the lower-rank tree is always attached under the higher-rank tree's root." }
+        },
+        {
+          "q": { "uz": "Yo'l siqish (path compression) nimani anglatadi?", "en": "What does path compression mean?" },
+          "options": [
+            { "uz": "Daraxtni butunlay o'chirib, qaytadan qurishni", "en": "Deleting the entire tree and rebuilding it from scratch" },
+            { "uz": "find() bajarilganda, yo'ldagi barcha tugunlarni to'g'ridan-to'g'ri ildizga bog'lab qo'yishni", "en": "Re-pointing every node on the path directly to the root during a find() call" },
+            { "uz": "Ikki elementni bir vaqtning o'zida o'chirishni", "en": "Deleting two elements at the same time" },
+            { "uz": "Rankni har doim nolga tenglashtirishni", "en": "Always resetting rank to zero" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "Yo'l siqish find() chaqirilganda bosib o'tilgan barcha tugunlarni to'g'ridan-to'g'ri ildizga ulaydi, shu bilan kelajakdagi so'rovlarni tezlashtiradi.", "en": "Path compression re-points every visited node directly to the root during a find() call, speeding up future queries." }
+        },
+        {
+          "q": { "uz": "Rank bo'yicha birlashtirish va yo'l siqish birga qo'llanilganda, Union-Find amallarining amortizatsiyalangan murakkabligi qanday bo'ladi?", "en": "When union by rank and path compression are combined, what is the amortized complexity of Union-Find operations?" },
+          "options": [
+            { "uz": "O(n)", "en": "O(n)" },
+            { "uz": "O(n log n)", "en": "O(n log n)" },
+            { "uz": "O(α(n)) — teskari Akkerman funksiyasi, amalda deyarli doimiy", "en": "O(α(n)) — the inverse Ackermann function, practically constant" },
+            { "uz": "O(n²)", "en": "O(n²)" }
+          ],
+          "correct": 2,
+          "explanation": { "uz": "Ikkala optimallashtirish birga qo'llanilganda, amortizatsiyalangan murakkablik O(α(n)) bo'lib, α juda sekin o'sgani uchun amalda deyarli O(1) hisoblanadi.", "en": "With both optimizations combined, the amortized complexity is O(α(n)), and since α grows so slowly, this is practically O(1) in practice." }
         }
       ]
     }

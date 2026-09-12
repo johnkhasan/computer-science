@@ -121,8 +121,20 @@
         { "type": "ul", "items": [
           { "uz": "**CPU (Markaziy protsessor)** — kompyuterning \"miyasi\". U ko'rsatmalarni birma-bir o'qiydi va bajaradi: qo'shish, taqqoslash, ma'lumotni ko'chirish kabi oddiy amallarni juda tez (sekundiga milliardlab marta) bajaradi.", "en": "**CPU (Central Processing Unit)** — the \"brain\" of the computer. It reads and executes instructions one at a time: simple operations like addition, comparison, and moving data, performed billions of times per second." },
           { "uz": "**Operativ xotira (RAM)** — dastur ishlayotgan vaqtda kerakli ma'lumotlar va ko'rsatmalar vaqtincha saqlanadigan tez, lekin \"uchuvchan\" (o'chirilganda tozalanadigan) xotira.", "en": "**RAM (main memory)** — fast but \"volatile\" memory that temporarily holds the data and instructions a running program needs; it clears when powered off." },
+          { "uz": "**ROM (Doimiy o'qish xotirasi)** — quvvat o'chirilganda ham ma'lumotni yo'qotmaydigan, \"uchuvchan bo'lmagan\" xotira; odatda qurilmani ishga tushirish uchun zarur bo'lgan dastlabki ko'rsatmalar (firmware/BIOS) shu yerda saqlanadi.", "en": "**ROM (Read-Only Memory)** — non-volatile memory that keeps its contents even without power; it typically stores the firmware/BIOS instructions a device needs to start up." },
+          { "uz": "**Kesh xotira (Cache)** — CPU bilan RAM o'rtasida joylashgan, tez-tez ishlatiladigan ma'lumot va ko'rsatmalarni vaqtincha saqlab, protsessorning kutish vaqtini qisqartiradigan juda tezkor xotira.", "en": "**Cache memory** — extremely fast memory sitting between the CPU and RAM; it stores frequently used data and instructions so the processor spends less time waiting on main memory." },
           { "uz": "**Doimiy xotira (Disk/SSD)** — fayllar, dasturlar va operatsion tizim doimiy saqlanadigan, o'chirilganda ham ma'lumot yo'qolmaydigan xotira.", "en": "**Persistent storage (disk/SSD)** — where files, programs, and the operating system are stored permanently, surviving power-off." },
           { "uz": "**Kiritish/chiqarish qurilmalari (I/O)** — klaviatura, sichqoncha, monitor, tarmoq kartasi — kompyuterning tashqi dunyo bilan aloqa vositalari.", "en": "**I/O devices** — keyboard, mouse, monitor, network card — the computer's means of communicating with the outside world." }
+        ]},
+        { "type": "h3", "text": { "uz": "CPU ichida nima bor?", "en": "What's inside the CPU?" } },
+        { "type": "p", "text": {
+          "uz": "CPU o'zi ham yagona bir blok emas — u bir nechta ichki qismdan tashkil topgan. Uning ishini chuqurroq tushunish uchun uchta asosiy komponentni bilish foydali:",
+          "en": "The CPU itself isn't one solid block — it's built from several internal components. It helps to know its three main parts:"
+        }},
+        { "type": "ul", "items": [
+          { "uz": "**Arifmetik-mantiqiy qurilma (ALU)** — qo'shish va ayirish kabi arifmetik amallarni, shuningdek taqqoslash va mantiqiy AND/OR kabi amallarni bajaradi.", "en": "**Arithmetic Logic Unit (ALU)** — performs arithmetic operations (addition, subtraction) as well as logical operations (comparisons, AND/OR)." },
+          { "uz": "**Boshqaruv bloki (Control Unit, CU)** — ko'rsatmalar oqimini boshqaradi: navbatdagi amal qaysi ekanini va u qanday tartibda bajarilishini belgilaydi.", "en": "**Control Unit (CU)** — directs the flow of instructions, deciding which operation runs next and in what order." },
+          { "uz": "**Registrlar** — CPU ichidagi eng tezkor, ammo juda kichik hajmli xotira kataklari; joriy qayta ishlanayotgan ma'lumot va oraliq natijalar shu yerda saqlanadi.", "en": "**Registers** — the CPU's fastest but tiniest storage slots, holding the data currently being processed and intermediate results." }
         ]},
         { "type": "h3", "text": { "uz": "Fon Neyman arxitekturasi", "en": "The von Neumann architecture" } },
         { "type": "p", "text": {
@@ -154,7 +166,10 @@
         { "term": { "uz": "CPU", "en": "CPU" }, "definition": { "uz": "Ko'rsatmalarni bajaruvchi markaziy protsessor — kompyuterning hisoblash yadrosi.", "en": "The central processing unit that executes instructions — the computer's computational core." } },
         { "term": { "uz": "RAM", "en": "RAM" }, "definition": { "uz": "Dastur ishlayotganda ma'lumotlarni vaqtincha saqlaydigan tez, uchuvchan xotira.", "en": "Fast, volatile memory that temporarily holds data while a program runs." } },
         { "term": { "uz": "Fon Neyman arxitekturasi", "en": "Von Neumann architecture" }, "definition": { "uz": "Dastur va ma'lumot bir xil xotirada saqlanadigan klassik kompyuter dizayni.", "en": "The classic computer design where program and data share the same memory." } },
-        { "term": { "uz": "Fetch-decode-execute tsikli", "en": "Fetch-decode-execute cycle" }, "definition": { "uz": "CPU har bir ko'rsatmani bajarish uchun takrorlaydigan uch bosqichli jarayon.", "en": "The three-step process the CPU repeats to execute each instruction." } }
+        { "term": { "uz": "Fetch-decode-execute tsikli", "en": "Fetch-decode-execute cycle" }, "definition": { "uz": "CPU har bir ko'rsatmani bajarish uchun takrorlaydigan uch bosqichli jarayon.", "en": "The three-step process the CPU repeats to execute each instruction." } },
+        { "term": { "uz": "ALU (Arifmetik-mantiqiy qurilma)", "en": "ALU (Arithmetic Logic Unit)" }, "definition": { "uz": "CPU ichidagi arifmetik va mantiqiy amallarni bajaruvchi qism.", "en": "The part of the CPU that performs arithmetic and logical operations." } },
+        { "term": { "uz": "ROM", "en": "ROM" }, "definition": { "uz": "Quvvat o'chirilganda ham ma'lumotni saqlab qoladigan, odatda firmware/BIOS uchun ishlatiladigan uchuvchan bo'lmagan xotira.", "en": "Non-volatile memory that retains its data without power, typically used for firmware/BIOS." } },
+        { "term": { "uz": "Kesh xotira (Cache)", "en": "Cache memory" }, "definition": { "uz": "CPU va RAM o'rtasida joylashgan, tez-tez ishlatiladigan ma'lumotlarni saqlab CPUni tezlashtiruvchi xotira.", "en": "Memory between the CPU and RAM that stores frequently used data to speed up the processor." } }
       ],
       "exercises": [
         { "prompt": { "uz": "Kompyuteringizning texnik xususiyatlarini (masalan, \"About This Mac\" yoki Windows \"Settings\" orqali) toping va u qancha RAM hamda qanday protsessor (CPU)ga ega ekanini yozing.", "en": "Look up your own computer's specs (via \"About This Mac\" or Windows Settings) and write down how much RAM it has and what CPU it uses." } },
@@ -193,6 +208,17 @@
           ],
           "correct": 1,
           "explanation": { "uz": "OT — apparat va ilova dasturlari o'rtasidagi vositachi bo'lib, resurslarni (CPU vaqti, xotira, qurilmalar) boshqaradi.", "en": "The OS is the mediator between hardware and applications, managing resources like CPU time, memory, and devices." }
+        },
+        {
+          "q": { "uz": "CPU ichidagi qaysi qism arifmetik va mantiqiy amallarni (qo'shish, taqqoslash) bajaradi?", "en": "Which part inside the CPU performs arithmetic and logical operations (addition, comparison)?" },
+          "options": [
+            { "uz": "Boshqaruv bloki (Control Unit)", "en": "The Control Unit" },
+            { "uz": "ALU (Arifmetik-mantiqiy qurilma)", "en": "The ALU (Arithmetic Logic Unit)" },
+            { "uz": "ROM", "en": "ROM" },
+            { "uz": "Kesh xotira", "en": "Cache memory" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "ALU CPUning arifmetik (qo'shish, ayirish) va mantiqiy (taqqoslash, AND/OR) amallarni bajaruvchi qismidir; Boshqaruv bloki esa ko'rsatmalar oqimini boshqaradi.", "en": "The ALU is the CPU part that carries out arithmetic (addition, subtraction) and logical (comparison, AND/OR) operations, while the Control Unit directs the flow of instructions." }
         }
       ]
     },
@@ -223,13 +249,19 @@
           "uz": "Ikkilik sonlar uzun va o'qish qiyin bo'lgani uchun (masalan, bir bayt 8 ta raqamdan iborat), dasturchilar ko'pincha **o'n oltilik (hex, 16 asosli)** sistemasidan foydalanadilar. Bu sistemada 0-9 dan tashqari A, B, C, D, E, F harflari 10 dan 15 gacha qiymatlarni bildiradi. Har bir hex raqami aynan 4 bitga mos keladi, shuning uchun bir bayt aynan 2 ta hex raqam bilan ifodalanadi (masalan, `0xFF` = 255 = 11111111).",
           "en": "Because binary numbers get long and hard to read (a single byte has 8 digits), programmers often use **hexadecimal (base-16)** instead. Besides 0-9, it uses the letters A-F to represent values 10 through 15. Each hex digit corresponds to exactly 4 bits, so a byte is represented by exactly 2 hex digits (e.g., `0xFF` = 255 = 11111111)."
         }},
-        { "type": "table", "headers": { "uz": ["O'nlik", "Ikkilik", "Hex"], "en": ["Decimal", "Binary", "Hex"] }, "rows": [
-          { "uz": ["0", "0000", "0"], "en": ["0", "0000", "0"] },
-          { "uz": ["9", "1001", "9"], "en": ["9", "1001", "9"] },
-          { "uz": ["10", "1010", "A"], "en": ["10", "1010", "A"] },
-          { "uz": ["15", "1111", "F"], "en": ["15", "1111", "F"] },
-          { "uz": ["255", "11111111", "FF"], "en": ["255", "11111111", "FF"] }
+        { "type": "table", "headers": { "uz": ["O'nlik", "Ikkilik", "Oktal", "Hex"], "en": ["Decimal", "Binary", "Octal", "Hex"] }, "rows": [
+          { "uz": ["0", "0000", "0", "0"], "en": ["0", "0000", "0", "0"] },
+          { "uz": ["9", "1001", "11", "9"], "en": ["9", "1001", "11", "9"] },
+          { "uz": ["10", "1010", "12", "A"], "en": ["10", "1010", "12", "A"] },
+          { "uz": ["15", "1111", "17", "F"], "en": ["15", "1111", "17", "F"] },
+          { "uz": ["255", "11111111", "377", "FF"], "en": ["255", "11111111", "377", "FF"] }
         ]},
+        { "type": "h3", "text": { "uz": "Sakkizlik sanoq sistemasi (Octal)", "en": "The octal number system" } },
+        { "type": "p", "text": {
+          "uz": "Ba'zan dasturchilar **sakkizlik (octal, 8 asosli)** sanoq sistemasidan ham foydalanadilar — unda faqat 0 dan 7 gacha raqamlar ishlatiladi. Har bir oktal raqami aynan 3 bitga mos keladi, shu sababli ikkilik sonni 3 tadan guruhlab oktalga oson o'tkazish mumkin. Oktal hozir ham, masalan, Unix/Linux tizimlarida fayl ruxsatlarini belgilashda (`chmod 755` kabi) qo'llaniladi.",
+          "en": "Programmers sometimes also use the **octal (base-8)** system, which uses only the digits 0 through 7. Each octal digit corresponds to exactly 3 bits, so a binary number can be converted to octal by grouping its bits into sets of three. Octal is still used today, for example, to set Unix/Linux file permissions (as in `chmod 755`)."
+        }},
+        { "type": "code", "code": "Ikkilikni 3 tadan guruhlab oktalga o'tkazish:\n\n010 100 111  (ikkilik, 3 talik guruhlarga bo'lingan)\n 2   4   7\n\n010100111 (ikkilik) = 247 (oktal)\n\nOktaldan o'nlikka o'tkazish:\n247 (oktal) = 2x64 + 4x8 + 7x1 = 128 + 32 + 7 = 167 (o'nlik)" },
         { "type": "h3", "text": { "uz": "Matn qanday kodlanadi: ASCII va Unicode", "en": "How text is encoded: ASCII and Unicode" } },
         { "type": "p", "text": {
           "uz": "Kompyuter faqat sonlarni tushunadi, shuning uchun harflar ham sonlar bilan kodlanadi. **ASCII** standartida har bir belgi 0-127 oralig'idagi songa mos keladi (masalan, `'A'` = 65, `'a'` = 97). Zamonaviy dunyoda barcha tillar (jumladan, o'zbek kirill, arab, xitoy belgilari) uchun **Unicode** standarti ishlatiladi — u minglab belgilarni raqamlarga mos qo'yadi va odatda **UTF-8** formatida saqlanadi.",
@@ -243,12 +275,14 @@
       "keyTerms": [
         { "term": { "uz": "Bit", "en": "Bit" }, "definition": { "uz": "Ikkilik sondagi bitta raqam — 0 yoki 1.", "en": "A single binary digit — 0 or 1." } },
         { "term": { "uz": "Bayt", "en": "Byte" }, "definition": { "uz": "8 ta bitdan tashkil topgan xotira birligi.", "en": "A unit of memory made up of 8 bits." } },
+        { "term": { "uz": "Oktal (8 asosli)", "en": "Octal (base-8)" }, "definition": { "uz": "0 dan 7 gacha raqamlardan foydalanadigan sanoq sistemasi; har bir oktal raqami 3 bitga mos keladi.", "en": "A number system using digits 0-7; each octal digit corresponds to 3 bits." } },
         { "term": { "uz": "ASCII", "en": "ASCII" }, "definition": { "uz": "Belgilarni 0-127 oralig'idagi sonlarga mos qo'yuvchi eski matn kodlash standarti.", "en": "An older text-encoding standard mapping characters to numbers 0-127." } },
         { "term": { "uz": "Unicode / UTF-8", "en": "Unicode / UTF-8" }, "definition": { "uz": "Dunyoning barcha tillari belgilarini kodlash uchun ishlatiladigan zamonaviy standart.", "en": "The modern standard used to encode characters from every world language." } }
       ],
       "exercises": [
         { "prompt": { "uz": "37 (o'nlik) sonini ikkilik sanoq sistemasiga o'tkazing, darsda ko'rsatilgan bo'lish usulidan foydalaning.", "en": "Convert the decimal number 37 into binary, using the division method shown in this lesson." }, "hint": { "uz": "37 ni 2 ga ketma-ket bo'ling va qoldiqlarni pastdan yuqoriga o'qing.", "en": "Repeatedly divide 37 by 2 and read the remainders bottom to top." } },
-        { "prompt": { "uz": "0x2A hex sonini o'nlik sanoqqa o'tkazing.", "en": "Convert the hex number 0x2A to decimal." } }
+        { "prompt": { "uz": "0x2A hex sonini o'nlik sanoqqa o'tkazing.", "en": "Convert the hex number 0x2A to decimal." } },
+        { "prompt": { "uz": "247 (oktal) sonini o'nlik sanoqqa o'tkazing, so'ng uni ikkilikka ham o'tkazing.", "en": "Convert the octal number 247 to decimal, then also convert it to binary." }, "hint": { "uz": "Har bir oktal raqamini 3 bitlik guruhga aylantiring.", "en": "Turn each octal digit into a 3-bit group." } }
       ],
       "quiz": [
         {
@@ -268,6 +302,12 @@
           "options": [ { "uz": "16", "en": "16" }, { "uz": "255", "en": "255" }, { "uz": "100", "en": "100" }, { "uz": "128", "en": "128" } ],
           "correct": 1,
           "explanation": { "uz": "F = 15, shuning uchun 0xFF = 15x16 + 15 = 240+15 = 255.", "en": "F = 15, so 0xFF = 15*16 + 15 = 240+15 = 255." }
+        },
+        {
+          "q": { "uz": "Oktal sanoq sistemasida bitta raqam nechta bitga mos keladi?", "en": "How many bits does a single octal digit correspond to?" },
+          "options": [ { "uz": "2", "en": "2" }, { "uz": "3", "en": "3" }, { "uz": "4", "en": "4" }, { "uz": "8", "en": "8" } ],
+          "correct": 1,
+          "explanation": { "uz": "Oktal 8 asosli (2^3) bo'lgani uchun har bir oktal raqami aynan 3 bitlik guruhga mos keladi.", "en": "Since octal is base 8 (2^3), each octal digit corresponds to exactly a 3-bit group." }
         }
       ]
     },
@@ -302,6 +342,19 @@
           { "uz": "Agar ro'yxat 10 ta elementdan iborat bo'lsa, sekin algoritm ham tez ishlaydi.", "en": "If a list has 10 elements, even a slow algorithm runs quickly." },
           { "uz": "Agar ro'yxat 10 million elementdan iborat bo'lsa, algoritmning \"o'sish tezligi\" hal qiluvchi ahamiyat kasb etadi — sekin algoritm soatlab ishlashi mumkin, tez algoritm esa sekundlar ichida tugaydi.", "en": "If a list has 10 million elements, an algorithm's growth rate becomes decisive — a slow algorithm might take hours, while a fast one finishes in seconds." }
         ]},
+        { "type": "h3", "text": { "uz": "Algoritm turlari (dizayn paradigmalari)", "en": "Types of algorithms (design paradigms)" } },
+        { "type": "p", "text": {
+          "uz": "Bir xil turdagi masalani yechishning bir nechta umumiy yondashuvi (dizayn paradigmasi) mavjud. Eng ko'p uchraydiganlari:",
+          "en": "There are several general approaches (design paradigms) for solving the same kind of problem. The most common ones are:"
+        }},
+        { "type": "table", "headers": { "uz": ["Turi", "Tavsifi"], "en": ["Type", "Description"] }, "rows": [
+          { "uz": ["Brute force (to'g'ridan-to'g'ri usul)", "Barcha mumkin bo'lgan variantlarni ketma-ket tekshirib, yechim topish."], "en": ["Brute force", "Trying every possible option in turn to find a solution."] },
+          { "uz": ["Rekursiv algoritm", "Masalani xuddi shu turdagi kichikroq kichik masalalarga bo'lib, funksiyaning o'z-o'ziga murojaat qilishi orqali yechish."], "en": ["Recursive algorithm", "Solving a problem by breaking it into smaller instances of the same problem, with the function calling itself."] },
+          { "uz": ["Divide and conquer (bo'lib-yut)", "Masalani kichik qismlarga bo'lib, har birini alohida yechib, natijalarni birlashtirish (masalan, tez saralash)."], "en": ["Divide and conquer", "Splitting a problem into smaller subproblems, solving each independently, then combining the results (e.g., quicksort)."] },
+          { "uz": ["Greedy (ochko'z) algoritm", "Har bir qadamda o'sha lahzada eng katta foyda beruvchi tanlovni qilib, yechimni bosqichma-bosqich qurish."], "en": ["Greedy algorithm", "Building a solution step by step, always picking the option that offers the best immediate benefit."] },
+          { "uz": ["Dinamik dasturlash (Dynamic Programming)", "Bir xil kichik masalalar qayta-qayta hisoblanmasligi uchun ularning natijalarini eslab qolish (memoization)."], "en": ["Dynamic programming", "Storing the results of repeated subproblems so they aren't recalculated (memoization)."] },
+          { "uz": ["Backtracking (orqaga qaytish)", "Yechimni bosqichma-bosqich qurib, shartni buzgan yo'ldan qaytib, boshqa variantni sinash."], "en": ["Backtracking", "Building a solution step by step and backing out of paths that violate a constraint to try another option."] }
+        ]},
         { "type": "callout", "variant": "tip", "title": { "uz": "Computational thinking", "en": "Computational thinking" }, "text": {
           "uz": "Bu — istalgan muammoni (nafaqat dasturlash muammosini) algoritmik tarzda yechish qobiliyati: muammoni bo'laklarga bo'lish (decomposition), naqshlarni topish (pattern recognition), muhim bo'lmagan detallardan mavhumlashish (abstraction) va qadamlarni aniq belgilash (algorithm design). Bu ko'nikma CS ning eng qimmatli \"yon mahsuli\" hisoblanadi.",
           "en": "This is the ability to solve any problem (not just a programming one) algorithmically: breaking it into pieces (decomposition), spotting patterns (pattern recognition), ignoring irrelevant details (abstraction), and precisely defining the steps (algorithm design). It's arguably CS's most valuable \"side effect\" as a skill."
@@ -310,11 +363,14 @@
       "keyTerms": [
         { "term": { "uz": "Algoritm", "en": "Algorithm" }, "definition": { "uz": "Masalani yechish uchun aniq, chekli qadamlar ketma-ketligi.", "en": "A precise, finite sequence of steps for solving a problem." } },
         { "term": { "uz": "Murakkablik (complexity)", "en": "Complexity" }, "definition": { "uz": "Algoritm bajaradigan amallar sonining kirish hajmiga bog'liq o'sish tezligi.", "en": "How the number of operations an algorithm performs grows relative to input size." } },
-        { "term": { "uz": "Big-O notatsiyasi", "en": "Big-O notation" }, "definition": { "uz": "Algoritm murakkabligini ifodalash uchun ishlatiladigan matematik yozuv.", "en": "The mathematical notation used to express an algorithm's complexity." } }
+        { "term": { "uz": "Big-O notatsiyasi", "en": "Big-O notation" }, "definition": { "uz": "Algoritm murakkabligini ifodalash uchun ishlatiladigan matematik yozuv.", "en": "The mathematical notation used to express an algorithm's complexity." } },
+        { "term": { "uz": "Greedy algoritm", "en": "Greedy algorithm" }, "definition": { "uz": "Har bir qadamda darhol eng katta foyda beruvchi tanlovni qilib, yechimni bosqichma-bosqich quruvchi dizayn paradigmasi.", "en": "A design paradigm that builds a solution step by step, always choosing the option with the best immediate benefit." } },
+        { "term": { "uz": "Dinamik dasturlash (Dynamic Programming)", "en": "Dynamic programming" }, "definition": { "uz": "Bir xil kichik masalalarning natijalarini qayta hisoblamaslik uchun eslab qoluvchi (memoization) dizayn paradigmasi.", "en": "A design paradigm that remembers (memoizes) the results of repeated subproblems instead of recomputing them." } }
       ],
       "exercises": [
         { "prompt": { "uz": "Kunlik hayotdan bitta jarayonni (masalan, kir yuvish yoki choy damlash) algoritm sifatida, aniq qadamlarga bo'lib yozing.", "en": "Write down an everyday process (e.g. doing laundry or brewing tea) as an algorithm, broken into precise steps." } },
-        { "prompt": { "uz": "Ro'yxatdagi eng kichik sonni topish algoritmini (eng katta sonni topish misoliga o'xshab) qadamlar bilan yozing.", "en": "Write, step by step, an algorithm for finding the smallest number in a list (similar to the largest-number example)." } }
+        { "prompt": { "uz": "Ro'yxatdagi eng kichik sonni topish algoritmini (eng katta sonni topish misoliga o'xshab) qadamlar bilan yozing.", "en": "Write, step by step, an algorithm for finding the smallest number in a list (similar to the largest-number example)." } },
+        { "prompt": { "uz": "Sizga tanish bo'lgan bitta algoritmni (masalan, saralash yoki qidiruv) tanlang va u qaysi dizayn paradigmasiga (brute force, divide and conquer, greedy, dinamik dasturlash, backtracking) mos kelishini asoslab yozing.", "en": "Pick an algorithm you already know (e.g. a sorting or search algorithm) and explain which design paradigm (brute force, divide and conquer, greedy, dynamic programming, backtracking) it belongs to and why." } }
       ],
       "quiz": [
         {
@@ -338,6 +394,17 @@
           ],
           "correct": 1,
           "explanation": { "uz": "Kichik kirishda deyarli har qanday algoritm tez ishlaydi; farq faqat n katta bo'lganda seziladi.", "en": "For small inputs almost any algorithm is fast; the difference only becomes visible as n grows large." }
+        },
+        {
+          "q": { "uz": "Tez saralash (quicksort) kabi masalani kichik qismlarga bo'lib, har birini alohida yechib, so'ng natijalarni birlashtiruvchi dizayn paradigmasi qanday ataladi?", "en": "What is the design paradigm called that splits a problem into smaller parts, solves each independently, and then combines the results — as quicksort does?" },
+          "options": [
+            { "uz": "Greedy algoritm", "en": "Greedy algorithm" },
+            { "uz": "Divide and conquer", "en": "Divide and conquer" },
+            { "uz": "Backtracking", "en": "Backtracking" },
+            { "uz": "Brute force", "en": "Brute force" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "Divide and conquer masalani kichik qismlarga bo'lib, ularni alohida yechadi va natijalarni birlashtiradi — quicksort shu paradigmaning klassik namunasi.", "en": "Divide and conquer splits a problem into smaller parts, solves them independently, and merges the results — quicksort is a classic example of this paradigm." }
         }
       ]
     },

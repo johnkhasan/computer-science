@@ -413,6 +413,16 @@
           { "uz": ["**Overloading (ortiqcha yuklash)**", "Bitta klass ichida *bir xil nomli*, lekin *turli parametrli* bir nechta metod yozish — kompilyatsiya vaqtida (compile-time) hal qilinadi."], "en": ["**Overloading**", "Writing several methods with the *same name* but *different parameters* within one class — resolved at compile-time."] }
         ]},
         { "type": "code", "code": "class Calculator:\n    method add(a, b): return a + b\n    method add(a, b, c): return a + b + c   // overloading: a different number of parameters" },
+        { "type": "h3", "text": { "uz": "Compile-time va runtime polimorfizm", "en": "Compile-time and runtime polymorphism" } },
+        { "type": "p", "text": {
+          "uz": "Overriding va overloading yana bir juft nom bilan ham ataladi: **compile-time polimorfizm** (yoki *static/early binding*) va **runtime polimorfizm** (yoki *dynamic/late binding*). Overloading — compile-time polimorfizm namunasi, chunki kompilyator qaysi `add(...)` versiyasi chaqirilishini argumentlar soni yoki turiga qarab kodni derlash paytidayoq hal qiladi. Overriding esa runtime polimorfizmning aynan o'zi, chunki `a.makeSound()` qaysi klass versiyasini ishga tushirishi faqat dastur ishlayotganda, `a` ning haqiqiy turiga qarab aniqlanadi.",
+          "en": "Overriding and overloading are also known by another pair of names: **compile-time polymorphism** (or *static/early binding*) and **runtime polymorphism** (or *dynamic/late binding*). Overloading is an example of compile-time polymorphism, since the compiler decides which `add(...)` version to call — based on the number or type of arguments — already while compiling the code. Overriding is runtime polymorphism itself, since which class's version of `a.makeSound()` runs is determined only while the program executes, based on `a`'s actual type."
+        }},
+        { "type": "table", "headers": { "uz": ["Jihat", "Compile-time (static binding)", "Runtime (dynamic binding)"], "en": ["Aspect", "Compile-time (static binding)", "Runtime (dynamic binding)"] }, "rows": [
+          { "uz": ["Qachon hal qilinadi", "Kompilyatsiya paytida", "Dastur ishlayotgan (runtime) paytida"], "en": ["When it's resolved", "At compile time", "While the program runs (at runtime)"] },
+          { "uz": ["Qanday erishiladi", "Overloading orqali", "Overriding orqali"], "en": ["How it's achieved", "Via overloading", "Via overriding"] },
+          { "uz": ["Merosga muhtojmi", "Yo'q — bitta klass ichida ham ishlaydi", "Ha — meros va bola klass zarur"], "en": ["Needs inheritance?", "No — works within a single class", "Yes — requires inheritance and a subclass"] }
+        ]},
         { "type": "callout", "variant": "tip", "title": { "uz": "Nega bu muhim?", "en": "Why does this matter?" }, "text": {
           "uz": "Polimorfizm bo'lmasa, `makeSoundFor` kabi funksiyalar yozish uchun har bir hayvon turi uchun alohida `if` shartlarini tekshirishga to'g'ri kelardi. Polimorfizm bunday shart zanjirlarini yo'q qiladi va yangi hayvon turi qo'shilganda (masalan, `Bird`) mavjud kodni o'zgartirmasdan, faqat yangi klass qo'shish kifoya qiladi.",
           "en": "Without polymorphism, writing a function like `makeSoundFor` would require checking a separate condition for every animal type. Polymorphism eliminates such chains of conditionals, and when a new animal type is added (say, `Bird`), you only need to add a new class — the existing code doesn't need to change at all."
@@ -429,7 +439,9 @@
         { "term": { "uz": "Method overriding", "en": "Method overriding" }, "definition": { "uz": "Bola klassning ota-klass metodini xuddi shu imzo bilan qayta belgilashi.", "en": "A child class redefining a parent's method with the same signature." } },
         { "term": { "uz": "Method overloading", "en": "Method overloading" }, "definition": { "uz": "Bitta klass ichida bir xil nomli, lekin turli parametrli bir nechta metod yaratish.", "en": "Creating several methods with the same name but different parameters within one class." } },
         { "term": { "uz": "Dynamic dispatch", "en": "Dynamic dispatch" }, "definition": { "uz": "Qaysi metod versiyasi chaqirilishini dastur ishga tushganda (runtime da) hal qilish mexanizmi.", "en": "The mechanism that decides which method version runs while the program is executing." } },
-        { "term": { "uz": "Upcasting", "en": "Upcasting" }, "definition": { "uz": "Bola turdagi ob'ektni uning ota turi sifatida ko'rish/ishlatish (masalan, Dog ni Animal sifatida).", "en": "Treating or referring to a subtype object as its parent type (e.g. a Dog as an Animal)." } }
+        { "term": { "uz": "Upcasting", "en": "Upcasting" }, "definition": { "uz": "Bola turdagi ob'ektni uning ota turi sifatida ko'rish/ishlatish (masalan, Dog ni Animal sifatida).", "en": "Treating or referring to a subtype object as its parent type (e.g. a Dog as an Animal)." } },
+        { "term": { "uz": "Static binding (early binding)", "en": "Static binding (early binding)" }, "definition": { "uz": "Qaysi metod chaqirilishi kompilyatsiya paytidayoq hal qilinishi — overloadingga xos.", "en": "Deciding which method to call already at compile time — characteristic of overloading." } },
+        { "term": { "uz": "Dynamic binding (late binding)", "en": "Dynamic binding (late binding)" }, "definition": { "uz": "Qaysi metod chaqirilishi faqat runtime da, ob'ektning haqiqiy turiga qarab hal qilinishi — overridingga xos.", "en": "Deciding which method to call only at runtime, based on the object's actual type — characteristic of overriding." } }
       ],
       "exercises": [
         { "prompt": { "uz": "`Bird` klassini yozing (`Animal`dan meros oluvchi, `makeSound()` ni \"Tweet!\" chiqaradigan qilib override qiluvchi) va uni mavjud `animals` ro'yxatiga qo'shing — `for` tsiklini o'zgartirmang.", "en": "Write a `Bird` class (inheriting from `Animal`, overriding `makeSound()` to print \"Tweet!\") and add it to the existing `animals` list — don't change the `for` loop." }, "hint": { "uz": "Yuqoridagi \"chuqurroq misol\" bo'limidagi kodga qarang.", "en": "Look at the code in the \"deeper example\" section above." } },
@@ -480,6 +492,17 @@
           ],
           "correct": 1,
           "explanation": { "uz": "Har bir yangi tur uchun ushbu funksiyaga yangi shoxobcha qo'shish kerak bo'ladi, bu esa uni o'zgartirish xavfini va shoxobchani unutib qo'yish ehtimolini oshiradi — polimorfizm esa bu funksiyani butunlay keraksiz qiladi.", "en": "Every new type requires adding a branch to this function, raising the risk of modification errors and forgotten branches — polymorphism makes this function unnecessary altogether." }
+        },
+        {
+          "q": { "uz": "Method overloading qaysi turdagi polimorfizmga misol bo'ladi?", "en": "Method overloading is an example of which kind of polymorphism?" },
+          "options": [
+            { "uz": "Runtime (dynamic) polimorfizm", "en": "Runtime (dynamic) polymorphism" },
+            { "uz": "Compile-time (static) polimorfizm", "en": "Compile-time (static) polymorphism" },
+            { "uz": "Polimorfizmga umuman aloqasi yo'q", "en": "It has nothing to do with polymorphism at all" },
+            { "uz": "Faqat interfeyslarda uchraydi", "en": "It only occurs in interfaces" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "Overloading kompilyatsiya paytida, argumentlar soni yoki turiga qarab hal qilingani uchun compile-time (static) polimorfizm deb ataladi.", "en": "Because overloading is resolved at compile time based on argument count or type, it's called compile-time (static) polymorphism." }
         }
       ]
     },
@@ -715,6 +738,224 @@
           ],
           "correct": 0,
           "explanation": { "uz": "Bitta katta \"hammasi birga\" interfeys (masalan, `fly()`, `swim()`, `walk()` birga) klasslarni kerak bo'lmagan qobiliyatlarni soxta amalga oshirishga majbur qiladi; ISP buning o'rniga kichik, aniq interfeyslarni tavsiya qiladi.", "en": "One huge \"do-everything\" interface (e.g. bundling `fly()`, `swim()`, `walk()`) forces classes to fake-implement capabilities they don't need; ISP recommends small, focused interfaces instead." }
+        }
+      ]
+    },
+
+    {
+      "id": "oop-07-object-relationships",
+      "title": { "uz": "Ob'ektlar orasidagi munosabatlar: Association, Aggregation, Composition", "en": "Relationships Between Objects: Association, Aggregation, and Composition" },
+      "summary": {
+        "uz": "Meros \"is-a\" munosabatidan tashqari, ob'ektlar bir-biri bilan qanday uchta xil \"has-a\" turidagi munosabatda bo'lishini — association, aggregation va composition — o'rganamiz.",
+        "en": "Beyond inheritance's \"is-a\" relationship, we learn the three kinds of \"has-a\" relationships objects can have with each other — association, aggregation, and composition."
+      },
+      "blocks": [
+        { "type": "p", "text": {
+          "uz": "Oldingi darslarda meros orqali \"is-a\" munosabatini (`Dog is-a Animal`) ko'rdik. Ammo real dunyoda ob'ektlar ko'pincha bir-biridan meros olmaydi, balki bir-biri bilan **bog'lanadi** — bittasi ikkinchisiga ishora qiladi yoki uni o'z ichiga oladi. Bunday \"has-a\" munosabatlarining uchta darajasi mavjud: **association** (bog'lanish), **aggregation** (yig'ma bog'lanish) va **composition** (tarkibiy bog'lanish). Ular bir-biridan asosan ikkita savol bilan farqlanadi: qaysi ob'ekt kimni \"boshqaradi\" (ownership) va bittasi yo'q qilinganda ikkinchisi ham yo'q qilinadimi (hayot davri bog'liqligi).",
+          "en": "In earlier lessons we saw inheritance's \"is-a\" relationship (`Dog is-a Animal`). But in the real world, objects often don't inherit from one another — instead, they **relate** to each other: one references another, or holds it inside itself. There are three levels of such \"has-a\" relationships: **association**, **aggregation**, and **composition**. They differ mainly along two questions: which object \"owns\" the other, and whether destroying one also destroys the other (lifecycle dependency)."
+        }},
+        { "type": "h3", "text": { "uz": "Association — eng erkin bog'lanish", "en": "Association — the loosest connection" } },
+        { "type": "p", "text": {
+          "uz": "**Association** — ikki mustaqil klass o'rtasidagi eng umumiy bog'lanish: bir ob'ekt boshqasi haqida biladi yoki u bilan ishlaydi, lekin ikkalasi ham to'liq mustaqil yashaydi, hech biri ikkinchisini \"o'zida saqlamaydi\" yoki \"yaratmaydi\". Masalan, `Teacher` va `Student` — o'qituvchi talabalar haqida biladi, talaba o'qituvchisi haqida biladi, lekin ikkalasi ham bir-birisiz ham mavjud bo'la oladi va ularning hayoti boshlanishi yoki tugashi bir-biriga bog'liq emas.",
+          "en": "**Association** is the most general connection between two independent classes: one object knows about or works with another, but both live fully independently — neither one \"holds\" or \"creates\" the other. For example, `Teacher` and `Student` — a teacher knows about students, a student knows about a teacher, but both can exist without the other, and their lifetimes aren't tied together."
+        }},
+        { "type": "code", "code": "class Teacher:\n    name\n    students: list of Student   // just a reference, doesn't own their lifecycle\n\nclass Student:\n    name\n    teacher: Teacher            // a Student can just as easily exist with teacher = null\n\nt = new Teacher(\"Ms. Lee\")\ns = new Student(\"Aziz\")\ns.teacher = t\nt.students.add(s)\n// Deleting t does not delete s, and vice versa — they're simply associated" },
+        { "type": "h3", "text": { "uz": "Aggregation — \"butun-qism\" munosabati, lekin mustaqil hayot bilan", "en": "Aggregation — a \"whole-part\" relationship, but with independent lifetimes" } },
+        { "type": "p", "text": {
+          "uz": "**Aggregation** — \"butun o'z ichida qismlarga ega\" munosabatining birinchi kuchliroq shakli: `Department` (bo'lim) `Professor`larga ega bo'lishi mumkin, lekin professor bo'limdan **mustaqil ravishda ham mavjud bo'la oladi** — masalan, u boshqa bo'limga o'tishi yoki bo'lim tugatilgandan keyin ham ishlashda davom etishi mumkin. Qism (part) butundan (whole) **oldin yaratilishi** yoki undan **keyin ham yashashi** mumkin bo'lsa — bu aggregation.",
+          "en": "**Aggregation** is the first, weaker form of a \"whole contains parts\" relationship: a `Department` can have `Professor`s, but a professor can **exist independently of the department** — they might transfer to another department, or keep working even after the department is dissolved. If a part can be **created before** the whole, or **outlive** it, that's aggregation."
+        }},
+        { "type": "code", "code": "class Professor:\n    name\n\nclass Department:\n    name\n    professors: list of Professor    // holds references, doesn't create/own them\n\n    method addProfessor(p): this.professors.add(p)\n\np1 = new Professor(\"Dr. Karimov\")     // created independently, BEFORE any department exists\ncs = new Department(\"Computer Science\")\ncs.addProfessor(p1)\n\n// If `cs` is deleted, p1 keeps existing — they can even join another department" },
+        { "type": "h3", "text": { "uz": "Composition — kuchli \"butun-qism\" munosabati, hayot davri bog'liq", "en": "Composition — a strong \"whole-part\" relationship, with a shared lifecycle" } },
+        { "type": "p", "text": {
+          "uz": "**Composition** — eng kuchli \"has-a\" munosabati: qism butunning ichida **yaratiladi** va butun yo'q qilinganda **u ham yo'q qilinadi** — qism butunsiz mustaqil mantiqiy ma'noga ega emas. Masalan, `House` (uy) o'z ichida `Room` (xona) ob'ektlarini yaratadi — uy buzilganda, xonalar ham mavjud bo'lishni to'xtatadi, chunki \"boshqa uyga tegishli xona\" tushunchasi ma'nosiz. Bu xuddi meros darsidagi `Robot` va uning ichki `SoundEmitter` qismi kabi: ovoz chiqaruvchi qism robotdan tashqarida mustaqil ma'noga ega emas.",
+          "en": "**Composition** is the strongest \"has-a\" relationship: the part is **created inside** the whole, and when the whole is destroyed, **so is the part** — the part has no independent meaning without its whole. For example, a `House` creates `Room` objects inside itself — when the house is torn down, the rooms cease to exist too, since \"a room belonging to a different house\" makes no sense. This is just like the `Robot` and its internal `SoundEmitter` part from the inheritance lesson: the sound-emitting part has no independent meaning outside the robot."
+        }},
+        { "type": "code", "code": "class Room:\n    label\n    constructor(label): this.label = label\n\nclass House:\n    private rooms: list of Room\n\n    constructor(roomLabels):\n        this.rooms = []\n        for each label in roomLabels:\n            this.rooms.add(new Room(label))   // rooms are created INSIDE the house\n\n    method describe():\n        for each r in this.rooms: print(r.label)\n\nh = new House([\"Kitchen\", \"Bedroom\"])\n// The rooms have no existence, and cannot be referenced, outside of `h`\n// If `h` is destroyed, its rooms are destroyed with it" },
+        { "type": "table", "headers": { "uz": ["Munosabat", "Egalik (ownership)", "Hayot davri bog'liqligi", "Misol"], "en": ["Relationship", "Ownership", "Lifecycle dependency", "Example"] }, "rows": [
+          { "uz": ["Association", "Yo'q — ikkalasi teng mustaqil", "Yo'q, umuman bog'liq emas", "Teacher ↔ Student"], "en": ["Association", "None — both fully independent", "None at all", "Teacher ↔ Student"] },
+          { "uz": ["Aggregation", "Zaif — butun qismga faqat ishora qiladi", "Yo'q — qism butundan mustaqil yashaydi", "Department → Professor"], "en": ["Aggregation", "Weak — whole only references the part", "None — part outlives the whole", "Department → Professor"] },
+          { "uz": ["Composition", "Kuchli — butun qismni o'zi yaratadi va boshqaradi", "Ha — butun yo'q bo'lsa, qism ham yo'q bo'ladi", "House → Room"], "en": ["Composition", "Strong — whole creates and controls the part", "Yes — part dies when the whole does", "House → Room"] }
+        ]},
+        { "type": "callout", "variant": "tip", "title": { "uz": "Qanday ajratish mumkin?", "en": "How to tell them apart?" }, "text": {
+          "uz": "O'zingizga ikkita savol bering: (1) \"Qism butunsiz mustaqil mavjud bo'la oladimi?\" — ha bo'lsa, aggregation yoki association; yo'q bo'lsa, composition. (2) \"Qism butun tomonidan yaratiladimi (va u bilan birga yo'q qilinadimi)?\" — ha bo'lsa, composition. UML diagrammalarida association oddiy chiziq, aggregation — bo'sh romb, composition esa to'ldirilgan romb bilan belgilanadi.",
+          "en": "Ask yourself two questions: (1) \"Can the part exist independently of the whole?\" — if yes, it's aggregation or association; if no, it's composition. (2) \"Is the part created by the whole (and destroyed along with it)?\" — if yes, it's composition. In UML diagrams, association is drawn as a plain line, aggregation as an empty diamond, and composition as a filled diamond."
+        }},
+        { "type": "h4", "text": { "uz": "Chuqurroq misol: bittasini ikkinchisiga aylantirish", "en": "A deeper example: turning one into another" } },
+        { "type": "p", "text": {
+          "uz": "Ba'zan bir xil ob'ekt juftligi loyihaga qarab aggregation ham, composition ham bo'lishi mumkin. Agar `Engine` (dvigatel) alohida sotib olinib, keyin `Car`ga o'rnatilsa va boshqa mashinaga ko'chirilishi mumkin bo'lsa — bu aggregation. Agar `Car` konstruktorida o'zi uchun maxsus `Engine` yaratsa va uni hech qachon boshqa mashinaga bermasa — bu composition. Loyihalash qarori aynan shu \"mustaqil yashay oladimi\" savoliga bog'liq.",
+          "en": "Sometimes the same pair of objects can be either aggregation or composition, depending on the design. If an `Engine` is bought separately, installed into a `Car`, and can later be moved to a different car — that's aggregation. If a `Car`'s constructor builds its own dedicated `Engine` and never hands it off to another car — that's composition. The design decision hinges exactly on that \"can it live independently?\" question."
+        }}
+      ],
+      "keyTerms": [
+        { "term": { "uz": "Association", "en": "Association" }, "definition": { "uz": "Ikki mustaqil ob'ekt orasidagi eng erkin bog'lanish; hech biri ikkinchisini yaratmaydi yoki egallamaydi.", "en": "The loosest connection between two independent objects; neither creates or owns the other." } },
+        { "term": { "uz": "Aggregation", "en": "Aggregation" }, "definition": { "uz": "\"Butun-qism\" munosabatining zaif shakli — qism butundan mustaqil yashay oladi.", "en": "A weak \"whole-part\" relationship — the part can live independently of the whole." } },
+        { "term": { "uz": "Composition", "en": "Composition" }, "definition": { "uz": "\"Butun-qism\" munosabatining kuchli shakli — qism butun ichida yaratiladi va u bilan birga yo'q bo'ladi.", "en": "A strong \"whole-part\" relationship — the part is created inside the whole and destroyed along with it." } },
+        { "term": { "uz": "Hayot davri bog'liqligi (lifecycle dependency)", "en": "Lifecycle dependency" }, "definition": { "uz": "Bir ob'ekt yo'q qilinganda, ikkinchisi ham avtomatik yo'q qilinishi kerakmi, degan savol.", "en": "The question of whether destroying one object automatically destroys another." } }
+      ],
+      "exercises": [
+        { "prompt": { "uz": "`Library` (kutubxona) va `Book` (kitob) klasslari orasidagi munosabatni tahlil qiling: agar kitoblar kutubxona yopilgandan keyin ham boshqa kutubxonaga o'tkazilishi mumkin bo'lsa, bu qaysi munosabat turi?", "en": "Analyze the relationship between `Library` and `Book` classes: if books can be transferred to another library even after one closes, which relationship type is this?" }, "hint": { "uz": "\"Qism butunsiz yashay oladimi?\" savolini bering.", "en": "Ask yourself: \"can the part live without the whole?\"" } },
+        { "prompt": { "uz": "`Car` va `Engine` misolidagi kabi, o'zingiz composition namunasini yozing: `Human` klassi o'z ichida `Heart` (yurak) ob'ektini yaratsin, va bu yurak boshqa hech qanday inson uchun ishlatilmasin.", "en": "Like the `Car`/`Engine` example, write your own composition example: a `Human` class that creates a `Heart` object inside itself, never shared with any other human." } },
+        { "prompt": { "uz": "O'z so'zlaringiz bilan tushuntiring: nega \"is-a\" (meros) va \"has-a\" (composition/aggregation) munosabatlarini aralashtirib yubormaslik kerak?", "en": "In your own words, explain why the \"is-a\" (inheritance) and \"has-a\" (composition/aggregation) relationships shouldn't be confused with each other." }, "hint": { "uz": "Meros darsidagi Robot/Animal misolini eslang.", "en": "Recall the Robot/Animal example from the inheritance lesson." } }
+      ],
+      "quiz": [
+        {
+          "q": { "uz": "Aggregation va compositionni bir-biridan asosan nima farqlantiradi?", "en": "What mainly distinguishes aggregation from composition?" },
+          "options": [
+            { "uz": "Aggregationda qism butundan mustaqil yashay oladi, compositionda esa butun yo'q bo'lganda qism ham yo'q bo'ladi", "en": "In aggregation the part can live independently of the whole; in composition the part is destroyed along with the whole" },
+            { "uz": "Ular bir xil narsa", "en": "They are exactly the same thing" },
+            { "uz": "Aggregation faqat meros orqali amalga oshiriladi", "en": "Aggregation can only be implemented through inheritance" },
+            { "uz": "Composition hech qachon ob'ekt yaratmaydi", "en": "Composition never creates any object" }
+          ],
+          "correct": 0,
+          "explanation": { "uz": "Aggregation — zaif has-a (qism mustaqil yashaydi), composition — kuchli has-a (qismning hayot davri butunga bog'liq).", "en": "Aggregation is a weak has-a (the part lives independently), composition is a strong has-a (the part's lifecycle is tied to the whole)." }
+        },
+        {
+          "q": { "uz": "Quyidagilardan qaysi biri association ga misol bo'la oladi?", "en": "Which of the following is an example of association?" },
+          "options": [
+            { "uz": "House va uning ichidagi Room'lari", "en": "A House and the Rooms inside it" },
+            { "uz": "Teacher va Student, ikkalasi ham bir-birisiz mavjud bo'la oladi", "en": "Teacher and Student, both able to exist without the other" },
+            { "uz": "Human va uning Heart organi", "en": "A Human and their Heart organ" },
+            { "uz": "Car va uning ichida yaratilgan Engine", "en": "A Car and the Engine created inside it" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "Association — ikki mustaqil ob'ekt orasidagi eng erkin bog'lanish bo'lib, ular bir-birisiz ham to'liq mavjud bo'la oladi.", "en": "Association is the loosest connection between two independent objects, each of which can fully exist without the other." }
+        },
+        {
+          "q": { "uz": "`Department` tugatilgandan keyin ham `Professor` ishlashda davom etishi mumkin bo'lsa, bu qanday munosabat?", "en": "If a `Professor` can keep working even after their `Department` is dissolved, what kind of relationship is this?" },
+          "options": [
+            { "uz": "Composition", "en": "Composition" },
+            { "uz": "Aggregation", "en": "Aggregation" },
+            { "uz": "Meros (inheritance)", "en": "Inheritance" },
+            { "uz": "Bunday holat OOP da mumkin emas", "en": "Such a situation isn't possible in OOP" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "Qism (professor) butundan (bo'lim) mustaqil yashashi mumkin bo'lgani uchun bu aggregation hisoblanadi.", "en": "Since the part (professor) can live independently of the whole (department), this is aggregation." }
+        },
+        {
+          "q": { "uz": "Composition munosabatida qism odatda qachon yaratiladi?", "en": "In a composition relationship, when is the part typically created?" },
+          "options": [
+            { "uz": "Butun ob'ekti tomonidan, uning ichida (masalan konstruktorda)", "en": "By the whole object itself, inside it (e.g. in its constructor)" },
+            { "uz": "Har doim butun ob'ektidan mustaqil, alohida dasturda", "en": "Always independently of the whole, in a separate program" },
+            { "uz": "Faqat static metodlar orqali", "en": "Only through static methods" },
+            { "uz": "Composition hech qachon yangi ob'ekt yaratmaydi", "en": "Composition never creates a new object" }
+          ],
+          "correct": 0,
+          "explanation": { "uz": "Compositionda qism (masalan, Room) butun (House) ning konstruktori ichida yaratiladi va undan tashqarida mustaqil mavjud bo'lmaydi.", "en": "In composition, the part (e.g. Room) is created inside the whole's (House's) constructor and has no independent existence outside it." }
+        }
+      ]
+    },
+
+    {
+      "id": "oop-08-constructors-static",
+      "title": { "uz": "Konstruktor turlari, destruktor va static a'zolar", "en": "Constructor Types, Destructors, and Static Members" },
+      "summary": {
+        "uz": "1-darsda ko'rgan oddiy konstruktordan tashqari, konstruktorlarning turlari, destruktor tushunchasi va klassga tegishli (static) a'zolarni chuqurroq o'rganamiz.",
+        "en": "Beyond the basic constructor from lesson one, we go deeper into the different kinds of constructors, the concept of a destructor, and members that belong to the class itself (static members)."
+      },
+      "blocks": [
+        { "type": "p", "text": {
+          "uz": "1-darsda konstruktor — yangi ob'ekt yaratilganda avtomatik chaqiriladigan maxsus metod ekanini ko'rgan edik. Ammo konstruktorlar bir turdagina emas, va ba'zi tillarda ob'ekt yo'q qilinayotganda chaqiriladigan **destruktor** ham mavjud. Bundan tashqari, ba'zi maydon va metodlar har bir ob'ektga emas, balki **klassning o'ziga** tegishli bo'lishi mumkin — bularni **static** a'zolar deb ataymiz.",
+          "en": "In lesson one, we saw that a constructor is a special method automatically called when a new object is created. But constructors come in more than one flavor, and some languages also have a **destructor**, called when an object is destroyed. Beyond that, some fields and methods belong not to each individual object, but to **the class itself** — these are called **static** members."
+        }},
+        { "type": "h3", "text": { "uz": "Konstruktor turlari", "en": "Types of constructors" } },
+        { "type": "ul", "items": [
+          { "uz": "**Standart konstruktor (default constructor)** — hech qanday parametr qabul qilmaydi, maydonlarga oldindan belgilangan boshlang'ich qiymatlarni beradi.", "en": "**Default constructor** — takes no parameters, assigning fields preset initial values." },
+          { "uz": "**Parametrlashtirilgan konstruktor (parameterized constructor)** — biz `Animal(name, age)` da ko'rganimizdek, tashqaridan qiymatlar qabul qilib, ular asosida maydonlarni o'rnatadi.", "en": "**Parameterized constructor** — as we saw with `Animal(name, age)`, accepts values from outside and uses them to set up fields." },
+          { "uz": "**Nusxa konstruktori (copy constructor)** — mavjud bir ob'ektni parametr sifatida qabul qilib, uning maydonlari asosida **yangi, mustaqil nusxa** yaratadi.", "en": "**Copy constructor** — takes an existing object as a parameter and builds a **new, independent copy** based on its fields." }
+        ]},
+        { "type": "code", "code": "class Animal:\n    name\n    age\n\n    // default constructor\n    constructor():\n        this.name = \"Unknown\"\n        this.age = 0\n\n    // parameterized constructor\n    constructor(name, age):\n        this.name = name\n        this.age = age\n\n    // copy constructor — builds a new object from an existing one\n    constructor(other: Animal):\n        this.name = other.name\n        this.age = other.age\n\na1 = new Animal(\"Rex\", 3)\na2 = new Animal(a1)     // a copy — an independent object with the same values\na2.name = \"Rex Jr.\"     // changing a2 does not affect a1 at all" },
+        { "type": "p", "text": {
+          "uz": "Bir klass ichida bir nechta konstruktor yozish — bu aslida polimorfizm darsida ko'rgan **konstruktorni ortiqcha yuklash (constructor overloading)**ning aynan o'zi: barcha konstruktorlar bir xil nomga ega (klass nomi), lekin parametrlari soni yoki turi bilan farqlanadi, va tegishlisi qaysi argumentlar berilishiga qarab kompilyatsiya vaqtida tanlanadi.",
+          "en": "Writing several constructors in one class is exactly the **constructor overloading** we saw in the polymorphism lesson: all constructors share the same name (the class name), but differ in the number or type of their parameters, and the right one is selected at compile time based on the arguments provided."
+        }},
+        { "type": "h3", "text": { "uz": "Destruktor (destructor) tushunchasi", "en": "The destructor concept" } },
+        { "type": "p", "text": {
+          "uz": "**Destruktor** — ob'ekt yo'q qilinayotganda (masalan, uni ishlatuvchi oxirgi murojaat tugaganda) avtomatik chaqiriladigan maxsus metod bo'lib, u odatda resurslarni tozalash uchun ishlatiladi: ochiq fayllarni yopish, tarmoq ulanishini uzish yoki qo'lda ajratilgan xotirani bo'shatish. C++ da destruktor `~ClassName()` deb yoziladi va uning chaqirilish vaqti aniq (deterministik); Java va Python kabi \"axlat yig'uvchi\" (garbage collector) bo'lgan tillarda esa xotira odatda avtomatik tozalanadi, lekin ular ham resurslarni tozalash uchun maxsus mexanizmlarga ega (masalan, Python'da `__del__` yoki `with` konteksti, Java'da try-with-resources).",
+          "en": "A **destructor** is a special method automatically invoked when an object is being destroyed (e.g. when the last reference to it goes away), typically used to clean up resources: closing open files, closing a network connection, or freeing manually allocated memory. In C++ a destructor is written as `~ClassName()` and its timing is deterministic; in languages with a garbage collector, like Java or Python, memory is usually cleaned up automatically, but they still offer dedicated mechanisms for resource cleanup (e.g. Python's `__del__` or a `with` context, Java's try-with-resources)."
+        }},
+        { "type": "code", "code": "class FileHandler:\n    private file\n\n    constructor(path):\n        this.file = openFile(path)\n\n    // destructor — runs automatically when the object goes away\n    destructor():\n        closeFile(this.file)\n        print(\"File closed automatically\")" },
+        { "type": "callout", "variant": "note", "title": { "uz": "Til farqlari", "en": "Language differences" }, "text": {
+          "uz": "Destruktorning aniq chaqirilish vaqti tilga bog'liq: C++ da ob'ekt \"scope\"dan chiqqan zahoti chaqiriladi (deterministik), Java/Python kabi tillarda esa axlat yig'uvchi qachon ishga tushishini kafolatlamaydi — shuning uchun bunday tillarda muhim resurslarni tozalash uchun destruktorga emas, balki aniq \"yopish\" metodlariga yoki `with`/try-with-resources konstruksiyalariga tayanish tavsiya etiladi.",
+          "en": "Exactly when a destructor runs depends on the language: in C++ it runs the moment an object leaves scope (deterministic); in Java or Python, the garbage collector gives no guarantee about when it runs — so in those languages, it's recommended to rely on explicit \"close\" methods or `with`/try-with-resources constructs, not a destructor, for critical resource cleanup."
+        }},
+        { "type": "h3", "text": { "uz": "Static (klassga tegishli) a'zolar", "en": "Static (class-level) members" } },
+        { "type": "p", "text": {
+          "uz": "Hozirgacha ko'rgan barcha maydonlar — **instance (ob'ekt darajasidagi) a'zolar** edi: har bir ob'ekt ularning o'z nusxasiga ega (masalan, har bir `Animal` o'zining `name`sini saqlaydi). **Static** deb belgilangan a'zo esa ob'ektga emas, balki **klassning o'ziga** tegishli bo'ladi — u barcha ob'ektlar orasida **bitta, umumiy** nusxada mavjud bo'ladi.",
+          "en": "Every field we've seen so far has been an **instance (object-level) member**: each object has its own copy (each `Animal`, for example, keeps its own `name`). A member marked **static** belongs not to an object, but to **the class itself** — it exists as a **single, shared** copy across all objects."
+        }},
+        { "type": "code", "code": "class Animal:\n    name\n    static count = 0        // belongs to the Animal class itself, not to any one object\n\n    constructor(name):\n        this.name = name\n        Animal.count = Animal.count + 1   // every new Animal increments the shared counter\n\n    static method getCount():\n        return Animal.count\n\na1 = new Animal(\"Rex\")\na2 = new Animal(\"Milk\")\na3 = new Animal(\"Tom\")\n\nprint(Animal.getCount())   // 3 — shared across every instance, not tied to a1, a2, or a3" },
+        { "type": "p", "text": {
+          "uz": "`Animal.count` — barcha `Animal` ob'ektlari uchun **bitta** qiymat, `a1.name`, `a2.name` kabi har bir ob'ektga tegishli alohida qiymatlardan farqli o'laroq. Static metodlar (masalan, `getCount()`) esa hech qanday aniq ob'ektga bog'liq bo'lmagani uchun `this`dan foydalana olmaydi — ular faqat static maydonlar yoki boshqa static metodlar bilan ishlashi mumkin.",
+          "en": "`Animal.count` is a **single** value shared by every `Animal` object, unlike `a1.name` or `a2.name`, which each belong separately to their own object. Static methods (like `getCount()`) aren't tied to any specific object, so they cannot use `this` — they can only work with static fields or other static methods."
+        }},
+        { "type": "h4", "text": { "uz": "Chuqurroq misol: static yordamchi (utility) metod", "en": "A deeper example: a static utility method" } },
+        { "type": "p", "text": {
+          "uz": "Static metodlar ko'pincha hech qanday ob'ekt holatiga bog'liq bo'lmagan \"yordamchi\" (utility) funksiyalar uchun ishlatiladi — masalan, ikkita `Animal` ob'ektini solishtiruvchi metod hech qanday aniq ob'ektga tegishli emas:",
+          "en": "Static methods are often used for \"utility\" functions that don't depend on any object's state at all — for example, a method comparing two `Animal` objects doesn't belong to any single specific object:"
+        }},
+        { "type": "code", "code": "class Animal:\n    name\n    age\n\n    static method older(a: Animal, b: Animal):\n        if a.age > b.age: return a\n        return b\n\nolder = Animal.older(new Animal(\"Rex\", 3), new Animal(\"Milk\", 1))\nprint(older.name)   // Rex" },
+        { "type": "callout", "variant": "tip", "title": { "uz": "Ehtiyot bo'ling", "en": "A word of caution" }, "text": {
+          "uz": "Static maydonlar qulay ko'rinsa-da, ulardan **o'zgaruvchan umumiy holat** sifatida ortiqcha foydalanish xavfli: bu barcha ob'ektlar orasida yashirin bog'liqlik yaratadi va kodni sinovdan o'tkazishni qiyinlashtiradi — bu SOLID darsidagi Dependency Inversion tamoyilida ko'rgan muammoga o'xshaydi. Static a'zolarni asosan hisoblagichlar, konstantalar yoki ob'ekt holatiga bog'liq bo'lmagan sof yordamchi metodlar uchun ishlatish tavsiya etiladi.",
+          "en": "Though convenient, overusing static fields as **mutable shared state** is risky: it creates hidden coupling between every object and makes code harder to test — similar to the problem the Dependency Inversion Principle addressed in the SOLID lesson. Static members are best reserved for counters, constants, or pure utility methods that don't depend on any object's state."
+        }}
+      ],
+      "keyTerms": [
+        { "term": { "uz": "Standart konstruktor (default constructor)", "en": "Default constructor" }, "definition": { "uz": "Hech qanday parametr qabul qilmaydigan, boshlang'ich standart qiymatlarni o'rnatuvchi konstruktor.", "en": "A constructor that takes no parameters and sets preset default values." } },
+        { "term": { "uz": "Nusxa konstruktori (copy constructor)", "en": "Copy constructor" }, "definition": { "uz": "Mavjud bir ob'ektdan uning nusxasini yaratuvchi konstruktor.", "en": "A constructor that creates a copy of an existing object." } },
+        { "term": { "uz": "Destruktor (destructor)", "en": "Destructor" }, "definition": { "uz": "Ob'ekt yo'q qilinayotganda avtomatik chaqirilib, resurslarni tozalaydigan maxsus metod.", "en": "A special method automatically invoked when an object is destroyed, used to clean up resources." } },
+        { "term": { "uz": "Static maydon", "en": "Static field" }, "definition": { "uz": "Har bir ob'ektga emas, balki klassning o'ziga tegishli bo'lgan, barcha nusxalar orasida umumiy bo'lgan maydon.", "en": "A field that belongs to the class itself rather than to any single object, shared across all instances." } },
+        { "term": { "uz": "Static metod", "en": "Static method" }, "definition": { "uz": "Aniq bir ob'ektga bog'liq bo'lmagan, faqat klass darajasida ishlaydigan va `this`dan foydalana olmaydigan metod.", "en": "A method not tied to any specific object, operating at the class level and unable to use `this`." } }
+      ],
+      "exercises": [
+        { "prompt": { "uz": "1-darsdagi `Book` klassiga nusxa konstruktori (copy constructor) qo'shing — u mavjud kitobning nusxasini yaratsin.", "en": "Add a copy constructor to the `Book` class from lesson one — it should create a copy of an existing book." }, "hint": { "uz": "`Animal`dagi `constructor(other: Animal)` naqshiga qarang.", "en": "Follow the `constructor(other: Animal)` pattern shown for `Animal`." } },
+        { "prompt": { "uz": "`Book` klassiga `static count` maydoni qo'shing, u yaratilgan barcha kitoblar sonini hisoblasin, va `static method getCount()` yozing.", "en": "Add a `static count` field to the `Book` class that tracks how many books have been created, and write a `static method getCount()`." } },
+        { "prompt": { "uz": "O'z so'zlaringiz bilan tushuntiring: nima uchun static metod ichida `this` ishlatib bo'lmaydi?", "en": "In your own words, explain why `this` cannot be used inside a static method." }, "hint": { "uz": "Static metod aniq bir ob'ektga emas, klassning o'ziga tegishli ekanini eslang.", "en": "Recall that a static method belongs to the class itself, not to any specific object." } }
+      ],
+      "quiz": [
+        {
+          "q": { "uz": "Copy constructor odatda nima qiladi?", "en": "What does a copy constructor typically do?" },
+          "options": [
+            { "uz": "Mavjud bir ob'ektning qiymatlari asosida yangi, mustaqil nusxa yaratadi", "en": "Creates a new, independent object based on an existing object's values" },
+            { "uz": "Ob'ektni butunlay o'chiradi", "en": "Completely deletes the object" },
+            { "uz": "Faqat static metodlarni chaqiradi", "en": "Only calls static methods" },
+            { "uz": "Klassni boshqa klassga aylantiradi", "en": "Turns the class into a different class" }
+          ],
+          "correct": 0,
+          "explanation": { "uz": "Copy constructor parametr sifatida mavjud ob'ektni oladi va uning maydonlari asosida yangi, undan mustaqil nusxa yaratadi.", "en": "A copy constructor takes an existing object as a parameter and builds a new, independent copy based on its fields." }
+        },
+        {
+          "q": { "uz": "Destruktorning asosiy vazifasi nima?", "en": "What is the main purpose of a destructor?" },
+          "options": [
+            { "uz": "Yangi ob'ekt yaratish", "en": "Creating a new object" },
+            { "uz": "Ob'ekt yo'q qilinayotganda resurslarni (fayl, tarmoq ulanishi va h.k.) tozalash", "en": "Cleaning up resources (files, network connections, etc.) when an object is destroyed" },
+            { "uz": "Ob'ektning maydonlarini public qilish", "en": "Making an object's fields public" },
+            { "uz": "Klasslar orasida meros o'rnatish", "en": "Establishing inheritance between classes" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "Destruktor ob'ekt yo'q qilinganda avtomatik chaqirilib, u tomonidan egallangan resurslarni bo'shatadi.", "en": "A destructor runs automatically when an object is destroyed, releasing the resources it held." }
+        },
+        {
+          "q": { "uz": "Static maydon instance maydonidan nimasi bilan farq qiladi?", "en": "How does a static field differ from an instance field?" },
+          "options": [
+            { "uz": "Static maydon klassning o'zi uchun bitta, umumiy nusxada mavjud bo'ladi, instance maydoni esa har bir ob'ektda alohida", "en": "A static field exists as a single, shared copy belonging to the class itself, while an instance field is separate for each object" },
+            { "uz": "Ular aynan bir xil narsa", "en": "They are exactly the same thing" },
+            { "uz": "Static maydon faqat bitta marta o'qilishi mumkin", "en": "A static field can only be read once" },
+            { "uz": "Instance maydoni hech qachon o'zgartirilmaydi", "en": "An instance field can never be changed" }
+          ],
+          "correct": 0,
+          "explanation": { "uz": "Static maydon barcha ob'ektlar orasida bitta umumiy qiymatni saqlaydi (masalan, `Animal.count`), instance maydoni esa har bir ob'ektning o'z holatiga tegishli (masalan, `a1.name`).", "en": "A static field holds one value shared across all objects (e.g. `Animal.count`), whereas an instance field belongs to each object's own state separately (e.g. `a1.name`)." }
+        },
+        {
+          "q": { "uz": "Static metod ichida nega `this` ishlatib bo'lmaydi?", "en": "Why can't `this` be used inside a static method?" },
+          "options": [
+            { "uz": "Chunki static metod aniq bir ob'ektga emas, klassning o'ziga tegishli, va hech qanday aniq ob'ekt holatiga ega emas", "en": "Because a static method belongs to the class itself, not to any specific object, and has no particular object's state to refer to" },
+            { "uz": "Chunki `this` faqat konstruktorlarda ishlatiladi", "en": "Because `this` can only be used in constructors" },
+            { "uz": "Chunki static metodlar hech qachon chaqirilmaydi", "en": "Because static methods are never called" },
+            { "uz": "Bu shunchaki tasodifiy til qoidasi, mantiqiy sababi yo'q", "en": "It's just an arbitrary language rule with no logical reason" }
+          ],
+          "correct": 0,
+          "explanation": { "uz": "`this` \"aynan shu ob'ektga\" ishora qiladi, lekin static metod chaqirilganda hech qanday aniq ob'ekt bilan bog'lanmaydi — shuning uchun ishlatib bo'lmaydi.", "en": "`this` refers to \"this specific object,\" but a static method call isn't tied to any particular object — so there's nothing for `this` to refer to." }
         }
       ]
     }

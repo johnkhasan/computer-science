@@ -192,6 +192,33 @@
         {
           "type": "h3",
           "text": {
+            "uz": "Super kalit va muqobil kalit",
+            "en": "Super key and alternate key"
+          }
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "Kalit turlarini to'liq tushunish uchun yana ikkita atama kerak bo'ladi — bular ko'pincha nomzod kalit va birlamchi kalit bilan chalkashtiriladi:",
+            "en": "Two more terms round out the full picture of keys — they're often confused with candidate keys and primary keys:"
+          }
+        },
+        {
+          "type": "ul",
+          "items": [
+            {
+              "uz": "**Super kalit (super key)** — jadvaldagi qatorlarni noyob aniqlaydigan istalgan ustunlar to'plami, hatto ortiqcha (keraksiz) ustunlar qo'shilgan bo'lsa ham. Masalan, `(student_id, name)` ham super kalit hisoblanadi, chunki `student_id`ning o'zi allaqachon yetarli bo'lsa-da, bu juftlik hali ham noyob. Har bir nomzod kalit — super kalit, lekin har bir super kalit nomzod kalit emas (chunki nomzod kalit *minimal* bo'lishi kerak — ortiqcha ustunsiz).",
+              "en": "**Super key** — any set of columns that uniquely identifies rows, even if it includes extra, unnecessary columns. For example, `(student_id, name)` is a super key too, because even though `student_id` alone would already suffice, the pair is still unique. Every candidate key is a super key, but not every super key is a candidate key — a candidate key must be *minimal* (no redundant columns)."
+            },
+            {
+              "uz": "**Muqobil kalit (alternate key)** — birlamchi kalit sifatida *tanlanmagan* nomzod kalitlar. Bizning misolimizda `Students.email` — muqobil kalitdir, chunki u noyob bo'lsa-da, biz `student_id`ni birlamchi kalit qilib tanlaganmiz.",
+              "en": "**Alternate key** — a candidate key that was *not* chosen as the primary key. In our example, `Students.email` is an alternate key: it's unique, but we chose `student_id` as the primary key instead."
+            }
+          ]
+        },
+        {
+          "type": "h3",
+          "text": {
             "uz": "Sxema nima?",
             "en": "What is a schema?"
           }
@@ -293,6 +320,26 @@
           "definition": {
             "uz": "Ma'lumotlar bazasidagi jadvallar, ustunlar, tiplar, kalitlar va cheklovlarning to'liq chizmasi.",
             "en": "The full blueprint of a database's tables, columns, types, keys, and constraints."
+          }
+        },
+        {
+          "term": {
+            "uz": "Super kalit (super key)",
+            "en": "Super key"
+          },
+          "definition": {
+            "uz": "Qatorlarni noyob aniqlaydigan, ortiqcha ustunlar bo'lishi mumkin bo'lgan istalgan ustunlar to'plami.",
+            "en": "Any set of columns that uniquely identifies rows, possibly including redundant columns."
+          }
+        },
+        {
+          "term": {
+            "uz": "Muqobil kalit (alternate key)",
+            "en": "Alternate key"
+          },
+          "definition": {
+            "uz": "Birlamchi kalit sifatida tanlanmagan nomzod kalit.",
+            "en": "A candidate key that was not chosen to be the primary key."
           }
         }
       ],
@@ -440,6 +487,35 @@
             "uz": "Tashqi kalit cheklovi faol nazorat vositasi bo'lib, mavjud bo'lmagan qiymatga ishora qiluvchi yozuvni kiritishga yo'l qo'ymaydi.",
             "en": "A foreign key constraint is an active enforcement mechanism, and it blocks inserting a row that references a value which doesn't exist."
           }
+        },
+        {
+          "q": {
+            "uz": "Super kalit va nomzod kalit o'rtasidagi farq nima?",
+            "en": "What is the difference between a super key and a candidate key?"
+          },
+          "options": [
+            {
+              "uz": "Ular butunlay bir xil narsa",
+              "en": "They are exactly the same thing"
+            },
+            {
+              "uz": "Har bir nomzod kalit super kalit hisoblanadi, lekin nomzod kalit minimal (ortiqcha ustunsiz) bo'lishi kerak",
+              "en": "Every candidate key is a super key, but a candidate key must be minimal (no redundant columns)"
+            },
+            {
+              "uz": "Super kalit faqat matn ustunlaridan tashkil topadi",
+              "en": "A super key can only consist of text columns"
+            },
+            {
+              "uz": "Nomzod kalit hech qachon noyob bo'lmaydi",
+              "en": "A candidate key is never unique"
+            }
+          ],
+          "correct": 1,
+          "explanation": {
+            "uz": "Super kalit — noyoblikni ta'minlaydigan istalgan ustunlar to'plami (ortiqcha ustunlar bilan ham); nomzod kalit esa shu super kalitlar orasidan ortiqcha ustunsiz, minimal bo'lganlaridir.",
+            "en": "A super key is any column set that guarantees uniqueness, even with extra columns; a candidate key is one of those super keys that is minimal, with no redundant columns."
+          }
         }
       ]
     },
@@ -539,6 +615,41 @@
             "uz": "**RIGHT JOIN** — bu LEFT JOIN ning aksi (o'ng jadval ustunlik qiladi), **FULL OUTER JOIN** esa ikkala tarafdagi barcha qatorlarni saqlaydi. Amalda `INNER` va `LEFT JOIN` eng ko'p ishlatiladi.",
             "en": "A **RIGHT JOIN** is the mirror image of LEFT JOIN (the right table takes priority), and a **FULL OUTER JOIN** keeps all rows from both sides. In practice, `INNER` and `LEFT JOIN` are used the vast majority of the time."
           }
+        },
+        {
+          "type": "h3",
+          "text": {
+            "uz": "Self, cross va natural JOIN",
+            "en": "Self, cross, and natural JOIN"
+          }
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "Yuqoridagi to'rttadan tashqari, amalda uchraydigan yana uch xil JOIN turi bor — ular boshqa jadval bilan emas, balki bog'lanish qanday belgilanishi bilan ajralib turadi.",
+            "en": "Beyond the four types above, three more JOIN variants come up in practice — they're distinguished not by a different table, but by how the match condition is defined."
+          }
+        },
+        {
+          "type": "ul",
+          "items": [
+            {
+              "uz": "**SELF JOIN** — jadval o'zi bilan birlashtiriladi; buning uchun jadvalga ikkita turli taxallus (alias) beriladi. Masalan, `Students` jadvalida har bir talabaning \"murabbiysi\" (mentor) ham boshqa talaba bo'lsa, mentor va talabani bitta so'rovda solishtirish uchun ishlatiladi.",
+              "en": "**SELF JOIN** — a table is joined with itself, using two different aliases to distinguish the two \"copies.\" For example, if `Students` had a `mentor_id` pointing to another student, a self join lets you match each student with their mentor in one query."
+            },
+            {
+              "uz": "**CROSS JOIN** — ikkala jadvaldagi *har bir* qatorni bir-biriga bog'laydi, hech qanday shart qo'ymasdan (dekart ko'paytmasi). Agar `Students`da 100 va `Courses`da 20 qator bo'lsa, natijada 100 x 20 = 2000 qator hosil bo'ladi. Odatda faqat barcha mumkin bo'lgan kombinatsiyalarni sanab chiqish kerak bo'lganda ishlatiladi.",
+              "en": "**CROSS JOIN** — pairs *every* row of one table with *every* row of the other, with no condition (a Cartesian product). If `Students` has 100 rows and `Courses` has 20, the result has 100 x 20 = 2000 rows. It's used mainly when you need to enumerate every possible combination."
+            },
+            {
+              "uz": "**NATURAL JOIN** — ikkala jadvalda bir xil nomdagi ustunlar bo'yicha avtomatik ravishda birlashtiradi, `ON` shartini yozishga hojat qoldirmaydi. Bu qulay ko'rinsa-da, ustun nomlari kelajakda o'zgarsa yoki tasodifan bir xil nomli, lekin bog'liq bo'lmagan ustun paydo bo'lsa, so'rov jim ravishda noto'g'ri natija berishi mumkin — shuning uchun ko'p amaliyotchilar `NATURAL JOIN` o'rniga aniq `ON` shartli `INNER JOIN` yozishni tavsiya qiladi.",
+              "en": "**NATURAL JOIN** — automatically joins on all columns sharing the same name in both tables, so no `ON` clause is needed. While convenient, it's fragile: if a column is renamed later, or an unrelated column happens to share a name, the query can silently produce the wrong result — which is why many practitioners prefer writing an explicit `ON` condition with `INNER JOIN` instead of `NATURAL JOIN`."
+            }
+          ]
+        },
+        {
+          "type": "code",
+          "code": "-- SELF JOIN: har bir talabani mentori bilan solishtirish\nSELECT s.name AS student, m.name AS mentor\nFROM Students s\nJOIN Students m ON s.mentor_id = m.student_id;\n\n-- CROSS JOIN: barcha talaba-kurs kombinatsiyalari (2000 qator)\nSELECT s.name, c.title\nFROM Students s\nCROSS JOIN Courses c;\n\n-- NATURAL JOIN: umumiy nomli ustunlar bo'yicha avtomatik bog'lash\nSELECT * FROM Students NATURAL JOIN Majors;"
         },
         {
           "type": "h3",
@@ -673,6 +784,26 @@
           "definition": {
             "uz": "Bir nechta qator ustidan bitta qiymat hisoblovchi funksiya, masalan COUNT, SUM, AVG.",
             "en": "A function that computes a single value over multiple rows, such as COUNT, SUM, or AVG."
+          }
+        },
+        {
+          "term": {
+            "uz": "SELF JOIN",
+            "en": "SELF JOIN"
+          },
+          "definition": {
+            "uz": "Jadvalning o'zi bilan, ikkita alohida taxallus yordamida birlashtirilishi.",
+            "en": "Joining a table with itself, using two separate aliases."
+          }
+        },
+        {
+          "term": {
+            "uz": "CROSS JOIN",
+            "en": "CROSS JOIN"
+          },
+          "definition": {
+            "uz": "Ikkala jadvaldagi har bir qatorni shartsiz bog'lab, dekart ko'paytmasini hosil qiluvchi JOIN turi.",
+            "en": "A JOIN that pairs every row of one table with every row of another with no condition, producing a Cartesian product."
           }
         }
       ],
@@ -819,6 +950,35 @@
           "explanation": {
             "uz": "COUNT(ustun) faqat NULL bo'lmagan qiymatlarni sanaydi, shuning uchun 100 - 12 = 88 bo'ladi. COUNT(*) esa NULL'lardan qat'i nazar 100 ni qaytargan bo'lardi.",
             "en": "COUNT(column) only counts non-NULL values, so 100 - 12 = 88. COUNT(*) would instead have returned 100 regardless of NULLs."
+          }
+        },
+        {
+          "q": {
+            "uz": "`Students` jadvalida 100 va `Courses` jadvalida 20 qator bo'lsa, `Students CROSS JOIN Courses` nechta qator qaytaradi?",
+            "en": "If `Students` has 100 rows and `Courses` has 20 rows, how many rows does `Students CROSS JOIN Courses` return?"
+          },
+          "options": [
+            {
+              "uz": "20",
+              "en": "20"
+            },
+            {
+              "uz": "100",
+              "en": "100"
+            },
+            {
+              "uz": "2000",
+              "en": "2000"
+            },
+            {
+              "uz": "120",
+              "en": "120"
+            }
+          ],
+          "correct": 2,
+          "explanation": {
+            "uz": "CROSS JOIN har bir qatorni ikkinchi jadvalning har bir qatori bilan bog'laydi (dekart ko'paytmasi), shuning uchun natija 100 x 20 = 2000 qator bo'ladi.",
+            "en": "A CROSS JOIN pairs every row with every row of the other table (a Cartesian product), so the result has 100 x 20 = 2000 rows."
           }
         }
       ]
@@ -1098,6 +1258,34 @@
         {
           "type": "h3",
           "text": {
+            "uz": "BCNF (Boyce-Codd normal formasi) va 4NF haqida qisqacha",
+            "en": "A brief note on BCNF (Boyce-Codd Normal Form) and 4NF"
+          }
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "3NF ko'p amaliy holatlar uchun yetarli bo'lsa-da, kamdan-kam uchraydigan bir holatda 3NF jadval hali ham noaniqlikka ega bo'lishi mumkin: agar jadvalda **bir nechta o'zaro kesishuvchi nomzod kalit** bo'lsa. **BCNF** — bu 3NF ning qattiqroq varianti bo'lib, quyidagi qoidani talab qiladi: har qanday funktsional bog'liqlik `X → Y` uchun, `X` albatta **nomzod kalit (yoki super kalit)** bo'lishi kerak — hatto `Y` kalitning bir qismi bo'lsa ham. Boshqacha aytganda, 3NF nokalit ustunlarning kalitga bog'liqligini tekshiradi, BCNF esa *kalit ustunlar orasidagi* bog'liqliklarni ham tekshiradi.",
+            "en": "3NF is sufficient for most practical cases, but in a rare situation a 3NF table can still be ambiguous: when a table has **multiple overlapping candidate keys**. **BCNF** is a stricter version of 3NF requiring that for every functional dependency `X → Y`, `X` must be a **candidate key (or a super key)** — even when `Y` is part of a key. In other words, 3NF only checks that non-key columns depend on the key; BCNF also checks dependencies *among the key columns themselves*."
+          }
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "Klassik misol: talaba bir kursni bir nechta o'qituvchidan olishi mumkin bo'lgan, lekin har bir o'qituvchi faqat bitta kursni o'qitadigan jadvalni ko'raylik — `(student_id, course_id, instructor)`. Bu yerda `instructor → course_id` bog'liqligi bor (har bir o'qituvchi faqat bitta kursga tegishli), lekin `instructor` hech qanday nomzod kalitning bir qismi emas — bu BCNF qoidasini buzadi, garchi jadval 3NF talablariga javob bersa ham. Yechim — jadvalni `(student_id, instructor)` va `(instructor, course_id)` ga bo'lish.",
+            "en": "A classic example: a table where a student can take a course from several instructors, but each instructor teaches only one course — `(student_id, course_id, instructor)`. Here `instructor → course_id` holds (each instructor belongs to exactly one course), but `instructor` isn't part of any candidate key — violating BCNF even though the table satisfies 3NF. The fix is to split it into `(student_id, instructor)` and `(instructor, course_id)`."
+          }
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "Normalizatsiya bundan ham nariga boradi: **4NF** jadvalda bir-biriga bog'liq bo'lmagan ikkita **ko'p qiymatli bog'liqlik (multi-valued dependency)** bo'lishini taqiqlaydi (masalan, bitta talaba bir nechta tilni bilishi va bir nechta sport bilan shug'ullanishi mustaqil ravishda saqlansa). Amalda BCNF va 4NF nisbatan kam uchraydi — aksariyat ilova sxemalari 3NF darajasida qoladi, lekin ular mavjudligini bilish murakkab sxemalarni loyihalashda foydali.",
+            "en": "Normalization goes even further: **4NF** forbids a table from holding two unrelated **multi-valued dependencies** together (e.g., storing a student's known languages and their sports independently in the same table). In practice, BCNF and 4NF violations are relatively rare — most application schemas stop at 3NF — but knowing they exist is useful when designing more intricate schemas."
+          }
+        },
+        {
+          "type": "h3",
+          "text": {
             "uz": "Nima uchun bu muhim: yangilash anomaliyasi amalda",
             "en": "Why this matters: an update anomaly in practice"
           }
@@ -1195,6 +1383,26 @@
           "definition": {
             "uz": "Tezlikni oshirish uchun ataylab ma'lumotni takrorlab, JOIN sonini kamaytirish strategiyasi.",
             "en": "The strategy of deliberately duplicating data to reduce JOINs and improve read speed."
+          }
+        },
+        {
+          "term": {
+            "uz": "BCNF (Boyce-Codd normal formasi)",
+            "en": "BCNF (Boyce-Codd Normal Form)"
+          },
+          "definition": {
+            "uz": "3NF dan qattiqroq daraja: har bir funktsional bog'liqlik X → Y uchun X nomzod (yoki super) kalit bo'lishi shart.",
+            "en": "A stricter level than 3NF requiring that for every functional dependency X → Y, X must be a candidate (or super) key."
+          }
+        },
+        {
+          "term": {
+            "uz": "4NF",
+            "en": "4NF"
+          },
+          "definition": {
+            "uz": "Jadvalda bir-biriga bog'liq bo'lmagan ikkita ko'p qiymatli bog'liqlik birga saqlanishini taqiqlaydigan daraja.",
+            "en": "The normal form that forbids a table from combining two unrelated multi-valued dependencies."
           }
         }
       ],
@@ -1342,6 +1550,35 @@
             "uz": "Bir yozuvni o'chirish (talabani) boshqa, undan mustaqil bo'lishi kerak bo'lgan ma'lumotni (mutaxassislik haqidagi ma'lumotni) ham yo'qotib qo'yishi — bu aynan o'chirish anomaliyasining ta'rifi.",
             "en": "Deleting one record (the student) unintentionally destroys other information that should be independent (the major's existence) — this is exactly the definition of a deletion anomaly."
           }
+        },
+        {
+          "q": {
+            "uz": "BCNF 3NF dan qanday farq qiladi?",
+            "en": "How does BCNF differ from 3NF?"
+          },
+          "options": [
+            {
+              "uz": "BCNF va 3NF butunlay bir xil qoidalarga ega",
+              "en": "BCNF and 3NF have exactly the same rules"
+            },
+            {
+              "uz": "BCNF har bir funktsional bog'liqlik X → Y uchun X ning nomzod kalit bo'lishini talab qiladi, hatto Y kalitning bir qismi bo'lsa ham",
+              "en": "BCNF requires that in every functional dependency X → Y, X be a candidate key, even when Y is part of a key"
+            },
+            {
+              "uz": "BCNF faqat NoSQL bazalarida qo'llaniladi",
+              "en": "BCNF only applies to NoSQL databases"
+            },
+            {
+              "uz": "BCNF 1NF dan ancha zaifroq daraja",
+              "en": "BCNF is a much weaker level than 1NF"
+            }
+          ],
+          "correct": 1,
+          "explanation": {
+            "uz": "3NF faqat nokalit ustunlarning kalitga to'g'ridan-to'g'ri bog'liq bo'lishini talab qiladi; BCNF esa buni kuchaytirib, kalit ustunlar orasidagi bog'liqliklarni ham nazorat qiladi — determinant har doim nomzod (yoki super) kalit bo'lishi kerak.",
+            "en": "3NF only requires non-key columns to depend directly on the key; BCNF strengthens this by also constraining dependencies among key columns — the determinant must always be a candidate (or super) key."
+          }
         }
       ]
     },
@@ -1480,6 +1717,44 @@
           "code": "EXPLAIN SELECT * FROM Students WHERE email = 'aziza@example.com';\n-- Indeks bo'lmasa: \"Seq Scan on Students\" (barcha qatorlar tekshiriladi, sekin)\n-- Indeks bo'lsa:    \"Index Scan using idx_students_email\" (bir necha qadam, tez)"
         },
         {
+          "type": "h3",
+          "text": {
+            "uz": "So'rov optimallashtiruvchisi va JOIN algoritmlari",
+            "en": "The query optimizer and JOIN algorithms"
+          }
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "`EXPLAIN` natijasida ko'rinadigan reja tasodifiy tanlanmaydi — uni **so'rov optimallashtiruvchisi (query optimizer)** deb ataluvchi MBBT qismi tanlaydi. Optimallashtiruvchi bitta so'rov uchun bir nechta mumkin bo'lgan bajarish rejasini (masalan, qaysi indeksdan foydalanish, jadvallarni qaysi tartibda birlashtirish) hisoblab chiqadi va har birining taxminiy \"narxi\"ni (kutilayotgan disk o'qishlari, qatorlar soni) baholaydi — bu **narx asosidagi optimallashtirish (cost-based optimization)** deb ataladi. Narx hisob-kitobi jadval statistikasiga (qatorlar soni, qiymatlarning taqsimlanishi) tayanadi, shuning uchun statistika eskirsa, optimallashtiruvchi yomon reja tanlashi mumkin — buni tuzatish uchun ko'p MBBT larda `ANALYZE` buyrug'i statistikani yangilaydi.",
+            "en": "The plan shown by `EXPLAIN` isn't picked at random — it's chosen by a DBMS component called the **query optimizer**. For a single query, the optimizer works out several possible execution plans (which index to use, in what order to join tables) and estimates each one's approximate \"cost\" (expected disk reads, row counts) — this is called **cost-based optimization**. That cost estimate relies on table statistics (row counts, value distributions), so if the statistics go stale, the optimizer can pick a bad plan — which is why most DBMSs offer an `ANALYZE` command to refresh those statistics."
+          }
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "Ikkita jadvalni `JOIN` qilishning ham bir nechta usuli (algoritmi) bor, va optimallashtiruvchi jadvallar hajmi va indekslar mavjudligiga qarab ulardan birini tanlaydi:",
+            "en": "There's also more than one algorithm for joining two tables, and the optimizer picks one based on table sizes and available indexes:"
+          }
+        },
+        {
+          "type": "ul",
+          "items": [
+            {
+              "uz": "**Nested Loop Join** — bitta jadvalning har bir qatori uchun ikkinchi jadvalda mos qator qidiriladi. Kichik jadvallar yoki ikkinchi tarafda indeks mavjud bo'lganda samarali.",
+              "en": "**Nested Loop Join** — for every row of one table, the DBMS searches for matching rows in the other. Efficient for small tables, or when the inner table has a usable index."
+            },
+            {
+              "uz": "**Hash Join** — kichikroq jadval bo'yicha xotirada hash-jadval quriladi, so'ng kattaroq jadval bir marta o'qilib, har bir qator hash-jadvaldan qidiriladi. Indeks yo'q, lekin jadvallar katta bo'lganda tez-tez tanlanadi.",
+              "en": "**Hash Join** — builds an in-memory hash table from the smaller table, then scans the larger table once, probing the hash table for each row. Often chosen when no index exists but both tables are large."
+            },
+            {
+              "uz": "**Merge Join** — ikkala jadval avvaldan bir xil ustun bo'yicha saralangan (yoki indeks orqali saralangan holda o'qiladi) bo'lsa, ikkalasi bir vaqtda \"parallel\" o'tiladi — bu katta, oldindan saralangan ma'lumotlar uchun juda samarali.",
+              "en": "**Merge Join** — when both inputs are already sorted on the join column (or read sorted via an index), the DBMS walks through both in lockstep — very efficient for large, pre-sorted data."
+            }
+          ]
+        },
+        {
           "type": "callout",
           "variant": "tip",
           "title": {
@@ -1551,6 +1826,26 @@
           "definition": {
             "uz": "So'rov rejasini ko'rsatib beruvchi SQL buyrug'i.",
             "en": "The SQL command that reveals a query's execution plan."
+          }
+        },
+        {
+          "term": {
+            "uz": "So'rov optimallashtiruvchisi (query optimizer)",
+            "en": "Query optimizer"
+          },
+          "definition": {
+            "uz": "Mumkin bo'lgan bajarish rejalarini baholab, eng arzon (tez) rejani tanlaydigan MBBT komponenti.",
+            "en": "The DBMS component that estimates possible execution plans and picks the cheapest (fastest) one."
+          }
+        },
+        {
+          "term": {
+            "uz": "Hash Join",
+            "en": "Hash Join"
+          },
+          "definition": {
+            "uz": "Kichik jadval bo'yicha xotirada hash-jadval qurib, katta jadvalni bir marta o'qib solishtiruvchi JOIN algoritmi.",
+            "en": "A join algorithm that builds an in-memory hash table from the smaller side and probes it while scanning the larger side once."
           }
         }
       ],
@@ -1697,6 +1992,35 @@
           "explanation": {
             "uz": "Eng chap prefiks qoidasi bo'yicha, indeks birinchi ustundan (student_id) boshlanadigan so'rovlarni tezlashtiradi; ikkala ustun ham berilganda indeks to'liq samarali ishlaydi.",
             "en": "By the leftmost-prefix rule, the index speeds up queries starting from its first column (student_id); when both columns are given, the index is used at full effectiveness."
+          }
+        },
+        {
+          "q": {
+            "uz": "So'rov optimallashtiruvchisi (query optimizer) nima ishni bajaradi?",
+            "en": "What does the query optimizer do?"
+          },
+          "options": [
+            {
+              "uz": "Jadval sxemasini avtomatik o'zgartiradi",
+              "en": "It automatically changes the table schema"
+            },
+            {
+              "uz": "Mumkin bo'lgan bajarish rejalarini baholab, eng arzonini tanlaydi",
+              "en": "It estimates possible execution plans and picks the cheapest one"
+            },
+            {
+              "uz": "Foydalanuvchi parollarini shifrlaydi",
+              "en": "It encrypts user passwords"
+            },
+            {
+              "uz": "Indekslarni butunlay o'chirib tashlaydi",
+              "en": "It deletes all indexes"
+            }
+          ],
+          "correct": 1,
+          "explanation": {
+            "uz": "Optimallashtiruvchi jadval statistikasidan foydalanib bir nechta rejaning taxminiy narxini hisoblaydi va eng tez ishlaydigan rejani tanlaydi.",
+            "en": "The optimizer uses table statistics to estimate the approximate cost of several plans and selects the one expected to run fastest."
           }
         }
       ]
@@ -1866,6 +2190,79 @@
           }
         },
         {
+          "type": "h3",
+          "text": {
+            "uz": "To'rtta izolyatsiya darajasi va ular oldini oladigan hodisalar",
+            "en": "The four isolation levels and what they prevent"
+          }
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "Izolyatsiya \"hammasi yoki hech narsa\" emas — SQL standarti to'rtta izolyatsiya darajasini belgilaydi, ular qattiqroq izolyatsiya (kamroq parallellik) bilan bo'sh izolyatsiya (ko'proq parallellik, lekin xavfli hodisalar) o'rtasidagi murosani boshqarish imkonini beradi. Avval ular oldini oladigan uchta hodisani aniqlaymiz:",
+            "en": "Isolation isn't all-or-nothing — the SQL standard defines four isolation levels, letting you tune the trade-off between stricter isolation (less concurrency) and looser isolation (more concurrency, but riskier phenomena). First, the three phenomena they guard against:"
+          }
+        },
+        {
+          "type": "ul",
+          "items": [
+            {
+              "uz": "**\"Iflos\" o'qish (dirty read)** — bir tranzaksiya hali `COMMIT` qilinmagan (va keyin `ROLLBACK` bo'lishi mumkin bo'lgan) boshqa tranzaksiyaning o'zgarishini o'qib qo'yishi.",
+              "en": "**Dirty read** — a transaction reads a change made by another transaction that hasn't been `COMMIT`ted yet (and might later be `ROLLBACK`ed)."
+            },
+            {
+              "uz": "**Takrorlanmas o'qish (non-repeatable read)** — bir tranzaksiya ichida bir xil qatorni ikki marta o'qisa, ikkinchi safar boshqa tranzaksiya uni allaqachon o'zgartirib, `COMMIT` qilgani sababli boshqa qiymat chiqishi.",
+              "en": "**Non-repeatable read** — reading the same row twice within one transaction returns different values, because another transaction modified and committed it in between."
+            },
+            {
+              "uz": "**Fantom o'qish (phantom read)** — bir tranzaksiya bir xil shart bo'yicha ikki marta qatorlar to'plamini so'raganda, ikkinchi safar boshqa tranzaksiya yangi qator qo'shgani (yoki o'chirgani) sababli qatorlar soni o'zgarib qolishi.",
+              "en": "**Phantom read** — a transaction re-runs the same filtered query and gets a different set of rows, because another transaction inserted (or deleted) a matching row in between."
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "headers": {
+            "uz": [
+              "Izolyatsiya darajasi",
+              "Dirty read",
+              "Non-repeatable read",
+              "Phantom read"
+            ],
+            "en": [
+              "Isolation level",
+              "Dirty read",
+              "Non-repeatable read",
+              "Phantom read"
+            ]
+          },
+          "rows": [
+            {
+              "uz": ["READ UNCOMMITTED", "Mumkin", "Mumkin", "Mumkin"],
+              "en": ["READ UNCOMMITTED", "Possible", "Possible", "Possible"]
+            },
+            {
+              "uz": ["READ COMMITTED", "Yo'q", "Mumkin", "Mumkin"],
+              "en": ["READ COMMITTED", "Prevented", "Possible", "Possible"]
+            },
+            {
+              "uz": ["REPEATABLE READ", "Yo'q", "Yo'q", "Mumkin"],
+              "en": ["REPEATABLE READ", "Prevented", "Prevented", "Possible"]
+            },
+            {
+              "uz": ["SERIALIZABLE", "Yo'q", "Yo'q", "Yo'q"],
+              "en": ["SERIALIZABLE", "Prevented", "Prevented", "Prevented"]
+            }
+          ]
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "**READ UNCOMMITTED** — eng bo'sh daraja, hech narsani kafolatlamaydi va amalda kamdan-kam ishlatiladi. **READ COMMITTED** — ko'p MBBT larning (masalan, PostgreSQL, Oracle) standart darajasi: har bir so'rov faqat `COMMIT` qilingan ma'lumotni ko'radi. **REPEATABLE READ** — MySQL/InnoDB'ning standart darajasi: bir tranzaksiya davomida bir xil qator qayta o'qilsa, natija o'zgarmaydi. **SERIALIZABLE** — eng qattiq daraja: natija xuddi barcha tranzaksiyalar ketma-ket, birma-bir bajarilgandek bo'ladi — eng xavfsiz, lekin eng sekin (kamroq parallellik).",
+            "en": "**READ UNCOMMITTED** is the loosest level, guaranteeing nothing, and is rarely used in practice. **READ COMMITTED** is the default in many DBMSs (e.g. PostgreSQL, Oracle): every query only sees committed data. **REPEATABLE READ** is MySQL/InnoDB's default: re-reading the same row within a transaction always returns the same result. **SERIALIZABLE** is the strictest level: the outcome looks as if all transactions ran one after another — the safest option, but also the slowest, with the least concurrency."
+          }
+        },
+        {
           "type": "callout",
           "variant": "note",
           "title": {
@@ -1937,6 +2334,36 @@
           "definition": {
             "uz": "Yetarli izolyatsiya bo'lmaganda, bir tranzaksiyaning yozuvi boshqasi tomonidan bilmasdan ustidan yozib yuborilishi.",
             "en": "A scenario, caused by insufficient isolation, where one transaction's write is unknowingly overwritten by another."
+          }
+        },
+        {
+          "term": {
+            "uz": "Dirty read",
+            "en": "Dirty read"
+          },
+          "definition": {
+            "uz": "Hali COMMIT qilinmagan, keyin bekor qilinishi mumkin bo'lgan ma'lumotni o'qib qo'yish.",
+            "en": "Reading data that hasn't been committed yet and might later be rolled back."
+          }
+        },
+        {
+          "term": {
+            "uz": "Phantom read",
+            "en": "Phantom read"
+          },
+          "definition": {
+            "uz": "Bir xil shart bo'yicha qayta so'ralgan qatorlar to'plami, boshqa tranzaksiya qator qo'shgani/o'chirgani sababli o'zgarib qolishi.",
+            "en": "A repeated query with the same filter returning a different set of rows because another transaction inserted or deleted a matching row."
+          }
+        },
+        {
+          "term": {
+            "uz": "Izolyatsiya darajasi (isolation level)",
+            "en": "Isolation level"
+          },
+          "definition": {
+            "uz": "READ UNCOMMITTED, READ COMMITTED, REPEATABLE READ va SERIALIZABLE kabi, tranzaksiyalar bir-birini qanchalik \"ko'rishini\" belgilaydigan sozlama.",
+            "en": "A setting (READ UNCOMMITTED, READ COMMITTED, REPEATABLE READ, SERIALIZABLE) that controls how much concurrent transactions can \"see\" of each other."
           }
         }
       ],
@@ -2079,6 +2506,64 @@
           "explanation": {
             "uz": "Bu — lost update: yetarli izolyatsiya bo'lmaganda, ikkinchi tranzaksiya birinchisining yozuvini bilmasdan ustidan yozib, uni yo'qotib qo'yadi.",
             "en": "This is a lost update: without sufficient isolation, the second transaction overwrites the first transaction's write without knowing about it, causing it to be lost."
+          }
+        },
+        {
+          "q": {
+            "uz": "Qaysi izolyatsiya darajasida dirty read, non-repeatable read va phantom read'ning barchasi oldini olinadi?",
+            "en": "Which isolation level prevents dirty reads, non-repeatable reads, AND phantom reads, all three?"
+          },
+          "options": [
+            {
+              "uz": "READ UNCOMMITTED",
+              "en": "READ UNCOMMITTED"
+            },
+            {
+              "uz": "READ COMMITTED",
+              "en": "READ COMMITTED"
+            },
+            {
+              "uz": "REPEATABLE READ",
+              "en": "REPEATABLE READ"
+            },
+            {
+              "uz": "SERIALIZABLE",
+              "en": "SERIALIZABLE"
+            }
+          ],
+          "correct": 3,
+          "explanation": {
+            "uz": "SERIALIZABLE — eng qattiq izolyatsiya darajasi bo'lib, natija xuddi barcha tranzaksiyalar ketma-ket bajarilgandek bo'lishini kafolatlaydi, shu bilan uchala hodisani ham to'liq oldini oladi.",
+            "en": "SERIALIZABLE is the strictest isolation level, guaranteeing an outcome equivalent to running all transactions one after another — which fully prevents all three phenomena."
+          }
+        },
+        {
+          "q": {
+            "uz": "Hali COMMIT qilinmagan, keyinchalik ROLLBACK bo'lishi mumkin bo'lgan ma'lumotni o'qib qo'yish qanday ataladi?",
+            "en": "What is it called when a transaction reads data that hasn't been committed yet and might later be rolled back?"
+          },
+          "options": [
+            {
+              "uz": "Phantom read",
+              "en": "Phantom read"
+            },
+            {
+              "uz": "Dirty read",
+              "en": "Dirty read"
+            },
+            {
+              "uz": "Lost update",
+              "en": "Lost update"
+            },
+            {
+              "uz": "Deadlock",
+              "en": "Deadlock"
+            }
+          ],
+          "correct": 1,
+          "explanation": {
+            "uz": "Bu — dirty read: agar boshqa tranzaksiya keyinchalik ROLLBACK qilsa, o'qilgan ma'lumot hech qachon haqiqiy bo'lmagan bo'lib chiqadi.",
+            "en": "This is a dirty read: if the other transaction later rolls back, the data that was read turns out to have never truly existed."
           }
         }
       ]
@@ -4255,6 +4740,344 @@
           "explanation": {
             "uz": "Sharding bitta jadval ichidagi qatorlarni bo'ladi (bir xil sxema, turli serverlar), federatsiya esa butun bazani mustaqil domenlarga (masalan, Academic, Billing) bo'ladi, har biri o'z sxemasiga ega bo'lishi mumkin.",
             "en": "Sharding splits rows within one table (same schema, different servers), while federation splits the whole database into independent domains (e.g. Academic, Billing), each potentially with its own schema."
+          }
+        }
+      ]
+    },
+    {
+      "id": "databases-11-subqueries-set-operations",
+      "title": {
+        "uz": "Kichik so'rovlar (subquery) va to'plam amallari",
+        "en": "Subqueries and Set Operations"
+      },
+      "summary": {
+        "uz": "SELECT ichidagi kichik so'rovlarni, correlated va non-correlated subquery farqini, IN/EXISTS/ANY/ALL operatorlarini, hamda UNION/INTERSECT/EXCEPT to'plam amallarini o'rganamiz.",
+        "en": "How to nest queries inside SELECT, the difference between correlated and non-correlated subqueries, the IN/EXISTS/ANY/ALL operators, and the UNION/INTERSECT/EXCEPT set operations."
+      },
+      "blocks": [
+        {
+          "type": "p",
+          "text": {
+            "uz": "Ba'zan bitta SQL so'rovi boshqa so'rovning natijasiga bog'liq bo'ladi. Masalan, \"kredit soni o'rtachadan ko'p bo'lgan kurslarni topish\" uchun avval o'rtacha kreditni hisoblab, keyin shu qiymat bilan taqqoslash kerak. Buning uchun bitta so'rovni ikkinchisining ichiga joylashtirish mumkin — bu **kichik so'rov (subquery)** deb ataladi.",
+            "en": "Sometimes one SQL query depends on the result of another. For example, to find \"courses with more credits than average,\" you first need to compute the average, then compare against it. SQL lets you nest one query inside another — this is called a **subquery**."
+          }
+        },
+        {
+          "type": "h3",
+          "text": {
+            "uz": "Non-correlated subquery: mustaqil kichik so'rov",
+            "en": "Non-correlated subquery: an independent inner query"
+          }
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "**Non-correlated subquery** — tashqi so'rovdan mustaqil ravishda, faqat bir marta hisoblanadigan kichik so'rov. Natija bitta qiymat (skalyar), bitta ustun yoki butun jadval bo'lishi mumkin:",
+            "en": "A **non-correlated subquery** runs independently of the outer query and is evaluated just once. Its result can be a single value (scalar), a list of values, or a whole table:"
+          }
+        },
+        {
+          "type": "code",
+          "code": "-- O'rtacha kreditdan ko'proq kreditga ega kurslar\nSELECT title, credits\nFROM Courses\nWHERE credits > (SELECT AVG(credits) FROM Courses);\n\n-- IN: kichik so'rov qaytargan ro'yxatdagi qiymatlar bilan taqqoslash\nSELECT name FROM Students\nWHERE student_id IN (\n    SELECT student_id FROM Enrollments WHERE course_id = 101\n);"
+        },
+        {
+          "type": "h3",
+          "text": {
+            "uz": "Correlated subquery: tashqi so'rovga bog'liq kichik so'rov",
+            "en": "Correlated subquery: an inner query tied to the outer row"
+          }
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "**Correlated subquery** — ichki so'rov tashqi so'rovning *har bir qatori* uchun qayta bajariladi, chunki u tashqi qatordagi qiymatga ishora qiladi. Bu, non-correlated subquery'dan farqli o'laroq, ko'proq hisoblash talab qiladi, lekin ba'zi masalalarni (masalan, \"har bir qator uchun\" shartlarni) faqat shu usulda ifodalash mumkin bo'ladi:",
+            "en": "A **correlated subquery** re-runs *once per row* of the outer query, because it references a value from that outer row. Unlike a non-correlated subquery, this costs more computation, but it's the only way to express certain \"per-row\" conditions:"
+          }
+        },
+        {
+          "type": "code",
+          "code": "-- Har bir talaba uchun: u kamida bitta kursga yozilganmi?\nSELECT name FROM Students s\nWHERE EXISTS (\n    SELECT 1 FROM Enrollments e WHERE e.student_id = s.student_id\n);"
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "Bu yerda ichki `SELECT 1 FROM Enrollments ...` har bir talaba (`s`) uchun alohida bajariladi, chunki u `s.student_id`ga bog'liq. **EXISTS** — ichki so'rov hech bo'lmasa bitta qator qaytarsa `TRUE`, aks holda `FALSE` beradi; u ichki qatorlarning aniq qiymatiga emas, faqat *mavjudligiga* qaraydi, shuning uchun ko'pincha `IN`ga qaraganda tezroq ishlaydi (ayniqsa ichki jadval katta bo'lsa).",
+            "en": "Here, the inner `SELECT 1 FROM Enrollments ...` runs separately for each student (`s`), because it depends on `s.student_id`. **EXISTS** returns `TRUE` if the inner query returns at least one row, `FALSE` otherwise — it only cares whether matching rows *exist*, not their actual values, which often makes it faster than `IN` when the inner table is large."
+          }
+        },
+        {
+          "type": "h3",
+          "text": {
+            "uz": "ANY va ALL operatorlari",
+            "en": "The ANY and ALL operators"
+          }
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "**ANY** — tashqi qiymat ichki so'rov qaytargan qiymatlardan *kamida bittasi* bilan shartga mos kelsa, `TRUE` beradi. **ALL** — tashqi qiymat ichki so'rov qaytargan *barcha* qiymatlar bilan shartga mos kelishi kerak:",
+            "en": "**ANY** returns `TRUE` if the outer value satisfies the condition against *at least one* value from the subquery. **ALL** requires the outer value to satisfy the condition against *every* value the subquery returns:"
+          }
+        },
+        {
+          "type": "code",
+          "code": "-- Kamida bitta 4-kredit kursdan ko'proq kreditga ega bo'lgan kurslar\nSELECT title FROM Courses\nWHERE credits > ANY (SELECT credits FROM Courses WHERE credits = 4);\n\n-- Har bir 4-kredit kursdan ham ko'proq kreditga ega bo'lgan kurslar\nSELECT title FROM Courses\nWHERE credits > ALL (SELECT credits FROM Courses WHERE credits = 4);"
+        },
+        {
+          "type": "h3",
+          "text": {
+            "uz": "To'plam amallari: UNION, INTERSECT, EXCEPT",
+            "en": "Set operations: UNION, INTERSECT, EXCEPT"
+          }
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "Ikkita alohida `SELECT` natijasini bitta natijaga birlashtirish uchun **to'plam amallari** ishlatiladi. Ular JOIN dan farqli — ular ustunlarni yonma-yon qo'shmaydi, balki bir xil sondagi va mos tipdagi ustunlarga ega ikkita natijani vertikal ravishda birlashtiradi:",
+            "en": "**Set operations** combine the results of two separate `SELECT` statements into one. Unlike a JOIN, they don't place columns side by side — they stack two results vertically, as long as both have the same number of columns with compatible types:"
+          }
+        },
+        {
+          "type": "ul",
+          "items": [
+            {
+              "uz": "**UNION** — ikkala so'rov natijasini birlashtiradi va *takroriy* qatorlarni olib tashlaydi.",
+              "en": "**UNION** — combines both result sets and removes *duplicate* rows."
+            },
+            {
+              "uz": "**UNION ALL** — xuddi shunday birlashtiradi, lekin takroriy qatorlarni saqlab qoladi — takrorlarni olib tashlash keraksiz hisoblash bo'lgani uchun, odatda `UNION ALL` `UNION`dan tezroq ishlaydi.",
+              "en": "**UNION ALL** — combines the same way but keeps duplicates — since removing duplicates is extra work, `UNION ALL` is typically faster than `UNION`."
+            },
+            {
+              "uz": "**INTERSECT** — faqat ikkala so'rov natijasida *ham* uchraydigan qatorlarni qaytaradi.",
+              "en": "**INTERSECT** — returns only the rows that appear in *both* result sets."
+            },
+            {
+              "uz": "**EXCEPT** (ba'zi MBBT larda `MINUS`) — birinchi so'rov natijasidan ikkinchisida ham uchragan qatorlarni olib tashlaydi.",
+              "en": "**EXCEPT** (called `MINUS` in some DBMSs) — returns rows from the first query's result that do *not* appear in the second."
+            }
+          ]
+        },
+        {
+          "type": "code",
+          "code": "-- Hozirgi mutaxassislar VA murabbiylar (birlashtirilgan, takrorsiz)\nSELECT name FROM Students\nUNION\nSELECT name FROM Instructors;\n\n-- Ham talaba, ham murabbiy bo'lgan odamlar (masalan, aspirant-o'qituvchilar)\nSELECT name FROM Students\nINTERSECT\nSELECT name FROM Instructors;\n\n-- Talaba bo'lgan, lekin murabbiy bo'lMAgan odamlar\nSELECT name FROM Students\nEXCEPT\nSELECT name FROM Instructors;"
+        },
+        {
+          "type": "callout",
+          "variant": "warning",
+          "title": {
+            "uz": "To'plam amallari uchun shart",
+            "en": "Requirement for set operations"
+          },
+          "text": {
+            "uz": "Barcha to'plam amallari uchun ikkala `SELECT` bir xil sondagi ustunga va mos keladigan (o'zaro taqqoslanadigan) tiplarga ega bo'lishi shart — aks holda MBBT xatolik qaytaradi. Ustun nomlari mos kelmasa ham muammo emas: natijadagi ustun nomi birinchi `SELECT`dan olinadi.",
+            "en": "Every set operation requires both `SELECT` statements to return the same number of columns, with compatible types — otherwise the DBMS raises an error. Column names don't need to match: the result takes its column names from the first `SELECT`."
+          }
+        },
+        {
+          "type": "callout",
+          "variant": "tip",
+          "title": {
+            "uz": "Subquery yoki JOIN?",
+            "en": "Subquery or JOIN?"
+          },
+          "text": {
+            "uz": "Ko'p holatlarda bir xil natijani ham subquery, ham JOIN orqali olish mumkin. Umumiy qoida sifatida: agar sizga ikkala jadvaldan ham ustunlar kerak bo'lsa, JOIN yozing; agar faqat bitta jadvaldan ustun kerak bo'lib, ikkinchisi faqat *filtr* sifatida ishlatilsa (masalan, \"mavjudmi\" yoki \"ro'yxatdami\"), `EXISTS`/`IN` bilan subquery ko'pincha aniqroq va, indekslar to'g'ri sozlangan bo'lsa, xuddi shunday tez ishlaydi. Zamonaviy optimallashtiruvchilar ko'pincha ikkalasini bir xil bajarish rejasiga aylantiradi.",
+            "en": "Many results can be produced with either a subquery or a JOIN. As a rule of thumb: if you need columns from both tables, write a JOIN; if you only need columns from one table and the other is used purely as a *filter* (\"does it exist,\" \"is it in this list\"), a subquery with `EXISTS`/`IN` is often clearer, and — with proper indexes — just as fast. Modern optimizers frequently rewrite both into the same execution plan anyway."
+          }
+        }
+      ],
+      "keyTerms": [
+        {
+          "term": {
+            "uz": "Kichik so'rov (subquery)",
+            "en": "Subquery"
+          },
+          "definition": {
+            "uz": "Boshqa SQL so'rovining ichiga joylashtirilgan SELECT ifodasi.",
+            "en": "A SELECT statement nested inside another SQL query."
+          }
+        },
+        {
+          "term": {
+            "uz": "Correlated subquery",
+            "en": "Correlated subquery"
+          },
+          "definition": {
+            "uz": "Tashqi so'rovning har bir qatori uchun qayta bajariladigan, tashqi qatorga bog'liq kichik so'rov.",
+            "en": "A subquery that references the outer row and re-executes once per outer row."
+          }
+        },
+        {
+          "term": {
+            "uz": "EXISTS",
+            "en": "EXISTS"
+          },
+          "definition": {
+            "uz": "Ichki so'rov kamida bitta qator qaytarsa TRUE beradigan operator.",
+            "en": "An operator that returns TRUE if the subquery returns at least one row."
+          }
+        },
+        {
+          "term": {
+            "uz": "UNION / UNION ALL",
+            "en": "UNION / UNION ALL"
+          },
+          "definition": {
+            "uz": "Ikkita SELECT natijasini vertikal birlashtiruvchi amal; UNION takrorlarni olib tashlaydi, UNION ALL esa saqlaydi.",
+            "en": "An operation that stacks two SELECT results vertically; UNION removes duplicates, UNION ALL keeps them."
+          }
+        },
+        {
+          "term": {
+            "uz": "INTERSECT / EXCEPT",
+            "en": "INTERSECT / EXCEPT"
+          },
+          "definition": {
+            "uz": "Ikkita so'rov natijasining kesishmasini (INTERSECT) yoki farqini (EXCEPT) qaytaruvchi to'plam amallari.",
+            "en": "Set operations that return the intersection (INTERSECT) or difference (EXCEPT) of two query results."
+          }
+        }
+      ],
+      "exercises": [
+        {
+          "prompt": {
+            "uz": "`EXISTS` yordamida, hech qanday kursga yozilmagan barcha talabalarni topadigan so'rov yozing (`NOT EXISTS` dan foydalaning).",
+            "en": "Using `EXISTS`, write a query that finds all students not enrolled in any course (use `NOT EXISTS`)."
+          },
+          "hint": {
+            "uz": "9-darsdagi (SQL asoslari) LEFT JOIN + IS NULL yechimini shu bilan solishtiring — ikkalasi ham bir xil natija berishi kerak.",
+            "en": "Compare this with the LEFT JOIN + IS NULL solution from the SQL Basics lesson — both should give the same result."
+          }
+        },
+        {
+          "prompt": {
+            "uz": "`(SELECT title FROM Courses WHERE credits > 3)` va `(SELECT title FROM Courses WHERE credits < 5)` natijalarining kesishmasini (`INTERSECT`) topadigan so'rov yozing va natija mantiqiy jihatdan nimani anglatishini tushuntiring.",
+            "en": "Write a query using `INTERSECT` between `(SELECT title FROM Courses WHERE credits > 3)` and `(SELECT title FROM Courses WHERE credits < 5)`, and explain what the result logically represents."
+          }
+        },
+        {
+          "prompt": {
+            "uz": "Non-correlated va correlated subquery o'rtasidagi farqni o'z so'zlaringiz bilan tushuntiring va har biriga bittadan misol keltiring.",
+            "en": "Explain in your own words the difference between a non-correlated and a correlated subquery, and give one example of each."
+          }
+        }
+      ],
+      "quiz": [
+        {
+          "q": {
+            "uz": "Correlated subquery nima uchun non-correlated subquery'dan farq qiladi?",
+            "en": "What makes a correlated subquery different from a non-correlated one?"
+          },
+          "options": [
+            {
+              "uz": "Correlated subquery hech qachon natija qaytarmaydi",
+              "en": "A correlated subquery never returns a result"
+            },
+            {
+              "uz": "Correlated subquery tashqi so'rovning har bir qatori uchun qayta bajariladi, chunki u tashqi qatorga bog'liq",
+              "en": "A correlated subquery re-runs once per outer row, because it references the outer row"
+            },
+            {
+              "uz": "Ular butunlay bir xil, faqat nomi boshqa",
+              "en": "They are identical, just named differently"
+            },
+            {
+              "uz": "Correlated subquery faqat UPDATE bilan ishlatiladi",
+              "en": "A correlated subquery can only be used with UPDATE"
+            }
+          ],
+          "correct": 1,
+          "explanation": {
+            "uz": "Correlated subquery tashqi so'rovdagi qiymatga ishora qilgani uchun, u tashqi so'rovning har bir qatori uchun alohida bajariladi; non-correlated subquery esa mustaqil bo'lib, bir marta hisoblanadi.",
+            "en": "Because a correlated subquery references a value from the outer query, it runs separately for every outer row; a non-correlated subquery is independent and evaluated only once."
+          }
+        },
+        {
+          "q": {
+            "uz": "UNION va UNION ALL o'rtasidagi farq nima?",
+            "en": "What is the difference between UNION and UNION ALL?"
+          },
+          "options": [
+            {
+              "uz": "Ular bir xil natija beradi va tezligi ham teng",
+              "en": "They give identical results and run at the same speed"
+            },
+            {
+              "uz": "UNION takroriy qatorlarni olib tashlaydi, UNION ALL esa saqlab qoladi va odatda tezroq ishlaydi",
+              "en": "UNION removes duplicate rows, while UNION ALL keeps them and is typically faster"
+            },
+            {
+              "uz": "UNION ALL faqat raqamli ustunlar bilan ishlaydi",
+              "en": "UNION ALL only works with numeric columns"
+            },
+            {
+              "uz": "UNION faqat ikkita jadvaldan uchtasini birlashtira oladi",
+              "en": "UNION can only combine three tables out of two"
+            }
+          ],
+          "correct": 1,
+          "explanation": {
+            "uz": "UNION natijadagi takroriy qatorlarni aniqlab, olib tashlash uchun qo'shimcha ish bajaradi; UNION ALL bu qadamni o'tkazib yuboradi, shuning uchun odatda tezroq.",
+            "en": "UNION does extra work to detect and remove duplicate rows; UNION ALL skips that step, so it's usually faster."
+          }
+        },
+        {
+          "q": {
+            "uz": "Ikkita SELECT natijasini UNION bilan birlashtirish uchun qanday shart bajarilishi kerak?",
+            "en": "What condition must hold to combine two SELECT results with UNION?"
+          },
+          "options": [
+            {
+              "uz": "Ikkala so'rov bir xil jadvaldan bo'lishi kerak",
+              "en": "Both queries must come from the same table"
+            },
+            {
+              "uz": "Ikkala so'rov bir xil sondagi ustunga va mos keladigan tiplarga ega bo'lishi kerak",
+              "en": "Both queries must return the same number of columns with compatible types"
+            },
+            {
+              "uz": "Ustun nomlari aynan bir xil bo'lishi shart",
+              "en": "The column names must be exactly identical"
+            },
+            {
+              "uz": "Hech qanday shart yo'q",
+              "en": "There is no requirement at all"
+            }
+          ],
+          "correct": 1,
+          "explanation": {
+            "uz": "UNION (va boshqa to'plam amallari) ikkala natijani vertikal birlashtirgani uchun, ustunlar soni va tiplari mos kelishi shart; ustun nomlari esa birinchi SELECT'dan olinadi.",
+            "en": "Since UNION (and the other set operations) stack results vertically, the column count and types must match; column names are simply taken from the first SELECT."
+          }
+        },
+        {
+          "q": {
+            "uz": "`EXISTS` operatori nimani tekshiradi?",
+            "en": "What does the `EXISTS` operator check?"
+          },
+          "options": [
+            {
+              "uz": "Ichki so'rov qaytargan aniq qiymatlarni",
+              "en": "The exact values returned by the subquery"
+            },
+            {
+              "uz": "Ichki so'rov kamida bitta qator qaytarish-qaytarmasligini",
+              "en": "Whether the subquery returns at least one row"
+            },
+            {
+              "uz": "Jadvalda ustunlar sonini",
+              "en": "The number of columns in a table"
+            },
+            {
+              "uz": "So'rovning bajarilish vaqtini",
+              "en": "How long the query takes to run"
+            }
+          ],
+          "correct": 1,
+          "explanation": {
+            "uz": "EXISTS faqat ichki so'rov natija qaytarish-qaytarmasligiga (TRUE/FALSE) qaraydi, aniq qiymatlarga emas — shu sababli ko'pincha IN'ga qaraganda samaraliroq.",
+            "en": "EXISTS only cares whether the subquery returns any row at all (TRUE/FALSE), not the actual values — which is why it's often more efficient than IN."
           }
         }
       ]

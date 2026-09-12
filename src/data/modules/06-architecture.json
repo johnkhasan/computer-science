@@ -278,8 +278,16 @@
         { "type": "table", "headers": { "uz": ["Rejim", "Misol", "Ma'nosi"], "en": ["Mode", "Example", "Meaning"] }, "rows": [
           { "uz": ["Bevosita (immediate)", "`LOAD R1, =5`", "R1 ga bevosita 5 soni yoziladi"], "en": ["Immediate", "`LOAD R1, =5`", "the literal value 5 is loaded into R1"] },
           { "uz": ["To'g'ridan-to'g'ri (direct)", "`LOAD R1, [1000]`", "1000-manzildagi qiymat R1 ga yuklanadi"], "en": ["Direct", "`LOAD R1, [1000]`", "the value at address 1000 is loaded into R1"] },
-          { "uz": ["Registrli (register)", "`MOV R1, R2`", "R2 dagi qiymat R1 ga ko'chiriladi"], "en": ["Register", "`MOV R1, R2`", "the value in R2 is copied into R1"] }
+          { "uz": ["Registrli (register)", "`MOV R1, R2`", "R2 dagi qiymat R1 ga ko'chiriladi"], "en": ["Register", "`MOV R1, R2`", "the value in R2 is copied into R1"] },
+          { "uz": ["Bilvosita (indirect)", "`LOAD R1, [[2000]]`", "2000-manzilda saqlangan qiymat — bu haqiqiy operandning manzili; avval o'sha manzil o'qiladi, so'ng shu manzil bo'yicha ma'lumot olinadi"], "en": ["Indirect", "`LOAD R1, [[2000]]`", "the value stored at address 2000 is itself another address; that address is read first, then the data at it is fetched"] },
+          { "uz": ["Registr-bilvosita (register indirect)", "`LOAD R1, [R2]`", "R2 registrida operandning xotiradagi manzili saqlanadi, R1 ga o'sha manzildagi qiymat yuklanadi"], "en": ["Register indirect", "`LOAD R1, [R2]`", "register R2 holds the memory address of the operand; the value at that address is loaded into R1"] },
+          { "uz": ["Indeksli / siljish (indexed / displacement)", "`LOAD R1, [R2+8]`", "R2 registridagi manzilga 8 qo'shilib, hosil bo'lgan manzildagi qiymat olinadi — massiv elementlariga murojaat qilishning odatiy usuli"], "en": ["Indexed / displacement", "`LOAD R1, [R2+8]`", "the address in R2 is offset by 8 to compute the effective address, whose value is then fetched — the standard way to index into an array"] },
+          { "uz": ["Yashirin (implied/implicit)", "`CLC` (carry flagni tozalash)", "operand ko'rsatmada umuman ko'rsatilmaydi — u ko'rsatmaning o'zidan (masalan, doim aynan bitta bayroq yoki akkumulyator) kelib chiqadi"], "en": ["Implied / implicit", "`CLC` (clear carry flag)", "no operand is written at all — it's implied by the instruction itself (e.g., always a specific flag or the accumulator)"] }
         ]},
+        { "type": "p", "text": {
+          "uz": "Bilvosita va registr-bilvosita rejimlar dasturlash tillaridagi **ko'rsatkichlar (pointers)** ning apparat darajasidagi asosidir — o'zgaruvchi qiymatning o'zi emas, balki uning manzili saqlanadi. Indeksli rejim esa massiv va struktura maydonlariga murojaat qilishning tabiiy usuli: kompilyator `array[i]` kabi kodni odatda \"bazaviy manzil + indeks x element_hajmi\" ko'rinishidagi indeksli ko'rsatmaga aylantiradi.",
+          "en": "Indirect and register-indirect modes are the hardware-level foundation of **pointers** in programming languages — what's stored is not the value itself but its address. Indexed addressing is the natural way to reach into arrays and struct fields: a compiler typically turns code like `array[i]` into an indexed instruction of the form \"base address + index x element size.\""
+        }},
         { "type": "h3", "text": { "uz": "Misol: ikki sonni qo'shish va natijani saqlash", "en": "Example: adding two numbers and storing the result" } },
         { "type": "p", "text": {
           "uz": "Quyida \"5 + 3 ni hisoblab, natijani xotiraga saqlash\" masalasi soddalashtirilgan assembler-uslubida yozilgan:",
@@ -312,11 +320,14 @@
         { "term": { "uz": "Mnemonika (mnemonic)", "en": "Mnemonic" }, "definition": { "uz": "Opkodga berilgan, inson uchun o'qish oson bo'lgan matnli nom (masalan, ADD, LOAD).", "en": "The human-readable text name given to an opcode (e.g., ADD, LOAD)." } },
         { "term": { "uz": "Ko'rsatmalar to'plami arxitekturasi (ISA)", "en": "Instruction Set Architecture (ISA)" }, "definition": { "uz": "Protsessor tushunadigan barcha ko'rsatmalar to'plami va ularning formati.", "en": "The complete set of instructions a processor understands, along with their format." } },
         { "term": { "uz": "CISC", "en": "CISC" }, "definition": { "uz": "Bitta ko'rsatma bir nechta murakkab amalni bajaradigan ISA falsafasi (masalan, x86).", "en": "An ISA philosophy where a single instruction performs several complex operations (e.g., x86)." } },
-        { "term": { "uz": "RISC", "en": "RISC" }, "definition": { "uz": "Kam sonli, sodda va tez bajariladigan ko'rsatmalarga asoslangan ISA falsafasi (masalan, ARM).", "en": "An ISA philosophy built on a small set of simple, fast-executing instructions (e.g., ARM)." } }
+        { "term": { "uz": "RISC", "en": "RISC" }, "definition": { "uz": "Kam sonli, sodda va tez bajariladigan ko'rsatmalarga asoslangan ISA falsafasi (masalan, ARM).", "en": "An ISA philosophy built on a small set of simple, fast-executing instructions (e.g., ARM)." } },
+        { "term": { "uz": "Bilvosita manzillash (indirect addressing)", "en": "Indirect addressing" }, "definition": { "uz": "Ko'rsatmada ko'rsatilgan manzil operandning o'zini emas, balki operand joylashgan haqiqiy manzilni saqlaydigan rejim.", "en": "An addressing mode where the address given in the instruction holds not the operand itself, but the real address where the operand lives." } },
+        { "term": { "uz": "Indeksli manzillash (indexed addressing)", "en": "Indexed addressing" }, "definition": { "uz": "Effektiv manzil bazaviy registr qiymati bilan siljish (offset) qo'shilishi orqali hisoblanadigan rejim; massivlarga murojaat qilishda ishlatiladi.", "en": "An addressing mode where the effective address is computed by adding an offset to a base register's value; used to index into arrays." } }
       ],
       "exercises": [
         { "prompt": { "uz": "Ushbu darsdagi uslubda, \"ikki sonni ayirish va natijani 1003-manzilga yozish\" masalasini assembler-uslubidagi pseudokodda yozing.", "en": "In the style shown in this lesson, write pseudo-assembly for \"subtract two numbers and store the result at address 1003.\"" }, "hint": { "uz": "LOAD, SUB va STORE buyruqlaridan foydalaning, darsdagi qo'shish misoliga qarang.", "en": "Use LOAD, SUB, and STORE, following the pattern of the addition example in this lesson." } },
-        { "prompt": { "uz": "Darsdagi sikl (loop) misolini o'zgartirib, 0 dan 5 gacha emas, balki 0 dan 10 gacha bo'lgan sonlarni qo'shadigan qilib qayta yozing.", "en": "Modify the loop example in this lesson to sum numbers from 0 to 10 instead of 0 to 5." } }
+        { "prompt": { "uz": "Darsdagi sikl (loop) misolini o'zgartirib, 0 dan 5 gacha emas, balki 0 dan 10 gacha bo'lgan sonlarni qo'shadigan qilib qayta yozing.", "en": "Modify the loop example in this lesson to sum numbers from 0 to 10 instead of 0 to 5." } },
+        { "prompt": { "uz": "`[R2+8]` kabi indeksli manzillash massivning `i`-elementiga murojaat qilishda qanday ishlatilishini misol bilan tushuntiring.", "en": "Explain, with an example, how indexed addressing like `[R2+8]` is used to access the `i`-th element of an array." }, "hint": { "uz": "R2 massivning bazaviy manzilini saqlasa, siljish elementning hajmi va indeksiga bog'liq bo'ladi.", "en": "If R2 holds the array's base address, the offset depends on the element size and the index." } }
       ],
       "quiz": [
         {
@@ -362,6 +373,17 @@
           ],
           "correct": 0,
           "explanation": { "uz": "`=5` belgisi qiymat xotiradan emas, bevosita ko'rsatmaning o'zidan olinishini bildiradi — bu bevosita (immediate) rejim.", "en": "The `=5` notation means the value comes directly from the instruction itself, not from memory — this is the immediate addressing mode." }
+        },
+        {
+          "q": { "uz": "`LOAD R1, [R2]` ko'rsatmasi qaysi manzillash rejimiga misol bo'ladi?", "en": "Which addressing mode does the instruction `LOAD R1, [R2]` demonstrate?" },
+          "options": [
+            { "uz": "Registr-bilvosita (register indirect)", "en": "Register indirect" },
+            { "uz": "Bevosita (immediate)", "en": "Immediate" },
+            { "uz": "Yashirin (implied)", "en": "Implied" },
+            { "uz": "To'g'ridan-to'g'ri (direct)", "en": "Direct" }
+          ],
+          "correct": 0,
+          "explanation": { "uz": "R2 registri operandning o'zini emas, balki operand joylashgan xotira manzilini saqlaydi — bu registr-bilvosita manzillash.", "en": "Register R2 doesn't hold the operand itself but the memory address where the operand lives — this is register indirect addressing." }
         }
       ]
     },
@@ -413,6 +435,20 @@
           "uz": "Sof Garvard arxitekturasi esa ko'proq **mikrokontrollerlar** (masalan, Arduino da ishlatiladigan AVR chiplar) va **raqamli signal protsessorlari (DSP)** da ishlatiladi, chunki bu qurilmalarda dastur va ma'lumot hajmlari oldindan aniq va bir-biriga aralashib ketishi kerak emas — bu esa yuqori bashoratlilik va tezlik beradi.",
           "en": "Pure Harvard architecture is more commonly used in **microcontrollers** (e.g., the AVR chips used in Arduino boards) and **digital signal processors (DSPs)**, since in these devices program and data sizes are known ahead of time and don't need to mix — which gives higher predictability and speed."
         }},
+        { "type": "h3", "text": { "uz": "Tizim shinasi: manzil, ma'lumot va boshqaruv liniyalari", "en": "The system bus: address, data, and control lines" } },
+        { "type": "p", "text": {
+          "uz": "\"Shina (bus)\" atamasini biz shu paytgacha bitta chiziq sifatida ko'rsatdik, lekin haqiqatda tizim shinasi uchta mustaqil qism-shinadan (sub-bus) tashkil topgan bo'lib, ularning har biri o'ziga xos vazifani bajaradi:",
+          "en": "So far we've drawn the \"bus\" as a single line, but a real system bus is actually made of three independent sub-buses, each with its own job:"
+        }},
+        { "type": "ul", "items": [
+          { "uz": "**Manzil shinasi (address bus)** — CPU qaysi xotira katakchasi yoki I/O qurilmasi bilan ishlashni xohlashini bildiradi; faqat bir yo'nalishda, CPU dan tashqariga signal yuboradi. Uning kengligi (masalan, 32 yoki 64 bit) protsessor murojaat qila oladigan maksimal xotira hajmini belgilaydi.", "en": "**Address bus** — carries the address of the memory cell or I/O device the CPU wants to access; it's unidirectional, signaling outward from the CPU. Its width (e.g., 32 or 64 bits) determines the maximum amount of memory the processor can address." },
+          { "uz": "**Ma'lumot shinasi (data bus)** — haqiqiy ma'lumot baytlari shu orqali uzatiladi, ikki yo'nalishda ham ishlaydi (o'qish va yozish uchun). Uning kengligi (masalan, 64 bit) bir martada qancha ma'lumot ko'chirilishini belgilaydi.", "en": "**Data bus** — carries the actual data bytes being transferred, and it's bidirectional (used for both reads and writes). Its width (e.g., 64 bits) determines how much data can move in one transfer." },
+          { "uz": "**Boshqaruv shinasi (control bus)** — bu operatsiya o'qishmi yoki yozishmi, u xotiragami yoki I/O ga tegishlimi, va operatsiya qachon \"tugallangan\" deb hisoblanishi kabi signallarni tashiydi (masalan, `READ`, `WRITE`, `MEMORY-REQUEST`, `INTERRUPT-REQUEST`).", "en": "**Control bus** — carries signals stating whether an operation is a read or write, whether it targets memory or I/O, and when an operation should be considered \"complete\" (e.g., `READ`, `WRITE`, `MEMORY-REQUEST`, `INTERRUPT-REQUEST`)." }
+        ]},
+        { "type": "p", "text": {
+          "uz": "Zamonaviy tizimlarda protsessordan tashqari boshqa qurilmalar ham (disk kontrolleri, tarmoq kartasi, DMA kontrolleri) bir xil shinaga ulanishi mumkin, lekin bir vaqtning o'zida faqat bitta qurilma shinani \"egallashi\" kerak — aks holda signallar bir-biriga aralashib ketadi. Qaysi qurilma shinadan navbatda foydalanishini hal qiluvchi jarayon **shina arbitrajlash (bus arbitration)** deb ataladi; buni odatda alohida arbitr sxema yoki protsessorning o'zi markazlashgan tarzda boshqaradi.",
+          "en": "In modern systems, devices other than the CPU (a disk controller, a network card, a DMA controller) can connect to the same bus, but only one device may \"own\" the bus at any instant — otherwise signals would collide. The process of deciding which device gets to use the bus next is called **bus arbitration**, typically handled by a dedicated arbiter circuit or centrally by the processor itself."
+        }},
         { "type": "callout", "variant": "tip", "title": { "uz": "Xulosa", "en": "Takeaway" }, "text": {
           "uz": "Fon Neyman — moslashuvchan, lekin xotira tirbandligiga moyil; Garvard — tezroq va parallel, lekin qattiqroq va murakkabroq. Zamonaviy CPU lar ikkalasining eng yaxshi tomonlarini birlashtirgan gibrid yechimlardan foydalanadi.",
           "en": "Von Neumann is flexible but prone to a memory bottleneck; Harvard is faster and parallel, but stricter and more complex. Modern CPUs use hybrid designs that combine the best of both."
@@ -423,11 +459,14 @@
         { "term": { "uz": "Garvard arxitekturasi", "en": "Harvard architecture" }, "definition": { "uz": "Ko'rsatma va ma'lumot uchun alohida xotira va shina ishlatiladigan model.", "en": "A model where instructions and data use separate memories and buses." } },
         { "term": { "uz": "Shina (bus)", "en": "Bus" }, "definition": { "uz": "CPU va xotira o'rtasida ma'lumot uzatuvchi elektr yo'llar to'plami.", "en": "The set of electrical pathways carrying data between the CPU and memory." } },
         { "term": { "uz": "Fon Neyman tirbandligi", "en": "Von Neumann bottleneck" }, "definition": { "uz": "CPU tezligi va bitta shinaning o'tkazish qobiliyati orasidagi nomutanosiblikdan kelib chiquvchi cheklov.", "en": "The performance limit arising from the mismatch between CPU speed and a single bus's bandwidth." } },
-        { "term": { "uz": "Modifikatsiyalangan Garvard arxitekturasi", "en": "Modified Harvard architecture" }, "definition": { "uz": "Tashqi ko'rinishda Fon Neyman (bitta RAM), ichkarida Garvard (alohida I-cache/D-cache) bo'lgan gibrid dizayn.", "en": "A hybrid design that is von Neumann on the outside (one RAM) but Harvard on the inside (separate I-cache/D-cache)." } }
+        { "term": { "uz": "Modifikatsiyalangan Garvard arxitekturasi", "en": "Modified Harvard architecture" }, "definition": { "uz": "Tashqi ko'rinishda Fon Neyman (bitta RAM), ichkarida Garvard (alohida I-cache/D-cache) bo'lgan gibrid dizayn.", "en": "A hybrid design that is von Neumann on the outside (one RAM) but Harvard on the inside (separate I-cache/D-cache)." } },
+        { "term": { "uz": "Manzil shinasi (address bus)", "en": "Address bus" }, "definition": { "uz": "CPU murojaat qilmoqchi bo'lgan xotira yoki I/O manzilini tashuvchi bir yo'nalishli shina.", "en": "The unidirectional bus carrying the memory or I/O address the CPU wants to access." } },
+        { "term": { "uz": "Shina arbitrajlash (bus arbitration)", "en": "Bus arbitration" }, "definition": { "uz": "Bir nechta qurilma bir xil shinaga ulanganda, qaysi biri navbatda undan foydalanishini belgilovchi jarayon.", "en": "The process of deciding which of several devices sharing a bus gets to use it next." } }
       ],
       "exercises": [
         { "prompt": { "uz": "Nega mikrokontrollerlar (masalan, Arduino) sof Garvard arxitekturasidan, kompyuteringiz esa modifikatsiyalangan Garvarddan foydalanadi? Ikkalasining talablari qanday farq qilishini tushuntiring.", "en": "Why do microcontrollers (like Arduino) use a pure Harvard architecture while your computer uses a modified Harvard design? Explain how their requirements differ." } },
-        { "prompt": { "uz": "Fon Neyman tirbandligini o'z so'zlaringiz bilan, real hayotdagi analogiya (masalan, bitta yo'lakli ombor) orqali tushuntirib bering.", "en": "Explain the von Neumann bottleneck in your own words, using a real-world analogy (e.g., a warehouse with a single corridor)." }, "hint": { "uz": "Analogiyada \"bitta yo'l\" nimani, \"tez yuruvchi ishchilar\" nimani anglatishi kerak?", "en": "In your analogy, what should the \"single corridor\" represent, and what should the \"fast workers\" represent?" } }
+        { "prompt": { "uz": "Fon Neyman tirbandligini o'z so'zlaringiz bilan, real hayotdagi analogiya (masalan, bitta yo'lakli ombor) orqali tushuntirib bering.", "en": "Explain the von Neumann bottleneck in your own words, using a real-world analogy (e.g., a warehouse with a single corridor)." }, "hint": { "uz": "Analogiyada \"bitta yo'l\" nimani, \"tez yuruvchi ishchilar\" nimani anglatishi kerak?", "en": "In your analogy, what should the \"single corridor\" represent, and what should the \"fast workers\" represent?" } },
+        { "prompt": { "uz": "Manzil shinasi, ma'lumot shinasi va boshqaruv shinasi orasidagi farqni o'z so'zlaringiz bilan tushuntiring va nega shina arbitrajlash kerak bo'lishini misol bilan ko'rsating.", "en": "Explain in your own words the difference between the address bus, data bus, and control bus, and give an example of why bus arbitration is needed." } }
       ],
       "quiz": [
         {
@@ -473,6 +512,17 @@
           ],
           "correct": 1,
           "explanation": { "uz": "Mikrokontrollerlar va DSP larda dastur va ma'lumot hajmi oldindan ma'lum bo'lgani uchun sof Garvard dizayni yuqori bashoratlilik va tezlik beradi.", "en": "In microcontrollers and DSPs, program and data sizes are known in advance, so a pure Harvard design offers higher predictability and speed." }
+        },
+        {
+          "q": { "uz": "Tizim shinasining qaysi qismi CPU murojaat qilmoqchi bo'lgan xotira manzilini tashiydi?", "en": "Which part of the system bus carries the memory address the CPU wants to access?" },
+          "options": [
+            { "uz": "Ma'lumot shinasi (data bus)", "en": "Data bus" },
+            { "uz": "Manzil shinasi (address bus)", "en": "Address bus" },
+            { "uz": "Boshqaruv shinasi (control bus)", "en": "Control bus" },
+            { "uz": "Kesh shinasi", "en": "Cache bus" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "Manzil shinasi bir yo'nalishli bo'lib, CPU dan qaysi xotira yoki I/O manziliga murojaat qilinayotganini bildiruvchi signalni tashiydi.", "en": "The address bus is unidirectional and carries the signal indicating which memory or I/O address the CPU is accessing." }
         }
       ]
     },
@@ -525,6 +575,25 @@
           "en": "The principle of locality isn't just theoretical — it directly affects real code performance. For example, iterating over a 2D array row-major preserves spatial locality and runs faster, while iterating column-major \"jumps\" to a distant part of memory each time, increasing cache misses:"
         }},
         { "type": "code", "code": "# Tez (qator bo'yicha - lokallikni hurmat qiladi)\nfor i in range(n):\n    for j in range(n):\n        sum += matrix[i][j]\n\n# Sekinroq (ustun bo'yicha - lokallikni buzadi, kesh miss ko'p)\nfor j in range(n):\n    for i in range(n):\n        sum += matrix[i][j]" },
+        { "type": "h3", "text": { "uz": "Kesh xaritalash usullari (cache mapping)", "en": "Cache mapping techniques" } },
+        { "type": "p", "text": {
+          "uz": "Kesh RAM dan ancha kichik bo'lgani uchun, RAM dagi har bir blok kesh ichida *qayerga* joylashishi mumkinligini belgilovchi qoida kerak. Bu qoida **xaritalash (mapping)** deb ataladi va uchta asosiy turi bor:",
+          "en": "Since the cache is much smaller than RAM, we need a rule for *where* a given RAM block is allowed to sit inside the cache. This rule is called **mapping**, and there are three main kinds:"
+        }},
+        { "type": "ul", "items": [
+          { "uz": "**To'g'ridan-to'g'ri xaritalash (direct-mapped)** — har bir RAM bloki keshda faqat *bitta* qat'iy belgilangan o'ringa tushishi mumkin (odatda manzilning bir qismi bo'yicha hisoblanadi, masalan `bloк_raqami mod kesh_o'rinlari_soni`). Bu eng sodda va tez, lekin ikkita tez-tez ishlatiladigan blok tasodifan bir xil o'ringa \"talashib\" tushib qolsa, ular navbat bilan bir-birini keshdan chiqarib yuborishi mumkin — bu **conflict miss** deb ataladi.", "en": "**Direct-mapped** — each RAM block can only go into exactly *one* fixed slot in the cache (typically computed as `block_number mod number_of_cache_slots`). This is the simplest and fastest scheme, but if two frequently used blocks happen to map to the same slot, they keep evicting each other — this is called a **conflict miss**." },
+          { "uz": "**To'liq assotsiativ xaritalash (fully associative)** — har qanday RAM bloki keshning istalgan o'rniga joylashishi mumkin. Bu conflict miss muammosini butunlay yo'q qiladi, lekin har bir so'rovda keshning *barcha* o'rinlarini tekshirish kerak bo'lgani uchun apparat jihatdan qimmat va sekinroq.", "en": "**Fully associative** — any RAM block can go into any cache slot. This eliminates conflict misses entirely, but every lookup must check *all* cache slots, making it expensive and slower in hardware." },
+          { "uz": "**To'plam-assotsiativ xaritalash (set-associative)** — bu ikkisining o'rtasidagi murosa: kesh bir nechta \"to'plam (set)\"larga bo'linadi, har bir blok faqat bitta to'plamga tushadi, lekin o'sha to'plam ichida bir nechta (masalan, 4 yoki 8 ta) o'rindan biriga erkin joylashishi mumkin. Zamonaviy protsessorlarning aksariyati **4-yo'lli yoki 8-yo'lli (4-way/8-way) set-associative** keshdan foydalanadi — bu tezlik va moslashuvchanlik o'rtasidagi amaliy muvozanat.", "en": "**Set-associative** — a middle ground: the cache is divided into several \"sets,\" a block maps to exactly one set, but within that set it can go into any of several (e.g., 4 or 8) available slots. Most modern processors use **4-way or 8-way set-associative** caches — a practical balance between speed and flexibility." }
+        ]},
+        { "type": "h3", "text": { "uz": "Yozish siyosatlari: write-through va write-back", "en": "Write policies: write-through and write-back" } },
+        { "type": "p", "text": {
+          "uz": "CPU keshdagi ma'lumotni *o'zgartirganda* (yozganda), bu o'zgarish qachon va qanday RAM ga ham yetkazilishi kerakligini belgilovchi ikkita asosiy strategiya mavjud:",
+          "en": "When the CPU *modifies* (writes to) data in the cache, there are two main strategies for deciding when and how that change also reaches RAM:"
+        }},
+        { "type": "ul", "items": [
+          { "uz": "**Write-through** — har bir yozish amali bir vaqtning o'zida ham keshga, ham RAM ga darhol yoziladi. Bu RAM va kesh doim sinxron (bir xil holatda) bo'lishini kafolatlaydi, lekin har bir yozish RAM tezligi bilan cheklanadi — bu tezlikni pasaytiradi.", "en": "**Write-through** — every write is sent to both the cache and RAM immediately. This guarantees RAM and cache are always in sync, but every write is bottlenecked by RAM speed — slowing things down." },
+          { "uz": "**Write-back** — yozish faqat keshga amalga oshiriladi, o'zgargan blok esa \"iflos (dirty)\" deb belgilanadi; RAM ga yozish faqat o'sha blok keshdan chiqarib yuborilayotganda (masalan, yangi blok uchun joy bo'shatish kerak bo'lganda) amalga oshiriladi. Bu ancha tezroq, chunki bir xil manzilga qayta-qayta yozish faqat bitta yakuniy RAM yozuviga olib keladi, lekin murakkabroq (kesh bilan RAM vaqtincha nomos bo'lib turishi mumkin, shuning uchun \"dirty bit\" kabi qo'shimcha holat kerak).", "en": "**Write-back** — the write only goes to the cache, and the modified block is marked \"dirty\"; it's only written to RAM later, when that block is evicted (e.g., to make room for a new one). This is much faster, since repeated writes to the same address collapse into a single eventual RAM write, but it's more complex (cache and RAM can be temporarily out of sync, requiring extra state like a \"dirty bit\")." }
+        ]},
         { "type": "callout", "variant": "warning", "title": { "uz": "Amaliy xulosa", "en": "Practical takeaway" }, "text": {
           "uz": "Kesh xotira \"sehr\" emas — u faqat dasturlarning odatiy xulq-atvoriga (yaqin xotirani qayta-qayta ishlatish) tayanadi. Shu sababli zamonaviy dasturchilar ma'lumotlar tuzilmalarini tanlashda va tsikllarni yozishda xotira lokalligini hisobga olishga harakat qilishadi — bu \"kesh-do'stona (cache-friendly)\" kod deb ataladi.",
           "en": "Caching isn't \"magic\" — it relies entirely on programs' typical behavior of reusing nearby memory repeatedly. That's why modern programmers try to account for memory locality when choosing data structures and writing loops — this is called writing \"cache-friendly\" code."
@@ -536,11 +605,14 @@
         { "term": { "uz": "Fazoviy lokallik", "en": "Spatial locality" }, "definition": { "uz": "Murojaat qilingan manzilga yaqin joylashgan manzillarga ham tez orada murojaat qilinish ehtimoli.", "en": "The likelihood that addresses near a recently accessed one will also be accessed soon." } },
         { "term": { "uz": "Kesh bloki (cache line)", "en": "Cache line" }, "definition": { "uz": "Kesh miss vaqtida RAM dan bir vaqtda ko'chiriladigan xotira bloki (odatda 64 bayt).", "en": "The block of memory (typically 64 bytes) copied from RAM at once on a cache miss." } },
         { "term": { "uz": "Hit rate", "en": "Hit rate" }, "definition": { "uz": "So'rovlarning necha foizi keshda topilganini ko'rsatuvchi ko'rsatkich.", "en": "The percentage of memory requests found in the cache." } },
-        { "term": { "uz": "Kesh-do'stona kod (cache-friendly code)", "en": "Cache-friendly code" }, "definition": { "uz": "Xotira lokalligini hisobga olib, kesh miss sonini kamaytiradigan tarzda yozilgan kod.", "en": "Code written to minimize cache misses by respecting memory locality." } }
+        { "term": { "uz": "Kesh-do'stona kod (cache-friendly code)", "en": "Cache-friendly code" }, "definition": { "uz": "Xotira lokalligini hisobga olib, kesh miss sonini kamaytiradigan tarzda yozilgan kod.", "en": "Code written to minimize cache misses by respecting memory locality." } },
+        { "term": { "uz": "To'plam-assotsiativ kesh (set-associative cache)", "en": "Set-associative cache" }, "definition": { "uz": "Har bir bloka bitta to'plamga, lekin to'plam ichida bir nechta o'rindan biriga joylashishi mumkin bo'lgan xaritalash usuli.", "en": "A mapping scheme where each block maps to one set but can occupy any of several slots within that set." } },
+        { "term": { "uz": "Write-back", "en": "Write-back" }, "definition": { "uz": "Yozishlar faqat keshga amalga oshirilib, RAM ga yozish blok keshdan chiqarilganda kechiktiriladigan yozish siyosati.", "en": "A write policy where writes go only to the cache and reach RAM only when the block is later evicted." } }
       ],
       "exercises": [
         { "prompt": { "uz": "Hit rate = 80%, kesh vaqti = 2ns, RAM vaqti = 100ns bo'lganda o'rtacha xotiraga murojaat vaqtini hisoblang.", "en": "Compute the average memory access time when hit rate = 80%, cache time = 2ns, and RAM time = 100ns." }, "hint": { "uz": "Darsdagi formuladan foydalaning: O'rtacha vaqt = (Hit rate x Kesh vaqti) + (Miss rate x (Kesh vaqti + RAM vaqti)).", "en": "Use the formula from the lesson: Average time = (Hit rate x Cache time) + (Miss rate x (Cache time + RAM time))." } },
-        { "prompt": { "uz": "Ustunlar bo'yicha (column-major) massiv aylanishi nega kesh miss sonini oshirishini o'z so'zlaringiz bilan tushuntiring va bunga alternativ yozuvni taklif qiling.", "en": "Explain in your own words why column-major array iteration increases cache misses, and propose an alternative way to write it." } }
+        { "prompt": { "uz": "Ustunlar bo'yicha (column-major) massiv aylanishi nega kesh miss sonini oshirishini o'z so'zlaringiz bilan tushuntiring va bunga alternativ yozuvni taklif qiling.", "en": "Explain in your own words why column-major array iteration increases cache misses, and propose an alternative way to write it." } },
+        { "prompt": { "uz": "To'g'ridan-to'g'ri xaritalash (direct-mapped) va to'liq assotsiativ (fully associative) kesh o'rtasidagi murosa sifatida set-associative kesh nima uchun ishlatilishini tushuntiring.", "en": "Explain why set-associative caching is used as a compromise between direct-mapped and fully associative caching." }, "hint": { "uz": "Har birining tezligi va conflict miss ehtimolini solishtiring.", "en": "Compare each scheme's speed and its likelihood of conflict misses." } }
       ],
       "quiz": [
         {
@@ -586,6 +658,17 @@
           ],
           "correct": 1,
           "explanation": { "uz": "Formulaga ko'ra hit rate pasayishi miss holatlarining ko'payishiga olib keladi, natijada o'rtacha vaqt deyarli RAM tezligiga (~51ns) yaqinlashadi.", "en": "By the formula, a lower hit rate means more misses, pushing the average time much closer to RAM's own speed (~51ns)." }
+        },
+        {
+          "q": { "uz": "Write-back yozish siyosatining asosiy afzalligi nima?", "en": "What is the main advantage of the write-back write policy?" },
+          "options": [
+            { "uz": "RAM va kesh har doim darhol sinxron bo'ladi", "en": "RAM and cache are always instantly in sync" },
+            { "uz": "Bir xil manzilga qayta-qayta yozish faqat bitta yakuniy RAM yozuviga aylanadi, bu tezroq", "en": "Repeated writes to the same address collapse into a single eventual RAM write, which is faster" },
+            { "uz": "U conflict missni butunlay yo'q qiladi", "en": "It completely eliminates conflict misses" },
+            { "uz": "U faqat to'liq assotsiativ keshda ishlaydi", "en": "It only works with fully associative caches" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "Write-back da yozishlar faqat keshga tushadi va RAM ga yozish blok chiqarib yuborilganda kechiktiriladi, shuning uchun bir xil manzilga ko'p marta yozish RAM tezligi bilan cheklanmaydi.", "en": "In write-back, writes only hit the cache, and the RAM write is deferred until eviction, so repeated writes to the same address aren't bottlenecked by RAM speed." }
         }
       ]
     },
@@ -644,6 +727,21 @@
           "uz": "Pipeline dan tashqari, zamonaviy protsessorlar **superscalar** dizaynga ega — ya'ni bitta yadro bir taktda *bir nechta* ko'rsatmani bir vaqtda boshlashi mumkin (masalan, bitta ALU o'rniga ikkita ALU bo'lishi), agar ular bir-biriga bog'liq bo'lmasa. Bu **ko'rsatma darajasidagi parallellik (ILP)** deb ataladi va multicore dan farqli o'laroq, bitta oqim (thread) ichida ishlaydi.",
           "en": "Beyond pipelining, modern processors use a **superscalar** design — meaning a single core can start *multiple* instructions in the same cycle (e.g., having two ALUs instead of one), as long as those instructions don't depend on each other. This is called **Instruction-Level Parallelism (ILP)**, and unlike multicore, it operates within a single thread."
         }},
+        { "type": "h3", "text": { "uz": "Flynn taksonomiyasi: parallellikni tasniflash", "en": "Flynn's taxonomy: classifying parallelism" } },
+        { "type": "p", "text": {
+          "uz": "1966-yilda **Maykl Flinn (Michael Flynn)** kompyuter arxitekturalarini ular bir vaqtda nechta \"ko'rsatma oqimi\" va nechta \"ma'lumot oqimi\" bilan ishlashiga qarab tasniflagan — bu **Flynn taksonomiyasi** deb ataladi va bugungi kunda ham parallel tizimlarni tavsiflashning standart tili hisoblanadi:",
+          "en": "In 1966, **Michael Flynn** classified computer architectures by how many \"instruction streams\" and \"data streams\" they process at once — this is called **Flynn's taxonomy**, and it's still the standard vocabulary for describing parallel systems today:"
+        }},
+        { "type": "table", "headers": { "uz": ["Toifa", "Ma'nosi", "Misol"], "en": ["Category", "Meaning", "Example"] }, "rows": [
+          { "uz": ["SISD (Single Instruction, Single Data)", "Bitta ko'rsatma oqimi bitta ma'lumot oqimi ustida ishlaydi — klassik ketma-ket protsessor", "Oddiy bir yadroli, pipeline'siz protsessor"], "en": ["SISD (Single Instruction, Single Data)", "One instruction stream operates on one data stream — the classic sequential processor", "A simple single-core, non-pipelined processor"] },
+          { "uz": ["SIMD (Single Instruction, Multiple Data)", "Bitta ko'rsatma bir vaqtda ko'plab ma'lumot elementlariga qo'llaniladi", "GPU yadrolari, CPU dagi vektor kengaytmalari (masalan, Intel AVX, ARM NEON)"], "en": ["SIMD (Single Instruction, Multiple Data)", "One instruction is applied to many data elements simultaneously", "GPU cores, CPU vector extensions (e.g., Intel AVX, ARM NEON)"] },
+          { "uz": ["MISD (Multiple Instruction, Single Data)", "Bir nechta ko'rsatma bitta ma'lumot oqimi ustida ishlaydi — amaliyotda juda kam uchraydi", "Xatolarga bardoshli tizimlarda bir xil ma'lumotni bir nechta xil algoritm bilan tekshirish"], "en": ["MISD (Multiple Instruction, Single Data)", "Multiple instructions operate on a single data stream — very rare in practice", "Fault-tolerant systems checking the same data with several different algorithms"] },
+          { "uz": ["MIMD (Multiple Instruction, Multiple Data)", "Bir nechta mustaqil ko'rsatma oqimi bir nechta mustaqil ma'lumot oqimi ustida parallel ishlaydi", "Zamonaviy multicore protsessorlar, taqsimlangan tizimlar"], "en": ["MIMD (Multiple Instruction, Multiple Data)", "Several independent instruction streams operate on several independent data streams in parallel", "Modern multicore processors, distributed systems"] }
+        ]},
+        { "type": "p", "text": {
+          "uz": "Ushbu darsda ko'rgan **multicore** protsessorlar — MIMD ning yorqin namunasi (har bir yadro o'z ko'rsatmasini o'z ma'lumoti ustida mustaqil bajaradi), **SIMD** esa grafik protsessorlar (GPU) va rasm/video qayta ishlashda keng qo'llaniladi, chunki u xuddi shu amalni (masalan, \"har bir pikselni yorqinlashtir\") minglab ma'lumot elementiga bir vaqtda qo'llash imkonini beradi.",
+          "en": "The **multicore** processors we saw in this lesson are a prime example of MIMD (each core independently runs its own instructions on its own data), while **SIMD** is heavily used in graphics processors (GPUs) and image/video processing, since it lets the same operation (e.g., \"brighten this pixel\") be applied to thousands of data elements at once."
+        }},
         { "type": "callout", "variant": "tip", "title": { "uz": "Xulosa", "en": "Takeaway" }, "text": {
           "uz": "Zamonaviy tezlik uch xil parallellik darajasining kombinatsiyasidan kelib chiqadi: **pipelining** (bir ko'rsatma bosqichlarini ustma-ust qo'yish), **superscalar/ILP** (bir yadroda bir necha ko'rsatmani bir vaqtda boshlash) va **multicore** (bir necha mustaqil yadroda turli oqimlarni parallel bajarish). Dasturchi sifatida bu arxitekturani tushunish — nega ba'zi kodlar tezroq ishlashini, nega ba'zi vazifalarni \"ko'p oqimli (multithreaded)\" qilish kerakligini tushunishga yordam beradi.",
           "en": "Modern speed comes from a combination of three levels of parallelism: **pipelining** (overlapping stages of a single instruction stream), **superscalar/ILP** (starting several instructions at once within one core), and **multicore** (running separate threads in parallel across independent cores). Understanding this as a programmer helps explain why some code runs faster than expected, and why certain tasks benefit from being made \"multithreaded.\""
@@ -655,11 +753,14 @@
         { "term": { "uz": "Shoxlanishni bashorat qilish (branch prediction)", "en": "Branch prediction" }, "definition": { "uz": "Protsessorning shartli sakrash natijasini oldindan taxmin qilib, pipeline ni to'ldirib turish strategiyasi.", "en": "A strategy where the processor guesses a branch's outcome ahead of time to keep the pipeline full." } },
         { "term": { "uz": "Multicore protsessor", "en": "Multicore processor" }, "definition": { "uz": "Bitta chipda bir nechta mustaqil CPU yadrosi joylashgan protsessor.", "en": "A processor containing multiple independent CPU cores on a single chip." } },
         { "term": { "uz": "Amdal qonuni (Amdahl's Law)", "en": "Amdahl's Law" }, "definition": { "uz": "Dasturning ketma-ket bajarilishi shart bo'lgan qismi umumiy parallellashtirish tezlashuvini qanday cheklashini ifodalovchi formula.", "en": "A formula describing how a program's inherently sequential portion limits the overall speedup from parallelization." } },
-        { "term": { "uz": "ILP / Superscalar", "en": "ILP / Superscalar" }, "definition": { "uz": "Bitta yadroning bir taktda bir nechta bog'liq bo'lmagan ko'rsatmani bir vaqtda boshlash qobiliyati.", "en": "A single core's ability to start several independent instructions in the same clock cycle." } }
+        { "term": { "uz": "ILP / Superscalar", "en": "ILP / Superscalar" }, "definition": { "uz": "Bitta yadroning bir taktda bir nechta bog'liq bo'lmagan ko'rsatmani bir vaqtda boshlash qobiliyati.", "en": "A single core's ability to start several independent instructions in the same clock cycle." } },
+        { "term": { "uz": "Flynn taksonomiyasi", "en": "Flynn's taxonomy" }, "definition": { "uz": "Arxitekturalarni ko'rsatma va ma'lumot oqimlari soniga qarab SISD, SIMD, MISD, MIMD toifalariga bo'luvchi tasnif.", "en": "A classification of architectures into SISD, SIMD, MISD, and MIMD based on the number of instruction and data streams." } },
+        { "term": { "uz": "SIMD", "en": "SIMD" }, "definition": { "uz": "Bitta ko'rsatma bir vaqtda ko'plab ma'lumot elementlariga qo'llaniladigan parallellik turi (masalan, GPU larda).", "en": "A form of parallelism where a single instruction is applied to many data elements at once (e.g., in GPUs)." } }
       ],
       "exercises": [
         { "prompt": { "uz": "Agar dasturning 50% qismi parallellashtirilishi mumkin bo'lsa (P=0.5) va N=8 yadro ishlatilsa, Amdal qonuni bo'yicha umumiy tezlashuvni hisoblang.", "en": "If 50% of a program can be parallelized (P=0.5) and N=8 cores are used, compute the overall speedup using Amdahl's Law." }, "hint": { "uz": "Speedup = 1 / ((1 - P) + P / N) formulasidan foydalaning.", "en": "Use the formula Speedup = 1 / ((1 - P) + P / N)." } },
-        { "prompt": { "uz": "Ma'lumot to'sig'i (data hazard) ga o'zingiz misol (ikkita ko'rsatma) o'ylab toping va nega u pipeline ni sekinlashtirishini tushuntiring.", "en": "Come up with your own example (two instructions) of a data hazard and explain why it slows down the pipeline." } }
+        { "prompt": { "uz": "Ma'lumot to'sig'i (data hazard) ga o'zingiz misol (ikkita ko'rsatma) o'ylab toping va nega u pipeline ni sekinlashtirishini tushuntiring.", "en": "Come up with your own example (two instructions) of a data hazard and explain why it slows down the pipeline." } },
+        { "prompt": { "uz": "GPU larda tasvirning har bir pikselini bir xil amal bilan qayta ishlash nega SIMD ga yaxshi misol bo'lishini tushuntiring.", "en": "Explain why processing every pixel of an image with the same operation on a GPU is a good example of SIMD." }, "hint": { "uz": "Bitta ko'rsatma nechta ma'lumot elementiga bir vaqtda qo'llanadi?", "en": "How many data elements does a single instruction get applied to at once?" } }
       ],
       "quiz": [
         {
@@ -705,6 +806,136 @@
           ],
           "correct": 1,
           "explanation": { "uz": "Speedup = 1 / ((1-0.8) + 0.8/4) = 1 / (0.2 + 0.2) = 1 / 0.4 = 2.5x — darsdagi misolga mos keladi.", "en": "Speedup = 1 / ((1-0.8) + 0.8/4) = 1 / (0.2 + 0.2) = 1 / 0.4 = 2.5x — matching the worked example in the lesson." }
+        },
+        {
+          "q": { "uz": "Flynn taksonomiyasi bo'yicha, GPU dagi bitta amalni minglab piksellarga bir vaqtda qo'llash qaysi toifaga kiradi?", "en": "In Flynn's taxonomy, applying one operation to thousands of pixels at once on a GPU falls into which category?" },
+          "options": [
+            { "uz": "SISD", "en": "SISD" },
+            { "uz": "SIMD", "en": "SIMD" },
+            { "uz": "MISD", "en": "MISD" },
+            { "uz": "MIMD", "en": "MIMD" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "Bitta ko'rsatma ko'plab ma'lumot elementlariga bir vaqtda qo'llanganda, bu SIMD (Single Instruction, Multiple Data) toifasiga kiradi.", "en": "When a single instruction is applied to many data elements at once, this falls under SIMD (Single Instruction, Multiple Data)." }
+        }
+      ]
+    },
+
+    {
+      "id": "architecture-07-io-organization",
+      "title": { "uz": "Kiritish-chiqarish tashkil etilishi: dasturli I/O, uzilishlar va DMA", "en": "I/O Organization: Programmed I/O, Interrupts, and DMA" },
+      "summary": {
+        "uz": "CPU tashqi qurilmalar (disk, klaviatura, tarmoq karta) bilan qanday muloqot qilishini — dasturli I/O, uzilishga asoslangan I/O va DMA orqali — chuqur o'rganamiz.",
+        "en": "We dig into how the CPU communicates with external devices (disk, keyboard, network card) via programmed I/O, interrupt-driven I/O, and DMA."
+      },
+      "blocks": [
+        { "type": "p", "text": {
+          "uz": "CPU va RAM qanchalik tez ishlamasin, kompyuter tashqi dunyo bilan **kiritish-chiqarish (I/O) qurilmalari** — klaviatura, disk, tarmoq kartasi, printer — orqali aloqa qiladi. Bu qurilmalar CPU ga nisbatan juda sekin ishlaydi (masalan, disk millisekundlarda, CPU esa nanosekundlarda ishlaydi), shuning uchun ularni samarali boshqarish alohida muhandislik masalasi hisoblanadi.",
+          "en": "No matter how fast the CPU and RAM are, a computer talks to the outside world through **I/O devices** — keyboard, disk, network card, printer. These devices operate far more slowly than the CPU (disk operations take milliseconds, the CPU operates in nanoseconds), so managing them efficiently is its own engineering problem."
+        }},
+        { "type": "h3", "text": { "uz": "I/O manzillash: xotiraga proyeksiyalangan va izolyatsiyalangan I/O", "en": "I/O addressing: memory-mapped and isolated I/O" } },
+        { "type": "p", "text": {
+          "uz": "CPU I/O qurilmalari bilan ikki asosiy usulda \"gaplashadi\":",
+          "en": "The CPU \"talks\" to I/O devices in one of two main ways:"
+        }},
+        { "type": "ul", "items": [
+          { "uz": "**Xotiraga proyeksiyalangan I/O (memory-mapped I/O)** — qurilma registrlari xotira manzil fazosining bir qismi sifatida ko'riladi; CPU qurilma bilan aloqa qilish uchun oddiy `LOAD`/`STORE` ko'rsatmalaridan foydalanadi, alohida maxsus buyruq shart emas.", "en": "**Memory-mapped I/O** — device registers are treated as part of the memory address space; the CPU uses ordinary `LOAD`/`STORE` instructions to talk to the device, with no special instructions needed." },
+          { "uz": "**Izolyatsiyalangan I/O (isolated / port-mapped I/O)** — I/O qurilmalari uchun butunlay alohida manzil fazosi va maxsus ko'rsatmalar (masalan, x86 dagi `IN`/`OUT`) ishlatiladi; xotira va I/O manzillari hech qachon aralashmaydi.", "en": "**Isolated (port-mapped) I/O** — I/O devices get a completely separate address space and dedicated instructions (e.g., `IN`/`OUT` on x86); memory and I/O addresses never overlap." }
+        ]},
+        { "type": "h3", "text": { "uz": "Usul 1: Dasturli I/O (programmed I/O / polling)", "en": "Method 1: Programmed I/O (polling)" } },
+        { "type": "p", "text": {
+          "uz": "Eng sodda usul — CPU qurilmaning \"holat registri\"ni doimiy ravishda tsiklda tekshiradi (**polling**): qurilma tayyor bo'lguncha CPU boshqa hech narsa qilmay, faqat kutadi.",
+          "en": "The simplest method — the CPU repeatedly checks the device's \"status register\" in a loop (**polling**): until the device signals it's ready, the CPU does nothing else but wait."
+        }},
+        { "type": "code", "code": "while status_registri != \"TAYYOR\":\n    hech narsa qilma, qayta tekshir   # CPU vaqtini behuda sarflaydi\n\nma'lumotni qurilmadan o'qi" },
+        { "type": "p", "text": {
+          "uz": "Bu usul dasturlashda eng sodda, lekin CPU vaqtini juda isrof qiladi — CPU qurilma tayyor bo'lishini kutib, foydali hech narsa qilmay o'tiradi. Bu ayniqsa sekin qurilmalar (masalan, klaviatura) uchun juda samarasiz.",
+          "en": "This is the simplest to program, but wastes enormous amounts of CPU time — the CPU sits idle waiting for the device, doing nothing useful. This is especially wasteful for slow devices like a keyboard."
+        }},
+        { "type": "h3", "text": { "uz": "Usul 2: Uzilishga asoslangan I/O (interrupt-driven I/O)", "en": "Method 2: Interrupt-driven I/O" } },
+        { "type": "p", "text": {
+          "uz": "Bu usulda CPU qurilmani doimiy so'rab turmaydi — buning o'rniga, o'z ishini davom ettiraveradi, qurilma esa tayyor bo'lganda CPU ga **uzilish (interrupt)** signali yuboradi. CPU bu signalni olgach, joriy ishini vaqtincha to'xtatib (registrlarni stekka saqlab), maxsus **uzilishni qayta ishlash funksiyasi (interrupt handler / ISR)** ga o'tadi, so'ng ishni tugatgach, avvalgi ishiga qaytadi.",
+          "en": "Here the CPU doesn't keep asking the device — instead it continues its own work, and the device sends the CPU an **interrupt** signal once it's ready. On receiving it, the CPU temporarily pauses its current work (saving registers to the stack), jumps to a special **interrupt handler (ISR)**, and resumes its previous work once the handler finishes."
+        }},
+        { "type": "code", "code": "CPU o'z dasturini bajaryapti...\n         |\n         v\n  [Qurilma tayyor -> INTERRUPT signali]\n         |\n         v\n1. Joriy holatni (registrlar, PC) stekka saqla\n2. Uzilish vektoridan mos ISR manzilini top\n3. ISR (interrupt handler) ni bajar — masalan, klaviaturadan belgi o'qi\n4. Saqlangan holatni tiklab, to'xtagan joydan davom et" },
+        { "type": "p", "text": {
+          "uz": "Uzilishlar bir necha turga bo'linadi: **apparat uzilishlari (hardware interrupts)** — tashqi qurilmalardan keladi (klaviatura, tarmoq), **dasturiy uzilishlar (software interrupts)** — dasturning o'zi maxsus ko'rsatma orqali chaqiradi (masalan, operatsion tizim xizmatiga murojaat qilish uchun); **maskalanadigan (maskable)** uzilishlar CPU tomonidan vaqtincha o'chirib qo'yilishi mumkin, **maskalanmaydigan (non-maskable, NMI)** uzilishlar esa hech qachon e'tiborsiz qoldirilmaydi (masalan, jiddiy apparat xatosi haqida signal).",
+          "en": "Interrupts come in several types: **hardware interrupts** — coming from external devices (keyboard, network), **software interrupts** — triggered by the program itself via a special instruction (e.g., to request an OS service); **maskable** interrupts can be temporarily disabled by the CPU, while **non-maskable interrupts (NMI)** can never be ignored (e.g., signaling a serious hardware fault)."
+        }},
+        { "type": "h3", "text": { "uz": "Usul 3: To'g'ridan-to'g'ri xotiraga murojaat (DMA)", "en": "Method 3: Direct Memory Access (DMA)" } },
+        { "type": "p", "text": {
+          "uz": "Uzilishlar polling dan yaxshiroq bo'lsa-da, katta hajmdagi ma'lumotni (masalan, butun bir faylni diskdan o'qishni) ko'chirishda hali ham muammo bor: har bir bayt uchun alohida uzilish yuborilsa, CPU baribir juda ko'p vaqtini shu \"kichik-kichik\" ko'chirishlarga sarflaydi. Bu muammoni **DMA (Direct Memory Access) kontrolleri** hal qiladi — bu alohida apparat qurilma bo'lib, CPU o'rniga to'g'ridan-to'g'ri qurilma va RAM o'rtasida katta hajmdagi ma'lumotni ko'chiradi.",
+          "en": "While interrupts beat polling, moving large amounts of data (e.g., reading an entire file from disk) still has a problem: if a separate interrupt fires for every single byte, the CPU still spends huge amounts of time on these tiny transfers. The **DMA (Direct Memory Access) controller** solves this — a separate piece of hardware that moves large blocks of data directly between a device and RAM, without the CPU's involvement."
+        }},
+        { "type": "ol", "items": [
+          { "uz": "CPU DMA kontrolleriga \"qayerdan, qayerga va qancha ma'lumot ko'chirish kerakligini\" bir marta buyuradi (manba manzili, maqsad manzili, hajmi).", "en": "The CPU tells the DMA controller once \"where to copy from, where to copy to, and how much\" (source address, destination address, size)." },
+          { "uz": "CPU boshqa vazifalarga o'tadi — bu vaqt ichida DMA kontrolleri shina (bus) orqali ma'lumotni to'g'ridan-to'g'ri qurilma va RAM o'rtasida ko'chiradi, CPU bunga aralashmaydi.", "en": "The CPU moves on to other tasks — meanwhile the DMA controller moves data directly between the device and RAM over the bus, with no CPU involvement." },
+          { "uz": "Ko'chirish tugagach, DMA kontrolleri CPU ga bitta yakuniy uzilish yuboradi — \"ish tugadi\" degan xabar bilan.", "en": "Once the transfer finishes, the DMA controller sends the CPU a single final interrupt — a \"job done\" signal." }
+        ]},
+        { "type": "callout", "variant": "tip", "title": { "uz": "Uchala usulni taqqoslash", "en": "Comparing the three methods" }, "text": {
+          "uz": "Dasturli I/O (polling) — sodda, lekin CPU vaqtini behuda sarflaydi. Uzilishga asoslangan I/O — CPU boshqa ishlarni bajarishga imkon beradi, lekin har bir kichik ma'lumot birligi uchun uzilish narxi (kontekstni saqlash/tiklash) bor. DMA — katta hajmdagi ma'lumotlarni ko'chirishda eng samarali, chunki CPU umuman ishtirok etmaydi va faqat ish boshida hamda oxirida signal almashinadi.",
+          "en": "Programmed I/O (polling) is simple but wastes CPU time. Interrupt-driven I/O frees the CPU to do other work, but each small unit of data still carries the cost of an interrupt (saving/restoring context). DMA is the most efficient for large transfers, since the CPU isn't involved at all beyond signaling at the start and end."
+        }},
+        { "type": "p", "text": {
+          "uz": "Amaliy misol: zamonaviy operatsion tizimda diskdan katta faylni o'qish deyarli har doim DMA orqali amalga oshiriladi — aks holda, masalan, 1 GB li faylni bayt-bayt uzilish orqali o'qish CPU ni soatlab band qilib qo'yardi.",
+          "en": "A practical example: in a modern OS, reading a large file from disk is almost always done via DMA — otherwise, reading a 1 GB file byte-by-byte through interrupts would tie up the CPU for hours."
+        }}
+      ],
+      "keyTerms": [
+        { "term": { "uz": "Dasturli I/O (polling)", "en": "Programmed I/O (polling)" }, "definition": { "uz": "CPU qurilma holatini tsiklda doimiy tekshirib, tayyor bo'lishini faol kutadigan I/O usuli.", "en": "An I/O method where the CPU actively waits by repeatedly checking a device's status in a loop." } },
+        { "term": { "uz": "Uzilish (interrupt)", "en": "Interrupt" }, "definition": { "uz": "Qurilma yoki dastur CPU ga joriy ishni to'xtatib, maxsus ishlovchi funksiyaga o'tishni so'rab yuboradigan signal.", "en": "A signal from a device or program asking the CPU to pause its current work and jump to a special handler." } },
+        { "term": { "uz": "Uzilishni qayta ishlash funksiyasi (ISR)", "en": "Interrupt Service Routine (ISR)" }, "definition": { "uz": "Uzilish yuz berganda bajariladigan maxsus dastur qismi.", "en": "The special piece of code that runs when an interrupt occurs." } },
+        { "term": { "uz": "DMA (Direct Memory Access)", "en": "DMA (Direct Memory Access)" }, "definition": { "uz": "CPU ishtirokisiz qurilma va RAM o'rtasida to'g'ridan-to'g'ri katta hajmdagi ma'lumot ko'chiradigan apparat mexanizmi.", "en": "A hardware mechanism that moves large amounts of data directly between a device and RAM without CPU involvement." } },
+        { "term": { "uz": "Xotiraga proyeksiyalangan I/O (memory-mapped I/O)", "en": "Memory-mapped I/O" }, "definition": { "uz": "Qurilma registrlarining xotira manzil fazosining bir qismi sifatida ko'rinishi, oddiy LOAD/STORE bilan boshqarilishi.", "en": "Treating device registers as part of the memory address space, controllable via ordinary LOAD/STORE instructions." } }
+      ],
+      "exercises": [
+        { "prompt": { "uz": "Nega klaviaturadan bitta belgi o'qishda uzilishga asoslangan I/O qulayroq, lekin diskdan butun faylni o'qishda DMA afzalroq ekanini tushuntiring.", "en": "Explain why interrupt-driven I/O is preferable for reading a single keystroke, but DMA is preferable for reading an entire file from disk." }, "hint": { "uz": "Ma'lumot hajmi va uzilish narxi orasidagi bog'liqlikni o'ylab ko'ring.", "en": "Think about the relationship between data size and the cost of each interrupt." } },
+        { "prompt": { "uz": "O'z so'zlaringiz bilan, dasturli I/O (polling) nega CPU resurslarini isrof qilishini, real hayotdan analogiya keltirib tushuntiring.", "en": "In your own words, using a real-life analogy, explain why programmed I/O (polling) wastes CPU resources." } }
+      ],
+      "quiz": [
+        {
+          "q": { "uz": "Dasturli I/O (polling) usulining asosiy kamchiligi nima?", "en": "What is the main drawback of programmed I/O (polling)?" },
+          "options": [
+            { "uz": "U qurilmaga hech qachon murojaat qilmaydi", "en": "It never communicates with the device" },
+            { "uz": "CPU qurilma tayyor bo'lishini kutib, foydali ish qilmay vaqtini isrof qiladi", "en": "The CPU wastes time waiting idly for the device to become ready" },
+            { "uz": "U faqat DMA bilan birga ishlaydi", "en": "It only works together with DMA" },
+            { "uz": "U uzilishlardan tezroq ishlaydi", "en": "It is always faster than interrupts" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "Polling da CPU qurilma holatini tsiklda tekshirib, tayyor bo'lguncha boshqa foydali ish qilmaydi — bu CPU vaqtini behuda sarflaydi.", "en": "In polling, the CPU repeatedly checks the device's status and does no other useful work until it's ready — wasting CPU time." }
+        },
+        {
+          "q": { "uz": "Uzilishga asoslangan I/O da qurilma tayyor bo'lganda nima sodir bo'ladi?", "en": "In interrupt-driven I/O, what happens when the device becomes ready?" },
+          "options": [
+            { "uz": "CPU tasodifiy qayta ishga tushadi", "en": "The CPU randomly restarts" },
+            { "uz": "Qurilma CPU ga uzilish signali yuboradi, CPU joriy ishini to'xtatib ISR ga o'tadi", "en": "The device sends the CPU an interrupt signal, and the CPU pauses its work to jump to the ISR" },
+            { "uz": "RAM butunlay tozalanadi", "en": "RAM is completely wiped" },
+            { "uz": "Hech narsa o'zgarmaydi, CPU baribir kutishda davom etadi", "en": "Nothing changes; the CPU keeps waiting regardless" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "Qurilma tayyor bo'lganda uzilish signali yuboradi, CPU esa joriy holatini saqlab, mos ISR (interrupt handler) ga o'tadi.", "en": "When ready, the device sends an interrupt signal, and the CPU saves its current state and jumps to the matching ISR (interrupt handler)." }
+        },
+        {
+          "q": { "uz": "DMA kontrolleri nima uchun katta hajmdagi ma'lumot ko'chirishda samaraliroq?", "en": "Why is a DMA controller more efficient for transferring large amounts of data?" },
+          "options": [
+            { "uz": "Chunki u CPU ni butunlay o'chirib qo'yadi", "en": "Because it shuts down the CPU entirely" },
+            { "uz": "Chunki u qurilma va RAM o'rtasida ma'lumotni CPU ishtirokisiz to'g'ridan-to'g'ri ko'chiradi, CPU faqat boshida va oxirida signal oladi", "en": "Because it moves data directly between device and RAM without CPU involvement, with the CPU only signaled at the start and end" },
+            { "uz": "Chunki u faqat klaviatura uchun ishlaydi", "en": "Because it only works for keyboards" },
+            { "uz": "Chunki u har bir bayt uchun alohida uzilish yuboradi", "en": "Because it sends a separate interrupt for every byte" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "DMA kontrolleri ko'chirishni CPU o'rniga o'zi amalga oshiradi va faqat ish tugagach bitta yakuniy uzilish yuboradi, shu bilan CPU vaqtini tejaydi.", "en": "The DMA controller performs the transfer itself instead of the CPU, sending only one final interrupt when done, saving CPU time." }
+        },
+        {
+          "q": { "uz": "Xotiraga proyeksiyalangan I/O (memory-mapped I/O) nimani anglatadi?", "en": "What does memory-mapped I/O mean?" },
+          "options": [
+            { "uz": "Qurilma registrlari xotira manzil fazosining bir qismi sifatida ko'rinadi va oddiy LOAD/STORE bilan boshqariladi", "en": "Device registers appear as part of the memory address space and are controlled with ordinary LOAD/STORE" },
+            { "uz": "I/O uchun maxsus alohida manzil fazosi va IN/OUT ko'rsatmalari ishlatiladi", "en": "I/O uses a completely separate address space and IN/OUT instructions" },
+            { "uz": "Qurilmalar umuman manzilga ega bo'lmaydi", "en": "Devices have no address at all" },
+            { "uz": "Faqat DMA orqali ishlaydigan qurilmalarga tegishli", "en": "It only applies to devices that use DMA" }
+          ],
+          "correct": 0,
+          "explanation": { "uz": "Memory-mapped I/O da qurilma registrlari oddiy xotira manzillari kabi ko'rinadi, shuning uchun ularga murojaat uchun alohida maxsus ko'rsatma shart emas.", "en": "In memory-mapped I/O, device registers appear as ordinary memory addresses, so no special dedicated instruction is needed to access them." }
         }
       ]
     }

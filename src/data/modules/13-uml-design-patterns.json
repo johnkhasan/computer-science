@@ -151,6 +151,12 @@
           "en": "**Problem:** some objects have many optional parameters, and one long constructor (`new Pizza(true, false, true, \"large\", false, ...)`) is hard to read and error-prone. **Solution:** a separate **Builder** class constructs the object step by step through an easy-to-read chain of method calls (a \"fluent interface\") — each method returns the builder itself, allowing calls to be chained."
         }},
         { "type": "code", "code": "class PizzaBuilder:\n    private pizza = new Pizza()\n\n    method addCheese():    this.pizza.cheese = true;    return this\n    method addPepperoni(): this.pizza.pepperoni = true; return this\n    method setSize(size):  this.pizza.size = size;      return this\n    method build():        return this.pizza\n\npizza = new PizzaBuilder()\n    .setSize(\"large\")\n    .addCheese()\n    .addPepperoni()\n    .build()" },
+        { "type": "h4", "text": { "uz": "Prototype", "en": "Prototype" } },
+        { "type": "p", "text": {
+          "uz": "**Muammo:** ba'zan yangi ob'ektni konstruktor orqali (`new` bilan) yaratish qimmatga tushadi (masalan, ob'ekt tarmoqdan ma'lumot yuklab olgan yoki og'ir hisob-kitob bajargan bo'lishi mumkin), yoki kod ob'ektning aniq qaysi klassga tegishli ekanini bilmasdan, mavjud o'xshash nusxadan nusxa olishi kerak bo'ladi. **Yechim:** klass o'zining nusxasini yaratuvchi `clone()` metodiga ega bo'ladi — yangi ob'ekt konstruktorni qaytadan chaqirish orqali emas, balki mavjud \"prototip\" ob'ektni nusxalash orqali hosil qilinadi.",
+          "en": "**Problem:** sometimes creating a new object via its constructor (`new`) is expensive (the object may have loaded data over the network or performed heavy computation), or code needs to copy an existing, similar object without knowing its exact concrete class. **Solution:** the class exposes a `clone()` method that produces a copy of itself — a new object is created by copying an existing \"prototype\" object instead of calling the constructor again."
+        }},
+        { "type": "code", "code": "interface Shape:\n    method clone(): Shape\n\nclass Circle implements Shape:\n    constructor(radius, color):\n        this.radius = radius\n        this.color = color\n    method clone():\n        return new Circle(this.radius, this.color)\n\ncircle1 = new Circle(10, \"red\")\ncircle2 = circle1.clone()   // an independent copy, same data\ncircle2.color = \"blue\"       // changing the copy leaves circle1 untouched" },
         { "type": "h3", "text": { "uz": "Strukturaviy patternlar (Structural)", "en": "Structural Patterns" } },
         { "type": "h4", "text": { "uz": "Adapter", "en": "Adapter" } },
         { "type": "p", "text": {
@@ -170,6 +176,16 @@
           "en": "**Problem:** a complex subsystem made of dozens of classes and methods, and using it directly ties the calling code to all that internal detail. **Solution:** a simplified **Facade** class bundles the subsystem's most commonly used operations — it hides internal complexity behind one simple interface."
         }},
         { "type": "code", "code": "class CPU:    method start(): ...\nclass Memory: method load():  ...\nclass Disk:   method read():  ...\n\nclass ComputerFacade:\n    private cpu = new CPU()\n    private memory = new Memory()\n    private disk = new Disk()\n\n    method startComputer():\n        this.cpu.start()\n        this.memory.load()\n        this.disk.read()\n\ncomputer = new ComputerFacade()\ncomputer.startComputer()   // one simple call hides three subsystems" },
+        { "type": "h4", "text": { "uz": "Proxy", "en": "Proxy" } },
+        { "type": "p", "text": {
+          "uz": "**Muammo:** ba'zan ob'ektga to'g'ridan-to'g'ri kirishdan oldin yoki keyin qo'shimcha ish bajarish kerak bo'ladi — masalan, ob'ektni faqat haqiqatan kerak bo'lgandagina yaratish (\"lazy loading\"), kirish huquqini tekshirish yoki natijalarni keshlash — lekin buni asosiy klassning ichiga qo'shish uning mas'uliyatini ortiqcha kengaytiradi. **Yechim:** asosiy ob'ekt bilan bir xil interfeysga ega **Proxy** ob'ekti yaratiladi — u haqiqiy ob'ektni \"o'rab oladi\" va chaqiruvni unga yo'naltirishdan oldin yoki keyin o'z qo'shimcha mantig'ini bajaradi, chaqiruvchi kod esa Proxy bilan haqiqiy ob'ektni farqlamaydi.",
+          "en": "**Problem:** sometimes extra work is needed before or after accessing an object directly — creating it only when truly needed (\"lazy loading\"), checking access rights, or caching results — but adding that directly to the main class stretches its responsibility too far. **Solution:** a **Proxy** object sharing the same interface as the real object is created — it \"wraps\" the real object and runs its own extra logic before or after forwarding the call, while calling code can't tell the Proxy apart from the real object."
+        }},
+        { "type": "code", "code": "interface Image:\n    method display()\n\nclass RealImage implements Image:\n    constructor(filename):\n        this.filename = filename\n        this.loadFromDisk()      // expensive!\n    method loadFromDisk(): print(\"Loading \" + this.filename)\n    method display(): print(\"Displaying \" + this.filename)\n\nclass ProxyImage implements Image:\n    private realImage = null\n    constructor(filename): this.filename = filename\n    method display():\n        if this.realImage == null:\n            this.realImage = new RealImage(this.filename)   // created only when needed\n        this.realImage.display()\n\nimage = new ProxyImage(\"photo.png\")   // nothing loaded yet\nimage.display()                        // now it loads, then displays" },
+        { "type": "callout", "variant": "note", "title": { "uz": "Proxy vs Decorator", "en": "Proxy vs Decorator" }, "text": {
+          "uz": "Ikkalasi ham bir xil interfeysga ega bo'lgan ob'ektni \"o'rab oladi\", lekin maqsadlari boshqacha: Decorator ob'ektga **yangi xususiyat** qo'shadi (masalan, sut yoki shakar), Proxy esa xatti-harakatni o'zgartirmasdan, ob'ektga **kirishni boshqaradi** (kechiktirilgan yaratish, ruxsatni tekshirish, keshlash).",
+          "en": "Both \"wrap\" an object behind the same interface, but their intent differs: Decorator adds a **new feature** to the object (like milk or sugar), while Proxy **controls access** to the object without changing its behavior (lazy creation, permission checks, caching)."
+        }},
         { "type": "callout", "variant": "warning", "title": { "uz": "Ehtiyot bo'ling", "en": "Watch out" }, "text": {
           "uz": "Har bir patternni \"albatta ishlatish kerak\" deb o'ylamang. Pattern — muammoga javob, muammo esa avval mavjud bo'lishi kerak. Kichik, oddiy loyihaga Singleton yoki Builder qo'shish ko'pincha keraksiz murakkablik (\"over-engineering\") qo'shadi.",
           "en": "Don't treat any pattern as something you \"must\" use. A pattern is an answer to a problem, and the problem needs to exist first. Adding a Singleton or Builder to a small, simple project often just adds unnecessary complexity (\"over-engineering\")."
@@ -180,13 +196,17 @@
         { "term": { "uz": "Singleton", "en": "Singleton" }, "definition": { "uz": "Klassdan faqat bitta nusxa mavjud bo'lishini kafolatlovchi yaratuvchi pattern.", "en": "A creational pattern that guarantees only one instance of a class exists." } },
         { "term": { "uz": "Factory Method", "en": "Factory Method" }, "definition": { "uz": "Ob'ekt yaratishni alohida metodga chiqarib, bola klasslarga qaysi konkret klass yaratilishini hal qilish imkonini beruvchi pattern.", "en": "A pattern that moves object creation into a dedicated method, letting subclasses decide which concrete class gets created." } },
         { "term": { "uz": "Builder", "en": "Builder" }, "definition": { "uz": "Murakkab ob'ektni bosqichma-bosqich, o'qilishi oson metod zanjiri orqali quruvchi yaratuvchi pattern.", "en": "A creational pattern that constructs a complex object step by step through a readable chain of method calls." } },
+        { "term": { "uz": "Prototype", "en": "Prototype" }, "definition": { "uz": "Yangi ob'ektni konstruktorni qayta chaqirish o'rniga, mavjud ob'ektni nusxalash (`clone()`) orqali yaratuvchi yaratuvchi pattern.", "en": "A creational pattern that creates new objects by cloning an existing one instead of calling the constructor again." } },
         { "term": { "uz": "Adapter", "en": "Adapter" }, "definition": { "uz": "Mos kelmaydigan ikki interfeysni bir-biriga \"tarjima qiluvchi\" strukturaviy pattern.", "en": "A structural pattern that \"translates\" between two incompatible interfaces." } },
-        { "term": { "uz": "Facade", "en": "Facade" }, "definition": { "uz": "Murakkab quyi tizimni soddalashtirilgan bitta interfeys ortiga yashiruvchi strukturaviy pattern.", "en": "A structural pattern that hides a complex subsystem behind one simplified interface." } }
+        { "term": { "uz": "Facade", "en": "Facade" }, "definition": { "uz": "Murakkab quyi tizimni soddalashtirilgan bitta interfeys ortiga yashiruvchi strukturaviy pattern.", "en": "A structural pattern that hides a complex subsystem behind one simplified interface." } },
+        { "term": { "uz": "Proxy", "en": "Proxy" }, "definition": { "uz": "Haqiqiy ob'ekt bilan bir xil interfeysga ega bo'lib, unga kirishni boshqaruvchi (kechiktirilgan yaratish, ruxsat tekshiruvi, keshlash) strukturaviy pattern.", "en": "A structural pattern sharing the real object's interface that controls access to it (lazy creation, permission checks, caching)." } }
       ],
       "exercises": [
         { "prompt": { "uz": "`ConfigManager` nomli Singleton klass yozing: u konfiguratsiya sozlamalarini (masalan, `Map` ko'rinishida) saqlasin va `getInstance()` metodiga ega bo'lsin.", "en": "Write a `ConfigManager` Singleton class: it should hold configuration settings (e.g. as a `Map`) and expose a `getInstance()` method." }, "hint": { "uz": "Logger misolidagi tuzilishga qarang: private static instance, private constructor, static getInstance().", "en": "Follow the Logger example's structure: private static instance, private constructor, static getInstance()." } },
         { "prompt": { "uz": "`Car` ob'ekti uchun Builder pattern yozing: `setColor()`, `setEngine()`, `addSunroof()` metodlari va `build()` bo'lsin, har biri zanjirlanadigan (`this` qaytaradigan) bo'lsin.", "en": "Write a Builder pattern for a `Car` object: `setColor()`, `setEngine()`, `addSunroof()` methods and `build()`, each chainable (returning `this`)." } },
-        { "prompt": { "uz": "Kofe misolidagi Decorator patternga `SugarDecorator` qo'shing, u narxga $0.2 qo'shsin va tavsifga \" + Sugar\" qo'shsin. Keyin uni Milk bilan birga zanjirlab ko'ring.", "en": "Add a `SugarDecorator` to the coffee Decorator example that adds $0.2 to cost and \" + Sugar\" to the description. Then chain it together with Milk." }, "hint": { "uz": "MilkDecorator qanday qurilganini aynan takrorlang, faqat qiymatlarni almashtiring.", "en": "Mirror exactly how MilkDecorator is built, just swap the values." } }
+        { "prompt": { "uz": "Kofe misolidagi Decorator patternga `SugarDecorator` qo'shing, u narxga $0.2 qo'shsin va tavsifga \" + Sugar\" qo'shsin. Keyin uni Milk bilan birga zanjirlab ko'ring.", "en": "Add a `SugarDecorator` to the coffee Decorator example that adds $0.2 to cost and \" + Sugar\" to the description. Then chain it together with Milk." }, "hint": { "uz": "MilkDecorator qanday qurilganini aynan takrorlang, faqat qiymatlarni almashtiring.", "en": "Mirror exactly how MilkDecorator is built, just swap the values." } },
+        { "prompt": { "uz": "`Document` klassi uchun Prototype pattern yozing: `clone()` metodi hozirgi matn va formatlash sozlamalari bilan yangi, mustaqil `Document` nusxasini qaytarsin.", "en": "Write a Prototype pattern for a `Document` class: a `clone()` method should return a new, independent `Document` copy with the current text and formatting settings." } },
+        { "prompt": { "uz": "`ProxyImage` misoliga o'xshab, `AccessCheckProxy` yozing: u haqiqiy ob'ektga murojaat qilishdan oldin foydalanuvchi ruxsatini (`hasPermission`) tekshirsin, ruxsat bo'lmasa xato chiqarsin.", "en": "Similar to the `ProxyImage` example, write an `AccessCheckProxy` that checks a user's permission (`hasPermission`) before forwarding a call to the real object, raising an error if permission is missing." }, "hint": { "uz": "ProxyImage tuzilishini takrorlang, faqat \"kerak bo'lganda yaratish\" o'rniga \"ruxsatni tekshirish\" mantig'ini qo'ying.", "en": "Mirror the ProxyImage structure, but replace the \"create when needed\" logic with a \"check permission\" check." } }
       ],
       "quiz": [
         {
@@ -232,6 +252,28 @@
           ],
           "correct": 1,
           "explanation": { "uz": "Facade CPU, Memory, Disk kabi ko'plab quyi tizim klasslarini yashirib, chaqiruvchi kodga faqat `startComputer()` kabi bitta oddiy metodni taqdim etadi.", "en": "Facade hides many subsystem classes like CPU, Memory, and Disk, presenting calling code with just one simple method like `startComputer()`." }
+        },
+        {
+          "q": { "uz": "Prototype pattern yangi ob'ektni qanday yaratadi?", "en": "How does the Prototype pattern create a new object?" },
+          "options": [
+            { "uz": "Har doim konstruktorni qaytadan chaqirib", "en": "By always calling the constructor again" },
+            { "uz": "Mavjud ob'ektni `clone()` orqali nusxalab, mustaqil yangi nusxa hosil qilib", "en": "By cloning an existing object via `clone()` to produce an independent new copy" },
+            { "uz": "Faqat statik metodlar orqali", "en": "Only through static methods" },
+            { "uz": "Ob'ektni butunlay o'chirib", "en": "By deleting the object entirely" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "Prototype konstruktorni qayta chaqirish o'rniga, mavjud \"prototip\" ob'ektni nusxalab, undan mustaqil yangi nusxa yaratadi — masalan `circle1.clone()`.", "en": "Instead of calling the constructor again, Prototype clones an existing \"prototype\" object to produce an independent new copy — e.g. `circle1.clone()`." }
+        },
+        {
+          "q": { "uz": "Proxy pattern va Decorator pattern o'rtasidagi asosiy farq nima?", "en": "What is the key difference between the Proxy pattern and the Decorator pattern?" },
+          "options": [
+            { "uz": "Ular aynan bir xil maqsadga xizmat qiladi", "en": "They serve exactly the same purpose" },
+            { "uz": "Proxy ob'ektga kirishni boshqaradi (masalan, kechiktirib yaratadi), Decorator esa ob'ektga yangi xususiyat qo'shadi", "en": "Proxy controls access to an object (e.g. creating it lazily), while Decorator adds a new feature to the object" },
+            { "uz": "Decorator faqat bitta klass bilan ishlaydi", "en": "Decorator only works with a single class" },
+            { "uz": "Proxy hech qachon interfeysga ega bo'lmaydi", "en": "Proxy never has an interface" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "Ikkalasi ham bir xil interfeysga ega ob'ektni o'rab oladi, lekin Proxy xatti-harakatni o'zgartirmasdan kirishni boshqaradi (kechiktirilgan yaratish, ruxsat tekshiruvi), Decorator esa asosiy xatti-harakatga yangi qo'shimcha qo'shadi.", "en": "Both wrap an object behind the same interface, but Proxy controls access without changing behavior (lazy creation, permission checks), while Decorator adds new behavior on top of the base." }
         }
       ]
     },
@@ -559,6 +601,106 @@
           ],
           "correct": 0,
           "explanation": { "uz": "Yangi \"tur\" qo'shish uchun faqat yangi `MonsterType` ma'lumot yozuvi yaratiladi (masalan, `dragonType`), yangi klass yozishning hojati yo'q.", "en": "Adding a new \"kind\" only requires creating a new `MonsterType` data record (e.g. `dragonType`) — no new class needs to be written." }
+        }
+      ]
+    },
+
+    {
+      "id": "uml-design-patterns-06-more-behavioral-patterns",
+      "title": { "uz": "Yana to'rtta xatti-harakat patterni: Chain of Responsibility, Mediator, State, Visitor", "en": "Four More Behavioral Patterns: Chain of Responsibility, Mediator, State, Visitor" },
+      "summary": {
+        "uz": "GoF katalogidagi 11 ta xatti-harakat patternidan qolgan to'rttasini — so'rovlarni zanjir bo'ylab uzatuvchi Chain of Responsibility, muloqotni markazlashtiruvchi Mediator, holatga qarab xatti-harakatni almashtiruvchi State va yangi amallarni klasslarga tegmasdan qo'shuvchi Visitor'ni — pseudokod misollari orqali o'rganamiz.",
+        "en": "We study the four remaining patterns from GoF's 11 behavioral patterns — Chain of Responsibility, which passes a request along a chain; Mediator, which centralizes communication; State, which swaps behavior based on an object's state; and Visitor, which adds new operations without touching existing classes — through pseudocode examples."
+      },
+      "blocks": [
+        { "type": "p", "text": {
+          "uz": "Oldingi darsda Strategy, Observer, Command, Iterator va Template Method patternlarini ko'rib chiqdik. GoF katalogida xatti-harakat guruhida yana to'rtta muhim pattern bor, ular amaliyotda tez-tez uchraydi: tasdiqlash zanjirlari, chat ilovalari, buyurtma holatlari va kompilyatorlar kabi tizimlarda. Bu darsda ularni ko'rib chiqamiz.",
+          "en": "In the previous lesson we covered Strategy, Observer, Command, Iterator, and Template Method. GoF's behavioral group has four more important patterns that show up often in practice — in approval chains, chat applications, order-status systems, and compilers. This lesson covers them."
+        }},
+        { "type": "h3", "text": { "uz": "Chain of Responsibility", "en": "Chain of Responsibility" } },
+        { "type": "p", "text": {
+          "uz": "**Muammo:** bitta so'rovni bir nechta mumkin bo'lgan ishlov beruvchidan (handler) qaysi biri qabul qilishini oldindan bilib bo'lmaydi, va so'rovni yuboruvchi kod barcha ishlov beruvchilarni bilishga majbur bo'lmasligi kerak — masalan, xarajat so'rovi miqdoriga qarab menejer, direktor yoki bosh direktor tomonidan tasdiqlanadi. **Yechim:** ishlov beruvchilar zanjir shaklida bir-biriga bog'lanadi; har biri so'rovni qabul qiladi, agar o'zi hal qila olsa hal qiladi, aks holda so'rovni zanjirdagi keyingi ishlov beruvchiga uzatadi.",
+          "en": "**Problem:** you can't know in advance which of several possible handlers should process a request, and the code sending the request shouldn't need to know about every handler — e.g. an expense request gets approved by a manager, a director, or a CEO depending on its amount. **Solution:** handlers are linked into a chain; each one receives the request, handles it if it can, and otherwise passes it on to the next handler in the chain."
+        }},
+        { "type": "code", "code": "abstract class Approver:\n    protected next = null\n    method setNext(approver): this.next = approver; return approver\n    abstract method approve(amount)\n\nclass Manager extends Approver:\n    method approve(amount):\n        if amount <= 1000: print(\"Manager approved\")\n        elif this.next != null: this.next.approve(amount)\n\nclass Director extends Approver:\n    method approve(amount):\n        if amount <= 10000: print(\"Director approved\")\n        elif this.next != null: this.next.approve(amount)\n\nclass CEO extends Approver:\n    method approve(amount): print(\"CEO approved\")\n\nmanager = new Manager()\ndirector = new Director()\nceo = new CEO()\nmanager.setNext(director).setNext(ceo)\n\nmanager.approve(5000)   // Manager can't approve it, so Director does" },
+        { "type": "h3", "text": { "uz": "Mediator", "en": "Mediator" } },
+        { "type": "p", "text": {
+          "uz": "**Muammo:** ko'p sonli ob'ektlar bir-biri bilan to'g'ridan-to'g'ri murojaat qilsa (masalan, chat xonasidagi har bir foydalanuvchi boshqa har bir foydalanuvchiga bevosita xabar yuborsa), ular orasidagi bog'lanishlar soni tezda ko'payadi va har qanday o'zgarish butun tarmoqqa ta'sir qiladi. **Yechim:** barcha ob'ektlar bir-biriga emas, balki markaziy **Mediator** ob'ektiga murojaat qiladi, mediator esa xabarlarni tegishli qabul qiluvchilarga yo'naltiradi — ob'ektlar bir-birini bevosita bilishi shart emas.",
+          "en": "**Problem:** when many objects talk to each other directly (e.g. every user in a chat room messaging every other user directly), the number of connections between them grows quickly, and any change ripples across the whole network. **Solution:** all objects talk to a central **Mediator** object instead of each other, and the mediator routes messages to the right recipients — objects never need to know about one another directly."
+        }},
+        { "type": "code", "code": "interface ChatMediator:\n    method sendMessage(message, sender)\n    method addUser(user)\n\nclass ChatRoom implements ChatMediator:\n    private users = []\n    method addUser(user): this.users.add(user)\n    method sendMessage(message, sender):\n        for each user in this.users:\n            if user != sender:\n                user.receive(message)\n\nclass User:\n    constructor(name, mediator):\n        this.name = name\n        this.mediator = mediator\n    method send(message): this.mediator.sendMessage(message, this)\n    method receive(message): print(this.name + \" received: \" + message)\n\nroom = new ChatRoom()\nalice = new User(\"Alice\", room)\nbob = new User(\"Bob\", room)\nroom.addUser(alice)\nroom.addUser(bob)\n\nalice.send(\"Hi!\")   // Bob receives it; Alice never talks to Bob directly" },
+        { "type": "h3", "text": { "uz": "State", "en": "State" } },
+        { "type": "p", "text": {
+          "uz": "**Muammo:** ob'ekt xatti-harakati uning ichki holatiga qarab tubdan o'zgarishi kerak, va buni katta `if/else` yoki `switch(state)` bloklari orqali amalga oshirish har bir yangi holat qo'shilganda butun metodni o'zgartirishga majbur qiladi. **Yechim:** har bir holat alohida, umumiy interfeysga ega klassga chiqariladi; asosiy ob'ekt (context) ishlarni hozirgi holat ob'ektiga topshiradi va holat o'zgarganda faqat o'zi ishora qilgan holat ob'ektini almashtiradi.",
+          "en": "**Problem:** an object's behavior needs to change fundamentally depending on its internal state, and doing this with large `if/else` or `switch(state)` blocks forces you to touch the whole method every time a new state is added. **Solution:** each state is extracted into its own class sharing a common interface; the main object (the context) delegates work to its current state object, and switching state just means swapping which state object it points to."
+        }},
+        { "type": "code", "code": "interface OrderState:\n    method next(order)\n    method name(): String\n\nclass CreatedState implements OrderState:\n    method next(order): order.setState(new PaidState())\n    method name(): return \"Created\"\n\nclass PaidState implements OrderState:\n    method next(order): order.setState(new ShippedState())\n    method name(): return \"Paid\"\n\nclass ShippedState implements OrderState:\n    method next(order): print(\"Already shipped, nothing more to do\")\n    method name(): return \"Shipped\"\n\nclass Order:\n    private state = new CreatedState()\n    method setState(state): this.state = state\n    method advance(): this.state.next(this)\n    method currentState(): return this.state.name()\n\norder = new Order()\norder.advance()   // Created -> Paid\norder.advance()   // Paid -> Shipped" },
+        { "type": "h3", "text": { "uz": "Visitor", "en": "Visitor" } },
+        { "type": "p", "text": {
+          "uz": "**Muammo:** turli klasslardan iborat ob'ektlar to'plamiga yangi amal (operatsiya) qo'shish kerak, lekin har bir klassga yangi metod qo'shish (masalan, `export()`) ularning kodini \"iflos\" qiladi, ayniqsa amal kamdan-kam ishlatilsa yoki tez-tez o'zgarsa. **Yechim:** yangi amal alohida **Visitor** klassiga chiqariladi; har bir element klass o'zini qabul qiluvchi (`accept(visitor)`) metodga ega bo'lib, tegishli `visit...()` metodini chaqiradi — shu tariqa har bir element turi uchun to'g'ri amal avtomatik tanlanadi (\"double dispatch\").",
+          "en": "**Problem:** a new operation needs to be added across a set of objects from different classes, but adding a new method to every class (e.g. `export()`) clutters them, especially if the operation is used rarely or changes often. **Solution:** the new operation is extracted into a separate **Visitor** class; each element class gets an `accept(visitor)` method that calls the matching `visit...()` method — this automatically picks the right operation for each element's type (\"double dispatch\")."
+        }},
+        { "type": "code", "code": "interface ShapeVisitor:\n    method visitCircle(circle)\n    method visitSquare(square)\n\ninterface Shape:\n    method accept(visitor)\n\nclass Circle implements Shape:\n    constructor(radius): this.radius = radius\n    method accept(visitor): visitor.visitCircle(this)\n\nclass Square implements Shape:\n    constructor(side): this.side = side\n    method accept(visitor): visitor.visitSquare(this)\n\nclass AreaVisitor implements ShapeVisitor:\n    method visitCircle(circle): print(\"Area: \" + (3.14 * circle.radius * circle.radius))\n    method visitSquare(square): print(\"Area: \" + (square.side * square.side))\n\nshapes = [new Circle(5), new Square(4)]\nareaVisitor = new AreaVisitor()\nfor each shape in shapes:\n    shape.accept(areaVisitor)   // a new operation added without touching Circle or Square" },
+        { "type": "callout", "variant": "tip", "title": { "uz": "State vs Strategy", "en": "State vs Strategy" }, "text": {
+          "uz": "Kod tuzilishi deyarli bir xil — ikkalasida ham xatti-harakat alohida ob'ektga chiqarilib, kompozitsiya orqali almashtiriladi. Farqi niyatda: Strategy'da chaqiruvchi kod tashqaridan algoritmni ongli ravishda tanlaydi va u odatda o'zgarmay qoladi; State'da esa holat ob'ektining o'zi keyingi holatga qachon o'tish kerakligini hal qiladi, va context holati vaqt o'tishi bilan o'z-o'zidan, ichki mantiq asosida almashib turadi.",
+          "en": "The code structure is nearly identical — both extract behavior into a separate object swapped via composition. The difference is intent: with Strategy, calling code deliberately picks an algorithm from outside and it usually stays fixed; with State, the state object itself decides when to transition to the next state, so the context's state changes on its own, driven by internal logic."
+        }}
+      ],
+      "keyTerms": [
+        { "term": { "uz": "Chain of Responsibility", "en": "Chain of Responsibility" }, "definition": { "uz": "So'rovni ishlov beruvchilar zanjiri bo'ylab, har biri hal qila olmasa keyingisiga uzatuvchi pattern.", "en": "A pattern that passes a request along a chain of handlers, each forwarding it to the next if it can't handle it." } },
+        { "term": { "uz": "Mediator", "en": "Mediator" }, "definition": { "uz": "Ob'ektlar bir-biriga emas, markaziy vositachi ob'ektga murojaat qilishini ta'minlab, ular orasidagi bog'lanishni kamaytiruvchi pattern.", "en": "A pattern that reduces coupling between objects by having them communicate through a central mediator instead of directly with each other." } },
+        { "term": { "uz": "State", "en": "State" }, "definition": { "uz": "Ob'ekt xatti-harakatini uning ichki holatiga qarab, har bir holatni alohida klassga chiqarib almashtiruvchi pattern.", "en": "A pattern that changes an object's behavior based on its internal state, extracting each state into its own class." } },
+        { "term": { "uz": "Visitor", "en": "Visitor" }, "definition": { "uz": "Element klasslarini o'zgartirmasdan, ularga yangi amal qo'shish imkonini beruvchi pattern, `accept()`/`visit()` juftligiga asoslanadi.", "en": "A pattern that adds new operations to a set of element classes without modifying them, based on an `accept()`/`visit()` pair." } }
+      ],
+      "exercises": [
+        { "prompt": { "uz": "Chain of Responsibility yordamida qo'llab-quvvatlash so'rovlari uchun zanjir yozing: `JuniorSupport` -> `SeniorSupport` -> `TeamLead`, har biri faqat o'zi hal qila oladigan qiyinlik darajasidagi so'rovni qabul qilsin.", "en": "Using Chain of Responsibility, write a support-ticket chain: `JuniorSupport` -> `SeniorSupport` -> `TeamLead`, each accepting only tickets at a difficulty level it can handle." }, "hint": { "uz": "Approver zanjiridagi tuzilishga qarang: har bir klass `setNext()` orqali bog'lanadi va shartga mos kelmasa keyingisiga uzatadi.", "en": "Follow the Approver chain's structure: each class links via `setNext()` and forwards on if the condition doesn't match." } },
+        { "prompt": { "uz": "Mediator patterndan foydalanib, `AirTrafficControl` (mediator) va bir nechta `Airplane` klasslarini yozing — samolyotlar bir-biriga emas, faqat nazorat markaziga xabar yuborsin, u esa boshqalarga uzatsin.", "en": "Using the Mediator pattern, write an `AirTrafficControl` (mediator) and several `Airplane` classes — planes message only the control tower, which relays to the others." } },
+        { "prompt": { "uz": "State patterndan foydalanib, `TrafficLight` klassi uchun holat mashinasi yozing: `RedState` -> `GreenState` -> `YellowState` -> `RedState` tsiklida almashsin.", "en": "Using the State pattern, write a state machine for a `TrafficLight` class: cycling `RedState` -> `GreenState` -> `YellowState` -> `RedState`." }, "hint": { "uz": "OrderState misolidagi tuzilishni takrorlang, faqat holatlar ketma-ketligini svetofor uchun moslashtiring.", "en": "Mirror the OrderState example's structure, adapting the sequence of states for a traffic light." } }
+      ],
+      "quiz": [
+        {
+          "q": { "uz": "Chain of Responsibility patternda ishlov beruvchi so'rovni o'zi hal qila olmasa, nima qiladi?", "en": "In Chain of Responsibility, what does a handler do if it can't process the request itself?" },
+          "options": [
+            { "uz": "So'rovni butunlay e'tiborsiz qoldiradi", "en": "It ignores the request entirely" },
+            { "uz": "So'rovni zanjirdagi keyingi ishlov beruvchiga uzatadi", "en": "It forwards the request to the next handler in the chain" },
+            { "uz": "Dasturni to'xtatadi", "en": "It stops the program" },
+            { "uz": "So'rovni bошqaruvchiga (chaqiruvchi kodga) qaytaradi", "en": "It returns the request back to the calling code" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "Har bir ishlov beruvchi so'rovni tekshiradi; hal qila olsa hal qiladi, aks holda uni `this.next`ga uzatadi — masalan `Manager` katta summani `Director`ga o'tkazadi.", "en": "Each handler checks the request; if it can handle it, it does — otherwise it forwards it via `this.next`, e.g. `Manager` passes a large amount on to `Director`." }
+        },
+        {
+          "q": { "uz": "Mediator pattern ob'ektlar orasidagi bog'lanishlarni qanday kamaytiradi?", "en": "How does the Mediator pattern reduce coupling between objects?" },
+          "options": [
+            { "uz": "Barcha ob'ektlar bir-biriga to'g'ridan-to'g'ri xabar yuborishda davom etadi", "en": "All objects keep messaging each other directly" },
+            { "uz": "Ob'ektlar bir-biriga emas, markaziy mediator ob'ektiga murojaat qiladi, mediator esa xabarlarni yo'naltiradi", "en": "Objects talk only to a central mediator object, which routes messages between them" },
+            { "uz": "Har bir ob'ekt o'z nusxasini yaratadi", "en": "Each object creates its own copy" },
+            { "uz": "Ob'ektlar umuman xabar almashmaydi", "en": "Objects never exchange messages at all" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "`ChatRoom` kabi mediator barcha foydalanuvchilarni ro'yxatga oladi va `sendMessage()` chaqirilganda xabarni tegishli qabul qiluvchilarga yo'naltiradi — foydalanuvchilar bir-birini bevosita bilmaydi.", "en": "A mediator like `ChatRoom` keeps a list of all users and, when `sendMessage()` is called, routes the message to the right recipients — users never know about each other directly." }
+        },
+        {
+          "q": { "uz": "State pattern katta `if/else` yoki `switch(state)` bloklaridan qanday qutulish imkonini beradi?", "en": "How does the State pattern let you avoid large `if/else` or `switch(state)` blocks?" },
+          "options": [
+            { "uz": "Har bir holatni umumiy interfeysga ega alohida klassga chiqarib, context shu holat ob'ektiga ishlarni topshiradi", "en": "By extracting each state into its own class sharing a common interface, with the context delegating work to that state object" },
+            { "uz": "Barcha holatlarni bitta global o'zgaruvchida saqlab", "en": "By storing all states in a single global variable" },
+            { "uz": "Holatlarni butunlay yo'q qilib", "en": "By eliminating states entirely" },
+            { "uz": "Faqat statik metodlar yozib", "en": "By writing only static methods" }
+          ],
+          "correct": 0,
+          "explanation": { "uz": "`CreatedState`, `PaidState`, `ShippedState` kabi har bir holat o'z klassida yashaydi; `Order` esa faqat hozirgi holat ob'ektiga (`this.state`) ishlarni topshiradi, yangi holat qo'shish uchun `Order`ning o'zini o'zgartirish shart emas.", "en": "Each state — `CreatedState`, `PaidState`, `ShippedState` — lives in its own class; `Order` simply delegates to its current state object (`this.state`), so adding a new state doesn't require changing `Order` itself." }
+        },
+        {
+          "q": { "uz": "Visitor pattern yangi amal (operatsiya) qo'shishda nima qiladi?", "en": "What does the Visitor pattern do when a new operation needs to be added?" },
+          "options": [
+            { "uz": "Har bir mavjud element klassiga to'g'ridan-to'g'ri yangi metod qo'shadi", "en": "It adds a new method directly to every existing element class" },
+            { "uz": "Yangi amalni alohida Visitor klassiga joylashtiradi, element klasslar esa faqat `accept()` orqali uni chaqiradi", "en": "It places the new operation in a separate Visitor class, and element classes simply call it via `accept()`" },
+            { "uz": "Barcha element klasslarini o'chirib, qaytadan yozadi", "en": "It deletes and rewrites all element classes" },
+            { "uz": "Faqat ma'lumotlar bazasida saqlanadigan konfiguratsiya orqali ishlaydi", "en": "It only works through configuration stored in a database" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "`AreaVisitor` kabi yangi amal alohida klassga yoziladi; `Circle` va `Square` esa o'zgarmaydi, ular faqat `accept(visitor)` orqali to'g'ri `visit...()` metodini chaqiradi.", "en": "A new operation like `AreaVisitor` is written in its own class; `Circle` and `Square` stay unchanged, only calling the right `visit...()` method through `accept(visitor)`." }
         }
       ]
     }

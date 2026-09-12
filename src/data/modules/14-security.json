@@ -4,8 +4,8 @@
   "icon": "🔐",
   "title": { "uz": "Kiberxavfsizlik asoslari", "en": "Security Fundamentals" },
   "description": {
-    "uz": "Ochiq kalitli kriptografiya, xeshlash algoritmlari va veb-ilovalarda uchraydigan eng keng tarqalgan zaifliklar (OWASP Top 10) bilan tanishib, ma'lumotlarni himoya qilishning asosiy tamoyillarini o'rganamiz.",
-    "en": "An introduction to public key cryptography, hashing algorithms, and the most common web application vulnerability categories (the OWASP Top 10), covering the core principles behind protecting data and systems."
+    "uz": "Ochiq kalitli kriptografiya, xeshlash algoritmlari, veb-ilovalarda uchraydigan eng keng tarqalgan zaifliklar (OWASP Top 10 — jumladan CSRF va autentifikatsiya/avtorizatsiya farqi) va umumiy xavfsiz kodlash tamoyillari bilan tanishib, ma'lumotlarni himoya qilishning asosiy tamoyillarini o'rganamiz.",
+    "en": "An introduction to public key cryptography, hashing algorithms, the most common web application vulnerability categories (the OWASP Top 10 — including CSRF and the authentication/authorization distinction), and general secure coding principles, covering the core ideas behind protecting data and systems."
   },
   "lessons": [
     {
@@ -377,10 +377,56 @@
           "uz": "**Nima u:** Ishonchsiz foydalanuvchi ma'lumoti sahifada tozalanmasdan (sanitize qilinmasdan) ko'rsatilganda, u boshqa foydalanuvchilarning brauzerida **bajariladigan skript** sifatida ishga tushishi mumkin bo'lgan zaiflik. Bu orqali sessiya cookie'larini o'g'irlash, sahifani buzish yoki foydalanuvchi nomidan amallar bajarish mumkin bo'lib qoladi.\n\n**Qanday himoyalanish:** Foydalanuvchidan kelgan har qanday ma'lumotni sahifaga chiqarishdan oldin to'g'ri **kontekstga mos kodlashtirish (output encoding)** orqali qayta ishlang, zamonaviy frontend freymvorklarning (React, Vue va h.k.) o'rnatilgan ekranlash mexanizmlariga tayaning va **Content Security Policy (CSP)** sarlavhasini sozlab, brauzerga faqat ishonchli manbalardan skript bajarishga ruxsat bering.",
           "en": "**What it is:** A vulnerability where untrusted user data is rendered on a page without sanitization, letting it run as an **executable script** in other users' browsers. This can be used to steal session cookies, deface a page, or act on a victim's behalf.\n\n**How to defend:** Run any user-supplied data through proper **context-aware output encoding** before rendering it, rely on the built-in escaping mechanisms of modern frontend frameworks (React, Vue, etc.), and configure a **Content Security Policy (CSP)** header to restrict the browser to executing scripts only from trusted sources."
         }},
+        { "type": "h3", "text": { "uz": "CSRF (Cross-Site Request Forgery)", "en": "CSRF (Cross-Site Request Forgery)" } },
+        { "type": "p", "text": {
+          "uz": "**Nima u:** Foydalanuvchi allaqachon biror saytga (masalan, bank yoki forum) tizimga kirgan holda, hujumkor tomonidan tuzilgan boshqa (zararli) sahifa fon rejimida foydalanuvchi nomidan so'rov (masalan, \"parolni o'zgartirish\" yoki \"pul o'tkazish\") yuborishga undaydi. Brauzer bu so'rovga avtomatik ravishda foydalanuvchining amaldagi sessiya cookie'sini biriktirib yuboradi, shuning uchun server uni haqiqiy, foydalanuvchi tomonidan yuborilgan so'rov deb qabul qilishi mumkin — aslida foydalanuvchi bu haqda umuman xabardor emas.\n\n**Qanday himoyalanish:** Har bir holat o'zgartiruvchi so'rovga (masalan, POST) bashorat qilib bo'lmaydigan **anti-CSRF token** qo'shing va uni serverda tekshiring, cookie'larni **SameSite** atributi (masalan, `SameSite=Strict` yoki `Lax`) bilan sozlang — bu cookie'ning boshqa saytdan yuborilgan so'rovlarga avtomatik qo'shilishini cheklaydi, va nozik amallar uchun qo'shimcha tasdiqlash (masalan, parolni qayta so'rash) talab qiling.",
+          "en": "**What it is:** While a user is already logged into a site (say, a bank or a forum), a malicious page crafted by an attacker silently triggers a request on the user's behalf (like \"change password\" or \"transfer funds\"). The browser automatically attaches the user's active session cookie to that request, so the server may accept it as a legitimate, user-initiated request — even though the user has no idea it happened.\n\n**How to defend:** Add an unpredictable **anti-CSRF token** to every state-changing request (e.g., POST) and verify it server-side, set the **SameSite** cookie attribute (e.g., `SameSite=Strict` or `Lax`) to restrict cookies from being sent along with cross-site requests, and require extra confirmation (like re-entering a password) for sensitive actions."
+        }},
+        { "type": "p", "text": {
+          "uz": "Eslatma: CSRF ilgari OWASP Top 10'ning alohida toifasi edi. 2021-yilgi versiyada zamonaviy freymvorklarning standart SameSite cookie himoyasi kuchaygani sababli u ro'yxatdan alohida band sifatida olib tashlandi, ammo tushunchaning o'zi hamon muhim va amaliyotda uchraydi.",
+          "en": "Note: CSRF used to be its own OWASP Top 10 category. In the 2021 edition it was removed as a standalone entry because modern frameworks now default to strong SameSite cookie protections, but the concept itself remains important and still shows up in practice."
+        }},
+        { "type": "callout", "variant": "note", "title": { "uz": "XSS bilan farqi", "en": "How it differs from XSS" }, "text": {
+          "uz": "XSS hujumkorga foydalanuvchi brauzerida **o'zboshimcha skript bajarish** imkonini beradi, CSRF esa hujumkorga hech qanday kodni bajartirmasdan, faqat foydalanuvchining **mavjud sessiyasidan** foydalanib, oldindan belgilangan bitta so'rovni \"soxtalashtirish\" imkonini beradi.",
+          "en": "XSS lets an attacker run **arbitrary script** in a victim's browser, whereas CSRF lets an attacker \"forge\" one specific, predetermined request by riding on the victim's **existing session** — without executing any code of its own."
+        }},
+        { "type": "h3", "text": { "uz": "Autentifikatsiya va avtorizatsiya: farqini tushunish", "en": "Authentication vs Authorization: Understanding the Difference" } },
+        { "type": "p", "text": {
+          "uz": "Xavfsizlik sohasida ikkita tez-tez chalkashtiriladigan tushuncha bor: **autentifikatsiya (authentication)** va **avtorizatsiya (authorization)**. Autentifikatsiya — foydalanuvchining aynan o'zi ekanini tasdiqlash jarayoni (\"Siz kimsiz?\"), masalan, login va parol kiritish yoki barmoq izi bilan tizimga kirish. Avtorizatsiya esa — allaqachon tasdiqlangan foydalanuvchiga qaysi resurs yoki amalga ruxsat berilganini aniqlash jarayoni (\"Sizga nima qilishga ruxsat bor?\"). Bu ikki bosqich har doim shu tartibda sodir bo'ladi: avval autentifikatsiya, keyin avtorizatsiya.",
+          "en": "Security involves two frequently confused concepts: **authentication** and **authorization**. Authentication is the process of confirming a user really is who they claim to be (\"Who are you?\") — for example, entering a login and password or unlocking a system with a fingerprint. Authorization is the process of determining what an already-authenticated user is allowed to access or do (\"What are you allowed to do?\"). These two steps always happen in this order: authentication first, then authorization."
+        }},
+        { "type": "table", "headers": { "uz": ["Jihat", "Autentifikatsiya", "Avtorizatsiya"], "en": ["Aspect", "Authentication", "Authorization"] }, "rows": [
+          { "uz": ["Javob beradigan savol", "\"Siz kimsiz?\"", "\"Sizga nima ruxsat etilgan?\""], "en": ["Question answered", "\"Who are you?\"", "\"What are you allowed to do?\""] },
+          { "uz": ["Misol", "Login + parol, barmoq izi, MFA kodi", "Foydalanuvchi admin panelga kira oladimi, faylni o'chira oladimi"], "en": ["Example", "Login + password, fingerprint, MFA code", "Whether a user can access an admin panel or delete a file"] },
+          { "uz": ["Tegishli HTTP status kodi", "401 Unauthorized", "403 Forbidden"], "en": ["Related HTTP status", "401 Unauthorized", "403 Forbidden"] },
+          { "uz": ["Tegishli OWASP toifasi", "Identifikatsiya va autentifikatsiya nosozliklari", "Buzilgan kirish nazorati"], "en": ["Related OWASP category", "Identification and Authentication Failures", "Broken Access Control"] }
+        ]},
+        { "type": "callout", "variant": "note", "title": { "uz": "OWASP nomlanishi yangilandi", "en": "OWASP naming was updated" }, "text": {
+          "uz": "2021-yilgi OWASP Top 10 versiyasida quyida ko'riladigan \"Broken Authentication\" toifasi \"Identification and Authentication Failures\" deb qayta nomlangan, mazmuni esa asosan bir xil qolgan.",
+          "en": "In the 2021 OWASP Top 10, the \"Broken Authentication\" category discussed below was renamed \"Identification and Authentication Failures,\" though its substance remains largely the same."
+        }},
         { "type": "h3", "text": { "uz": "Buzilgan autentifikatsiya (Broken Authentication)", "en": "Broken Authentication" } },
         { "type": "p", "text": {
           "uz": "**Nima u:** Foydalanuvchi identifikatsiyasi va sessiyasini boshqarishdagi zaifliklar — masalan, zaif parol siyosati, xavfsiz bo'lmagan sessiya tokenlari yoki cheksiz login urinishlariga ruxsat berish. Bu hujumkorga boshqa birovning hisobiga kirish imkonini beradi.\n\n**Qanday himoyalanish:** Ko'p faktorli autentifikatsiya (**MFA**)ni joriy qiling, parollarni oldingi darsda ko'rilgan bcrypt/Argon2 kabi algoritmlar bilan xeshlang, sessiya tokenlarini xavfsiz (tasodifiy, yetarlicha uzun, muddati cheklangan) qiling va login urinishlariga **tezlikni cheklash (rate limiting)** qo'llang.",
           "en": "**What it is:** Weaknesses in how user identity and sessions are managed — for example, weak password policies, insecure session tokens, or allowing unlimited login attempts. This can let an attacker take over someone else's account.\n\n**How to defend:** Implement multi-factor authentication (**MFA**), hash passwords with an algorithm like bcrypt/Argon2 as covered in the previous lesson, make session tokens secure (random, sufficiently long, time-limited), and apply **rate limiting** to login attempts."
+        }},
+        { "type": "h4", "text": { "uz": "Ko'p faktorli autentifikatsiya (MFA) chuqurroq", "en": "Multi-factor authentication (MFA) in more depth" } },
+        { "type": "p", "text": {
+          "uz": "Yuqorida tilga olingan **ko'p faktorli autentifikatsiya (MFA)** foydalanuvchi shaxsini tasdiqlash uchun bir emas, kamida ikkita mustaqil \"faktor\"ni talab qiladi. Faktorlar odatda uchta toifaga bo'linadi:",
+          "en": "The **multi-factor authentication (MFA)** mentioned above requires at least two independent \"factors\" to confirm a user's identity, instead of just one. Factors are usually grouped into three categories:"
+        }},
+        { "type": "ul", "items": [
+          { "uz": "**Bilim faktori (something you know)** — parol, PIN-kod yoki maxfiy savolga javob.", "en": "**Something you know** — a password, PIN, or answer to a secret question." },
+          { "uz": "**Egalik faktori (something you have)** — telefon (SMS yoki autentifikator ilova orqali bir martalik kod), apparat token yoki smart-karta.", "en": "**Something you have** — a phone (a one-time code via SMS or an authenticator app), a hardware token, or a smart card." },
+          { "uz": "**Biometrik faktor (something you are)** — barmoq izi, yuzni tanish yoki ko'z to'r pardasi skaneri.", "en": "**Something you are** — a fingerprint, facial recognition, or a retina scan." }
+        ]},
+        { "type": "p", "text": {
+          "uz": "MFA ning kuchi shundaki, hujumkor parolni o'g'irlagan (masalan, fishing orqali) taqdirda ham, hisobga kirish uchun ikkinchi faktorga (masalan, foydalanuvchining jismonan qo'lidagi telefoniga) ega bo'lishi shart. Bu ikki faktorni bir vaqtda buzish ancha qiyinroq bo'ladi.",
+          "en": "The strength of MFA is that even if an attacker steals a password (say, via phishing), they still need the second factor (like the user's physical phone) to log in. Compromising both factors at once is far harder."
+        }},
+        { "type": "callout", "variant": "tip", "title": { "uz": "2FA — MFA ning eng keng tarqalgan turi", "en": "2FA is the most common form of MFA" }, "text": {
+          "uz": "Ikki faktorli autentifikatsiya (2FA) — MFA ning eng oddiy va eng keng tarqalgan ko'rinishi bo'lib, u aynan ikkita faktorni (odatda parol + bir martalik kod) talab qiladi.",
+          "en": "Two-factor authentication (2FA) is the simplest and most common form of MFA, requiring exactly two factors (typically a password plus a one-time code)."
         }},
         { "type": "h3", "text": { "uz": "Kriptografik nosozliklar (Cryptographic Failures)", "en": "Cryptographic Failures" } },
         { "type": "p", "text": {
@@ -431,12 +477,19 @@
         { "term": { "uz": "XSS (Cross-Site Scripting)", "en": "XSS (Cross-Site Scripting)" }, "definition": { "uz": "Ishonchsiz ma'lumot brauzerda bajariladigan skript sifatida ishga tushishi mumkin bo'lgan zaiflik toifasi.", "en": "A vulnerability category where untrusted data can run as an executable script in the browser." } },
         { "term": { "uz": "Kirish nazorati (Access control)", "en": "Access control" }, "definition": { "uz": "Foydalanuvchining faqat unga ruxsat berilgan resurs va amallarga kirishini ta'minlash mexanizmi.", "en": "The mechanism ensuring a user can only access resources and actions they're authorized for." } },
         { "term": { "uz": "Content Security Policy (CSP)", "en": "Content Security Policy (CSP)" }, "definition": { "uz": "Brauzerga qaysi manbalardan skript/resurs yuklashga ruxsat borligini bildiruvchi HTTP sarlavhasi.", "en": "An HTTP header telling the browser which sources scripts/resources are allowed to load from." } },
-        { "term": { "uz": "Eng kam huquq tamoyili (Least privilege)", "en": "Principle of least privilege" }, "definition": { "uz": "Har bir hisob yoki komponentga faqat vazifasini bajarish uchun zarur bo'lgan minimal huquqni berish tamoyili.", "en": "The principle of granting each account or component only the minimum permissions needed to do its job." } }
+        { "term": { "uz": "Eng kam huquq tamoyili (Least privilege)", "en": "Principle of least privilege" }, "definition": { "uz": "Har bir hisob yoki komponentga faqat vazifasini bajarish uchun zarur bo'lgan minimal huquqni berish tamoyili.", "en": "The principle of granting each account or component only the minimum permissions needed to do its job." } },
+        { "term": { "uz": "Autentifikatsiya (Authentication)", "en": "Authentication" }, "definition": { "uz": "Foydalanuvchining aynan o'zi ekanini tasdiqlash jarayoni — \"Siz kimsiz?\" savoliga javob beradi.", "en": "The process of confirming a user really is who they claim to be — it answers \"Who are you?\"" } },
+        { "term": { "uz": "Avtorizatsiya (Authorization)", "en": "Authorization" }, "definition": { "uz": "Tasdiqlangan foydalanuvchiga qaysi resurs yoki amalga ruxsat berilganini aniqlash jarayoni — \"Sizga nima ruxsat etilgan?\" savoliga javob beradi.", "en": "The process of determining what an authenticated user is allowed to access or do — it answers \"What are you allowed to do?\"" } },
+        { "term": { "uz": "MFA (Ko'p faktorli autentifikatsiya)", "en": "MFA (Multi-factor authentication)" }, "definition": { "uz": "Foydalanuvchi shaxsini tasdiqlash uchun kamida ikkita mustaqil faktor (bilim, egalik, biometrik) talab qiluvchi autentifikatsiya usuli.", "en": "An authentication method requiring at least two independent factors (knowledge, possession, inherence) to confirm a user's identity." } },
+        { "term": { "uz": "CSRF (Cross-Site Request Forgery)", "en": "CSRF (Cross-Site Request Forgery)" }, "definition": { "uz": "Foydalanuvchining faol sessiyasidan foydalanib, uning nomidan so'ralmagan so'rov yubortiradigan zaiflik toifasi.", "en": "A vulnerability category that exploits a user's active session to trigger an unwanted request on their behalf." } }
       ],
       "exercises": [
         { "prompt": { "uz": "SQL Injection va XSS o'rtasidagi farqni o'z so'zlaringiz bilan tushuntiring: har biri qayerda (server tomonida yoki brauzerda) ta'sir qiladi?", "en": "Explain in your own words the difference between SQL Injection and XSS: where does each one take effect (server side or browser)?" }, "hint": { "uz": "Zaiflik qaysi tizimning \"mantig'ini\" buzayotganiga e'tibor bering.", "en": "Focus on whose \"logic\" — server or browser — each vulnerability corrupts." } },
         { "prompt": { "uz": "Parametrlashtirilgan so'rovlar (prepared statements) nega SQL in'yeksiyasining oldini oladi? Kontseptual jihatdan tushuntiring (kod yozish shart emas).", "en": "Why do parameterized queries prevent SQL injection? Explain conceptually (no need to write code)." } },
-        { "prompt": { "uz": "Yuqoridagi OWASP toifalaridan birini tanlang va uni real loyihada qanday oldini olish mumkinligini 3-4 gapda, o'z so'zlaringiz bilan yozing.", "en": "Pick one of the OWASP categories above and, in your own words, write 3-4 sentences on how you'd prevent it in a real project." } }
+        { "prompt": { "uz": "Yuqoridagi OWASP toifalaridan birini tanlang va uni real loyihada qanday oldini olish mumkinligini 3-4 gapda, o'z so'zlaringiz bilan yozing.", "en": "Pick one of the OWASP categories above and, in your own words, write 3-4 sentences on how you'd prevent it in a real project." } },
+        { "prompt": { "uz": "Autentifikatsiya va avtorizatsiya o'rtasidagi farqni HTTP 401 va 403 status kodlari misolida tushuntiring.", "en": "Explain the difference between authentication and authorization using the HTTP 401 and 403 status codes as an example." } },
+        { "prompt": { "uz": "CSRF hujumi nima uchun foydalanuvchi tizimga kirgan (login qilgan) bo'lishini talab qiladi? Tushuntiring.", "en": "Why does a CSRF attack require the victim to already be logged in? Explain." }, "hint": { "uz": "Hujumkor qaysi narsadan (sessiya cookie) foydalanishini eslang.", "en": "Recall what the attacker relies on (the session cookie)." } },
+        { "prompt": { "uz": "O'zingiz ishlatadigan bitta xizmatda (email, bank ilovasi va h.k.) MFA yoqilganmi, tekshiring va u qaysi faktor turini (bilim/egalik/biometrik) ishlatishini yozing.", "en": "Check whether MFA is enabled on a service you personally use (email, banking app, etc.) and note which factor type (knowledge/possession/biometric) it relies on." } }
       ],
       "quiz": [
         {
@@ -482,6 +535,156 @@
           ],
           "correct": 1,
           "explanation": { "uz": "Eskirgan, ma'lum zaifliklarga ega komponentlar hujumkorlar uchun oson nishonga aylanadi, hatto ilovaning o'z kodi mustahkam bo'lsa ham.", "en": "Outdated components with known vulnerabilities become easy targets for attackers, even if the application's own code is otherwise solid." }
+        },
+        {
+          "q": { "uz": "Autentifikatsiya va avtorizatsiya o'rtasidagi asosiy farq nima?", "en": "What is the main difference between authentication and authorization?" },
+          "options": [
+            { "uz": "Ular bir xil jarayon", "en": "They are the same process" },
+            { "uz": "Autentifikatsiya foydalanuvchi kimligini tasdiqlaydi, avtorizatsiya esa unga nima ruxsat etilganini belgilaydi", "en": "Authentication confirms who a user is; authorization determines what that user is allowed to do" },
+            { "uz": "Avtorizatsiya har doim autentifikatsiyadan oldin sodir bo'ladi", "en": "Authorization always happens before authentication" },
+            { "uz": "Autentifikatsiya faqat parollarga tegishli", "en": "Authentication only applies to passwords" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "Autentifikatsiya — \"Siz kimsiz?\" savoliga, avtorizatsiya esa \"Sizga nima ruxsat etilgan?\" savoliga javob beradi, va autentifikatsiya har doim birinchi bo'lib sodir bo'ladi.", "en": "Authentication answers \"Who are you?\" while authorization answers \"What are you allowed to do?\", and authentication always happens first." }
+        },
+        {
+          "q": { "uz": "MFA (ko'p faktorli autentifikatsiya)dagi uchta faktor toifasidan biri emas narsa qaysi?", "en": "Which of the following is NOT one of the three MFA factor categories?" },
+          "options": [
+            { "uz": "Bilim faktori (parol)", "en": "Something you know (a password)" },
+            { "uz": "Egalik faktori (telefon)", "en": "Something you have (a phone)" },
+            { "uz": "Biometrik faktor (barmoq izi)", "en": "Something you are (a fingerprint)" },
+            { "uz": "Joylashuv faktori (IP manzil)", "en": "Something about your location (IP address)" }
+          ],
+          "correct": 3,
+          "explanation": { "uz": "MFA odatda bilim, egalik va biometrik faktorlarga asoslanadi; IP manzil kabi joylashuv ma'lumoti rasmiy MFA faktori hisoblanmaydi.", "en": "MFA is typically built from knowledge, possession, and inherence factors; location data like an IP address isn't considered a formal MFA factor." }
+        },
+        {
+          "q": { "uz": "CSRF hujumida hujumkor asosan nimadan foydalanadi?", "en": "What does a CSRF attack primarily rely on?" },
+          "options": [
+            { "uz": "Foydalanuvchi brauzerida zararli skript bajarish", "en": "Executing malicious script in the user's browser" },
+            { "uz": "Foydalanuvchining allaqachon faol bo'lgan sessiyasidan (cookie) foydalanib, uning nomidan so'rov yuborish", "en": "Riding on the user's already-active session (cookie) to send a request on their behalf" },
+            { "uz": "Bazaga to'g'ridan-to'g'ri SQL so'rovi yuborish", "en": "Sending a SQL query directly to the database" },
+            { "uz": "Foydalanuvchi parolini taxmin qilish", "en": "Guessing the user's password" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "CSRF hujumkor kodni bajartirmasdan, brauzerning avtomatik ravishda sessiya cookie'sini so'rovga qo'shishidan foydalanib, foydalanuvchi nomidan so'rovni \"soxtalashtiradi\".", "en": "CSRF doesn't execute attacker code — it forges a request in the victim's name by exploiting the browser automatically attaching the session cookie to that request." }
+        }
+      ]
+    },
+
+    {
+      "id": "security-05-secure-coding-principles",
+      "title": { "uz": "Xavfsiz kodlash tamoyillari", "en": "Secure Coding Principles" },
+      "summary": {
+        "uz": "Kirishni tekshirish, eng kam huquq, xavfsiz standart holatlar va xavfsiz muvaffaqiyatsizlik kabi umumiy xavfsiz kodlash tamoyillarini, shuningdek xavfsizlikni loyihalash bosqichidan boshlash g'oyasini ko'rib chiqamiz.",
+        "en": "We look at general secure-coding principles — input validation, least privilege, secure defaults, and failing securely — along with the idea of building security in from the design stage."
+      },
+      "blocks": [
+        { "type": "p", "text": {
+          "uz": "Oldingi darslarda biz aniq zaifliklar toifalarini (SQL Injection, XSS, CSRF va h.k.) ko'rib chiqdik. Ammo tajribali dasturchilar ko'proq narsani biladi: ko'pgina zaifliklarning ildizida bir nechta **umumiy tamoyillarga** rioya qilmaslik yotadi. Ushbu tamoyillarni bilish sizga hali kashf qilinmagan yoki nomlanmagan zaifliklardan ham himoyalanishga yordam beradi — chunki ular aniq bir hujum turiga emas, balki **kod yozish odatlariga** qaratilgan.",
+          "en": "In earlier lessons we looked at specific vulnerability categories (SQL Injection, XSS, CSRF, and so on). But experienced developers know something more general: many vulnerabilities ultimately trace back to violating a handful of **general principles**. Knowing these principles helps you defend against vulnerabilities that haven't even been discovered or named yet — because they target **coding habits**, not one specific attack technique."
+        }},
+        { "type": "h3", "text": { "uz": "Kirishni tekshirish (Input validation)", "en": "Input validation" } },
+        { "type": "p", "text": {
+          "uz": "Deyarli barcha xavfsizlik muammolarining ildizida bitta umumiy sabab yotadi: dastur **ishonchsiz kirishga ishondi**. Kirishni tekshirish — tizimga kiritilgan har qanday ma'lumotni (foydalanuvchi formasi, URL parametri, fayl, hatto boshqa xizmatdan kelgan javob) kutilgan formatga, uzunlikka va turga mos ekanligini tasdiqlash jarayoni. Ikki asosiy yondashuv mavjud:",
+          "en": "Almost every security problem has one root cause in common: the application **trusted untrusted input**. Input validation is the process of confirming that any data entering a system — a form field, a URL parameter, a file, even a response from another service — matches the expected format, length, and type. There are two main approaches:"
+        }},
+        { "type": "ul", "items": [
+          { "uz": "**Ruxsat etilganlar ro'yxati (allowlist / whitelist)** — faqat aniq belgilangan, xavfsiz deb hisoblangan qiymatlarga ruxsat berish (masalan, telefon raqami faqat raqamlardan iborat bo'lishi kerak). Bu yondashuv ancha xavfsizroq hisoblanadi.", "en": "**Allowlisting (whitelisting)** — permitting only explicitly defined, known-safe values (e.g., a phone number field must contain only digits). This approach is considered much safer." },
+          { "uz": "**Taqiqlanganlar ro'yxati (denylist / blacklist)** — ma'lum \"yomon\" qiymatlarni bloklashga harakat qilish (masalan, `<script>` so'zini rad etish). Bu yondashuv kamroq ishonchli, chunki hujumkor har doim yangi, hali ro'yxatga kiritilmagan usul topishi mumkin.", "en": "**Denylisting (blacklisting)** — trying to block known \"bad\" values (e.g., rejecting the string `<script>`). This approach is less reliable, since an attacker can usually find a new variation that isn't on the list yet." }
+        ]},
+        { "type": "p", "text": {
+          "uz": "Muhim qoida: kirishni **har doim serverda** tekshiring, hatto brauzerda (frontendda) tekshiruv bo'lsa ham — chunki mijoz tomonidagi tekshiruvni har qanday hujumkor osongina chetlab o'tishi mumkin.",
+          "en": "A crucial rule: always validate input **on the server**, even if there's also client-side (frontend) validation — because any attacker can trivially bypass client-side checks."
+        }},
+        { "type": "h3", "text": { "uz": "Eng kam huquq va xavfsiz standart holatlar", "en": "Least privilege and secure defaults" } },
+        { "type": "p", "text": {
+          "uz": "**Eng kam huquq tamoyili (principle of least privilege)** — har bir foydalanuvchi, jarayon yoki komponentga faqat o'z vazifasini bajarish uchun zarur bo'lgan minimal ruxsatni berish kerakligini anglatadi (bu tamoyilni SQL Injection darsida bazaga ulanish huquqlari misolida ko'rgan edik). **Xavfsiz standart holatlar (secure by default)** esa — tizim hech qanday qo'shimcha sozlamasiz, o'zining boshlang'ich holatida ham imkon qadar xavfsiz bo'lishi kerakligini bildiradi: masalan, yangi foydalanuvchi hisobi standart bo'yicha eng kam huquqqa ega bo'lishi, keraksiz portlar yopiq bo'lishi kerak.",
+          "en": "The **principle of least privilege** means every user, process, or component should be given only the minimal permissions needed to do its job (we saw this applied to database connection rights in the SQL Injection lesson). **Secure by default** means a system should be as safe as possible in its initial state, without any extra configuration: for example, a new user account should start with minimal privileges, and unused ports should be closed out of the box."
+        }},
+        { "type": "h3", "text": { "uz": "Xavfsiz muvaffaqiyatsizlik (Fail securely)", "en": "Fail securely" } },
+        { "type": "p", "text": {
+          "uz": "Dastur xato yoki kutilmagan holatga duch kelganda, u **xavfsiz tomonga** yiqilishi kerak, xavfsizlikni buzadigan tomonga emas. Masalan, agar avtorizatsiya tekshiruvi biror sababdan ishlamay qolsa, tizim standart bo'yicha **kirishni rad etishi** kerak (\"fail closed\"), aksincha emas (\"fail open\"). Xuddi shunday, xato xabarlari foydalanuvchiga texnik tafsilotlarni (masalan, to'liq stack trace yoki bazaning ichki tuzilishini) ochib bermasligi kerak — bu allaqachon \"Xavfsizlik noto'g'ri sozlanishi\" darsida ko'rilgan edi.",
+          "en": "When an application hits an error or unexpected state, it should fail toward the **safe side**, not the side that breaks security. For example, if an authorization check fails for some reason, the system should default to **denying access** (\"fail closed\"), not the reverse (\"fail open\"). Likewise, error messages shouldn't leak technical details to the user (like a full stack trace or internal database structure) — a point already touched on in the Security Misconfiguration lesson."
+        }},
+        { "type": "h3", "text": { "uz": "Xavfsizlikni loyihalash bosqichidan boshlash", "en": "Building security in from the design stage" } },
+        { "type": "p", "text": {
+          "uz": "Xavfsizlikni loyiha tugagandan keyin \"ustidan qo'shib qo'yish\" mumkin bo'lgan narsa deb hisoblash — jiddiy va keng tarqalgan xato. OWASP buni **\"Insecure Design\" (xavfsiz bo'lmagan loyihalash)** toifasi sifatida alohida ajratadi: agar arxitektura bosqichidayoq tahdidlar (masalan, \"kim bu ma'lumotga kira oladi?\", \"eng yomon holatda nima sodir bo'lishi mumkin?\") hisobga olinmagan bo'lsa, keyinchalik kod darajasida qancha \"yamoq\" qo'yilmasin, tizim tub-tomiridan zaif bo'lib qoladi. Shuning uchun katta loyihalarda **tahdidlarni modellashtirish (threat modeling)** — hali kod yozilmasdan turib, tizimga qarshi qanday hujumlar mumkinligini oldindan tahlil qilish jarayoni — muhim amaliyot hisoblanadi.",
+          "en": "Treating security as something you \"bolt on\" after a project is finished is a serious and common mistake. OWASP calls this out as its own category, **\"Insecure Design\"**: if threats aren't considered at the architecture stage (questions like \"who can access this data?\" or \"what's the worst that could happen?\"), no amount of later code-level patching will fix the underlying weakness. That's why, on larger projects, **threat modeling** — analyzing what attacks a system might face before any code is even written — is considered an important practice."
+        }},
+        { "type": "h4", "text": { "uz": "Yana bir muhim qoida: o'zingizning kriptografiyangizni yaratmang", "en": "Another important rule: don't roll your own cryptography" } },
+        { "type": "p", "text": {
+          "uz": "Ushbu modulning boshida ko'rilgan AES, RSA, SHA-256, bcrypt kabi algoritmlarning barchasi o'nlab yillar davomida dunyodagi eng yaxshi kriptograflar tomonidan sinovdan o'tkazilgan. Hatto tajribali dasturchi ham o'zining shifrlash yoki xeshlash algoritmini \"ixtiro qilishga\" urinmasligi kerak — bunday \"maxfiy\" algoritmlarda deyarli har doim tajribali hujumkor tez orada topadigan zaifliklar bo'ladi. Standart, keng sinovdan o'tgan kutubxonalar va algoritmlardan foydalaning.",
+          "en": "Algorithms like AES, RSA, SHA-256, and bcrypt, covered earlier in this module, have all been stress-tested for decades by the world's best cryptographers. Even an experienced developer shouldn't try to \"invent\" their own encryption or hashing algorithm — such \"secret\" algorithms almost always contain weaknesses that a skilled attacker will find quickly. Stick to standard, thoroughly vetted libraries and algorithms."
+        }},
+        { "type": "callout", "variant": "warning", "title": { "uz": "Yodda tuting", "en": "Keep in mind" }, "text": {
+          "uz": "\"Bu holatga hech kim shubha qilmaydi\" yoki \"bizning tizimimiz hech kimga qiziq emas\" degan fikr — xavfsizlikdagi eng xavfli taxminlardan biri. Xavfsiz kodlash tamoyillariga har doim, hatto \"kichik\" yoki \"muhim bo'lmagan\" ko'rinadigan loyihalarda ham rioya qiling.",
+          "en": "Assuming \"no one would think to attack this\" or \"our system isn't interesting to anyone\" is one of the most dangerous assumptions in security. Apply secure coding principles consistently, even on projects that seem \"small\" or \"unimportant.\""
+        }},
+        { "type": "table", "headers": { "uz": ["Tamoyil", "Qisqacha mohiyati"], "en": ["Principle", "Brief essence"] }, "rows": [
+          { "uz": ["Kirishni tekshirish", "Har qanday tashqi ma'lumotga ishonmang, serverda tekshiring"], "en": ["Input validation", "Never trust external input; validate on the server"] },
+          { "uz": ["Eng kam huquq", "Faqat zarur bo'lgan minimal ruxsatni bering"], "en": ["Least privilege", "Grant only the minimum permissions needed"] },
+          { "uz": ["Xavfsiz standart holatlar", "Tizim boshlang'ich holatida ham xavfsiz bo'lsin"], "en": ["Secure by default", "The system should be safe in its initial state"] },
+          { "uz": ["Xavfsiz muvaffaqiyatsizlik", "Xato holatida kirishni rad eting, ruxsat bermang"], "en": ["Fail securely", "On error, deny access rather than allow it"] },
+          { "uz": ["Loyihadan boshlab xavfsizlik", "Tahdidlarni arxitektura bosqichida hisobga oling"], "en": ["Security by design", "Consider threats at the architecture stage"] }
+        ]}
+      ],
+      "keyTerms": [
+        { "term": { "uz": "Kirishni tekshirish (Input validation)", "en": "Input validation" }, "definition": { "uz": "Tizimga kiritilgan har qanday ma'lumotning kutilgan formatga, uzunlikka va turga mos ekanligini tasdiqlash jarayoni.", "en": "The process of confirming that data entering a system matches the expected format, length, and type." } },
+        { "term": { "uz": "Allowlist / Denylist", "en": "Allowlist / Denylist" }, "definition": { "uz": "Allowlist faqat aniq xavfsiz qiymatlarga ruxsat beradi; denylist esa faqat ma'lum yomon qiymatlarni bloklashga harakat qiladi.", "en": "An allowlist permits only explicitly known-safe values; a denylist only tries to block known-bad values." } },
+        { "term": { "uz": "Xavfsiz standart holatlar (Secure by default)", "en": "Secure by default" }, "definition": { "uz": "Tizimning hech qanday qo'shimcha sozlamasiz ham boshlang'ich holatida imkon qadar xavfsiz bo'lishi kerakligi tamoyili.", "en": "The principle that a system should be as safe as possible in its initial state, without any extra configuration." } },
+        { "term": { "uz": "Xavfsiz muvaffaqiyatsizlik (Fail securely)", "en": "Fail securely" }, "definition": { "uz": "Xato yoki kutilmagan holat yuz berganda tizimning xavfsizlikni buzmaydigan tomonga (masalan, kirishni rad etishga) yiqilishi kerakligi tamoyili.", "en": "The principle that on error or an unexpected state, a system should fail toward the side that doesn't compromise security (e.g., denying access)." } },
+        { "term": { "uz": "Tahdidlarni modellashtirish (Threat modeling)", "en": "Threat modeling" }, "definition": { "uz": "Kod yozilmasdan oldin tizimga qarshi qanday hujumlar mumkinligini tahlil qilish jarayoni.", "en": "The process of analyzing what attacks a system might face before any code is written." } }
+      ],
+      "exercises": [
+        { "prompt": { "uz": "Nega mijoz tomonidagi (frontend) tekshiruv yetarli emas va server tomonidagi tekshiruv har doim shart? Misol bilan tushuntiring.", "en": "Why isn't client-side (frontend) validation enough, and why is server-side validation always required? Explain with an example." } },
+        { "prompt": { "uz": "\"Fail closed\" va \"fail open\" tushunchalari orasidagi farqni, avtorizatsiya tekshiruvi misolida tushuntiring.", "en": "Explain the difference between \"fail closed\" and \"fail open\" using an authorization check as an example." }, "hint": { "uz": "Xato yuz berganda tizim qaysi tomonga \"yiqilishi\" xavfsizroq ekanini o'ylab ko'ring.", "en": "Think about which direction is safer for a system to \"fail\" toward when an error occurs." } },
+        { "prompt": { "uz": "Nega tajribali dasturchi ham o'zining shifrlash algoritmini ixtiro qilishga urinmasligi kerak? Sababini yozing.", "en": "Why shouldn't even an experienced developer try to invent their own encryption algorithm? Write down the reasoning." } }
+      ],
+      "quiz": [
+        {
+          "q": { "uz": "Allowlist (whitelist) yondashuvi denylist (blacklist)dan nega ko'proq ishonchli hisoblanadi?", "en": "Why is the allowlist (whitelist) approach considered more reliable than denylist (blacklist)?" },
+          "options": [
+            { "uz": "Chunki u tezroq ishlaydi", "en": "Because it runs faster" },
+            { "uz": "Chunki faqat aniq xavfsiz deb bilingan qiymatlarga ruxsat beriladi, hujumkor yangi \"yomon\" variant o'ylab topa olmaydi", "en": "Because it only permits explicitly known-safe values, so an attacker can't invent a new \"bad\" variant to slip through" },
+            { "uz": "Chunki u kamroq kod talab qiladi", "en": "Because it requires less code" },
+            { "uz": "Ikkisi orasida farq yo'q", "en": "There is no difference between the two" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "Denylist faqat ma'lum bo'lgan yomon qiymatlarni bloklaydi, shuning uchun hujumkor hali ro'yxatga kiritilmagan yangi usul topishi mumkin; allowlist esa faqat aniq ruxsat etilganlarni o'tkazadi.", "en": "A denylist only blocks already-known bad values, so an attacker can find a new variant not yet on the list; an allowlist only lets explicitly permitted values through." }
+        },
+        {
+          "q": { "uz": "\"Fail securely\" (xavfsiz muvaffaqiyatsizlik) tamoyili nimani anglatadi?", "en": "What does the \"fail securely\" principle mean?" },
+          "options": [
+            { "uz": "Xato yuz berganda tizim hamma narsaga ruxsat berishi kerak", "en": "When an error occurs, the system should allow everything" },
+            { "uz": "Xato yuz berganda tizim standart bo'yicha kirishni rad etishi (fail closed) kerak", "en": "When an error occurs, the system should deny access by default (fail closed)" },
+            { "uz": "Tizim hech qachon xato bermasligi kerak", "en": "The system should never produce an error" },
+            { "uz": "Xato xabarlarini foydalanuvchiga to'liq ko'rsatish kerak", "en": "Error messages should be shown to the user in full detail" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "Xavfsiz muvaffaqiyatsizlik shuni anglatadiki, xato yoki kutilmagan holat yuz berganda tizim xavfsizlikni buzmaydigan tomonga — ya'ni kirishni rad etish tomoniga — yiqilishi kerak.", "en": "Failing securely means that when an error or unexpected state occurs, the system falls toward the side that doesn't compromise security — denying access." }
+        },
+        {
+          "q": { "uz": "OWASP nima uchun \"Insecure Design\"ni alohida toifa sifatida ajratadi?", "en": "Why does OWASP call out \"Insecure Design\" as its own category?" },
+          "options": [
+            { "uz": "Chunki barcha zaifliklar faqat kod darajasida yuzaga keladi", "en": "Because all vulnerabilities only arise at the code level" },
+            { "uz": "Chunki tahdidlar arxitektura bosqichida hisobga olinmasa, keyingi \"yamoqlar\" tub muammoni yechmaydi", "en": "Because if threats aren't considered at the architecture stage, later patches won't fix the underlying problem" },
+            { "uz": "Chunki loyihalash xavfsizlikka umuman aloqasi yo'q", "en": "Because design has nothing to do with security" },
+            { "uz": "Bu toifa aslida mavjud emas", "en": "This category doesn't actually exist" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "Agar xavfsizlik loyihalash/arxitektura bosqichidayoq hisobga olinmasa, tizim tub-tomiridan zaif bo'lib qoladi va kod darajasidagi tuzatishlar bunga yetarli yechim bo'lmaydi.", "en": "If security isn't considered at the design/architecture stage, the system remains fundamentally weak, and code-level fixes alone won't be a sufficient remedy." }
+        },
+        {
+          "q": { "uz": "Nega hatto tajribali dasturchi ham o'zining shifrlash algoritmini yaratishga urinmasligi kerak?", "en": "Why shouldn't even an experienced developer try to create their own encryption algorithm?" },
+          "options": [
+            { "uz": "Chunki bu qonunga zid", "en": "Because it's illegal" },
+            { "uz": "Chunki standart algoritmlar (AES, RSA va h.k.) o'nlab yillar davomida ko'plab mutaxassislar tomonidan sinovdan o'tkazilgan, \"maxfiy\" algoritmlarda esa odatda topilmagan zaifliklar bo'ladi", "en": "Because standard algorithms (AES, RSA, etc.) have been tested by many experts over decades, while \"secret\" homemade algorithms usually contain undiscovered weaknesses" },
+            { "uz": "Chunki bu juda tez ishlaydi", "en": "Because it runs too fast" },
+            { "uz": "Chunki shifrlash umuman kerak emas", "en": "Because encryption isn't needed at all" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "Keng qo'llaniladigan, ochiq va ko'p yillik tekshiruvdan o'tgan algoritmlar hujumlarga chidamli ekani isbotlangan; shaxsiy \"maxfiy\" algoritmlarda esa bunday sinovdan o'tish imkoni bo'lmagan.", "en": "Widely used, open algorithms that have survived years of scrutiny are proven resistant to attack; homemade \"secret\" algorithms have never had that chance." }
         }
       ]
     }

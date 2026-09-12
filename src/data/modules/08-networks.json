@@ -68,6 +68,21 @@
         { "type": "callout", "variant": "note", "title": { "uz": "Inkapsulyatsiya", "en": "Encapsulation" }, "text": {
           "uz": "Ma'lumot yuboruvchi tomonda yuqoridan pastga (7→1), qabul qiluvchi tomonda esa pastdan yuqoriga (1→7) qatlamlar orqali o'tadi. Har bir qatlam o'ziga xos \"sarlavha\" (header) qo'shadi — bu jarayon **inkapsulyatsiya (encapsulation)** deb ataladi. Qabul qiluvchi tomonda esa har bir qatlam o'ziga tegishli sarlavhani olib tashlaydi — bu **dekapsulyatsiya (decapsulation)** deyiladi.",
           "en": "On the sending side, data flows top to bottom (7→1); on the receiving side, it flows bottom to top (1→7). Each layer adds its own \"header\" of metadata as it goes — this process is called **encapsulation**. On the receiving side, each layer strips off its corresponding header — this is called **decapsulation**."
+        }},
+        { "type": "h3", "text": { "uz": "Xatoliklarni aniqlash va tuzatish", "en": "Error detection and correction" } },
+        { "type": "p", "text": {
+          "uz": "Jismoniy qatlam orqali uzatilayotgan signal har doim ideal emas — kabeldagi shovqin, elektromagnit intervensiya yoki zaif Wi-Fi signali natijasida ba'zi bitlar yo'lda \"aylanib\" ketishi mumkin (0 o'rniga 1 qabul qilinishi). Shu sababli kanal va transport qatlamlari qabul qilingan ma'lumot yo'lda buzilmaganini tekshirish uchun **xatoliklarni aniqlash (error detection)** usullaridan foydalanadi.",
+          "en": "The signal traveling across the physical layer is never perfect — noise on a cable, electromagnetic interference, or a weak Wi-Fi signal can flip a bit in transit (a 0 arrives as a 1). Because of this, the data link and transport layers use **error detection** techniques to check whether received data was corrupted along the way."
+        }},
+        { "type": "ul", "items": [
+          { "uz": "**Juftlik biti (parity bit)** — ma'lumotga bitta qo'shimcha bit qo'shiladi, u 1-larning sonini juft (yoki toq) qiladi. Oddiy, ammo faqat toq sondagi bit xatolarini aniqlaydi — ikkita bit bir vaqtda o'zgarsa, xato sezilmay qoladi.", "en": "**Parity bit** — one extra bit is added so the count of 1s becomes even (or odd). Simple, but it only catches an odd number of bit errors — if two bits flip at once, the error slips through unnoticed." },
+          { "uz": "**Checksum** — ma'lumot bloklarga bo'linib, ularning yig'indisi hisoblanadi va natija sarlavhaga qo'shiladi; qabul qiluvchi xuddi shu hisobni qayta bajarib, natijalarni solishtiradi. Aynan shu usul IP, TCP va UDP sarlavhalarida ishlatiladi.", "en": "**Checksum** — data is split into blocks, their sum is computed, and the result is attached to the header; the receiver redoes the same calculation and compares results. This is exactly the method used in the IP, TCP, and UDP headers." },
+          { "uz": "**CRC (Cyclic Redundancy Check)** — ma'lumot maxsus \"generator ko'phad\"ga bo'linib, qoldiq sarlavhaga qo'shiladi. Parity va checksumga qaraganda ancha kuchli — ketma-ket (burst) xatolarni ham ishonchli aniqlaydi, shuning uchun Ethernet kabi texnologiyalarda ishlatiladi.", "en": "**CRC (Cyclic Redundancy Check)** — the data is divided by a special \"generator polynomial,\" and the remainder is attached to the header. Much stronger than parity or checksum — it reliably catches burst errors too, which is why it's used in technologies like Ethernet." }
+        ]},
+        { "type": "code", "code": "Ma'lumot: 1011001 (to'rtta 1 bor -- juft son)\nJuft juftlik (even parity) biti: 0\nYuboriladigan qator: 1011001 0\n\nAgar yo'lda bitta bit o'zgarsa (masalan, 1001001 0 bo'lib qolsa),\n1-lar soni toqqa aylanadi -> qabul qiluvchi xatoni darhol aniqlaydi." },
+        { "type": "callout", "variant": "tip", "title": { "uz": "Aniqlash va tuzatish farqi", "en": "Detection vs. correction" }, "text": {
+          "uz": "Yuqoridagi usullarning barchasi faqat xatoni **aniqlaydi** — topilgan xato odatda ma'lumotni butunlay qayta so'rash orqali hal qilinadi (masalan, TCP da qayta yuborish). Haqiqiy **xatoni tuzatish (error correction)**, ya'ni qabul qiluvchi tomonning o'zi xatoni tiklashi, ko'proq qo'shimcha ma'lumot (masalan, Hamming kodlari) talab qiladi va odatda faqat ishonchsiz kanallarda (masalan, kosmik aloqada) ishlatiladi.",
+          "en": "All the methods above only **detect** an error — once found, it's usually resolved by requesting the data again (e.g., TCP retransmission). True **error correction**, where the receiver reconstructs the correct data itself, requires more redundant information (e.g., Hamming codes) and is typically only used on unreliable channels (such as deep-space communication)."
         }}
       ],
       "keyTerms": [
@@ -75,12 +90,16 @@
         { "term": { "uz": "TCP/IP modeli", "en": "TCP/IP model" }, "definition": { "uz": "Amalda internetni boshqaradigan, OSI ning soddalashtirilgan 4 qatlamli varianti.", "en": "The simplified 4-layer model that actually governs the internet in practice." } },
         { "term": { "uz": "Inkapsulyatsiya", "en": "Encapsulation" }, "definition": { "uz": "Ma'lumot pastga tushar ekan, har bir qatlam o'z sarlavhasini qo'shib borish jarayoni.", "en": "The process of each layer adding its own header as data moves down the stack." } },
         { "term": { "uz": "Protokol", "en": "Protocol" }, "definition": { "uz": "Ikki qurilma qanday muloqot qilishi kerakligini belgilaydigan qoidalar to'plami.", "en": "A set of rules that defines how two devices should communicate." } },
-        { "term": { "uz": "Paket / Ramka", "en": "Packet / Frame" }, "definition": { "uz": "Tarmoq orqali uzatiladigan ma'lumotning kichik, sarlavhali bo'lagi (tarmoq qatlamida — paket, kanal qatlamida — ramka).", "en": "A small, header-wrapped chunk of data transmitted over a network (called a packet at the network layer, a frame at the data link layer)." } }
+        { "term": { "uz": "Paket / Ramka", "en": "Packet / Frame" }, "definition": { "uz": "Tarmoq orqali uzatiladigan ma'lumotning kichik, sarlavhali bo'lagi (tarmoq qatlamida — paket, kanal qatlamida — ramka).", "en": "A small, header-wrapped chunk of data transmitted over a network (called a packet at the network layer, a frame at the data link layer)." } },
+        { "term": { "uz": "Juftlik biti (parity bit)", "en": "Parity bit" }, "definition": { "uz": "1-larning sonini juft yoki toq qilib ko'rsatish uchun ma'lumotga qo'shiladigan bitta xatolik aniqlash biti.", "en": "A single extra error-detection bit added to data to make the count of 1s even or odd." } },
+        { "term": { "uz": "Checksum", "en": "Checksum" }, "definition": { "uz": "Ma'lumot bloklarining yig'indisiga asoslangan, IP/TCP/UDP sarlavhalarida ishlatiladigan xatolik aniqlash usuli.", "en": "An error-detection method based on summing data blocks, used in the IP, TCP, and UDP headers." } },
+        { "term": { "uz": "CRC", "en": "CRC" }, "definition": { "uz": "Ma'lumotni generator ko'phadga bo'lib qoldiqni tekshiruvchi, burst xatolarni ham aniqlay oladigan kuchli xatolik aniqlash usuli.", "en": "A strong error-detection method that divides data by a generator polynomial and checks the remainder, capable of catching burst errors too." } }
       ],
       "exercises": [
         { "prompt": { "uz": "Do'stingizga video qo'ng'iroq qilishni OSI modelining barcha 7 qatlami orqali qadam-baqadam tavsiflab bering — har bir qatlamda nima sodir bo'lishini o'z so'zlaringiz bilan yozing.", "en": "Describe making a video call to a friend by walking through all 7 layers of the OSI model — write what happens at each layer in your own words." }, "hint": { "uz": "7-qatlamdan (video ilovasi) boshlab, 1-qatlamgacha (Wi-Fi signali) tushib boring.", "en": "Start from layer 7 (the video app) and work your way down to layer 1 (the Wi-Fi signal)." } },
         { "prompt": { "uz": "Nega amalda faqat 4 qatlamli TCP/IP modeli ishlatiladi-yu, 7 qatlamli OSI modeli hali ham o'rgatiladi? Sabablarini yozing.", "en": "Why is only the 4-layer TCP/IP model used in practice, yet the 7-layer OSI model is still taught? Write down your reasoning." } },
-        { "prompt": { "uz": "`traceroute` misolidagi jadvalni qayta ko'rib chiqing va har bir qatordagi \"sakrash\" (hop) OSI modelining qaysi qatlamida sodir bo'layotganini tushuntiring.", "en": "Revisit the traceroute example and explain at which OSI layer each \"hop\" in the table is occurring." } }
+        { "prompt": { "uz": "`traceroute` misolidagi jadvalni qayta ko'rib chiqing va har bir qatordagi \"sakrash\" (hop) OSI modelining qaysi qatlamida sodir bo'layotganini tushuntiring.", "en": "Revisit the traceroute example and explain at which OSI layer each \"hop\" in the table is occurring." } },
+        { "prompt": { "uz": "Nega checksum va parity bit ikkalasi ham ba'zi xato turlarini \"o'tkazib yuborishi\" mumkin, lekin CRC ancha ishonchli hisoblanadi? O'z so'zlaringiz bilan tushuntiring.", "en": "Why can both checksum and parity bit \"miss\" certain kinds of errors, while CRC is considered much more reliable? Explain in your own words." }, "hint": { "uz": "Ikkita bit bir vaqtda o'zgarganda parity nima uchun ishlamasligini o'ylab ko'ring.", "en": "Think about why parity fails when exactly two bits flip at the same time." } }
       ],
       "quiz": [
         {
@@ -121,6 +140,17 @@
           ],
           "correct": 1,
           "explanation": { "uz": "TCP/IP modeli soddalashtirilgan bo'lgani uchun OSI ning seans, taqdimot va amaliy qatlamlarini (5, 6, 7) bitta \"Amaliy qatlam\"ga birlashtiradi.", "en": "Because the TCP/IP model is simplified, it merges OSI's session, presentation, and application layers (5, 6, 7) into a single \"Application layer.\"" }
+        },
+        {
+          "q": { "uz": "Quyidagi xatolik aniqlash usullaridan qaysi biri burst (ketma-ket) xatolarni eng ishonchli aniqlaydi?", "en": "Which of the following error-detection methods most reliably catches burst (consecutive) errors?" },
+          "options": [
+            { "uz": "Juftlik biti (parity bit)", "en": "Parity bit" },
+            { "uz": "CRC (Cyclic Redundancy Check)", "en": "CRC (Cyclic Redundancy Check)" },
+            { "uz": "Faqat sarlavhani o'chirish", "en": "Simply discarding the header" },
+            { "uz": "IP manzilni tekshirish", "en": "Checking the IP address" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "CRC ma'lumotni generator ko'phadga bo'lib qoldiqni tekshirgani uchun parity va checksumga qaraganda ketma-ket (burst) xatolarni ancha ishonchliroq aniqlaydi, shuning uchun Ethernet kabi texnologiyalarda ishlatiladi.", "en": "Because CRC divides the data by a generator polynomial and checks the remainder, it catches burst errors far more reliably than parity or checksum, which is why it's used in technologies like Ethernet." }
         }
       ]
     },
@@ -790,6 +820,300 @@
           ],
           "correct": 1,
           "explanation": { "uz": "accept() shu mijoz bilan alohida muloqot qilish uchun yangi soket qaytaradi, asosiy tinglovchi soket esa yopilmasdan yangi mijozlarni kutishda davom etadi.", "en": "accept() returns a new socket dedicated to that client, while the original listening socket remains open and keeps waiting for further clients." }
+        }
+      ]
+    },
+
+    {
+      "id": "networks-08-arp-and-devices",
+      "title": { "uz": "ARP protokoli va tarmoq qurilmalari", "en": "The ARP Protocol and Network Devices" },
+      "summary": {
+        "uz": "IP manzil qanday qilib MAC manzilga aylantirilishini (ARP) va hub, svitch, ko'prik, marshrutizator, shlyuz kabi asosiy tarmoq qurilmalari qaysi OSI qatlamida ishlashini ko'rib chiqamiz.",
+        "en": "How an IP address gets translated into a MAC address (ARP), and which OSI layer core network devices — hubs, switches, bridges, routers, and gateways — actually operate at."
+      },
+      "blocks": [
+        { "type": "p", "text": {
+          "uz": "Oldingi darslarda ko'rganimizdek, IP manzil qurilmani **tarmoq qatlamida** aniqlaydi. Ammo ma'lumot jismonan uzatilishidan oldin, kanal qatlamida har bir ramka (frame) mahalliy segmentdagi aniq qurilmaning **MAC manzili**ga yo'llanishi kerak — MAC manzil tarmoq kartasiga zavodda o'rnatilgan, 48 bitli noyob identifikator (masalan, `3c:22:fb:aa:11:9e`). Savol tug'iladi: kompyuter \"192.168.1.5 manzilidagi qurilmaning MAC manzili nima?\" degan savolga qanday javob topadi? Aynan shu vazifani **ARP (Address Resolution Protocol)** bajaradi.",
+          "en": "As we saw in earlier lessons, an IP address identifies a device at the **network layer**. But before data can be physically transmitted, the data link layer needs to address each frame to the exact device's **MAC address** on the local segment — a 48-bit identifier burned into the network card at the factory (e.g., `3c:22:fb:aa:11:9e`). So how does a computer answer the question \"what is the MAC address of the device at 192.168.1.5\"? That's exactly the job of **ARP (Address Resolution Protocol)**."
+        }},
+        { "type": "h3", "text": { "uz": "ARP qanday ishlaydi: qadam-baqadam", "en": "How ARP works, step by step" } },
+        { "type": "ol", "items": [
+          { "uz": "Qurilma avval o'zining **ARP keshi**ni tekshiradi — agar shu IP manzil uchun MAC manzil allaqachon ma'lum bo'lsa, so'rov shu yerda tugaydi.", "en": "The device first checks its own **ARP cache** — if the MAC address for that IP is already known, the lookup ends right here." },
+          { "uz": "Agar keshda topilmasa, qurilma butun mahalliy tarmoqqa **broadcast** ARP so'rovi yuboradi: \"192.168.1.5 manzili kimga tegishli? MAC manzilingizni menga (192.168.1.10, MAC AA:AA...) yuboring\".", "en": "If it's not cached, the device sends an ARP request as a **broadcast** to the whole local network: \"who has 192.168.1.5? Tell 192.168.1.10 (MAC AA:AA...) your MAC address.\"" },
+          { "uz": "Faqat shu IP manzilga ega qurilma javob beradi — u to'g'ridan-to'g'ri (unicast) ARP javobini yuboradi: \"192.168.1.5 mening MAC manzilim BB:BB:...\".", "en": "Only the device owning that IP address responds — it sends a direct (unicast) ARP reply: \"192.168.1.5 is at MAC BB:BB:...\"" },
+          { "uz": "So'rovchi qurilma javobni o'z ARP keshiga saqlaydi (odatda bir necha daqiqadan bir necha soatgacha) va endi ramkani to'g'ridan-to'g'ri o'sha MAC manzilga yo'naltiradi.", "en": "The requesting device stores the answer in its ARP cache (typically for a few minutes to a few hours) and now addresses the frame directly to that MAC address." }
+        ]},
+        { "type": "code", "code": "$ arp -a\n\nInternet manzil       MAC manzil            Turi\n192.168.1.1           aa:bb:cc:00:11:22     dinamik\n192.168.1.5           bb:cc:dd:33:44:55     dinamik\n192.168.1.10          (bu qurilmaning o'zi) --\n\n# ARP so'rov/javob (soddalashtirilgan):\n# Broadcast:  \"Kim 192.168.1.5? MAC manzilini 192.168.1.10 ga yubor\"\n# Unicast:    \"192.168.1.5 -- MAC manzilim bb:cc:dd:33:44:55\"" },
+        { "type": "callout", "variant": "warning", "title": { "uz": "ARP spoofing", "en": "ARP spoofing" }, "text": {
+          "uz": "ARP so'rovlari hech qanday autentifikatsiyasiz, ochiq broadcast tarzida yuborilgani uchun, tarmoqdagi zararli qurilma soxta ARP javoblari yuborib \"men shu IP manzilman\" deb yolg'on gapirishi mumkin — bu **ARP spoofing** yoki **ARP poisoning** deb ataladi va odatda Man-in-the-Middle (MITM) hujumining birinchi bosqichi hisoblanadi (bu haqda \"Tarmoq xavfsizligi asoslari\" darsida to'liqroq o'qigan edik).",
+          "en": "Because ARP requests are broadcast openly with no authentication, a malicious device on the network can send forged ARP replies falsely claiming \"I am that IP address\" — this is called **ARP spoofing** (or **ARP poisoning**) and is typically the first step of a Man-in-the-Middle (MITM) attack, which we covered in the \"Network Security Basics\" lesson." }
+        },
+        { "type": "h3", "text": { "uz": "Tarmoq qurilmalari va ular ishlaydigan OSI qatlami", "en": "Network devices and the OSI layer they operate at" } },
+        { "type": "p", "text": {
+          "uz": "Har xil fizik qurilma OSI modelining turli qatlamida \"qaror qabul qiladi\" — bu ularning nimani \"ko'ra olishi\"ga bog'liq:",
+          "en": "Different physical devices \"make decisions\" at different OSI layers — this depends on what they're able to \"see\":"
+        }},
+        { "type": "table", "headers": { "uz": ["Qurilma", "OSI qatlami", "Vazifasi"], "en": ["Device", "OSI layer", "Function"] }, "rows": [
+          { "uz": ["Hub", "1 — Jismoniy", "Signalni barcha portlarga qayta uzatadi (yo'naltirmaydi); trafik to'qnashuvi (collision)ni oshiradi"], "en": ["Hub", "1 — Physical", "Repeats the signal out to every port (no addressing); increases collisions"] },
+          { "uz": ["Ko'prik (bridge)", "2 — Kanal", "MAC manzillar asosida ikkita segmentni bog'laydi va filtrlaydi"], "en": ["Bridge", "2 — Data Link", "Connects and filters two segments based on MAC addresses"] },
+          { "uz": ["Svitch (switch)", "2 — Kanal", "Har bir portdagi qurilmaning MAC manzilini \"o'rganadi\" va ma'lumotni faqat kerakli portga yuboradi"], "en": ["Switch", "2 — Data Link", "\"Learns\" each port's device MAC address and forwards data only to the relevant port"] },
+          { "uz": ["Marshrutizator (router)", "3 — Tarmoq", "IP manzillar asosida paketlarni bir tarmoqdan boshqasiga yo'naltiradi"], "en": ["Router", "3 — Network", "Forwards packets from one network to another based on IP addresses"] },
+          { "uz": ["Shlyuz (gateway)", "Istalgan qatlam", "Ikki turli protokoldagi tarmoqni bog'laydi, ma'lumotni bir formatdan ikkinchisiga \"tarjima\" qiladi"], "en": ["Gateway", "Any layer", "Connects two networks using different protocols, \"translating\" data from one format to another"] }
+        ]},
+        { "type": "p", "text": {
+          "uz": "Amaliy farqni tushunish uchun: **hub** — bu \"karnaylashtirilgan\" qurilma, u kelgan signalni har bir portga ko'r-ko'rona takrorlaydi, shu sababli barcha ulangan qurilmalar bir xil \"to'qnashuv domeni (collision domain)\"da bo'ladi. **Svitch** esa aqlliroq: u qaysi MAC manzil qaysi portda ekanligini eslab qoladi (xuddi kichik ARP kabi jadval — **MAC jadvali**) va ma'lumotni faqat kerakli portga yuboradi, shu bilan tarmoqni tezlashtiradi va xavfsizlikni oshiradi. **Router** esa butunlay boshqa masshtabda ishlaydi — u alohida tarmoqlarni (masalan, uy tarmog'ini internetga) bog'laydi va IP manzillarga qarab yo'l tanlaydi.",
+          "en": "To see the practical difference: a **hub** is a \"dumb\" device that blindly repeats an incoming signal out every port, so all connected devices share the same \"collision domain.\" A **switch** is smarter: it remembers which MAC address lives on which port (a small table, much like ARP, called the **MAC address table**) and forwards data only to the port that needs it, speeding up the network and improving security. A **router** operates at a completely different scale — it connects separate networks (e.g., a home network to the internet) and chooses paths based on IP addresses."
+        }}
+      ],
+      "keyTerms": [
+        { "term": { "uz": "ARP", "en": "ARP" }, "definition": { "uz": "IP manzilni mahalliy tarmoqdagi tegishli MAC manzilga bog'laydigan protokol.", "en": "The protocol that maps an IP address to its corresponding MAC address on the local network." } },
+        { "term": { "uz": "MAC manzil", "en": "MAC address" }, "definition": { "uz": "Tarmoq kartasiga zavodda o'rnatilgan, 48 bitli noyob apparat identifikatori.", "en": "A unique 48-bit hardware identifier burned into a network card at the factory." } },
+        { "term": { "uz": "ARP keshi", "en": "ARP cache" }, "definition": { "uz": "Qurilma tomonidan yaqinda topilgan IP-MAC juftliklarini vaqtincha saqlaydigan jadval.", "en": "A table where a device temporarily stores recently resolved IP-to-MAC address pairs." } },
+        { "term": { "uz": "ARP spoofing", "en": "ARP spoofing" }, "definition": { "uz": "Hujumchi soxta ARP javoblari yuborib, o'zini boshqa qurilma sifatida ko'rsatishi orqali amalga oshiriladigan hujum turi.", "en": "An attack in which an attacker sends forged ARP replies to impersonate another device on the network." } },
+        { "term": { "uz": "Svitch", "en": "Switch" }, "definition": { "uz": "MAC manzillarni o'rganib, ma'lumotni faqat kerakli portga yo'naltiradigan kanal qatlami qurilmasi.", "en": "A data-link-layer device that learns MAC addresses and forwards data only to the port that needs it." } },
+        { "term": { "uz": "Shlyuz (gateway)", "en": "Gateway" }, "definition": { "uz": "Turli protokollardagi ikki tarmoqni bog'lab, ma'lumotni bir formatdan ikkinchisiga o'giruvchi qurilma.", "en": "A device that connects two networks using different protocols, translating data between formats." } }
+      ],
+      "exercises": [
+        { "prompt": { "uz": "ARP so'rovi nima uchun broadcast (barcha qurilmalarga) tarzida yuboriladi, unicast emas? O'z so'zlaringiz bilan tushuntiring.", "en": "Why is an ARP request sent as a broadcast (to all devices) rather than as a unicast? Explain in your own words." }, "hint": { "uz": "So'rovchi qurilma kimning IP manzili kerak ekanini biladi, lekin kimning MAC manzili ekanini bilmaydi.", "en": "The requesting device knows which IP it needs, but not yet whose MAC address that is." } },
+        { "prompt": { "uz": "Uy tarmog'ida 8 portli hub o'rniga 8 portli svitch ishlatish nima uchun tezlik va xavfsizlik jihatidan afzalroq? Ikkita sabab yozing.", "en": "Why is using an 8-port switch instead of an 8-port hub in a home network better for speed and security? Write down two reasons." } },
+        { "prompt": { "uz": "Router va gateway o'rtasidagi farqni misol bilan tushuntiring — nega har bir router aslida bir turdagi gateway deb hisoblanishi mumkin?", "en": "Explain the difference between a router and a gateway with an example — why can every router be considered a kind of gateway?" } }
+      ],
+      "quiz": [
+        {
+          "q": { "uz": "ARP protokolining asosiy vazifasi nima?", "en": "What is ARP's main job?" },
+          "options": [
+            { "uz": "Domen nomini IP manzilga aylantirish", "en": "Translating a domain name to an IP address" },
+            { "uz": "IP manzilni mahalliy tarmoqdagi MAC manzilga bog'lash", "en": "Mapping an IP address to a MAC address on the local network" },
+            { "uz": "Ma'lumotni shifrlash", "en": "Encrypting data" },
+            { "uz": "TCP ulanishini o'rnatish", "en": "Establishing a TCP connection" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "ARP mahalliy tarmoq ichida IP manzilni tegishli qurilmaning MAC manziliga bog'laydi, bu esa kanal qatlamida ramkani to'g'ri manzilga yo'naltirish uchun zarur.", "en": "ARP maps an IP address to the corresponding device's MAC address within the local network, which is needed to address a frame correctly at the data link layer." }
+        },
+        {
+          "q": { "uz": "Quyidagilardan qaysi biri OSI modelining 2-qatlamida (kanal) ishlaydi?", "en": "Which of the following operates at OSI layer 2 (Data Link)?" },
+          "options": [ { "uz": "Hub", "en": "Hub" }, { "uz": "Svitch", "en": "Switch" }, { "uz": "Router", "en": "Router" }, { "uz": "DNS server", "en": "DNS server" } ],
+          "correct": 1,
+          "explanation": { "uz": "Svitch MAC manzillar asosida ishlaydigan kanal qatlami (2-qatlam) qurilmasi; hub 1-qatlamda, router esa 3-qatlamda ishlaydi.", "en": "A switch is a data-link-layer (layer 2) device that operates based on MAC addresses; a hub works at layer 1, and a router at layer 3." }
+        },
+        {
+          "q": { "uz": "Hub bilan svitch orasidagi asosiy farq nima?", "en": "What is the main difference between a hub and a switch?" },
+          "options": [
+            { "uz": "Hub MAC manzillarni o'rganib, faqat kerakli portga yuboradi, svitch esa hammasiga yuboradi", "en": "A hub learns MAC addresses and forwards only to the needed port, while a switch broadcasts to all" },
+            { "uz": "Svitch MAC manzillarni o'rganib, faqat kerakli portga yuboradi, hub esa signalni barcha portlarga takrorlaydi", "en": "A switch learns MAC addresses and forwards only to the needed port, while a hub repeats the signal to all ports" },
+            { "uz": "Ular bir xil qurilma, faqat nomi farq qiladi", "en": "They are the same device, only the name differs" },
+            { "uz": "Hub faqat optik tolada ishlaydi", "en": "A hub only works over fiber optics" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "Svitch har bir portdagi MAC manzilni o'rganib, ma'lumotni faqat tegishli portga yo'naltiradi; hub esa signalni ayirmasdan barcha portlarga takrorlaydi.", "en": "A switch learns which MAC address is on each port and forwards data only to the relevant one; a hub blindly repeats the signal to every port." }
+        },
+        {
+          "q": { "uz": "ARP spoofing odatda qaysi hujum turining birinchi bosqichi hisoblanadi?", "en": "ARP spoofing is typically the first stage of which kind of attack?" },
+          "options": [
+            { "uz": "DDoS", "en": "DDoS" },
+            { "uz": "Man-in-the-Middle (MITM)", "en": "Man-in-the-Middle (MITM)" },
+            { "uz": "SQL in'ektsiyasi", "en": "SQL injection" },
+            { "uz": "Fishing", "en": "Phishing" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "ARP spoofing orqali hujumchi tarmoqdagi trafikni o'ziga yo'naltiradi va shu bilan MITM hujumining zaminini yaratadi.", "en": "Through ARP spoofing, an attacker redirects local network traffic to themselves, laying the groundwork for a MITM attack." }
+        }
+      ]
+    },
+
+    {
+      "id": "networks-09-routing-protocols",
+      "title": { "uz": "Marshrutlash algoritmlari va protokollari", "en": "Routing Algorithms and Protocols" },
+      "summary": {
+        "uz": "Marshrutizatorlar paket qaysi yo'l bilan yuborilishini qanday hal qilishini — marshrutlash jadvallari, statik/dinamik marshrutlash, masofa-vektor va havola holati algoritmlari, hamda RIP/OSPF/BGP protokollarini ko'rib chiqamiz.",
+        "en": "How routers decide which path a packet should take — routing tables, static vs. dynamic routing, distance-vector and link-state algorithms, and the RIP, OSPF, and BGP protocols."
+      },
+      "blocks": [
+        { "type": "p", "text": {
+          "uz": "`traceroute` misolida ko'rganimizdek, internetdagi ikki nuqta orasida ma'lumot ko'plab marshrutizatorlar (routerlar) orqali o'tadi. Har bir marshrutizator o'zining **marshrutlash jadvali (routing table)**ga ega — bu jadval \"quyidagi tarmoqqa yetib borish uchun paketni qaysi keyingi qurilmaga (next hop) yuborish kerak\" degan qoidalarni saqlaydi. Savol shu: bu jadval qanday to'ldiriladi va yangilanadi?",
+          "en": "As we saw with `traceroute`, data traveling between two points on the internet passes through many routers. Each router keeps its own **routing table** — a set of rules for \"to reach this network, send the packet to this next device (next hop).\" The question is: how does this table get filled in and kept up to date?"
+        }},
+        { "type": "h3", "text": { "uz": "Statik va dinamik marshrutlash", "en": "Static vs. dynamic routing" } },
+        { "type": "ul", "items": [
+          { "uz": "**Statik marshrutlash** — administrator marshrutlarni qo'lda, doimiy sifatida kiritadi. Kichik, deyarli o'zgarmaydigan tarmoqlar uchun oddiy va bashorat qilinadigan, ammo tarmoq katta bo'lsa yoki tez-tez o'zgarsa, qo'lda boshqarish imkonsiz bo'lib qoladi.", "en": "**Static routing** — an administrator manually enters fixed routes. Simple and predictable for small, rarely-changing networks, but becomes unmanageable by hand as a network grows or changes often." },
+          { "uz": "**Dinamik marshrutlash** — marshrutizatorlar bir-biri bilan maxsus protokollar orqali muntazam ma'lumot almashadi va marshrutlash jadvalini avtomatik yangilaydi. Bu tarmoqdagi uzilishlarga (masalan, bitta kanal ishdan chiqsa) avtomatik moslashish imkonini beradi.", "en": "**Dynamic routing** — routers regularly exchange information with each other through dedicated protocols and update their routing tables automatically. This lets the network adapt automatically to failures (e.g., if one link goes down)." }
+        ]},
+        { "type": "h3", "text": { "uz": "Ikki asosiy dinamik marshrutlash algoritmi", "en": "Two core dynamic routing algorithm families" } },
+        { "type": "p", "text": {
+          "uz": "Dinamik marshrutlash algoritmlari asosan ikki katta oilaga bo'linadi:",
+          "en": "Dynamic routing algorithms fall mainly into two large families:"
+        }},
+        { "type": "ul", "items": [
+          { "uz": "**Masofa-vektor (distance-vector)** — har bir router faqat o'zining to'g'ridan-to'g'ri qo'shnilariga o'z marshrutlash jadvalini (\"men bu tarmoqqa n ta sakrashda yetib boraman\") yuboradi. Bu ba'zan \"mish-mish orqali marshrutlash\" deb hazil qilinadi — router butun tarmoq xaritasini emas, faqat qo'shnisi aytgan \"masofa\"ni biladi. Sodda, lekin katta tarmoqlarda sekin yaqinlashadi (convergence) va \"count-to-infinity\" degan muammoga duch kelishi mumkin.", "en": "**Distance-vector** — each router only tells its direct neighbors its own routing table (\"I can reach this network in n hops\"). This is sometimes jokingly called \"routing by rumor\" — a router never sees the whole network map, only the \"distance\" its neighbor reports. Simple, but converges slowly on large networks and can suffer from the \"count-to-infinity\" problem." },
+          { "uz": "**Havola holati (link-state)** — har bir router o'zining to'g'ridan-to'g'ri ulanishlari haqidagi ma'lumotni butun tarmoqqa \"tarqatadi\" (flooding), shu bilan har bir router butun tarmoq topologiyasining to'liq xaritasini quradi va Dijkstra algoritmi yordamida eng qisqa yo'lni hisoblaydi. Ancha tezroq yaqinlashadi, lekin ko'proq xotira va hisoblash quvvati talab qiladi.", "en": "**Link-state** — each router \"floods\" information about its own direct connections to the entire network, so every router builds a complete map of the network's topology and computes the shortest path using Dijkstra's algorithm. Converges much faster, but needs more memory and computing power." }
+        ]},
+        { "type": "table", "headers": { "uz": ["Xususiyat", "Masofa-vektor", "Havola holati"], "en": ["Feature", "Distance-vector", "Link-state"] }, "rows": [
+          { "uz": ["Router nimani biladi", "Faqat qo'shnisining masofasi", "Butun tarmoq topologiyasi"], "en": ["What a router knows", "Only its neighbor's distance", "The entire network topology"] },
+          { "uz": ["Algoritm", "Bellman-Ford", "Dijkstra"], "en": ["Algorithm", "Bellman-Ford", "Dijkstra"] },
+          { "uz": ["Yaqinlashish tezligi", "Sekinroq", "Tezroq"], "en": ["Convergence speed", "Slower", "Faster"] },
+          { "uz": ["Misol protokol", "RIP", "OSPF"], "en": ["Example protocol", "RIP", "OSPF"] }
+        ]},
+        { "type": "h3", "text": { "uz": "Amaliyotdagi protokollar: RIP, OSPF, BGP", "en": "Real-world protocols: RIP, OSPF, and BGP" } },
+        { "type": "table", "headers": { "uz": ["Protokol", "Turi", "Qo'llanilish sohasi"], "en": ["Protocol", "Type", "Where it's used"] }, "rows": [
+          { "uz": ["RIP (Routing Information Protocol)", "Masofa-vektor, ichki (IGP)", "Kichik tarmoqlar; metrikasi — sakrashlar soni (max 15)"], "en": ["RIP (Routing Information Protocol)", "Distance-vector, interior (IGP)", "Small networks; metric is hop count (max 15)"] },
+          { "uz": ["OSPF (Open Shortest Path First)", "Havola holati, ichki (IGP)", "Yirik korporativ tarmoqlar; metrikasi — kanal \"narxi\" (cost)"], "en": ["OSPF (Open Shortest Path First)", "Link-state, interior (IGP)", "Large enterprise networks; metric is link \"cost\""] },
+          { "uz": ["BGP (Border Gateway Protocol)", "Yo'l-vektor, tashqi (EGP)", "Internetning \"orqa ustuni\" — mustaqil tizimlar (ISP) orasida"], "en": ["BGP (Border Gateway Protocol)", "Path-vector, exterior (EGP)", "The internet's \"backbone\" — between autonomous systems (ISPs)"] }
+        ]},
+        { "type": "callout", "variant": "note", "title": { "uz": "Mustaqil tizim (Autonomous System)", "en": "Autonomous System" }, "text": {
+          "uz": "Internet aslida yagona tarmoq emas — u minglab **mustaqil tizimlar (Autonomous System, AS)** dan tashkil topgan, har biri bitta tashkilot (masalan, bitta internet provayderi yoki yirik kompaniya) tomonidan boshqariladi va o'ziga xos noyob AS raqamiga ega. RIP va OSPF kabi protokollar bitta AS *ichida* ishlatiladi (shu sababli ular IGP — Interior Gateway Protocol deb ataladi), BGP esa aynan turli AS'lar *o'rtasida* marshrutlarni kelishib olish uchun ishlatiladi (EGP — Exterior Gateway Protocol).",
+          "en": "The internet isn't really one single network — it's made up of thousands of **Autonomous Systems (AS)**, each managed by one organization (say, an ISP or a large company) and identified by its own unique AS number. Protocols like RIP and OSPF operate *within* a single AS (hence they're called IGP — Interior Gateway Protocol), while BGP is specifically used to negotiate routes *between* different ASes (EGP — Exterior Gateway Protocol)."
+        }}
+      ],
+      "keyTerms": [
+        { "term": { "uz": "Marshrutlash jadvali", "en": "Routing table" }, "definition": { "uz": "Router ichida saqlanadigan, qaysi tarmoqqa qaysi keyingi qurilma (next hop) orqali yetib borish kerakligini ko'rsatuvchi jadval.", "en": "A table stored on a router indicating which next hop to use to reach each destination network." } },
+        { "term": { "uz": "Statik marshrutlash", "en": "Static routing" }, "definition": { "uz": "Marshrutlarning administrator tomonidan qo'lda, o'zgarmas holda kiritilishi.", "en": "Routes entered manually and fixed in place by an administrator." } },
+        { "term": { "uz": "Dinamik marshrutlash", "en": "Dynamic routing" }, "definition": { "uz": "Routerlarning bir-biri bilan ma'lumot almashib, marshrutlash jadvalini avtomatik yangilashi.", "en": "Routers automatically updating their routing tables by exchanging information with each other." } },
+        { "term": { "uz": "Masofa-vektor algoritmi", "en": "Distance-vector algorithm" }, "definition": { "uz": "Har bir router faqat qo'shnisiga o'z marshrut jadvalini yuboradigan, butun topologiyani bilmaydigan marshrutlash usuli.", "en": "A routing method where each router only shares its own table with neighbors, never seeing the full topology." } },
+        { "term": { "uz": "Havola holati algoritmi", "en": "Link-state algorithm" }, "definition": { "uz": "Har bir router butun tarmoq topologiyasining xaritasini qurib, Dijkstra algoritmi bilan eng qisqa yo'lni hisoblaydigan marshrutlash usuli.", "en": "A routing method where every router builds a full map of the network topology and computes shortest paths with Dijkstra's algorithm." } },
+        { "term": { "uz": "Mustaqil tizim (AS)", "en": "Autonomous System (AS)" }, "definition": { "uz": "Bitta tashkilot tomonidan boshqariladigan va o'ziga xos AS raqamiga ega tarmoqlar to'plami.", "en": "A collection of networks managed by a single organization, identified by its own AS number." } },
+        { "term": { "uz": "BGP", "en": "BGP" }, "definition": { "uz": "Mustaqil tizimlar orasida marshrutlarni kelishib olish uchun ishlatiladigan, internetning \"orqa ustuni\" hisoblangan protokol.", "en": "The protocol used to negotiate routes between autonomous systems — the internet's routing \"backbone.\"" } }
+      ],
+      "exercises": [
+        { "prompt": { "uz": "Nega kichik ofis tarmog'i uchun statik marshrutlash yetarli bo'lishi mumkin-u, lekin yirik internet provayderi uchun bu imkonsiz? Sabablarini yozing.", "en": "Why might static routing be sufficient for a small office network, yet impossible for a large ISP? Write down your reasoning." } },
+        { "prompt": { "uz": "\"Masofa-vektor\" algoritmini nega \"mish-mish orqali marshrutlash\" deb hazil qilishadi? Havola holati algoritmi bilan solishtirib tushuntiring.", "en": "Why is the distance-vector algorithm jokingly called \"routing by rumor\"? Explain by comparing it with the link-state algorithm." }, "hint": { "uz": "Router qo'shnisining \"aytganiga\" ishonadimi yoki o'zi butun xaritani ko'radimi?", "en": "Does a router trust what its neighbor \"says,\" or does it see the whole map itself?" } },
+        { "prompt": { "uz": "RIP, OSPF va BGP dan qaysi biri sizning uy routeringiz bilan sizning internet provayderingiz orasida emas, balki sizning provayderingiz bilan boshqa provayderlar orasida ishlatiladi? Nega?", "en": "Which of RIP, OSPF, and BGP is used not between your home router and your ISP, but between your ISP and other ISPs? Why?" } }
+      ],
+      "quiz": [
+        {
+          "q": { "uz": "Marshrutlash jadvalining asosiy vazifasi nima?", "en": "What is the main purpose of a routing table?" },
+          "options": [
+            { "uz": "Domen nomlarini saqlash", "en": "Storing domain names" },
+            { "uz": "Qaysi tarmoqqa qaysi keyingi qurilma orqali yetib borish kerakligini ko'rsatish", "en": "Indicating which next hop to use to reach each destination network" },
+            { "uz": "Foydalanuvchi parollarini saqlash", "en": "Storing user passwords" },
+            { "uz": "Veb-sahifalarni keshlash", "en": "Caching web pages" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "Marshrutlash jadvali har bir manzil tarmoq uchun paketni qaysi keyingi qurilmaga (next hop) yuborish kerakligini ko'rsatadi.", "en": "A routing table indicates, for each destination network, which next hop a packet should be sent to." }
+        },
+        {
+          "q": { "uz": "Distance-vector va link-state algoritmlari orasidagi asosiy farq nima?", "en": "What is the key difference between distance-vector and link-state algorithms?" },
+          "options": [
+            { "uz": "Distance-vector butun topologiyani biladi, link-state faqat qo'shnisini biladi", "en": "Distance-vector knows the whole topology, link-state only knows its neighbor" },
+            { "uz": "Link-state har bir router butun tarmoq xaritasini quradi, distance-vector esa faqat qo'shnisidan ma'lumot oladi", "en": "In link-state, every router builds a full network map, while distance-vector only gets information from its neighbor" },
+            { "uz": "Ikkalasi ham bir xil ishlaydi", "en": "They work identically" },
+            { "uz": "Distance-vector faqat UDP ustida ishlaydi", "en": "Distance-vector only runs over UDP" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "Link-state algoritmida har bir router butun tarmoq topologiyasi xaritasini quradi (Dijkstra bilan), distance-vector esa faqat qo'shnisi aytgan masofaga tayanadi.", "en": "In link-state, every router builds a map of the entire topology (using Dijkstra); distance-vector only relies on the distance its neighbor reports." }
+        },
+        {
+          "q": { "uz": "RIP protokoli qaysi turdagi algoritmga asoslangan?", "en": "Which algorithm family is RIP based on?" },
+          "options": [ { "uz": "Link-state", "en": "Link-state" }, { "uz": "Distance-vector", "en": "Distance-vector" }, { "uz": "Path-vector", "en": "Path-vector" }, { "uz": "Hech biriga", "en": "None of these" } ],
+          "correct": 1,
+          "explanation": { "uz": "RIP (Routing Information Protocol) — sakrashlar soniga asoslangan klassik distance-vector protokoli.", "en": "RIP (Routing Information Protocol) is a classic distance-vector protocol based on hop count." }
+        },
+        {
+          "q": { "uz": "BGP qaysi darajada ishlaydi?", "en": "At what level does BGP operate?" },
+          "options": [
+            { "uz": "Faqat bitta uy tarmog'i ichida", "en": "Only within a single home network" },
+            { "uz": "Mustaqil tizimlar (masalan, ISP'lar) orasida", "en": "Between autonomous systems (e.g., ISPs)" },
+            { "uz": "Faqat DNS serverlari orasida", "en": "Only between DNS servers" },
+            { "uz": "Faqat bitta xonadagi qurilmalar orasida", "en": "Only between devices in a single room" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "BGP — tashqi shlyuz protokoli (EGP) bo'lib, turli mustaqil tizimlar (masalan, turli internet provayderlari) orasida marshrutlarni kelishib olish uchun ishlatiladi.", "en": "BGP is an exterior gateway protocol (EGP) used to negotiate routes between different autonomous systems, such as different ISPs." }
+        }
+      ]
+    },
+
+    {
+      "id": "networks-10-application-protocols",
+      "title": { "uz": "Boshqa amaliy qatlam protokollari: FTP va elektron pochta", "en": "Other Application-Layer Protocols: FTP and Email" },
+      "summary": {
+        "uz": "HTTP va DNS dan tashqari, fayl uzatish uchun ishlatiladigan FTP hamda elektron pochtani yuborish va olish uchun ishlatiladigan SMTP, POP3 va IMAP protokollarini o'rganamiz.",
+        "en": "Beyond HTTP and DNS, we look at FTP for file transfer, and the SMTP, POP3, and IMAP protocols used to send and retrieve email."
+      },
+      "blocks": [
+        { "type": "p", "text": {
+          "uz": "HTTP va DNS — eng ko'p uchraydigan amaliy qatlam protokollari, lekin internet ular bilan cheklanmaydi. Fayllarni serverga yuklash yoki serverdan yuklab olish, hamda elektron pochta yuborish va qabul qilish uchun butunlay boshqa, ixtisoslashgan protokollar ishlatiladi.",
+          "en": "HTTP and DNS are the most commonly encountered application-layer protocols, but the internet doesn't stop there. Uploading and downloading files to/from a server, and sending and receiving email, rely on entirely different, specialized protocols."
+        }},
+        { "type": "h3", "text": { "uz": "FTP: fayl uzatish protokoli", "en": "FTP: the File Transfer Protocol" } },
+        { "type": "p", "text": {
+          "uz": "**FTP (File Transfer Protocol)** — klient va server orasida fayllarni yuklash (upload) va yuklab olish (download) uchun mo'ljallangan amaliy qatlam protokoli. HTTP'dan farqli o'laroq, FTP odatda **ikkita alohida ulanish** ishlatadi: **boshqaruv ulanishi (control connection, 21-port)** — buyruqlar (fayl ro'yxatini olish, papkani almashtirish) uchun, va **ma'lumot ulanishi (data connection, 20-port yoki dinamik port)** — aynan faylning o'zi uzatiladigan ulanish. Bu ikki ulanishni ajratish katta fayllarni uzatish davomida ham buyruqlar kanalini \"band\" qilib qo'ymaslik imkonini beradi.",
+          "en": "**FTP (File Transfer Protocol)** is an application-layer protocol for uploading and downloading files between a client and a server. Unlike HTTP, FTP typically uses **two separate connections**: a **control connection** (port 21) for commands (listing files, changing directories), and a **data connection** (port 20, or a dynamic port) over which the actual file is transferred. Splitting these two lets the command channel stay free even while a large file transfer is in progress."
+        }},
+        { "type": "callout", "variant": "note", "title": { "uz": "FTP bugungi kunda", "en": "FTP today" }, "text": {
+          "uz": "FTP ma'lumotni shifrlamasdan (ochiq matn holida) uzatadi, shu sababli u ko'pincha **FTPS** (FTP ustiga TLS qo'shilgan) yoki **SFTP** (SSH orqali ishlaydigan, butunlay boshqa protokol) bilan almashtiriladi. Ko'plab veb-saytlar esa endi oddiy fayl yuklash uchun HTTP(S) orqali ishlaydigan API'lardan foydalanadi.",
+          "en": "FTP transmits data unencrypted (in plaintext), which is why it's often replaced by **FTPS** (FTP with TLS added) or **SFTP** (a completely different protocol that runs over SSH). Many websites now use HTTP(S)-based APIs for simple file uploads instead."
+        }},
+        { "type": "h3", "text": { "uz": "Elektron pochta qanday ishlaydi: SMTP, POP3 va IMAP", "en": "How email works: SMTP, POP3, and IMAP" } },
+        { "type": "p", "text": {
+          "uz": "Elektron pochta tizimi ikkita mustaqil vazifani ajratadi: **xat yuborish** va **xatlarni olish/o'qish**. Buni oddiy pochta bo'limi bilan solishtirish mumkin: xatni jo'natish uchun bir xizmat (SMTP), qutingizdan xatlarni olib kelish uchun esa boshqa xizmat (POP3 yoki IMAP) ishlatiladi.",
+          "en": "The email system separates two independent jobs: **sending** mail and **retrieving/reading** mail. Think of it like the postal system: one service handles dispatching a letter (SMTP), while a different service handles fetching letters from your mailbox (POP3 or IMAP)."
+        }},
+        { "type": "ul", "items": [
+          { "uz": "**SMTP (Simple Mail Transfer Protocol, 25/587-port)** — xatni jo'natuvchi mail-serverdan qabul qiluvchi mail-serverga \"itarib\" yuboradi. Faqat yuborish uchun ishlatiladi — u pochta qutingizdagi xatlarni o'qish uchun mos emas.", "en": "**SMTP (Simple Mail Transfer Protocol, port 25/587)** — pushes a message from the sender's mail server to the recipient's mail server. It's used only for sending — it's not designed for reading mail already in your mailbox." },
+          { "uz": "**POP3 (Post Office Protocol v3, 110-port)** — xatlarni serverdan bitta qurilmaga yuklab oladi va odatda serverdan o'chirib tashlaydi. Bu \"oflayn\" foydalanish uchun qulay, ammo bir nechta qurilmadan (telefon + kompyuter) foydalansangiz, xatlar sinxronlashmaydi.", "en": "**POP3 (Post Office Protocol v3, port 110)** — downloads mail from the server onto a single device and typically deletes it from the server afterward. Convenient for offline use, but if you check mail from multiple devices (phone + computer), messages won't stay in sync." },
+          { "uz": "**IMAP (Internet Message Access Protocol, 143-port)** — xatlarni serverda saqlab qoladi va faqat ularning \"holatini\" (o'qilgan/o'qilmagan, papkaga ko'chirilgan) barcha qurilmalar orasida sinxronlaydi. Bugungi kunda eng ko'p ishlatiladigan usul, chunki foydalanuvchilar bir nechta qurilmadan pochta tekshiradi.", "en": "**IMAP (Internet Message Access Protocol, port 143)** — keeps mail stored on the server and only synchronizes its \"state\" (read/unread, moved to a folder) across all devices. This is the dominant approach today, since users check mail from multiple devices." }
+        ]},
+        { "type": "table", "headers": { "uz": ["Protokol", "Vazifasi", "Standart port"], "en": ["Protocol", "Purpose", "Default port"] }, "rows": [
+          { "uz": ["FTP", "Fayl yuklash/yuklab olish", "21 (boshqaruv), 20 (ma'lumot)"], "en": ["FTP", "File upload/download", "21 (control), 20 (data)"] },
+          { "uz": ["SMTP", "Xat yuborish (server -> server)", "25 / 587"], "en": ["SMTP", "Sending mail (server to server)", "25 / 587"] },
+          { "uz": ["POP3", "Xatlarni yuklab olish (odatda serverdan o'chiriladi)", "110"], "en": ["POP3", "Downloading mail (usually deleted from server)", "110"] },
+          { "uz": ["IMAP", "Xatlarni serverda saqlab, qurilmalar orasida sinxronlash", "143"], "en": ["IMAP", "Keeping mail on the server, synced across devices", "143"] }
+        ]},
+        { "type": "callout", "variant": "tip", "title": { "uz": "Gmail va boshqa veb-pochta", "en": "Gmail and other webmail" }, "text": {
+          "uz": "Brauzer orqali Gmail'dan foydalanganingizda, aslida siz Google'ning HTTPS orqali ishlaydigan veb-ilovasi bilan gaplashasiz, va SMTP/IMAP ni to'g'ridan-to'g'ri \"ko'rmaysiz\". Ammo ushbu protokollar hamon mavjud va faol ishlaydi: ular Outlook yoki Thunderbird kabi alohida pochta dasturlari Gmail hisobingizga ulanishi uchun, shuningdek turli mail-serverlar bir-biriga xat yetkazib berishi uchun ishlatiladi.",
+          "en": "When you use Gmail through a browser, you're actually talking to Google's HTTPS-based web application, and you never directly \"see\" SMTP/IMAP. But those protocols are still alive and working underneath: they're what lets a separate mail client like Outlook or Thunderbird connect to your Gmail account, and what lets different mail servers deliver messages to each other."
+        }}
+      ],
+      "keyTerms": [
+        { "term": { "uz": "FTP", "en": "FTP" }, "definition": { "uz": "Klient va server orasida fayl yuklash/yuklab olish uchun ishlatiladigan, boshqaruv va ma'lumot ulanishlarini ajratadigan protokol.", "en": "A protocol for uploading/downloading files between client and server, using separate control and data connections." } },
+        { "term": { "uz": "SMTP", "en": "SMTP" }, "definition": { "uz": "Elektron xatni yuboruvchi serverdan qabul qiluvchi serverga jo'natish uchun ishlatiladigan protokol.", "en": "The protocol used to send an email message from the sender's server to the recipient's server." } },
+        { "term": { "uz": "POP3", "en": "POP3" }, "definition": { "uz": "Xatlarni serverdan bitta qurilmaga yuklab olib, odatda serverdan o'chiradigan elektron pochta protokoli.", "en": "An email protocol that downloads messages from the server to a single device, typically deleting them from the server." } },
+        { "term": { "uz": "IMAP", "en": "IMAP" }, "definition": { "uz": "Xatlarni serverda saqlab, holatini barcha qurilmalar orasida sinxronlaydigan elektron pochta protokoli.", "en": "An email protocol that keeps messages on the server and synchronizes their state across all devices." } },
+        { "term": { "uz": "Boshqaruv/ma'lumot ulanishi", "en": "Control/data connection" }, "definition": { "uz": "FTP da buyruqlar uchun ishlatiladigan (boshqaruv) va aynan faylni uzatish uchun ishlatiladigan (ma'lumot) ikkita alohida ulanish.", "en": "The two separate connections FTP uses — one for commands (control), one for the actual file transfer (data)." } }
+      ],
+      "exercises": [
+        { "prompt": { "uz": "Nega FTP boshqaruv va ma'lumot uchun ikkita alohida ulanishdan foydalanadi? Agar bitta ulanish ishlatilganda nima muammo yuzaga kelishi mumkin edi?", "en": "Why does FTP use two separate connections for control and data? What problem might arise if it used just one?" } },
+        { "prompt": { "uz": "Siz telefoningiz va noutbukingizdan bir xil pochta hisobini tekshirasiz va ikkalasida ham bir xil xatlar o'qilgan holatda ko'rinishini xohlaysiz. POP3 va IMAP dan qaysi birini tanlaysiz? Nega?", "en": "You check the same email account from your phone and laptop, and want both to show the same read/unread state. Would you choose POP3 or IMAP? Why?" }, "hint": { "uz": "Qaysi protokol xatning \"holatini\" serverda saqlaydi?", "en": "Which protocol keeps the message's \"state\" on the server?" } },
+        { "prompt": { "uz": "SMTP nima uchun xatlarni \"o'qish\" uchun emas, faqat \"yuborish\" uchun ishlatilishini tushuntiring.", "en": "Explain why SMTP is used only for \"sending\" mail, not for \"reading\" it." } }
+      ],
+      "quiz": [
+        {
+          "q": { "uz": "FTP odatda nechta ulanishdan foydalanadi va nega?", "en": "How many connections does FTP typically use, and why?" },
+          "options": [
+            { "uz": "Bitta — buyruq va ma'lumot bir xil kanalda yuboriladi", "en": "One — commands and data go over the same channel" },
+            { "uz": "Ikkita — boshqaruv uchun alohida, ma'lumot uzatish uchun alohida", "en": "Two — one for control, a separate one for data transfer" },
+            { "uz": "Uchta — har bir fayl uchun alohida ulanish", "en": "Three — a separate connection for each file" },
+            { "uz": "FTP hech qanday ulanish talab qilmaydi", "en": "FTP requires no connection at all" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "FTP boshqaruv buyruqlari uchun (21-port) va faylning o'zini uzatish uchun (20-port yoki dinamik port) ikkita alohida ulanishdan foydalanadi.", "en": "FTP uses a separate connection for control commands (port 21) and another for transferring the actual file (port 20 or a dynamic port)." }
+        },
+        {
+          "q": { "uz": "Elektron xat yuborish uchun qaysi protokol ishlatiladi?", "en": "Which protocol is used to send an email message?" },
+          "options": [ { "uz": "POP3", "en": "POP3" }, { "uz": "IMAP", "en": "IMAP" }, { "uz": "SMTP", "en": "SMTP" }, { "uz": "FTP", "en": "FTP" } ],
+          "correct": 2,
+          "explanation": { "uz": "SMTP maxsus xat yuborish (jo'natuvchi serverdan qabul qiluvchi serverga) uchun mo'ljallangan protokol.", "en": "SMTP is the protocol specifically designed for sending mail from the sender's server to the recipient's server." }
+        },
+        {
+          "q": { "uz": "POP3 va IMAP orasidagi asosiy farq nima?", "en": "What is the main difference between POP3 and IMAP?" },
+          "options": [
+            { "uz": "POP3 xatlarni odatda serverdan o'chirib, bitta qurilmaga yuklaydi; IMAP xatlarni serverda saqlab, qurilmalar orasida sinxronlaydi", "en": "POP3 typically deletes mail from the server after downloading to one device; IMAP keeps mail on the server and syncs across devices" },
+            { "uz": "Ular bir xil protokol, faqat nomi farqli", "en": "They are the same protocol with different names" },
+            { "uz": "IMAP faqat xat yuborish uchun ishlatiladi", "en": "IMAP is used only for sending mail" },
+            { "uz": "POP3 barcha qurilmalarda avtomatik sinxronlanadi", "en": "POP3 automatically syncs across all devices" }
+          ],
+          "correct": 0,
+          "explanation": { "uz": "POP3 xatlarni bitta qurilmaga yuklab, odatda serverdan o'chiradi, shu sababli boshqa qurilmalarda ko'rinmaydi; IMAP esa xatni serverda saqlab, holatini barcha qurilmalar orasida sinxronlaydi.", "en": "POP3 downloads mail to one device and typically removes it from the server, so it won't appear on other devices; IMAP keeps mail on the server and syncs its state across all devices." }
+        },
+        {
+          "q": { "uz": "FTP nima uchun ko'pincha FTPS yoki SFTP bilan almashtiriladi?", "en": "Why is FTP often replaced by FTPS or SFTP?" },
+          "options": [
+            { "uz": "Chunki FTP ma'lumotni shifrlamasdan, ochiq matn holida uzatadi", "en": "Because FTP transmits data unencrypted, in plaintext" },
+            { "uz": "Chunki FTP juda tez ishlaydi", "en": "Because FTP runs too fast" },
+            { "uz": "Chunki FTP faqat rasm fayllarini qo'llab-quvvatlaydi", "en": "Because FTP only supports image files" },
+            { "uz": "Chunki FTP DNS talab qiladi", "en": "Because FTP requires DNS" }
+          ],
+          "correct": 0,
+          "explanation": { "uz": "Oddiy FTP ma'lumotni shifrlamasdan yuboradi, shu sababli xavfsizlik uchun TLS qo'shilgan FTPS yoki SSH orqali ishlaydigan SFTP afzal ko'riladi.", "en": "Plain FTP sends data unencrypted, so for security, FTPS (FTP with TLS) or SFTP (running over SSH) is preferred instead." }
         }
       ]
     }

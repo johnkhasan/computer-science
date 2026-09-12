@@ -295,6 +295,22 @@
         }},
         { "type": "h4", "text": { "uz": "Sonli misol: priority scheduling trace", "en": "Numeric example: a priority scheduling trace" } },
         { "type": "code", "code": "Jarayon  Bajarish vaqti  Ustuvorlik (1=eng yuqori)\n  P1          10              3\n  P2           1              1\n  P3           2              4\n  P4           1              2\n\n(Barchasi 0-vaqtida keladi, non-preemptive)\nTartib ustuvorlik bo'yicha: P2 (1), P4 (2), P1 (3), P3 (4)\n\nGantt: | P2(0-1) | P4(1-2) | P1(2-12) | P3(12-14) |\n\nKutish vaqti: P2=0, P4=1, P1=2, P3=12\nO'rtacha kutish vaqti = (0+1+2+12)/4 = 3.75" },
+        { "type": "h3", "text": { "uz": "5. Ko'p darajali navbat (Multilevel Queue) va ko'p darajali qaytar aloqali navbat (MLFQ)", "en": "5. Multilevel Queue (MLQ) and Multilevel Feedback Queue (MLFQ) Scheduling" } },
+        { "type": "p", "text": {
+          "uz": "**Ko'p darajali navbat (Multilevel Queue, MLQ)** rejalashtirishda \"Ready\" navbati bir nechta alohida navbatlarga bo'linadi — masalan, tizim jarayonlari uchun, interaktiv jarayonlar uchun va fon (batch) jarayonlari uchun alohida navbat. Har bir navbat o'zining rejalashtirish algoritmiga ega bo'lishi mumkin (masalan, interaktiv navbat Round Robin, fon navbati esa FCFS bilan ishlashi mumkin), navbatlarning o'zi esa odatda qat'iy ustuvorlik bilan yoki navbatlar orasida vaqt taqsimlab bajariladi. MLQ ning asosiy kamchiligi shundaki, jarayon tizimga kirganda unga bitta navbat **doimiy** biriktiriladi va u boshqa navbatga hech qachon o'tolmaydi — past ustuvorlikdagi navbatdagi jarayon yuqori ustuvorlikdagi navbatlar band bo'lsa, cheksiz kuta olishi mumkin.",
+          "en": "**Multilevel Queue (MLQ) scheduling** splits the \"Ready\" queue into several separate queues — for example, one for system processes, one for interactive processes, and one for background (batch) processes. Each queue can use its own scheduling algorithm (say, the interactive queue uses Round Robin while the background queue uses FCFS), and the queues themselves are typically scheduled either with fixed priority or by splitting CPU time between them. MLQ's main drawback is that a process is **permanently** assigned to one queue when it enters the system and can never move to another — a process stuck in a low-priority queue can wait indefinitely if higher-priority queues stay busy."
+        }},
+        { "type": "p", "text": {
+          "uz": "**Ko'p darajali qaytar aloqali navbat (Multilevel Feedback Queue, MLFQ)** shu kamchilikni tuzatadi: unda jarayonlar navbatlar orasida **harakatlanishi** mumkin. Odatda har bir navbatning o'z time quantumi bor — yuqori navbatlarda kichikroq, pastki navbatlarda kattaroq. Agar jarayon o'ziga berilgan quantumni to'liq ishlatib, hali ham tugamagan bo'lsa (demak, u CPU-talab qiluvchi jarayon), u **pastroq** ustuvorlikdagi navbatga tushiriladi. Agar jarayon quantum tugashidan oldin o'zi to'xtasa (masalan, I/O kutish uchun) — demak, u interaktiv jarayon — u yuqori navbatda qoladi yoki hatto yuqoriroqqa ko'tariladi. Bu mexanizm qisqa va interaktiv jarayonlarga tez javob berish imkonini beradi, uzoq CPU-talab jarayonlarni esa asta-sekin pastga suradi, lekin ochlikning oldini olish uchun ko'pincha aging bilan birga qo'llaniladi.",
+          "en": "**Multilevel Feedback Queue (MLFQ) scheduling** fixes this by letting processes **move** between queues. Typically each queue has its own time quantum — smaller at the top, larger further down. If a process uses its entire quantum without finishing (meaning it behaves like a CPU-bound job), it gets demoted to a **lower**-priority queue. If a process gives up the CPU before its quantum expires (say, to wait on I/O) — meaning it behaves like an interactive job — it stays in its queue or even gets promoted higher. This lets short, interactive processes get fast responses while gradually pushing long CPU-bound processes further down, though aging is usually still needed to prevent starvation."
+        }},
+        { "type": "h4", "text": { "uz": "Sonli misol: MLFQ orqali jarayonning navbatlar bo'ylab tushishi", "en": "Numeric example: a process demoted through MLFQ queues" } },
+        { "type": "code", "code": "3 ta navbat:\n  Q0 (eng yuqori ustuvorlik), time quantum = 8ms\n  Q1 (o'rta ustuvorlik),      time quantum = 16ms\n  Q2 (eng past ustuvorlik),   FCFS (quantum yo'q)\n\nJarayon P (jami kerakli CPU vaqti = 30ms), Q0 da boshlanadi:\n\n1-bosqich (Q0): 8ms ishlaydi, hali 22ms qoldi -> quantum tugadi,\n                Q1 ga TUSHIRILADI (demote)\n2-bosqich (Q1): 16ms ishlaydi, hali 6ms qoldi -> quantum yana tugadi,\n                Q2 ga TUSHIRILADI\n3-bosqich (Q2): FCFS bilan qolgan 6ms to'liq bajariladi -> TUGADI\n\nJami CPU vaqti: 8 + 16 + 6 = 30ms (to'g'ri)\nBu jarayon CPU-talab qiluvchi ekanligi sababli asta-sekin pastroq\nustuvorlikka tushirildi -- agar u I/O kutish uchun to'xtasa, shu\nnavbatda qolgan yoki yuqoriga qaytarilgan bo'lar edi." },
+        { "type": "table", "headers": { "uz": ["Xususiyat", "Multilevel Queue (MLQ)", "Multilevel Feedback Queue (MLFQ)"], "en": ["Property", "Multilevel Queue (MLQ)", "Multilevel Feedback Queue (MLFQ)"] }, "rows": [
+          { "uz": ["Navbatlar orasida harakat", "Yo'q -- jarayon doimiy bitta navbatda qoladi", "Bor -- jarayon xatti-harakatiga qarab navbatlar orasida ko'chadi"], "en": ["Movement between queues", "None -- a process stays permanently in one queue", "Yes -- a process moves between queues based on its behavior"] },
+          { "uz": ["Moslashuvchanlik", "Past -- oldindan belgilangan qat'iy tuzilma", "Yuqori -- jarayon xulqiga moslashadi"], "en": ["Flexibility", "Low -- a fixed, predetermined structure", "High -- adapts to how a process actually behaves"] },
+          { "uz": ["Ochlik xavfi", "Yuqori (past navbat cheksiz kutishi mumkin)", "Aging bilan kamaytiriladi"], "en": ["Starvation risk", "High (a low queue can wait indefinitely)", "Reduced via aging"] }
+        ]},
         { "type": "h3", "text": { "uz": "Algoritmlarni taqqoslash", "en": "Comparing the algorithms" } },
         { "type": "table", "headers": { "uz": ["Algoritm", "Preemptive?", "Asosiy afzallik", "Asosiy kamchilik"], "en": ["Algorithm", "Preemptive?", "Main advantage", "Main drawback"] }, "rows": [
           { "uz": ["FCFS", "Yo'q", "Oddiy, tushunarli", "Convoy effekti"], "en": ["FCFS", "No", "Simple, easy to understand", "Convoy effect"] },
@@ -309,12 +325,15 @@
         { "term": { "uz": "Aylanish vaqti (turnaround time)", "en": "Turnaround time" }, "definition": { "uz": "Jarayon kelib tushgandan tugagunga qadar o'tgan jami vaqt.", "en": "The total time from a process's arrival to its completion." } },
         { "term": { "uz": "Kutish vaqti (waiting time)", "en": "Waiting time" }, "definition": { "uz": "Jarayonning Ready navbatida sarflagan jami vaqti.", "en": "The total time a process spends sitting in the Ready queue." } },
         { "term": { "uz": "Ochlik (starvation)", "en": "Starvation" }, "definition": { "uz": "Jarayonning cheksiz yoki uzoq muddat CPU ololmasligi holati.", "en": "A situation where a process is indefinitely or excessively delayed from getting the CPU." } },
-        { "term": { "uz": "Time quantum", "en": "Time quantum" }, "definition": { "uz": "Round Robin algoritmida har bir jarayonga beriladigan kichik, teng vaqt bo'lagi.", "en": "The small, equal slice of time given to each process in Round Robin." } }
+        { "term": { "uz": "Time quantum", "en": "Time quantum" }, "definition": { "uz": "Round Robin algoritmida har bir jarayonga beriladigan kichik, teng vaqt bo'lagi.", "en": "The small, equal slice of time given to each process in Round Robin." } },
+        { "term": { "uz": "Multilevel Queue (MLQ)", "en": "Multilevel Queue (MLQ)" }, "definition": { "uz": "Ready navbatini bir nechta alohida navbatga bo'luvchi, har bir jarayon doimiy bitta navbatga biriktiriladigan rejalashtirish sxemasi.", "en": "A scheduling scheme that splits the Ready queue into several separate queues, with each process permanently assigned to one queue." } },
+        { "term": { "uz": "Multilevel Feedback Queue (MLFQ)", "en": "Multilevel Feedback Queue (MLFQ)" }, "definition": { "uz": "Jarayonning xatti-harakatiga (CPU-talab yoki I/O-talab ekanligiga) qarab navbatlar orasida harakatlanishiga ruxsat beruvchi MLQ ning moslashuvchan versiyasi.", "en": "A flexible version of MLQ that lets a process move between queues based on its observed behavior (CPU-bound vs. I/O-bound)." } }
       ],
       "exercises": [
         { "prompt": { "uz": "P1(burst=6), P2(burst=8), P3(burst=2) jarayonlari bir vaqtda kelgan deb faraz qiling. FCFS va SJF tartiblarida Gantt-diagrammasini chizing va har biri uchun o'rtacha kutish vaqtini hisoblang.", "en": "Assume processes P1(burst=6), P2(burst=8), P3(burst=2) all arrive at the same time. Draw the Gantt chart for both FCFS and SJF order, and compute the average waiting time for each." }, "hint": { "uz": "SJF da eng qisqa jarayon birinchi boradi — darsdagi misoldagi kabi jadval tuzing.", "en": "In SJF, the shortest job goes first — build a table like the one in the lesson." } },
         { "prompt": { "uz": "Time quantum = 3 bo'lgan Round Robin uchun P1(burst=4), P2(burst=5), P3(burst=2) jarayonlarining Gantt-diagrammasini chizing va o'rtacha kutish vaqtini hisoblang.", "en": "For Round Robin with time quantum = 3, draw the Gantt chart for processes P1(burst=4), P2(burst=5), P3(burst=2) and compute the average waiting time." } },
-        { "prompt": { "uz": "Nima uchun SJF nazariy jihatdan optimal (eng kam o'rtacha kutish vaqtini beradi), lekin amaliyotda kamdan-kam foydalanilishini tushuntiring.", "en": "Explain why SJF is theoretically optimal (gives the lowest average waiting time) but is rarely used in practice as-is." }, "hint": { "uz": "SJF kelajakni (burst vaqtini) oldindan bilishni talab qiladi — bu real hayotda qanday muammo tug'diradi?", "en": "SJF requires knowing the future (burst time) in advance — what problem does that create in real life?" } }
+        { "prompt": { "uz": "Nima uchun SJF nazariy jihatdan optimal (eng kam o'rtacha kutish vaqtini beradi), lekin amaliyotda kamdan-kam foydalanilishini tushuntiring.", "en": "Explain why SJF is theoretically optimal (gives the lowest average waiting time) but is rarely used in practice as-is." }, "hint": { "uz": "SJF kelajakni (burst vaqtini) oldindan bilishni talab qiladi — bu real hayotda qanday muammo tug'diradi?", "en": "SJF requires knowing the future (burst time) in advance — what problem does that create in real life?" } },
+        { "prompt": { "uz": "MLQ va MLFQ o'rtasidagi asosiy farqni, ochlik (starvation) muammosi nuqtai nazaridan tushuntiring.", "en": "Explain the key difference between MLQ and MLFQ from the perspective of the starvation problem." }, "hint": { "uz": "Jarayon past navbatdan chiqib ketolmasa nima bo'ladi?", "en": "What happens if a process can never leave a low-priority queue?" } }
       ],
       "quiz": [
         {
@@ -360,6 +379,17 @@
           ],
           "correct": 1,
           "explanation": { "uz": "Ustuvorlik raqami 4 bo'lgan P3 eng past ustuvorlikka ega bo'lgani uchun navbatning oxirida bajarildi va 12 birlik kutdi.", "en": "P3 had priority number 4, the lowest priority, so it ran last in the queue and waited 12 units." }
+        },
+        {
+          "q": { "uz": "MLQ (Multilevel Queue) va MLFQ (Multilevel Feedback Queue) o'rtasidagi asosiy farq nima?", "en": "What is the main difference between MLQ (Multilevel Queue) and MLFQ (Multilevel Feedback Queue)?" },
+          "options": [
+            { "uz": "MLFQ da jarayonlar o'z xatti-harakatiga qarab navbatlar orasida ko'chishi mumkin, MLQ da esa yo'q", "en": "In MLFQ processes can move between queues based on their behavior; in MLQ they cannot" },
+            { "uz": "MLQ faqat bitta jarayon bilan ishlaydi", "en": "MLQ only works with a single process" },
+            { "uz": "MLFQ hech qanday time quantum ishlatmaydi", "en": "MLFQ doesn't use any time quantum" },
+            { "uz": "Ular aslida bir xil algoritm", "en": "They are actually the same algorithm" }
+          ],
+          "correct": 0,
+          "explanation": { "uz": "MLQ da jarayon doimiy bitta navbatga biriktiriladi, MLFQ esa jarayonning CPU-talab yoki I/O-talab ekanligiga qarab uni boshqa navbatga ko'chirib, moslashuvchanlikni oshiradi.", "en": "In MLQ a process is permanently locked into one queue, while MLFQ moves a process to a different queue based on whether it behaves as CPU-bound or I/O-bound, adding flexibility." }
         }
       ]
     },
@@ -421,6 +451,51 @@
         { "type": "p", "text": {
           "uz": "Bu trace shuni ko'rsatadiki, sahifaga qayta murojaat qilinsa (4-qadamda 1 ga qayta murojaat) va u hali freymda bo'lsa, page fault yuz bermaydi — bu keshlashning asosiy foydasi.",
           "en": "This trace shows that when a page is referenced again (step 4, referencing 1 again) and it's still in a frame, no page fault occurs — this is the core benefit of caching."
+        }},
+        { "type": "h3", "text": { "uz": "Boshqa sahifa almashtirish algoritmlari: FIFO va Optimal", "en": "Other page replacement algorithms: FIFO and Optimal" } },
+        { "type": "p", "text": {
+          "uz": "LRU dan tashqari yana ikkita klassik sahifa almashtirish algoritmi mavjud. **FIFO (First-In, First-Out)** eng sodda usul: sahifalar xuddi navbat kabi saqlanadi, va yangi sahifa kirish uchun joy kerak bo'lsa, eng birinchi bo'lib kirgan (eng \"eski\") sahifa chiqarib yuboriladi — bu sahifa yaqinda qayta ishlatilgan bo'lsa ham farqi yo'q. **Optimal (eng maqbul) algoritm** esa nazariy jihatdan eng yaxshi natijani beradi: u kelajakda **eng uzoq vaqt davomida murojaat qilinmaydigan** sahifani chiqarib yuboradi. Muammo shundaki, Optimal algoritm kelajakni oldindan bilishni talab qiladi, shuning uchun amalda ishlatib bo'lmaydi — u faqat boshqa algoritmlarni solishtirish uchun \"etalon\" (benchmark) sifatida ishlatiladi.",
+          "en": "Besides LRU, there are two other classic page replacement algorithms. **FIFO (First-In, First-Out)** is the simplest: pages are kept like a queue, and when a new page needs a slot, the page that arrived **first** (the \"oldest\") is evicted — regardless of whether it was just used. The **Optimal algorithm** gives the theoretically best possible result: it evicts the page that **won't be needed for the longest time** in the future. The catch is that Optimal requires knowing the future in advance, so it can never actually be implemented — it's only used as a benchmark to measure how close other algorithms come to the ideal."
+        }},
+        { "type": "h4", "text": { "uz": "Sonli misol: FIFO va Optimal solishtiruvi", "en": "Numeric example: comparing FIFO and Optimal" } },
+        { "type": "p", "text": {
+          "uz": "Xuddi oldingi LRU misolidagi kabi 3 ta freym va murojaat ketma-ketligi 1, 2, 3, 1, 4, 5 bo'lsin. FIFO va Optimal bilan solishtiramiz:",
+          "en": "Using the same setup as the earlier LRU example — 3 frames and reference sequence 1, 2, 3, 1, 4, 5 — let's compare FIFO and Optimal:"
+        }},
+        { "type": "code", "code": "FIFO (navbat tartibida chiqariladi):\nQadam 1: 1 -> [1]         FAULT\nQadam 2: 2 -> [1,2]       FAULT\nQadam 3: 3 -> [1,2,3]     FAULT (to'ldi)\nQadam 4: 1 -> [1,2,3]     FAULT EMAS (1 hali freymda)\nQadam 5: 4 -> eng birinchi kirgan (1) chiqariladi -> [2,3,4]   FAULT\nQadam 6: 5 -> eng birinchi kirgan (2) chiqariladi -> [3,4,5]   FAULT\nJami: 5 ta fault (LRU bilan bir xil natija, lekin har doim ham shunday bo'lavermaydi)\n\nOPTIMAL (kelajakda eng uzoq ishlatilmaydigani chiqariladi):\nQadam 1: 1 -> [1]         FAULT\nQadam 2: 2 -> [1,2]       FAULT\nQadam 3: 3 -> [1,2,3]     FAULT (to'ldi)\nQadam 4: 1 -> [1,2,3]     FAULT EMAS\nQadam 5: 4 -> kelajakda 2 va 3 umuman qayta kelmaydi, 2 chiqariladi -> [1,3,4]  FAULT\nQadam 6: 5 -> 3 ham kelajakda kerak emas, 3 chiqariladi -> [1,4,5]   FAULT\nJami: 5 ta fault" },
+        { "type": "h3", "text": { "uz": "Belady anomaliyasi", "en": "Belady's anomaly" } },
+        { "type": "p", "text": {
+          "uz": "Mantiqan, freymlar soni ko'paysa, page fault soni kamayishi yoki hech bo'lmasa o'zgarmasligi kerak — ko'proq joy ko'proq sahifani xotirada saqlashga imkon beradi. Ammo **FIFO** algoritmida g'alati holat kuzatiladi: ba'zi murojaat ketma-ketliklari uchun freymlar sonini 3 dan 4 ga oshirish page fault sonini **kamaytirish o'rniga oshiradi**. Bu hodisa **Belady anomaliyasi** deb ataladi va u FIFO kabi \"stack bo'lmagan\" algoritmlarga xos; LRU va Optimal kabi \"stack algoritmlari\" bu muammodan butunlay xoli — ularda freym sonini oshirish page fault sonini hech qachon oshirmaydi.",
+          "en": "Intuitively, adding more frames should reduce (or at least not increase) the number of page faults — more space should let more pages stay in memory. Yet **FIFO** shows a strange behavior: for certain reference sequences, increasing the number of frames from 3 to 4 actually **increases** the fault count instead of decreasing it. This is called **Belady's anomaly**, and it's specific to \"non-stack\" algorithms like FIFO; \"stack algorithms\" like LRU and Optimal are completely immune to it — for them, adding frames never increases the number of page faults."
+        }},
+        { "type": "callout", "variant": "note", "title": { "uz": "Klassik misol", "en": "The classic example" }, "text": {
+          "uz": "Murojaat ketma-ketligi 1,2,3,4,1,2,5,1,2,3,4,5 uchun FIFO 3 freymda 9 ta, 4 freymda esa 10 ta page fault beradi — freym ko'paygani holda fault ham ko'paydi. Bu FIFO ning amaliyotda kamdan-kam tanlanishining sabablaridan biri.",
+          "en": "For the reference sequence 1,2,3,4,1,2,5,1,2,3,4,5, FIFO produces 9 faults with 3 frames but 10 faults with 4 frames — more frames, yet more faults. This is one of the reasons FIFO is rarely chosen in practice."
+        }},
+        { "type": "h3", "text": { "uz": "Uzluksiz xotira ajratish strategiyalari: First-Fit, Best-Fit, Worst-Fit", "en": "Contiguous allocation strategies: First-Fit, Best-Fit, Worst-Fit" } },
+        { "type": "p", "text": {
+          "uz": "Paging dan tashqari, ba'zi tizimlarda (yoki paging ichidagi katta segmentlarni ajratishda) xotira **uzluksiz bo'sh bloklar (hole)** ro'yxati sifatida boshqariladi. Yangi jarayon uchun xotira kerak bo'lganda, qaysi bo'sh blokni tanlash kerakligini hal qiluvchi uchta klassik strategiya bor:",
+          "en": "Besides paging, some systems (or the allocation of larger segments within a paging scheme) manage memory as a list of **contiguous free blocks (holes)**. When a new process needs memory, three classic strategies decide which free block to pick:"
+        }},
+        { "type": "ul", "items": [
+          { "uz": "**First-Fit** — ro'yxat boshidan boshlab, birinchi yetarlicha katta bo'sh blok tanlanadi. Tez, lekin xotira boshida kichik, ishlatib bo'lmaydigan bo'laklar to'planishiga olib kelishi mumkin.", "en": "**First-Fit** — scans from the start of the list and picks the first hole big enough. Fast, but can leave small unusable fragments accumulating near the start of memory." },
+          { "uz": "**Best-Fit** — butun ro'yxat ko'rib chiqiladi va so'ralgan hajmga ENG YAQIN (eng kichik ortiqcha qoldiruvchi) bo'sh blok tanlanadi. Xotirani tejaydi, lekin butun ro'yxatni qidirish sekinroq va ko'plab juda kichik, ishlatilmaydigan qoldiqlar (fragmentlar) hosil qiladi.", "en": "**Best-Fit** — scans the entire list and picks the hole CLOSEST in size to what's requested (leaving the smallest leftover). Saves memory but is slower to search and tends to leave many tiny, unusable fragments." },
+          { "uz": "**Worst-Fit** — aksincha, eng KATTA bo'sh blok tanlanadi, shu maqsadda qolgan qism yana ancha katta va foydali bo'lib qolishi kutiladi. Amalda ko'pincha eng yomon natija beradi, chunki katta bloklar tezda tugab qoladi.", "en": "**Worst-Fit** — the opposite: it picks the LARGEST hole available, hoping the leftover remains big and useful. In practice it often performs worst overall, since large holes get used up quickly." }
+        ]},
+        { "type": "h4", "text": { "uz": "Sonli misol: bloklar ro'yxati va uchta strategiya", "en": "Numeric example: a hole list and the three strategies" } },
+        { "type": "p", "text": {
+          "uz": "Bo'sh bloklar ro'yxati (hajmi KB da): [100, 500, 200, 300, 600]. 212 KB talab qiluvchi jarayon kelganda:",
+          "en": "Given a list of free holes (in KB): [100, 500, 200, 300, 600]. A process requesting 212 KB arrives:"
+        }},
+        { "type": "code", "code": "Bo'sh bloklar: [100, 500, 200, 300, 600]   Talab: 212 KB\n\nFirst-Fit:  100 (kichik, mos emas) -> 500 (birinchi mos keladigan) TANLANADI\n            Qoldiq: 500 - 212 = 288 KB\n\nBest-Fit:   Mos keladiganlar: 500, 300, 600 -- eng kichik ortiqchani beruvchisi 300\n            300 TANLANADI, qoldiq = 300 - 212 = 88 KB (eng kam isrof)\n\nWorst-Fit:  Eng katta blok 600 TANLANADI, qoldiq = 600 - 212 = 388 KB" },
+        { "type": "h3", "text": { "uz": "Thrashing (o'ta ko'p sahifalashish)", "en": "Thrashing" } },
+        { "type": "p", "text": {
+          "uz": "Agar tizimda bir vaqtda ishlaydigan jarayonlar soni juda ko'payib ketsa, har bir jarayonga ajratilgan freymlar soni shu qadar kamayadiki, jarayon o'zining faol ishlatadigan sahifalarini (\"working set\"ini) RAM da saqlay olmay qoladi. Natijada jarayon deyarli har bir xotira murojaatida page fault beradi, OT esa vaqtining aksariyat qismini foydali hisoblash o'rniga sahifalarni diskdan RAM ga va RAM dan diskka tinimsiz ko'chirishga sarflaydi. Bu halokatli holat **thrashing** deb ataladi — CPU foydalanuvchanligi keskin pasayadi, garchi tizim \"band\" ko'rinsa ham.",
+          "en": "If the number of concurrently running processes grows too large, the number of frames given to each process shrinks so much that a process can no longer keep its actively used pages (its \"working set\") in RAM. As a result, the process page-faults on nearly every memory access, and the OS spends most of its time shuffling pages between disk and RAM instead of doing useful computation. This disastrous state is called **thrashing** — CPU utilization plummets even though the system looks \"busy.\""
+        }},
+        { "type": "callout", "variant": "warning", "title": { "uz": "Paradoks", "en": "A paradox" }, "text": {
+          "uz": "Thrashing paydo bo'lganda, ba'zi OT lar avvaliga xato qilib yanada KO'PROQ jarayonni ishga tushiradi (CPU foydalanuvchanligi past ko'ringani uchun) — bu esa muammoni yanada kuchaytiradi. To'g'ri yechim — teskarisini qilish: **jarayonlar sonini kamaytirish** (masalan, ba'zilarini vaqtincha to'xtatib qo'yish) yoki har bir jarayonga uning \"working set\"i sig'adigan darajada freym ajratish.",
+          "en": "When thrashing sets in, some systems mistakenly respond by launching EVEN MORE processes (since CPU utilization looks low) — which only makes things worse. The correct fix is the opposite: **reduce the number of processes** (e.g., temporarily suspend some) or ensure each process gets enough frames to hold its working set."
         }}
       ],
       "keyTerms": [
@@ -428,12 +503,19 @@
         { "term": { "uz": "Sahifa (page) / Freym (frame)", "en": "Page / Frame" }, "definition": { "uz": "Virtual xotiraning teng bo'lakchasi (sahifa) va unga mos fizik xotiradagi bo'lakcha (freym).", "en": "An equal-sized chunk of virtual memory (a page) and its counterpart chunk of physical memory (a frame)." } },
         { "term": { "uz": "Sahifalar jadvali (page table)", "en": "Page table" }, "definition": { "uz": "Virtual sahifalarni fizik freymlarga bog'laydigan, OT har bir jarayon uchun yurituvchi jadval.", "en": "The table the OS maintains per process, mapping virtual pages to physical frames." } },
         { "term": { "uz": "Sahifa xatosi (page fault)", "en": "Page fault" }, "definition": { "uz": "Kerakli sahifa fizik RAM da bo'lmay, uni diskdan yuklash zarur bo'lgan holat.", "en": "The situation where a needed page isn't in physical RAM and must be loaded from disk." } },
-        { "term": { "uz": "LRU (Least Recently Used)", "en": "LRU (Least Recently Used)" }, "definition": { "uz": "Eng uzoq vaqt ishlatilmagan sahifani chiqarib yuboruvchi sahifa almashtirish algoritmi.", "en": "A page replacement algorithm that evicts the page unused for the longest time." } }
+        { "term": { "uz": "LRU (Least Recently Used)", "en": "LRU (Least Recently Used)" }, "definition": { "uz": "Eng uzoq vaqt ishlatilmagan sahifani chiqarib yuboruvchi sahifa almashtirish algoritmi.", "en": "A page replacement algorithm that evicts the page unused for the longest time." } },
+        { "term": { "uz": "FIFO (First-In, First-Out)", "en": "FIFO (First-In, First-Out)" }, "definition": { "uz": "Xotiraga eng birinchi kirgan sahifani, uning ishlatilish tarixidan qat'i nazar, birinchi chiqarib yuboruvchi sahifa almashtirish algoritmi.", "en": "A page replacement algorithm that evicts whichever page entered memory first, regardless of its usage history." } },
+        { "term": { "uz": "Optimal algoritm", "en": "Optimal algorithm" }, "definition": { "uz": "Kelajakda eng uzoq vaqt murojaat qilinmaydigan sahifani chiqarib yuboruvchi, amalda ishlatib bo'lmaydigan nazariy etalon algoritm.", "en": "A theoretical benchmark algorithm that evicts the page that won't be needed for the longest time in the future; impossible to implement in practice." } },
+        { "term": { "uz": "Belady anomaliyasi", "en": "Belady's anomaly" }, "definition": { "uz": "FIFO kabi algoritmlarda freym sonini oshirish page fault sonini kamaytirish o'rniga oshirib yuborishi mumkin bo'lgan g'ayrioddiy hodisa.", "en": "The counterintuitive phenomenon where, in algorithms like FIFO, adding more frames can increase rather than decrease the number of page faults." } },
+        { "term": { "uz": "First-Fit / Best-Fit / Worst-Fit", "en": "First-Fit / Best-Fit / Worst-Fit" }, "definition": { "uz": "Uzluksiz xotira ajratishda bo'sh blokni tanlash strategiyalari: mos keladigan birinchisi, eng yaqin o'lchamlisi yoki eng kattasi.", "en": "Strategies for choosing a free hole in contiguous memory allocation: the first one that fits, the closest-sized one, or the largest one." } },
+        { "term": { "uz": "Thrashing", "en": "Thrashing" }, "definition": { "uz": "Jarayonlarning working set'i RAM ga sig'may qolib, tizim vaqtining aksariyati sahifalarni disk bilan RAM orasida ko'chirishga sarflanadigan halokatli holat.", "en": "A disastrous state where processes' working sets no longer fit in RAM, so the system spends most of its time shuffling pages between disk and RAM." } }
       ],
       "exercises": [
         { "prompt": { "uz": "Sahifa o'lchami 4096 bayt bo'lsa, virtual manzil 20000 qaysi sahifaga va qaysi siljishga mos kelishini hisoblang.", "en": "If the page size is 4096 bytes, calculate which page and offset virtual address 20000 maps to." }, "hint": { "uz": "Darsdagi bo'lish-va-qoldiq formulasini qo'llang: sahifa = manzil div o'lcham, siljish = manzil mod o'lcham.", "en": "Apply the divide-and-remainder formula from the lesson: page = address div size, offset = address mod size." } },
         { "prompt": { "uz": "2 ta freym mavjud bo'lganda, 1, 2, 1, 3, 2 murojaat ketma-ketligi uchun LRU algoritmi bo'yicha page fault'lar sonini hisoblang.", "en": "With only 2 frames available, count the page faults for the reference sequence 1, 2, 1, 3, 2 using LRU." }, "hint": { "uz": "Darsdagi 6-qadamli misolga o'xshab, har qadamda qaysi sahifa freymda borligini kuzatib boring.", "en": "As in the lesson's 6-step example, track which pages are in frames at each step." } },
-        { "prompt": { "uz": "Nima uchun virtual xotirasiz ikkita dastur bir-birining xotirasiga tasodifan kirib qolishi mumkinligini misol bilan tushuntiring.", "en": "Explain, with an example, why without virtual memory two programs could accidentally access each other's memory." } }
+        { "prompt": { "uz": "Nima uchun virtual xotirasiz ikkita dastur bir-birining xotirasiga tasodifan kirib qolishi mumkinligini misol bilan tushuntiring.", "en": "Explain, with an example, why without virtual memory two programs could accidentally access each other's memory." } },
+        { "prompt": { "uz": "3 freym va murojaat ketma-ketligi 1, 2, 3, 4, 1, 2, 5 uchun FIFO algoritmi bo'yicha page fault'lar sonini hisoblang.", "en": "For 3 frames and the reference sequence 1, 2, 3, 4, 1, 2, 5, count the page faults under the FIFO algorithm." }, "hint": { "uz": "Har safar eng birinchi kirgan sahifa chiqariladi -- navbatga o'xshab yuring.", "en": "Each time, the page that entered first gets evicted -- track it like a queue." } },
+        { "prompt": { "uz": "Bo'sh bloklar ro'yxati [50, 400, 150, 250] bo'lganda, 130 KB talab qiluvchi jarayon uchun First-Fit va Best-Fit qaysi blokni tanlashini hisoblang va solishtiring.", "en": "Given a hole list [50, 400, 150, 250], calculate and compare which hole First-Fit and Best-Fit would choose for a process requesting 130 KB." } }
       ],
       "quiz": [
         {
@@ -479,6 +561,28 @@
           ],
           "correct": 2,
           "explanation": { "uz": "Birinchi uch murojaat (1,2,3) va yana ikkitasi (4,5) fault berdi, jami 5 ta; faqat 1 ga qayta murojaat (4-qadam) fault bermadi.", "en": "The first three references (1,2,3) plus two more (4,5) caused faults, totaling 5; only the repeat reference to 1 at step 4 did not fault." }
+        },
+        {
+          "q": { "uz": "Belady anomaliyasi nimani anglatadi?", "en": "What does Belady's anomaly refer to?" },
+          "options": [
+            { "uz": "LRU algoritmi hech qachon page fault bermasligini", "en": "That LRU never produces a page fault" },
+            { "uz": "Ba'zi algoritmlarda (masalan, FIFO) freym sonini oshirish page fault sonini kamaytirish o'rniga oshirishi mumkinligini", "en": "That in some algorithms (like FIFO), adding more frames can increase page faults instead of decreasing them" },
+            { "uz": "Diskning to'liq to'lib qolishini", "en": "That the disk has become completely full" },
+            { "uz": "Optimal algoritm amalda ishlatib bo'lmasligini", "en": "That the Optimal algorithm cannot be implemented in practice" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "Belady anomaliyasi FIFO kabi 'stack bo'lmagan' algoritmlarda kuzatiladigan g'ayrioddiy holat bo'lib, unda ko'proq freym berilishi aksincha ko'proq page fault keltirib chiqarishi mumkin.", "en": "Belady's anomaly is a counterintuitive behavior seen in \"non-stack\" algorithms like FIFO, where giving more frames can actually cause more page faults." }
+        },
+        {
+          "q": { "uz": "Thrashing yuz berganda tizimda nima kuzatiladi?", "en": "What happens to a system when thrashing occurs?" },
+          "options": [
+            { "uz": "CPU foydalanuvchanligi keskin oshadi", "en": "CPU utilization rises sharply" },
+            { "uz": "Tizim sahifalarni disk va RAM orasida tinimsiz ko'chirishga vaqt sarflab, foydali ish deyarli qilolmay qoladi", "en": "The system spends its time shuffling pages between disk and RAM, barely doing any useful work" },
+            { "uz": "Disk butunlay o'chib qoladi", "en": "The disk shuts down entirely" },
+            { "uz": "Hech qanday o'zgarish bo'lmaydi", "en": "Nothing changes at all" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "Thrashingda jarayonlarning working set'i RAM ga sig'may qoladi, shuning uchun tizim deyarli har bir murojaatda page fault berib, foydali hisoblash o'rniga sahifa ko'chirishga band bo'lib qoladi.", "en": "Under thrashing, processes' working sets no longer fit in RAM, so the system faults on nearly every access and stays busy swapping pages instead of doing useful computation." }
         }
       ]
     },
@@ -670,6 +774,21 @@
           "en": "Suppose each fork is numbered: A=1, B=2, C=3, D=4, E=5. Rule: every philosopher must always request the *lower-numbered* fork first."
         }},
         { "type": "code", "code": "Odatdagi qoida (chap keyin o'ng) bilan Faylasuf 5 ning vilkalari D(4) va E(5) edi -\nlekin Faylasuf 5 uchun 'chap' aslida E(5) va 'o'ng' D(4) bo'lgani uchun\naylana yopiladi.\n\nTartib qoidasi bilan: Faylasuf 5 ENDI avval D(4) ni, keyin E(5) ni so'raydi\n(kichik raqamni birinchi), boshqa hamma faylasuflar ham xuddi shunday chap/o'ng\ntartibida so'raydi.\n\nNatija: hech qanday faylasuf 'eng katta raqamli' vilkani ushlab, 'eng kichik\nraqamli' vilkani kutib qololmaydi -- zanjir doim o'suvchi tartibda bo'ladi,\nshuning uchun aylana (circular wait) hech qachon hosil bo'lmaydi -> DEADLOCK YO'Q." },
+        { "type": "h3", "text": { "uz": "Bankir algoritmi chuqurroq: xavfsizlik algoritmi (Safety Algorithm)", "en": "The Banker's Algorithm in depth: the Safety Algorithm" } },
+        { "type": "p", "text": {
+          "uz": "Bankir algoritmi ishlashi uchun har bir jarayon oldindan har bir resurs turidan ENG KO'PI BILAN nechta nusxa talab qilishi mumkinligini (**Max**) e'lon qilishi shart. Tizim har doim uchta jadvalni kuzatib boradi: **Allocation** (har bir jarayonga hozir ajratilgan resurslar), **Max** (har bir jarayon talab qilishi mumkin bo'lgan eng katta miqdor) va **Available** (hozir bo'sh, hech kimga berilmagan resurslar). Tizim **xavfsiz holatda (safe state)** hisoblanadi, agar barcha jarayonlarni resurslar yetishmay qolmaydigan tartibda ketma-ket bajarib chiqish mumkin bo'lgan kamida bitta **xavfsiz ketma-ketlik (safe sequence)** topilsa.",
+          "en": "For the Banker's Algorithm to work, every process must declare in advance the MAXIMUM number of instances of each resource type it could ever request (**Max**). The system tracks three tables at all times: **Allocation** (resources currently held by each process), **Max** (the largest amount each process could ever request), and **Available** (resources currently free, held by no one). The system is in a **safe state** if there exists at least one **safe sequence** — an order in which all processes could run to completion one by one without ever running out of resources."
+        }},
+        { "type": "h4", "text": { "uz": "Sonli misol: xavfsizlik algoritmini qadam-baqadam ishga tushirish", "en": "Numeric example: running the safety algorithm step by step" } },
+        { "type": "p", "text": {
+          "uz": "Bitta resurs turi (masalan, xotira bloklari) uchun 3 ta jarayon bor. Jami resurs = 10 birlik.",
+          "en": "Suppose there is one resource type (say, memory blocks) and 3 processes. Total resource = 10 units."
+        }},
+        { "type": "code", "code": "Jarayon   Allocation (hozir ega)   Max (eng ko'pi bilan kerak)   Need (Max - Allocation)\n  P0             3                        7                          4\n  P1             2                        4                          2\n  P2             2                        6                          4\n\nAjratilgan jami = 3+2+2 = 7\nAvailable (bo'sh) = 10 - 7 = 3\n\nXAVFSIZLIK ALGORITMI:\nQadam 1: Available=3. Qaysi jarayonning Need'i <= 3?\n         P1 ning Need'i = 2 <= 3 -> P1 ni TANLAYMIZ.\n         P1 tugagach, o'zining Allocation'ini (2) qaytaradi:\n         Available = 3 + 2 = 5\n\nQadam 2: Available=5. Qaysi jarayonning Need'i <= 5?\n         P0 ning Need'i = 4 <= 5 -> P0 ni TANLAYMIZ.\n         P0 tugagach: Available = 5 + 3 = 8\n\nQadam 3: Available=8. P2 ning Need'i = 4 <= 8 -> P2 ni TANLAYMIZ.\n         P2 tugagach: Available = 8 + 2 = 10\n\nXavfsiz ketma-ketlik topildi: <P1, P0, P2>\nDemak, tizim XAVFSIZ HOLATDA -- hech kim resurs yetishmay qolib\ndeadlock holatiga tushmaydi." },
+        { "type": "p", "text": {
+          "uz": "Agar biror qadamda HECH BIR jarayonning Need'i joriy Available dan katta bo'lmasa (ya'ni hech kimni tanlab bo'lmasa) va hali tugallanmagan jarayonlar qolgan bo'lsa, tizim **xavfsiz bo'lmagan holatda (unsafe state)** hisoblanadi — bu hali deadlock degani emas, lekin deadlock yuzaga kelishi mumkinligini bildiradi. Bankir algoritmi yangi resurs so'rovini FAQAT shu so'rov qondirilgandan keyin ham xavfsiz ketma-ketlik mavjud bo'lib qolsa qabul qiladi — aks holda so'rov rad etiladi va jarayon kutishga majbur bo'ladi.",
+          "en": "If at some step NO process's Need is less than or equal to the current Available (meaning none can be picked) while unfinished processes remain, the system is in an **unsafe state** — this doesn't necessarily mean deadlock yet, but it means one could occur. The Banker's Algorithm grants a new resource request ONLY if a safe sequence still exists after granting it — otherwise the request is denied and the process must wait."
+        }},
         { "type": "callout", "variant": "note", "title": { "uz": "Eslab qoling", "en": "Remember" }, "text": {
           "uz": "Race condition va deadlock — ikki xil muammo. Race condition — natijaning tasodifiy tartibga bog'liq bo'lib qolishi (noto'g'ri natija xavfi), deadlock esa — tizimning butunlay to'xtab qolishi (ilgarilash yo'qligi). Ikkalasi ham to'g'ri sinxronizatsiya orqali boshqariladi, lekin yechimlari har xil.",
           "en": "Race conditions and deadlocks are different problems. A race condition means the outcome depends on unpredictable ordering (risk of wrong results); a deadlock means the system stops making progress at all (no results, ever). Both are managed through proper synchronization, but the fixes differ."
@@ -681,12 +800,15 @@
         { "term": { "uz": "Mutex / Semafor", "en": "Mutex / Semaphore" }, "definition": { "uz": "Kritik seksiyaga bir vaqtda faqat bitta ipning kirishini ta'minlovchi sinxronizatsiya vositalari.", "en": "Synchronization tools that ensure only one thread enters a critical section at a time." } },
         { "term": { "uz": "Deadlock (o'lik qulf)", "en": "Deadlock" }, "definition": { "uz": "Ikki yoki undan ortiq jarayonning bir-birining resursini kutib, hech biri oldinga siljiy olmaydigan holati.", "en": "A state where two or more processes each wait for a resource held by another, and none can proceed." } },
         { "term": { "uz": "Aylana kutish (circular wait)", "en": "Circular wait" }, "definition": { "uz": "Jarayonlar zanjirining halqa hosil qilib, har biri navbatdagisining resursini kutishi.", "en": "A cyclic chain of processes, each waiting for a resource held by the next." } },
-        { "term": { "uz": "Bankir algoritmi (Banker's Algorithm)", "en": "Banker's Algorithm" }, "definition": { "uz": "Resurs so'rovini, u tizimni xavfsiz bo'lmagan holatga olib kelmasligini tekshirib, deadlockdan qochuvchi algoritm.", "en": "An algorithm that avoids deadlock by granting a resource request only if it keeps the system in a safe state." } }
+        { "term": { "uz": "Bankir algoritmi (Banker's Algorithm)", "en": "Banker's Algorithm" }, "definition": { "uz": "Resurs so'rovini, u tizimni xavfsiz bo'lmagan holatga olib kelmasligini tekshirib, deadlockdan qochuvchi algoritm.", "en": "An algorithm that avoids deadlock by granting a resource request only if it keeps the system in a safe state." } },
+        { "term": { "uz": "Xavfsiz holat / xavfsiz ketma-ketlik (safe state / safe sequence)", "en": "Safe state / safe sequence" }, "definition": { "uz": "Barcha jarayonlarni resurs yetishmasligisiz ketma-ket bajarib chiqish mumkin bo'lgan tartib mavjud bo'lgan tizim holati.", "en": "A system state in which an order exists that lets every process run to completion without ever running out of resources." } },
+        { "term": { "uz": "Need (Max - Allocation)", "en": "Need (Max - Allocation)" }, "definition": { "uz": "Jarayonning hali qo'shimcha talab qilishi mumkin bo'lgan resurs miqdori, Max va Allocation orasidagi farq sifatida hisoblanadi.", "en": "The amount of additional resources a process might still request, computed as the difference between its Max and its current Allocation." } }
       ],
       "exercises": [
         { "prompt": { "uz": "Darsdagi counter=0 misolidagi kabi, ikkita ip umumiy `total` o'zgaruvchisini har biri 5 marta +1 qilsa (mutexsiz), nima uchun yakuniy natija 10 dan kam bo'lishi mumkinligini tushuntiring.", "en": "As in the lesson's counter=0 example, if two threads each increment a shared `total` variable 5 times (without a mutex), explain why the final result could be less than 10." }, "hint": { "uz": "Har bir oshirish uchta qadamdan (o'qish, qo'shish, yozish) iboratligini eslang.", "en": "Recall that each increment is three steps: read, add, write." } },
         { "prompt": { "uz": "Ovqatlanayotgan faylasuflar masalasida, agar faqat 4 ta faylasuf bo'lib, ular orasida 5 ta vilka bo'lsa, deadlock hali ham yuz berishi mumkinmi? Asoslab bering.", "en": "In the dining philosophers problem, if there were only 4 philosophers but still 5 forks among them, could deadlock still occur? Justify your answer." } },
-        { "prompt": { "uz": "Deadlockning to'rtta shartidan qaysi birini yo'q qilish \"resurslarni oldindan bir yo'la barchasini so'rash\" siyosati bilan bog'liqligini aniqlang va tushuntiring.", "en": "Identify which of the four deadlock conditions the policy \"request all resources up front, all at once\" eliminates, and explain why." }, "hint": { "uz": "Bu siyosat jarayonning bir resursni ushlab, boshqasini kutishiga yo'l qo'yadimi?", "en": "Does this policy allow a process to hold one resource while waiting for another?" } }
+        { "prompt": { "uz": "Deadlockning to'rtta shartidan qaysi birini yo'q qilish \"resurslarni oldindan bir yo'la barchasini so'rash\" siyosati bilan bog'liqligini aniqlang va tushuntiring.", "en": "Identify which of the four deadlock conditions the policy \"request all resources up front, all at once\" eliminates, and explain why." }, "hint": { "uz": "Bu siyosat jarayonning bir resursni ushlab, boshqasini kutishiga yo'l qo'yadimi?", "en": "Does this policy allow a process to hold one resource while waiting for another?" } },
+        { "prompt": { "uz": "Bitta resurs turi, jami 12 birlik bo'lgan tizimda P0(Allocation=4, Max=8), P1(Allocation=3, Max=5), P2(Allocation=2, Max=9) berilgan. Darsdagi xavfsizlik algoritmi usulida xavfsiz ketma-ketlik mavjudligini tekshiring.", "en": "In a system with one resource type totaling 12 units, given P0(Allocation=4, Max=8), P1(Allocation=3, Max=5), P2(Allocation=2, Max=9), use the safety algorithm method from the lesson to check whether a safe sequence exists." }, "hint": { "uz": "Avval Available'ni hisoblang, keyin Need'i Available'dan kichik yoki teng bo'lgan jarayonni toping.", "en": "First compute Available, then find a process whose Need is less than or equal to Available." } }
       ],
       "quiz": [
         {
@@ -732,6 +854,17 @@
           ],
           "correct": 1,
           "explanation": { "uz": "Resurslarga tartib berish \"aylana kutish\" shartini butunlay yo'q qiladi, bu esa oldini olish (prevention) strategiyasiga misoldir.", "en": "Ordering resources completely eliminates the \"circular wait\" condition, which is an example of the prevention strategy." }
+        },
+        {
+          "q": { "uz": "Bankir algoritmining xavfsizlik algoritmida jarayon tanlash uchun qanday shart tekshiriladi?", "en": "In the Banker's Algorithm's safety algorithm, what condition is checked to select a process?" },
+          "options": [
+            { "uz": "Jarayonning Need'i joriy Available'dan katta yoki teng bo'lishi", "en": "The process's Need must be greater than or equal to the current Available" },
+            { "uz": "Jarayonning Need'i joriy Available'dan kichik yoki teng bo'lishi", "en": "The process's Need must be less than or equal to the current Available" },
+            { "uz": "Jarayonning Allocation'i eng katta bo'lishi", "en": "The process's Allocation must be the largest" },
+            { "uz": "Jarayonning PID si eng kichik bo'lishi", "en": "The process's PID must be the smallest" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "Xavfsizlik algoritmi har qadamda Need'i joriy Available'dan kichik yoki teng bo'lgan jarayonni tanlaydi, chunki u tugagach o'z Allocation'ini qaytarib, Available'ni oshiradi.", "en": "At each step the safety algorithm picks a process whose Need is less than or equal to the current Available, since finishing it returns its Allocation and increases Available." }
         }
       ]
     },
@@ -1162,6 +1295,124 @@
           ],
           "correct": 0,
           "explanation": { "uz": "Interrupt yondashuvida CPU I/O ni kutib turmasdan boshqa jarayonlarni bajaradi va faqat qurilma tayyor bo'lganda signal orqali xabardor qilinadi, bu esa polling dagi tinimsiz tekshiruvdan ancha samarali.", "en": "With interrupts, the CPU runs other processes instead of waiting on I/O and is only notified via a signal once the device is ready, which is far more efficient than polling's constant checking." }
+        }
+      ]
+    },
+
+    {
+      "id": "os-11-disk-scheduling",
+      "title": { "uz": "Disk rejalashtirish algoritmlari", "en": "Disk Scheduling Algorithms" },
+      "summary": {
+        "uz": "FCFS, SSTF, SCAN, C-SCAN va LOOK disk rejalashtirish algoritmlarini disk boshi harakati va sonli misollar bilan chuqur o'rganamiz.",
+        "en": "A deep dive into FCFS, SSTF, SCAN, C-SCAN, and LOOK disk scheduling algorithms, backed by head-movement traces and worked numeric examples."
+      },
+      "blocks": [
+        { "type": "p", "text": {
+          "uz": "\"Fayl tizimlari\" darsida disk maydonini qanday ajratish va tashkil qilishni ko'rgan edik, lekin disk fizik jihatdan qanday ishlaydi degan savolga hali to'liq javob bermagan edik. Aylanuvchi qattiq disklarda (HDD) ma'lumot **silindrlar (cylinders)** yoki **treklar** bo'ylab joylashadi, va o'qish/yozish **boshi (head)** har bir so'rovga xizmat ko'rsatish uchun kerakli silindrga jismonan **harakatlanishi** kerak. Bu harakat (**seek**) vaqt talab qiladi, shuning uchun bir vaqtning o'zida navbatda turgan bir nechta so'rovni qanday tartibda bajarish CPU rejalashtirishga o'xshab, tizim samaradorligiga katta ta'sir qiladi. Buni hal qiluvchi qism — **disk rejalashtiruvchisi (disk scheduler)**.",
+          "en": "In the \"File Systems\" lesson we saw how disk space is organized, but not yet how a disk physically operates. On spinning hard disks (HDDs), data lives along **cylinders** (tracks), and the read/write **head** must physically **move** to the right cylinder to service each request. This movement (a **seek**) takes time, so — much like CPU scheduling — the order in which a queue of pending requests gets serviced has a big impact on system performance. The part of the OS that decides this order is the **disk scheduler**."
+        }},
+        { "type": "h3", "text": { "uz": "1. FCFS (First-Come, First-Served)", "en": "1. FCFS (First-Come, First-Served)" } },
+        { "type": "p", "text": {
+          "uz": "CPU rejalashtirishdagi kabi, eng sodda disk rejalashtirish usuli — so'rovlarni kelish tartibida xizmat qilish. Muammosi shundaki, so'rovlar diskning turli qismlarida tarqoq bo'lishi mumkin, shuning uchun bosh keragidan ortiq oldinga-orqaga \"sakrab\" yurishi mumkin.",
+          "en": "As with CPU scheduling, the simplest disk scheduling approach is to service requests in the order they arrive. The problem is that requests can be scattered across the disk, so the head may end up \"jumping\" back and forth far more than necessary."
+        }},
+        { "type": "h4", "text": { "uz": "Sonli misol: FCFS bilan jami bosh harakati", "en": "Numeric example: total head movement with FCFS" } },
+        { "type": "p", "text": {
+          "uz": "Disk boshi joriy holatda 53-silindrda turibdi. So'rovlar navbati (kelish tartibida): 98, 183, 37, 122, 14, 124, 65, 67.",
+          "en": "Suppose the disk head currently sits at cylinder 53. The request queue (in arrival order) is: 98, 183, 37, 122, 14, 124, 65, 67."
+        }},
+        { "type": "code", "code": "Boshlang'ich holat: bosh 53-silindrda\nSo'rovlar (kelish tartibida): 98, 183, 37, 122, 14, 124, 65, 67\n\nFCFS tartibida bosh harakati:\n53  -> 98:  |98-53|   = 45\n98  -> 183: |183-98|  = 85\n183 -> 37:  |37-183|  = 146\n37  -> 122: |122-37|  = 85\n122 -> 14:  |14-122|  = 108\n14  -> 124: |124-14|  = 110\n124 -> 65:  |65-124|  = 59\n65  -> 67:  |67-65|   = 2\n\nJami bosh harakati = 45+85+146+85+108+110+59+2 = 640 silindr\n\nDiqqat: 122 dan 14 ga, so'ng darhol 124 ga sakrash -- bu FCFS ning\nasosiy kamchiligini ko'rsatadi: so'rovlar tartibi kelish vaqtiga\nbog'liq bo'lib, jismoniy joylashuvga umuman e'tibor bermaydi." },
+        { "type": "h3", "text": { "uz": "2. SSTF (Shortest Seek Time First)", "en": "2. SSTF (Shortest Seek Time First)" } },
+        { "type": "p", "text": {
+          "uz": "SSTF har doim joriy bosh holatidan **eng yaqin** turgan so'rovni tanlaydi — xuddi SJF CPU rejalashtirishning disk versiyasi kabi. Bu usul o'rtacha bosh harakatini sezilarli darajada kamaytiradi, lekin xuddi SJF dagi kabi **ochlik (starvation)** muammosini keltirib chiqarishi mumkin: agar yangi so'rovlar doimo bosh yaqinida paydo bo'lib tursa, diskning uzoq chekkasidagi so'rov abadiy kutib qolishi mumkin.",
+          "en": "SSTF always picks whichever request is **closest** to the head's current position — it's essentially the disk-scheduling analogue of SJF in CPU scheduling. This dramatically reduces average head movement, but like SJF it can cause **starvation**: if new requests keep appearing near the head, a request sitting far out at the edge of the disk could wait indefinitely."
+        }},
+        { "type": "h4", "text": { "uz": "Sonli misol: xuddi shu navbat, SSTF bilan", "en": "Numeric example: the same queue, using SSTF" } },
+        { "type": "code", "code": "Boshlang'ich holat: bosh 53da. So'rovlar: {98,183,37,122,14,124,65,67}\n\n53  -> eng yaqini 65 (farq 12)  -> 65\n65  -> eng yaqini 67 (farq 2)   -> 67\n67  -> eng yaqini 37 (farq 30)  -> 37\n37  -> eng yaqini 14 (farq 23)  -> 14\n14  -> eng yaqini 98 (farq 84)  -> 98\n98  -> eng yaqini 122 (farq 24) -> 122\n122 -> eng yaqini 124 (farq 2)  -> 124\n124 -> qolgani 183 (farq 59)    -> 183\n\nJami bosh harakati = 12+2+30+23+84+24+2+59 = 236 silindr\n\nSolishtirma: FCFS = 640, SSTF = 236 -- deyarli 2.7 marta kamroq harakat!\nLekin e'tibor bering: 14 dan keyin bosh 98,122,124,183 ga uzoq \"sakrash\"\nqildi -- agar shu payt yana bosh yaqinida yangi so'rovlar kelib tursa,\nbu uzoqdagi so'rovlar cheksiz kutib qolishi (ochlik) mumkin edi." },
+        { "type": "h3", "text": { "uz": "3. SCAN (\"lift\" algoritmi)", "en": "3. SCAN (the \"elevator\" algorithm)" } },
+        { "type": "p", "text": {
+          "uz": "**SCAN** algoritmi bosh bitta yo'nalishda (masalan, katta silindr raqamlari tomon) harakatlanib, yo'lida uchragan barcha so'rovlarga xizmat qiladi, diskning oxirigacha yetgach yo'nalishni **teskari** qiladi va xuddi shunday orqaga qarab xizmat qiladi. Bu xuddi ko'p qavatli binodagi lift kabi ishlaydi — shu sababli uni ko'pincha **\"lift algoritmi\"** deb ham atashadi: lift faqat bosgan tugmalar bo'yicha bitta yo'nalishda harakatlanadi, oxirigacha yetganda yo'nalishni almashtiradi.",
+          "en": "**SCAN** moves the head in one direction (say, toward larger cylinder numbers), servicing every request it passes along the way, and once it reaches the end of the disk, it **reverses** direction and services requests going back. This behaves just like an elevator in a multi-story building — which is why it's often called the **\"elevator algorithm\"**: it only travels one direction based on the buttons pressed, reversing only once it hits the end."
+        }},
+        { "type": "h4", "text": { "uz": "Sonli misol: SCAN bilan bosh harakati", "en": "Numeric example: head movement with SCAN" } },
+        { "type": "p", "text": {
+          "uz": "Disk silindrlari 0 dan 199 gacha bo'lsin, bosh 53da, dastlab kattaroq raqamlar tomon harakatlanmoqda. Xuddi shu so'rovlar: 98, 183, 37, 122, 14, 124, 65, 67.",
+          "en": "Suppose disk cylinders range from 0 to 199, the head starts at 53, and it's initially moving toward larger numbers. Same requests: 98, 183, 37, 122, 14, 124, 65, 67."
+        }},
+        { "type": "code", "code": "Boshlang'ich holat: bosh 53da, KATTA raqamlar tomon harakatlanmoqda\nDisk oralig'i: 0 - 199\n\nKatta tomon: 53 -> 65 -> 67 -> 98 -> 122 -> 124 -> 183 -> 199 (diskning\noxirigacha, garchi 199da so'rov bo'lmasa ham)\nHarakat: 199 - 53 = 146\n\nYo'nalish TESKARI bo'ladi. Pastga qarab qolgan so'rovlarga xizmat:\n199 -> 37 -> 14\nHarakat: 199 - 14 = 185\n\nJami bosh harakati = 146 + 185 = 331 silindr" },
+        { "type": "h3", "text": { "uz": "4. C-SCAN va LOOK: SCAN ning takomillashtirilgan versiyalari", "en": "4. C-SCAN and LOOK: refinements of SCAN" } },
+        { "type": "p", "text": {
+          "uz": "SCAN ning bir kamchiligi bor: diskning o'rtasidagi silindrlar tez-tez xizmat oladi, chekka silindrlar esa bosh ikki marta (borishda va qaytishda) yetib kelguncha kutishi kerak — bu **notekis kutish vaqtiga** olib keladi. **C-SCAN (Circular SCAN)** buni tuzatadi: bosh faqat BITTA yo'nalishda xizmat qiladi, oxiriga yetgach esa xizmat ko'rsatmasdan darhol diskning **boshiga sakrab qaytadi** va xuddi shu yo'nalishda davom etadi — natijada barcha silindrlar uchun kutish vaqti taxminan bir xil bo'ladi. **LOOK** (va uning aylanma varianti **C-LOOK**) esa SCAN/C-SCAN dan farqli o'laroq, diskning **haqiqiy chekkasigacha** emas, balki shu yo'nalishdagi **oxirgi so'rovgacha** boradi va shu yerda yo'nalishni o'zgartiradi (yoki C-LOOK da boshiga qaytadi) — bu ortiqcha, hech qanday so'rov yo'q joyga borib kelishning oldini oladi.",
+          "en": "SCAN has one drawback: cylinders in the middle of the disk get serviced frequently, while cylinders at the edges must wait for the head to arrive twice (going out and coming back) — leading to **uneven wait times**. **C-SCAN (Circular SCAN)** fixes this: the head services requests in only ONE direction, and upon reaching the end, it jumps straight back to the **start** of the disk without servicing on the way back, then continues in the same direction — giving roughly uniform wait times across all cylinders. **LOOK** (and its circular variant **C-LOOK**), unlike SCAN/C-SCAN, doesn't travel all the way to the physical **end** of the disk — it only goes as far as the **last pending request** in that direction before reversing (or wrapping around, for C-LOOK) — avoiding a wasted trip to an area with no requests at all."
+        }},
+        { "type": "table", "headers": { "uz": ["Algoritm", "Yo'nalish", "Diskning oxirigacha boradimi?", "Asosiy xususiyat"], "en": ["Algorithm", "Direction", "Travels to the disk's physical end?", "Key property"] }, "rows": [
+          { "uz": ["FCFS", "Navbat tartibida", "Yo'q", "Oddiy, lekin tasodifiy sakrashlarga moyil"], "en": ["FCFS", "Arrival order", "No", "Simple, but prone to erratic jumps"] },
+          { "uz": ["SSTF", "Eng yaqin so'rov tomon", "Yo'q", "O'rtacha harakat kam, lekin ochlik xavfi bor"], "en": ["SSTF", "Toward the nearest request", "No", "Low average movement, but risks starvation"] },
+          { "uz": ["SCAN", "Bitta yo'nalish, so'ng teskari", "Ha", "\"Lift algoritmi\"; chekka silindrlar ko'proq kutadi"], "en": ["SCAN", "One direction, then reverse", "Yes", "The \"elevator algorithm\"; edge cylinders wait longer"] },
+          { "uz": ["C-SCAN", "Faqat bitta yo'nalish, doiraviy qaytish", "Ha", "Barcha silindrlar uchun taxminan bir xil kutish vaqti"], "en": ["C-SCAN", "One direction only, circles back", "Yes", "Roughly uniform wait time for all cylinders"] },
+          { "uz": ["LOOK / C-LOOK", "SCAN/C-SCAN kabi, lekin so'ngi so'rovgacha", "Yo'q", "Bo'sh hududga borib-kelishning oldini oladi"], "en": ["LOOK / C-LOOK", "Like SCAN/C-SCAN, but only to the last request", "No", "Avoids a wasted trip into empty territory"] }
+        ]},
+        { "type": "callout", "variant": "tip", "title": { "uz": "Analogiya", "en": "Analogy" }, "text": {
+          "uz": "SCAN — ko'p qavatli binodagi lift: faqat bitta yo'nalishda yuradi, oxirgi qavatga (garchi hech kim chaqirmagan bo'lsa ham) borib, keyin qaytadi. LOOK — aqlliroq lift: agar 10-qavatdan tepada hech kim tugma bosmagan bo'lsa, u 20-qavatgacha bormay, faqat oxirgi so'ralgan qavatgacha (masalan, 10) borib qaytadi. C-SCAN va C-LOOK esa bir yo'nalishli \"konveyer lentasi\"ga o'xshaydi: oxiriga yetgach boshiga sakrab qaytadi, orqaga xizmat qilib yurmaydi.",
+          "en": "SCAN is like an elevator in a tall building: it only travels in one direction, going all the way to the top floor (even if nobody called it there) before reversing. LOOK is a smarter elevator: if nobody above floor 10 pressed a button, it won't go all the way to floor 20 — it only goes up to the last requested floor (say, 10) before turning around. C-SCAN and C-LOOK are like a one-directional conveyor belt: once they reach the end, they jump back to the start instead of servicing on the way back."
+        }}
+      ],
+      "keyTerms": [
+        { "term": { "uz": "Seek (bosh harakati)", "en": "Seek" }, "definition": { "uz": "Disk boshining kerakli silindrga jismonan ko'chishi; bu harakat vaqt talab qiladi va disk rejalashtirishning asosiy optimallashtirish nishoni hisoblanadi.", "en": "The physical movement of the disk head to a target cylinder; this movement takes time and is the main thing disk scheduling tries to minimize." } },
+        { "term": { "uz": "FCFS (disk rejalashtirishda)", "en": "FCFS (in disk scheduling)" }, "definition": { "uz": "So'rovlarga kelish tartibida xizmat ko'rsatuvchi eng sodda disk rejalashtirish usuli.", "en": "The simplest disk scheduling method, servicing requests strictly in arrival order." } },
+        { "term": { "uz": "SSTF (Shortest Seek Time First)", "en": "SSTF (Shortest Seek Time First)" }, "definition": { "uz": "Bosh joriy holatidan eng yaqin turgan so'rovni birinchi xizmat qiluvchi, ochlikka moyil disk rejalashtirish algoritmi.", "en": "A disk scheduling algorithm that always services the request closest to the head's current position; prone to starvation." } },
+        { "term": { "uz": "SCAN (\"lift algoritmi\")", "en": "SCAN (the \"elevator algorithm\")" }, "definition": { "uz": "Bosh bitta yo'nalishda diskning oxirigacha yurib, so'ng teskari yo'nalishda davom etuvchi disk rejalashtirish algoritmi.", "en": "A disk scheduling algorithm where the head travels to the end of the disk in one direction, then reverses." } },
+        { "term": { "uz": "C-SCAN / LOOK", "en": "C-SCAN / LOOK" }, "definition": { "uz": "SCAN ning takomillashtirilgan versiyalari: C-SCAN faqat bitta yo'nalishda xizmat qilib, boshiga aylanma qaytadi; LOOK esa diskning oxirigacha emas, faqat oxirgi so'rovgacha boradi.", "en": "Refinements of SCAN: C-SCAN services in only one direction and wraps back to the start; LOOK only travels to the last pending request rather than the physical end of the disk." } }
+      ],
+      "exercises": [
+        { "prompt": { "uz": "Disk boshi 50-silindrda, so'rovlar navbati: 60, 20, 90, 10, 40. SSTF bo'yicha jami bosh harakatini hisoblang.", "en": "The disk head is at cylinder 50, with request queue: 60, 20, 90, 10, 40. Calculate the total head movement using SSTF." }, "hint": { "uz": "Har qadamda joriy holatdan eng yaqin qolgan so'rovni tanlang.", "en": "At each step, pick whichever remaining request is closest to the current position." } },
+        { "prompt": { "uz": "SSTF algoritmi nima uchun ochlik (starvation) muammosiga olib kelishi mumkinligini, darsdagi misol asosida tushuntiring.", "en": "Explain, using the lesson's example, why SSTF can lead to the starvation problem." }, "hint": { "uz": "Agar bosh yaqinida doimo yangi so'rovlar paydo bo'lib tursa, uzoqdagi so'rovga nima bo'ladi?", "en": "If new requests keep appearing near the head, what happens to a request far away?" } },
+        { "prompt": { "uz": "Nima uchun C-SCAN barcha silindrlar uchun taxminan bir xil kutish vaqtini ta'minlaydi, SCAN esa ta'minlamasligini o'z so'zingiz bilan tushuntiring.", "en": "Explain in your own words why C-SCAN provides roughly uniform wait times across all cylinders, while plain SCAN does not." } }
+      ],
+      "quiz": [
+        {
+          "q": { "uz": "Darsdagi misolda (bosh 53da, so'rovlar 98,183,37,122,14,124,65,67), FCFS bo'yicha jami bosh harakati nechaga teng?", "en": "In the lesson's example (head at 53, requests 98,183,37,122,14,124,65,67), what is the total head movement under FCFS?" },
+          "options": [
+            { "uz": "236 silindr", "en": "236 cylinders" },
+            { "uz": "331 silindr", "en": "331 cylinders" },
+            { "uz": "640 silindr", "en": "640 cylinders" },
+            { "uz": "146 silindr", "en": "146 cylinders" }
+          ],
+          "correct": 2,
+          "explanation": { "uz": "FCFS navbat tartibida xizmat qilib, har bir masofani qo'shib chiqqanda jami 640 silindr harakat hosil bo'ladi -- bu SSTF dagi 236 dan ancha ko'p.", "en": "Servicing strictly in arrival order and summing every distance gives a total of 640 cylinders -- far more than SSTF's 236." }
+        },
+        {
+          "q": { "uz": "SSTF algoritmining asosiy kamchiligi nima?", "en": "What is the main drawback of the SSTF algorithm?" },
+          "options": [
+            { "uz": "U hech qachon diskning oxirigacha bormaydi", "en": "It never travels to the end of the disk" },
+            { "uz": "Diskning chekkasidagi so'rovlar cheksiz kutib qolishi (ochlik) mumkin", "en": "Requests at the edge of the disk can wait indefinitely (starvation)" },
+            { "uz": "U faqat bitta so'rovni bajara oladi", "en": "It can only handle a single request" },
+            { "uz": "U hech qanday hisoblash talab qilmaydi", "en": "It requires no calculation at all" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "SSTF doim eng yaqin so'rovni tanlagani uchun, agar bosh atrofida doimo yangi so'rovlar paydo bo'lsa, uzoqdagi so'rov abadiy orqaga surilishi mumkin.", "en": "Since SSTF always picks the nearest request, a far-away request can be pushed back indefinitely if new requests keep appearing near the head." }
+        },
+        {
+          "q": { "uz": "SCAN algoritmi nima uchun \"lift algoritmi\" deb ham ataladi?", "en": "Why is SCAN also called the \"elevator algorithm\"?" },
+          "options": [
+            { "uz": "Chunki u faqat liftlarda ishlatiladi", "en": "Because it is only used in physical elevators" },
+            { "uz": "Chunki u lift kabi bitta yo'nalishda yurib, oxiriga yetgach yo'nalishni teskari qiladi", "en": "Because, like an elevator, it travels one direction and reverses only upon reaching the end" },
+            { "uz": "Chunki u faqat yuqoriga harakatlanadi", "en": "Because it only ever moves upward" },
+            { "uz": "Chunki uni birinchi bo'lib lift muhandisi ixtiro qilgan", "en": "Because it was first invented by an elevator engineer" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "SCAN xuddi ko'p qavatli binodagi lift kabi, bosgan tugmalar bo'yicha bitta yo'nalishda yurib, faqat oxiriga yetganda yo'nalishni almashtiradi.", "en": "SCAN behaves just like an elevator in a building, traveling in one direction based on the buttons pressed and only reversing once it reaches the end." }
+        },
+        {
+          "q": { "uz": "LOOK algoritmi SCAN dan nimasi bilan farq qiladi?", "en": "How does LOOK differ from SCAN?" },
+          "options": [
+            { "uz": "LOOK diskning haqiqiy oxirigacha emas, faqat shu yo'nalishdagi oxirgi so'rovgacha boradi", "en": "LOOK travels only to the last pending request in that direction, not to the disk's physical end" },
+            { "uz": "LOOK hech qachon yo'nalishini o'zgartirmaydi", "en": "LOOK never changes direction" },
+            { "uz": "LOOK faqat bitta so'rovni qabul qiladi", "en": "LOOK only accepts a single request" },
+            { "uz": "Ular aynan bir xil algoritm", "en": "They are exactly the same algorithm" }
+          ],
+          "correct": 0,
+          "explanation": { "uz": "LOOK diskning bo'sh, so'rovsiz qismiga borib-kelishdan saqlanish uchun faqat shu yo'nalishdagi eng oxirgi so'ralgan silindrgacha boradi va shu yerda yo'nalishni o'zgartiradi.", "en": "To avoid a wasted trip into an empty region of the disk, LOOK only travels as far as the last requested cylinder in that direction before reversing." }
         }
       ]
     }

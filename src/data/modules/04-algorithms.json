@@ -321,10 +321,58 @@
         { "type": "callout", "variant": "tip", "title": { "uz": "Qachon qaysi birini ishlatish kerak?", "en": "When to use which?" }, "text": {
           "uz": "Bubble sort faqat o'quv maqsadida yoki juda kichik ro'yxatlar uchun mos. Katta hajmdagi real loyihalarda odatda quick sort (tezligi uchun) yoki merge sort (barqarorligi va kafolatlangan O(n log n) uchun) ishlatiladi. Ko'p dasturlash tillarining standart kutubxonalari (masalan, Python, Java) bu ikkalasining gibrid variantlaridan foydalanadi.",
           "en": "Bubble sort is really only suitable for teaching or very small lists. Real-world projects at scale typically use quick sort (for speed) or merge sort (for stability and a guaranteed O(n log n)). Standard libraries in many languages (e.g., Python, Java) actually use hybrid variants of these two."
+        }},
+        { "type": "h3", "text": { "uz": "Chiziqli vaqtli saralash: Counting Sort va Radix Sort", "en": "Linear-Time Sorting: Counting Sort and Radix Sort" } },
+        { "type": "p", "text": {
+          "uz": "Bubble, merge va quick sort — barchasi **taqqoslashga asoslangan (comparison-based)** algoritmlar: ular elementlarni faqat bir-biri bilan taqqoslab (`<`, `>`) tartibga soladi. Nazariy jihatdan isbotlangan: har qanday taqqoslashga asoslangan saralash algoritmi eng yomon holatda **Ω(n log n)** dan tezroq bo'la olmaydi. Ammo agar kirish haqida qo'shimcha ma'lumotga ega bo'lsak (masalan, barcha sonlar ma'lum, cheklangan diapazonda ekanini bilsak), taqqoslashdan butunlay voz kechib, **chiziqli vaqtda O(n)** saralashimiz mumkin. Counting sort va radix sort — aynan shu g'oyaga asoslangan ikkita klassik algoritm.",
+          "en": "Bubble, merge, and quick sort are all **comparison-based** algorithms: they order elements purely by comparing them to each other (`<`, `>`). It's a proven theoretical result that no comparison-based sorting algorithm can beat **Ω(n log n)** in the worst case. But if we know something extra about the input (for example, that all values are integers within a known, limited range), we can abandon comparisons entirely and sort in **linear time O(n)**. Counting sort and radix sort are two classic algorithms built on exactly this idea."
+        }},
+        { "type": "h4", "text": { "uz": "Counting Sort (Sanash orqali saralash)", "en": "Counting Sort" } },
+        { "type": "p", "text": {
+          "uz": "Counting sort g'oyasi juda sodda: agar barcha elementlar 0 dan k gacha bo'lgan butun sonlar ekanini bilsak, har bir qiymat massivda nechta marta uchrashini sanaymiz, so'ng bu sanoqlardan **prefiks yig'indi (prefix sum)** hisoblab, har bir elementning yakuniy massivdagi to'g'ri pozitsiyasini to'g'ridan-to'g'ri hisoblab chiqaramiz — hech qanday taqqoslashsiz.",
+          "en": "Counting sort's idea is simple: if we know every element is an integer between 0 and k, we count how many times each value occurs, then turn those counts into a **prefix sum** that tells us exactly where each element belongs in the final output — with no comparisons at all."
+        }},
+        { "type": "code", "code": "function counting_sort(list, k):    // all values are in range [0, k]\n    count = array of k+1 zeros\n    for each value v in list:\n        count[v] = count[v] + 1\n\n    // prefix sum: count[v] becomes 'how many elements are <= v'\n    for v from 1 to k:\n        count[v] = count[v] + count[v-1]\n\n    output = array of length(list)\n    for each value v in list, scanned from the END of list (for stability):\n        output[count[v] - 1] = v\n        count[v] = count[v] - 1\n    return output" },
+        { "type": "h4", "text": { "uz": "Misol bilan tahlil", "en": "Worked example" } },
+        { "type": "p", "text": { "uz": "Ro'yxat: `[4, 2, 2, 8, 3, 3, 1]`, qiymatlar 0 dan 8 gacha (k=8).", "en": "List: `[4, 2, 2, 8, 3, 3, 1]`, values range from 0 to 8 (k=8)." } },
+        { "type": "code", "code": "count (raw occurrences), index 0..8:\n  index: 0 1 2 3 4 5 6 7 8\n  count: 0 1 2 2 1 0 0 0 1\n\nprefix sums (count[v] = how many elements are <= v):\n  index: 0 1 2 3 4 5 6 7 8\n  count: 0 1 3 5 6 6 6 6 7\n\nPlacing elements (each count[v] gives the LAST valid output index for v,\nthen it is decremented), scanning the input from the end:\n  place '1' at output[count[1]-1] = output[0] -> output=[1,_,_,_,_,_,_]; count[1]=0\n  place '3' at output[count[3]-1] = output[4]; count[3]=4\n  place '3' at output[3]; count[3]=3\n  place '8' at output[count[8]-1] = output[6]; count[8]=6\n  place '2' at output[count[2]-1] = output[2]; count[2]=2\n  place '2' at output[1]; count[2]=1\n  place '4' at output[count[4]-1] = output[5]; count[4]=5\n\nFinal output: [1, 2, 2, 3, 3, 4, 8]" },
+        { "type": "p", "text": {
+          "uz": "Murakkabligi: **O(n + k)** — bu yerda n ro'yxat uzunligi, k esa qiymatlar diapazoni. Agar k n dan ancha katta bo'lmasa (masalan, yoshlarni yoki test ballarini saralash), bu O(n log n) dan tezroq. Ammo k juda katta bo'lsa (masalan, tasodifiy 64-bitli sonlar), counting sort amaliy emas — xotira va vaqt k ga proporsional o'sadi. Diqqat qiling: yuqoridagi misolda biz ro'yxatni oxiridan skanerlaymiz — bu counting sortni **barqaror (stable)** qiladi, ya'ni bir xil qiymatli elementlarning nisbiy tartibi saqlanib qoladi.",
+          "en": "Complexity: **O(n + k)**, where n is the list length and k is the value range. If k isn't much larger than n (e.g., sorting ages or exam scores), this beats O(n log n). But if k is huge (e.g., random 64-bit integers), counting sort becomes impractical — both memory and time scale with k. Notice that the example above scans the list from the end — this makes counting sort **stable**, meaning equal-valued elements keep their relative order."
+        }},
+        { "type": "h4", "text": { "uz": "Radix Sort (Raqam-baqadam saralash)", "en": "Radix Sort" } },
+        { "type": "p", "text": {
+          "uz": "Radix sort katta sonlarni ham chiziqli vaqtda saralash imkonini beradi: u sonlarni bir martada emas, balki **raqam-baqadam** (odatda eng kichik xonadan — LSD, least significant digit — boshlab) saralaydi, har bir xona uchun **barqaror** counting sortdan foydalanib. Muhim shart: har bir bosqichda ishlatiladigan saralash barqaror bo'lishi shart — aks holda oldingi bosqichlarda erishilgan tartib buzilib ketadi.",
+          "en": "Radix sort makes it possible to sort even large numbers in linear time: instead of sorting all at once, it sorts **digit by digit** (typically starting from the least significant digit, LSD), using a **stable** counting sort at each digit position. Crucially, the sort used at each step must be stable — otherwise the ordering achieved in earlier passes would be destroyed."
+        }},
+        { "type": "code", "code": "function radix_sort(list):\n    max_val = the largest number in list\n    digit_place = 1   // 1s place, then 10s, then 100s, ...\n    while max_val / digit_place > 0:\n        list = stable_counting_sort_by_digit(list, digit_place)\n        digit_place = digit_place * 10\n    return list" },
+        { "type": "h4", "text": { "uz": "Misol bilan tahlil", "en": "Worked example" } },
+        { "type": "p", "text": { "uz": "Ro'yxat: `[170, 45, 75, 90, 802, 24, 2, 66]`. Eng katta son 802 — 3 ta xonaga ega, shuning uchun 3 bosqich kerak bo'ladi.", "en": "List: `[170, 45, 75, 90, 802, 24, 2, 66]`. The largest number, 802, has 3 digits, so 3 passes are needed." } },
+        { "type": "code", "code": "Pass 1 (1s digit): stable sort by last digit\n  170(0) 90(0) 802(2) 2(2) 24(4) 45(5) 75(5) 66(6)\n  -> [170, 90, 802, 2, 24, 45, 75, 66]\n\nPass 2 (10s digit): stable sort by middle digit\n  802(0) 2(0) 24(2) 45(4) 66(6) 170(7) 75(7) 90(9)\n  -> [802, 2, 24, 45, 66, 170, 75, 90]\n\nPass 3 (100s digit): stable sort by leading digit\n  2(0) 24(0) 45(0) 66(0) 75(0) 90(0) 170(1) 802(8)\n  -> [2, 24, 45, 66, 75, 90, 170, 802]\n\nFinal result: [2, 24, 45, 66, 75, 90, 170, 802] -- fully sorted!" },
+        { "type": "p", "text": {
+          "uz": "Murakkabligi: **O(d x (n + b))**, bu yerda d — eng katta sondagi xonalar soni, n — elementlar soni, b — sanoq sistemasi asosi (o'nlik sistemada b=10, chunki har bir xonada counting sort b=10 ta \"chelak\" bilan ishlaydi). Agar d kichik bo'lsa (masalan, 32-bitli butun sonlar uchun d doimiy), radix sort amalda **chiziqli** hisoblanadi — bu comparison-based algoritmlarning Ω(n log n) chegarasidan tezroq, chunki radix sort taqqoslashdan umuman foydalanmaydi.",
+          "en": "Complexity: **O(d x (n + b))**, where d is the number of digits in the largest number, n is the number of elements, and b is the base of the number system (b=10 in decimal, since each digit's counting sort uses 10 'buckets'). If d is small (e.g., a constant for 32-bit integers), radix sort is effectively **linear** in practice — beating the Ω(n log n) bound for comparison-based algorithms, precisely because it never compares elements at all."
+        }},
+        { "type": "table", "headers": {
+          "uz": ["Algoritm", "O'rtacha holat", "Eng yomon holat", "Xotira", "Taqqoslashga asoslanganmi?"],
+          "en": ["Algorithm", "Average case", "Worst case", "Memory", "Comparison-based?"]
+        }, "rows": [
+          { "uz": ["Bubble Sort", "O(n²)", "O(n²)", "O(1)", "Ha"], "en": ["Bubble Sort", "O(n²)", "O(n²)", "O(1)", "Yes"] },
+          { "uz": ["Merge Sort", "O(n log n)", "O(n log n)", "O(n)", "Ha"], "en": ["Merge Sort", "O(n log n)", "O(n log n)", "O(n)", "Yes"] },
+          { "uz": ["Quick Sort", "O(n log n)", "O(n²)", "O(log n)", "Ha"], "en": ["Quick Sort", "O(n log n)", "O(n²)", "O(log n)", "Yes"] },
+          { "uz": ["Counting Sort", "O(n+k)", "O(n+k)", "O(n+k)", "Yo'q"], "en": ["Counting Sort", "O(n+k)", "O(n+k)", "O(n+k)", "No"] },
+          { "uz": ["Radix Sort", "O(d(n+b))", "O(d(n+b))", "O(n+b)", "Yo'q"], "en": ["Radix Sort", "O(d(n+b))", "O(d(n+b))", "O(n+b)", "No"] }
+        ]},
+        { "type": "callout", "variant": "warning", "title": { "uz": "Cheklov", "en": "Limitation" }, "text": {
+          "uz": "Counting va radix sort faqat **butun sonlar** (yoki xuddi shunday xonama-xona taqqoslanadigan kalitlar, masalan, belgilar) uchun ishlaydi va k yoki d kichik bo'lgandagina foydali. Ular umumiy maqsadli (masalan, ixtiyoriy obyektlarni maxsus taqqoslash funksiyasi bilan saralash) vazifalar uchun mos emas — bunday hollarda merge yoki quick sort afzal.",
+          "en": "Counting and radix sort only work for **integers** (or similarly digit-comparable keys, like fixed-width strings), and are only beneficial when k or d stays small. They're not suited to general-purpose sorting (e.g., sorting arbitrary objects with a custom comparator) — for that, merge or quick sort remain the right choice."
         }}
       ],
       "keyTerms": [
         { "term": { "uz": "Böl va hukmronlik qil (divide and conquer)", "en": "Divide and conquer" }, "definition": { "uz": "Masalani kichik qismlarga bo'lib, ularni alohida yechib, so'ng natijalarni birlashtiruvchi strategiya.", "en": "A strategy that splits a problem into smaller parts, solves each separately, and combines the results." } },
+        { "term": { "uz": "Counting Sort", "en": "Counting Sort" }, "definition": { "uz": "Elementlarni taqqoslamasdan, ularning sonini sanab va prefiks yig'indidan foydalanib saralaydigan chiziqli vaqtli algoritm.", "en": "A linear-time algorithm that sorts by counting occurrences and using prefix sums, without any comparisons." } },
+        { "term": { "uz": "Radix Sort", "en": "Radix Sort" }, "definition": { "uz": "Sonlarni eng kichik xonadan boshlab, barqaror counting sort yordamida xonama-xona saralaydigan algoritm.", "en": "An algorithm that sorts numbers digit by digit, starting from the least significant digit, using a stable counting sort at each step." } },
+        { "term": { "uz": "Taqqoslashga asoslangan pastki chegara (Ω(n log n))", "en": "Comparison-based lower bound (Ω(n log n))" }, "definition": { "uz": "Faqat elementlarni juftlab taqqoslashga asoslangan har qanday saralash algoritmi eng yomon holatda Ω(n log n) dan tezroq bo'la olmasligi haqidagi nazariy natija.", "en": "The theoretical result that any sorting algorithm relying only on pairwise comparisons cannot beat Ω(n log n) in the worst case." } },
         { "term": { "uz": "Pivot", "en": "Pivot" }, "definition": { "uz": "Quick sortda ro'yxatni ikkiga bo'lish uchun tanlangan tayanch element.", "en": "The reference element chosen in quick sort to split the list into two parts." } },
         { "term": { "uz": "Taqsimlash (partitioning)", "en": "Partitioning" }, "definition": { "uz": "Elementlarni pivotdan kichik va katta guruhlarga ajratish jarayoni.", "en": "The process of dividing elements into groups smaller and larger than the pivot." } },
         { "term": { "uz": "Barqarorlik (stability)", "en": "Stability" }, "definition": { "uz": "Bir xil qiymatga ega elementlarning saralashdan oldingi nisbiy tartibi saqlanib qolish xususiyati.", "en": "A property where elements with equal values retain their original relative order after sorting." } },
@@ -333,7 +381,9 @@
       ],
       "exercises": [
         { "prompt": { "uz": "Merge sort algoritmi yordamida `[8, 3, 7, 1]` ro'yxatini qadam-baqadam (bo'lish va birlashtirish bosqichlarini alohida ko'rsatib) saralang.", "en": "Sort the list `[8, 3, 7, 1]` step by step using merge sort (show the split phase and the merge phase separately)." }, "hint": { "uz": "Avval ro'yxatni ikkitagacha bo'laklarga bo'ling, keyin pastdan yuqoriga birlashtirib boring.", "en": "First split the list down to single elements, then merge back upward." } },
-        { "prompt": { "uz": "Quick sort algoritmida pivot sifatida har doim **birinchi** elementni tanlasak, `[4, 3, 2, 1]` ro'yxatini saralashda nechta rekursiv chaqiruv kerak bo'lishini kuzatib chiqing va bu qaysi holatga (eng yaxshi/o'rtacha/eng yomon) mos kelishini ayting.", "en": "If quick sort always picks the **first** element as pivot, trace how many recursive calls are needed to sort `[4, 3, 2, 1]`, and say which case (best/average/worst) this matches." }, "hint": { "uz": "Teskari saralangan massivda birinchi element har doim eng katta bo'ladi — bu bubble sortdagi kabi holatga o'xshaydi.", "en": "In a reverse-sorted array, the first element is always the largest — this behaves similarly to the sorted-array case shown in the lesson." } }
+        { "prompt": { "uz": "Quick sort algoritmida pivot sifatida har doim **birinchi** elementni tanlasak, `[4, 3, 2, 1]` ro'yxatini saralashda nechta rekursiv chaqiruv kerak bo'lishini kuzatib chiqing va bu qaysi holatga (eng yaxshi/o'rtacha/eng yomon) mos kelishini ayting.", "en": "If quick sort always picks the **first** element as pivot, trace how many recursive calls are needed to sort `[4, 3, 2, 1]`, and say which case (best/average/worst) this matches." }, "hint": { "uz": "Teskari saralangan massivda birinchi element har doim eng katta bo'ladi — bu bubble sortdagi kabi holatga o'xshaydi.", "en": "In a reverse-sorted array, the first element is always the largest — this behaves similarly to the sorted-array case shown in the lesson." } },
+        { "prompt": { "uz": "`[5, 0, 3, 0, 2, 1]` ro'yxatini counting sort yordamida qo'lda saralang: avval sanoq massivini, so'ng prefiks yig'indini, so'ng yakuniy joylashtirishni ko'rsating.", "en": "Manually sort the list `[5, 0, 3, 0, 2, 1]` using counting sort: show the count array, the prefix sums, and the final placement." }, "hint": { "uz": "k=5 bo'lgani uchun sanoq massivi 0 dan 5 gacha, jami 6 ta katakdan iborat bo'ladi.", "en": "Since k=5, the count array has 6 cells, indexed 0 through 5." } },
+        { "prompt": { "uz": "Radix sort yordamida `[329, 457, 657, 839, 436, 720, 355]` ro'yxatini xonama-xona (birlar, o'nliklar, yuzliklar) saralang va har bir bosqichdan keyingi holatni yozing.", "en": "Using radix sort, sort `[329, 457, 657, 839, 436, 720, 355]` digit by digit (1s, 10s, 100s) and write down the list after each pass." } }
       ],
       "quiz": [
         {
@@ -379,6 +429,28 @@
           ],
           "correct": 1,
           "explanation": { "uz": "Barqarorlik — teng qiymatli elementlarning boshlang'ich nisbiy tartibini saralashdan keyin ham o'zgarishsiz qoldirish xususiyatidir; bu ba'zi amaliy holatlarda (masalan, bir necha ustun bo'yicha saralashda) muhim.", "en": "Stability means equal-valued elements retain their original relative order after sorting; this matters in practical cases such as sorting by multiple columns." }
+        },
+        {
+          "q": { "uz": "Counting sort qaysi holatda amaliy jihatdan foydasiz bo'lib qoladi?", "en": "When does counting sort become impractical to use?" },
+          "options": [
+            { "uz": "Elementlar kichik diapazondagi butun sonlar bo'lganda", "en": "When elements are integers within a small range" },
+            { "uz": "Qiymatlar diapazoni (k) elementlar sonidan (n) ancha katta bo'lganda", "en": "When the value range (k) is much larger than the number of elements (n)" },
+            { "uz": "Ro'yxat bo'sh bo'lganda", "en": "When the list is empty" },
+            { "uz": "Ro'yxat allaqachon saralangan bo'lganda", "en": "When the list is already sorted" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "k juda katta bo'lsa, sanoq massivi ham juda katta bo'lib, xotira va vaqt sarfi n dan ancha oshib ketadi — bu holda counting sort amaliy emas.", "en": "If k is very large, the count array becomes huge, and both memory and time far exceed n — making counting sort impractical in that case." }
+        },
+        {
+          "q": { "uz": "Radix sort nima uchun har bir xona uchun **barqaror (stable)** saralash algoritmidan foydalanishi shart?", "en": "Why must radix sort use a **stable** sorting algorithm at each digit position?" },
+          "options": [
+            { "uz": "Aks holda algoritm sekinroq ishlaydi", "en": "Otherwise the algorithm runs slower" },
+            { "uz": "Aks holda oldingi (kichikroq xonalar bo'yicha) bosqichlarda erishilgan tartib keyingi bosqichda buzilib ketadi", "en": "Otherwise the ordering achieved in earlier (lower-digit) passes would be destroyed in later passes" },
+            { "uz": "Barqarorlik faqat matnlarni saralashda kerak", "en": "Stability only matters when sorting text" },
+            { "uz": "Bu shart emas, har qanday saralash usuli mos keladi", "en": "It's not required — any sorting method works" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "Har bir keyingi (kattaroq) xona bo'yicha saralash, agar barqaror bo'lmasa, oldingi bosqichda to'g'ri joylashtirilgan elementlarning nisbiy tartibini buzib yuborishi mumkin, natijada yakuniy natija noto'g'ri chiqadi.", "en": "If the sort at each higher digit position isn't stable, it can scramble the relative order established by earlier passes, producing an incorrect final result." }
         }
       ]
     },
@@ -564,10 +636,32 @@
         { "type": "callout", "variant": "tip", "title": { "uz": "Greedy va DP orasidagi farq", "en": "Greedy vs. DP" }, "text": {
           "uz": "Greedy har bir qadamda faqat bitta (ko'rinishda eng yaxshi) tanlovni qiladi va orqaga qaytmaydi. DP esa barcha mumkin variantlarni (kichik masalalar orqali) ko'rib chiqadi va ular orasidan haqiqatan ham eng yaxshisini tanlaydi — shuning uchun DP sekinroq, lekin har doim to'g'ri (optimal) natija kafolatlaydi, agar masala optimal kichik tuzilmaga ega bo'lsa.",
           "en": "Greedy makes only one (seemingly best) choice at each step and never looks back. DP considers all possible options (via subproblems) and picks the genuinely best one among them — so DP is slower, but always guarantees a correct (optimal) result, provided the problem has optimal substructure."
+        }},
+        { "type": "h3", "text": { "uz": "Yana bir DP naqshi: Eng uzun umumiy ketma-ketlik (Longest Common Subsequence, LCS)", "en": "Another DP pattern: Longest Common Subsequence (LCS)" } },
+        { "type": "p", "text": {
+          "uz": "Fibonachchi va 0/1 ryukzak — DP ning ikkita muhim \"shakli\"ni ko'rsatadi (bitta o'zgaruvchili jadval va ikki o'zgaruvchili — buyum/sig'im — jadval). Uchinchi, juda keng tarqalgan naqsh — **ikkita satr** ustida ishlaydigan DP: **Eng uzun umumiy ketma-ketlik (LCS)** masalasi. Berilgan ikkita satr `X` va `Y` uchun, ularning ikkalasida ham (tartibni saqlagan holda, lekin ketma-ket bo'lishi shart emas) uchraydigan eng uzun **kichik ketma-ketlik (subsequence)**ni topish kerak. Masalan, `\"ABCDGH\"` va `\"AEDFHR\"` uchun eng uzun umumiy ketma-ketlik `\"ADH\"` (uzunligi 3) — harflar ikkala satrda ham xuddi shu tartibda uchraydi, lekin orasida boshqa harflar bo'lishi mumkin. Bu — diff vositalari (masalan, `git diff`), DNK ketma-ketliklarini solishtirish va matnlarni moslashtirish kabi ko'plab amaliy masalalarning negizida yotadi.",
+          "en": "Fibonacci and 0/1 knapsack showcase two important DP \"shapes\" (a single-variable table, and a two-variable item/capacity table). A third, extremely common pattern operates on **two strings**: the **Longest Common Subsequence (LCS)** problem. Given two strings `X` and `Y`, find the longest **subsequence** that appears in both — same relative order, but not necessarily contiguous. For example, for `\"ABCDGH\"` and `\"AEDFHR\"`, the longest common subsequence is `\"ADH\"` (length 3) — those letters appear in that order in both strings, with other letters interspersed. This underlies tools like `git diff`, DNA sequence comparison, and text-matching applications."
+        }},
+        { "type": "p", "text": {
+          "uz": "**Diqqat:** kichik ketma-ketlik (subsequence) qism satr (substring)dan farq qiladi — subsequence elementlari ketma-ket turishi shart emas, faqat asl tartib saqlanishi kerak. DP jadvali `dp[i][j]` — `X` ning dastlabki `i` ta va `Y` ning dastlabki `j` ta belgisi orasidagi LCS uzunligini bildiradi:",
+          "en": "**Note:** a subsequence differs from a substring — its elements need not be contiguous, only in the original relative order. The DP table `dp[i][j]` represents the LCS length between the first `i` characters of `X` and the first `j` characters of `Y`:"
+        }},
+        { "type": "code", "code": "function lcs_length(X, Y):\n    n = length(X); m = length(Y)\n    dp = table of size (n+1) x (m+1), all initialized to 0\n\n    for i from 1 to n:\n        for j from 1 to m:\n            if X[i-1] == Y[j-1]:\n                dp[i][j] = dp[i-1][j-1] + 1        // characters match: extend\n            else:\n                dp[i][j] = max(dp[i-1][j], dp[i][j-1])  // skip one character\n\n    return dp[n][m]" },
+        { "type": "h4", "text": { "uz": "Konkret sonlar bilan misol: X=\"ABCDGH\", Y=\"AEDFHR\"", "en": "A concrete example: X=\"ABCDGH\", Y=\"AEDFHR\"" } },
+        { "type": "code", "code": "X = A B C D G H   (n=6)\nY = A E D F H R   (m=6)\n\ndp table (rows = X prefixes, columns = Y prefixes), row/col 0 are all zeros:\n\n        \"\"  A  E  D  F  H  R\n    \"\"   0  0  0  0  0  0  0\n    A     0  1  1  1  1  1  1     <- X[0]='A' matches Y[0]='A': dp=1\n    B     0  1  1  1  1  1  1     <- no new match, carries the max forward\n    C     0  1  1  1  1  1  1\n    D     0  1  1  2  2  2  2     <- X[3]='D' matches Y[2]='D': dp[3][2]=1+1=2\n    G     0  1  1  2  2  2  2\n    H     0  1  1  2  2  3  3     <- X[5]='H' matches Y[4]='H': dp[5][4]=2+1=3\n\nFinal answer: dp[6][6] = 3  ->  LCS length = 3 (the sequence itself is \"ADH\")" },
+        { "type": "p", "text": {
+          "uz": "Har bir katakcha yoki bitta diagonal qadam (belgilar mos kelganda) yoki yuqoridagi/chapdagi katakning kattarog'i (mos kelmaganda) orqali hisoblanadi — bu 0/1 ryukzakdagi \"olamiz/olmaymiz\" tanloviga juda o'xshaydi, faqat bu safar ikkita satr indeksi bo'ylab. Haqiqiy `\"ADH\"` ketma-ketligining o'zini tiklash uchun, `dp` jadvali to'ldirilgandan so'ng, `dp[n][m]` dan boshlab orqaga (diagonal bo'ylab, mos kelgan belgilarni yig'ib) yurish kifoya.",
+          "en": "Each cell is computed either via one diagonal step (when characters match) or by taking the larger of the cell above or to the left (when they don't) — very similar to the \"take it / don't take it\" choice in 0/1 knapsack, just indexed along two strings instead. To reconstruct the actual sequence `\"ADH\"`, once the table is filled, you walk backward from `dp[n][m]`, following diagonal steps whenever characters matched."
+        }},
+        { "type": "p", "text": {
+          "uz": "Murakkabligi: **O(n x m)** vaqt va xotira — brute-force yechim (barcha 2ⁿ kichik ketma-ketliklarni sanab chiqish) bilan solishtirganda ulkan yutuq. Xotirani optimallashtirish ham mumkin: har bir qator faqat oldingi qatorga bog'liq bo'lgani uchun, jadvalni O(min(n, m)) xotirada ham hisoblash mumkin (butun uzunlikni tiklash kerak bo'lmasa).",
+          "en": "Complexity: **O(n x m)** time and space — a huge win over the brute-force approach of enumerating all 2ⁿ subsequences. Memory can also be optimized: since each row only depends on the previous row, the table can be computed using just O(min(n, m)) memory (if you don't need to reconstruct the actual sequence)."
         }}
       ],
       "keyTerms": [
         { "term": { "uz": "Memoization", "en": "Memoization" }, "definition": { "uz": "Rekursiv chaqiruvlar natijalarini keshda saqlab, qayta hisoblashning oldini oluvchi \"yuqoridan pastga\" (top-down) usul.", "en": "A \"top-down\" technique that caches the results of recursive calls to avoid recomputation." } },
+        { "term": { "uz": "Eng uzun umumiy ketma-ketlik (LCS)", "en": "Longest Common Subsequence (LCS)" }, "definition": { "uz": "Ikkita satrning ikkalasida ham (tartib saqlangan holda, lekin ketma-ket bo'lishi shart bo'lmagan) uchraydigan eng uzun kichik ketma-ketlik.", "en": "The longest subsequence that appears in both of two strings, in the same relative order but not necessarily contiguous." } },
+        { "term": { "uz": "Kichik ketma-ketlik (subsequence)", "en": "Subsequence" }, "definition": { "uz": "Asl tartib saqlangan, lekin elementlari ketma-ket turishi shart bo'lmagan qism to'plam — qism satr (substring)dan farqli o'laroq.", "en": "A subset of elements that preserves the original relative order but need not be contiguous — unlike a substring." } },
         { "term": { "uz": "Tabulation (bottom-up)", "en": "Tabulation (bottom-up)" }, "definition": { "uz": "Kichik qiymatlardan boshlab jadvalni bosqichma-bosqich to'ldirib boruvchi, rekursiyasiz DP usuli.", "en": "A recursion-free DP technique that fills a table step by step starting from the smallest values." } },
         { "term": { "uz": "Ustma-ust tushadigan kichik masalalar", "en": "Overlapping subproblems" }, "definition": { "uz": "Rekursiv yechimda bir xil kichik masalaning bir necha marta qayta hisoblanishi.", "en": "The same smaller subproblem being recomputed multiple times in a recursive solution." } },
         { "term": { "uz": "Optimal kichik tuzilma", "en": "Optimal substructure" }, "definition": { "uz": "Katta masalaning optimal yechimi uning kichik masalalarining optimal yechimlaridan tuzilishi mumkinligi.", "en": "The property that a big problem's optimal solution can be built from optimal solutions to its subproblems." } },
@@ -576,7 +670,8 @@
       ],
       "exercises": [
         { "prompt": { "uz": "Buyumlar: (og'irlik=1, qiymat=1), (og'irlik=3, qiymat=4), (og'irlik=4, qiymat=5), ryukzak sig'imi W=4. `dp[i][w]` jadvalini darsda ko'rsatilgan usulda qo'lda to'ldiring va maksimal qiymatni toping.", "en": "Given items (weight=1, value=1), (weight=3, value=4), (weight=4, value=5), knapsack capacity W=4, fill the `dp[i][w]` table by hand using the method shown in the lesson, and find the maximum value." }, "hint": { "uz": "Har bir buyum uchun 'olamiz' va 'olmaymiz' variantlarini solishtirib, kattasini tanlang.", "en": "For each item, compare the 'take it' and 'don't take it' options and pick the larger." } },
-        { "prompt": { "uz": "`fib_memo` (top-down) pseudocode'ini `fib_bottom_up` uslubiga o'xshab, rekursiyasiz, faqat sikl va jadval yordamida qayta yozing.", "en": "Rewrite the `fib_memo` (top-down) pseudocode in the style of `fib_bottom_up` — without recursion, using only a loop and a table." } }
+        { "prompt": { "uz": "`fib_memo` (top-down) pseudocode'ini `fib_bottom_up` uslubiga o'xshab, rekursiyasiz, faqat sikl va jadval yordamida qayta yozing.", "en": "Rewrite the `fib_memo` (top-down) pseudocode in the style of `fib_bottom_up` — without recursion, using only a loop and a table." } },
+        { "prompt": { "uz": "X=\"AGCAT\" va Y=\"GAC\" satrlari uchun `dp[i][j]` jadvalini darsda ko'rsatilgan usulda qo'lda to'ldiring va LCS uzunligini toping. Qaysi ketma-ketlik LCS ekanini ham yozing.", "en": "For strings X=\"AGCAT\" and Y=\"GAC\", fill the `dp[i][j]` table by hand using the method shown in the lesson, and find the LCS length. Also write down which sequence is the LCS." }, "hint": { "uz": "Belgilar mos kelganda diagonaldagi qiymatga 1 qo'shing, mos kelmasa yuqori va chapdagi qiymatlarning kattarog'ini oling.", "en": "When characters match, add 1 to the diagonal value; when they don't, take the larger of the value above and the value to the left." } }
       ],
       "quiz": [
         {
@@ -622,6 +717,28 @@
           ],
           "correct": 0,
           "explanation": { "uz": "W kattalashsa (masalan, ikki barobar), jadval hajmi ham ikki barobar o'sadi — bu W ning raqamiy qiymatiga bog'liq, W ni kodlash uchun kerak bo'lgan bit sonining polinomial funksiyasiga emas, shuning uchun 'pseudo-polynomial' deyiladi.", "en": "If W doubles, the table size also doubles — this depends on W's numeric value, not on a polynomial function of the number of bits needed to encode W, which is why it's called 'pseudo-polynomial.'" }
+        },
+        {
+          "q": { "uz": "Kichik ketma-ketlik (subsequence) qism satr (substring)dan nimasi bilan farq qiladi?", "en": "How does a subsequence differ from a substring?" },
+          "options": [
+            { "uz": "Subsequence elementlari ketma-ket turishi shart emas, faqat asl tartib saqlanishi kerak", "en": "A subsequence's elements need not be contiguous, only in the original relative order" },
+            { "uz": "Ular bir xil narsa", "en": "They are the same thing" },
+            { "uz": "Substring har doim subsequence dan uzunroq bo'ladi", "en": "A substring is always longer than a subsequence" },
+            { "uz": "Subsequence faqat raqamlarda ishlatiladi", "en": "Subsequences only apply to numbers" }
+          ],
+          "correct": 0,
+          "explanation": { "uz": "Substring satrning ketma-ket joylashgan qismi, subsequence esa tartibni saqlagan holda, orada boshqa belgilar bo'lishiga ruxsat beradi.", "en": "A substring is a contiguous piece of a string, while a subsequence preserves order but allows other characters in between." }
+        },
+        {
+          "q": { "uz": "LCS masalasida `dp[i][j]` katakchasi qanday hisoblanadi, agar `X[i-1] == Y[j-1]` bo'lsa?", "en": "In the LCS problem, how is cell `dp[i][j]` computed when `X[i-1] == Y[j-1]`?" },
+          "options": [
+            { "uz": "dp[i-1][j-1] + 1", "en": "dp[i-1][j-1] + 1" },
+            { "uz": "max(dp[i-1][j], dp[i][j-1])", "en": "max(dp[i-1][j], dp[i][j-1])" },
+            { "uz": "dp[i][j-1] - 1", "en": "dp[i][j-1] - 1" },
+            { "uz": "Har doim 0", "en": "Always 0" }
+          ],
+          "correct": 0,
+          "explanation": { "uz": "Belgilar mos kelganda, LCS diagonaldagi (ikkala satr ham bitta belgi qisqargan) qiymatga 1 qo'shib davom ettiriladi; mos kelmaganda esa yuqori/chap katakning kattarog'i olinadi.", "en": "When characters match, the LCS extends the diagonal value (both strings shortened by one character) by 1; when they don't match, the larger of the cell above or to the left is used." }
         }
       ]
     },
@@ -695,10 +812,51 @@
         { "type": "callout", "variant": "tip", "title": { "uz": "Qachon qaysi birini tanlash kerak?", "en": "Which one should you choose?" }, "text": {
           "uz": "Agar sizga eng qisqa yo'l kerak bo'lsa (masalan, \"ikki foydalanuvchi orasidagi eng qisqa aloqa zanjiri\") — BFS dan foydalaning. Agar sizga faqat \"bog'lanish mavjudmi\" yoki chuqur qidiruv (masalan, labirintdan chiqish yo'lini topish, yoki barcha mumkin yechimlarni sanab chiqish) kerak bo'lsa — DFS ko'pincha soddaroq va kam xotira talab qiladi.",
           "en": "If you need the shortest path (e.g., \"the shortest connection chain between two users\") — use BFS. If you just need to know \"is a connection possible\" or need a deep search (e.g., finding a way out of a maze, or enumerating all possible solutions) — DFS is often simpler and uses less memory."
+        }},
+        { "type": "h3", "text": { "uz": "Topologik saralash (Topological Sort)", "en": "Topological Sort" } },
+        { "type": "p", "text": {
+          "uz": "**Topologik saralash** — faqat **yo'naltirilgan siklsiz graf (Directed Acyclic Graph, DAG)** uchun aniqlangan masala: tugunlarni shunday chiziqli tartibga solish kerakki, har bir `u -> v` qirrasi uchun `u` natijaviy tartibda `v` dan **oldin** kelsin. Bu — kurs prerekvizitlari (avval qaysi fanni o'qish kerak), qurilish tizimlaridagi (build systems) vazifalar tartibi, yoki elektron jadval formulalarini hisoblash tartibi kabi \"avval X, keyin Y\" munosabatlarini modellashtiradigan har qanday masalada qo'llaniladi. Muhim: agar grafda **sikl** bo'lsa, topologik tartib umuman mavjud emas — chunki sikl \"A dan oldin B, B dan oldin A\" kabi mumkin bo'lmagan talabni keltirib chiqaradi.",
+          "en": "**Topological sort** is defined only for a **Directed Acyclic Graph (DAG)**: it arranges vertices in a linear order such that for every edge `u -> v`, `u` comes **before** `v` in the result. This models any \"X before Y\" relationship — course prerequisites (which class must come first), task ordering in build systems, or the evaluation order of spreadsheet formulas. Importantly, if the graph contains a **cycle**, no topological order exists at all — a cycle would demand the impossible: \"A before B, and B before A.\""
+        }},
+        { "type": "h4", "text": { "uz": "1-usul: DFS asosida", "en": "Approach 1: DFS-based" } },
+        { "type": "p", "text": {
+          "uz": "G'oya: har bir tugun uchun DFS ni to'liq yakunlab (ya'ni uning barcha qo'shnilari ham to'liq ko'rib chiqilgach), o'sha tugunni **stekka** qo'shamiz. Barcha tugunlar uchun DFS tugagach, stekni tepadan pastga o'qish (ya'ni teskari tartibda chiqarish) to'g'ri topologik tartibni beradi — chunki bir tugun har doim o'zining barcha qo'shnilaridan **keyin** \"yakunlanadi\", demak stekda ulardan **yuqorida** joylashadi.",
+          "en": "The idea: run DFS, and only after a node's DFS call has fully finished (meaning all its neighbors have also been fully explored) do we push that node onto a **stack**. Once DFS has finished for every node, reading the stack from top to bottom (i.e., popping it) gives a valid topological order — because a node always \"finishes\" **after** all of its neighbors, so it ends up **above** them on the stack."
+        }},
+        { "type": "code", "code": "function topological_sort_dfs(graph):\n    visited = empty set\n    stack = empty stack\n\n    function visit(node):\n        if node in visited: return\n        visited.add(node)\n        for each neighbor in graph[node]:\n            visit(neighbor)\n        push(stack, node)   // push only after all neighbors are done\n\n    for each node in graph:\n        if node not in visited:\n            visit(node)\n\n    return reverse(stack)   // pop order = topological order" },
+        { "type": "h4", "text": { "uz": "Misol bilan tahlil (DFS usuli)", "en": "Worked example (DFS approach)" } },
+        { "type": "p", "text": { "uz": "Graf (qo'shni ro'yxati): A->B, A->C, B->D, C->D, D->E.", "en": "Graph (adjacency list): A->B, A->C, B->D, C->D, D->E." } },
+        { "type": "code", "code": "visit(A): visited={A}\n  visit(B): visited={A,B}\n    visit(D): visited={A,B,D}\n      visit(E): visited={A,B,D,E}. E has no neighbors -> push E. stack=[E]\n    D's only neighbor E is done -> push D. stack=[E,D]\n  B's only neighbor D is done -> push B. stack=[E,D,B]\n  visit(C): visited={A,B,C,D,E}\n    C's neighbor D already visited/finished -> nothing to do\n  push C. stack=[E,D,B,C]\nA's neighbors B,C both done -> push A. stack=[E,D,B,C,A]\n\nTopological order = reverse(stack) = [A, C, B, D, E]\nCheck: A before B, A before C, B before D, C before D, D before E -- all satisfied!" },
+        { "type": "h4", "text": { "uz": "2-usul: Kahn algoritmi (BFS asosida)", "en": "Approach 2: Kahn's Algorithm (BFS-based)" } },
+        { "type": "p", "text": {
+          "uz": "Kahn algoritmi boshqacha, ko'pincha tushunish osonroq bo'lgan yo'l tutadi: har bir tugun uchun **kirish darajasi (in-degree)** — unga kirib keluvchi qirralar sonini hisoblaymiz. In-degree 0 bo'lgan (hech qanday prerekvizitga ega bo'lmagan) tugunlar navbatga qo'yiladi. Har safar navbatdan bir tugun olinib natijaga qo'shiladi, uning barcha qo'shnilarining in-degree qiymati birga kamaytiriladi; agar biror qo'shnining in-degree'si 0 ga tushsa, u ham navbatga qo'shiladi.",
+          "en": "Kahn's algorithm takes a different, often more intuitive route: compute each node's **in-degree** — the number of edges pointing into it. Nodes with in-degree 0 (no prerequisites) start in a queue. Each time a node is dequeued and added to the result, we decrement the in-degree of all its neighbors; if any neighbor's in-degree drops to 0, it gets enqueued too."
+        }},
+        { "type": "code", "code": "function topological_sort_kahn(graph):\n    in_degree = map of node -> count of incoming edges (init all to 0)\n    for each node in graph:\n        for each neighbor in graph[node]:\n            in_degree[neighbor] = in_degree[neighbor] + 1\n\n    queue = all nodes with in_degree == 0\n    result = []\n    while queue is not empty:\n        node = dequeue()\n        result.append(node)\n        for each neighbor in graph[node]:\n            in_degree[neighbor] = in_degree[neighbor] - 1\n            if in_degree[neighbor] == 0:\n                enqueue(neighbor)\n\n    if length(result) < number_of_nodes(graph):\n        report \"graph has a cycle -- no topological order exists\"\n    return result" },
+        { "type": "h4", "text": { "uz": "Xuddi shu grafda Kahn algoritmi", "en": "Kahn's algorithm on the same graph" } },
+        { "type": "code", "code": "Graph: A->B, A->C, B->D, C->D, D->E\n\nIn-degrees: A=0, B=1(from A), C=1(from A), D=2(from B,C), E=1(from D)\n\nQueue starts with all in-degree-0 nodes: [A]\n\n1. dequeue A. result=[A]. Decrement B(1->0), C(1->0) -> enqueue both. queue=[B,C]\n2. dequeue B. result=[A,B]. Decrement D(2->1) -> not 0 yet, don't enqueue. queue=[C]\n3. dequeue C. result=[A,B,C]. Decrement D(1->0) -> enqueue D. queue=[D]\n4. dequeue D. result=[A,B,C,D]. Decrement E(1->0) -> enqueue E. queue=[E]\n5. dequeue E. result=[A,B,C,D,E]. No neighbors.\n\nTopological order = [A, B, C, D, E]\n(A different, but equally valid, order than the DFS approach found --\na DAG can have more than one correct topological order.)" },
+        { "type": "p", "text": {
+          "uz": "Diqqat qiling: DFS usuli `[A, C, B, D, E]` berdi, Kahn algoritmi esa `[A, B, C, D, E]` — ikkalasi ham to'g'ri, chunki bu grafda B va C bir-biriga bog'liq emas, shuning uchun ularning nisbiy tartibi ahamiyatsiz. Kahn algoritmining qo'shimcha foydasi: agar natijadagi tugunlar soni graf tugunlari sonidan kam bo'lsa, bu grafda **sikl** borligini (va shuning uchun topologik tartib mavjud emasligini) avtomatik aniqlaydi — hech qanday qo'shimcha tekshiruv shart emas.",
+          "en": "Notice: the DFS approach gave `[A, C, B, D, E]`, while Kahn's algorithm gave `[A, B, C, D, E]` — both are correct, since B and C don't depend on each other in this graph, so their relative order doesn't matter. A bonus of Kahn's algorithm: if the result contains fewer nodes than the graph has, that automatically detects a **cycle** (and hence that no topological order exists) — no extra check needed."
+        }},
+        { "type": "table", "headers": {
+          "uz": ["Xususiyat", "DFS usuli", "Kahn algoritmi"],
+          "en": ["Property", "DFS approach", "Kahn's algorithm"]
+        }, "rows": [
+          { "uz": ["Ma'lumotlar tuzilmasi", "Stek (rekursiya)", "Navbat + in-degree massivi"], "en": ["Data structure", "Stack (recursion)", "Queue + in-degree array"] },
+          { "uz": ["Sikl aniqlash", "Qo'shimcha tekshiruv kerak", "Tabiiy ravishda aniqlaydi"], "en": ["Cycle detection", "Needs an extra check", "Detects it naturally"] },
+          { "uz": ["Murakkablik", "O(V + E)", "O(V + E)"], "en": ["Complexity", "O(V + E)", "O(V + E)"] }
+        ]},
+        { "type": "callout", "variant": "note", "text": {
+          "uz": "Topologik saralash — DFS/BFS ning bevosita amaliy qo'llanilishlaridan biri: u vazifalar rejalashtiruvchisi (task scheduler), paket menejerlari (masalan, `npm install` bog'liqliklarni o'rnatish tartibini shu tarzda hisoblaydi) va kurs rejalashtirish tizimlarining negizida yotadi.",
+          "en": "Topological sort is one of the most directly practical applications of DFS/BFS: it underlies task schedulers, package managers (e.g., `npm install` computes dependency installation order this way), and course-planning systems."
         }}
       ],
       "keyTerms": [
         { "term": { "uz": "Tugun (vertex/node)", "en": "Vertex / node" }, "definition": { "uz": "Grafdagi asosiy element — bir obyektni ifodalaydi.", "en": "The basic element of a graph, representing one object." } },
+        { "term": { "uz": "Topologik saralash (Topological Sort)", "en": "Topological Sort" }, "definition": { "uz": "DAG tugunlarini shunday chiziqli tartibga solish, unda har bir u->v qirrasi uchun u tugun v dan oldin keladi.", "en": "A linear ordering of a DAG's vertices such that for every edge u->v, u comes before v." } },
+        { "term": { "uz": "Kirish darajasi (in-degree)", "en": "In-degree" }, "definition": { "uz": "Tugunga kirib keluvchi qirralar soni; Kahn algoritmida topologik saralash uchun ishlatiladi.", "en": "The number of edges pointing into a vertex; used by Kahn's algorithm to perform topological sort." } },
+        { "term": { "uz": "DAG (yo'naltirilgan siklsiz graf)", "en": "DAG (Directed Acyclic Graph)" }, "definition": { "uz": "Hech qanday sikl mavjud bo'lmagan yo'naltirilgan graf; topologik saralash faqat shunday graflar uchun aniqlangan.", "en": "A directed graph containing no cycles; topological sort is defined only for graphs of this kind." } },
         { "term": { "uz": "Qirra (edge)", "en": "Edge" }, "definition": { "uz": "Ikki tugun orasidagi bog'lanishni ifodalovchi chiziq.", "en": "A connection representing a relationship between two vertices." } },
         { "term": { "uz": "Qo'shni ro'yxati (adjacency list)", "en": "Adjacency list" }, "definition": { "uz": "Har bir tugun uchun uning qo'shnilari ro'yxatini saqlovchi, O(V+E) xotira talab qiluvchi graf tasviri.", "en": "A graph representation storing each node's neighbor list, using O(V+E) memory." } },
         { "term": { "uz": "Qo'shnilik matritsasi (adjacency matrix)", "en": "Adjacency matrix" }, "definition": { "uz": "n×n o'lchamli jadval ko'rinishidagi graf tasviri, O(V²) xotira talab qiladi.", "en": "An n×n table representation of a graph, using O(V²) memory." } },
@@ -707,7 +865,8 @@
       ],
       "exercises": [
         { "prompt": { "uz": "Graf: X-Y, X-Z, Y-W, Z-W, W-V (qo'shni ro'yxati). Boshlang'ich tugun X bo'lganda, BFS va DFS tartiblarini alohida-alohida qadam-baqadam yozing va ularni solishtiring.", "en": "Graph: X-Y, X-Z, Y-W, Z-W, W-V (adjacency list). Starting from node X, write out the BFS and DFS traversal orders step by step, separately, and compare them." }, "hint": { "uz": "BFS uchun navbatdan, DFS uchun stek yoki rekursiyadan foydalaning; har ikkalasida ham tashrif buyurilgan tugunlar to'plamini kuzatib boring.", "en": "Use a queue for BFS and a stack or recursion for DFS; track the visited set carefully in both cases." } },
-        { "prompt": { "uz": "Graf uchta bog'lanmagan komponentdan iborat: {A-B}, {C-D-E}, {F}. Faqat A dan boshlab DFS ishga tushirsangiz, nechta tugunga tashrif buyuriladi? Butun grafni qamrab olish uchun kodni qanday o'zgartirish kerak?", "en": "A graph has three disconnected components: {A-B}, {C-D-E}, {F}. If you run DFS starting only from A, how many nodes get visited? How would you modify the code to cover the entire graph?" }, "hint": { "uz": "Darsdagi \"bog'lanmagan graf\" bo'limidagi tashqi siklni eslang.", "en": "Recall the outer loop shown in the \"disconnected graph\" section of the lesson." } }
+        { "prompt": { "uz": "Graf uchta bog'lanmagan komponentdan iborat: {A-B}, {C-D-E}, {F}. Faqat A dan boshlab DFS ishga tushirsangiz, nechta tugunga tashrif buyuriladi? Butun grafni qamrab olish uchun kodni qanday o'zgartirish kerak?", "en": "A graph has three disconnected components: {A-B}, {C-D-E}, {F}. If you run DFS starting only from A, how many nodes get visited? How would you modify the code to cover the entire graph?" }, "hint": { "uz": "Darsdagi \"bog'lanmagan graf\" bo'limidagi tashqi siklni eslang.", "en": "Recall the outer loop shown in the \"disconnected graph\" section of the lesson." } },
+        { "prompt": { "uz": "Kurs prerekvizitlari grafi: Math101->Math201, Math101->CS101, CS101->CS201, Math201->CS201. Kahn algoritmidan foydalanib (in-degree hisoblab, navbat bilan) to'g'ri o'qish tartibini qadam-baqadam toping.", "en": "Course prerequisite graph: Math101->Math201, Math101->CS101, CS101->CS201, Math201->CS201. Using Kahn's algorithm (computing in-degrees and processing a queue), find a valid course order step by step." }, "hint": { "uz": "Avval har bir kursning in-degree qiymatini hisoblang, so'ng in-degree 0 bo'lgan kursdan boshlang.", "en": "First compute each course's in-degree, then start from the course(s) with in-degree 0." } }
       ],
       "quiz": [
         {
@@ -753,6 +912,28 @@
           ],
           "correct": 1,
           "explanation": { "uz": "BFS faqat qirralar orqali yetib boriladigan tugunlarni kezadi, shuning uchun boshqa komponentlardagi tugunlarga hech qachon yetib bormaydi — butun grafni qamrab olish uchun har bir tashrif buyurilmagan tugundan qayta boshlash kerak.", "en": "BFS only traverses nodes reachable via edges, so it never reaches nodes in other components — covering the whole graph requires restarting from every unvisited node." }
+        },
+        {
+          "q": { "uz": "Topologik saralash qaysi turdagi graf uchun aniqlangan?", "en": "For which type of graph is topological sort defined?" },
+          "options": [
+            { "uz": "Faqat yo'naltirilmagan graflar uchun", "en": "Only undirected graphs" },
+            { "uz": "Faqat yo'naltirilgan siklsiz graf (DAG) uchun", "en": "Only a Directed Acyclic Graph (DAG)" },
+            { "uz": "Har qanday graf uchun, sikli bo'lsa ham", "en": "Any graph, even one with a cycle" },
+            { "uz": "Faqat bog'langan (connected) graflar uchun", "en": "Only connected graphs" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "Agar grafda sikl bo'lsa, 'u dan oldin v, lekin v dan oldin u' kabi mumkin bo'lmagan talab paydo bo'ladi, shuning uchun topologik tartib faqat DAG uchun mavjud bo'ladi.", "en": "If a graph has a cycle, it demands the impossible ('u before v, but also v before u'), so a topological order can only exist for a DAG." }
+        },
+        {
+          "q": { "uz": "Kahn algoritmida natijadagi tugunlar soni graf tugunlari sonidan kam chiqsa, bu nimani anglatadi?", "en": "In Kahn's algorithm, if the result contains fewer nodes than the graph has, what does this mean?" },
+          "options": [
+            { "uz": "Graf bog'lanmagan", "en": "The graph is disconnected" },
+            { "uz": "Grafda sikl mavjud, shuning uchun topologik tartib yo'q", "en": "The graph contains a cycle, so no topological order exists" },
+            { "uz": "Algoritm noto'g'ri yozilgan", "en": "The algorithm was implemented incorrectly" },
+            { "uz": "Graf juda katta", "en": "The graph is too large" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "Agar biror tugunlar guruhining in-degree qiymati hech qachon 0 ga tushmasa (bir-biriga bog'liq sikl hosil qilgani uchun), ular navbatga hech qachon qo'shilmaydi va natijada qatnashmaydi — bu sikl borligining aniq belgisidir.", "en": "If a group of nodes' in-degree never drops to 0 (because they form a mutually dependent cycle), they never get enqueued and never appear in the result — a clear sign that a cycle exists." }
         }
       ]
     },
@@ -913,10 +1094,37 @@
         { "type": "callout", "variant": "tip", "title": { "uz": "Qaysi birini tanlash kerak?", "en": "Which one should you pick?" }, "text": {
           "uz": "Agar barcha vaznlar musbat bo'lsa va bitta manbadan barcha tugunlargacha masofa kerak bo'lsa — Dijkstra yetarli va tez. Agar grafda manfiy vaznlar bo'lishi mumkin bo'lsa (masalan, moliyaviy arbitraj tarmoqlari) — Bellman-Ford kerak. Agar sizda aniq bitta maqsad nuqta bor va yaxshi evristika mavjud bo'lsa (masalan, xaritada ikki nuqta orasidagi masofa) — A* eng samarali tanlov, chunki u qidiruvni behuda tomonlarga sarflamaydi.",
           "en": "If all weights are non-negative and you need distances from one source to every node — Dijkstra is sufficient and fast. If the graph may contain negative weights (e.g., financial arbitrage networks) — you need Bellman-Ford. If you have one specific goal node and a good heuristic (e.g., distance between two points on a map) — A* is the most efficient choice, since it avoids wasting effort searching in unhelpful directions."
-        }}
+        }},
+        { "type": "h3", "text": { "uz": "Barcha juftliklar orasidagi eng qisqa yo'l: Floyd-Warshall algoritmi", "en": "All-Pairs Shortest Path: The Floyd-Warshall Algorithm" } },
+        { "type": "p", "text": {
+          "uz": "Dijkstra, Bellman-Ford va A* — barchasi **bitta manbadan (single-source)** boshlab eng qisqa yo'llarni topadi. Ammo ba'zan bizga **barcha juftlik tugunlar orasidagi** eng qisqa masofalar kerak bo'ladi — masalan, tarmoq marshrutlashda har bir server juftligi orasidagi eng qisqa aloqa vaqtini bilish kerak bo'lganda. Buning uchun har bir tugundan Dijkstra ishga tushirish mumkin (V marta, jami O(V x (V+E) log V)), lekin **Floyd-Warshall** algoritmi buni yagona, ancha soddaroq dinamik dasturlash yechimi bilan hal qiladi.",
+          "en": "Dijkstra, Bellman-Ford, and A* all find shortest paths from a **single source**. But sometimes we need shortest distances between **every pair of nodes** — for example, in network routing, knowing the shortest communication time between every pair of servers. One option is running Dijkstra from every node (V times, for a total of O(V x (V+E) log V)), but the **Floyd-Warshall** algorithm solves this with a single, much simpler dynamic programming solution."
+        }},
+        { "type": "p", "text": {
+          "uz": "G'oyasi: `dist[i][j]` — i dan j gacha bo'lgan eng qisqa masofa. Algoritm har bir tugun `k` ni navbat bilan \"oraliq tugun sifatida ruxsat etilgan\" deb hisoblab, agar `i` dan `k` orqali `j` ga borish to'g'ridan-to'g'ri `i` dan `j` ga borishdan qisqaroq bo'lsa, `dist[i][j]` ni yangilaydi. Uch marta ichma-ich joylashgan sikl (k, i, j) orqali amalga oshiriladi.",
+          "en": "The idea: `dist[i][j]` holds the shortest distance from i to j. The algorithm considers each node `k`, one at a time, as an \"allowed intermediate stop,\" and updates `dist[i][j]` whenever going from i to j through k turns out shorter than the current known path. It's implemented with three nested loops (k, i, j)."
+        }},
+        { "type": "code", "code": "function floyd_warshall(graph, V):\n    dist = V x V table\n    for each i, j:\n        dist[i][j] = weight(i, j) if an edge exists, else infinity\n        dist[i][i] = 0\n\n    for k from 0 to V-1:          // allowed intermediate node\n        for i from 0 to V-1:\n            for j from 0 to V-1:\n                if dist[i][k] + dist[k][j] < dist[i][j]:\n                    dist[i][j] = dist[i][k] + dist[k][j]\n\n    return dist" },
+        { "type": "h4", "text": { "uz": "Misol bilan tahlil", "en": "Worked example" } },
+        { "type": "p", "text": { "uz": "Graf (yo'naltirilgan, vaznli): A->B=3, A->C=7, B->C=1, B->D=5, C->D=2.", "en": "Graph (directed, weighted): A->B=3, A->C=7, B->C=1, B->D=5, C->D=2." } },
+        { "type": "code", "code": "Initial dist matrix (inf = no direct edge):\n        A     B     C     D\n    A   0     3     7     inf\n    B   inf   0     1     5\n    C   inf   inf   0     2\n    D   inf   inf   inf   0\n\nk=A: A has no incoming edges, so nothing routes through A -> no changes\n\nk=B: check dist[i][B] + dist[B][j] for every i, j\n  dist[A][C]: 3+1=4 < 7  -> update to 4\n  dist[A][D]: 3+5=8 < inf -> update to 8\n        A     B     C     D\n    A   0     3     4     8\n    B   inf   0     1     5\n    C   inf   inf   0     2\n    D   inf   inf   inf   0\n\nk=C: check dist[i][C] + dist[C][j]\n  dist[A][D]: 4+2=6 < 8  -> update to 6\n  dist[B][D]: 1+2=3 < 5  -> update to 3\n        A     B     C     D\n    A   0     3     4     6\n    B   inf   0     1     3\n    C   inf   inf   0     2\n    D   inf   inf   inf   0\n\nk=D: D has no outgoing edges -> no changes\n\nFinal shortest distances between EVERY pair are in the table above." },
+        { "type": "p", "text": {
+          "uz": "Murakkabligi: **O(V³)** vaqt, **O(V²)** xotira. Bu Dijkstra yoki Bellman-Ford ni har bir tugundan alohida ishga tushirishdan ko'ra soddaroq kod bilan amalga oshiriladi va **manfiy vaznli qirralarni** ham to'g'ri qayta ishlaydi (faqat manfiy tsikllarsiz — ular bo'lsa natija ma'nosiz bo'lib qoladi, xuddi Bellman-Fordda bo'lgani kabi). V juda katta bo'lmagan (masalan, bir necha yuztagacha tugunli) zich graflar uchun juda mos.",
+          "en": "Complexity: **O(V³)** time, **O(V²)** space. It's simpler to implement than running Dijkstra or Bellman-Ford from every node separately, and it correctly handles **negative-weight edges** too (just not negative cycles — as with Bellman-Ford, those make the result meaningless). It's well suited to dense graphs where V isn't too large (say, up to a few hundred nodes)."
+        }},
+        { "type": "table", "headers": {
+          "uz": ["Algoritm", "Nechta manbadan", "Murakkablik", "Manfiy vaznlar"],
+          "en": ["Algorithm", "From how many sources", "Complexity", "Negative weights"]
+        }, "rows": [
+          { "uz": ["Dijkstra", "Bitta manba", "O((V+E) log V)", "Yo'q"], "en": ["Dijkstra", "Single source", "O((V+E) log V)", "Not supported"] },
+          { "uz": ["Bellman-Ford", "Bitta manba", "O(V x E)", "Ha"], "en": ["Bellman-Ford", "Single source", "O(V x E)", "Supported"] },
+          { "uz": ["Floyd-Warshall", "Barcha juftliklar", "O(V³)", "Ha (manfiy tsiklsiz)"], "en": ["Floyd-Warshall", "All pairs", "O(V³)", "Supported (no negative cycles)"] }
+        ]}
       ],
       "keyTerms": [
         { "term": { "uz": "Bo'shashtirish (relaxation)", "en": "Relaxation" }, "definition": { "uz": "Qirra orqali yangi, qisqaroq yo'l topilganda tugunning masofa taxminini yangilash amali.", "en": "The act of updating a node's distance estimate when a shorter path through an edge is discovered." } },
+        { "term": { "uz": "Floyd-Warshall algoritmi", "en": "Floyd-Warshall algorithm" }, "definition": { "uz": "Har bir tugunni navbat bilan oraliq nuqta sifatida ko'rib chiqib, barcha juftlik tugunlar orasidagi eng qisqa masofalarni topuvchi dinamik dasturlash algoritmi.", "en": "A dynamic-programming algorithm that finds shortest distances between every pair of nodes by considering each node in turn as an allowed intermediate stop." } },
+        { "term": { "uz": "Barcha juftliklar orasidagi eng qisqa yo'l (all-pairs shortest path)", "en": "All-pairs shortest path" }, "definition": { "uz": "Grafdagi har bir tugun juftligi orasidagi eng qisqa masofani topish masalasi.", "en": "The problem of finding the shortest distance between every pair of nodes in a graph." } },
         { "term": { "uz": "Ustuvorlik navbati (priority queue)", "en": "Priority queue" }, "definition": { "uz": "Elementlarni ustuvorligi (masalan, eng kichik masofasi) bo'yicha samarali chiqarib beradigan ma'lumotlar tuzilmasi.", "en": "A data structure that efficiently retrieves the element with the highest priority (e.g., smallest distance)." } },
         { "term": { "uz": "Manfiy tsikl (negative cycle)", "en": "Negative cycle" }, "definition": { "uz": "Umumiy og'irligi manfiy bo'lgan tsikl — bunday tsikl mavjud bo'lsa, eng qisqa yo'l tushunchasi ma'nosiz bo'lib qoladi.", "en": "A cycle whose total edge weight is negative — if one exists, the notion of a shortest path becomes undefined." } },
         { "term": { "uz": "Evristika funksiyasi h(n)", "en": "Heuristic function h(n)" }, "definition": { "uz": "Joriy tugundan maqsadgacha bo'lgan masofani taxminan baholovchi funksiya, A* qidiruvni maqsad tomon yo'naltirish uchun ishlatadi.", "en": "A function estimating the remaining distance from the current node to the goal, used by A* to steer the search toward the target." } },
@@ -924,7 +1132,8 @@
       ],
       "exercises": [
         { "prompt": { "uz": "Graf: A-B=2, A-C=6, B-C=3, B-D=8, C-D=1. Dijkstra algoritmini A tugunidan boshlab qadam-baqadam qo'lda bajaring va barcha tugunlargacha bo'lgan eng qisqa masofalarni toping.", "en": "Graph: A-B=2, A-C=6, B-C=3, B-D=8, C-D=1. Manually trace Dijkstra's algorithm starting from A, and find the shortest distance to every node." }, "hint": { "uz": "Har qadamda hali yakunlanmagan eng kichik masofali tugunni tanlang va uning qo'shnilarini bo'shashtiring.", "en": "At each step, pick the not-yet-finalized node with the smallest distance and relax its neighbors." } },
-        { "prompt": { "uz": "Darsdagi S-A=2, S-B=1, A-B=-4 grafida, nima uchun Dijkstra B ni erta \"yakunlashi\" xato natijaga olib kelishini, Bellman-Ford esa buni qanday tuzatishini o'z so'zlaringiz bilan tushuntiring.", "en": "Using the lesson's graph S-A=2, S-B=1, A-B=-4, explain in your own words why Dijkstra finalizing B early leads to a wrong result, and how Bellman-Ford fixes this." } }
+        { "prompt": { "uz": "Darsdagi S-A=2, S-B=1, A-B=-4 grafida, nima uchun Dijkstra B ni erta \"yakunlashi\" xato natijaga olib kelishini, Bellman-Ford esa buni qanday tuzatishini o'z so'zlaringiz bilan tushuntiring.", "en": "Using the lesson's graph S-A=2, S-B=1, A-B=-4, explain in your own words why Dijkstra finalizing B early leads to a wrong result, and how Bellman-Ford fixes this." } },
+        { "prompt": { "uz": "Graf: A->B=2, B->C=3, A->C=10, C->D=1, B->D=8. Floyd-Warshall algoritmini k=A, k=B, k=C, k=D tartibida qo'lda bajarib, yakuniy barcha-juftliklar masofa jadvalini toping.", "en": "Graph: A->B=2, B->C=3, A->C=10, C->D=1, B->D=8. Manually run Floyd-Warshall in the order k=A, k=B, k=C, k=D, and find the final all-pairs distance table." }, "hint": { "uz": "Darsdagi misoldagi kabi, har bir k bosqichida faqat dist[i][k]+dist[k][j] < dist[i][j] bo'lgan katakchalarni yangilang.", "en": "As in the lesson's example, at each k step only update cells where dist[i][k]+dist[k][j] < dist[i][j]." } }
       ],
       "quiz": [
         {
@@ -960,6 +1169,23 @@
           "options": [ { "uz": "Algoritm xato yozilgan", "en": "The algorithm was implemented incorrectly" }, { "uz": "Grafda manfiy tsikl mavjud", "en": "The graph contains a negative cycle" }, { "uz": "Barcha masofalar noldan katta", "en": "All distances are greater than zero" }, { "uz": "Graf bog'lanmagan (disconnected)", "en": "The graph is disconnected" } ],
           "correct": 1,
           "explanation": { "uz": "V-1 marta o'tishdan keyin barcha eng qisqa yo'llar barqarorlashishi kerak; agar hali ham yaxshilanish mumkin bo'lsa, bu tsikl bo'ylab masofani cheksiz kamaytirish mumkinligini, ya'ni manfiy tsikl borligini bildiradi.", "en": "After V-1 passes, all shortest paths should have stabilized; if further improvement is still possible, it means distance can be decreased indefinitely around a cycle — i.e., a negative cycle exists." }
+        },
+        {
+          "q": { "uz": "Floyd-Warshall algoritmi Dijkstra va Bellman-Forddan nima bilan farq qiladi?", "en": "How does Floyd-Warshall differ from Dijkstra and Bellman-Ford?" },
+          "options": [
+            { "uz": "U faqat bitta manbadan eng qisqa yo'lni topadi", "en": "It only finds the shortest path from a single source" },
+            { "uz": "U barcha juftlik tugunlar orasidagi eng qisqa masofalarni bir yo'la topadi", "en": "It finds shortest distances between every pair of nodes at once" },
+            { "uz": "U faqat vaznsiz graflarda ishlaydi", "en": "It only works on unweighted graphs" },
+            { "uz": "U hech qachon manfiy vaznlarni qo'llab-quvvatlamaydi", "en": "It never supports negative weights" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "Dijkstra va Bellman-Ford bitta manbadan boshqa barcha tugunlargacha bo'lgan masofani topadi; Floyd-Warshall esa dinamik dasturlash yordamida barcha juftliklar orasidagi masofalarni bitta yechimda hisoblaydi.", "en": "Dijkstra and Bellman-Ford compute distances from one source to all other nodes; Floyd-Warshall instead uses dynamic programming to compute distances between every pair of nodes in a single solution." }
+        },
+        {
+          "q": { "uz": "Floyd-Warshall algoritmining vaqt murakkabligi qanday?", "en": "What is the time complexity of the Floyd-Warshall algorithm?" },
+          "options": [ { "uz": "O(V + E)", "en": "O(V + E)" }, { "uz": "O(V log V)", "en": "O(V log V)" }, { "uz": "O(V³)", "en": "O(V³)" }, { "uz": "O(V x E)", "en": "O(V x E)" } ],
+          "correct": 2,
+          "explanation": { "uz": "Algoritm uchta ichma-ich joylashgan sikldan iborat (k, i, j — har biri V marta aylanadi), shuning uchun murakkabligi O(V³) ga teng.", "en": "The algorithm consists of three nested loops (k, i, j — each running V times), giving it O(V³) complexity." }
         }
       ]
     },
@@ -1245,6 +1471,126 @@
           "options": [ { "uz": "U hech qachon O(1) da amalga oshirilmaydi", "en": "It can never be implemented in O(1)" }, { "uz": "U o'zgaruvchan mashhurlik naqshlariga sekin moslashadi — yangi, hali kam murojaat qilingan element tez chiqarib yuborilishi mumkin", "en": "It adapts slowly to changing popularity patterns — a new item with few accesses so far can be evicted quickly" }, { "uz": "U hech qanday murojaatni hisoblamaydi", "en": "It doesn't count accesses at all" }, { "uz": "U faqat bitta elementni saqlay oladi", "en": "It can only store a single item" } ],
           "correct": 1,
           "explanation": { "uz": "LFU chastotaga tayangani uchun, yangi qo'shilgan element hali kam murojaat chastotasiga ega bo'lganidan, u tez orada eskirgan, lekin baland chastotali elementlar bilan bir qatorda emas, balki ular o'rniga chiqarib yuborilishi mumkin — bu o'zgaruvchan naqshlarga moslashishni qiyinlashtiradi.", "en": "Because LFU relies on frequency, a newly added item starts with a low count and can be evicted quickly even if it's about to become popular — making LFU slow to adapt to shifting access patterns." }
+        }
+      ]
+    },
+
+    {
+      "id": "algorithms-12-mst-union-find",
+      "title": { "uz": "Minimal yoyilma daraxt: Kruskal va Prim algoritmlari", "en": "Minimum Spanning Trees: Kruskal's and Prim's Algorithms" },
+      "summary": {
+        "uz": "Union-Find (Disjoint Set) tuzilmasini, Kruskal va Prim algoritmlarini kichik vaznli grafda qadam-baqadam kuzatamiz, hamda ularni qachon qo'llash kerakligini solishtiramiz.",
+        "en": "We learn the Union-Find (Disjoint Set) structure, trace Kruskal's and Prim's algorithms step by step on a small weighted graph, and compare when each is preferable."
+      },
+      "blocks": [
+        { "type": "p", "text": {
+          "uz": "**Minimal yoyilma daraxt (Minimum Spanning Tree, MST)** — bog'langan, yo'naltirilmagan, vaznli grafning barcha tugunlarini, hech qanday sikl hosil qilmasdan, eng kam umumiy vazn bilan bog'lovchi qirralar to'plamidir. V tugunli graf uchun MST har doim aynan **V-1** ta qirradan iborat bo'ladi. MST tarmoq loyihalashda (masalan, eng arzon elektr yoki optik-tolali tarmoq qurish), klasterlashda va daraxt asosidagi siqish algoritmlarida keng qo'llaniladi. MST'ni topish uchun ikkita klassik **greedy** algoritm mavjud: **Kruskal** va **Prim**.",
+          "en": "A **Minimum Spanning Tree (MST)** is the set of edges that connects every vertex of a connected, undirected, weighted graph with the lowest possible total weight, while forming no cycle. For a graph with V vertices, an MST always has exactly **V-1** edges. MSTs are widely used in network design (e.g., building the cheapest possible electrical or fiber-optic network), clustering, and tree-based compression algorithms. Two classic **greedy** algorithms find an MST: **Kruskal's** and **Prim's**."
+        }},
+        { "type": "h3", "text": { "uz": "Union-Find (Disjoint Set) tuzilmasi", "en": "The Union-Find (Disjoint Set) structure" } },
+        { "type": "p", "text": {
+          "uz": "Kruskal algoritmi ishlashi uchun tez-tez shu savolga javob berish kerak bo'ladi: \"ikkita tugun allaqachon bir xil ulangan komponentdami?\" (agar shunday bo'lsa, ularni bog'laydigan qirrani qo'shish sikl hosil qiladi). Buning uchun **Union-Find** (yoki **Disjoint Set Union, DSU**) tuzilmasi ishlatiladi — u ikkita amalni taqdim etadi: **find(x)** — x tugun qaysi to'plamga (komponentga) tegishli ekanini aniqlaydi, va **union(x, y)** — ikkita to'plamni birlashtiradi. Ikkita optimallashtirish — **yo'l siqish (path compression)** va **darajaga qarab birlashtirish (union by rank)** — bu amallarni deyarli O(1) (aniqrog'i, O(α(n)), bu yerda α — juda sekin o'suvchi teskari Akkerman funksiyasi) vaqtda amalga oshirishga imkon beradi.",
+          "en": "Kruskal's algorithm repeatedly needs to answer: \"are these two vertices already in the same connected component?\" (if so, adding an edge between them would create a cycle). This is exactly what the **Union-Find** (or **Disjoint Set Union, DSU**) structure answers, via two operations: **find(x)** — determines which set (component) x belongs to, and **union(x, y)** — merges two sets. Two optimizations — **path compression** and **union by rank** — make these operations run in almost O(1) time each (more precisely, O(α(n)), where α is the extremely slow-growing inverse Ackermann function)."
+        }},
+        { "type": "code", "code": "function make_set(x):\n    parent[x] = x\n    rank[x] = 0\n\nfunction find(x):                     // with path compression\n    if parent[x] != x:\n        parent[x] = find(parent[x])   // point x directly at the root\n    return parent[x]\n\nfunction union(x, y):                 // with union by rank\n    root_x = find(x)\n    root_y = find(y)\n    if root_x == root_y:\n        return false    // already in the same set -- this edge would form a cycle\n    if rank[root_x] < rank[root_y]:\n        parent[root_x] = root_y\n    else if rank[root_x] > rank[root_y]:\n        parent[root_y] = root_x\n    else:\n        parent[root_y] = root_x\n        rank[root_x] = rank[root_x] + 1\n    return true" },
+        { "type": "callout", "variant": "note", "title": { "uz": "Yo'l siqish qanday ishlaydi", "en": "How path compression works" }, "text": {
+          "uz": "`find(x)` chaqirilganda, x dan ildizgacha bo'lgan barcha tugunlar endi **to'g'ridan-to'g'ri ildizga** ishora qiladi (oraliq tugunlar orqali emas). Natijada, keyingi `find` chaqiruvlari deyarli bir zumda ildizni topadi — daraxt vaqt o'tishi bilan deyarli \"tekis\" bo'lib qoladi.",
+          "en": "When `find(x)` is called, every node along the path from x to the root ends up pointing **directly at the root** (instead of through intermediate nodes). As a result, subsequent `find` calls locate the root almost instantly — the tree flattens out over time."
+        }},
+        { "type": "h3", "text": { "uz": "Kruskal algoritmi", "en": "Kruskal's Algorithm" } },
+        { "type": "p", "text": {
+          "uz": "Kruskal algoritmi qirralarga e'tibor qaratadi: barcha qirralarni **vazni bo'yicha o'sish tartibida saralaydi**, so'ng ularni birma-bir ko'rib chiqadi. Har bir qirra uchun Union-Find yordamida uning ikki uchi allaqachon bir xil komponentda ekanini tekshiradi — agar shunday bo'lsa, bu qirrani qo'shish sikl hosil qiladi, shuning uchun **tashlab yuboriladi**; aks holda qirra MST'ga qo'shiladi va ikki to'plam birlashtiriladi. Jarayon MST'da aynan V-1 ta qirra to'planganda tugaydi.",
+          "en": "Kruskal's algorithm focuses on edges: it **sorts all edges by weight, ascending**, then examines them one by one. For each edge, it uses Union-Find to check whether its two endpoints are already in the same component — if so, adding this edge would form a cycle, so it's **skipped**; otherwise the edge is added to the MST and the two sets are merged. The process stops once the MST has exactly V-1 edges."
+        }},
+        { "type": "code", "code": "function kruskal(graph, V):\n    for each vertex v in graph:\n        make_set(v)\n\n    mst = empty list\n    edges = all edges of graph, sorted by weight ascending\n\n    for each edge (u, v, weight) in edges:\n        if find(u) != find(v):        // adding it would NOT form a cycle\n            union(u, v)\n            mst.append((u, v, weight))\n            if length(mst) == V - 1:\n                break                  // MST complete\n    return mst" },
+        { "type": "h4", "text": { "uz": "Misol bilan tahlil", "en": "Worked example" } },
+        { "type": "p", "text": { "uz": "Graf (yo'naltirilmagan, vaznli): A-B=1, B-C=2, A-C=3, B-D=4, C-D=5.", "en": "Graph (undirected, weighted): A-B=1, B-C=2, A-C=3, B-D=4, C-D=5." } },
+        { "type": "code", "code": "Sorted edges: A-B(1), B-C(2), A-C(3), B-D(4), C-D(5)\nSets initially: {A}, {B}, {C}, {D}\n\n1. A-B=1: find(A)={A} != find(B)={B} -> add edge, union(A,B)\n   MST=[A-B(1)]. Sets: {A,B}, {C}, {D}\n\n2. B-C=2: find(B)={A,B} != find(C)={C} -> add edge, union(B,C)\n   MST=[A-B(1), B-C(2)]. Sets: {A,B,C}, {D}\n\n3. A-C=3: find(A)={A,B,C} == find(C)={A,B,C} -> SAME set, would form a\n   cycle -> SKIP this edge\n\n4. B-D=4: find(B)={A,B,C} != find(D)={D} -> add edge, union(B,D)\n   MST=[A-B(1), B-C(2), B-D(4)]. Sets: {A,B,C,D}\n   MST now has V-1 = 3 edges -> DONE (C-D=5 is never even needed)\n\nTotal MST weight = 1 + 2 + 4 = 7" },
+        { "type": "p", "text": {
+          "uz": "3-qadamda A-C qirrasi tashlab yuborildi, chunki A va C allaqachon bir xil to'plamda edi ({A,B,C}) — uni qo'shish A-B-C-A siklini hosil qilar edi. Bu — Union-Find ning aynan Kruskal uchun nima uchun zarurligini ko'rsatadi: u sikl tekshiruvini deyarli bir zumda bajaradi.",
+          "en": "At step 3, edge A-C was skipped because A and C were already in the same set ({A,B,C}) — adding it would have created the cycle A-B-C-A. This shows exactly why Union-Find is essential for Kruskal's algorithm: it performs the cycle check almost instantly."
+        }},
+        { "type": "h3", "text": { "uz": "Prim algoritmi", "en": "Prim's Algorithm" } },
+        { "type": "p", "text": {
+          "uz": "Prim algoritmi esa tugunlarga e'tibor qaratadi: u bitta boshlang'ich tugundan MST'ni \"o'stirib\" boradi. Har bir qadamda, hozirgacha MST'ga qo'shilgan tugunlar to'plamidan hali qo'shilmagan tugunlarga boradigan barcha qirralar orasidan **eng arzonini** tanlaydi va uni MST'ga qo'shadi. Bu — Dijkstra algoritmiga juda o'xshaydi (ikkalasi ham **ustuvorlik navbati** ishlatadi), faqat Prim \"boshlang'ich nuqtadan masofa\"ni emas, \"MST ga qo'shish narxi\"ni minimallashtiradi.",
+          "en": "Prim's algorithm focuses on vertices instead: it \"grows\" the MST outward from a single starting node. At each step, among all edges connecting the set of vertices already in the MST to vertices not yet in it, it picks the **cheapest one** and adds it to the MST. This closely resembles Dijkstra's algorithm (both use a **priority queue**), except Prim minimizes \"the cost of joining the MST\" rather than \"distance from the source.\""
+        }},
+        { "type": "code", "code": "function prim(graph, start, V):\n    visited = {start}\n    mst = empty list\n    priority_queue = all edges (start, v, weight) for neighbors v of start\n\n    while priority_queue is not empty and length(mst) < V - 1:\n        (u, v, weight) = extract edge with smallest weight from priority_queue\n        if v in visited:\n            continue          // both endpoints already in the MST, would cycle\n        visited.add(v)\n        mst.append((u, v, weight))\n        for each edge (v, w, weight2) where w not in visited:\n            add (v, w, weight2) to priority_queue\n    return mst" },
+        { "type": "h4", "text": { "uz": "Xuddi shu grafda Prim algoritmi (A dan boshlab)", "en": "Prim's algorithm on the same graph (starting from A)" } },
+        { "type": "code", "code": "Visited={A}. Priority queue candidates from A: A-B=1, A-C=3\n\n1. Extract cheapest: A-B=1. B not visited -> add. Visited={A,B}\n   MST=[A-B(1)]. New candidates from B: B-C=2, B-D=4\n   Queue now holds: A-C=3, B-C=2, B-D=4\n\n2. Extract cheapest: B-C=2. C not visited -> add. Visited={A,B,C}\n   MST=[A-B(1), B-C(2)]. New candidates from C: C-D=5\n   Queue now holds: A-C=3, B-D=4, C-D=5\n\n3. Extract cheapest: A-C=3. Both A and C already visited -> SKIP (would cycle)\n\n4. Extract cheapest remaining: B-D=4. D not visited -> add. Visited={A,B,C,D}\n   MST=[A-B(1), B-C(2), B-D(4)]\n   MST now has V-1 = 3 edges -> DONE\n\nTotal MST weight = 1 + 2 + 4 = 7  -- identical to Kruskal's result!" },
+        { "type": "p", "text": {
+          "uz": "Ikkala algoritm ham bir xil MST'ni (bir xil umumiy vazn bilan) topdi — bu tasodif emas: qirralarning vaznlari har xil bo'lganda, MST **yagona** bo'ladi, qaysi algoritm ishlatilishidan qat'i nazar.",
+          "en": "Both algorithms found the same MST (with the same total weight) — this is no coincidence: when edge weights are all distinct, the MST is **unique**, regardless of which algorithm is used to find it."
+        }},
+        { "type": "table", "headers": {
+          "uz": ["Xususiyat", "Kruskal", "Prim"],
+          "en": ["Property", "Kruskal's", "Prim's"]
+        }, "rows": [
+          { "uz": ["Yondashuv", "Qirralarga e'tibor: eng arzon qirrani tanlaydi", "Tugunlarga e'tibor: MST'ni bitta tugundan o'stiradi"], "en": ["Approach", "Edge-focused: picks the cheapest edge overall", "Vertex-focused: grows the MST from one node"] },
+          { "uz": ["Kerakli tuzilma", "Union-Find (Disjoint Set)", "Ustuvorlik navbati (priority queue)"], "en": ["Structure needed", "Union-Find (Disjoint Set)", "Priority queue"] },
+          { "uz": ["Murakkablik", "O(E log E)", "O((V+E) log V)"], "en": ["Complexity", "O(E log E)", "O((V+E) log V)"] },
+          { "uz": ["Eng mos keladigan holat", "Siyrak graflar (qirralar kam)", "Zich graflar (qirralar ko'p)"], "en": ["Best suited for", "Sparse graphs (few edges)", "Dense graphs (many edges)"] }
+        ]},
+        { "type": "callout", "variant": "tip", "title": { "uz": "Qaysi birini tanlash kerak?", "en": "Which one should you pick?" }, "text": {
+          "uz": "Agar graf **siyrak** bo'lsa (qirralar soni tugunlar soniga yaqin) va sizda qirralar ro'yxati mavjud bo'lsa — Kruskal odatda soddaroq va tezroq. Agar graf **zich** bo'lsa (qirralar soni ko'p, ayniqsa qo'shnilik matritsasi ko'rinishida berilgan bo'lsa) — Prim ko'pincha samaraliroq, chunki u har bir qirrani saralashga hojat qoldirmaydi.",
+          "en": "If the graph is **sparse** (few edges relative to vertices) and you have an edge list — Kruskal is usually simpler and faster. If the graph is **dense** (many edges, especially when given as an adjacency matrix) — Prim is often more efficient, since it avoids the cost of sorting every edge."
+        }},
+        { "type": "callout", "variant": "note", "text": {
+          "uz": "MST tushunchasi \"Ma'lumotlar tuzilmalari\" modulida allaqachon kiritilgan edi, u yerda Kruskal va Prim shu modulda batafsil o'rganilishi aytib o'tilgan edi — ushbu dars aynan o'sha va'dani bajaradi. MST'lar, shuningdek, klasterlash algoritmlarida (masalan, bitta bog'lanishli klasterlash) va sayohatchi sotuvchi masalasi (TSP) uchun taxminiy yechimlar qurishda ham qo'llaniladi.",
+          "en": "The MST concept was already introduced in the Data Structures module, which mentioned that Kruskal's and Prim's would be covered in depth here — this lesson delivers on exactly that promise. MSTs are also used in clustering algorithms (e.g., single-linkage clustering) and in building approximate solutions to the Traveling Salesman Problem (TSP)."
+        }}
+      ],
+      "keyTerms": [
+        { "term": { "uz": "Minimal yoyilma daraxt (MST)", "en": "Minimum Spanning Tree (MST)" }, "definition": { "uz": "Bog'langan, yo'naltirilmagan, vaznli grafning barcha tugunlarini, siklsiz va minimal umumiy vazn bilan bog'lovchi V-1 ta qirradan iborat to'plam.", "en": "The set of V-1 edges that connects every vertex of a connected, undirected, weighted graph with no cycles and minimum total weight." } },
+        { "term": { "uz": "Union-Find (Disjoint Set)", "en": "Union-Find (Disjoint Set)" }, "definition": { "uz": "Elementlarni o'zaro kesishmaydigan to'plamlarga ajratib, ikkita to'plam bir xilligini va ularni birlashtirishni tez aniqlaydigan ma'lumotlar tuzilmasi.", "en": "A data structure that partitions elements into disjoint sets and quickly answers whether two elements are in the same set, and merges sets together." } },
+        { "term": { "uz": "Yo'l siqish (path compression)", "en": "Path compression" }, "definition": { "uz": "find() amali bajarilganda, yo'l bo'ylab barcha tugunlarni to'g'ridan-to'g'ri ildizga ulab qo'yuvchi Union-Find optimallashtirishi.", "en": "A Union-Find optimization that, during find(), relinks every node along the path directly to the root." } },
+        { "term": { "uz": "Darajaga qarab birlashtirish (union by rank)", "en": "Union by rank" }, "definition": { "uz": "Ikki to'plamni birlashtirishda har doim kichikroq (past darajali) daraxtni kattaroq daraxt ildiziga bog'lovchi Union-Find optimallashtirishi.", "en": "A Union-Find optimization that always attaches the smaller (lower-rank) tree under the root of the larger one when merging two sets." } },
+        { "term": { "uz": "Kruskal algoritmi", "en": "Kruskal's algorithm" }, "definition": { "uz": "Barcha qirralarni vazni bo'yicha saralab, Union-Find yordamida sikl hosil qilmaydigan eng arzon qirralarni tanlab MST quruvchi greedy algoritm.", "en": "A greedy algorithm that builds an MST by sorting all edges by weight and using Union-Find to pick the cheapest edges that don't form a cycle." } },
+        { "term": { "uz": "Prim algoritmi", "en": "Prim's algorithm" }, "definition": { "uz": "MST'ni bitta tugundan boshlab, har qadamda joriy MST'ni tashqi tugun bilan bog'lovchi eng arzon qirrani qo'shib o'stiruvchi greedy algoritm.", "en": "A greedy algorithm that grows an MST from one starting vertex, at each step adding the cheapest edge connecting the current MST to an outside vertex." } }
+      ],
+      "exercises": [
+        { "prompt": { "uz": "Graf: A-B=4, A-C=1, B-C=2, B-D=5, C-D=8, C-E=3, D-E=6. Kruskal algoritmini qo'lda bajaring: qirralarni saralang, har bir qadamda Union-Find holatini (qaysi tugunlar bir to'plamda) yozib boring va yakuniy MST vaznini toping.", "en": "Graph: A-B=4, A-C=1, B-C=2, B-D=5, C-D=8, C-E=3, D-E=6. Manually run Kruskal's algorithm: sort the edges, track the Union-Find state (which nodes share a set) at each step, and find the final MST weight." }, "hint": { "uz": "Darsdagi misoldagi kabi, har bir qirra uchun uning ikki uchi bir xil to'plamda ekanini tekshiring; agar shunday bo'lsa, o'sha qirrani tashlab yuboring.", "en": "As in the lesson's example, for each edge check whether its two endpoints are already in the same set; if so, skip that edge." } },
+        { "prompt": { "uz": "Xuddi shu grafda (A-B=4, A-C=1, B-C=2, B-D=5, C-D=8, C-E=3, D-E=6) Prim algoritmini A tugunidan boshlab bajaring va natijani Kruskal natijasi bilan solishtiring.", "en": "On the same graph (A-B=4, A-C=1, B-C=2, B-D=5, C-D=8, C-E=3, D-E=6), run Prim's algorithm starting from A, and compare the result with Kruskal's." }, "hint": { "uz": "Har qadamda MST'ga kirgan tugunlar to'plamidan tashqariga chiqadigan eng arzon qirrani tanlang.", "en": "At each step, pick the cheapest edge that leads from the set of nodes already in the MST to a node outside it." } }
+      ],
+      "quiz": [
+        {
+          "q": { "uz": "Kruskal algoritmi MST qurish uchun qirralarni qanday tartibda ko'rib chiqadi?", "en": "In what order does Kruskal's algorithm examine edges to build an MST?" },
+          "options": [
+            { "uz": "Vazni bo'yicha kamayish tartibida", "en": "In decreasing order of weight" },
+            { "uz": "Vazni bo'yicha o'sish tartibida", "en": "In increasing order of weight" },
+            { "uz": "Tasodifiy tartibda", "en": "In random order" },
+            { "uz": "Grafga kiritilgan tartibda", "en": "In the order they were entered into the graph" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "Kruskal har doim eng arzon qirradan boshlab, vazni o'sish tartibida ko'rib chiqadi — bu greedy tanlov MST uchun optimal ekanligi isbotlangan.", "en": "Kruskal's always starts from the cheapest edge and proceeds in increasing order of weight — this greedy choice is proven to yield an optimal MST." }
+        },
+        {
+          "q": { "uz": "Kruskal algoritmida Union-Find tuzilmasi aynan nima uchun ishlatiladi?", "en": "What is the Union-Find structure used for in Kruskal's algorithm?" },
+          "options": [
+            { "uz": "Qirralarni vazni bo'yicha saralash uchun", "en": "To sort edges by weight" },
+            { "uz": "Yangi qirra qo'shish sikl hosil qilib qilmasligini tez tekshirish uchun", "en": "To quickly check whether adding a new edge would form a cycle" },
+            { "uz": "Eng qisqa yo'lni hisoblash uchun", "en": "To compute the shortest path" },
+            { "uz": "Tugunlar sonini sanash uchun", "en": "To count the number of vertices" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "Ikkita tugun allaqachon bir xil to'plamda (komponentda) ekanini find() orqali tekshirish, ularni bog'lovchi qirra sikl hosil qilishini bir zumda aniqlash imkonini beradi.", "en": "Checking via find() whether two nodes are already in the same set (component) instantly reveals whether the edge connecting them would create a cycle." }
+        },
+        {
+          "q": { "uz": "Prim algoritmi qaysi boshqa algoritmga tuzilishi jihatidan juda o'xshaydi?", "en": "Which other algorithm is Prim's algorithm structurally very similar to?" },
+          "options": [ { "uz": "Bubble sort", "en": "Bubble sort" }, { "uz": "Dijkstra algoritmi", "en": "Dijkstra's algorithm" }, { "uz": "KMP algoritmi", "en": "The KMP algorithm" }, { "uz": "Binar qidiruv", "en": "Binary search" } ],
+          "correct": 1,
+          "explanation": { "uz": "Ikkalasi ham ustuvorlik navbatidan foydalanib, har qadamda eng arzon variantni greedy tarzda tanlaydi — farqi, Prim 'MST ga qo'shilish narxi'ni, Dijkstra esa 'manbadan masofa'ni minimallashtiradi.", "en": "Both use a priority queue and greedily pick the cheapest option at each step — the difference is that Prim minimizes 'cost of joining the MST' while Dijkstra minimizes 'distance from the source.'" }
+        },
+        {
+          "q": { "uz": "Qaysi holatda Kruskal odatda Primdan afzalroq hisoblanadi?", "en": "In which situation is Kruskal's typically preferred over Prim's?" },
+          "options": [
+            { "uz": "Graf zich (qirralar juda ko'p) va qo'shnilik matritsasi ko'rinishida berilganda", "en": "When the graph is dense and given as an adjacency matrix" },
+            { "uz": "Graf siyrak (qirralar kam) va qirralar ro'yxati mavjud bo'lganda", "en": "When the graph is sparse and an edge list is available" },
+            { "uz": "Graf yo'naltirilgan bo'lganda", "en": "When the graph is directed" },
+            { "uz": "Graf sikl bo'lmasa", "en": "When the graph has no cycles at all" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "Kruskal qirralarni saralashga asoslangani uchun, siyrak graflarda (qirralar soni kam) va qirralar ro'yxati tayyor bo'lganda ayniqsa qulay va tez ishlaydi.", "en": "Since Kruskal's relies on sorting edges, it works especially well and fast when the graph is sparse (few edges) and an edge list is already available." }
         }
       ]
     }

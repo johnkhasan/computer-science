@@ -100,6 +100,52 @@
         { "type": "callout", "variant": "note", "title": { "uz": "CS bilan bog'liqlik", "en": "Connection to CS" }, "text": {
           "uz": "Har qanday `if`, `while`, yoki bulean o'zgaruvchi — bu mulohazalar algebrasining amaliy ko'rinishi. Protsessorning o'zi ham AND, OR, NOT mantiqiy elementlaridan (logic gates) tuzilgan — ya'ni bu mavzu nafaqat nazariy, balki apparat darajasida ham asosiy hisoblanadi. Tavtologiyalarni aniqlash statik tahlil vositalarida (linter'larda) \"bu shart har doim true\" degan ogohlantirishlarni berish uchun ishlatiladi.",
           "en": "Every `if`, `while`, or boolean variable is a practical instance of propositional logic. The processor itself is built out of AND, OR, and NOT logic gates — so this topic is foundational not just in theory, but at the hardware level too. Detecting tautologies is exactly how static analysis tools (linters) generate warnings like \"this condition is always true.\""
+        }},
+        { "type": "h3", "text": { "uz": "Predikatlar va kvantorlar", "en": "Predicates and Quantifiers" } },
+        { "type": "p", "text": {
+          "uz": "Mulohazalar algebrasi \"x + 1 = 5\" kabi o'zgaruvchiga bog'liq gaplarni ifodalay olmaydi, chunki x qiymati aniq bo'lmaguncha bu gap na rost, na yolg'on. Bunday gaplar **predikat (predicate)** deb ataladi va P(x) ko'rinishida yoziladi — masalan, P(x): \"x tub son\". Predikatning o'zi mulohaza emas, lekin x ga aniq qiymat qo'yilganda (masalan, P(7)) yoki **kvantor (quantifier)** qo'llanilganda u mulohazaga aylanadi.",
+          "en": "Propositional logic cannot express statements that depend on a variable, like \"x + 1 = 5\", since the statement is neither true nor false until x is fixed. Such statements are called **predicates**, written P(x) — for example, P(x): \"x is prime\". A predicate by itself is not a proposition, but it becomes one once x is assigned a specific value (e.g., P(7)) or a **quantifier** is applied."
+        }},
+        { "type": "ul", "items": [
+          { "uz": "**Universal kvantor (∀)** — \"barcha x uchun\" degani. ∀x P(x) — to'plamning har bir elementi uchun P(x) rost bo'lsa, butun ifoda rost bo'ladi.", "en": "**Universal quantifier (∀)** — means \"for all x\". ∀x P(x) is true when P(x) holds for every element of the domain." },
+          { "uz": "**Mavjudlik kvantori (∃)** — \"shunday x mavjudki\" degani. ∃x P(x) — to'plamda kamida bitta element uchun P(x) rost bo'lsa, butun ifoda rost bo'ladi.", "en": "**Existential quantifier (∃)** — means \"there exists an x such that\". ∃x P(x) is true when at least one element of the domain makes P(x) true." }
+        ]},
+        { "type": "p", "text": {
+          "uz": "Kvantorning qiymati **aniqlanish sohasi (domain)**ga bog'liq: masalan, ∀x (x² ≥ 0) natural sonlar to'plamida ham, haqiqiy sonlar to'plamida ham rost, lekin ∀x (x > 0) faqat musbat sonlar to'plamida rost bo'ladi, butun sonlar to'plamida esa yolg'on (masalan, x = -1 uchun).",
+          "en": "A quantified statement's truth depends on the **domain**: for example, ∀x (x² ≥ 0) is true over both the naturals and the reals, but ∀x (x > 0) is true only over the positive numbers — it's false over the integers (e.g., x = -1 is a counterexample)."
+        }},
+        { "type": "code", "code": "Misollar:\n\nP(x): \"x juft son\"\nDomain: {2, 4, 6, 8}\n\n∀x P(x)  ->  rost (barcha elementlar juft)\n∃x P(x)  ->  rost (kamida bitta juft son bor)\n\nQ(x): \"x > 5\"\nDomain: {2, 4, 6, 8}\n\n∀x Q(x)  ->  yolg'on (2 va 4 uchun yolg'on)\n∃x Q(x)  ->  rost (6 va 8 uchun rost)" },
+        { "type": "p", "text": {
+          "uz": "Kvantorlarning inkori De Morgan qonuniga o'xshash qoidaga bo'ysunadi: **¬∀x P(x) ≡ ∃x ¬P(x)** (\"barchasi uchun rost emas\" — \"kamida bittasi uchun yolg'on\" deganidir) va **¬∃x P(x) ≡ ∀x ¬P(x)** (\"hech biri uchun rost emas\" — \"barchasi uchun yolg'on\" deganidir). Masalan, \"barcha talabalar imtihondan o'tdi\" degan gapning inkori — \"hech bir talaba o'tmadi\" emas, balki \"kamida bitta talaba o'tmadi\".",
+          "en": "Negating a quantifier follows a De-Morgan-like rule: **¬∀x P(x) ≡ ∃x ¬P(x)** (\"not true for all\" means \"false for at least one\") and **¬∃x P(x) ≡ ∀x ¬P(x)** (\"not true for any\" means \"false for all\"). For example, the negation of \"all students passed the exam\" is not \"no student passed\" — it's \"at least one student did not pass\"."
+        }},
+        { "type": "p", "text": {
+          "uz": "Bir nechta kvantor birga ishlatilganda (**nested quantifiers**), ularning tartibi natijaga ta'sir qilishi mumkin. ∀x∃y P(x,y) (\"har bir x uchun, shunday y topiladiki...\") bilan ∃y∀x P(x,y) (\"shunday y borki, u barcha x lar uchun mos keladi\") umuman boshqa-boshqa ma'noni bildiradi. Masalan, \"har bir odamning onasi bor\" (∀x∃y Ona(y,x) — rost) bilan \"hamma odamlarning bitta umumiy onasi bor\" (∃y∀x Ona(y,x) — yolg'on) — bu ikkalasi butunlay farqli tasdiqlar.",
+          "en": "When multiple quantifiers appear together (**nested quantifiers**), their order can change the meaning entirely. ∀x∃y P(x,y) (\"for every x, there exists a y such that...\") is not the same as ∃y∀x P(x,y) (\"there exists a y that works for every x\"). For example, \"every person has a mother\" (∀x∃y Mother(y,x) — true) is very different from \"all people share the same one mother\" (∃y∀x Mother(y,x) — false)."
+        }},
+        { "type": "callout", "variant": "warning", "title": { "uz": "Keng tarqalgan xato", "en": "Common mistake" }, "text": {
+          "uz": "∀ va ∃ tartibini almashtirish natijani o'zgartiradi — ular *kommutativ emas*. ∀x∃y va ∃y∀x bir xil tuyulishi mumkin, lekin yuqoridagi \"ona\" misolida ko'rganimizdek, ular mutlaqo boshqa gaplarni ifodalaydi. Har doim qaysi kvantor \"tashqarida\" (birinchi) turganini diqqat bilan aniqlang.",
+          "en": "Swapping the order of ∀ and ∃ changes the meaning — they are *not commutative*. ∀x∃y and ∃y∀x might look similar, but as the \"mother\" example above shows, they express completely different statements. Always identify carefully which quantifier is on the \"outside\" (applied first)."
+        }},
+        { "type": "callout", "variant": "note", "title": { "uz": "CS bilan bog'liqlik", "en": "Connection to CS" }, "text": {
+          "uz": "Predikat mantig'i dasturlashdagi funksiyalarning shartlari (masalan, `assert(x > 0)`), ma'lumotlar bazasidagi SQL so'rovlari (`EXISTS`, `NOT EXISTS`, `ALL`) va rasmiy verifikatsiya vositalarining (formal verification) asosini tashkil qiladi. \"Barcha kirishlar uchun funksiya to'g'ri ishlaydi\" degan tasdiq aynan ∀x kvantori bilan ifodalanadi — bu dasturiy ta'minotni sinovdan o'tkazish (testing, faqat ba'zi x larni tekshiradi) bilan rasmiy isbotlash (barcha x lar uchun isbotlaydi) o'rtasidagi farqni tushuntiradi.",
+          "en": "Predicate logic underlies conditions in programming (e.g., `assert(x > 0)`), SQL queries (`EXISTS`, `NOT EXISTS`, `ALL`), and formal verification tools. The claim \"the function works correctly for all inputs\" is precisely a ∀x quantifier — which is exactly why testing (which only checks some x values) differs fundamentally from formal proof (which establishes the claim for all x)."
+        }},
+        { "type": "h3", "text": { "uz": "Xulosa chiqarish qoidalari (Rules of Inference)", "en": "Rules of Inference" } },
+        { "type": "p", "text": {
+          "uz": "Xulosa chiqarish qoidalari — berilgan **shartlar (premises)**dan mantiqan to'g'ri **xulosa (conclusion)** chiqarish uchun ishlatiladigan, isbotlangan mantiqiy naqshlar. Ular rasmiy matematik isbotlarning \"qurilish bloklari\" hisoblanadi va avtomatlashtirilgan teorema isbotlash tizimlarining (automated theorem provers) yadrosini tashkil qiladi.",
+          "en": "Rules of inference are proven logical patterns used to derive a valid **conclusion** from given **premises**. They are the \"building blocks\" of formal mathematical proofs, and they form the core of automated theorem provers."
+        }},
+        { "type": "table", "headers": { "uz": ["Qoida", "Shakli", "Misol"], "en": ["Rule", "Form", "Example"] }, "rows": [
+          { "uz": ["Modus Ponens", "p → q, p ⊢ q", "Yomg'ir yog'sa, yer ho'l bo'ladi. Yomg'ir yog'moqda. Demak, yer ho'l."], "en": ["Modus Ponens", "p → q, p ⊢ q", "If it rains, the ground gets wet. It's raining. Therefore, the ground is wet."] },
+          { "uz": ["Modus Tollens", "p → q, ¬q ⊢ ¬p", "Dastur nosoz bo'lsa, test o'tmaydi. Test o'tdi. Demak, dastur nosoz emas."], "en": ["Modus Tollens", "p → q, ¬q ⊢ ¬p", "If the program has a bug, the test fails. The test passed. Therefore, the program has no bug."] },
+          { "uz": ["Gipotetik sillogizm", "p → q, q → r ⊢ p → r", "Agar A bo'lsa B, agar B bo'lsa C. Demak, agar A bo'lsa C."], "en": ["Hypothetical syllogism", "p → q, q → r ⊢ p → r", "If A then B, if B then C. Therefore, if A then C."] },
+          { "uz": ["Dizyunktiv sillogizm", "p ∨ q, ¬p ⊢ q", "Yoki yomg'ir, yoki qor yog'moqda. Yomg'ir yog'mayapti. Demak, qor yog'moqda."], "en": ["Disjunctive syllogism", "p ∨ q, ¬p ⊢ q", "Either it's raining or snowing. It's not raining. Therefore, it's snowing."] }
+        ]},
+        { "type": "code", "code": "1-qadam: p -> q     (\"Agar test o'tsa, deploy qilinadi\")\n2-qadam: p           (\"Test o'tdi\")\n---------------------------------\nXulosa (Modus Ponens): q   (\"Deploy qilinadi\")\n\n1-qadam: p -> q     (\"Agar test o'tsa, deploy qilinadi\")\n2-qadam: ¬q          (\"Deploy qilinmadi\")\n---------------------------------\nXulosa (Modus Tollens): ¬p   (\"Test o'tmagan\")" },
+        { "type": "callout", "variant": "note", "title": { "uz": "CS bilan bog'liqlik", "en": "Connection to CS" }, "text": {
+          "uz": "Bu qoidalar Prolog kabi mantiqiy dasturlash tillarining xulosa chiqarish mexanizmi (inference engine), statik tahlil vositalari va avtomatlashtirilgan teorema isbotlovchilarning (masalan, dasturiy ta'minotni rasmiy tekshirishda ishlatiladigan) matematik asosidir. Har qanday `if-else` zanjiri yoki qoidalarga asoslangan tizim (rule-based system) aslida shu qoidalarni amalda qo'llaydi.",
+          "en": "These rules are the mathematical foundation of the inference engines in logic programming languages like Prolog, of static analysis tools, and of automated theorem provers used in formal software verification. Any chain of `if-else` logic or rule-based system is, in practice, applying these same rules."
         }}
       ],
       "keyTerms": [
@@ -108,12 +154,19 @@
         { "term": { "uz": "Chinlik jadvali", "en": "Truth table" }, "definition": { "uz": "Mulohazaning barcha mumkin bo'lgan kirish qiymatlari uchun natijasini ko'rsatuvchi jadval.", "en": "A table showing the result of a proposition for every possible combination of input values." } },
         { "term": { "uz": "Tavtologiya", "en": "Tautology" }, "definition": { "uz": "Barcha kirish qiymatlarida doim rost bo'lgan formula.", "en": "A formula that is always true regardless of its inputs' values." } },
         { "term": { "uz": "Ziddiyat (contradiction)", "en": "Contradiction" }, "definition": { "uz": "Barcha kirish qiymatlarida doim yolg'on bo'lgan formula.", "en": "A formula that is always false regardless of its inputs' values." } },
-        { "term": { "uz": "Mantiqiy teng kuchlilik", "en": "Logical equivalence" }, "definition": { "uz": "Ikki formulaning barcha kirish qiymatlarida bir xil natija berishi (masalan, De Morgan qonunlari).", "en": "The property of two formulas producing identical results for every input combination (e.g., De Morgan's laws)." } }
+        { "term": { "uz": "Mantiqiy teng kuchlilik", "en": "Logical equivalence" }, "definition": { "uz": "Ikki formulaning barcha kirish qiymatlarida bir xil natija berishi (masalan, De Morgan qonunlari).", "en": "The property of two formulas producing identical results for every input combination (e.g., De Morgan's laws)." } },
+        { "term": { "uz": "Predikat (predicate)", "en": "Predicate" }, "definition": { "uz": "O'zgaruvchiga bog'liq, aniq qiymat qo'yilganda yoki kvantor qo'llanilganda mulohazaga aylanadigan gap, P(x) ko'rinishida yoziladi.", "en": "A variable-dependent statement, written P(x), that becomes a proposition once the variable is assigned a value or a quantifier is applied." } },
+        { "term": { "uz": "Universal kvantor (∀)", "en": "Universal quantifier (∀)" }, "definition": { "uz": "\"Barcha x uchun\" degan ma'noni bildiruvchi kvantor; ∀x P(x) domenning har bir elementi uchun P(x) rost bo'lganda rost.", "en": "The quantifier meaning \"for all x\"; ∀x P(x) is true when P(x) holds for every element of the domain." } },
+        { "term": { "uz": "Mavjudlik kvantori (∃)", "en": "Existential quantifier (∃)" }, "definition": { "uz": "\"Shunday x mavjudki\" degan ma'noni bildiruvchi kvantor; ∃x P(x) domenda kamida bitta element uchun P(x) rost bo'lganda rost.", "en": "The quantifier meaning \"there exists an x such that\"; ∃x P(x) is true when at least one element of the domain makes P(x) true." } },
+        { "term": { "uz": "Modus Ponens", "en": "Modus Ponens" }, "definition": { "uz": "p → q va p rost bo'lganda q ni xulosa qiluvchi xulosa chiqarish qoidasi.", "en": "A rule of inference that concludes q from the premises p → q and p." } },
+        { "term": { "uz": "Modus Tollens", "en": "Modus Tollens" }, "definition": { "uz": "p → q va ¬q rost bo'lganda ¬p ni xulosa qiluvchi xulosa chiqarish qoidasi.", "en": "A rule of inference that concludes ¬p from the premises p → q and ¬q." } }
       ],
       "exercises": [
         { "prompt": { "uz": "(p → q) ∧ (q → p) formulasi uchun chinlik jadvalini tuzing va uni p ↔ q bilan solishtiring — ular teng kuchlimi?", "en": "Build a truth table for (p → q) ∧ (q → p) and compare it with p ↔ q — are they logically equivalent?" }, "hint": { "uz": "4 ta qator (p,q kombinatsiyalari) yetarli. Har bir qatorda ikkala formula natijasini hisoblang.", "en": "Four rows (combinations of p, q) are enough. Compute both formulas' results in each row." } },
         { "prompt": { "uz": "\"Agar dastur kompilyatsiya qilinsa VA testlar o'tsa, deploy qilinadi\" degan qoidaning inkorini De Morgan qonuni yordamida tabiiy tilda yozing.", "en": "Using De Morgan's law, write the negation of the rule \"if the program compiles AND the tests pass, then it gets deployed\" in plain language." }, "hint": { "uz": "Avval qoidani p ∧ q → r ko'rinishida yozing, so'ng ¬(p ∧ q) qismini soddalashtiring.", "en": "First express the rule as p ∧ q → r, then simplify the ¬(p ∧ q) part." } },
-        { "prompt": { "uz": "p ∨ ¬p, p ∧ ¬p va p → p formulalarining har biri tavtologiya, ziddiyat yoki na u, na bu ekanligini aniqlang.", "en": "Determine whether each of p ∨ ¬p, p ∧ ¬p, and p → p is a tautology, a contradiction, or neither." } }
+        { "prompt": { "uz": "p ∨ ¬p, p ∧ ¬p va p → p formulalarining har biri tavtologiya, ziddiyat yoki na u, na bu ekanligini aniqlang.", "en": "Determine whether each of p ∨ ¬p, p ∧ ¬p, and p → p is a tautology, a contradiction, or neither." } },
+        { "prompt": { "uz": "\"Barcha dasturchilar Python biladi\" gapini ∀ kvantori yordamida rasmiylashtiring, so'ng uning inkorini tabiiy tilda va kvantor yordamida yozing.", "en": "Formalize \"All programmers know Python\" using the ∀ quantifier, then write its negation both in plain language and using a quantifier." }, "hint": { "uz": "¬∀x P(x) ≡ ∃x ¬P(x) qoidasidan foydalaning.", "en": "Use the rule ¬∀x P(x) ≡ ∃x ¬P(x)." } },
+        { "prompt": { "uz": "Quyidagi argumentni tekshiring: \"Agar keshda ma'lumot bo'lsa, so'rov tezroq bajariladi. Keshda ma'lumot yo'q. Demak, so'rov tezroq bajarilmaydi.\" Bu argument qaysi qoidaga o'xshaydi va u mantiqan to'g'rimi?", "en": "Examine this argument: \"If the cache has the data, the query runs faster. The cache does not have the data. Therefore, the query does not run faster.\" Which rule does this resemble, and is it logically valid?" }, "hint": { "uz": "Bu ¬p → ¬q shaklidagi xulosa — p → q ning **teskarisi (inverse)**ga asoslangan, to'g'ri xulosa chiqarish qoidasi emas!", "en": "This concludes ¬p from ¬q of a p→q premise — that's the invalid **inverse** fallacy, not a genuine rule of inference!" } }
       ],
       "quiz": [
         {
@@ -159,6 +212,28 @@
           ],
           "correct": 2,
           "explanation": { "uz": "p → q ning kontrapozitivi ¬q → ¬p bo'lib, u asl formulaga teng kuchli. ¬p → ¬q esa teskarisi (inverse) bo'lib, umuman teng kuchli emas — bu darsdagi 'Keng tarqalgan xato' bo'limida ta'kidlangan.", "en": "The contrapositive of p → q is ¬q → ¬p, and it is logically equivalent to the original. ¬p → ¬q is the inverse, which is NOT equivalent — as highlighted in the lesson's 'Common mistake' callout." }
+        },
+        {
+          "q": { "uz": "¬∀x P(x) ifodasi nimaga teng kuchli?", "en": "What is ¬∀x P(x) logically equivalent to?" },
+          "options": [
+            { "uz": "∀x ¬P(x)", "en": "∀x ¬P(x)" },
+            { "uz": "∃x ¬P(x)", "en": "∃x ¬P(x)" },
+            { "uz": "∃x P(x)", "en": "∃x P(x)" },
+            { "uz": "¬∃x P(x)", "en": "¬∃x P(x)" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "Kvantorning inkori qoidasiga ko'ra ¬∀x P(x) ≡ ∃x ¬P(x) — \"barchasi uchun rost emas\" degani \"kamida bittasi uchun yolg'on\" degani.", "en": "By the quantifier negation rule, ¬∀x P(x) ≡ ∃x ¬P(x) — \"not true for all\" means \"false for at least one\"." }
+        },
+        {
+          "q": { "uz": "p → q va p shartlari berilganda, Modus Ponens qoidasiga ko'ra qanday xulosa chiqariladi?", "en": "Given the premises p → q and p, what conclusion follows by Modus Ponens?" },
+          "options": [
+            { "uz": "q", "en": "q" },
+            { "uz": "¬q", "en": "¬q" },
+            { "uz": "¬p", "en": "¬p" },
+            { "uz": "p ↔ q", "en": "p ↔ q" }
+          ],
+          "correct": 0,
+          "explanation": { "uz": "Modus Ponens: p → q va p rost bo'lsa, q ham albatta rost bo'ladi — bu eng asosiy va eng ko'p ishlatiladigan xulosa chiqarish qoidasi.", "en": "Modus Ponens: if p → q and p are both true, then q must also be true — this is the most fundamental and widely used rule of inference." }
         }
       ]
     },
@@ -509,6 +584,25 @@
           "uz": "Eng ko'p uchraydigan xato — P(n,r) va C(n,r) ni aralashtirib yuborish. O'zingizga savol bering: \"tanlangan elementlarning tartibi natijaga ta'sir qiladimi?\" Agar ha (masalan, 1-2-3 o'rinlar uchun g'oliblarni tanlash) — bu permutatsiya. Agar yo'q (masalan, jamoa a'zolarini tanlash, pozitsiyasiz) — bu kombinatsiya. Har doim C(n,r) ≤ P(n,r), chunki kombinatsiya bir xil elementlarning barcha tartiblanishlarini bitta deb hisoblaydi.",
           "en": "The most common mistake is confusing P(n,r) and C(n,r). Ask yourself: \"does the order of the chosen elements affect the outcome?\" If yes (e.g., picking winners for 1st-2nd-3rd place), it's a permutation. If no (e.g., picking team members with no positions), it's a combination. Always C(n,r) ≤ P(n,r), since combination counts every ordering of the same elements as just one outcome."
         }},
+        { "type": "h3", "text": { "uz": "Kaptar uyasi prinsipi (Pigeonhole Principle)", "en": "The Pigeonhole Principle" } },
+        { "type": "p", "text": {
+          "uz": "**Kaptar uyasi prinsipi** juda oddiy, ammo kuchli sanash qoidasi: agar n ta buyum m ta qutiga joylashtirilsa va n > m bo'lsa, kamida bitta qutida ikkitadan ortiq buyum bo'lishi shart. Masalan, agar 10 ta kaptar 9 ta uyaga joylashtirilsa, kamida bitta uyada ikkita kaptar bo'ladi — buni oldindan, hech qanday joylashtirishni sinab ko'rmasdan ham aytish mumkin.",
+          "en": "The **pigeonhole principle** is a simple but powerful counting rule: if n items are placed into m containers and n > m, then at least one container must hold more than one item. For example, if 10 pigeons are placed into 9 pigeonholes, at least one hole must contain two pigeons — and we can say this in advance, without trying every possible arrangement."
+        }},
+        { "type": "p", "text": {
+          "uz": "Umumlashtirilgan shakli: agar n ta buyum m ta qutiga joylashtirilsa, kamida bitta qutida ⌈n/m⌉ (n/m ning yuqoriga yaxlitlangan qiymati) yoki undan ko'p buyum bo'ladi. Masalan, 100 ta buyum 9 ta qutiga joylashtirilsa, kamida bitta qutida ⌈100/9⌉ = 12 ta buyum bo'lishi kafolatlanadi.",
+          "en": "The generalized form: if n items are placed into m containers, at least one container holds ⌈n/m⌉ (n/m rounded up) or more items. For example, if 100 items are placed into 9 containers, at least one container is guaranteed to hold ⌈100/9⌉ = 12 items."
+        }},
+        { "type": "h4", "text": { "uz": "Amaliy misol: hash-jadval kolliziyasi", "en": "Worked example: hash table collision" } },
+        { "type": "p", "text": {
+          "uz": "Agar hash-jadvalda 10 ta \"katak\" (bucket) bo'lsa-yu, unga 11 ta kalit qo'shilsa, kaptar uyasi prinsipiga ko'ra kamida ikkita kalit **albatta** bir xil katakka tushadi — hash-funksiya qanchalik yaxshi tanlangan bo'lishidan qat'i nazar. Bu kolliziyalarni (collision) qayta ishlash mexanizmlari (masalan, zanjirlash — chaining) nima uchun har qanday hash-jadval dizaynida zarur ekanini isbotlaydi.",
+          "en": "If a hash table has 10 buckets and 11 keys are inserted, the pigeonhole principle guarantees at least two keys land in the same bucket — no matter how good the hash function is. This is exactly why collision-handling mechanisms (like chaining) are a mandatory part of any hash table design."
+        }},
+        { "type": "code", "code": "Misol: bir sinfda 13 ta o'quvchi bor. Bir yilda faqat 12 ta oy mavjud.\n\nKaptar uyasi prinsipiga ko'ra: kamida ikkita o'quvchining tug'ilgan oyi bir xil bo'lishi shart\n(13 > 12, shuning uchun bu ehtimol emas, balki mutlaq kafolat)." },
+        { "type": "callout", "variant": "tip", "title": { "uz": "Qachon qo'llash kerak", "en": "When to apply it" }, "text": {
+          "uz": "Kaptar uyasi prinsipi hisoblash emas, balki **mavjudlikni isbotlash** uchun ishlatiladi — u aniq qaysi qutida nechta buyum borligini aytmaydi, faqat kamida bittasida necha buyum bo'lishi *kafolatlanganini* aytadi. Algoritmlarda bu ko'pincha \"n dan ortiq urinishdan keyin albatta takrorlanish yuz beradi\" turidagi isbotlarda ishlatiladi (masalan, siklli ro'yxatni aniqlash algoritmlari asosida yotgan g'oya).",
+          "en": "The pigeonhole principle is used to **prove existence**, not to compute an exact value — it doesn't say which container holds how many items, only that some container is *guaranteed* to hold at least a certain number. In algorithms, it often underlies proofs of the form \"after more than n attempts, a repeat must occur\" (this is the idea behind algorithms that detect cycles in a linked structure)."
+        }},
         { "type": "callout", "variant": "note", "title": { "uz": "CS bilan bog'liqlik", "en": "Connection to CS" }, "text": {
           "uz": "Parolning mustahkamligini hisoblash aynan ko'paytma qoidasiga asoslanadi (yuqoridagi misolda ko'rganimizdek). Algoritmlarning eng yomon holatdagi bajarilish vaqtini baholashda (masalan, barcha kombinatsiyalarni sinab ko'ruvchi brute-force algoritmlar, sayohatchi savdogar masalasida n! ta yo'l) va ehtimollar nazariyasida (masalan, hash-kolliziya ehtimolini hisoblaydigan \"tug'ilgan kun paradoksi\") kombinatorika asosiy vosita hisoblanadi.",
           "en": "Estimating password strength relies directly on the multiplication principle (as we saw above). Combinatorics is central to analyzing an algorithm's worst-case running time (e.g., brute-force algorithms that try every combination, or the n! possible routes in the traveling salesman problem) and to probability theory (e.g., the \"birthday paradox\" used to estimate the chance of a hash collision)."
@@ -520,12 +614,14 @@
         { "term": { "uz": "Faktorial (n!)", "en": "Factorial (n!)" }, "definition": { "uz": "n ta har xil obyektni tartib bilan joylashtirish usullari soni: n x (n-1) x ... x 1.", "en": "The number of ways to arrange n distinct objects in order: n x (n-1) x ... x 1." } },
         { "term": { "uz": "Permutatsiya P(n,r)", "en": "Permutation P(n,r)" }, "definition": { "uz": "n ta obyektdan r tasini tartib bilan tanlash usullari soni.", "en": "The number of ways to choose and arrange r objects out of n, where order matters." } },
         { "term": { "uz": "Kombinatsiya C(n,r)", "en": "Combination C(n,r)" }, "definition": { "uz": "n ta obyektdan r tasini tartibsiz tanlash usullari soni.", "en": "The number of ways to choose r objects out of n, where order does not matter." } },
-        { "term": { "uz": "Paskal uchburchagi", "en": "Pascal's triangle" }, "definition": { "uz": "C(n,r) qiymatlarini uchburchak shaklida tashkil qiluvchi struktura, binomial koeffitsientlarni beradi.", "en": "A triangular arrangement of C(n,r) values that gives the binomial coefficients." } }
+        { "term": { "uz": "Paskal uchburchagi", "en": "Pascal's triangle" }, "definition": { "uz": "C(n,r) qiymatlarini uchburchak shaklida tashkil qiluvchi struktura, binomial koeffitsientlarni beradi.", "en": "A triangular arrangement of C(n,r) values that gives the binomial coefficients." } },
+        { "term": { "uz": "Kaptar uyasi prinsipi", "en": "Pigeonhole principle" }, "definition": { "uz": "Agar n ta buyum m ta qutiga joylashtirilsa va n > m bo'lsa, kamida bitta qutida ikkitadan ortiq buyum bo'lishini kafolatlovchi qoida.", "en": "The rule guaranteeing that if n items are placed into m containers and n > m, at least one container holds more than one item." } }
       ],
       "exercises": [
         { "prompt": { "uz": "P(7, 3) ni hisoblang.", "en": "Compute P(7, 3)." }, "hint": { "uz": "P(n,r) = n! / (n-r)! formulasidan foydalaning.", "en": "Use the formula P(n,r) = n! / (n-r)!." } },
         { "prompt": { "uz": "C(8, 2) ni hisoblang va uni P(8, 2) bilan solishtiring — nima uchun C kichikroq ekanini tushuntiring.", "en": "Compute C(8, 2) and compare it with P(8, 2) — explain why C is smaller." } },
-        { "prompt": { "uz": "4 xonali PIN-kod (0-9 raqamlaridan, takrorlanishga ruxsat berilgan) uchun nechta variant mavjud? Formulani ko'rsating.", "en": "How many possible 4-digit PIN codes are there (digits 0-9, repetition allowed)? Show the formula you used." }, "hint": { "uz": "Bu ko'paytma qoidasining mⁿ ko'rinishi.", "en": "This is the mⁿ form of the multiplication principle." } }
+        { "prompt": { "uz": "4 xonali PIN-kod (0-9 raqamlaridan, takrorlanishga ruxsat berilgan) uchun nechta variant mavjud? Formulani ko'rsating.", "en": "How many possible 4-digit PIN codes are there (digits 0-9, repetition allowed)? Show the formula you used." }, "hint": { "uz": "Bu ko'paytma qoidasining mⁿ ko'rinishi.", "en": "This is the mⁿ form of the multiplication principle." } },
+        { "prompt": { "uz": "Agar bir xonada 32 kishi bo'lsa, kamida ikkitasining familiyasi bir harf bilan boshlanishini isbotlang (lotin alifbosida 26 ta harf bor deb hisoblang).", "en": "If a room has 32 people, prove that at least two of them have last names starting with the same letter (assume a 26-letter alphabet)." }, "hint": { "uz": "32 > 26, kaptar uyasi prinsipini to'g'ridan-to'g'ri qo'llang.", "en": "32 > 26 — apply the pigeonhole principle directly." } }
       ],
       "quiz": [
         {
@@ -571,6 +667,17 @@
           ],
           "correct": 1,
           "explanation": { "uz": "Takrorlanishga ruxsat berilgan va har bir tanlov mustaqil bo'lgani uchun bu mⁿ holati: 26 x 26 x 26 = 26³ = 17,576.", "en": "Since repetition is allowed and each choice is independent, this is the mⁿ case: 26 x 26 x 26 = 26³ = 17,576." }
+        },
+        {
+          "q": { "uz": "Agar 15 ta buyum 4 ta qutiga joylashtirilsa, kamida bitta qutida necha buyum bo'lishi kafolatlanadi?", "en": "If 15 items are placed into 4 containers, at least how many items are guaranteed to be in some container?" },
+          "options": [
+            { "uz": "3", "en": "3" },
+            { "uz": "4", "en": "4" },
+            { "uz": "5", "en": "5" },
+            { "uz": "7", "en": "7" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "⌈15/4⌉ = ⌈3.75⌉ = 4. Umumlashtirilgan kaptar uyasi prinsipiga ko'ra kamida bitta qutida kamida 4 ta buyum bo'lishi kafolatlanadi.", "en": "⌈15/4⌉ = ⌈3.75⌉ = 4. By the generalized pigeonhole principle, at least one container is guaranteed to hold at least 4 items." }
         }
       ]
     },
@@ -912,6 +1019,26 @@
           "uz": "Ko'p boshlovchilar \"mustaqil (independent)\" va \"bir-birini istisno qiluvchi (mutually exclusive)\" hodisalarni aralashtirib yuboradi — bular butunlay boshqa tushunchalar! Agar ikki hodisa bir-birini istisno qilsa (ikkalasi birga sodir bo'la olmaysa, masalan \"soqqada 2 tushishi\" va \"soqqada 5 tushishi\"), ular aslida **eng kuchli bog'liq** hodisalardir: bittasi sodir bo'lsa, ikkinchisining ehtimoli darhol 0 ga tushadi. Haqiqiy mustaqillik esa — bittasining natijasi ikkinchisiga umuman ta'sir qilmasligi.",
           "en": "Many beginners confuse \"independent\" with \"mutually exclusive\" events — these are completely different concepts! If two events are mutually exclusive (they cannot both happen, e.g., \"rolling a 2\" and \"rolling a 5\" on the same die), they are actually **maximally dependent**: if one happens, the other's probability instantly drops to 0. True independence means one event's outcome has no effect at all on the other."
         }},
+        { "type": "h3", "text": { "uz": "Bayes teoremasi", "en": "Bayes' Theorem" } },
+        { "type": "p", "text": {
+          "uz": "Shartli ehtimollik formulasi P(A|B) ni beradi, lekin ko'pincha bizda P(B|A) ma'lum bo'lib, aslida P(A|B) ni topish kerak bo'ladi (masalan, \"xat spam ekani ma'lum bo'lganda, unda bu so'z uchrash ehtimoli\" ma'lum, lekin bizga \"bu so'z uchraganda, xat spam bo'lish ehtimoli\" kerak). Bunday holatlarda **Bayes teoremasi** yordam beradi:",
+          "en": "The conditional probability formula gives us P(A|B), but often we know P(B|A) and actually need P(A|B) (for example, we may know \"the probability this word appears, given that an email is spam,\" but we need \"the probability an email is spam, given that this word appears\"). This is exactly where **Bayes' theorem** helps:"
+        }},
+        { "type": "code", "code": "P(A | B) = [ P(B | A) x P(A) ] / P(B)\n\nBu yerda:\nP(A)     - A ning oldindan (prior) ehtimoli\nP(B | A) - A rost bo'lganda B ning ehtimoli (likelihood)\nP(A | B) - B kuzatilgandan keyingi (posterior) A ehtimoli" },
+        { "type": "h4", "text": { "uz": "Amaliy misol: tibbiy test", "en": "Worked example: a medical test" } },
+        { "type": "p", "text": {
+          "uz": "Aholining 1% da biror kasallik bor. Test kasal odamni 99% aniqlikda topadi (P(test+ | kasal) = 0.99), lekin sog'lom odamda ham 5% xato ijobiy natija beradi (P(test+ | sog'lom) = 0.05). Test natijasi ijobiy chiqqan odam haqiqatan ham kasal bo'lish ehtimolini toping.",
+          "en": "1% of the population has a certain disease. The test correctly identifies sick people 99% of the time (P(test+ | sick) = 0.99), but also gives a false positive for healthy people 5% of the time (P(test+ | healthy) = 0.05). Find the probability that a person who tests positive actually has the disease."
+        }},
+        { "type": "code", "code": "P(kasal) = 0.01,  P(sog'lom) = 0.99\nP(test+) = P(test+|kasal)xP(kasal) + P(test+|sog'lom)xP(sog'lom)\n         = 0.99x0.01 + 0.05x0.99\n         = 0.0099 + 0.0495 = 0.0594\n\nP(kasal | test+) = [P(test+|kasal) x P(kasal)] / P(test+)\n                 = 0.0099 / 0.0594\n                 ≈ 0.1667  (taxminan 16.7%)" },
+        { "type": "p", "text": {
+          "uz": "Natija ko'pchilikni ajablantiradi: test 99% aniq bo'lsa ham, ijobiy natija chiqqan odamning haqiqatan kasal bo'lish ehtimoli atigi ~16.7%! Buning sababi — kasallik juda kam tarqalgan (faqat 1%), shuning uchun aholi orasidagi ko'plab sog'lom odamlarning kichik xato ijobiy foizi ham (5%) mutlaq sonda kasal odamlar sonidan ko'proq bo'lib chiqadi. Bu **oldindan ehtimol (prior)**ni e'tiborga olmaslik xatosi (base rate fallacy) deb ataladi.",
+          "en": "This result surprises most people: even though the test is 99% accurate, the probability that a person who tests positive actually has the disease is only about 16.7%! This is because the disease is rare (only 1% prevalence), so the small false-positive rate (5%) among the much larger healthy population outnumbers the true positives. Ignoring the **prior probability** like this is called the base rate fallacy."
+        }},
+        { "type": "callout", "variant": "note", "title": { "uz": "CS bilan bog'liqlik", "en": "Connection to CS" }, "text": {
+          "uz": "Bayes teoremasi spam-filtrlarda (Naive Bayes klassifikatori), tibbiy diagnostika tizimlarida, A/B testlar tahlilida va mashinaviy o'rganishning \"Bayesian\" yondashuvlarida markaziy o'rin tutadi. Spam-filtr har bir so'z uchun \"bu so'z spam xatlarda qanchalik tez-tez uchraydi\" statistikasini bilib, yangi xat kelganda Bayes formulasi orqali \"bu xat spam bo'lish ehtimoli\"ni hisoblaydi.",
+          "en": "Bayes' theorem sits at the center of spam filters (the Naive Bayes classifier), medical diagnostic systems, A/B test analysis, and \"Bayesian\" approaches in machine learning. A spam filter learns, for every word, how often it appears in spam emails, and then uses Bayes' formula to compute the probability that a new incoming email is spam."
+        }},
         { "type": "h3", "text": { "uz": "Ehtimollar nazariyasi va Computer Science", "en": "Probability and Computer Science" } },
         { "type": "p", "text": {
           "uz": "Ehtimollar nazariyasi zamonaviy CS'ning ko'plab amaliy vositalari ortida yashiringan:",
@@ -934,12 +1061,14 @@
         { "term": { "uz": "Mustaqil hodisalar", "en": "Independent events" }, "definition": { "uz": "Bittasining sodir bo'lishi ikkinchisining ehtimolligiga ta'sir qilmaydigan hodisalar.", "en": "Events where the occurrence of one has no effect on the probability of the other." } },
         { "term": { "uz": "Bog'liq hodisalar", "en": "Dependent events" }, "definition": { "uz": "Bittasining natijasi ikkinchisining ehtimolligini o'zgartiradigan hodisalar.", "en": "Events where the outcome of one changes the probability of the other." } },
         { "term": { "uz": "Shartli ehtimollik", "en": "Conditional probability" }, "definition": { "uz": "B hodisasi sodir bo'lgani ma'lum bo'lganda A hodisasining ehtimolligi, P(A|B) bilan belgilanadi.", "en": "The probability of event A given that event B is known to have occurred, denoted P(A|B)." } },
-        { "term": { "uz": "Bloom filter", "en": "Bloom filter" }, "definition": { "uz": "Bir nechta hash-funksiyaga asoslangan, kichik xato ehtimoli bilan \"element to'plamda bormi\" degan savolga tez javob beruvchi ehtimolli ma'lumotlar tuzilmasi.", "en": "A probabilistic data structure based on multiple hash functions that quickly answers \"is this element in the set?\" with a small chance of a false positive." } }
+        { "term": { "uz": "Bloom filter", "en": "Bloom filter" }, "definition": { "uz": "Bir nechta hash-funksiyaga asoslangan, kichik xato ehtimoli bilan \"element to'plamda bormi\" degan savolga tez javob beruvchi ehtimolli ma'lumotlar tuzilmasi.", "en": "A probabilistic data structure based on multiple hash functions that quickly answers \"is this element in the set?\" with a small chance of a false positive." } },
+        { "term": { "uz": "Bayes teoremasi", "en": "Bayes' theorem" }, "definition": { "uz": "P(B|A) va oldindan ehtimolliklar ma'lum bo'lganda P(A|B) ni hisoblash imkonini beruvchi formula: P(A|B) = P(B|A)P(A)/P(B).", "en": "A formula that lets us compute P(A|B) when P(B|A) and the prior probabilities are known: P(A|B) = P(B|A)P(A)/P(B)." } }
       ],
       "exercises": [
         { "prompt": { "uz": "Halol olti qirrali soqqa bir marta tashlanadi. \"3 dan kichik son tushishi\" hodisasining ehtimolligini hisoblang.", "en": "A fair six-sided die is rolled once. Compute the probability of the event \"rolling a number less than 3.\"" }, "hint": { "uz": "Avval S va E to'plamlarini aniq yozib chiqing, so'ng P(E) = |E|/|S| formulasidan foydalaning.", "en": "First write out the sets S and E explicitly, then apply P(E) = |E|/|S|." } },
         { "prompt": { "uz": "Ikkita halol tanga bir vaqtda tashlanadi. Ikkalasida ham raqam (tails) tushish ehtimolini hisoblang — bu hodisalar mustaqilmi?", "en": "Two fair coins are flipped at the same time. Compute the probability that both land tails — are these events independent?" } },
-        { "prompt": { "uz": "52 ta kartali kolodadan ketma-ket ikkita karta qaytarmasdan olinadi. Ikkalasi ham \"chill\" (qizil rangli, ya'ni qizil yurak yoki bo'lak masti) bo'lish ehtimolini hisoblang. (Kolodada 26 ta qizil karta bor.)", "en": "Two cards are drawn in a row without replacement from a 52-card deck. Compute the probability that both are red cards. (There are 26 red cards in the deck.)" }, "hint": { "uz": "Shartli ehtimollik formulasidan foydalaning: P(1-qizil va 2-qizil) = P(1-qizil) x P(2-qizil | 1-qizil).", "en": "Use the conditional probability formula: P(1st red and 2nd red) = P(1st red) x P(2nd red | 1st red)." } }
+        { "prompt": { "uz": "52 ta kartali kolodadan ketma-ket ikkita karta qaytarmasdan olinadi. Ikkalasi ham \"chill\" (qizil rangli, ya'ni qizil yurak yoki bo'lak masti) bo'lish ehtimolini hisoblang. (Kolodada 26 ta qizil karta bor.)", "en": "Two cards are drawn in a row without replacement from a 52-card deck. Compute the probability that both are red cards. (There are 26 red cards in the deck.)" }, "hint": { "uz": "Shartli ehtimollik formulasidan foydalaning: P(1-qizil va 2-qizil) = P(1-qizil) x P(2-qizil | 1-qizil).", "en": "Use the conditional probability formula: P(1st red and 2nd red) = P(1st red) x P(2nd red | 1st red)." } },
+        { "prompt": { "uz": "Bayes teoremasidan foydalanib: agar aholining 2% da kasallik bo'lsa, test sezuvchanligi (sensitivity) 95% va soxta ijobiy darajasi 10% bo'lsa, ijobiy test natijasi chiqqan odamning haqiqatan kasal bo'lish ehtimolini hisoblang.", "en": "Using Bayes' theorem: if 2% of the population has a disease, the test's sensitivity is 95%, and the false positive rate is 10%, compute the probability that a person testing positive actually has the disease." }, "hint": { "uz": "Avval P(test+) ni to'liq ehtimollik formulasi bilan hisoblang, so'ng Bayes formulasini qo'llang.", "en": "First compute P(test+) using the law of total probability, then apply Bayes' formula." } }
       ],
       "quiz": [
         {
@@ -985,6 +1114,145 @@
           ],
           "correct": 1,
           "explanation": { "uz": "Tug'ilgan kun paradoksi — kutilganidan ancha kamroq elementda ham kamida ikkitasi bir xil \"katak\"ka tushish ehtimoli yuqori bo'lishini ko'rsatadi, va bu aynan hash-jadval kolliziyalarini baholashda qo'llaniladi.", "en": "The birthday paradox shows that with far fewer elements than expected, the probability of at least two landing in the same \"bucket\" is already high — and this is exactly what's used to estimate hash table collisions." }
+        },
+        {
+          "q": { "uz": "Bayes teoremasi asosan qanday vaziyatda ishlatiladi?", "en": "Bayes' theorem is primarily used in which situation?" },
+          "options": [
+            { "uz": "P(B|A) ma'lum bo'lganda P(A|B) ni topish uchun", "en": "To find P(A|B) when P(B|A) is known" },
+            { "uz": "Ikki mustaqil hodisaning ko'paytmasini topish uchun", "en": "To find the product of two independent events" },
+            { "uz": "Faktorialni hisoblash uchun", "en": "To compute a factorial" },
+            { "uz": "Graf uchining darajasini hisoblash uchun", "en": "To compute the degree of a graph vertex" }
+          ],
+          "correct": 0,
+          "explanation": { "uz": "Bayes teoremasi aynan shartli ehtimollikni 'teskari yo'nalishda' hisoblash uchun ishlatiladi — P(B|A) va oldindan ehtimolliklar (prior) ma'lum bo'lganda P(A|B) ni topadi.", "en": "Bayes' theorem is used exactly to compute conditional probability 'in reverse' — finding P(A|B) when P(B|A) and the prior probabilities are known." }
+        }
+      ]
+    },
+
+    {
+      "id": "discrete-math-08-recurrence-relations",
+      "title": { "uz": "Rekurrent munosabatlar", "en": "Recurrence Relations" },
+      "summary": {
+        "uz": "Ketma-ketlikni o'z-o'zi orqali ifodalash va uni yechish usullari — rekursiv algoritmlarning ishlash vaqtini hisoblashning matematik asosi.",
+        "en": "Defining a sequence in terms of itself, and methods for solving recurrence relations — the mathematical foundation for analyzing the running time of recursive algorithms."
+      },
+      "blocks": [
+        { "type": "p", "text": {
+          "uz": "**Rekurrent munosabat (recurrence relation)** — ketma-ketlikning n-hadini undan oldingi hadlar orqali ifodalovchi tenglama. Bu tushuncha rekursiya (recursion) bilan bevosita bog'liq: har qanday rekursiv funksiya, aslida, rekurrent munosabatni dasturiy kodga aylantirilgan ko'rinishidir. Rekurrent munosabatlarni yechish — rekursiv algoritmning ishlash vaqtini aniq formula (yopiq shakl, closed form) ko'rinishida ifodalash imkonini beradi.",
+          "en": "A **recurrence relation** is an equation that defines the n-th term of a sequence in terms of earlier terms. This concept is directly tied to recursion: any recursive function is, in effect, a recurrence relation translated into code. Solving a recurrence relation lets us express a recursive algorithm's running time as an exact formula (a closed form)."
+        }},
+        { "type": "h3", "text": { "uz": "Rekurrent munosabat nima?", "en": "What is a recurrence relation?" } },
+        { "type": "p", "text": {
+          "uz": "Rekurrent munosabat ikkita qismdan iborat: **boshlang'ich shart(lar) (initial condition)** — ketma-ketlikning eng birinchi had(lar)ining aniq qiymati, va **rekurrent formula** — n-hadni oldingi hadlar orqali hisoblash qoidasi. Eng mashhur misol — Fibonachchi ketma-ketligi:",
+          "en": "A recurrence relation has two parts: **initial condition(s)** — the exact value(s) of the sequence's first term(s), and a **recurrence formula** — the rule for computing the n-th term from earlier ones. The most famous example is the Fibonacci sequence:"
+        }},
+        { "type": "code", "code": "F(0) = 0, F(1) = 1        (boshlang'ich shartlar)\nF(n) = F(n-1) + F(n-2)     (rekurrent formula, n >= 2 uchun)\n\nF(2) = F(1)+F(0) = 1+0 = 1\nF(3) = F(2)+F(1) = 1+1 = 2\nF(4) = F(3)+F(2) = 2+1 = 3\nF(5) = F(4)+F(3) = 3+2 = 5\n\nKetma-ketlik: 0, 1, 1, 2, 3, 5, 8, 13, 21, ..." },
+        { "type": "h3", "text": { "uz": "Rekursiv algoritmlar va rekurrent munosabatlar", "en": "Recursive algorithms and recurrence relations" } },
+        { "type": "p", "text": {
+          "uz": "Har qanday rekursiv algoritmning bajarilish vaqtini T(n) funksiyasi orqali ifodalash mumkin, va bu funksiya odatda rekurrent munosabat ko'rinishida yoziladi. Masalan, birlashtirib saralash (merge sort) massivni ikkiga bo'lib, har birini rekursiv saralaydi, so'ng O(n) vaqtda birlashtiradi:",
+          "en": "The running time of any recursive algorithm can be expressed as a function T(n), and this function is usually itself a recurrence relation. For example, merge sort splits the array in two, recursively sorts each half, then merges them in O(n) time:"
+        }},
+        { "type": "code", "code": "T(1) = O(1)                  (bitta elementli massivni saralash — bazaviy holat)\nT(n) = 2T(n/2) + O(n)        (ikkita yarmini saralash + birlashtirish)\n\nBu rekurrent munosabatni yechish T(n) = O(n log n) ekanini ko'rsatadi." },
+        { "type": "h3", "text": { "uz": "Rekurrent munosabatni yechish: o'rniga qo'yish usuli", "en": "Solving a recurrence: the substitution method" } },
+        { "type": "p", "text": {
+          "uz": "Eng sodda usul — rekurrent formulani qayta-qayta o'ziga qo'yib, naqshni topish va uni umumlashtirish. Masalan, T(n) = T(n-1) + n, T(1) = 1 rekurrentasini ko'raylik:",
+          "en": "The simplest method is to repeatedly substitute the recurrence into itself, spot the pattern, and generalize it. Consider the recurrence T(n) = T(n-1) + n, T(1) = 1:"
+        }},
+        { "type": "code", "code": "T(n) = T(n-1) + n\n     = T(n-2) + (n-1) + n\n     = T(n-3) + (n-2) + (n-1) + n\n     ...\n     = T(1) + 2 + 3 + ... + n\n     = 1 + (2 + 3 + ... + n)\n     = n(n+1)/2\n\nDemak, T(n) = n(n+1)/2 = O(n^2)." },
+        { "type": "h3", "text": { "uz": "Chiziqli rekurrent munosabatlar", "en": "Linear recurrence relations" } },
+        { "type": "p", "text": {
+          "uz": "**Bir jinsli chiziqli rekurrent munosabat (linear homogeneous recurrence)** — hadlar faqat o'zidan oldingi hadlarning doimiy koeffitsientli chiziqli kombinatsiyasi orqali ifodalanadi: aₙ = c₁aₙ₋₁ + c₂aₙ₋₂ + ... + cₖaₙ₋ₖ. Bunday munosabatlarni **xarakteristik tenglama (characteristic equation)** usuli bilan yopiq shaklda yechish mumkin. Fibonachchi ketma-ketligi aynan shunday munosabat: F(n) = F(n-1) + F(n-2).",
+          "en": "A **linear homogeneous recurrence relation** expresses each term as a constant-coefficient linear combination of previous terms: aₙ = c₁aₙ₋₁ + c₂aₙ₋₂ + ... + cₖaₙ₋ₖ. Such relations can be solved in closed form using the **characteristic equation** method. The Fibonacci sequence is exactly this kind of relation: F(n) = F(n-1) + F(n-2)."
+        }},
+        { "type": "h4", "text": { "uz": "Amaliy misol: xarakteristik tenglama", "en": "Worked example: the characteristic equation" } },
+        { "type": "p", "text": {
+          "uz": "aₙ = 5aₙ₋₁ − 6aₙ₋₂, a₀ = 1, a₁ = 4 rekurrentasini yechamiz. Avval xarakteristik tenglamani tuzamiz: x² = 5x − 6, ya'ni x² − 5x + 6 = 0.",
+          "en": "Let's solve the recurrence aₙ = 5aₙ₋₁ − 6aₙ₋₂, a₀ = 1, a₁ = 4. First, form the characteristic equation: x² = 5x − 6, i.e. x² − 5x + 6 = 0."
+        }},
+        { "type": "code", "code": "x^2 - 5x + 6 = 0\n(x - 2)(x - 3) = 0\nx = 2  yoki  x = 3\n\nUmumiy yechim: a_n = A*2^n + B*3^n\n\nBoshlang'ich shartlardan A va B ni topamiz:\na_0 = 1:  A + B = 1\na_1 = 4:  2A + 3B = 4\n\nBu tenglamalar tizimini yechib: A = -1, B = 2\n\nYopiq shakl: a_n = -2^n + 2*3^n" },
+        { "type": "p", "text": {
+          "uz": "Tekshirib ko'ramiz: a₀ = -1 + 2 = 1 ✓, a₁ = -2 + 6 = 4 ✓, a₂ = -4 + 18 = 14, va rekurrent formula bo'yicha a₂ = 5(4) − 6(1) = 20 − 6 = 14 ✓ — mos keldi.",
+          "en": "Let's verify: a₀ = -1 + 2 = 1 ✓, a₁ = -2 + 6 = 4 ✓, a₂ = -4 + 18 = 14, and by the recurrence, a₂ = 5(4) − 6(1) = 20 − 6 = 14 ✓ — it matches."
+        }},
+        { "type": "h3", "text": { "uz": "Master teoremasi: rekursiv algoritmlarni tezkor tahlil qilish", "en": "The Master Theorem: quick analysis of recursive algorithms" } },
+        { "type": "p", "text": {
+          "uz": "T(n) = aT(n/b) + f(n) ko'rinishidagi rekurrentalar (bo'l va hukmronlik qil — divide and conquer algoritmlarida tez-tez uchraydi) uchun har safar o'rniga qo'yish yoki xarakteristik tenglama qurish shart emas — **Master teoremasi** tayyor javob beradi, bunda a ≥ 1 — qism masalalar soni, b > 1 — har bir qism masalaning kichraytirish koeffitsienti, f(n) — birlashtirish xarajati.",
+          "en": "For recurrences of the form T(n) = aT(n/b) + f(n) (very common in divide-and-conquer algorithms), you don't need to redo substitution or a characteristic equation every time — the **Master theorem** gives a ready-made answer, where a ≥ 1 is the number of subproblems, b > 1 is the factor each subproblem shrinks by, and f(n) is the cost of combining results."
+        }},
+        { "type": "table", "headers": { "uz": ["Holat", "Shart", "Natija"], "en": ["Case", "Condition", "Result"] }, "rows": [
+          { "uz": ["1-holat", "f(n) = O(n^(log_b(a) − ε))", "T(n) = Θ(n^log_b(a))"], "en": ["Case 1", "f(n) = O(n^(log_b(a) − ε))", "T(n) = Θ(n^log_b(a))"] },
+          { "uz": ["2-holat", "f(n) = Θ(n^log_b(a))", "T(n) = Θ(n^log_b(a) · log n)"], "en": ["Case 2", "f(n) = Θ(n^log_b(a))", "T(n) = Θ(n^log_b(a) · log n)"] },
+          { "uz": ["3-holat", "f(n) = Ω(n^(log_b(a) + ε)), muvofiqlik sharti bilan", "T(n) = Θ(f(n))"], "en": ["Case 3", "f(n) = Ω(n^(log_b(a) + ε)), with regularity condition", "T(n) = Θ(f(n))"] }
+        ]},
+        { "type": "p", "text": {
+          "uz": "Misol: birlashtirib saralash uchun T(n) = 2T(n/2) + O(n). Bu yerda a=2, b=2, f(n)=n. log_b(a) = log₂2 = 1, demak f(n) = n = n¹ = n^log_b(a) — bu 2-holat. Natija: T(n) = Θ(n log n).",
+          "en": "Example: for merge sort, T(n) = 2T(n/2) + O(n). Here a=2, b=2, f(n)=n. log_b(a) = log₂2 = 1, so f(n) = n = n¹ = n^log_b(a) — this is case 2. Result: T(n) = Θ(n log n)."
+        }},
+        { "type": "callout", "variant": "warning", "title": { "uz": "Keng tarqalgan xato", "en": "Common mistake" }, "text": {
+          "uz": "Ko'pchilik rekursiv algoritmning ishlash vaqtini \"intuitiv\" baholashga harakat qiladi (masalan, \"rekursiya bor ekan, demak sekin\"), lekin bu noto'g'ri xulosalarga olib kelishi mumkin. Ikkita rekursiv chaqiruvga ega algoritm har doim ham eksponensial bo'lavermaydi — masalan, T(n) = 2T(n/2) + O(n) (birlashtirib saralash) Θ(n log n) beradi, lekin T(n) = 2T(n-1) + O(1) (masalan, sodda Fibonachchi) Θ(2ⁿ) beradi. Farq — qism masala hajmi qanday kichrayishida (n/2 ga bo'linishmi, yoki faqat n-1 ga kamayishmi).",
+          "en": "Many people try to judge a recursive algorithm's speed \"intuitively\" (e.g., \"it recurses, so it must be slow\"), but this leads to wrong conclusions. An algorithm with two recursive calls isn't always exponential — for example, T(n) = 2T(n/2) + O(n) (merge sort) gives Θ(n log n), while T(n) = 2T(n-1) + O(1) (e.g., naive Fibonacci) gives Θ(2ⁿ). The difference is how the subproblem size shrinks (dividing by 2 vs. only decreasing by 1)."
+        }},
+        { "type": "callout", "variant": "note", "title": { "uz": "CS bilan bog'liqlik", "en": "Connection to CS" }, "text": {
+          "uz": "Rekurrent munosabatlar 'Ma'lumotlar tuzilmalari va algoritmlar' modulida markaziy o'rin tutadi: har qanday bo'l va hukmronlik qil algoritmining (merge sort, quicksort, binary search) murakkabligini hisoblash aynan shu vositalar orqali amalga oshiriladi. Sodda rekursiv Fibonachchi funksiyasining sekinligi (Θ(2ⁿ)) ham aynan rekurrent munosabat tahlili orqali isbotlanadi va bu 'dinamik dasturlash (dynamic programming)' mavzusiga bevosita olib keladi — u rekursiyada takrorlanadigan qism-masalalarni keshlash orqali T(n) ni sezilarli kamaytiradi.",
+          "en": "Recurrence relations are central to the Data Structures and Algorithms module: the complexity of any divide-and-conquer algorithm (merge sort, quicksort, binary search) is computed exactly with these tools. The slowness of the naive recursive Fibonacci function (Θ(2ⁿ)) is also proven through recurrence analysis, and it leads directly into dynamic programming — which drastically reduces T(n) by caching repeated subproblems within the recursion."
+        }}
+      ],
+      "keyTerms": [
+        { "term": { "uz": "Rekurrent munosabat", "en": "Recurrence relation" }, "definition": { "uz": "Ketma-ketlikning n-hadini undan oldingi hadlar orqali ifodalovchi tenglama.", "en": "An equation defining the n-th term of a sequence in terms of earlier terms." } },
+        { "term": { "uz": "Boshlang'ich shart", "en": "Initial condition" }, "definition": { "uz": "Ketma-ketlikning eng birinchi had(lar)ining to'g'ridan-to'g'ri berilgan aniq qiymati.", "en": "The directly given, exact value(s) of a sequence's first term(s)." } },
+        { "term": { "uz": "Xarakteristik tenglama", "en": "Characteristic equation" }, "definition": { "uz": "Chiziqli bir jinsli rekurrent munosabatni yopiq shaklda yechish uchun tuziladigan algebraik tenglama.", "en": "The algebraic equation formed to solve a linear homogeneous recurrence relation in closed form." } },
+        { "term": { "uz": "Yopiq shakl (closed form)", "en": "Closed form" }, "definition": { "uz": "Ketma-ketlikning n-hadini rekursiyasiz, to'g'ridan-to'g'ri n orqali hisoblovchi formula.", "en": "A formula that computes the n-th term of a sequence directly from n, without recursion." } },
+        { "term": { "uz": "Master teoremasi", "en": "Master theorem" }, "definition": { "uz": "T(n) = aT(n/b) + f(n) ko'rinishidagi rekurrentalarni tezkor yechish uchun ishlatiladigan tayyor formula to'plami.", "en": "A ready-made set of formulas for quickly solving recurrences of the form T(n) = aT(n/b) + f(n)." } }
+      ],
+      "exercises": [
+        { "prompt": { "uz": "T(n) = T(n-1) + 2, T(1) = 3 rekurrentasini o'rniga qo'yish usuli bilan yeching (yopiq shaklga keltiring).", "en": "Solve the recurrence T(n) = T(n-1) + 2, T(1) = 3 using the substitution method (find its closed form)." }, "hint": { "uz": "Bir necha marta o'rniga qo'yib, naqshni toping — bu arifmetik progressiyaga o'xshaydi.", "en": "Substitute a few times to spot the pattern — it resembles an arithmetic progression." } },
+        { "prompt": { "uz": "aₙ = 4aₙ₋₁ − 4aₙ₋₂, a₀=1, a₁=4 rekurrentasi uchun xarakteristik tenglamani tuzing va uning ildizlarini toping. (Diqqat: bu yerda ikkala ildiz ham bir xil chiqadi — bu holatda umumiy yechim a_n = (A + Bn)x^n ko'rinishida bo'ladi.)", "en": "For the recurrence aₙ = 4aₙ₋₁ − 4aₙ₋₂, a₀=1, a₁=4, form the characteristic equation and find its roots. (Note: both roots turn out equal here — in that case the general solution has the form a_n = (A + Bn)x^n.)" } },
+        { "prompt": { "uz": "T(n) = 3T(n/2) + O(n) rekurrentasi uchun Master teoremasidan foydalanib qaysi holat qo'llanilishini va T(n) ning natijasini aniqlang.", "en": "For T(n) = 3T(n/2) + O(n), use the Master theorem to determine which case applies and what T(n) evaluates to." }, "hint": { "uz": "log₂(3) ≈ 1.585 ni f(n)=n bilan solishtiring.", "en": "Compare log₂(3) ≈ 1.585 with f(n) = n." } }
+      ],
+      "quiz": [
+        {
+          "q": { "uz": "Rekurrent munosabatning ikki asosiy qismi qaysilar?", "en": "What are the two essential parts of a recurrence relation?" },
+          "options": [
+            { "uz": "Boshlang'ich shart va rekurrent formula", "en": "Initial condition and recurrence formula" },
+            { "uz": "Faqat rekurrent formula", "en": "Only the recurrence formula" },
+            { "uz": "Baza holati va induktiv qadam", "en": "Base case and inductive step" },
+            { "uz": "Domain va codomain", "en": "Domain and codomain" }
+          ],
+          "correct": 0,
+          "explanation": { "uz": "Rekurrent munosabat ketma-ketlikning boshlang'ich qiymati(lari) (initial condition) va n-hadni oldingi hadlar orqali hisoblash qoidasi (rekurrent formula)dan iborat bo'lishi shart — aks holda ketma-ketlik aniqlanmagan bo'lib qoladi.", "en": "A recurrence relation must include both the sequence's initial value(s) and the rule for computing the n-th term from earlier ones — without both, the sequence is undefined." }
+        },
+        {
+          "q": { "uz": "T(n) = 2T(n/2) + O(n) rekurrentasi (masalan, birlashtirib saralash) qanday natija beradi?", "en": "What result does the recurrence T(n) = 2T(n/2) + O(n) (e.g., merge sort) give?" },
+          "options": [
+            { "uz": "Θ(n)", "en": "Θ(n)" },
+            { "uz": "Θ(n log n)", "en": "Θ(n log n)" },
+            { "uz": "Θ(n²)", "en": "Θ(n²)" },
+            { "uz": "Θ(2ⁿ)", "en": "Θ(2ⁿ)" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "Master teoremasining 2-holatiga ko'ra (f(n) = n = n^log_2(2)), T(n) = Θ(n log n) bo'ladi — bu birlashtirib saralashning klassik murakkabligi.", "en": "By case 2 of the Master theorem (f(n) = n = n^log_2(2)), T(n) = Θ(n log n) — the classic complexity of merge sort." }
+        },
+        {
+          "q": { "uz": "Sodda rekursiv Fibonachchi funksiyasi (F(n) = F(n-1)+F(n-2)) nima uchun juda sekin ishlaydi?", "en": "Why does the naive recursive Fibonacci function (F(n) = F(n-1)+F(n-2)) run very slowly?" },
+          "options": [
+            { "uz": "Chunki u faqat bitta rekursiv chaqiruvga ega", "en": "Because it has only one recursive call" },
+            { "uz": "Chunki bir xil qism-masalalar qayta-qayta, keshlanmasdan hisoblanadi (T(n)=Θ(2ⁿ))", "en": "Because the same subproblems are recomputed repeatedly without caching (T(n)=Θ(2ⁿ))" },
+            { "uz": "Chunki u xotiradan juda ko'p foydalanadi", "en": "Because it uses too much memory" },
+            { "uz": "Chunki F(n) hech qachon tugamaydi", "en": "Because F(n) never terminates" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "Sodda Fibonachchi bir xil kichikroq qism-masalalarni (masalan, F(3)) juda ko'p marta qayta hisoblaydi, keshlamaydi — bu uning rekurrent murakkabligini Θ(2ⁿ) ga olib keladi. Dinamik dasturlash aynan shu muammoni hal qiladi.", "en": "Naive Fibonacci recomputes the same smaller subproblems (like F(3)) many times over without caching — this drives its recurrence complexity to Θ(2ⁿ). Dynamic programming solves exactly this problem." }
+        },
+        {
+          "q": { "uz": "aₙ = 5aₙ₋₁ − 6aₙ₋₂ rekurrentasining xarakteristik tenglamasi qanday ko'rinishga ega?", "en": "What is the characteristic equation of the recurrence aₙ = 5aₙ₋₁ − 6aₙ₋₂?" },
+          "options": [
+            { "uz": "x² − 5x + 6 = 0", "en": "x² − 5x + 6 = 0" },
+            { "uz": "x² + 5x − 6 = 0", "en": "x² + 5x − 6 = 0" },
+            { "uz": "5x − 6 = 0", "en": "5x − 6 = 0" },
+            { "uz": "x² − 6x + 5 = 0", "en": "x² − 6x + 5 = 0" }
+          ],
+          "correct": 0,
+          "explanation": { "uz": "aₙ = 5aₙ₋₁ − 6aₙ₋₂ ni aₙ = xⁿ almashtirish bilan x² = 5x − 6, ya'ni x² − 5x + 6 = 0 xarakteristik tenglamasiga keladi.", "en": "Substituting aₙ = xⁿ into aₙ = 5aₙ₋₁ − 6aₙ₋₂ gives x² = 5x − 6, i.e. the characteristic equation x² − 5x + 6 = 0." }
         }
       ]
     }

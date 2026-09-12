@@ -192,6 +192,16 @@
         }},
         { "type": "h3", "text": { "uz": "Tarixni ko'rish: git log", "en": "Viewing history: git log" } },
         { "type": "code", "code": "git log\n\n# Qisqaroq, bitta qatorli formatda:\ngit log --oneline\n\n# Natija:\n# a3f5e21 Foydalanuvchi login funksiyasini qo'shish\n# 8b2c9d4 Boshlang'ich loyiha strukturasini yaratish" },
+        { "type": "h3", "text": { "uz": "Tarixni chuqurroq o'rganish: git log filtrlari, git show va git blame", "en": "Digging deeper into history: git log filters, git show, and git blame" } },
+        { "type": "p", "text": {
+          "uz": "`git log` juda ko'p foydali bayroqqa ega bo'lib, ular tarixni filtrlash va vizual tarzda ko'rishga yordam beradi. Bulardan tashqari `git show` bitta commitning to'liq mazmunini (o'zgargan qatorlar bilan) ko'rsatadi, `git blame` esa faylning har bir qatorini kim va qaysi commitda yozganini aniqlaydi — bu ayniqsa bug topilganda \"bu qatorni kim va nega shunday yozgan\" degan savolga javob berishda foydali.",
+          "en": "`git log` has many useful flags for filtering and visualizing history. In addition, `git show` displays the full content of a single commit (including the changed lines), and `git blame` shows who wrote each line of a file and in which commit — extremely useful when debugging and asking \"who wrote this line, and why?\""
+        }},
+        { "type": "code", "code": "# So'nggi 5 ta commitni ko'rish\ngit log -5\n\n# Grafik ko'rinishda, barcha branchlar bilan\ngit log --oneline --graph --all\n\n# Muallif bo'yicha filtrlash\ngit log --author=\"Aziza\"\n\n# Sana oralig'i bo'yicha filtrlash\ngit log --since=\"2 weeks ago\" --until=\"yesterday\"\n\n# Faqat ma'lum bir faylga tegishli commitlar\ngit log -- app.py\n\n# Commit izohida so'z qidirish\ngit log --grep=\"login\"\n\n# Bitta commitning to'liq mazmunini ko'rish\ngit show a3f5e21\n\n# Faylning har bir qatorini kim yozganini ko'rish\ngit blame app.py" },
+        { "type": "callout", "variant": "tip", "title": { "uz": "Amaliy maslahat", "en": "Practical tip" }, "text": {
+          "uz": "`git log --oneline --graph --all` — jamoaviy loyihalarda branchlar qanday tarqalgani va birlashganini vizual tushunish uchun eng ko'p ishlatiladigan buyruqlardan biri. Uni alias sifatida saqlab qo'yish (masalan, `git lg`) juda qulay.",
+          "en": "`git log --oneline --graph --all` is one of the most commonly used commands for visually understanding how branches diverged and merged in a team project. Saving it as an alias (e.g., `git lg`) is very convenient."
+        }},
         { "type": "h3", "text": { "uz": ".gitignore fayli", "en": "The .gitignore file" } },
         { "type": "p", "text": {
           "uz": "Ba'zi fayllarni (masalan, maxfiy kalitlar, vaqtinchalik fayllar, katta binar fayllar, `node_modules` papkasi) Git kuzatuvidan chetlab o'tish kerak bo'ladi. Buning uchun loyiha ildizida `.gitignore` nomli fayl yaratiladi:",
@@ -202,6 +212,24 @@
           "uz": "Bu faylda ko'rsatilgan naqshlarga mos keluvchi fayllar `git status` va `git add .` buyruqlarida e'tiborga olinmaydi. Muhim: `.gitignore` allaqachon Git tomonidan kuzatilayotgan faylni \"unutmaydi\" — u faqat hali kuzatilmagan yangi fayllarga ta'sir qiladi.",
           "en": "Files matching the patterns listed here are ignored by `git status` and `git add .`. Important: `.gitignore` does not \"un-track\" a file Git is already tracking — it only affects new, untracked files."
         }},
+        { "type": "h4", "text": { "uz": ".gitignore naqshlarini chuqurroq tushunish", "en": "Understanding .gitignore patterns in more depth" } },
+        { "type": "p", "text": {
+          "uz": "`.gitignore` faylida bir nechta maxsus belgi va naqsh turi ishlatiladi, ular faylni ancha aniqroq sozlashga imkon beradi:",
+          "en": "The `.gitignore` file supports several special characters and pattern types that let you fine-tune exactly what gets ignored:"
+        }},
+        { "type": "table", "headers": { "uz": ["Naqsh", "Nimani bildiradi"], "en": ["Pattern", "What it means"] }, "rows": [
+          { "uz": ["`*.log`", "Nomi `.log` bilan tugaydigan barcha fayllar, istalgan papkada"], "en": ["`*.log`", "Any file ending in `.log`, in any directory"] },
+          { "uz": ["`build/`", "Oxiridagi slash — faqat `build` nomli **papkani** e'tiborsiz qoldiradi, xuddi shu nomli faylni emas"], "en": ["`build/`", "The trailing slash ignores only a **directory** named `build`, not a file with that name"] },
+          { "uz": ["`/config.json`", "Boshidagi slash — faqat loyiha ildizidagi `config.json` faylini bildiradi, ichki papkalardagi xuddi shu nomli fayllarni emas"], "en": ["`/config.json`", "A leading slash anchors the pattern to the project root only, not to `config.json` files in subfolders"] },
+          { "uz": ["`logs/*.tmp`", "Faqat `logs` papkasi ichidagi `.tmp` fayllar"], "en": ["`logs/*.tmp`", "Only `.tmp` files directly inside the `logs` folder"] },
+          { "uz": ["`!important.log`", "Undov belgisi (`!`) — avvalgi qoidadan **istisno** qiladi, ya'ni bu faylni kuzatishni davom ettiradi"], "en": ["`!important.log`", "The exclamation mark (`!`) **negates** a previous rule, i.e. this specific file keeps being tracked"] },
+          { "uz": ["`**/temp`", "Ikkita yulduzcha (`**`) — istalgan chuqurlikdagi papkalarni bildiradi"], "en": ["`**/temp`", "A double asterisk (`**`) matches directories at any depth"] }
+        ]},
+        { "type": "code", "code": "# Chuqurroq .gitignore misoli\n*.log\n!important.log\nbuild/\n/config.json\nlogs/*.tmp\n**/temp" },
+        { "type": "callout", "variant": "note", "title": { "uz": "Global .gitignore", "en": "Global .gitignore" }, "text": {
+          "uz": "Ba'zi fayllar (masalan, `.DS_Store` macOS'da yoki muharrir sozlamalari) har qanday loyihada takrorlanadi. Bunday hollarda har bir repozitoriyaga alohida `.gitignore` yozish o'rniga, kompyuteringiz uchun bitta **global gitignore** faylini sozlash mumkin: `git config --global core.excludesfile ~/.gitignore_global`.",
+          "en": "Some files (like macOS's `.DS_Store` or editor settings) repeat across every project. Instead of writing a `.gitignore` in each repository, you can configure one **global gitignore** file for your whole machine: `git config --global core.excludesfile ~/.gitignore_global`."
+        }},
         { "type": "h3", "text": { "uz": "To'liq oddiy ish jarayoni misoli", "en": "A complete minimal workflow example" } },
         { "type": "code", "code": "git init\necho \"print('Salom, dunyo!')\" > app.py\ngit add app.py\ngit commit -m \"Birinchi commit: salom dunyo dasturi\"\ngit status\ngit log --oneline" }
       ],
@@ -211,12 +239,15 @@
         { "term": { "uz": "Commit", "en": "Commit" }, "definition": { "uz": "Loyihaning ma'lum bir paytdagi to'liq holatining SHA-1 hash bilan belgilangan, doimiy saqlanadigan suratga olingan holati.", "en": "A permanently saved snapshot of the project's full state at a given moment, identified by a SHA-1 hash." } },
         { "term": { "uz": "git commit --amend", "en": "git commit --amend" }, "definition": { "uz": "Yangi commit yaratish o'rniga eng oxirgi commitni yangi o'zgarishlar yoki izoh bilan almashtiradigan buyruq.", "en": "A command that replaces the most recent commit with new changes or a new message instead of creating a fresh commit." } },
         { "term": { "uz": ".gitignore", "en": ".gitignore" }, "definition": { "uz": "Qaysi fayl/papka naqshlari Git kuzatuvidan chetlab o'tilishini belgilaydigan konfiguratsiya fayli.", "en": "A configuration file that specifies which file/folder patterns Git should ignore." } },
-        { "term": { "uz": "git diff", "en": "git diff" }, "definition": { "uz": "Working directory, staging area va oxirgi commit orasidagi farqlarni qatorma-qator ko'rsatuvchi buyruq.", "en": "A command that shows line-by-line differences between the working directory, staging area, and last commit." } }
+        { "term": { "uz": "git diff", "en": "git diff" }, "definition": { "uz": "Working directory, staging area va oxirgi commit orasidagi farqlarni qatorma-qator ko'rsatuvchi buyruq.", "en": "A command that shows line-by-line differences between the working directory, staging area, and last commit." } },
+        { "term": { "uz": "git blame", "en": "git blame" }, "definition": { "uz": "Faylning har bir qatorini oxirgi marta qaysi commit va muallif o'zgartirganini ko'rsatuvchi buyruq.", "en": "A command that shows which commit and author last modified each line of a file." } },
+        { "term": { "uz": "git show", "en": "git show" }, "definition": { "uz": "Bitta commitning to'liq metama'lumoti va o'zgargan qatorlarini ko'rsatuvchi buyruq.", "en": "A command that displays a single commit's full metadata and the lines it changed." } }
       ],
       "exercises": [
         { "prompt": { "uz": "Bo'sh papka yarating, `git init` bilan uni Git repozitoriyasiga aylantiring, ichiga bitta matn fayli qo'shing va uni commit qiling. Har bir qadamdan keyin `git status` natijasini yozib boring.", "en": "Create an empty folder, turn it into a Git repository with `git init`, add one text file inside it, and commit it. Write down the `git status` output after each step." } },
-        { "prompt": { "uz": "Python loyihasi uchun `.gitignore` fayli yozing, unda kamida uchta naqsh (masalan, `__pycache__/`, `.env`, `*.log`) bo'lsin.", "en": "Write a `.gitignore` file for a Python project containing at least three patterns (e.g., `__pycache__/`, `.env`, `*.log`)." }, "hint": { "uz": "Darsdagi .gitignore misoliga qayting.", "en": "Revisit the .gitignore example in this lesson." } },
-        { "prompt": { "uz": "`git add` va `git commit` o'rtasidagi farqni, staging area tushunchasidan foydalanib, o'z so'zlaringiz bilan tushuntiring.", "en": "Explain, in your own words and using the concept of the staging area, the difference between `git add` and `git commit`." } }
+        { "prompt": { "uz": "Python loyihasi uchun `.gitignore` fayli yozing, unda kamida beshta turli naqsh (masalan, `__pycache__/`, `.env`, `*.log`, `!muhim.log`, `build/`) bo'lsin va har bir naqsh nimani bildirishini izohlang.", "en": "Write a `.gitignore` file for a Python project containing at least five different patterns (e.g., `__pycache__/`, `.env`, `*.log`, `!important.log`, `build/`) and explain what each pattern does." }, "hint": { "uz": "Darsdagi naqshlar jadvaliga qayting.", "en": "Revisit the patterns table in this lesson." } },
+        { "prompt": { "uz": "`git add` va `git commit` o'rtasidagi farqni, staging area tushunchasidan foydalanib, o'z so'zlaringiz bilan tushuntiring.", "en": "Explain, in your own words and using the concept of the staging area, the difference between `git add` and `git commit`." } },
+        { "prompt": { "uz": "Kamida ikkita commit qiling, so'ng `git log --oneline --graph --all`, `git show` (birinchi commit hashi bilan) va `git blame` buyruqlarini ishlatib, natijalarini solishtiring.", "en": "Make at least two commits, then run `git log --oneline --graph --all`, `git show` (with your first commit's hash), and `git blame`, and compare their outputs." } }
       ],
       "quiz": [
         {
@@ -262,6 +293,28 @@
           ],
           "correct": 1,
           "explanation": { "uz": "--amend oxirgi commitning hashini o'zgartirib, uni yangilaydi. Agar bu commit allaqachon push qilingan bo'lsa, boshqalarning tarixi bilan nomuvofiqlik yuzaga kelishi mumkin.", "en": "--amend rewrites the last commit, changing its hash. If that commit was already pushed, this can create a mismatch with others' history." }
+        },
+        {
+          "q": { "uz": ".gitignore faylida `build/` (oxirida slash bilan) yozilishi nimani bildiradi?", "en": "What does writing `build/` (with a trailing slash) in .gitignore mean?" },
+          "options": [
+            { "uz": "Faqat `build` nomli faylni e'tiborsiz qoldiradi", "en": "It ignores only a file named `build`" },
+            { "uz": "Faqat `build` nomli papkani e'tiborsiz qoldiradi, xuddi shu nomli faylni emas", "en": "It ignores only a directory named `build`, not a file with that name" },
+            { "uz": "Repozitoriyadagi barcha papkalarni o'chiradi", "en": "It deletes every directory in the repository" },
+            { "uz": "Hech qanday farqi yo'q, slash shart emas", "en": "It makes no difference; the slash is unnecessary" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "Oxiridagi slash naqshni faqat papkalarga tegishli qiladi — xuddi shu nomdagi oddiy fayl bu qoidaga tushmaydi.", "en": "A trailing slash restricts the pattern to directories only — a plain file with the same name is not matched by this rule." }
+        },
+        {
+          "q": { "uz": "git blame buyrug'i nima uchun ishlatiladi?", "en": "What is the git blame command used for?" },
+          "options": [
+            { "uz": "Faylni butunlay o'chirish uchun", "en": "To permanently delete a file" },
+            { "uz": "Faylning har bir qatorini oxirgi marta qaysi commit va muallif o'zgartirganini ko'rish uchun", "en": "To see which commit and author last changed each line of a file" },
+            { "uz": "Yangi branch yaratish uchun", "en": "To create a new branch" },
+            { "uz": "Remote repozitoriyaga ulanish uchun", "en": "To connect to a remote repository" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "git blame faylning har bir qatori qachon, kim tomonidan va qaysi commitda yozilganini ko'rsatadi — bu xatoning kelib chiqishini tushunishda foydali.", "en": "git blame shows when, by whom, and in which commit each line of a file was last written — useful for understanding where a bug came from." }
         }
       ]
     },
@@ -445,10 +498,26 @@
         { "type": "p", "text": {
           "uz": "Ko'pchilik jamoalar main branchni to'g'ridan-to'g'ri o'zgartirishni taqiqlaydi (bu \"branch protection\" deb ataladi) — barcha o'zgarishlar PR orqali, kamida bitta hamkasbning ko'rib chiqishi (code review) bilan kirishi shart qilinadi. Bu kod sifatini nazorat qilish va xatolarni erta aniqlashning eng samarali usullaridan biridir.",
           "en": "Many teams disallow direct changes to the main branch (called \"branch protection\") — every change must come in through a PR, with at least one teammate's code review required. This is one of the most effective ways to maintain code quality and catch mistakes early."
+        }},
+        { "type": "h3", "text": { "uz": "Relizlarni belgilash: git tag", "en": "Marking releases: git tag" } },
+        { "type": "p", "text": {
+          "uz": "Ba'zan commit tarixida muhim nuqtalarni (masalan, \"v1.0.0 relizi shu yerda edi\") belgilab qo'yish kerak bo'ladi. Buning uchun **tag (yorliq)** ishlatiladi — bu muayyan commitga qo'yiladigan doimiy, o'zgarmas nom. Branchdan farqli o'laroq, tag o'z-o'zidan siljimaydi — u har doim bir xil commitga ishora qilib qoladi.",
+          "en": "Sometimes you need to mark important points in commit history (e.g., \"this is where v1.0.0 was released\"). This is what a **tag** is for — a permanent, fixed name attached to a specific commit. Unlike a branch, a tag never moves on its own — it always points to the same commit."
+        }},
+        { "type": "p", "text": {
+          "uz": "Gitda ikki turdagi tag mavjud: **lightweight (yengil) tag** — bu shunchaki commitga qo'yilgan nom, hech qanday qo'shimcha ma'lumot saqlamaydi; va **annotated (izohli) tag** — bu muallif, sana va izoh bilan birga saqlanadigan, Git obyektlar bazasida to'liq yozuv sifatida mavjud bo'lgan tag. Relizlar uchun odatda annotated tag tavsiya etiladi.",
+          "en": "Git has two kinds of tags: a **lightweight tag** — just a name pointing at a commit, with no extra data; and an **annotated tag** — a full object stored in Git's database along with an author, date, and message. Annotated tags are the recommended choice for releases."
+        }},
+        { "type": "code", "code": "# Lightweight tag yaratish\ngit tag v1.0.0-beta\n\n# Annotated tag yaratish (tavsiya etiladi)\ngit tag -a v1.0.0 -m \"Birinchi barqaror reliz\"\n\n# Barcha tag'larni ko'rish\ngit tag\n\n# Bitta tag haqida to'liq ma'lumot\ngit show v1.0.0\n\n# Tag'larni remote'ga yuborish (tag'lar avtomatik push qilinmaydi!)\ngit push origin v1.0.0\n\n# Barcha tag'larni birdaniga push qilish\ngit push origin --tags\n\n# Keraksiz tagni o'chirish\ngit tag -d v1.0.0-beta" },
+        { "type": "callout", "variant": "warning", "title": { "uz": "Muhim eslatma", "en": "Important note" }, "text": {
+          "uz": "Oddiy `git push` tag'larni avtomatik ravishda remote'ga yubormaydi — tag'larni alohida `git push origin tag-nomi` yoki `git push origin --tags` bilan yuborish kerak.",
+          "en": "A plain `git push` does NOT automatically send tags to the remote — you must push them explicitly with `git push origin tag-name` or `git push origin --tags`."
         }}
       ],
       "keyTerms": [
         { "term": { "uz": "Remote (origin)", "en": "Remote (origin)" }, "definition": { "uz": "Mahalliy repozitoriya bilan bog'langan, odatda internetda joylashgan repozitoriya nusxasiga beriladigan nom; standart nomi origin.", "en": "The nickname a local repository uses for a copy of the repository hosted online; the default name is origin." } },
+        { "term": { "uz": "Tag (yorliq)", "en": "Tag" }, "definition": { "uz": "Muayyan commitga qo'yiladigan doimiy, o'zgarmas nom; ko'pincha reliz versiyalarini belgilash uchun ishlatiladi.", "en": "A permanent, fixed name attached to a specific commit, often used to mark release versions." } },
+        { "term": { "uz": "Annotated tag", "en": "Annotated tag" }, "definition": { "uz": "Muallif, sana va izoh bilan birga to'liq obyekt sifatida saqlanadigan tag turi; relizlar uchun tavsiya etiladi.", "en": "A tag type stored as a full object with an author, date, and message; recommended for releases." } },
         { "term": { "uz": "git push", "en": "git push" }, "definition": { "uz": "Mahalliy commitlarni remote repozitoriyaga yuboruvchi buyruq.", "en": "The command that sends local commits to a remote repository." } },
         { "term": { "uz": "git fetch / git pull", "en": "git fetch / git pull" }, "definition": { "uz": "fetch — remote'dagi yangi commitlarni birlashtirmasdan yuklab oladi; pull — fetch va merge'ni ketma-ket bajaradi.", "en": "fetch downloads new remote commits without merging; pull performs fetch followed by merge." } },
         { "term": { "uz": "Fork", "en": "Fork" }, "definition": { "uz": "Boshqa birovning repozitoriyasidan o'z akkauntingizda to'liq nusxa yaratish.", "en": "Creating a full copy of someone else's repository under your own account." } },
@@ -458,7 +527,8 @@
       "exercises": [
         { "prompt": { "uz": "GitHub'da bo'sh repozitoriya yarating, uni mahalliy kompyuteringizga clone qiling, bitta fayl qo'shib commit qiling va uni push qiling.", "en": "Create an empty repository on GitHub, clone it to your machine, add and commit one file, and push it." } },
         { "prompt": { "uz": "GitHub'dagi biror ochiq manbali (kichik) loyihani fork qiling, uni clone qiling va yangi branch oching (PR yubormasangiz ham bo'ladi — maqsad jarayonni his qilish).", "en": "Fork a small open-source project on GitHub, clone it, and open a new branch (you don't have to actually submit the PR — the goal is to feel the workflow)." }, "hint": { "uz": "Fork tugmasi repozitoriya sahifasining yuqori o'ng burchagida joylashgan.", "en": "The Fork button is in the top-right corner of the repository page." } },
-        { "prompt": { "uz": "git fetch va git pull o'rtasidagi farqni o'z so'zlaringiz bilan tushuntiring va qachon faqat fetch ishlatish afzalroq bo'lishini yozing.", "en": "Explain in your own words the difference between git fetch and git pull, and write down when using fetch alone is preferable." } }
+        { "prompt": { "uz": "git fetch va git pull o'rtasidagi farqni o'z so'zlaringiz bilan tushuntiring va qachon faqat fetch ishlatish afzalroq bo'lishini yozing.", "en": "Explain in your own words the difference between git fetch and git pull, and write down when using fetch alone is preferable." } },
+        { "prompt": { "uz": "O'z repozitoriyangizda annotated tag yarating (masalan, `v0.1.0`), uni `git show` bilan tekshiring va uni remote'ga push qiling.", "en": "Create an annotated tag in your repository (e.g., `v0.1.0`), inspect it with `git show`, and push it to the remote." }, "hint": { "uz": "Tag'lar oddiy git push bilan avtomatik yuborilmasligini unutmang.", "en": "Remember that tags are not sent automatically by a plain git push." } }
       ],
       "quiz": [
         {
@@ -504,6 +574,17 @@
           ],
           "correct": 1,
           "explanation": { "uz": "\"Branch protection\" orqali main faqat PR va tekshiruvdan o'tgan o'zgarishlarni qabul qiladi — bu jamoaviy nazoratni ta'minlaydi.", "en": "\"Branch protection\" makes main accept only reviewed changes coming through a PR, ensuring collective oversight." }
+        },
+        {
+          "q": { "uz": "Annotated tag lightweight tagdan nimasi bilan farq qiladi?", "en": "How does an annotated tag differ from a lightweight tag?" },
+          "options": [
+            { "uz": "Annotated tag muallif, sana va izoh bilan birga to'liq obyekt sifatida saqlanadi", "en": "An annotated tag is stored as a full object with an author, date, and message" },
+            { "uz": "Lightweight tag faqat GitHub'da ishlaydi", "en": "A lightweight tag only works on GitHub" },
+            { "uz": "Ular orasida hech qanday farq yo'q", "en": "There is no difference between them" },
+            { "uz": "Annotated tag avtomatik ravishda push qilinadi, lightweight esa yo'q", "en": "Annotated tags are pushed automatically, lightweight tags are not" }
+          ],
+          "correct": 0,
+          "explanation": { "uz": "Annotated tag Git obyektlar bazasida muallif, sana va izoh bilan to'liq yozuv sifatida saqlanadi, lightweight tag esa faqat commitga qo'yilgan oddiy nom, xolos.", "en": "An annotated tag is stored as a full record in Git's object database with author, date, and message, while a lightweight tag is just a plain name pointing at a commit." }
         }
       ]
     },
@@ -752,6 +833,222 @@
           ],
           "correct": 0,
           "explanation": { "uz": "Trunk-based development juda tez-tez integratsiya qilingani uchun buzilgan kodni darhol aniqlaydigan kuchli avtomatik testlarni talab qiladi, shuning uchun tajribali, CI/CD ga tayyor jamoalar uchun mosroq.", "en": "Because integration happens so frequently, trunk-based development requires strong automated tests that catch breakage immediately, making it better suited to experienced, CI/CD-ready teams." }
+        }
+      ]
+    },
+
+    {
+      "id": "git-07-stashing-and-undoing-changes",
+      "title": { "uz": "Vaqtincha saqlash va o'zgarishlarni bekor qilish: stash, reset, revert", "en": "Stashing and Undoing Changes: stash, reset, revert" },
+      "summary": {
+        "uz": "git stash yordamida ishni vaqtincha to'xtatishni, git reset ning uch turini (soft, mixed, hard) va git revert ning ular bilan qanday farq qilishini o'rganamiz.",
+        "en": "We learn how to pause work temporarily with git stash, the three flavors of git reset (soft, mixed, hard), and how git revert differs from them."
+      },
+      "blocks": [
+        { "type": "p", "text": {
+          "uz": "Ba'zan siz bir narsa ustida ishlab turganingizda, hali commit qilishga tayyor bo'lmagan o'zgarishlaringiz bilan boshqa vazifaga (masalan, shoshilinch bug fix) o'tishga majbur bo'lasiz. Yoki, aksincha, allaqachon commit qilingan narsani \"bekor qilish\" kerak bo'lib qoladi. Bu darsda Gitning aynan shu ikki muammoni yechadigan vositalarini ko'ramiz: **git stash** va **git reset / git revert**.",
+          "en": "Sometimes you're in the middle of something, with changes that aren't ready to commit yet, and you need to switch to another task (say, an urgent bug fix). Other times you need to \"undo\" something that's already been committed. This lesson covers Git's tools for exactly these two problems: **git stash** and **git reset / git revert**."
+        }},
+        { "type": "h3", "text": { "uz": "git stash: ishni vaqtincha \"javonga qo'yish\"", "en": "git stash: temporarily \"shelving\" your work" } },
+        { "type": "p", "text": {
+          "uz": "`git stash` working directory va staging areadagi hali commit qilinmagan o'zgarishlarni vaqtinchalik, alohida joyga (stash — \"yashirin ombor\") saqlab qo'yadi va working directoryni oxirgi commit holatiga tozalab qaytaradi. Bu sizga hech narsani commit qilmasdan turib boshqa branchga o'tish yoki boshqa vazifaga yo'nalishga imkon beradi.",
+          "en": "`git stash` temporarily saves your uncommitted changes (both working directory and staging area) into a separate stack and restores your working directory to the last clean commit state. This lets you switch branches or tasks without committing anything half-finished."
+        }},
+        { "type": "code", "code": "# Joriy o'zgarishlarni stashga saqlash\ngit stash\n\n# Izoh bilan saqlash (tavsiya etiladi)\ngit stash push -m \"Login formasi ustida ishlanayotgan o'zgarish\"\n\n# Barcha saqlangan stashlarni ro'yxatini ko'rish\ngit stash list\n\n# Eng oxirgi stashni qaytarish va uni ro'yxatdan o'chirish\ngit stash pop\n\n# Eng oxirgi stashni qaytarish, lekin ro'yxatda saqlab qolish\ngit stash apply\n\n# Muayyan stashni o'chirish\ngit stash drop stash@{0}\n\n# Stashdan yangi branch yaratish\ngit stash branch feature/login-davomi" },
+        { "type": "callout", "variant": "tip", "title": { "uz": "stash — bu \"vaqtinchalik commit\" emas", "en": "A stash is not a \"temporary commit\"" }, "text": {
+          "uz": "Stash odatiy commit tarixiga kirmaydi — u alohida stack (to'plam) da saqlanadi. Shu sababli ko'p vaqt oldin stash qilingan o'zgarishlarni unutib qo'yish oson; `git stash list` ni muntazam tekshirib turing va kerak bo'lmagan stashlarni `git stash drop` bilan tozalang.",
+          "en": "A stash doesn't become part of normal commit history — it lives on a separate stack. This makes it easy to forget an old stash; check `git stash list` periodically and clean up unneeded stashes with `git stash drop`."
+        }},
+        { "type": "h3", "text": { "uz": "git reset: uchta chuqurlik darajasi", "en": "git reset: three depths" } },
+        { "type": "p", "text": {
+          "uz": "`git reset` joriy branchning HEAD ko'rsatkichini boshqa commitga qaytaradi. Uning uchta rejimi bor, ular *qay darajada orqaga qaytishni* belgilaydi:",
+          "en": "`git reset` moves the current branch's HEAD pointer back to another commit. It has three modes, each defining *how far back* the undo reaches:"
+        }},
+        { "type": "table", "headers": { "uz": ["Rejim", "Nima o'zgaradi", "Qachon ishlatiladi"], "en": ["Mode", "What changes", "When to use it"] }, "rows": [
+          { "uz": ["`--soft`", "Faqat HEAD ko'chadi; staging area va working directory o'zgarishsiz qoladi (o'zgarishlar hali staged holatda)", "Bir nechta commitni bitta commitga \"birlashtirmoqchi\" bo'lganda"], "en": ["`--soft`", "Only HEAD moves; staging area and working directory stay untouched (changes remain staged)", "When you want to squash several commits into one"] },
+          { "uz": ["`--mixed` (standart)", "HEAD va staging area orqaga qaytadi, lekin working directorydagi fayllar o'zgarishsiz qoladi (o'zgarishlar endi unstaged)", "Commitni bekor qilib, o'zgarishlarni qaytadan tekshirib chiqmoqchi bo'lganda"], "en": ["`--mixed` (default)", "HEAD and staging area move back, but files in the working directory stay as they are (changes become unstaged)", "When you want to undo a commit but re-review the changes before re-staging"] },
+          { "uz": ["`--hard`", "HEAD, staging area va working directory — barchasi tanlangan commit holatiga qaytadi; **saqlanmagan o'zgarishlar butunlay yo'qoladi**", "O'zgarishlarni butunlay, izsiz bekor qilish kerak bo'lganda"], "en": ["`--hard`", "HEAD, staging area, and working directory all revert to the chosen commit; **unsaved changes are permanently lost**", "When you want to completely discard changes with no trace"] }
+        ]},
+        { "type": "code", "code": "# Oxirgi commitni bekor qilish, lekin o'zgarishlarni staged holda saqlab qolish\ngit reset --soft HEAD~1\n\n# Oxirgi commitni bekor qilish, o'zgarishlarni working directoryda unstaged holda qoldirish\ngit reset --mixed HEAD~1\n# yoki shunchaki:\ngit reset HEAD~1\n\n# DIQQAT: oxirgi commitni va undagi barcha o'zgarishlarni butunlay o'chirish\ngit reset --hard HEAD~1" },
+        { "type": "callout", "variant": "warning", "title": { "uz": "`--hard` bilan ehtiyot bo'ling", "en": "Be careful with `--hard`" }, "text": {
+          "uz": "`git reset --hard` working directorydagi saqlanmagan o'zgarishlarni **qaytarib bo'lmaydigan tarzda** o'chiradi. Ishlatishdan oldin `git status` orqali nima yo'qolishini albatta tekshiring, yoki kerak bo'lsa avval `git stash` qiling.",
+          "en": "`git reset --hard` deletes unsaved working-directory changes **irreversibly**. Always check `git status` first to see what would be lost, or run `git stash` beforehand if you might need those changes later."
+        }},
+        { "type": "h3", "text": { "uz": "git revert: xavfsiz \"ommaviy\" bekor qilish", "en": "git revert: the safe way to undo shared history" } },
+        { "type": "p", "text": {
+          "uz": "`git reset` tarixni *qayta yozadi* — bu allaqachon push qilingan, boshqalar bilan bo'lishilgan commitlar uchun xavfli, chunki jamoadoshlaringizning mahalliy tarixi bilan mos kelmay qolishi mumkin. `git revert` esa buning o'rniga **yangi commit yaratadi**, bu commit tanlangan eski commitning ta'sirini bekor qiladi — asl tarix esa butunlay saqlanib qoladi.",
+          "en": "`git reset` *rewrites* history — which is risky for commits that have already been pushed and shared, since it can mismatch your teammates' local history. `git revert` instead **creates a new commit** whose effect cancels out a chosen earlier commit — the original history stays completely intact."
+        }},
+        { "type": "code", "code": "# a3f5e21 commitining ta'sirini bekor qiluvchi YANGI commit yaratish\ngit revert a3f5e21\n\n# Natijada tarix (o'chirilmaydi, aksincha yangi commit qo'shiladi):\n# a3f5e21  Login sahifasiga yangi validatsiya qo'shish\n# 9f2c1a0  Revert \"Login sahifasiga yangi validatsiya qo'shish\"" },
+        { "type": "table", "headers": { "uz": ["Jihat", "git reset", "git revert"], "en": ["Aspect", "git reset", "git revert"] }, "rows": [
+          { "uz": ["Tarixga ta'siri", "Mavjud commitlarni olib tashlaydi / qayta yozadi", "Yangi commit qo'shadi, eskilarini o'zgartirmaydi"], "en": ["Effect on history", "Removes / rewrites existing commits", "Adds a new commit, leaves old ones untouched"] },
+          { "uz": ["Push qilingan (umumiy) branchlarda xavfsizmi?", "Xavfli — jamoadoshlar tarixi bilan to'qnashishi mumkin", "Xavfsiz — tarix chiziqli va izchil qoladi"], "en": ["Safe on pushed (shared) branches?", "Risky — can conflict with teammates' history", "Safe — history stays linear and consistent"] },
+          { "uz": ["Odatiy holat", "Mahalliy, hali push qilinmagan commitlarni tozalash", "Allaqachon push qilingan, umumiy commitni bekor qilish"], "en": ["Typical use", "Cleaning up local commits not yet pushed", "Undoing a commit that's already shared/pushed"] }
+        ]},
+        { "type": "callout", "variant": "note", "title": { "uz": "Oltin qoida", "en": "The golden rule" }, "text": {
+          "uz": "Agar commit hali faqat sizning mahalliy kompyuteringizda bo'lsa (push qilinmagan) — `git reset` xavfsiz. Agar commit allaqachon push qilingan va boshqalar u bilan ishlayotgan bo'lsa — har doim `git revert` dan foydalaning.",
+          "en": "If a commit exists only on your local machine (not yet pushed), `git reset` is safe. If a commit has already been pushed and others may be working from it, always use `git revert` instead."
+        }}
+      ],
+      "keyTerms": [
+        { "term": { "uz": "git stash", "en": "git stash" }, "definition": { "uz": "Hali commit qilinmagan o'zgarishlarni vaqtincha alohida joyga saqlab, working directoryni tozalaydigan buyruq.", "en": "A command that temporarily saves uncommitted changes to a separate stack and cleans the working directory." } },
+        { "term": { "uz": "git reset --soft", "en": "git reset --soft" }, "definition": { "uz": "Faqat HEAD ko'rsatkichini orqaga suradi, o'zgarishlarni staged holatda saqlab qoladi.", "en": "Moves only the HEAD pointer back, keeping changes staged." } },
+        { "term": { "uz": "git reset --mixed", "en": "git reset --mixed" }, "definition": { "uz": "HEAD va staging areani orqaga suradi, lekin working directorydagi fayllarni o'zgartirmaydi (standart rejim).", "en": "Moves HEAD and the staging area back, but leaves working-directory files unchanged (the default mode)." } },
+        { "term": { "uz": "git reset --hard", "en": "git reset --hard" }, "definition": { "uz": "HEAD, staging area va working directoryni tanlangan commit holatiga to'liq qaytaradi, saqlanmagan o'zgarishlarni butunlay yo'qotadi.", "en": "Fully reverts HEAD, staging area, and working directory to a chosen commit, permanently discarding unsaved changes." } },
+        { "term": { "uz": "git revert", "en": "git revert" }, "definition": { "uz": "Eski tarixni o'zgartirmasdan, uning ta'sirini bekor qiluvchi yangi commit yaratadigan buyruq.", "en": "A command that creates a new commit undoing the effect of an earlier one, without altering existing history." } }
+      ],
+      "exercises": [
+        { "prompt": { "uz": "Bir faylni o'zgartiring (commit qilmasdan), `git stash` qiling, `git status` orqali working directory tozalanganini tekshiring, so'ng `git stash pop` bilan o'zgarishni qaytaring.", "en": "Modify a file (without committing), run `git stash`, verify with `git status` that the working directory is clean, then bring the change back with `git stash pop`." } },
+        { "prompt": { "uz": "Ketma-ket ikkita commit qiling, so'ng `git reset --soft HEAD~1`, `git reset --mixed HEAD~1` va (alohida sinovda) `git reset --hard HEAD~1` ni sinab ko'ring — har birida `git status` va `git log` natijasi qanday farq qilishini yozib boring.", "en": "Make two commits in a row, then try `git reset --soft HEAD~1`, `git reset --mixed HEAD~1`, and (in a separate test) `git reset --hard HEAD~1` — write down how `git status` and `git log` differ after each." }, "hint": { "uz": "--hard ni sinashdan oldin, agar o'zgarishlarni yo'qotishni istamasangiz, avval branchni zaxiralab qo'ying.", "en": "Before trying --hard, back up your branch first if you don't want to lose anything." } },
+        { "prompt": { "uz": "Nega push qilingan commitni git reset --hard bilan emas, git revert bilan bekor qilish tavsiya etilishini o'z so'zlaringiz bilan tushuntiring.", "en": "In your own words, explain why undoing an already-pushed commit with git revert is recommended over git reset --hard." } }
+      ],
+      "quiz": [
+        {
+          "q": { "uz": "git stash pop va git stash apply o'rtasidagi farq nima?", "en": "What is the difference between git stash pop and git stash apply?" },
+          "options": [
+            { "uz": "Hech qanday farq yo'q", "en": "There is no difference" },
+            { "uz": "pop stashni qaytargandan so'ng uni ro'yxatdan o'chiradi, apply esa uni ro'yxatda saqlab qoladi", "en": "pop removes the stash from the list after restoring it, while apply keeps it in the list" },
+            { "uz": "apply faqat yangi branch yaratadi", "en": "apply only creates a new branch" },
+            { "uz": "pop faqat remote repozitoriyada ishlaydi", "en": "pop only works on a remote repository" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "Ikkalasi ham stashni working directoryga qaytaradi, lekin pop uni stash ro'yxatidan olib tashlaydi, apply esa uni keyingi safar ham qo'llash uchun ro'yxatda qoldiradi.", "en": "Both restore the stash into the working directory, but pop removes it from the stash list afterward, while apply leaves it there for reuse." }
+        },
+        {
+          "q": { "uz": "git reset --hard nima uchun eng xavfli rejim hisoblanadi?", "en": "Why is git reset --hard considered the most dangerous mode?" },
+          "options": [
+            { "uz": "U remote repozitoriyani butunlay o'chiradi", "en": "It permanently deletes the remote repository" },
+            { "uz": "U working directorydagi saqlanmagan o'zgarishlarni qaytarib bo'lmaydigan tarzda o'chiradi", "en": "It irreversibly discards unsaved changes in the working directory" },
+            { "uz": "U hech qachon ishlamaydi", "en": "It never actually works" },
+            { "uz": "U faqat yangi branch yaratish uchun ishlatiladi", "en": "It is only used to create a new branch" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "--hard HEAD, staging area va working directoryning barchasini tanlangan commitga qaytaradi va yo'lda uchragan saqlanmagan o'zgarishlarni butunlay yo'qotadi.", "en": "--hard reverts HEAD, the staging area, and the working directory all at once, permanently losing any unsaved changes along the way." }
+        },
+        {
+          "q": { "uz": "git revert git resetdan nimasi bilan tubdan farq qiladi?", "en": "How does git revert fundamentally differ from git reset?" },
+          "options": [
+            { "uz": "revert mavjud tarixni o'zgartirmasdan, uni bekor qiluvchi yangi commit qo'shadi", "en": "revert adds a new commit that cancels out history, without altering the existing history" },
+            { "uz": "revert va reset aynan bir xil ishni bajaradi", "en": "revert and reset do exactly the same thing" },
+            { "uz": "revert faqat branchlarni o'chirish uchun ishlatiladi", "en": "revert is only used to delete branches" },
+            { "uz": "reset hech qachon tarixni o'zgartirmaydi", "en": "reset never alters history" }
+          ],
+          "correct": 0,
+          "explanation": { "uz": "revert eski commitlarni saqlab qolgan holda, ularning ta'sirini bekor qiluvchi yangi commit yaratadi — shu sababli u umumiy (shared) branchlarda xavfsiz.", "en": "revert keeps old commits intact and creates a new one that cancels their effect — which is why it's safe on shared branches." }
+        },
+        {
+          "q": { "uz": "\"Oltin qoida\"ga ko'ra, allaqachon push qilingan va boshqalar bilan bo'lishilgan commitni bekor qilish uchun qaysi buyruq tavsiya etiladi?", "en": "According to the \"golden rule,\" which command is recommended for undoing a commit that has already been pushed and shared?" },
+          "options": [
+            { "uz": "git reset --hard", "en": "git reset --hard" },
+            { "uz": "git revert", "en": "git revert" },
+            { "uz": "git stash drop", "en": "git stash drop" },
+            { "uz": "git init", "en": "git init" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "Push qilingan commitlarda tarixni qayta yozish (reset) jamoadoshlar bilan nomuvofiqlik keltirib chiqarishi mumkin; revert esa tarixni saqlab, xavfsiz tarzda bekor qiladi.", "en": "Rewriting history (reset) on pushed commits can create mismatches with teammates; revert safely undoes the change while preserving history." }
+        }
+      ]
+    },
+
+    {
+      "id": "git-08-rebase-vs-merge",
+      "title": { "uz": "Rebase: tarixni qayta yozish va merge bilan taqqoslash", "en": "Rebase: Rewriting History and Comparing It to Merge" },
+      "summary": {
+        "uz": "git rebase qanday ishlashini, uni merge bilan qanday farqlanishini, interaktiv rebase (squash) ni va rebasening \"oltin qoidasi\"ni o'rganamiz.",
+        "en": "We learn how git rebase works, how it differs from merge, what interactive rebase (squash) does, and rebase's \"golden rule.\""
+      },
+      "blocks": [
+        { "type": "p", "text": {
+          "uz": "3-darsda biz branchlarni **merge** orqali birlashtirishni ko'rgan edik. Gitda buning muqobili ham bor — **rebase**. Ikkalasi ham bir xil maqsadga xizmat qiladi (branchlardagi o'zgarishlarni birlashtirish), lekin buni butunlay boshqacha usulda, tarixni boshqacha shaklda qoldirib amalga oshiradi.",
+          "en": "In lesson 3 we saw how to combine branches with **merge**. Git also offers an alternative: **rebase**. Both serve the same goal (combining changes from branches), but they do it in completely different ways, leaving history in a different shape."
+        }},
+        { "type": "h3", "text": { "uz": "git rebase qanday ishlaydi?", "en": "How does git rebase work?" } },
+        { "type": "p", "text": {
+          "uz": "Merge ikkita branchning oxirgi commitlarini solishtirib, yangi **merge commit** yaratadi (ikkita ota-commiti bilan). Rebase esa boshqacha yo'l tutadi: u sizning branchingizdagi commitlarni \"olib qo'yadi\", boshqa branchning (odatda `main`) eng so'nggi holatini asos qilib oladi, va so'ng sizning commitlaringizni bittalab, xuddi ular yangidan, o'sha yangi asosdan boshlab yozilgandek, qayta qo'llaydi. Natijada — **chiziqli, merge commitsiz tarix**.",
+          "en": "Merge compares the tips of two branches and creates a new **merge commit** (with two parents). Rebase takes a different approach: it \"picks up\" the commits on your branch, moves the base to the latest tip of another branch (usually `main`), and then reapplies your commits one by one as if they had been written fresh from that new base. The result is a **linear history with no merge commit**."
+        }},
+        { "type": "code", "code": "Rebasedan oldin:                    Rebasedan keyin:\nmain:     C1---C2---C3              main:     C1---C2---C3\n                \\                                          \\\nfeature:         C4---C5            feature:                 C4'---C5'\n\n(feature C2 dan ajralgan)           (feature endi C3 dan boshlanib,\n                                      C4 va C5 \"C4', C5'\" sifatida\n                                      qayta yozilgan — yangi hashlar bilan)" },
+        { "type": "code", "code": "git switch feature/login\ngit rebase main\n\n# Konflikt chiqsa: konfliktni hal qiling, keyin:\ngit add <fayl>\ngit rebase --continue\n\n# Rebasedan butunlay voz kechish:\ngit rebase --abort" },
+        { "type": "h3", "text": { "uz": "Rebase vs merge: qachon qaysi birini ishlatish kerak?", "en": "Rebase vs merge: which one, and when?" } },
+        { "type": "table", "headers": { "uz": ["Jihat", "Merge", "Rebase"], "en": ["Aspect", "Merge", "Rebase"] }, "rows": [
+          { "uz": ["Tarix ko'rinishi", "Barcha branchlanish va birlashishlar saqlanadi (\"haqiqiy\" tarix)", "Chiziqli, toza, \"go'yo hammasi ketma-ket yozilgandek\""], "en": ["History shape", "Preserves all branching and merging (the \"true\" history)", "Linear and clean, \"as if it was all written in sequence\""] },
+          { "uz": ["Commit hashlari", "O'zgarmaydi", "Qayta yoziladi (yangi hashlar paydo bo'ladi)"], "en": ["Commit hashes", "Unchanged", "Rewritten (new hashes are created)"] },
+          { "uz": ["Umumiy (push qilingan) branchda xavfsizmi?", "Ha, har doim xavfsiz", "Xavfli — boshqalar shu branchdan foydalansa, tarix nomuvofiqligi yuzaga keladi"], "en": ["Safe on a shared (pushed) branch?", "Yes, always safe", "Risky — if others are using that branch, it creates history mismatches"] },
+          { "uz": ["Odatiy qo'llanilishi", "PR'ni main'ga qo'shishda", "O'zingizning shaxsiy, hali push qilinmagan feature branchingizni tozalashda"], "en": ["Typical use", "Bringing a PR into main", "Cleaning up your own, not-yet-pushed feature branch"] }
+        ]},
+        { "type": "h3", "text": { "uz": "Interaktiv rebase va squash", "en": "Interactive rebase and squash" } },
+        { "type": "p", "text": {
+          "uz": "`git rebase -i` (interactive rebase) sizga bir nechta commitni bitta-bitta ko'rib chiqish, ularning tartibini o'zgartirish, izohini tahrirlash yoki bir nechtasini **bitta commitga birlashtirish (squash)** imkonini beradi. Bu, masalan, feature branchingizda \"WIP\", \"typo tuzatish\", \"yana tuzatish\" kabi 10 ta mayda commit bo'lsa, ularni PR ochishdan oldin bitta toza commitga yig'ishtirish uchun juda foydali.",
+          "en": "`git rebase -i` (interactive rebase) lets you review commits one by one, reorder them, edit their messages, or **combine several into one (squash)**. This is very useful, for example, when your feature branch has ten tiny commits like \"WIP\", \"fix typo\", \"fix again\" that you want to tidy into one clean commit before opening a PR."
+        }},
+        { "type": "code", "code": "git rebase -i HEAD~3\n\n# Ochiladigan muharrirda har bir commit oldida buyruq tanlanadi:\npick a3f5e21 Login formasini qo'shish\nsquash 8b2c9d4 Typo tuzatish\nsquash 1e4f7c2 Yana kichik tuzatish\n\n# Natijada uchta commit birlashib, bitta toza commitga aylanadi" },
+        { "type": "callout", "variant": "warning", "title": { "uz": "Rebasening oltin qoidasi", "en": "The golden rule of rebasing" }, "text": {
+          "uz": "**Hech qachon allaqachon push qilingan va boshqalar foydalanayotgan umumiy branchni rebase qilmang.** Rebase commit hashlarini o'zgartiradi; agar boshqa dasturchilar shu branchning eski versiyasi ustida ishlayotgan bo'lsa, ularning tarixi sizniki bilan mos kelmay qoladi va bu katta chalkashlikka olib kelishi mumkin. Rebase — faqat sizga tegishli, hali hech kim bilan bo'lishilmagan mahalliy branchlar uchun xavfsiz.",
+          "en": "**Never rebase a shared branch that has already been pushed and that others are using.** Rebase changes commit hashes; if other developers are working from an older version of that branch, their history will no longer match yours, causing significant confusion. Rebase is safe only for local branches that belong to you and haven't been shared with anyone."
+        }},
+        { "type": "h3", "text": { "uz": "Bonus: git cherry-pick", "en": "Bonus: git cherry-pick" } },
+        { "type": "p", "text": {
+          "uz": "Rebase bilan yaqindan bog'liq яна bitta buyruq — `git cherry-pick`. U butun branchni emas, balki **faqat bitta muayyan commitni** boshqa branchga ko'chirib qo'yish imkonini beradi. Masalan, `hotfix` branchida qilingan muhim tuzatishni butun branchni merge qilmasdan, faqat o'sha commitni `main`ga qo'shmoqchi bo'lsangiz foydali.",
+          "en": "A command closely related to rebase is `git cherry-pick`. It lets you copy **just one specific commit** onto another branch, rather than the whole branch. This is useful, for example, when you want to bring an important fix from a `hotfix` branch into `main` without merging the entire branch."
+        }},
+        { "type": "code", "code": "git switch main\ngit cherry-pick a3f5e21" }
+      ],
+      "keyTerms": [
+        { "term": { "uz": "Rebase", "en": "Rebase" }, "definition": { "uz": "Branch commitlarini boshqa branchning yangi asosidan boshlab qayta qo'llash orqali chiziqli tarix yaratadigan amal.", "en": "An operation that reapplies a branch's commits onto a new base from another branch, producing linear history." } },
+        { "term": { "uz": "Interaktiv rebase (git rebase -i)", "en": "Interactive rebase (git rebase -i)" }, "definition": { "uz": "Commitlarni bittalab ko'rib chiqish, tartibini o'zgartirish, izohini tahrirlash yoki birlashtirish (squash) imkonini beruvchi rebase turi.", "en": "A form of rebase that lets you review, reorder, edit, or squash commits one by one." } },
+        { "term": { "uz": "Squash", "en": "Squash" }, "definition": { "uz": "Bir nechta commitni bitta commitga birlashtirish jarayoni.", "en": "The process of combining several commits into a single one." } },
+        { "term": { "uz": "Rebasening oltin qoidasi", "en": "The golden rule of rebasing" }, "definition": { "uz": "Allaqachon push qilingan va boshqalar bilan bo'lishilgan umumiy branchni hech qachon rebase qilmaslik kerakligi haqidagi qoida.", "en": "The rule that a shared branch which has already been pushed and used by others should never be rebased." } },
+        { "term": { "uz": "git cherry-pick", "en": "git cherry-pick" }, "definition": { "uz": "Butun branchni emas, faqat bitta muayyan commitni boshqa branchga ko'chirib qo'shadigan buyruq.", "en": "A command that copies a single specific commit onto another branch, rather than the whole branch." } }
+      ],
+      "exercises": [
+        { "prompt": { "uz": "Yangi repozitoriya yarating, main'da bir commit, feature branchda ikkita commit qiling (main'da ham parallel commit bo'lsin), so'ng feature branchni main ustiga rebase qiling. `git log --oneline --graph --all` orqali tarixning chiziqli bo'lib qolganini kuzating.", "en": "Create a new repository, make one commit on main, two commits on a feature branch (with a parallel commit on main too), then rebase the feature branch onto main. Watch how history becomes linear via `git log --oneline --graph --all`." } },
+        { "prompt": { "uz": "Bir branchda ataylab 3 ta mayda commit (masalan, \"wip\", \"tuzatish\", \"yana tuzatish\") qiling, so'ng `git rebase -i HEAD~3` bilan ularni bitta toza commitga squash qiling.", "en": "Deliberately make 3 tiny commits on a branch (e.g., \"wip\", \"fix\", \"fix again\"), then use `git rebase -i HEAD~3` to squash them into one clean commit." }, "hint": { "uz": "Muharrirda birinchi commitni \"pick\", qolganlarini \"squash\" deb belgilang.", "en": "In the editor, mark the first commit as \"pick\" and the rest as \"squash\"." } },
+        { "prompt": { "uz": "Nima uchun \"rebasening oltin qoidasi\" mavjudligini, commit hashlarining o'zgarishi bilan bog'lab, o'z so'zlaringiz bilan tushuntiring.", "en": "Explain in your own words, connecting it to how commit hashes change, why the \"golden rule of rebasing\" exists." } }
+      ],
+      "quiz": [
+        {
+          "q": { "uz": "Rebase merge'dan asosiy jihatdan nimasi bilan farq qiladi?", "en": "What is the main way rebase differs from merge?" },
+          "options": [
+            { "uz": "Rebase hech qachon konflikt keltirib chiqarmaydi", "en": "Rebase never produces conflicts" },
+            { "uz": "Rebase commitlarni yangi asosdan qayta qo'llab, chiziqli tarix yaratadi; merge esa ikkita ota-commitli merge commit yaratadi", "en": "Rebase reapplies commits onto a new base, creating linear history; merge creates a merge commit with two parents" },
+            { "uz": "Ular bir xil natija beradi, faqat nomi boshqacha", "en": "They produce identical results, just with different names" },
+            { "uz": "Merge faqat GitHub'da ishlaydi", "en": "Merge only works on GitHub" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "Merge branchlarning haqiqiy tarixini (branchlanish va birlashish nuqtalarini) saqlaydi, rebase esa commitlarni qayta yozib, go'yo ular ketma-ket yozilgandek chiziqli tarix hosil qiladi.", "en": "Merge preserves the true branching/joining history, while rebase rewrites commits to look as if they were written sequentially, producing linear history." }
+        },
+        {
+          "q": { "uz": "Rebasening \"oltin qoidasi\" nimani ta'kidlaydi?", "en": "What does the \"golden rule\" of rebasing state?" },
+          "options": [
+            { "uz": "Hech qachon rebase ishlatmaslik kerak", "en": "You should never use rebase at all" },
+            { "uz": "Allaqachon push qilingan, boshqalar foydalanayotgan umumiy branchni rebase qilmaslik kerak", "en": "You should not rebase a shared branch that has already been pushed and is used by others" },
+            { "uz": "Faqat main branchni rebase qilish mumkin", "en": "Only the main branch can be rebased" },
+            { "uz": "Rebase faqat bitta commit bilan ishlaydi", "en": "Rebase only works with a single commit" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "Rebase commit hashlarini o'zgartiradi; agar branch allaqachon boshqalar bilan bo'lishilgan bo'lsa, bu ularning mahalliy tarixi bilan nomuvofiqlik keltirib chiqaradi.", "en": "Rebase changes commit hashes; if a branch has already been shared with others, this creates a mismatch with their local history." }
+        },
+        {
+          "q": { "uz": "git rebase -i (interaktiv rebase) yordamida odatda nima qilinadi?", "en": "What is interactive rebase (git rebase -i) typically used for?" },
+          "options": [
+            { "uz": "Repozitoriyani butunlay o'chirish", "en": "Permanently deleting the repository" },
+            { "uz": "Bir nechta commitni ko'rib chiqish, tartibini o'zgartirish yoki birlashtirish (squash)", "en": "Reviewing, reordering, or combining (squashing) several commits" },
+            { "uz": "Faqat remote repozitoriyani klonlash", "en": "Only cloning a remote repository" },
+            { "uz": "Yangi .gitignore fayli yaratish", "en": "Creating a new .gitignore file" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "Interaktiv rebase commitlar ustida to'liq nazorat beradi: ularni qayta tartiblash, izohini tahrirlash yoki bir nechtasini bitta toza commitga squash qilish mumkin.", "en": "Interactive rebase gives full control over commits: you can reorder them, edit messages, or squash several into one clean commit." }
+        },
+        {
+          "q": { "uz": "git cherry-pick nima ishni bajaradi?", "en": "What does git cherry-pick do?" },
+          "options": [
+            { "uz": "Butun branchni merge qiladi", "en": "It merges an entire branch" },
+            { "uz": "Faqat bitta tanlangan commitni boshqa branchga ko'chiradi", "en": "It copies just one selected commit onto another branch" },
+            { "uz": "Barcha stashlarni o'chiradi", "en": "It deletes all stashes" },
+            { "uz": "Yangi tag yaratadi", "en": "It creates a new tag" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "cherry-pick butun branch tarixini emas, faqat ko'rsatilgan bitta commitni joriy branchga qo'shadi — bu muhim tuzatishlarni selektiv tarzda ko'chirishda foydali.", "en": "cherry-pick applies only the specified single commit onto the current branch, not the whole branch history — useful for selectively porting an important fix." }
         }
       ]
     }

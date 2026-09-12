@@ -1056,6 +1056,57 @@
             "uz": "\"NP-qiyin\" degani \"hech qanday holatda yechib bo'lmaydi\" degani emas — bu \"barcha holatlarni birdek tez yechuvchi umumiy algoritm yo'q\" degani. Kichik yoki tuzilishga ega bo'lgan aniq holatlar ko'pincha muvaffaqiyatli yechiladi (masalan, zamonaviy SAT-yechuvchilar millionlab o'zgaruvchili real formulalarni tez yechadi, garchi SAT umumiy holda NP-to'liq bo'lsa ham).",
             "en": "\"NP-hard\" does not mean \"unsolvable in every case\" — it means \"there's no general algorithm that solves every instance fast.\" Small or structured specific instances are often solved successfully in practice (modern SAT solvers routinely solve real formulas with millions of variables quickly, even though SAT is NP-complete in general)."
           }
+        },
+        {
+          "type": "h3",
+          "text": {
+            "uz": "Isbotlangan reduksiya misoli: Independent Set ≤ₚ Vertex Cover",
+            "en": "A worked reduction example: Independent Set ≤ₚ Vertex Cover"
+          }
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "Reduksiya tushunchasini mavhum ta'rif sifatida emas, balki qadam-baqadam isbot sifatida ko'raylik. Ikkita masalani belgilaymiz: **Independent Set** — graf G=(V,E) va k soni berilganda, hech qanday ikkitasi qo'shni bo'lmagan kamida k ta uchdan iborat to'plam S ⊆ V bormi? **Vertex Cover** — graf G=(V,E) va k soni berilganda, har bir chekka kamida bitta uchi shu to'plamda bo'ladigan, ko'pi bilan k ta uchdan iborat to'plam C ⊆ V bormi? Independent Set ning NP-to'liqligi boshqa joyda (masalan, 3-SAT yoki Clique dan reduksiya orqali) isbotlangan deb faraz qilamiz; biz shu asosda Vertex Cover ning ham NP-to'liq ekanini ko'rsatamiz.",
+            "en": "Let's see a reduction not as an abstract definition but as a step-by-step proof. Define two problems: **Independent Set** — given a graph G=(V,E) and integer k, is there a set S ⊆ V of at least k vertices with no two of them adjacent? **Vertex Cover** — given G=(V,E) and integer k, is there a set C ⊆ V of at most k vertices such that every edge has at least one endpoint in C? We take as given that Independent Set is NP-complete (proven elsewhere, e.g. by reduction from 3-SAT or Clique); from that we show Vertex Cover is NP-complete too."
+          }
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "**Markaziy kuzatuv**: S to'plami G da independent set bo'lishi bilan V∖S (uning to'ldiruvchisi) G da vertex cover bo'lishi **aynan bir xil shart**. Buni ikki tomonlama isbotlaymiz.",
+            "en": "**Key observation**: S is an independent set in G **if and only if** its complement V∖S is a vertex cover in G. We prove both directions."
+          }
+        },
+        {
+          "type": "code",
+          "code": "DA'VO: S mustaqil to'plam (independent set) <=> V\\S vertex cover\n\n(=>) Faraz qilaylik S mustaqil to'plam. Ixtiyoriy chekka (u,v) ni oling.\nAgar ikkala u ham, v ham V\\S da bo'lmasa, demak ikkalasi ham S da -\nammo S mustaqil to'plam bo'lgani uchun S ichida chekka bo'lishi mumkin\nemas - ziddiyat. Demak har bir chekkaning kamida bitta uchi V\\S da,\nya'ni V\\S - vertex cover. [ISBOTLANDI]\n\n(<=) Faraz qilaylik C = V\\S vertex cover. Aytaylik S da ikkita qo'shni\nuch u va v bor edi (ya'ni (u,v) chekka). U holda u va v ikkalasi ham\nC da EMAS (chunki ular S da) - demak (u,v) chekkasining birorta ham\nuchi C da emas - bu C ning vertex cover ekanligiga zid. Demak S da\nhech qanday ikkita uch qo'shni emas, ya'ni S mustaqil to'plam. [ISBOTLANDI]\n\nXULOSA: G da o'lchami >= k bo'lgan independent set mavjud\n   <=>  G da o'lchami <= |V|-k bo'lgan vertex cover mavjud.\n\nDemak: Independent-Set(G, k) = \"ha\"  <=>  Vertex-Cover(G, |V|-k) = \"ha\"\nBu o'zgartirish (|V|-k ni hisoblash) O(1) vaqtda bajariladi - demak\nbu HAQIQIY polinomial reduksiya: Independent-Set <=p Vertex-Cover."
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "**Kichik sonli misol bilan tekshiramiz.** Graf: A—B, B—C, C—D chekkalaridan iborat (to'rtta uch, \"zanjir\" shaklida). {A, C} to'plami mustaqil to'plammi? A-C chekkasi yo'q, demak — ha, mustaqil to'plam (o'lcham 2). Uning to'ldiruvchisi {B, D}. Endi {B, D} vertex cover ekanini tekshiramiz: A—B chekkasi B orqali qoplangan, B—C chekkasi B orqali qoplangan, C—D chekkasi D orqali qoplangan. Barcha uchta chekka qoplangan — demak {B, D} chindan ham vertex cover, va uning o'lchami 4-2=2 ga teng, xuddi formula bashorat qilganidek.",
+            "en": "**Let's check with a tiny numeric example.** Take the graph with edges A—B, B—C, C—D (four vertices in a \"chain\"). Is {A, C} an independent set? There's no edge A-C, so yes — an independent set of size 2. Its complement is {B, D}. Now check that {B, D} is a vertex cover: edge A—B is covered by B, edge B—C is covered by B, edge C—D is covered by D. All three edges are covered — so {B, D} is indeed a vertex cover, and its size is 4-2=2, exactly as the formula predicts."
+          }
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "Reduksiya isbotlangach, xulosa qilamiz: bu reduksiya Vertex Cover ni kamida Independent Set kabi qiyin qiladi, ya'ni Vertex Cover **NP-qiyin**. Vertex Cover, shuningdek, **NP ning o'zida** ham yotadi, chunki taklif qilingan C to'plami berilganda, |C| ≤ k ekanini va har bir chekka C dagi kamida bitta uch bilan qoplanganini tekshirish oddiy — bu polinomial vaqtda bajariladi (sertifikat sifatida C ning o'zi ishlatiladi). NP-qiyin VA NP ning ikkalasi ham bajarilgani uchun, **Vertex Cover NP-to'liq**.",
+            "en": "With the reduction proven, we conclude: this reduction makes Vertex Cover at least as hard as Independent Set, i.e., Vertex Cover is **NP-hard**. Vertex Cover is also **in NP** itself, since given a candidate set C, checking that |C| ≤ k and that every edge has at least one endpoint in C is straightforward and runs in polynomial time (C itself serves as the certificate). Being both NP-hard AND in NP, **Vertex Cover is NP-complete**."
+          }
+        },
+        {
+          "type": "callout",
+          "variant": "tip",
+          "title": {
+            "uz": "Nima uchun bu reduksiya foydali namuna",
+            "en": "Why this reduction is a useful template"
+          },
+          "text": {
+            "uz": "Bu — **Karp reduksiyasi** deb ataluvchi turdagi eng klassik namunalardan biri: ikki masala orasidagi chuqur strukturaviy bog'liqlikni (bu yerda — \"to'ldiruvchi\" munosabatini) topib, uni bitta oddiy arifmetik formulaga (|V|-k) qisqartirish. Ko'pchilik reduksiya isbotlari xuddi shu naqshga amal qiladi: (1) ikki tomonlama \"agar va faqat agar\" da'voni shakllantirish, (2) uni isbotlash, (3) o'zgartirishning polinomial vaqtda bajarilishini ko'rsatish.",
+            "en": "This is one of the most classic examples of what's called a **Karp reduction**: finding a deep structural relationship between two problems (here, the \"complement\" relationship) and collapsing it into one simple arithmetic formula (|V|-k). Most reduction proofs follow exactly this pattern: (1) state a two-directional \"if and only if\" claim, (2) prove it, (3) show the transformation itself runs in polynomial time."
+          }
         }
       ],
       "keyTerms": [
@@ -1108,6 +1159,35 @@
             "uz": "Har bir a'zosi biror NP masalaning inkori (complement) bo'lgan murakkablik sinfi — \"yo'q\" javoblarni tez tekshirish mumkin bo'lgan masalalar.",
             "en": "The complexity class whose members are complements of NP problems — problems where a \"no\" answer can be quickly verified."
           }
+        },
+        {
+          "term": {
+            "uz": "Vertex Cover (uchlar qoplami)",
+            "en": "Vertex Cover"
+          },
+          "definition": {
+            "uz": "Grafning har bir chekkasi kamida bitta uchi bilan qoplanadigan, o'lchami ko'pi bilan k bo'lgan uchlar to'plamini topish masalasi — NP-to'liq.",
+            "en": "The problem of finding a set of at most k vertices such that every edge has at least one endpoint in the set — NP-complete." }
+        },
+        {
+          "term": {
+            "uz": "Mustaqil to'plam (Independent Set)",
+            "en": "Independent Set"
+          },
+          "definition": {
+            "uz": "Grafda hech qanday ikkitasi qo'shni bo'lmagan, o'lchami kamida k bo'lgan uchlar to'plamini topish masalasi — NP-to'liq va Vertex Cover ning to'ldiruvchisi bilan bevosita bog'liq.",
+            "en": "The problem of finding a set of at least k vertices with no two adjacent — NP-complete, and directly linked to Vertex Cover via set complement."
+          }
+        },
+        {
+          "term": {
+            "uz": "Karp reduksiyasi",
+            "en": "Karp reduction"
+          },
+          "definition": {
+            "uz": "Ikki qaror muammosi o'rtasidagi \"agar va faqat agar\" munosabatini ko'rsatuvchi, polinomial vaqtda bajariladigan klassik reduksiya turi (many-one reduction deb ham ataladi).",
+            "en": "The classic polynomial-time reduction type establishing an \"if and only if\" relationship between two decision problems (also called a many-one reduction)."
+          }
         }
       ],
       "exercises": [
@@ -1125,6 +1205,16 @@
           "prompt": {
             "uz": "Ish joyida duch kelishi mumkin bo'lgan real hayotiy masalani tanlang (masalan, xodimlar jadvalini tuzish) va uni NP-qiyin deb faraz qilib, undan qanday amaliy strategiyalar (approksimatsiya, evristika va h.k.) bilan yondashish mumkinligini yozing.",
             "en": "Pick a real-world problem you might face at work (e.g., employee scheduling), assume it's NP-hard, and describe what practical strategies (approximation, heuristics, etc.) you'd use to tackle it."
+          }
+        },
+        {
+          "prompt": {
+            "uz": "Beshta uchdan iborat \"yulduzcha\" grafni ko'ring: markaziy uch M ga qolgan to'rtta uch (X1, X2, X3, X4) ulangan, ammo X lar o'zaro ulanmagan. {X1, X2, X3, X4} to'plami mustaqil to'plam ekanini tekshiring, so'ng darsdagi formuladan foydalanib mos vertex cover'ni va uning o'lchamini toping.",
+            "en": "Consider a 5-vertex \"star\" graph: a center vertex M connected to four leaves (X1, X2, X3, X4), with no edges between the leaves. Verify that {X1, X2, X3, X4} is an independent set, then use the lesson's formula to find the corresponding vertex cover and its size."
+          },
+          "hint": {
+            "uz": "To'ldiruvchi to'plamni hisoblang: V\\S. Bu yerda V = {M, X1, X2, X3, X4}.",
+            "en": "Compute the complement set V\\S, where V = {M, X1, X2, X3, X4}."
           }
         }
       ],
@@ -1244,6 +1334,35 @@
             "uz": "NP-qiyinlik signal beradi: qo'pol kuchdan boshqa umumiy tez yechim yo'q, shuning uchun kichik kirishlar, approksimatsiya yoki evristikalarga tayanish oqilona.",
             "en": "NP-hardness is a signal that no fast general solution exists beyond brute force, so relying on small inputs, approximation, or heuristics is the sensible path."
           }
+        },
+        {
+          "q": {
+            "uz": "Independent Set dan Vertex Cover ga reduksiyada markaziy kuzatuv nima edi?",
+            "en": "In the reduction from Independent Set to Vertex Cover, what was the key observation?"
+          },
+          "options": [
+            {
+              "uz": "Ikkala masala ham aynan bir xil algoritm bilan yechiladi",
+              "en": "Both problems are solved by exactly the same algorithm"
+            },
+            {
+              "uz": "S mustaqil to'plam bo'lishi bilan uning to'ldiruvchisi V\\S vertex cover bo'lishi bir xil shart",
+              "en": "S being an independent set is equivalent to its complement V\\S being a vertex cover"
+            },
+            {
+              "uz": "Vertex Cover har doim Independent Set dan kattaroq to'plam bo'ladi",
+              "en": "Vertex Cover is always a larger set than Independent Set"
+            },
+            {
+              "uz": "Ikkala masala ham P sinfida yechiladi",
+              "en": "Both problems are solvable in P"
+            }
+          ],
+          "correct": 1,
+          "explanation": {
+            "uz": "Isbot ikki tomonlama: agar S mustaqil to'plam bo'lsa V\\S har bir chekkani qoplaydi, va aksincha — bu ekvivalentlik reduksiyaning yuragi hisoblanadi.",
+            "en": "The proof is bidirectional: if S is independent, V\\S covers every edge, and vice versa — this equivalence is the heart of the reduction."
+          }
         }
       ]
     },
@@ -1307,6 +1426,64 @@
           "text": {
             "uz": "TSP shunchaki nazariy o'yin emas — u yetkazib berish marshrutlarini optimallashtirish (kuryerlar, pochta), mikrosxema ishlab chiqarishda payvandlash boshini harakatlantirish tartibi, hatto DNK ketma-ketligini yig'ish kabi ko'plab sohalarda amalda qo'llaniladi.",
             "en": "TSP isn't just a theoretical game — it's used in optimizing delivery routes (couriers, mail), the order in which a soldering head moves on circuit-board manufacturing, and even DNA sequence assembly."
+          }
+        },
+        {
+          "type": "h3",
+          "text": {
+            "uz": "Taxminiy algoritmlarni rasmiylashtirish: approksimatsiya nisbati, PTAS va APX",
+            "en": "Formalizing approximation: approximation ratio, PTAS, and APX"
+          }
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "Yuqorida Christofides algoritmi \"optimaldan ko'pi bilan 1.5 barobar yomon emas\" degan iborani ishlatdik — bu tasodifiy so'z emas, balki **approksimatsiya nisbati (approximation ratio)** deb ataluvchi rasmiy tushunchaga asoslangan. Minimallashtirish masalasi uchun ρ-approksimatsiya algoritmi — har qanday kirish uchun ALG(kirish)/OPT(kirish) ≤ ρ shartini kafolatlovchi algoritm, bunda ALG — algoritm topgan yechim qiymati, OPT — haqiqiy optimal qiymat (maksimallashtirish masalasida esa nisbat OPT/ALG ≤ ρ ko'rinishida teskari bo'ladi). Christofides uchun ρ = 1.5 — bu degani, algoritm hech qachon optimaldan 1.5 barobardan ko'proq yomon natija bermaydi, qaysi kirish berilishidan qat'iy nazar.",
+            "en": "Above we used the phrase \"no worse than 1.5× optimal\" for Christofides — that's not casual wording, it rests on the formal notion of an **approximation ratio**. For a minimization problem, a ρ-approximation algorithm guarantees ALG(input)/OPT(input) ≤ ρ for every input, where ALG is the value the algorithm finds and OPT is the true optimal value (for maximization the ratio flips: OPT/ALG ≤ ρ). For Christofides, ρ = 1.5 — meaning the algorithm never returns a result more than 1.5× worse than optimal, no matter what input it's given."
+          }
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "Bu ta'rif asosida murakkablik nazariyasi taxminiy algoritmlarni ham sinflarga ajratadi: **APX** — polinomial vaqtda ishlaydigan va konstant ρ (kirish hajmiga bog'liq bo'lmagan) bilan approksimatsiya qiluvchi masalalar sinfi. **PTAS (Polynomial-Time Approximation Scheme)** — bundan ham kuchliroq: har qanday belgilangan ε > 0 uchun (1+ε)-approksimatsiya beruvchi algoritmlar oilasi, ish vaqti n bo'yicha polinomial (lekin 1/ε bo'yicha eksponensial bo'lishi mumkin). **FPTAS (Fully PTAS)** — biz Knapsack bo'limida ko'rgan tushuncha — PTAS dan ham kuchliroq: ish vaqti ham n, ham 1/ε bo'yicha polinomial. Munosabat: FPTAS ⊆ PTAS ⊆ APX, va (agar P ≠ NP bo'lsa) bu qamrovlar odatda **qat'iy** — ya'ni ba'zi APX masalalari uchun PTAS mavjud emas, ba'zi PTAS masalalari uchun esa FPTAS mavjud emas.",
+            "en": "Building on this definition, complexity theory also classifies approximation algorithms: **APX** is the class of problems approximable in polynomial time within some constant ρ (independent of input size). **PTAS (Polynomial-Time Approximation Scheme)** is stronger: a family of algorithms that, for any fixed ε > 0, achieves a (1+ε)-approximation, running in time polynomial in n (but possibly exponential in 1/ε). **FPTAS (Fully PTAS)** — the concept we met in the Knapsack section — is stronger still: its runtime is polynomial in both n and 1/ε. The relationship is FPTAS ⊆ PTAS ⊆ APX, and (assuming P ≠ NP) these inclusions are generally **strict** — some APX problems admit no PTAS, and some PTAS problems admit no FPTAS."
+          }
+        },
+        {
+          "type": "h4",
+          "text": {
+            "uz": "Isbotlangan misol: Vertex Cover uchun 2-approksimatsiya algoritmi",
+            "en": "Worked example: a 2-approximation algorithm for Vertex Cover"
+          }
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "Oldingi darsda Vertex Cover ning NP-to'liq ekanini isbotladik. Uni aniq (eng kichik) yechish qiyin bo'lsa-da, oddiy va tez **2-approksimatsiya algoritmi** mavjud: grafda hali qoplanmagan ixtiyoriy chekka (u,v) toping, ikkala uchni ham qoplovchi to'plamga qo'shing, so'ng u yoki v ga tegishli barcha chekkalarni olib tashlang; hech qanday chekka qolmaguncha takrorlang.",
+            "en": "In the previous lesson we proved Vertex Cover is NP-complete. While finding the exact (smallest) cover is hard, a simple, fast **2-approximation algorithm** exists: repeatedly pick any edge (u,v) not yet covered, add both u and v to the cover set, then remove every edge touching u or v; repeat until no edges remain."
+          }
+        },
+        {
+          "type": "code",
+          "code": "2-APPROKSIMATSIYA ISBOTI (Vertex Cover uchun):\n\nAlgoritm har safar ikkita ucni (u,v) qo'shadi - tanlangan chekkalar\ntabiiy ravishda MATCHING (moslashtirish) hosil qiladi, chunki har bir\nyangi chekka tanlanganda uning ikkala uchiga tegishli barcha eski\nchekkalar olib tashlanadi (demak, tanlangan chekkalar hech qachon\numumiy uchga ega bo'lmaydi).\n\nFaraz qilaylik, algoritm M = {e1, e2, ..., em} chekkalarini tanladi\n(bu - matching). Har qanday vertex cover, jumladan OPTIMAL COVER,\nM dagi HAR BIR chekkani alohida qoplashi kerak - va M matching\nbo'lgani uchun bu chekkalarning uchlari mos kelmaydi. Demak:\n\n  OPT >= |M|   (optimal yechim kamida m ta turli uchni o'z ichiga oladi)\n\nBizning algoritm esa 2*|M| ta uch tanlaydi (har bir chekkadan 2 tadan):\n\n  ALG = 2*|M| <= 2 * OPT\n\n=> ALG/OPT <= 2  =>  bu 2-approksimatsiya algoritmi. [ISBOTLANDI]"
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "Qiziqarli fakt: garchi bu 2-approksimatsiya algoritmi juda oddiy bo'lsa-da, hozirgi kunga qadar Vertex Cover uchun 2 dan sezilarli yaxshiroq konstant approksimatsiya nisbati topilmagan (2 - ε ni topish mashhur ochiq muammo), va ma'lum shartlar ostida bu \"Unique Games Conjecture\" degan boshqa mashhur taxminga bog'liq. Bu shuni ko'rsatadiki, Vertex Cover APX sinfida (konstant approksimatsiya bor), lekin PTAS ga ega emas (APX-qiyin deb hisoblanadi) — Knapsack esa FPTAS ga ega. Bu ikki masala oldingi darsda va shu darsda ko'rilgan bo'lsa-da, taxminiy yechilish \"sifati\" jihatidan tubdan farq qiladi.",
+            "en": "An interesting fact: despite how simple this 2-approximation is, no constant approximation ratio significantly better than 2 has ever been found for Vertex Cover (finding one below 2 - ε is a famous open problem), and under certain assumptions this is tied to another famous conjecture, the Unique Games Conjecture. This means Vertex Cover is in APX (has a constant approximation) but has no PTAS (it's considered APX-hard) — whereas Knapsack has an FPTAS. Though both problems appear in this module, they differ fundamentally in how well they can be approximated."
+          }
+        },
+        {
+          "type": "callout",
+          "variant": "tip",
+          "title": {
+            "uz": "Nega bu tasnif muhandis uchun muhim",
+            "en": "Why this classification matters to an engineer"
+          },
+          "text": {
+            "uz": "Bir masala NP-qiyin ekanini bilish yetarli emas — uning qaysi approksimatsiya sinfiga tegishli ekanini bilish amaliy qaror qabul qilishga yordam beradi. Agar masala FPTAS ga ega bo'lsa (Knapsack kabi), xohlagan aniqlikda tez yechim olish mumkin. Agar u faqat APX da bo'lsa (Vertex Cover kabi), konstant sifat kafolati bilan cheklanish kerak bo'ladi. Agar hech qanday konstant approksimatsiya ma'lum bo'lmasa (masalan, umumiy Klika masalasi kabi ba'zi masalalar uchun), faqat evristikalarga tayanish qoladi.",
+            "en": "Knowing a problem is NP-hard isn't enough — knowing which approximation class it falls into shapes practical decisions. If a problem has an FPTAS (like Knapsack), you can get arbitrarily close to optimal quickly. If it's only in APX (like Vertex Cover), you must settle for a constant quality guarantee. If no constant-factor approximation is known at all (as for some problems like general Clique), heuristics are the only recourse."
           }
         },
         {
@@ -1525,6 +1702,26 @@
             "uz": "Loyiha vazifalarini DAG sifatida modellashtirib, eng uzun (tezlashtirib bo'lmaydigan) vazifalar ketma-ketligini aniqlovchi loyiha boshqaruvi usuli.",
             "en": "A project-management technique that models tasks as a DAG to find the longest (un-shortenable) chain of dependent tasks."
           }
+        },
+        {
+          "term": {
+            "uz": "Approksimatsiya nisbati (approximation ratio)",
+            "en": "Approximation ratio"
+          },
+          "definition": {
+            "uz": "Algoritm topgan yechim qiymatining haqiqiy optimal qiymatga nisbatini kafolatlaydigan son ρ — algoritmning \"eng yomon holatda qanchalik yomon bo'lishi\"ni o'lchaydi.",
+            "en": "The guaranteed ratio ρ between an algorithm's solution value and the true optimal value — measures how bad the algorithm's worst case can get."
+          }
+        },
+        {
+          "term": {
+            "uz": "PTAS va APX",
+            "en": "PTAS and APX"
+          },
+          "definition": {
+            "uz": "APX — konstant approksimatsiya nisbati bilan polinomial vaqtda yechiladigan masalalar sinfi; PTAS — istalgan ε>0 uchun (1+ε)-approksimatsiya beruvchi, n bo'yicha polinomial algoritmlar oilasi.",
+            "en": "APX is the class of problems approximable in polynomial time within a constant ratio; PTAS is a family of algorithms giving a (1+ε)-approximation for any ε>0, polynomial in n."
+          }
         }
       ],
       "exercises": [
@@ -1546,6 +1743,16 @@
           "hint": {
             "uz": "Ikkita quyi eng uzun yo'lni birlashtirganda nima uchun \"oddiy yo'l\" sharti buzilishi mumkinligini o'ylang.",
             "en": "Think about why combining two longest sub-paths might violate the \"simple path\" requirement."
+          }
+        },
+        {
+          "prompt": {
+            "uz": "Grafda chekkalar A-B, C-D, E-F (uchta bir-biridan mustaqil chekka, matching) berilgan. Darsdagi 2-approksimatsiya algoritmini qo'llab, qaysi vertex cover topilishini va uning haqiqiy minimal vertex cover (bu holatda 3 ta uch, masalan {A,C,E}) bilan solishtirganda approksimatsiya nisbatini hisoblang.",
+            "en": "Given edges A-B, C-D, E-F (three independent edges forming a matching), apply the lesson's 2-approximation algorithm to find a vertex cover, and compute the approximation ratio compared to the true minimum vertex cover (which has 3 vertices, e.g. {A,C,E})."
+          },
+          "hint": {
+            "uz": "Algoritm har bir chekkaning ikkala uchini ham tanlaydi, shuning uchun 6 ta uch tanlanadi.",
+            "en": "The algorithm picks both endpoints of every edge, so it will select 6 vertices."
           }
         }
       ],
@@ -1664,6 +1871,624 @@
           "explanation": {
             "uz": "Christofides algoritmi TSP uchun taxminiy algoritm bo'lib, masofalar uchburchak tengsizligini qanoatlantirganda optimal yechimdan ko'pi bilan 1.5 barobar yomon natijani kafolatlaydi.",
             "en": "Christofides is an approximation algorithm for TSP that guarantees a result no worse than 1.5x optimal when distances satisfy the triangle inequality."
+          }
+        },
+        {
+          "q": {
+            "uz": "Vertex Cover uchun 2-approksimatsiya algoritmining isboti nimaga asoslanadi?",
+            "en": "What is the proof of the 2-approximation algorithm for Vertex Cover based on?"
+          },
+          "options": [
+            {
+              "uz": "Tanlangan chekkalar matching (moslashtirish) hosil qilishi va optimal yechim ularning har birini alohida qoplashi kerakligiga",
+              "en": "The chosen edges form a matching, and the optimal solution must cover each of them separately"
+            },
+            {
+              "uz": "Grafning tsikllardan holi (DAG) ekaniga",
+              "en": "The fact that the graph is a DAG"
+            },
+            {
+              "uz": "Dinamik dasturlash jadvalining kichikligiga",
+              "en": "The small size of a dynamic programming table"
+            },
+            {
+              "uz": "SAT masalasiga reduksiya qilinganiga",
+              "en": "A reduction to the SAT problem"
+            }
+          ],
+          "correct": 0,
+          "explanation": {
+            "uz": "Algoritm tanlagan chekkalar matching hosil qiladi (hech qanday umumiy uchga ega emas), shuning uchun OPT kamida |M| ta uchni o'z ichiga olishi shart, algoritm esa 2|M| ta uch tanlagani uchun nisbat 2 dan oshmaydi.",
+            "en": "The edges the algorithm picks form a matching (no shared vertices), so OPT must include at least |M| vertices, while the algorithm picks 2|M| — giving a ratio no worse than 2."
+          }
+        }
+      ]
+    },
+    {
+      "id": "complexity-theory-05-amortized-analysis",
+      "title": {
+        "uz": "Amortizatsion tahlil",
+        "en": "Amortized Analysis"
+      },
+      "summary": {
+        "uz": "Bitta amalning eng yomon holatiga emas, balki uzun ketma-ketlikning o'rtacha xarajatiga qaraydigan amortizatsion tahlilni, uning uchta usulini (yig'indi, hisob-kitob, potensial) va dinamik massiv hamda ikkilik hisoblagich misollarini o'rganamiz.",
+        "en": "We study amortized analysis — which looks at the average cost over a long sequence of operations rather than any single operation's worst case — its three techniques (aggregate, accounting, potential), and worked examples using a dynamic array and a binary counter."
+      },
+      "blocks": [
+        {
+          "type": "p",
+          "text": {
+            "uz": "1-darsda biz bitta funksiya chaqiruvining vaqt va xotira murakkabligini o'lchashni o'rgandik. Ammo ko'plab real ma'lumotlar tuzilmalarida (masalan, dinamik massiv) **bitta** amal ba'zan juda qimmat (sekin), boshqa vaqtlarda esa juda arzon (tez) bo'ladi. Agar shunchaki \"eng yomon holatdagi bitta amal\"ni Big-O bilan baholasak, natija haddan tashqari pessimistik bo'lib chiqadi. **Amortizatsion tahlil (amortized analysis)** — bu muammoni hal qiluvchi texnika: u bitta amalni emas, balki **n ta amaldan iborat butun ketma-ketlikning umumiy xarajatini** hisoblab, uni n ga bo'ladi — natijada har bir amal uchun \"o'rtacha kafolatlangan\" xarajatni beradi.",
+            "en": "In lesson 1, we measured the time and space complexity of a single function call. But in many real data structures (like a dynamic array), a **single** operation is sometimes very expensive (slow) and other times very cheap (fast). Naively applying Big-O to \"the worst single operation\" gives an overly pessimistic picture. **Amortized analysis** solves this: instead of one operation, it computes the **total cost of an entire sequence of n operations** and divides by n — yielding a \"guaranteed average\" cost per operation."
+          }
+        },
+        {
+          "type": "callout",
+          "variant": "warning",
+          "title": {
+            "uz": "Amortizatsion tahlil o'rtacha holat tahlili bilan bir xil emas",
+            "en": "Amortized analysis is not the same as average-case analysis"
+          },
+          "text": {
+            "uz": "Bu ikkalasi tez-tez adashtiriladi. **O'rtacha holat (average case)** tahlili — ehtimollikka asoslanadi: kirishlar qandaydir taqsimot bo'yicha tasodifiy deb faraz qilinadi. **Amortizatsion tahlil** esa ehtimollikka umuman tayanmaydi — u **eng yomon holatdagi ketma-ketlik** uchun ham to'g'ri bo'lgan kafolatlangan natijadir, faqat bitta amal emas, balki ketma-ketlikning butunligiga qaraladi.",
+            "en": "These two are frequently confused. **Average-case** analysis is probabilistic: it assumes inputs are random according to some distribution. **Amortized analysis** involves no probability at all — it's a guaranteed result that holds even for the **worst-case sequence** of operations; it simply looks at the whole sequence rather than any one operation."
+          }
+        },
+        {
+          "type": "h3",
+          "text": {
+            "uz": "1. Yig'indi usuli (aggregate method): dinamik massiv misoli",
+            "en": "1. The aggregate method: the dynamic array example"
+          }
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "**Dinamik massiv** (masalan, Python ro'yxati yoki Java ArrayList/C++ vector) boshida kichik sig'im bilan boshlanadi va to'lganda sig'imini **ikki baravar** oshiradi (yangi, kattaroq massiv ajratib, barcha elementlarni ko'chiradi). Ko'pchilik qo'shish (push) amallari O(1) — shunchaki massivning bo'sh joyiga yozish. Ammo sig'im to'lganda, ko'chirish amali O(n) vaqt oladi. Savol: n marta qo'shish amalini bajarganda, umumiy xarajat qancha bo'ladi?",
+            "en": "A **dynamic array** (Python's list, Java's ArrayList, C++'s vector) starts with a small capacity and **doubles** it whenever it fills up (allocating a new, larger array and copying every element over). Most push operations are O(1) — just writing into free space. But when capacity is full, the resize takes O(n) time. Question: what's the total cost of n push operations?"
+          }
+        },
+        {
+          "type": "code",
+          "code": "YIG'INDI USULI: dinamik massivga n marta qo'shish\n\nSig'im 1 dan boshlab har safar TO'LGANDA ikki baravar oshadi:\n1 -> 2 -> 4 -> 8 -> 16 -> ... -> ta ~n gacha\n\nKo'chirish (resize) sodir bo'lgan sig'imlar: 1, 2, 4, 8, ..., n\n(taxminan log2(n) marta ko'chirish bo'ladi)\n\nBarcha ko'chirishlarning umumiy xarajati:\n  1 + 2 + 4 + 8 + ... + n  =  2n - 1   (geometrik qator yig'indisi)\n\nBundan tashqari, har bir n ta qo'shish amalining o'zi ham O(1) xarajat\nqiladi, ya'ni yana n birlik.\n\nUMUMIY XARAJAT (n ta qo'shish uchun) = n (oddiy qo'shishlar) + (2n-1) (ko'chirishlar)\n                                     =~ 3n = O(n)\n\nAMORTIZATSION XARAJAT (bitta amal uchun) = O(n) / n = O(1)\n\nXULOSA: garchi AYRIM alohida qo'shish amallari O(n) bo'lsa-da,\nn ta qo'shishning O'RTACHA (amortizatsion) xarajati doim O(1)."
+        },
+        {
+          "type": "h3",
+          "text": {
+            "uz": "2. Ikkinchi misol: ikkilik hisoblagichni oshirish (binary counter increment)",
+            "en": "2. A second example: incrementing a binary counter"
+          }
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "k bitli ikkilik hisoblagichni 0 dan boshlab ketma-ket oshiramiz (0, 1, 10, 11, 100, ...). Bitta \"oshirish\" (increment) amali eng o'ngdagi 0 bo'lgan bitgacha barcha 1 bitlarni 0 ga, so'ng shu bitni 1 ga aylantiradi. Eng yomon holatda (masalan, 0111 dan 1000 ga o'tishda) bitta oshirish amali k ta bitni o'zgartirishi mumkin — bu O(k). Ammo n marta ketma-ket oshirsak, umumiy bit-flip soni qancha bo'ladi?",
+            "en": "Consider a k-bit binary counter starting at 0, incremented repeatedly (0, 1, 10, 11, 100, ...). One increment flips every trailing 1-bit to 0 up to the first 0-bit, then flips that bit to 1. In the worst case (e.g., going from 0111 to 1000), a single increment can flip k bits — that's O(k). But over n consecutive increments, how many total bit-flips occur?"
+          }
+        },
+        {
+          "type": "code",
+          "code": "YIG'INDI USULI: n marta oshirishda umumiy bit-flip soni\n\nBit 0 (eng o'ng bit) HAR safar flip bo'ladi: n marta\nBit 1 HAR IKKINCHI oshirishda flip bo'ladi: n/2 marta\nBit 2 HAR TO'RTINCHI oshirishda flip bo'ladi: n/4 marta\n...\nBit i har 2^i marta oshirishda bir marta flip bo'ladi: n / 2^i marta\n\nUmumiy flip soni = n + n/2 + n/4 + n/8 + ... < n * (1+1/2+1/4+...) = 2n\n\n(geometrik qator 1+1/2+1/4+... = 2 ga yaqinlashadi)\n\nDemak: n marta oshirish uchun UMUMIY xarajat < 2n = O(n)\nAMORTIZATSION xarajat (bitta oshirish uchun) = O(n)/n = O(1)\n\nGarchi AYRIM oshirishlar O(k) bo'lsa-da (butun hisoblagich bitini\no'zgartirsa), o'rtacha (amortizatsion) xarajat doim O(1)."
+        },
+        {
+          "type": "h3",
+          "text": {
+            "uz": "3. Hisob-kitob usuli (accounting method)",
+            "en": "3. The accounting method"
+          }
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "Yig'indi usuli faqat **umumiy** xarajatni beradi, lekin ba'zan har bir amal turi uchun alohida \"amortizatsion narx\" belgilash foydaliroq bo'ladi. **Hisob-kitob usuli**da har bir amal turiga sun'iy \"amortizatsion narx\" beriladi (haqiqiy xarajatdan ko'proq bo'lishi mumkin); ortiqcha to'langan qism **kredit** sifatida saqlanadi va keyinchalik qimmat amallarni \"to'lash\" uchun ishlatiladi. Dinamik massiv uchun: har bir qo'shish amaliga 3 birlik amortizatsion narx beramiz — 1 birlik shu elementni yozish uchun, 2 birlik esa kredit sifatida saqlanadi. Massiv to'lib, ko'chirish kerak bo'lganda, to'plangan kreditlar aynan barcha eski elementlarni ko'chirish xarajatini qoplaydi (chunki oxirgi ikki baravar oshishdan beri qo'shilgan har bir element 2 birlik kredit to'plagan, bu esa ularning ko'chirilishi uchun yetarli).",
+            "en": "The aggregate method only gives a **total** cost, but sometimes it's more useful to assign a separate \"amortized price\" to each type of operation. In the **accounting method**, each operation type is charged an artificial \"amortized price\" (possibly more than its real cost); the overage is banked as **credit** and later spent to \"pay for\" expensive operations. For the dynamic array: charge 3 units per push — 1 unit for writing the element itself, and 2 units banked as credit. When the array fills up and must resize, the banked credits exactly cover the cost of copying all the old elements (since every element added since the last doubling has banked 2 units, which is enough to pay for its own copy)."
+          }
+        },
+        {
+          "type": "h3",
+          "text": {
+            "uz": "4. Potensial usuli (potential method)",
+            "en": "4. The potential method"
+          }
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "**Potensial usuli** — eng rasmiy va universal usul. Ma'lumotlar tuzilmasining har bir holatiga bir son — **potensial funksiya Φ** — bog'lanadi (Φ ma'lumotlar tuzilmasida \"saqlangan energiya\"ni ifodalaydi, deb tasavvur qilish mumkin). i-amal uchun **amortizatsion xarajat** shunday aniqlanadi: amortized_cost(i) = haqiqiy_xarajat(i) + Φ(i) − Φ(i−1). Dinamik massiv uchun Φ = 2×(elementlar soni) − (sig'im) deb belgilasak: oddiy qo'shishda Φ ikki birlikka oshadi (haqiqiy xarajat 1 + ΔΦ = 2 → amortizatsion xarajat 3 ga yaqin, doimiy), ko'chirishda esa katta haqiqiy xarajat (O(n)) ΔΦ ning katta manfiy o'zgarishi bilan aynan qoplanadi. Natijada barcha amallarning amortizatsion xarajati konstantaga teng bo'lib chiqadi — bu yig'indi va hisob-kitob usullari bilan topilgan natijani mustahkam matematik asosda tasdiqlaydi.",
+            "en": "The **potential method** is the most formal and general technique. Each state of the data structure is assigned a number — the **potential function Φ** (think of it as \"stored energy\" in the structure). The **amortized cost** of operation i is defined as: amortized_cost(i) = actual_cost(i) + Φ(i) − Φ(i−1). For the dynamic array, define Φ = 2×(number of elements) − (capacity): an ordinary push raises Φ by 2 (actual cost 1 + ΔΦ = 2 → a constant amortized cost of roughly 3), while a resize's large actual cost (O(n)) is exactly offset by a large negative ΔΦ. The result: every operation's amortized cost works out to a constant — confirming, on solid mathematical footing, what the aggregate and accounting methods already found."
+          }
+        },
+        {
+          "type": "table",
+          "headers": {
+            "uz": ["Usul", "G'oyasi", "Qachon qulay"],
+            "en": ["Method", "Core idea", "When it's convenient"]
+          },
+          "rows": [
+            {
+              "uz": ["Yig'indi usuli", "n ta amalning umumiy xarajatini hisoblab, n ga bo'lish", "Barcha amallar bir xil turdagi bo'lsa (masalan, faqat qo'shish)"],
+              "en": ["Aggregate method", "Sum the total cost of n operations, divide by n", "When all operations are the same type (e.g., only pushes)"]
+            },
+            {
+              "uz": ["Hisob-kitob usuli", "Har bir amal turiga sun'iy narx belgilab, ortig'ini kredit sifatida saqlash", "Turli amal turlari uchun alohida amortizatsion narx kerak bo'lsa"],
+              "en": ["Accounting method", "Charge each operation type an artificial price, bank the surplus as credit", "When different operation types need distinct amortized prices"]
+            },
+            {
+              "uz": ["Potensial usuli", "Holatga bog'liq Φ funksiyasi orqali amortizatsion xarajatni hisoblash", "Eng rasmiy, murakkab tuzilmalar (masalan, Fibonacci heap) uchun"],
+              "en": ["Potential method", "Compute amortized cost via a state-dependent function Φ", "The most formal — for complex structures (e.g., Fibonacci heaps)"]
+            }
+          ]
+        },
+        {
+          "type": "callout",
+          "variant": "tip",
+          "title": {
+            "uz": "Amaliy ahamiyati",
+            "en": "Practical relevance"
+          },
+          "text": {
+            "uz": "Amortizatsion tahlil dinamik massivlardan tashqari **hash jadval kengaytirish**, **disjoint-set (union-find) tuzilmasi** (path compression bilan), **splay daraxtlari** va **Fibonacci heap**larning samaradorligini isbotlashda ham asosiy vosita hisoblanadi. Ko'plab \"O(1) amortizatsion\" degan da'volar (masalan, Python list.append()) aynan shu texnikalar bilan isbotlanadi.",
+            "en": "Beyond dynamic arrays, amortized analysis is the core tool for proving the efficiency of **hash table resizing**, **disjoint-set (union-find) structures** (with path compression), **splay trees**, and **Fibonacci heaps**. Many \"O(1) amortized\" claims (like Python's list.append()) are proven using exactly these techniques."
+          }
+        }
+      ],
+      "keyTerms": [
+        {
+          "term": { "uz": "Amortizatsion tahlil", "en": "Amortized analysis" },
+          "definition": {
+            "uz": "Ehtimollikka tayanmagan holda, bitta amal emas, balki n ta amaldan iborat butun ketma-ketlikning o'rtacha kafolatlangan xarajatini baholovchi tahlil usuli.",
+            "en": "An analysis technique, free of probability, that bounds the guaranteed average cost of a sequence of n operations rather than any single operation."
+          }
+        },
+        {
+          "term": { "uz": "Yig'indi usuli (aggregate method)", "en": "Aggregate method" },
+          "definition": {
+            "uz": "n ta amalning umumiy xarajatini hisoblab, uni n ga bo'lish orqali amortizatsion xarajatni topish usuli.",
+            "en": "The technique of computing the total cost of n operations and dividing by n to find the amortized cost." }
+        },
+        {
+          "term": { "uz": "Hisob-kitob usuli (accounting method)", "en": "Accounting method" },
+          "definition": {
+            "uz": "Har bir amal turiga sun'iy narx belgilab, ortiqcha to'lovni kredit sifatida saqlab, keyinchalik qimmat amallarni to'lash uchun ishlatuvchi amortizatsion tahlil usuli.",
+            "en": "An amortized-analysis technique that assigns each operation type an artificial price, banking the overpayment as credit to later pay for expensive operations."
+          }
+        },
+        {
+          "term": { "uz": "Potensial usuli (potential method)", "en": "Potential method" },
+          "definition": {
+            "uz": "Ma'lumotlar tuzilmasi holatiga bog'liq Φ funksiyasidan foydalanib, amortizatsion xarajatni haqiqiy xarajat va Φ o'zgarishi yig'indisi sifatida hisoblovchi rasmiy usul.",
+            "en": "A formal technique that defines amortized cost as actual cost plus the change in a state-dependent potential function Φ."
+          }
+        },
+        {
+          "term": { "uz": "Dinamik massiv (dynamic array)", "en": "Dynamic array" },
+          "definition": {
+            "uz": "To'lganda sig'imini (odatda ikki baravar) oshirib, kengayadigan massiv asosidagi ma'lumotlar tuzilmasi — qo'shish amali O(1) amortizatsion vaqt talab qiladi.",
+            "en": "An array-based data structure that grows its capacity (typically doubling) when full — its push operation takes O(1) amortized time."
+          }
+        }
+      ],
+      "exercises": [
+        {
+          "prompt": {
+            "uz": "Dinamik massiv sig'imi to'lganda ikki baravar o'rniga har safar aynan **10 taga** oshsa (masalan, 10, 20, 30, 40, ...), n ta qo'shish amalining umumiy xarajati qanday bo'lishini yig'indi usuli bilan hisoblang va bu holatda qo'shishning amortizatsion xarajati hali ham O(1) bo'lishini yoki bo'lmasligini asoslang.",
+            "en": "If a dynamic array's capacity grows by a fixed **+10** instead of doubling each time it's full (e.g., 10, 20, 30, 40, ...), use the aggregate method to compute the total cost of n pushes, and argue whether the amortized cost per push is still O(1)."
+          },
+          "hint": {
+            "uz": "Ko'chirish necha marta sodir bo'lishini va har birining xarajatini hisoblang: bu holda ko'chirishlar soni n/10 ga proportsional, lekin har birining xarajati o'sib boradi.",
+            "en": "Count how many resizes occur and the cost of each: here the number of resizes is proportional to n/10, but each resize's cost keeps growing."
+          }
+        },
+        {
+          "prompt": {
+            "uz": "O'z so'zlaringiz bilan tushuntiring: nega \"amortizatsion O(1)\" degan da'vo \"har bir alohida amal O(1) bo'ladi\" degani emas? Dinamik massivdagi bitta ko'chirish amalidan misol keltiring.",
+            "en": "In your own words, explain why an \"amortized O(1)\" claim does NOT mean \"every individual operation is O(1).\" Give the single resize operation in a dynamic array as a counterexample."
+          }
+        }
+      ],
+      "quiz": [
+        {
+          "q": {
+            "uz": "Amortizatsion tahlil bilan o'rtacha holat (average case) tahlili o'rtasidagi asosiy farq nima?",
+            "en": "What is the key difference between amortized analysis and average-case analysis?"
+          },
+          "options": [
+            {
+              "uz": "Ular aynan bir xil narsa",
+              "en": "They are exactly the same thing"
+            },
+            {
+              "uz": "Amortizatsion tahlil ehtimollikka tayanmaydi va eng yomon ketma-ketlik uchun ham kafolat beradi; o'rtacha holat esa kirishlarning ehtimollik taqsimotiga tayanadi",
+              "en": "Amortized analysis involves no probability and holds even for the worst-case sequence; average-case relies on a probability distribution over inputs"
+            },
+            {
+              "uz": "O'rtacha holat tahlili har doim aniqroq natija beradi",
+              "en": "Average-case analysis always gives a more precise result"
+            },
+            {
+              "uz": "Amortizatsion tahlil faqat rekursiya uchun ishlatiladi",
+              "en": "Amortized analysis is only used for recursion"
+            }
+          ],
+          "correct": 1,
+          "explanation": {
+            "uz": "Amortizatsion tahlil — kafolatlangan (ehtimollikka tayanmagan) natija bo'lib, u ketma-ketlikning eng yomon holatida ham to'g'ri qoladi; o'rtacha holat esa kirishlar tasodifiy taqsimlangan deb faraz qiladi.",
+            "en": "Amortized analysis is a guaranteed (non-probabilistic) bound that holds even in the worst-case sequence; average-case assumes inputs follow some random distribution."
+          }
+        },
+        {
+          "q": {
+            "uz": "Dinamik massivga n marta qo'shish amalining (ikki baravar oshirish strategiyasi bilan) umumiy xarajati qanday tartibda?",
+            "en": "What order is the total cost of n pushes into a dynamic array (with doubling strategy)?"
+          },
+          "options": [
+            { "uz": "O(n²)", "en": "O(n²)" },
+            { "uz": "O(n log n)", "en": "O(n log n)" },
+            { "uz": "O(n)", "en": "O(n)" },
+            { "uz": "O(2ⁿ)", "en": "O(2ⁿ)" }
+          ],
+          "correct": 2,
+          "explanation": {
+            "uz": "Barcha oddiy qo'shishlar (n birlik) va barcha ko'chirishlarning yig'indisi (2n-1, geometrik qator) qo'shilsa, umumiy xarajat O(n) bo'lib chiqadi — demak amortizatsion xarajat O(1).",
+            "en": "Summing all ordinary pushes (n units) and all resizes (2n-1, a geometric series) gives a total cost of O(n) — hence an O(1) amortized cost per push."
+          }
+        },
+        {
+          "q": {
+            "uz": "Hisob-kitob usulida \"kredit\" nimani anglatadi?",
+            "en": "What does \"credit\" mean in the accounting method?"
+          },
+          "options": [
+            {
+              "uz": "Amalning haqiqiy xarajatidan ortiqcha to'langan, keyinroq qimmat amallarni to'lash uchun saqlanadigan qism",
+              "en": "The surplus charged beyond an operation's real cost, banked to later pay for expensive operations"
+            },
+            {
+              "uz": "Algoritmning xatoligini o'lchovchi son",
+              "en": "A number measuring the algorithm's error rate"
+            },
+            {
+              "uz": "Faqat rekursiv funksiyalarda ishlatiladigan tushuncha",
+              "en": "A concept used only in recursive functions"
+            },
+            {
+              "uz": "Massivning joriy sig'imi",
+              "en": "The array's current capacity"
+            }
+          ],
+          "correct": 0,
+          "explanation": {
+            "uz": "Har bir arzon amalda ortiqcha to'langan narx kredit sifatida to'planadi va keyinroq qimmat (masalan, ko'chirish) amalini to'lash uchun ishlatiladi.",
+            "en": "The surplus charged on each cheap operation is banked as credit, later spent to cover an expensive operation like a resize."
+          }
+        },
+        {
+          "q": {
+            "uz": "Potensial usulida amortizatsion xarajat qanday formula bilan hisoblanadi?",
+            "en": "In the potential method, how is the amortized cost computed?"
+          },
+          "options": [
+            {
+              "uz": "amortized_cost = haqiqiy_xarajat / Φ",
+              "en": "amortized_cost = actual_cost / Φ"
+            },
+            {
+              "uz": "amortized_cost = haqiqiy_xarajat + Φ(i) − Φ(i−1)",
+              "en": "amortized_cost = actual_cost + Φ(i) − Φ(i−1)"
+            },
+            {
+              "uz": "amortized_cost = Φ(i) × n",
+              "en": "amortized_cost = Φ(i) × n"
+            },
+            {
+              "uz": "amortized_cost har doim haqiqiy xarajatga teng",
+              "en": "amortized_cost always equals the actual cost"
+            }
+          ],
+          "correct": 1,
+          "explanation": {
+            "uz": "Potensial usulida amortizatsion xarajat haqiqiy xarajat va potensial funksiyaning shu amal davomidagi o'zgarishi (ΔΦ) yig'indisi sifatida aniqlanadi.",
+            "en": "In the potential method, amortized cost is defined as the actual cost plus the change in the potential function (ΔΦ) during that operation."
+          }
+        }
+      ]
+    },
+    {
+      "id": "complexity-theory-06-space-complexity-classes",
+      "title": {
+        "uz": "Fazoviy murakkablik sinflari: L, NL va PSPACE",
+        "en": "Space Complexity Classes: L, NL, and PSPACE"
+      },
+      "summary": {
+        "uz": "1-darsdagi fazoviy murakkablik tushunchasini rasmiy sinflarga (L, NL, PSPACE) kengaytiramiz, Savitch teoremasini, PSPACE-to'liq masalalarni (TQBF) va vaqt/fazo ierarxiya teoremalarini o'rganamiz.",
+        "en": "We extend the space-complexity idea from lesson 1 into formal classes (L, NL, PSPACE), covering Savitch's theorem, PSPACE-complete problems (TQBF), and the time/space hierarchy theorems."
+      },
+      "blocks": [
+        {
+          "type": "p",
+          "text": {
+            "uz": "1-darsda biz rekursiya orqali xotira (fazo) murakkabligiga birinchi marta duch keldik. Xuddi P va NP vaqt bo'yicha masalalarni tasniflagani kabi, murakkablik nazariyasi masalalarni **qancha xotira** talab qilishiga qarab ham sinflarga ajratadi. Bu darsda uchta muhim fazoviy sinf bilan tanishamiz: **L**, **NL** va **PSPACE**.",
+            "en": "In lesson 1 we first encountered space complexity through recursion. Just as P and NP classify problems by time, complexity theory also classifies problems by **how much memory** they require. This lesson introduces three important space classes: **L**, **NL**, and **PSPACE**."
+          }
+        },
+        {
+          "type": "h3",
+          "text": {
+            "uz": "L: logarifmik xotira sinfi",
+            "en": "L: the logarithmic-space class"
+          }
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "**L** (yoki LOGSPACE) — deterministik Turing mashinasi tomonidan **O(log n)** qo'shimcha xotira bilan yechiladigan qaror muammolari sinfi (kirishning o'zi faqat \"o'qish uchun\" lentada saqlanadi va bu xotiraga hisoblanmaydi — faqat qo'shimcha \"ish xotirasi\" hisobga olinadi). Bu juda qattiq cheklov: O(log n) xotira — atigi O(n) ta turli qiymatni (masalan, 0 dan n gacha bo'lgan bitta hisoblagichni) saqlashga yetadi, chunki n ni ikkilik ko'rinishda yozish uchun log₂(n) bit kifoya. Masalan, matndagi qavslarning muvozanatlanganligini tekshirish (\"balanced parentheses\") uchun bitta hisoblagich yetarli — bu L da yechiladi.",
+            "en": "**L** (or LOGSPACE) is the class of decision problems solvable by a deterministic Turing machine using only **O(log n)** extra memory (the input itself sits on a read-only tape and doesn't count — only the extra \"working memory\" does). This is a very tight constraint: O(log n) space is just enough to hold O(n) distinct values — for instance, a single counter from 0 to n, since writing n in binary takes only log₂(n) bits. Checking whether parentheses in a string are balanced, for example, needs just one such counter — so it's solvable in L."
+          }
+        },
+        {
+          "type": "h3",
+          "text": {
+            "uz": "NL: nodeterministik logarifmik xotira",
+            "en": "NL: nondeterministic logarithmic space"
+          }
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "**NL** — L ning nodeterministik hamkasbi: nodeterministik Turing mashinasi O(log n) xotirada yechadigan masalalar sinfi. NL ning eng mashhur, **NL-to'liq** vakili — **yo'naltirilgan grafda erishuvchanlik (directed graph reachability / PATH)**: berilgan yo'naltirilgan grafda A dan B ga yo'l bormi? Bu masalani nodeterministik mashina osongina yechadi: har bir qadamda \"tахминан\" (nondeterministik ravishda) keyingi uchni tanlaydi va faqat joriy uch raqamini xotirada saqlaydi (bu O(log n) bit) — hech qanday to'liq yo'l saqlanmaydi. Diqqat qiling: bu aynan Eng qisqa/uzun yo'l masalasidan farqli — bu yerda savol shunchaki \"yo'l bormi\", \"eng qisqasi qanday\" emas.",
+            "en": "**NL** is L's nondeterministic counterpart: the class of problems solvable by a nondeterministic Turing machine in O(log n) space. NL's most famous, **NL-complete** representative is **directed graph reachability (the PATH problem)**: given a directed graph, is there a path from A to B? A nondeterministic machine solves this easily: at each step it \"guesses\" (nondeterministically) the next vertex, storing only the current vertex number (O(log n) bits) — never the whole path. Note this differs from the shortest/longest path problems from lesson 4 — the question here is simply \"does a path exist,\" not \"what's the shortest one.\""
+          }
+        },
+        {
+          "type": "h3",
+          "text": {
+            "uz": "Savitch teoremasi",
+            "en": "Savitch's theorem"
+          }
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "P va NP orasidagi munosabat (P ⊆ NP) ochiq savol bo'lib qolganidek, fazoviy sinflarda ham shunga o'xshash savol bor: NL va L teng emasmi? Bu hali ochiq. Ammo fazo bo'yicha **Richard Savitch** 1970-yilda kuchli natija isbotladi — **Savitch teoremasi**: har qanday f(n) ≥ log n funksiyasi uchun, NSPACE(f(n)) ⊆ DSPACE(f(n)²). Ya'ni, nodeterministik mashina f(n) xotirada yechadigan har qanday masalani, deterministik mashina atigi f(n)² xotirada (ammo ancha ko'proq vaqtda) yechishi mumkin. Bu vaqt bo'yicha mos keladigan natijadan (P vs NP) ancha kuchli, chunki u NP va P orasidagi bunday \"kvadratik\" bog'lanishni umuman isbotlab bo'lmaydi.",
+            "en": "Just as P vs. NP remains open, an analogous question exists for space: is NL equal to L? Still open. But for space, **Richard Savitch** proved a powerful result in 1970 — **Savitch's theorem**: for any f(n) ≥ log n, NSPACE(f(n)) ⊆ DSPACE(f(n)²). That is, any problem a nondeterministic machine solves in f(n) space, a deterministic machine can also solve in only f(n)² space (though possibly much more time). This is far stronger than anything known for time — no analogous \"squaring\" relationship between P and NP has ever been proven."
+          }
+        },
+        {
+          "type": "h3",
+          "text": {
+            "uz": "PSPACE: polinomial xotira",
+            "en": "PSPACE: polynomial space"
+          }
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "**PSPACE** — deterministik Turing mashinasi tomonidan polinomial xotirada (O(n^k), qandaydir konstanta k uchun) yechiladigan barcha qaror muammolari sinfi. Savitch teoremasining ajoyib natijasi shundaki, **PSPACE = NPSPACE** — ya'ni polinomial xotirada nodeterministik mashina yechgan har qanday narsani deterministik mashina ham polinomial xotirada yecha oladi (chunki polinomning kvadrati ham polinom bo'lib qoladi). Bu — P va NP uchun mavjud bo'lmagan, ammo fazo uchun **isbotlangan** ajoyib tenglik. PSPACE P va NP ning ikkalasini ham **o'z ichiga oladi**: P ⊆ PSPACE (vaqt bo'yicha polinomial bo'lgan har qanday algoritm ham ko'pi bilan shuncha xotira ishlatishi mumkin, chunki har bir qadamda bittadan ortiq xotira katakchasini yoza olmaydi), va NP ⊆ PSPACE (Savitch teoremasidan).",
+            "en": "**PSPACE** is the class of all decision problems solvable by a deterministic Turing machine using polynomial space (O(n^k) for some constant k). A striking consequence of Savitch's theorem is that **PSPACE = NPSPACE** — anything a nondeterministic machine solves in polynomial space, a deterministic machine also solves in polynomial space (since squaring a polynomial stays a polynomial). This is a beautiful equality **proven** for space that has no known analogue for time (P vs. NP). PSPACE **contains** both P and NP: P ⊆ PSPACE (a polynomial-time algorithm can use at most that much space too, since it can't write to more than one new memory cell per step), and NP ⊆ PSPACE (by Savitch's theorem)."
+          }
+        },
+        {
+          "type": "h4",
+          "text": {
+            "uz": "PSPACE-to'liq masala: TQBF",
+            "en": "A PSPACE-complete problem: TQBF"
+          }
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "PSPACE ning \"eng qiyin\" a'zosi — **TQBF (True Quantified Boolean Formula)** — SAT ga o'xshaydi, lekin har bir o'zgaruvchi oldida ∃ (\"mavjud\") yoki ∀ (\"barcha uchun\") kvantorlari bo'ladi, masalan: ∃x₁ ∀x₂ ∃x₃: (x₁ ∨ ¬x₂) ∧ (x₂ ∨ x₃). Savol: bu formula **rost**mi? SAT dan farqli o'laroq, bu yerda o'zgaruvchan kvantorlar formulani \"ikki o'yinchili o'yin\"ga aylantiradi — ∃ o'zgaruvchini tanlovchi \"yutishga\" harakat qiladi, ∀ o'zgaruvchini esa \"raqib\" tanlaydi. TQBF PSPACE-to'liq ekani (Stockmeyer va Meyer, 1973) isbotlangan — bu SAT ning Cook-Levin teoremasidagi rolini PSPACE uchun o'ynaydi. Ko'plab umumlashtirilgan strategik o'yinlar (masalan, umumlashtirilgan geografiya o'yini, umumlashtirilgan Hex) ham PSPACE-to'liq — chunki ularda \"g'olib strategiya bormi\" degan savol xuddi shu kvantorlar almashinishiga o'xshaydi.",
+            "en": "The \"hardest\" member of PSPACE is **TQBF (True Quantified Boolean Formula)** — it resembles SAT, but each variable is bound by a quantifier, ∃ (\"exists\") or ∀ (\"for all\"), e.g.: ∃x₁ ∀x₂ ∃x₃: (x₁ ∨ ¬x₂) ∧ (x₂ ∨ x₃). Question: is this formula **true**? Unlike SAT, alternating quantifiers turn the formula into a \"two-player game\" — the ∃ player tries to make it true, the ∀ player (the \"adversary\") tries to make it false. TQBF was proven PSPACE-complete (Stockmeyer and Meyer, 1973) — playing the same foundational role for PSPACE that Cook-Levin's theorem plays for NP. Many generalized strategy games (generalized Geography, generalized Hex) are also PSPACE-complete, because \"does a winning strategy exist\" mirrors exactly this alternation of quantifiers."
+          }
+        },
+        {
+          "type": "h3",
+          "text": {
+            "uz": "Sinflar ierarxiyasi: L ⊆ NL ⊆ P ⊆ NP ⊆ PSPACE ⊆ EXPTIME",
+            "en": "The class hierarchy: L ⊆ NL ⊆ P ⊆ NP ⊆ PSPACE ⊆ EXPTIME"
+          }
+        },
+        {
+          "type": "code",
+          "code": "Bilingan (isbotlangan) qamrovlar zanjiri:\n\n  L  ⊆  NL  ⊆  P  ⊆  NP  ⊆  PSPACE  ⊆  EXPTIME  ⊆  EXPSPACE\n\n- L != PSPACE ISBOTLANGAN (fazo ierarxiya teoremasi orqali)\n- P != EXPTIME ISBOTLANGAN (vaqt ierarxiya teoremasi orqali)\n=> demak, ushbu zanjirning ICHIDA kamida bitta qat'iy (strict) qamrov\n   bo'lishi SHART - lekin AYNAN qaysi bosqichda ekanligi (masalan,\n   L=NL mi, P=NP mi) ko'p hollarda hali OCHIQ savol!\n\nBu murakkablik nazariyasining eng qiziq holatlaridan biri: BIR-\nBIRIGA bog'liq ko'plab tengsizliklar mavjudligini bilamiz, lekin\nZANJIRNING ICHIDA aynan qayerda \"chegara\" borligini bilmaymiz."
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "**Vaqt ierarxiya teoremasi** va **fazo ierarxiya teoremasi** — ko'proq vaqt yoki xotira berilishi hisoblash mashinasiga qat'iy ko'proq kuch berishini isbotlaydigan fundamental natijalar. Ular tufayli biz **P ≠ EXPTIME** va **L ≠ PSPACE** kabi ba'zi qat'iy tengsizliklarni **isbotlashga** muvaffaq bo'lganmiz — garchi zanjirning aynan qaysi ichki bosqichida bu farq \"boshlanishi\"ni bilmasak ham. Bu P vs NP kabi savollarning nima uchun shunchalik qiyin ekanini yana bir bor ko'rsatadi: ba'zi tengsizliklarni isbotlash mumkin, ba'zilarini esa hali yo'q.",
+            "en": "The **time hierarchy theorem** and the **space hierarchy theorem** are foundational results proving that strictly more time or memory gives a computing machine strictly more power. Thanks to them, we've managed to **prove** some strict inequalities, like **P ≠ EXPTIME** and **L ≠ PSPACE** — even though we don't know exactly where within the chain that difference \"kicks in.\" This underscores why questions like P vs. NP are so hard: some inequalities in this hierarchy are provable, others are not — yet."
+          }
+        },
+        {
+          "type": "callout",
+          "variant": "note",
+          "title": {
+            "uz": "1-darsga bog'lanish",
+            "en": "Connecting back to lesson 1"
+          },
+          "text": {
+            "uz": "Eslatma: 1-darsda biz tail recursion orqali bitta funksiyaning fazoviy murakkabligini O(n) dan O(1) ga tushirish mumkinligini ko'rgan edik. Bu darsda esa xuddi shu \"fazo\" tushunchasi butun murakkablik sinflari (L, NL, PSPACE) darajasida qo'llaniladi — mikro darajadagi (bitta funksiya) tahlildan makro darajadagi (butun masalalar sinfi) tasnifgacha.",
+            "en": "Recall: in lesson 1, we saw that tail recursion can reduce a single function's space complexity from O(n) to O(1). Here, that same idea of \"space\" is applied at the scale of entire complexity classes (L, NL, PSPACE) — going from micro-level analysis (one function) to macro-level classification (entire classes of problems)."
+          }
+        }
+      ],
+      "keyTerms": [
+        {
+          "term": { "uz": "L (LOGSPACE)", "en": "L (LOGSPACE)" },
+          "definition": {
+            "uz": "Deterministik Turing mashinasi tomonidan O(log n) qo'shimcha xotirada yechiladigan qaror muammolari sinfi.",
+            "en": "The class of decision problems solvable by a deterministic Turing machine using O(log n) extra space."
+          }
+        },
+        {
+          "term": { "uz": "NL", "en": "NL" },
+          "definition": {
+            "uz": "Nodeterministik Turing mashinasi tomonidan O(log n) xotirada yechiladigan qaror muammolari sinfi; NL-to'liq vakili — yo'naltirilgan graf erishuvchanligi.",
+            "en": "The class of decision problems solvable by a nondeterministic Turing machine in O(log n) space; its NL-complete representative is directed graph reachability."
+          }
+        },
+        {
+          "term": { "uz": "Savitch teoremasi", "en": "Savitch's theorem" },
+          "definition": {
+            "uz": "NSPACE(f(n)) ⊆ DSPACE(f(n)²) ekanini isbotlovchi teorema — nodeterministik fazoni deterministik fazoga kvadrat xarajat bilan aylantirish mumkinligini ko'rsatadi.",
+            "en": "The theorem proving NSPACE(f(n)) ⊆ DSPACE(f(n)²) — showing nondeterministic space can be converted to deterministic space at only a quadratic cost."
+          }
+        },
+        {
+          "term": { "uz": "PSPACE", "en": "PSPACE" },
+          "definition": {
+            "uz": "Deterministik Turing mashinasi tomonidan polinomial xotirada yechiladigan qaror muammolari sinfi; Savitch teoremasiga ko'ra PSPACE = NPSPACE.",
+            "en": "The class of decision problems solvable by a deterministic Turing machine in polynomial space; by Savitch's theorem, PSPACE = NPSPACE."
+          }
+        },
+        {
+          "term": { "uz": "TQBF", "en": "TQBF" },
+          "definition": {
+            "uz": "Kvantorlangan Boolean formulalarining rostligini aniqlash masalasi — PSPACE-to'liqligi isbotlangan birinchi masala.",
+            "en": "The problem of determining the truth of a quantified Boolean formula — the first problem proven PSPACE-complete."
+          }
+        },
+        {
+          "term": { "uz": "Vaqt/fazo ierarxiya teoremasi", "en": "Time/space hierarchy theorem" },
+          "definition": {
+            "uz": "Ko'proq vaqt yoki xotira resursi berilishi hisoblash mashinasiga qat'iy ko'proq kuch berishini isbotlovchi fundamental natijalar to'plami.",
+            "en": "A set of foundational results proving that strictly more time or memory grants a computing machine strictly more power."
+          }
+        }
+      ],
+      "exercises": [
+        {
+          "prompt": {
+            "uz": "Nima uchun matndagi qavslarning muvozanatlanganligini tekshirish masalasi L sinfida ekanini tushuntiring: qanday \"ish xotirasi\" kerak bo'ladi va u nima uchun O(log n) bilan cheklanadi?",
+            "en": "Explain why checking whether parentheses in a string are balanced is in L: what \"working memory\" is needed, and why is it bounded by O(log n)?"
+          },
+          "hint": {
+            "uz": "Sizga faqat ochiq qavslar sonini hisoblovchi bitta hisoblagich kerak — bu hisoblagich 0 dan n gacha bo'lishi mumkin.",
+            "en": "You only need a single counter tracking the number of open parentheses — and that counter can range from 0 to n."
+          }
+        },
+        {
+          "prompt": {
+            "uz": "Savitch teoremasi (NSPACE(f(n)) ⊆ DSPACE(f(n)²)) nima uchun PSPACE = NPSPACE tenglikka olib kelishini tushuntiring. (Maslahat: polinomning kvadrati ham polinom.)",
+            "en": "Explain why Savitch's theorem (NSPACE(f(n)) ⊆ DSPACE(f(n)²)) leads to PSPACE = NPSPACE. (Hint: the square of a polynomial is still a polynomial.)"
+          }
+        }
+      ],
+      "quiz": [
+        {
+          "q": {
+            "uz": "L sinfining ta'rifi qanday?",
+            "en": "What is the definition of the class L?"
+          },
+          "options": [
+            {
+              "uz": "Polinomial vaqtda yechiladigan masalalar",
+              "en": "Problems solvable in polynomial time"
+            },
+            {
+              "uz": "Deterministik mashina tomonidan O(log n) qo'shimcha xotirada yechiladigan masalalar",
+              "en": "Problems solvable by a deterministic machine using O(log n) extra space"
+            },
+            {
+              "uz": "Faqat nodeterministik mashinalar bilan yechiladigan masalalar",
+              "en": "Problems solvable only by nondeterministic machines"
+            },
+            {
+              "uz": "Eksponensial xotira talab qiladigan masalalar",
+              "en": "Problems requiring exponential space"
+            }
+          ],
+          "correct": 1,
+          "explanation": {
+            "uz": "L — deterministik Turing mashinasi tomonidan atigi O(log n) qo'shimcha (ish) xotira bilan yechiladigan qaror muammolari sinfi.",
+            "en": "L is the class of decision problems solvable by a deterministic Turing machine using only O(log n) extra working memory."
+          }
+        },
+        {
+          "q": {
+            "uz": "NL-to'liq masalaning klassik vakili qaysi?",
+            "en": "What is the classic NL-complete representative problem?"
+          },
+          "options": [
+            {
+              "uz": "SAT",
+              "en": "SAT"
+            },
+            {
+              "uz": "Yo'naltirilgan grafda erishuvchanlik (directed graph reachability)",
+              "en": "Directed graph reachability"
+            },
+            {
+              "uz": "TSP",
+              "en": "TSP"
+            },
+            {
+              "uz": "Knapsack",
+              "en": "Knapsack"
+            }
+          ],
+          "correct": 1,
+          "explanation": {
+            "uz": "Yo'naltirilgan grafda A dan B ga yo'l bor-yo'qligini aniqlash — NL-to'liq masalaning klassik namunasi, chunki uni nodeterministik mashina O(log n) xotirada, joriy uchni saqlab, tekshirishi mumkin.",
+            "en": "Determining whether a path exists from A to B in a directed graph is the classic NL-complete example, since a nondeterministic machine can check it in O(log n) space by tracking just the current vertex."
+          }
+        },
+        {
+          "q": {
+            "uz": "Savitch teoremasi nimani isbotlaydi?",
+            "en": "What does Savitch's theorem prove?"
+          },
+          "options": [
+            {
+              "uz": "P = NP ekanini",
+              "en": "That P = NP"
+            },
+            {
+              "uz": "NSPACE(f(n)) ⊆ DSPACE(f(n)²) ekanini, ya'ni nodeterministik fazoni deterministik fazoga kvadrat narx bilan aylantirish mumkinligini",
+              "en": "That NSPACE(f(n)) ⊆ DSPACE(f(n)²) — nondeterministic space can be simulated deterministically at only a quadratic cost"
+            },
+            {
+              "uz": "L = NL ekanini",
+              "en": "That L = NL"
+            },
+            {
+              "uz": "Barcha NP masalalari L da yechilishini",
+              "en": "That all NP problems are solvable in L"
+            }
+          ],
+          "correct": 1,
+          "explanation": {
+            "uz": "Savitch teoremasi nodeterministik fazoviy murakkablikni deterministik fazoviy murakkablikka faqat kvadrat narx evaziga aylantirish mumkinligini isbotlaydi — bu ayniqsa PSPACE = NPSPACE natijasiga olib keladi.",
+            "en": "Savitch's theorem proves nondeterministic space complexity can be converted to deterministic space complexity at only a quadratic cost — leading in particular to PSPACE = NPSPACE."
+          }
+        },
+        {
+          "q": {
+            "uz": "TQBF nima uchun muhim?",
+            "en": "Why is TQBF significant?"
+          },
+          "options": [
+            {
+              "uz": "U birinchi isbotlangan NP-to'liq masala",
+              "en": "It's the first proven NP-complete problem"
+            },
+            {
+              "uz": "U PSPACE-to'liq bo'lgan birinchi masala bo'lib, Cook-Levin teoremasining PSPACE uchun o'xshashi hisoblanadi",
+              "en": "It's the first problem proven PSPACE-complete, playing the role for PSPACE that Cook-Levin plays for NP"
+            },
+            {
+              "uz": "U L sinfida yechiladi",
+              "en": "It is solvable in L"
+            },
+            {
+              "uz": "U hech qanday amaliy ahamiyatga ega emas",
+              "en": "It has no practical relevance at all"
+            }
+          ],
+          "correct": 1,
+          "explanation": {
+            "uz": "TQBF Stockmeyer va Meyer tomonidan PSPACE-to'liq ekani isbotlangan birinchi masala bo'lib, bu SAT ning NP uchun tutgan o'rnini PSPACE uchun egallaydi.",
+            "en": "TQBF was the first problem proven PSPACE-complete (by Stockmeyer and Meyer), occupying for PSPACE the same foundational role SAT occupies for NP."
           }
         }
       ]

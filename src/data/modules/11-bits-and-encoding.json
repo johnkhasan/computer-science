@@ -262,6 +262,12 @@
           "en": "Any power of two (1, 2, 4, 8, 16, ...) has exactly one bit set to 1 in binary. So `n & (n - 1)` always evaluates to `0` for powers of two (because `n-1` flips all the lower bits to 1, and none of them overlap with the original single bit)."
         }},
         { "type": "code", "code": "n = 8  (1000),  n-1 = 7 (0111)\n  1000\n& 0111\n------\n  0000   -> natija 0, demak 8 ikkining darajasi\n\nn = 6  (0110),  n-1 = 5 (0101)\n  0110\n& 0101\n------\n  0100   -> natija 0 dan farqli, demak 6 ikkining darajasi EMAS" },
+        { "type": "h3", "text": { "uz": "Amaliy qo'llanilishi 5: n-inchi bitni o'rnatish, tozalash va almashtirish", "en": "Practical use 5: setting, clearing, and toggling the nth bit" } },
+        { "type": "p", "text": {
+          "uz": "Ko'pincha bitta aniq bit (masalan, 0 dan sanalganda 3-bit) bilan ishlash kerak bo'ladi — uni yoqish, o'chirish yoki holatini teskarisiga o'zgartirish. Buning uchun `1` ni kerakli pozitsiyaga siljitib (`1 << n`) mask hosil qilinadi, so'ng shu maska bilan mos operator qo'llaniladi: **o'rnatish (set)** uchun `OR`, **tozalash (clear)** uchun teskarilangan maska bilan `AND`, **almashtirish (toggle)** uchun `XOR`, **tekshirish (check)** uchun `AND` va o'ngga siljitish.",
+          "en": "Often you need to work with one specific bit (say, bit 3, counting from 0) — turning it on, off, or flipping it. The trick is building a mask by shifting `1` into that position (`1 << n`), then combining it with the right operator: **set** uses `OR`, **clear** uses `AND` with the inverted mask, **toggle** uses `XOR`, and **check** uses `AND` plus a right shift."
+        }},
+        { "type": "code", "code": "x = 1010  (10, o'nlik)\n\nSET (n=0):    x | (1 << 0)   =  1010 | 0001 = 1011  (11)\nCLEAR (n=1):  x & ~(1 << 1)  =  1010 & 1101 = 1000  (8)\nTOGGLE (n=3): x ^ (1 << 3)   =  1010 ^ 1000 = 0010  (2)\nCHECK (n=2):  (x >> 2) & 1   =  (1010 >> 2) & 1 = 0010 & 1 = 0   <- 2-bit o'chiq (0)" },
         { "type": "callout", "variant": "note", "title": { "uz": "Diqqat: amal tartibi", "en": "Watch out: operator precedence" }, "text": {
           "uz": "Ko'p tillarda bitwise operatorlarning ustuvorligi taqqoslash operatorlaridan (`==`, `<` kabi) past bo'ladi. Shuning uchun `if (x & 1 == 0)` kabi kod kutilganidek ishlamasligi mumkin — avval qavs qo'yib `(x & 1) == 0` deb yozish xavfsizroq.",
           "en": "In many languages, bitwise operators have lower precedence than comparison operators (`==`, `<`, etc.). So code like `if (x & 1 == 0)` may not behave as expected — it's safer to add parentheses: `(x & 1) == 0`."
@@ -272,11 +278,13 @@
         { "term": { "uz": "Bayroq (flag)", "en": "Flag" }, "definition": { "uz": "Sondagi bitta bit orqali ifodalangan yoniq/o'chiq (true/false) holatni bildiruvchi qiymat.", "en": "A value represented by a single bit in a number, indicating an on/off (true/false) state." } },
         { "term": { "uz": "XOR almashtirish (XOR swap)", "en": "XOR swap" }, "definition": { "uz": "Ikkita qiymatni qo'shimcha xotirasiz, faqat XOR amali orqali almashtirish tekniкasi.", "en": "A technique for swapping two values using only XOR, without any extra storage." } },
         { "term": { "uz": "Mantiqiy vs arifmetik siljitish", "en": "Logical vs arithmetic shift" }, "definition": { "uz": "Mantiqiy siljitish bo'shagan joylarni har doim 0 bilan to'ldiradi; arifmetik siljitish esa ishora bitini saqlash uchun ishoraga mos bit bilan to'ldiradi.", "en": "A logical shift always fills vacated bits with 0; an arithmetic shift fills them to preserve the sign bit." } },
-        { "term": { "uz": "2 ning darajasi (power of two)", "en": "Power of two" }, "definition": { "uz": "Ikkilik sanoqda faqat bitta 1 bitga ega bo'lgan son (1, 2, 4, 8, 16, ...).", "en": "A number with exactly one bit set to 1 in binary (1, 2, 4, 8, 16, ...)." } }
+        { "term": { "uz": "2 ning darajasi (power of two)", "en": "Power of two" }, "definition": { "uz": "Ikkilik sanoqda faqat bitta 1 bitga ega bo'lgan son (1, 2, 4, 8, 16, ...).", "en": "A number with exactly one bit set to 1 in binary (1, 2, 4, 8, 16, ...)." } },
+        { "term": { "uz": "n-inchi bit operatsiyalari", "en": "nth-bit operations" }, "definition": { "uz": "1 ni kerakli pozitsiyaga siljitish (`1 << n`) orqali hosil qilingan maskadan foydalanib, ma'lum bir bitni o'rnatish, tozalash, almashtirish yoki tekshirish usullari.", "en": "Techniques for setting, clearing, toggling, or checking one specific bit using a mask built by shifting 1 into that position (`1 << n`)." } }
       ],
       "exercises": [
         { "prompt": { "uz": "A = 12 (1100) va B = 10 (1010) uchun A & B, A | B va A ^ B natijalarini bit izlarini ko'rsatib hisoblang.", "en": "For A = 12 (1100) and B = 10 (1010), compute A & B, A | B, and A ^ B, showing the bit-by-bit trace." }, "hint": { "uz": "Har bir bitni ustma-ust yozib, mos operator qoidasini alohida-alohida qo'llang.", "en": "Write the bits one above the other and apply the matching operator's rule column by column." } },
-        { "prompt": { "uz": "100 soni 2 ning darajasi ekanligini `n & (n-1)` trikidan foydalanib tekshiring va natijani bit izlari bilan ko'rsating.", "en": "Use the `n & (n-1)` trick to check whether 100 is a power of two, showing the bit-level trace." }, "hint": { "uz": "Avval 100 ni ikkilik sanoqqa o'tkazing, so'ng 99 (100-1) bilan AND qiling.", "en": "First convert 100 to binary, then AND it with 99 (100-1)." } }
+        { "prompt": { "uz": "100 soni 2 ning darajasi ekanligini `n & (n-1)` trikidan foydalanib tekshiring va natijani bit izlari bilan ko'rsating.", "en": "Use the `n & (n-1)` trick to check whether 100 is a power of two, showing the bit-level trace." }, "hint": { "uz": "Avval 100 ni ikkilik sanoqqa o'tkazing, so'ng 99 (100-1) bilan AND qiling.", "en": "First convert 100 to binary, then AND it with 99 (100-1)." } },
+        { "prompt": { "uz": "x = 0b01101001 uchun 4-bitni (0 dan sanalganda) o'rnating, so'ng natija ustida 1-bitni tozalang. Har bir qadamdan keyingi ikkilik qiymatni yozing.", "en": "For x = 0b01101001, set bit 4 (counting from 0), then clear bit 1 on the result. Write the binary value after each step." }, "hint": { "uz": "Avval `x | (1 << 4)` ni hisoblang, so'ng natija ustida `& ~(1 << 1)` qo'llang.", "en": "First compute `x | (1 << 4)`, then apply `& ~(1 << 1)` to that result." } }
       ],
       "quiz": [
         {
@@ -322,6 +330,17 @@
           ],
           "correct": 0,
           "explanation": { "uz": "Uch qadamlik XOR almashtirish aynan shu ikki xususiyat tufayli vaqtinchalik o'zgaruvchisiz ishlaydi.", "en": "The three-step XOR swap works without a temporary variable precisely because of these two properties." }
+        },
+        {
+          "q": { "uz": "`x & ~(1 << n)` ifodasi nimani bajaradi?", "en": "What does the expression `x & ~(1 << n)` do?" },
+          "options": [
+            { "uz": "n-inchi bitni o'rnatadi (1 ga tenglaydi)", "en": "Sets the nth bit (to 1)" },
+            { "uz": "n-inchi bitni tozalaydi (0 ga tenglaydi)", "en": "Clears the nth bit (sets it to 0)" },
+            { "uz": "n-inchi bitni almashtiradi (toggle)", "en": "Toggles the nth bit" },
+            { "uz": "Butun sonni manfiy qiladi", "en": "Negates the whole number" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "`1 << n` orqali faqat n-inchi bit 1 bo'lgan mask hosil qilinadi; uni `~` bilan teskarilab `AND` qilish shu bitni 0 ga tushiradi, qolgan bitlarni o'zgartirmaydi.", "en": "`1 << n` builds a mask with only the nth bit set; inverting it with `~` and ANDing forces that bit to 0 while leaving every other bit unchanged." }
         }
       ]
     },
@@ -433,6 +452,140 @@
           ],
           "correct": 1,
           "explanation": { "uz": "UTF-8 dizayni shunday qilinganki, ASCII (0-127) diapazonidagi belgilar hech qanday o'zgarishsiz, bir xil bitta bayt bilan ifodalanadi.", "en": "UTF-8 is designed so that characters in the ASCII (0-127) range are represented identically, with no change, as a single byte." }
+        }
+      ]
+    },
+
+    {
+      "id": "bits-encoding-05-integer-representation",
+      "title": { "uz": "Butun sonlarni ifodalash: ishorali sonlar, Two's Complement va Overflow", "en": "Integer Representation: Signed Numbers, Two's Complement, and Overflow" },
+      "summary": {
+        "uz": "Kompyuter manfiy butun sonlarni qanday saqlashini — ishora-modul, bitning teskarisi va ikkining to'ldiruvchisi (two's complement) usullarini — hamda butun son to'lib-toshishi (overflow) qanday yuz berishini haqiqiy bit misollari orqali o'rganamiz. Oxirida oktal sanoq sistemasi va Unix ruxsatlariga qisqacha nazar tashlaymiz.",
+        "en": "How computers actually store negative integers — sign-magnitude, one's complement, and two's complement — and how integer overflow happens, worked through real bit-pattern examples. We close with a short look at the octal number system and Unix permissions."
+      },
+      "blocks": [
+        { "type": "p", "text": {
+          "uz": "Oldingi darslarda biz kasr sonlar (IEEE 754) va bitlar ustidagi amallarni ko'rib chiqdik, lekin hali \"kompyuter -5 kabi oddiy manfiy butun sonni qanday saqlaydi?\" degan savolga javob bermadik. Bu savol ko'rinishidan oddiy tuyulsa-da, javobi unchalik oddiy emas — xotirada \"minus\" belgisi degan alohida narsa yo'q, faqat bitlar bor. Shuning uchun manfiy sonlarni ifodalash uchun aniq bir qoida (konventsiya) kerak bo'ladi.",
+          "en": "In earlier lessons we covered fractional numbers (IEEE 754) and bitwise operations, but we haven't yet answered a simpler-sounding question: how does a computer actually store a negative integer like -5? There's no separate \"minus\" symbol in memory — only bits. So representing negative numbers requires a precise convention."
+        }},
+        { "type": "h3", "text": { "uz": "Ishorali va ishorasiz butun sonlar (signed vs unsigned)", "en": "Signed vs. unsigned integers" } },
+        { "type": "p", "text": {
+          "uz": "Belgilangan kenglikdagi (masalan, 8, 16 yoki 32 bit) butun sonni ikki xil talqin qilish mumkin. **Ishorasiz (unsigned)** turda barcha bitlar sonning kattaligini (magnitude) bildiradi — manfiy qiymat umuman bo'lmaydi. **Ishorali (signed)** turda esa eng muhim bit (MSB) ishora uchun \"band\" qilinadi, shuning uchun musbat qiymatlar diapazoni taxminan ikki barobar kamayadi, ammo manfiy sonlarni ham ifodalash imkoni paydo bo'ladi.",
+          "en": "A fixed-width integer (say, 8, 16, or 32 bits) can be interpreted two different ways. In **unsigned** form, every bit contributes to the magnitude — there's no such thing as a negative value. In **signed** form, the most significant bit (MSB) is reserved to indicate sign, roughly halving the positive range but allowing negative numbers to be represented too."
+        }},
+        { "type": "table", "headers": { "uz": ["Kenglik", "Ishorasiz (unsigned) diapazon", "Ishorali (signed) diapazon"], "en": ["Width", "Unsigned range", "Signed range"] }, "rows": [
+          { "uz": ["8 bit", "0 dan 255 gacha", "-128 dan 127 gacha"], "en": ["8-bit", "0 to 255", "-128 to 127"] },
+          { "uz": ["16 bit", "0 dan 65 535 gacha", "-32 768 dan 32 767 gacha"], "en": ["16-bit", "0 to 65,535", "-32,768 to 32,767"] },
+          { "uz": ["32 bit", "0 dan 4 294 967 295 gacha", "-2 147 483 648 dan 2 147 483 647 gacha"], "en": ["32-bit", "0 to 4,294,967,295", "-2,147,483,648 to 2,147,483,647"] }
+        ]},
+        { "type": "h3", "text": { "uz": "Birinchi urinish: ishora-modul (sign-magnitude)", "en": "First attempt: sign-magnitude" } },
+        { "type": "p", "text": {
+          "uz": "Eng oddiy g'oya — eng muhim bitni \"ishora\" (0 = musbat, 1 = manfiy) sifatida ajratib, qolgan bitlarda sonning kattaligini saqlash. Bu **ishora-modul (sign-magnitude)** deb ataladi. Lekin bu usulda ikkita jiddiy muammo bor: birinchidan, nolning ikkita ko'rinishi paydo bo'ladi (`00000000` = +0 va `10000000` = -0); ikkinchidan, qo'shish va ayirish uchun protsessor ishoralarni alohida tekshirib, murakkab mantiq qo'llashi kerak bo'ladi.",
+          "en": "The simplest idea is to set aside the most significant bit as a \"sign\" (0 = positive, 1 = negative) and store the magnitude in the rest. This is called **sign-magnitude**. But it has two serious problems: first, zero ends up with two representations (`00000000` = +0 and `10000000` = -0); second, addition and subtraction require the processor to check signs separately and apply special-case logic."
+        }},
+        { "type": "code", "code": "8-bitli ishora-modul misoli:\n\n+5  = 00000101   (ishora=0, modul=0000101)\n-5  = 10000101   (ishora=1, modul=0000101)\n\nMuammo: +0 = 00000000  va  -0 = 10000000  <- ikkita xil bit qoliplari BIR XIL qiymatni bildiradi" },
+        { "type": "h3", "text": { "uz": "Ikkinchi urinish: bitning teskarisi (one's complement)", "en": "Second attempt: one's complement" } },
+        { "type": "p", "text": {
+          "uz": "**Bitning teskarisi (one's complement)** usulida manfiy son musbat sonning har bir bitini teskarisiga aylantirish (0->1, 1->0) orqali hosil qilinadi. Bu qo'shish-ayirish mantig'ini biroz osonlashtiradi, lekin muammo baribir qolaveradi: bu yerda ham nolning ikkita ko'rinishi bor (`00000000` va `11111111`), va to'g'ri natija olish uchun qo'shishda \"end-around carry\" deb ataluvchi qo'shimcha tuzatish kerak bo'ladi.",
+          "en": "**One's complement** forms a negative number by flipping every bit of the positive value (0->1, 1->0). This simplifies addition/subtraction logic somewhat, but the same problem persists: zero still has two representations (`00000000` and `11111111`), and getting a correct sum requires an extra correction step called \"end-around carry.\""
+        }},
+        { "type": "code", "code": "+5 = 00000101\n-5 (bitning teskarisi) = 11111010   (har bir bit teskarisiga aylantirildi)\n\nMuammo: +0 = 00000000  va  -0 = 11111111  <- yana ikkita xil qolip, bitta qiymat" },
+        { "type": "h3", "text": { "uz": "Zamonaviy yechim: ikkining to'ldiruvchisi (two's complement)", "en": "The modern solution: two's complement" } },
+        { "type": "p", "text": {
+          "uz": "Deyarli barcha zamonaviy protsessorlar **two's complement (ikkining to'ldiruvchisi)** usulidan foydalanadi. Qoida oddiy: manfiy sonni hosil qilish uchun avval musbat sonning barcha bitlarini teskarisiga aylantiring (bitning teskarisi), so'ng natijaga **1 qo'shing**.",
+          "en": "Almost every modern processor uses **two's complement**. The rule is simple: to form a negative number, first flip every bit of the positive value (one's complement), then **add 1** to the result."
+        }},
+        { "type": "code", "code": "-5 ni 8-bitli two's complement da kodlash:\n\n1-qadam: +5 = 00000101\n2-qadam: bitlarni teskarisiga aylantirish -> 11111010\n3-qadam: 1 qo'shish            -> 11111010 + 1 = 11111011\n\nNATIJA: -5 (8-bit, two's complement) = 11111011\n\nTekshirish (dekodlash): 11111011 ni yana teskarisiga aylantirib, 1 qo'shamiz\n  teskarisi:  00000100\n  +1:         00000101  = 5  ->  demak asl son -5 edi (MSB=1 bo'lgani uchun)" },
+        { "type": "callout", "variant": "tip", "title": { "uz": "Nega aynan two's complement?", "en": "Why two's complement specifically?" }, "text": {
+          "uz": "Two's complement ikkita katta afzallikka ega: (1) nolning **faqat bitta** ko'rinishi bor (`00000000`); (2) ayirishni ham xuddi qo'shish kabi bitta oddiy davrada (bir xil apparat sxemasida) bajarish mumkin — protsessorga ishoralarni alohida tekshiradigan maxsus mantiq kerak emas, chunki `A - B` shunchaki `A + (-B)` sifatida hisoblanadi, `-B` esa two's complement orqali topiladi.",
+          "en": "Two's complement has two big advantages: (1) zero has **only one** representation (`00000000`); (2) subtraction can be performed using the very same circuit as addition — the processor doesn't need special-case sign logic, since `A - B` is simply computed as `A + (-B)`, and `-B` is found via two's complement."
+        }},
+        { "type": "h3", "text": { "uz": "Butun son to'lib-toshishi (integer overflow)", "en": "Integer overflow" } },
+        { "type": "p", "text": {
+          "uz": "Har qanday belgilangan kenglikdagi butun son cheklangan diapazonga ega. Agar amal natijasi shu diapazondan chiqib ketsa, **to'lib-toshish (overflow)** yuz beradi va son \"jimgina\" noto'g'ri qiymatga aylanadi (odatda xatolik chiqarilmaydi!). **Ishorali to'lib-toshish** qoidasi: agar ikkita **bir xil ishorali** son qo'shilib, natija **boshqa ishorali** chiqsa — bu overflow. **Ishorasiz to'lib-toshish (wraparound)** esa eng katta qiymatdan oshib ketganda, natija yana noldan boshlanishi bilan yuz beradi.",
+          "en": "Any fixed-width integer has a finite range. If an operation's result falls outside that range, **overflow** occurs, and the value silently becomes wrong (usually no error is raised!). The **signed overflow** rule: if two numbers of the **same sign** are added and the result comes out with the **opposite sign**, that's overflow. **Unsigned overflow (wraparound)** happens when a value exceeds the maximum and silently wraps back around to zero."
+        }},
+        { "type": "code", "code": "ISHORALI OVERFLOW (8-bit signed, diapazon -128..127):\n\n  01111111   (127, eng katta musbat signed qiymat)\n+ 00000001   (1)\n----------\n  10000000   <- bu 8-bit signed da -128! ikkita musbat son qo'shilib, manfiy chiqdi => OVERFLOW\n\nISHORASIZ WRAPAROUND (8-bit unsigned, diapazon 0..255):\n\n  11111111   (255, eng katta unsigned qiymat)\n+ 00000001   (1)\n----------\n  00000000   <- 9-chi bit (carry) tashlab yuboriladi, natija 0! => WRAPAROUND" },
+        { "type": "callout", "variant": "warning", "title": { "uz": "Real hayotdagi asorat", "en": "A real-world consequence" }, "text": {
+          "uz": "1996-yilda **Ariane 5** raketasi uchirilgandan atigi ~37 soniya o'tib portlab ketdi — sababi dasturiy ta'minotdagi sonni kattaroq turdan kichikroq butun songa o'girishda yuz bergan to'lib-toshish xatosi edi. Bu misol shuni ko'rsatadiki, to'lib-toshish — shunchaki nazariy mavzu emas, balki juda qimmatga tushishi mumkin bo'lgan haqiqiy muhandislik xatosi.",
+          "en": "In 1996, the **Ariane 5** rocket exploded roughly 37 seconds after launch — the cause traced back to a software overflow error during a conversion from a larger to a smaller integer type. It's a reminder that overflow isn't just a theoretical topic; it's a real engineering bug that can be extremely costly."
+        }},
+        { "type": "h3", "text": { "uz": "Bonus: oktal sanoq sistemasi va Unix ruxsatlari", "en": "Bonus: the octal number system and Unix permissions" } },
+        { "type": "p", "text": {
+          "uz": "\"Bitwise operatorlar\" darsida biz READ=4, WRITE=2, EXECUTE=1 bayroqlarini ko'rgan edik — bu aynan Unix fayl ruxsatlarining asosi. Xuddi har bir hex raqami 4 bitga mos kelgani kabi (avvalgi darsda ko'rilgan), har bir **oktal (octal, 8 asosli)** raqami aynan **3 bitga** mos keladi (0-7 oralig'idagi 8 ta raqam = 2³ ta holat). Shu sababli Unix tizimida ruxsatlar odatda uch xonali oktal son bilan yoziladi: har bir xona egasi, guruh yoki boshqalar uchun rwx (read-write-execute) bitlarini bildiradi.",
+          "en": "In the \"Bitwise Operators\" lesson we saw the flags READ=4, WRITE=2, EXECUTE=1 — that's exactly the basis of Unix file permissions. Just as each hex digit maps to 4 bits (seen earlier), each **octal (base-8)** digit maps to exactly **3 bits** (8 possible digits, 0-7, equals 2³ states). That's why Unix permissions are typically written as a three-digit octal number: each digit encodes the rwx (read-write-execute) bits for owner, group, or others."
+        }},
+        { "type": "table", "headers": { "uz": ["Oktal raqam", "3-bitli ikkilik", "rwx ko'rinishi"], "en": ["Octal digit", "3-bit binary", "rwx form"] }, "rows": [
+          { "uz": ["0", "000", "---"], "en": ["0", "000", "---"] },
+          { "uz": ["4", "100", "r--"], "en": ["4", "100", "r--"] },
+          { "uz": ["5", "101", "r-x"], "en": ["5", "101", "r-x"] },
+          { "uz": ["6", "110", "rw-"], "en": ["6", "110", "rw-"] },
+          { "uz": ["7", "111", "rwx"], "en": ["7", "111", "rwx"] }
+        ]},
+        { "type": "code", "code": "chmod 754 misoli:\n\n7 -> 111 -> rwx   (fayl egasi: read+write+execute)\n5 -> 101 -> r-x   (guruh: read+execute, write yo'q)\n4 -> 100 -> r--   (boshqalar: faqat read)\n\nNatija: -rwxr-xr--" },
+        { "type": "callout", "variant": "note", "text": {
+          "uz": "Oktal sanoq sistemasi bugungi kunda kamdan-kam qo'llaniladi (hex ancha keng tarqalgan), lekin Unix/Linux fayl ruxsatlari (`chmod`) — uning eng yorqin va hozirgacha kundalik hayotda uchraydigan qo'llanilishi.",
+          "en": "The octal system is rarely used today (hex is far more common), but Unix/Linux file permissions (`chmod`) remain its most vivid, still-everyday practical application."
+        }}
+      ],
+      "keyTerms": [
+        { "term": { "uz": "Ishorali son (signed integer)", "en": "Signed integer" }, "definition": { "uz": "Musbat va manfiy qiymatlarni ifodalay oladigan butun son turi; eng muhim bit (MSB) ishorani bildiradi.", "en": "An integer type that can represent both positive and negative values; the most significant bit (MSB) indicates the sign." } },
+        { "term": { "uz": "Ishorasiz son (unsigned integer)", "en": "Unsigned integer" }, "definition": { "uz": "Faqat manfiy bo'lmagan qiymatlarni ifodalaydigan butun son turi; barcha bitlar kattalikni bildiradi.", "en": "An integer type that represents only non-negative values; every bit contributes to the magnitude." } },
+        { "term": { "uz": "Ishora-modul (sign-magnitude)", "en": "Sign-magnitude" }, "definition": { "uz": "Eng muhim bitni ishora sifatida, qolganlarini son kattaligi sifatida saqlaydigan, ammo nolning ikkita ko'rinishiga ega bo'lgan eski usul.", "en": "An older representation that stores the MSB as sign and the rest as magnitude, but suffers from having two representations of zero." } },
+        { "term": { "uz": "Two's complement (ikkining to'ldiruvchisi)", "en": "Two's complement" }, "definition": { "uz": "Manfiy sonni musbat sonning barcha bitlarini teskarisiga aylantirib, so'ng 1 qo'shish orqali hosil qiluvchi, zamonaviy protsessorlarda qo'llaniladigan standart usul.", "en": "The standard representation used by modern processors, forming a negative number by inverting the positive value's bits and adding 1." } },
+        { "term": { "uz": "Butun son to'lib-toshishi (integer overflow)", "en": "Integer overflow" }, "definition": { "uz": "Amal natijasi belgilangan kenglikdagi butun son diapazonidan chiqib ketganda yuz beradigan, odatda xatosiz \"jimgina\" sodir bo'ladigan xato.", "en": "A silent, usually error-free bug that occurs when an operation's result falls outside the range of a fixed-width integer type." } },
+        { "term": { "uz": "Oktal sanoq sistemasi", "en": "Octal number system" }, "definition": { "uz": "0 dan 7 gacha raqamlardan foydalanadigan, 8 asosli sanoq sistemasi; har bir raqami aynan 3 bitga mos keladi.", "en": "A base-8 number system using digits 0 through 7; each digit corresponds to exactly 3 bits." } }
+      ],
+      "exercises": [
+        { "prompt": { "uz": "-12 sonini 8-bitli two's complement formatida qo'lda kodlang: avval +12 ni ikkilik sanoqqa o'tkazing, so'ng bitlarni teskarisiga aylantirib, 1 qo'shing.", "en": "Manually encode -12 in 8-bit two's complement: first convert +12 to binary, then invert the bits and add 1." }, "hint": { "uz": "+12 = 00001100. Avval teskarisini toping, so'ng natijaga 1 qo'shing.", "en": "+12 = 00001100. Find its inverse first, then add 1 to the result." } },
+        { "prompt": { "uz": "8-bitli ishorali (signed) sonlar sifatida 90 va 50 ni qo'shganda overflow yuz beradimi? Ikkilik qo'shish va ishora qoidasidan foydalanib tekshiring.", "en": "If 90 and 50 are added as 8-bit signed integers, does overflow occur? Check using binary addition and the sign rule." }, "hint": { "uz": "90 = 01011010, 50 = 00110010. Ularni qo'shib, natijaning MSB (ishora biti) qanday chiqishini ko'ring.", "en": "90 = 01011010, 50 = 00110010. Add them and look at what the result's MSB (sign bit) turns out to be." } },
+        { "prompt": { "uz": "chmod 640 buyrug'idagi oktal sonni rwx ko'rinishiga o'tkazing va bu qanday ruxsatlarni anglatishini tushuntiring.", "en": "Convert the octal number in `chmod 640` into rwx form and explain what permissions it grants." } }
+      ],
+      "quiz": [
+        {
+          "q": { "uz": "Two's complement da manfiy son qanday hosil qilinadi?", "en": "How is a negative number formed in two's complement?" },
+          "options": [
+            { "uz": "Faqat eng muhim bitni 1 ga o'zgartirib", "en": "By simply setting the most significant bit to 1" },
+            { "uz": "Musbat sonning bitlarini teskarisiga aylantirib, so'ng 1 qo'shib", "en": "By inverting the positive number's bits and then adding 1" },
+            { "uz": "Sonni 2 ga bo'lib", "en": "By dividing the number by 2" },
+            { "uz": "Barcha bitlarni 0 ga tenglab", "en": "By setting all bits to 0" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "Two's complement qoidasi: avval bitning teskarisini oling (one's complement), so'ng natijaga 1 qo'shing.", "en": "The two's complement rule: first take the bitwise inverse (one's complement), then add 1 to the result." }
+        },
+        {
+          "q": { "uz": "Two's complement sign-magnitude'ga nisbatan qanday afzalliklarga ega?", "en": "What advantages does two's complement have over sign-magnitude?" },
+          "options": [
+            { "uz": "Nolning faqat bitta ko'rinishi bor va ayirish qo'shish bilan bir xil sxemada bajariladi", "en": "Zero has only one representation, and subtraction reuses the same circuit as addition" },
+            { "uz": "Ko'proq xotira egallaydi, shuning uchun aniqroq", "en": "It uses more memory, making it more precise" },
+            { "uz": "Faqat musbat sonlarni ifodalay oladi", "en": "It can only represent positive numbers" },
+            { "uz": "Hech qanday afzalligi yo'q, faqat tarixiy sabablarga ko'ra qo'llaniladi", "en": "It has no advantages and is used only for historical reasons" }
+          ],
+          "correct": 0,
+          "explanation": { "uz": "Yagona nol va soddalashtirilgan apparat sxemasi two's complement ning asosiy amaliy afzalliklaridir.", "en": "A single representation of zero and simplified hardware circuitry are two's complement's key practical advantages." }
+        },
+        {
+          "q": { "uz": "8-bitli ishorali (signed) butun sonning diapazoni qanday?", "en": "What is the range of an 8-bit signed integer?" },
+          "options": [ { "uz": "0 dan 255 gacha", "en": "0 to 255" }, { "uz": "-128 dan 127 gacha", "en": "-128 to 127" }, { "uz": "-255 dan 255 gacha", "en": "-255 to 255" }, { "uz": "-127 dan 128 gacha", "en": "-127 to 128" } ],
+          "correct": 1,
+          "explanation": { "uz": "8 bitda 256 ta holat bor; ishorali turda ular -128 dan 127 gacha (nolni ham qo'shib) taqsimlanadi.", "en": "8 bits give 256 possible states; in signed form these split into the range -128 to 127 (inclusive of zero)." }
+        },
+        {
+          "q": { "uz": "Qachon ishorali (signed) qo'shishda overflow yuz beradi?", "en": "When does overflow occur in a signed addition?" },
+          "options": [
+            { "uz": "Ikkita bir xil ishorali son qo'shilib, natija boshqa ishorali chiqqanda", "en": "When two numbers of the same sign are added and the result has the opposite sign" },
+            { "uz": "Ikkita har xil ishorali son qo'shilganda har doim", "en": "Whenever two numbers of different signs are added" },
+            { "uz": "Faqat 0 ni biror songa qo'shganda", "en": "Only when adding 0 to a number" },
+            { "uz": "Overflow signed sonlarda umuman yuz bermaydi", "en": "Overflow never occurs with signed numbers" }
+          ],
+          "correct": 0,
+          "explanation": { "uz": "Masalan, 127 + 1 (ikkalasi ham musbat) 8-bitda -128 (manfiy) chiqadi — bu klassik signed overflow holati.", "en": "For example, 127 + 1 (both positive) yields -128 (negative) in 8 bits — a classic case of signed overflow." }
+        },
+        {
+          "q": { "uz": "Har bir oktal raqam nechta bitga mos keladi?", "en": "How many bits does each octal digit correspond to?" },
+          "options": [ { "uz": "2 bit", "en": "2 bits" }, { "uz": "3 bit", "en": "3 bits" }, { "uz": "4 bit", "en": "4 bits" }, { "uz": "8 bit", "en": "8 bits" } ],
+          "correct": 1,
+          "explanation": { "uz": "Oktal (8 asosli) raqamlar 0-7 oralig'ida, ya'ni 2³ = 8 holat bo'lgani uchun har bir raqam aynan 3 bitga mos keladi.", "en": "Octal (base-8) digits range 0-7, i.e. 2³ = 8 states, so each digit corresponds to exactly 3 bits." }
         }
       ]
     }

@@ -187,6 +187,42 @@
         { "type": "p", "text": {
           "uz": "Ba'zi qiymatlar dastur davomida hech qachon o'zgarmasligi kerak — ularni **konstanta (constant)** deb belgilash mumkin (ko'p tillarda katta harflar bilan yoziladi, masalan `MAX_SPEED = 120`). O'zgaruvchi nomlari odatda kichik harflar va pastki chiziqcha bilan yoziladi (`total_price`), mazmunli va tushunarli bo'lishi kerak — `x` yoki `a1` kabi nomlar o'rniga `student_count` kabi nom kodni ancha o'qishga oson qiladi.",
           "en": "Some values should never change during a program's run — these can be marked as **constants** (often written in all caps, e.g., `MAX_SPEED = 120`). Variable names are usually lowercase with underscores (`total_price`) and should be meaningful — a name like `student_count` makes code far easier to read than a vague one like `x` or `a1`."
+        }},
+        { "type": "h4", "text": { "uz": "Primitiv va tarkibiy (composite) ma'lumot turlari", "en": "Primitive vs. composite data types" } },
+        { "type": "p", "text": {
+          "uz": "Yuqorida sanab o'tilgan turlarni ikki katta guruhga bo'lish mumkin. **Primitiv turlar** (butun son, haqiqiy son, mantiqiy qiymat, ba'zi tillarda alohida `char` turi) — bittagina oddiy qiymatni bevosita saqlaydi va odatda tezkor xotira (stack)da joylashadi. **Tarkibiy (composite/reference) turlar** — massivlar, obyektlar va ko'p tillarda satrlar ham shu guruhga kiradi — o'zida qiymatning o'zini emas, balki qiymat qayerda (odatda \"heap\" xotirasida) joylashganini ko'rsatuvchi **havola (reference)**ni saqlaydi. Bu farq muhim oqibatga olib keladi: primitiv qiymatni boshqa o'zgaruvchiga nusxalasangiz, ikkita mustaqil qiymat hosil bo'ladi, lekin tarkibiy turni nusxalasangiz, ikkala o'zgaruvchi ham **bir xil** ma'lumotga ishora qiladi — birini o'zgartirish ikkinchisida ham aks etadi.",
+          "en": "The types listed above split into two broad groups. **Primitive types** (integers, floats, booleans, and in some languages a separate `char` type) store a single simple value directly, usually in fast stack memory. **Composite (reference) types** — arrays, objects, and in many languages strings too — don't store the value itself, but a **reference** pointing to where the value actually lives (typically in \"heap\" memory). This distinction has real consequences: copying a primitive value into another variable creates two independent values, but copying a composite type means both variables end up pointing at the **same** underlying data — changing one is reflected in the other."
+        }},
+        { "type": "table", "headers": { "uz": ["Xususiyat", "Primitiv tur", "Tarkibiy (reference) tur"], "en": ["Property", "Primitive type", "Composite (reference) type"] }, "rows": [
+          { "uz": ["Misollar", "int, float, bool, char", "massiv, obyekt, (ko'p tillarda) satr"], "en": ["Examples", "int, float, bool, char", "array, object, (in many languages) string"] },
+          { "uz": ["Saqlanish joyi", "Odatda stack", "Odatda heap, o'zgaruvchida faqat havola saqlanadi"], "en": ["Storage", "Usually the stack", "Usually the heap; the variable holds only a reference"] },
+          { "uz": ["Nusxalashda", "Qiymat mustaqil nusxalanadi", "Havola nusxalanadi, ma'lumot bir xil qoladi"], "en": ["When copied", "The value is copied independently", "The reference is copied; the underlying data is shared"] }
+        ]},
+        { "type": "h3", "text": { "uz": "Operatorlar ustuvorligi (precedence)", "en": "Operator precedence" } },
+        { "type": "p", "text": {
+          "uz": "Bitta ifodada bir nechta operator ishlatilsa, ular qaysi tartibda bajarilishini **operatorlar ustuvorligi** belgilaydi — bu matematikadagi \"amallar tartibi\"ga o'xshaydi. Ko'pchilik tillarda qavs ichidagi amallar birinchi, keyin darajaga ko'tarish, keyin ko'paytirish/bo'lish/qoldiq, keyin qo'shish/ayirish, so'ng solishtirish va eng oxirida mantiqiy operatorlar bajariladi.",
+          "en": "When an expression mixes several operators, **operator precedence** decides which runs first — much like the \"order of operations\" in math. In most languages, parenthesized expressions run first, then exponentiation, then multiplication/division/modulo, then addition/subtraction, then comparisons, and finally logical operators."
+        }},
+        { "type": "code", "code": "2 + 3 * 4    # = 14, not 20 -- multiplication runs before addition\n(2 + 3) * 4  # = 20 -- parentheses force addition first\n\n10 - 2 > 5 and 3 < 4   # comparisons run before 'and'\n# equivalent to: (10 - 2 > 5) and (3 < 4)  ->  True and True -> True" },
+        { "type": "callout", "variant": "tip", "title": { "uz": "Maslahat", "en": "Tip" }, "text": {
+          "uz": "Ustuvorlik qoidalarini yodlab olishga tayanmang — agar ifoda ikki kishidan ortiq odam tomonidan turlicha o'qilishi mumkin bo'lsa, qavslardan foydalaning. `a + b * c` to'g'ri ishlaydi, lekin `(a + (b * c))` ba'zan kod o'quvchisi uchun ancha aniqroq.",
+          "en": "Don't rely on memorizing precedence rules — when an expression could be read two different ways by two different people, use parentheses. `a + b * c` works correctly, but `(a + (b * c))` is sometimes much clearer to whoever reads the code next."
+        }},
+        { "type": "h4", "text": { "uz": "Qisqartirilgan tayinlash operatorlari", "en": "Compound assignment operators" } },
+        { "type": "p", "text": {
+          "uz": "`o'zgaruvchi = o'zgaruvchi amal qiymat` shaklidagi yozuvni qisqartirish uchun **qisqartirilgan tayinlash operatorlari** ishlatiladi:",
+          "en": "To shorten the pattern `variable = variable operator value`, most languages offer **compound assignment operators**:"
+        }},
+        { "type": "code", "code": "count = 5\ncount += 3   # same as: count = count + 3  -> 8\ncount -= 2   # same as: count = count - 2  -> 6\ncount *= 4   # same as: count = count * 4  -> 24\ncount /= 3   # same as: count = count / 3  -> 8.0\ncount %= 5   # same as: count = count % 5  -> 3.0" },
+        { "type": "h4", "text": { "uz": "Bitli (bitwise) operatorlar", "en": "Bitwise operators" } },
+        { "type": "p", "text": {
+          "uz": "**Bitli operatorlar** sonlarni o'nlik qiymat sifatida emas, balki ularning ikkilik (binary) tasviridagi har bir bit ustida ishlaydi. Ular odatda past darajadagi optimallashtirish, bayroqlar (flags) bilan ishlash yoki grafika/tarmoq dasturlashda ishlatiladi:",
+          "en": "**Bitwise operators** work on the individual bits of a number's binary representation, not on its decimal value. They're commonly used for low-level optimization, working with flags, or graphics/networking code:"
+        }},
+        { "type": "code", "code": "5 & 3    # AND:  0101 & 0011 = 0001 = 1\n5 | 3    # OR:   0101 | 0011 = 0111 = 7\n5 ^ 3    # XOR:  0101 ^ 0011 = 0110 = 6\n~5       # NOT:  flips every bit of 5 -> -6 (two's complement)\n5 << 1   # left shift:  0101 -> 1010 = 10  (multiplies by 2)\n5 >> 1   # right shift: 0101 -> 0010 = 2   (integer-divides by 2)" },
+        { "type": "p", "text": {
+          "uz": "Amaliyotda bitli operatorlar kamdan-kam kunlik kod yozishda ishlatiladi, lekin ular ma'lumotning eng past darajada — bit darajasida — qanday saqlanishini tushunish uchun juda foydali, va ba'zi ishlashga oid (performance-critical) kodlarda hali ham keng qo'llaniladi.",
+          "en": "In everyday application code, bitwise operators show up less often, but they're valuable for understanding how data is represented at the lowest level — the bit — and they're still widely used in performance-critical code."
         }}
       ],
       "keyTerms": [
@@ -195,12 +231,16 @@
         { "term": { "uz": "Ma'lumot turi (data type)", "en": "Data type" }, "definition": { "uz": "Qiymatning qanday kategoriyaga tegishli ekanini va u ustida qanday amallar bajarish mumkinligini belgilaydi.", "en": "The category a value belongs to, which determines what operations can be performed on it." } },
         { "term": { "uz": "Statik/dinamik tiplash", "en": "Static/dynamic typing" }, "definition": { "uz": "Tur kod yozilganda belgilanadigan (statik) yoki ishga tushirish vaqtida aniqlanadigan (dinamik) tillashtirish yondashuvlari.", "en": "Typing approaches where a variable's type is fixed at write time (static) or determined at runtime (dynamic)." } },
         { "term": { "uz": "Operator", "en": "Operator" }, "definition": { "uz": "Qiymatlar ustida arifmetik, solishtirish yoki mantiqiy amal bajaruvchi belgi.", "en": "A symbol that performs an arithmetic, comparison, or logical action on values." } },
-        { "term": { "uz": "Konstanta", "en": "Constant" }, "definition": { "uz": "Dastur davomida qiymati o'zgarmasligi kutiladigan o'zgaruvchi.", "en": "A variable whose value is expected to never change during the program's run." } }
+        { "term": { "uz": "Konstanta", "en": "Constant" }, "definition": { "uz": "Dastur davomida qiymati o'zgarmasligi kutiladigan o'zgaruvchi.", "en": "A variable whose value is expected to never change during the program's run." } },
+        { "term": { "uz": "Primitiv/tarkibiy tur", "en": "Primitive/composite type" }, "definition": { "uz": "Bevosita qiymat saqlaydigan (primitiv) yoki qiymatga havola saqlaydigan (tarkibiy/reference) turlar toifasi.", "en": "The category distinguishing types that store a value directly (primitive) from those that store a reference to a value (composite/reference)." } },
+        { "term": { "uz": "Operator ustuvorligi", "en": "Operator precedence" }, "definition": { "uz": "Bir ifodada bir nechta operator bo'lganda, ular qaysi tartibda bajarilishini belgilaydigan qoidalar.", "en": "The rules determining the order in which operators are evaluated when an expression contains more than one." } },
+        { "term": { "uz": "Bitli operator (bitwise)", "en": "Bitwise operator" }, "definition": { "uz": "Sonning o'nlik qiymati emas, balki uning alohida bitlari ustida ishlaydigan operator (masalan, &, |, ^, ~, <<, >>).", "en": "An operator that acts on the individual bits of a number's binary representation rather than its decimal value (e.g., &, |, ^, ~, <<, >>)." } }
       ],
       "exercises": [
         { "prompt": { "uz": "Uchta o'zgaruvchi yarating: `ism` (satr), `yosh` (butun son) va `bo'y` (haqiqiy son), so'ng ularni bitta jumlaga birlashtirib chop eting.", "en": "Create three variables: `name` (string), `age` (integer), and `height` (float), then combine them into one printed sentence." } },
         { "prompt": { "uz": "17 % 5 va 17 // 5 amallarining natijalarini qo'lda hisoblang va farqini tushuntiring.", "en": "Manually compute the results of 17 % 5 and 17 // 5, and explain the difference." }, "hint": { "uz": "`%` qoldiqni, `//` esa butun bo'linma qismini beradi.", "en": "`%` gives the remainder, `//` gives the whole quotient." } },
-        { "prompt": { "uz": "`=` va `==` orasidagi farqni tushuntiruvchi ikkita qisqa kod misoli yozing.", "en": "Write two short code examples illustrating the difference between `=` and `==`." } }
+        { "prompt": { "uz": "`=` va `==` orasidagi farqni tushuntiruvchi ikkita qisqa kod misoli yozing.", "en": "Write two short code examples illustrating the difference between `=` and `==`." } },
+        { "prompt": { "uz": "Qavssiz `2 + 3 * 4` va qavs bilan `(2 + 3) * 4` ifodalarining natijasini qo'lda hisoblab, farqini operatorlar ustuvorligi orqali tushuntiring.", "en": "Manually compute `2 + 3 * 4` without parentheses and `(2 + 3) * 4` with them, and explain the difference using operator precedence." } }
       ],
       "quiz": [
         {
@@ -241,6 +281,29 @@
           ],
           "correct": 1,
           "explanation": { "uz": "\"abc\" raqamli belgilardan iborat emas, shuning uchun uni songa aylantirishga urinish xatoga olib keladi.", "en": "\"abc\" is not made of numeric characters, so attempting to convert it to a number raises an error." }
+        },
+        {
+          "q": { "uz": "Massiv (composite/reference tur) ni bitta o'zgaruvchidan boshqasiga nusxalaganda odatda nima yuz beradi?", "en": "What typically happens when an array (a composite/reference type) is copied from one variable to another?" },
+          "options": [
+            { "uz": "Ikkala o'zgaruvchi mustaqil, alohida ma'lumot nusxasiga ega bo'ladi", "en": "Both variables get an independent copy of the data" },
+            { "uz": "Ikkala o'zgaruvchi ham bir xil ma'lumotga ishora qiladi, birini o'zgartirish ikkinchisida ham ko'rinadi", "en": "Both variables point to the same underlying data, so changing one is reflected in the other" },
+            { "uz": "Nusxalash har doim xatoga olib keladi", "en": "Copying always raises an error" },
+            { "uz": "Bu faqat satrlarga tegishli", "en": "This only applies to strings" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "Tarkibiy (reference) turlar havolani saqlaydi, shuning uchun nusxalashda havola nusxalanadi va ikkala o'zgaruvchi ham bir xil ma'lumotga ishora qilib qoladi.", "en": "Composite (reference) types store a reference, so copying duplicates the reference, leaving both variables pointing at the same data." }
+        },
+        {
+          "q": { "uz": "`2 + 3 * 4` ifodasining natijasi nechaga teng?", "en": "What is the result of the expression `2 + 3 * 4`?" },
+          "options": [ { "uz": "20", "en": "20" }, { "uz": "14", "en": "14" }, { "uz": "24", "en": "24" }, { "uz": "9", "en": "9" } ],
+          "correct": 1,
+          "explanation": { "uz": "Ko'paytirish qo'shishdan yuqori ustuvorlikka ega, shuning uchun avval 3*4=12 hisoblanadi, so'ng 2+12=14 bo'ladi.", "en": "Multiplication has higher precedence than addition, so 3*4=12 is computed first, then 2+12=14." }
+        },
+        {
+          "q": { "uz": "`5 & 3` bitli AND amalining natijasi nechaga teng?", "en": "What is the result of the bitwise AND operation `5 & 3`?" },
+          "options": [ { "uz": "8", "en": "8" }, { "uz": "1", "en": "1" }, { "uz": "7", "en": "7" }, { "uz": "15", "en": "15" } ],
+          "correct": 1,
+          "explanation": { "uz": "5 = 0101, 3 = 0011 ikkilikda; ularning har bir bitini AND qilsak 0001 = 1 chiqadi.", "en": "5 = 0101 and 3 = 0011 in binary; ANDing each bit position gives 0001 = 1." }
         }
       ]
     },
@@ -296,6 +359,25 @@
         { "type": "callout", "variant": "warning", "title": { "uz": "Keng tarqalgan xatolar", "en": "Common mistakes" }, "text": {
           "uz": "Shartni `=` bilan yozish (`if age = 18`) — bu xato, kerakli operator `==`. Yana bir keng tarqalgan xato — `elif` zanjirida shartlarni noto'g'ri tartibda joylashtirish (yuqorida ko'rsatilganidek). Uchinchisi — har bir holatni alohida `if` bilan tekshirish, `elif`dan foydalanmaslik: bu nafaqat kodni sekinlashtiradi (barcha shartlar tekshiriladi), balki mantiqiy xatoga ham olib kelishi mumkin, chunki bir nechta blok bir vaqtda bajarilib qolishi mumkin.",
           "en": "Writing a condition with `=` instead of `==` (e.g., `if age = 18`) is a mistake. Another common error is ordering conditions incorrectly in an `elif` chain (as shown above). A third is using separate `if` statements for each case instead of `elif`: this not only slows code down (every condition gets checked) but can introduce logic bugs, since multiple blocks might end up running at once."
+        }},
+        { "type": "h3", "text": { "uz": "switch/case: ko'p tarmoqli tanlovga muqobil yozuv", "en": "switch/case: an alternative for multi-way branching" } },
+        { "type": "p", "text": {
+          "uz": "Ba'zan bitta o'zgaruvchini ko'plab aniq qiymatlar bilan solishtirish kerak bo'ladi (masalan, kun raqamiga qarab uning nomini aniqlash). Bunday holatda uzun `elif` zanjiri o'rniga ko'p tillar (C, Java, JavaScript va boshqalar) **switch/case** operatorini taklif qiladi — bu bitta o'zgaruvchini bir nechta aniq qiymat bilan tozaroq tarzda solishtirish imkonini beradi:",
+          "en": "Sometimes you need to compare one variable against many exact values (e.g., turning a day number into its name). Instead of a long `elif` chain, many languages (C, Java, JavaScript, and others) offer a **switch/case** statement — a cleaner way to compare one variable against several exact values:"
+        }},
+        { "type": "code", "code": "day = 3\n\nswitch (day) {\n  case 1:\n    print(\"Monday\")\n    break\n  case 2:\n    print(\"Tuesday\")\n    break\n  case 3:\n    print(\"Wednesday\")\n    break\n  default:\n    print(\"Unknown day\")\n}\n// Output: Wednesday" },
+        { "type": "p", "text": {
+          "uz": "Har bir `case` — solishtiriladigan aniq qiymat. `break` operatori joriy `case` bajarilgach, switch blokidan chiqishni ta'minlaydi. Agar `break` yozilmasa, bajarilish keyingi `case`ga ham \"o'tib ketadi\" (bu **fall-through** deb ataladi) — bu ko'pincha xatolikka olib keladigan, lekin ba'zan ataylab ishlatiladigan xususiyat. `default` bloki esa hech qanday `case` mos kelmaganda bajariladi — bu `else`ga o'xshaydi.",
+          "en": "Each `case` is one exact value to compare against. The `break` statement ensures execution exits the switch block after that case runs. Without `break`, execution \"falls through\" into the next case (called **fall-through**) — often a bug, but sometimes used deliberately. The `default` block runs when nothing matches — much like an `else`."
+        }},
+        { "type": "table", "headers": { "uz": ["Xususiyat", "switch/case", "if/elif zanjiri"], "en": ["Property", "switch/case", "if/elif chain"] }, "rows": [
+          { "uz": ["Solishtirish turi", "Faqat aniq tenglik (== qiymat)", "Istalgan mantiqiy shart (>, <, and, or va h.k.)"], "en": ["Comparison kind", "Only exact equality (== value)", "Any boolean condition (>, <, and, or, etc.)"] },
+          { "uz": ["O'qish qulayligi", "Ko'p aniq qiymat bo'lsa, tozaroq", "Murakkab shartlarda moslashuvchan"], "en": ["Readability", "Cleaner with many exact values", "More flexible for complex conditions"] },
+          { "uz": ["Xavfi", "break unutilsa fall-through", "Tartib noto'g'ri bo'lsa mantiqiy xato"], "en": ["Risk", "Forgotten break causes fall-through", "Wrong ordering causes logic bugs"] }
+        ]},
+        { "type": "callout", "variant": "note", "title": { "uz": "Diqqat", "en": "Note" }, "text": {
+          "uz": "Har bir til switch/case'ni bir xil qoidalar bilan amalga oshiravermaydi — masalan, Python tilining o'zida an'anaviy switch operatori yo'q (uning o'rniga `match/case` yoki `if/elif` ishlatiladi), JavaScript'da esa qat'iy (`===` uslubidagi) solishtirish qo'llaniladi.",
+          "en": "Not every language implements switch/case the same way — Python, for instance, has no traditional switch statement (it uses `match/case` or `if/elif` instead), while JavaScript performs a strict (`===`-style) comparison."
         }}
       ],
       "keyTerms": [
@@ -303,12 +385,15 @@
         { "term": { "uz": "elif / else if", "en": "elif / else if" }, "definition": { "uz": "Avvalgi shart False bo'lganda tekshiriladigan qo'shimcha shart.", "en": "An additional condition checked only when the preceding condition was False." } },
         { "term": { "uz": "Mantiqiy operatorlar", "en": "Logical operators" }, "definition": { "uz": "`and`, `or`, `not` kabi shartlarni birlashtiruvchi yoki teskarisiga o'zgartiruvchi operatorlar.", "en": "Operators like `and`, `or`, `not` that combine or invert conditions." } },
         { "term": { "uz": "Truthy/falsy", "en": "Truthy/falsy" }, "definition": { "uz": "Boolean bo'lmagan qiymatning shart tekshirilganda True yoki False sifatida talqin qilinishi.", "en": "How a non-boolean value is interpreted as True or False when evaluated in a condition." } },
-        { "term": { "uz": "Ichma-ich shartlar (nested conditionals)", "en": "Nested conditionals" }, "definition": { "uz": "Bir shart blokining ichida joylashgan boshqa shart bloki.", "en": "A conditional block placed inside another conditional block." } }
+        { "term": { "uz": "Ichma-ich shartlar (nested conditionals)", "en": "Nested conditionals" }, "definition": { "uz": "Bir shart blokining ichida joylashgan boshqa shart bloki.", "en": "A conditional block placed inside another conditional block." } },
+        { "term": { "uz": "switch/case", "en": "switch/case" }, "definition": { "uz": "Bitta o'zgaruvchini bir nechta aniq qiymat bilan solishtirib, mos case blokini bajaruvchi ko'p tarmoqli operator.", "en": "A multi-way branching statement that compares one variable against several exact values and runs the matching case block." } },
+        { "term": { "uz": "Fall-through", "en": "Fall-through" }, "definition": { "uz": "switch blokida break yozilmaganda, bajarilishning keyingi case ga ham o'tib ketishi.", "en": "In a switch block, execution continuing into the next case when a break is missing." } }
       ],
       "exercises": [
         { "prompt": { "uz": "Foydalanuvchidan yosh qabul qilib, uni \"bola\" (0-12), \"o'smir\" (13-17) yoki \"kattalar\" (18+) toifalaridan biriga ajratuvchi elif zanjirini yozing.", "en": "Write an elif chain that takes an age and classifies it as \"child\" (0-12), \"teen\" (13-17), or \"adult\" (18+)." }, "hint": { "uz": "Shartlarni eng tor holatdan boshlang.", "en": "Start from the narrowest condition." } },
         { "prompt": { "uz": "Ikki mantiqiy o'zgaruvchi (`is_raining`, `has_umbrella`) yordamida \"tashqariga chiqish xavfsizmi\" degan mantiqni `and`/`or`/`not` bilan yozing.", "en": "Using two boolean variables (`is_raining`, `has_umbrella`), write the logic for \"is it safe to go outside\" using `and`/`or`/`not`." } },
-        { "prompt": { "uz": "`if count:` va `if count is not None:` bir xil natija bermaydigan bitta konkret misol keltiring.", "en": "Give one concrete example where `if count:` and `if count is not None:` give different results." } }
+        { "prompt": { "uz": "`if count:` va `if count is not None:` bir xil natija bermaydigan bitta konkret misol keltiring.", "en": "Give one concrete example where `if count:` and `if count is not None:` give different results." } },
+        { "prompt": { "uz": "Oy raqamini (1-12) qabul qilib, fasl nomini (qish, bahor, yoz, kuz) qaytaruvchi switch/case operatorini yozing.", "en": "Write a switch/case statement that takes a month number (1-12) and returns its season (winter, spring, summer, fall)." } }
       ],
       "quiz": [
         {
@@ -349,6 +434,28 @@
           ],
           "correct": 1,
           "explanation": { "uz": "Ko'pgina tillarda bo'sh ro'yxat, bo'sh satr va 0 kabi qiymatlar falsy hisoblanadi, ya'ni shart ostida False sifatida talqin qilinadi.", "en": "In most languages, an empty list, empty string, and 0 are considered falsy — they're interpreted as False in a condition." }
+        },
+        {
+          "q": { "uz": "switch operatorida bir `case` dan keyin `break` yozilmasa, nima yuz beradi?", "en": "In a switch statement, what happens if a `break` is missing after a `case`?" },
+          "options": [
+            { "uz": "Dastur xato beradi va to'xtaydi", "en": "The program errors and stops" },
+            { "uz": "Bajarilish keyingi case blokiga ham o'tib ketadi (fall-through)", "en": "Execution falls through into the next case block" },
+            { "uz": "Faqat default bloki bajariladi", "en": "Only the default block runs" },
+            { "uz": "Hech qanday case bajarilmaydi", "en": "No case block runs at all" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "break yozilmasa, switch avtomatik ravishda undan keyingi case blokini ham bajarib davom etadi — bu fall-through deb ataladi.", "en": "Without a break, the switch keeps executing into the following case block as well — this is called fall-through." }
+        },
+        {
+          "q": { "uz": "switch/case elif zanjiridan qaysi jihati bilan farqlanadi?", "en": "How does switch/case differ from an elif chain?" },
+          "options": [
+            { "uz": "switch faqat mantiqiy (True/False) qiymatlarni tekshiradi", "en": "switch only checks boolean (True/False) values" },
+            { "uz": "switch bitta o'zgaruvchini faqat aniq qiymatlar bilan solishtiradi, elif esa istalgan mantiqiy shartni tekshirishi mumkin", "en": "switch compares one variable only against exact values, while elif can check any boolean condition" },
+            { "uz": "Ular aynan bir xil, faqat nomi boshqacha", "en": "They are exactly the same, just named differently" },
+            { "uz": "elif faqat sonlar bilan ishlaydi", "en": "elif only works with numbers" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "switch bitta ifodani aniq qiymatlar ro'yxati bilan solishtirishga mo'ljallangan, elif esa `>`, `<`, `and`, `or` kabi istalgan murakkab shartni tekshira oladi.", "en": "switch is built to compare one expression against a list of exact values, while elif can test any complex condition using `>`, `<`, `and`, `or`, and so on." }
         }
       ]
     },
@@ -508,6 +615,20 @@
         { "type": "h4", "text": { "uz": "Standart parametr qiymatlari", "en": "Default parameter values" } },
         { "type": "p", "text": { "uz": "Ko'p tillarda parametrga standart (default) qiymat berish mumkin — agar argument berilmasa, o'sha standart qiymat ishlatiladi:", "en": "Many languages let you give a parameter a default value — used automatically if no argument is supplied:" } },
         { "type": "code", "code": "def greet(name=\"Guest\"):\n    print(\"Hello, \" + name)\n\ngreet()          # Output: Hello, Guest\ngreet(\"Layla\")   # Output: Hello, Layla" },
+        { "type": "h3", "text": { "uz": "Yopilishlar (closures): funksiya o'z atrofini qanday \"eslab qoladi\"", "en": "Closures: how a function \"remembers\" its environment" } },
+        { "type": "p", "text": {
+          "uz": "Ba'zi tillarda funksiya ichida boshqa funksiya yaratish mumkin (**ichki funksiya**, nested function). Qiziq joyi shundaki, agar ichki funksiya tashqi funksiyaning lokal o'zgaruvchisidan foydalansa va uni chaqiruvchiga qaytarib bersa, ichki funksiya o'sha o'zgaruvchini **eslab qoladi** — hatto tashqi funksiya allaqachon tugab, odatiy holda uning lokal o'zgaruvchilari yo'qolishi kerak bo'lsa ham. Bu hodisa **yopilish (closure)** deb ataladi.",
+          "en": "In many languages you can define a function inside another function (a **nested function**). The interesting part: if that inner function uses a local variable from the outer function and gets returned to the caller, the inner function **remembers** that variable — even after the outer function has already finished and its local variables would normally be gone. This is called a **closure**."
+        }},
+        { "type": "code", "code": "def make_counter():\n    count = 0              # local variable of make_counter\n\n    def increment():\n        nonlocal count      # refer to the enclosing variable, not a new local one\n        count = count + 1\n        return count\n\n    return increment       # returns the inner function itself\n\ncounter = make_counter()\nprint(counter())   # 1\nprint(counter())   # 2\nprint(counter())   # 3 -- \"count\" was remembered between calls" },
+        { "type": "p", "text": {
+          "uz": "Bu yerda `increment` funksiyasi `make_counter` tugagandan keyin ham `count` o'zgaruvchisiga \"ega chiqib qoladi\" — bu o'zgaruvchi endi oddiy lokal o'zgaruvchi emas, balki `increment` funksiyasi bilan birga saqlanadigan **yopilgan holat**ga aylanadi. Har bir `make_counter()` chaqiruvi **mustaqil** hisoblagich yaratadi, chunki har birining o'z `count` nusxasi bor.",
+          "en": "Here, `increment` keeps a hold on `count` even after `make_counter` has finished — that variable is no longer an ordinary local variable, it becomes **closed-over state** carried along with the `increment` function. Each call to `make_counter()` creates an **independent** counter, since each has its own copy of `count`."
+        }},
+        { "type": "callout", "variant": "tip", "title": { "uz": "Qayerda foydali", "en": "Where this is useful" }, "text": {
+          "uz": "Yopilishlar hisoblagichlar, tugma bosilganda ishga tushadigan (callback) funksiyalar, va bir marta sozlanib keyin ko'p marta ishlatiladigan \"factory\" funksiyalar (masalan, `multiply_by(3)`) yaratishda keng qo'llaniladi. Ular global o'zgaruvchilardan foydalanmasdan holatni saqlashning toza usulini beradi.",
+          "en": "Closures are widely used for counters, callback functions triggered by an event, and functions configured once and reused many times (like a \"factory\" function such as `multiply_by(3)`). They give a clean way to retain state without resorting to global variables."
+        }},
         { "type": "callout", "variant": "note", "title": { "uz": "Kelgusi mavzuga ko'prik", "en": "A bridge to what's next" }, "text": {
           "uz": "Funksiya o'zining ichida o'zini chaqirishi ham mumkin — bu **rekursiya** deb ataladi va ushbu modulning oxirgi darsida batafsil ko'rib chiqiladi.",
           "en": "A function can even call itself from within its own body — this is called **recursion**, and it's covered in depth in the final lesson of this module."
@@ -519,12 +640,14 @@
         { "term": { "uz": "Argument", "en": "Argument" }, "definition": { "uz": "Funksiya chaqirilganda parametrga beriladigan haqiqiy qiymat.", "en": "The actual value supplied for a parameter when a function is called." } },
         { "term": { "uz": "Scope (sohasi)", "en": "Scope" }, "definition": { "uz": "O'zgaruvchining kodning qaysi qismida murojaat qilinishi mumkinligini belgilovchi qoida.", "en": "The rule determining which parts of the code can access a given variable." } },
         { "term": { "uz": "Sof funksiya", "en": "Pure function" }, "definition": { "uz": "Faqat argumentlariga bog'liq natija qaytaradigan, yon ta'sirsiz funksiya.", "en": "A function whose output depends only on its arguments and that has no side effects." } },
-        { "term": { "uz": "Yon ta'sir (side effect)", "en": "Side effect" }, "definition": { "uz": "Funksiyaning qaytarilgan qiymatdan tashqari dasturning boshqa qismiga ta'sir qilishi (masalan, global o'zgaruvchini o'zgartirish).", "en": "Any effect a function has beyond its return value, such as modifying a global variable." } }
+        { "term": { "uz": "Yon ta'sir (side effect)", "en": "Side effect" }, "definition": { "uz": "Funksiyaning qaytarilgan qiymatdan tashqari dasturning boshqa qismiga ta'sir qilishi (masalan, global o'zgaruvchini o'zgartirish).", "en": "Any effect a function has beyond its return value, such as modifying a global variable." } },
+        { "term": { "uz": "Yopilish (closure)", "en": "Closure" }, "definition": { "uz": "Ichki funksiyaning tashqi funksiyadan qolgan o'zgaruvchini, tashqi funksiya tugaganidan keyin ham \"eslab qolishi\" hodisasi.", "en": "The phenomenon where a nested function retains access to a variable from its enclosing function, even after that outer function has finished executing." } }
       ],
       "exercises": [
         { "prompt": { "uz": "Ikki sonni qabul qilib, ularning o'rtachasini qaytaradigan funksiya yozing.", "en": "Write a function that takes two numbers and returns their average." } },
         { "prompt": { "uz": "Standart qiymatga ega bitta parametrli funksiya yozing va uni argumentsiz hamda argument bilan ikki marta chaqiring.", "en": "Write a function with one parameter that has a default value, and call it once with and once without an argument." } },
-        { "prompt": { "uz": "Sof funksiya va yon ta'sirga ega funksiyaga har biriga bittadan misol yozing, farqini izohlab bering.", "en": "Write one example of a pure function and one with a side effect, and explain the difference." }, "hint": { "uz": "Yon ta'sirli funksiya, masalan, global o'zgaruvchini o'zgartirishi yoki ekranga chop etishi mumkin.", "en": "A function with a side effect might modify a global variable or print to the screen." } }
+        { "prompt": { "uz": "Sof funksiya va yon ta'sirga ega funksiyaga har biriga bittadan misol yozing, farqini izohlab bering.", "en": "Write one example of a pure function and one with a side effect, and explain the difference." }, "hint": { "uz": "Yon ta'sirli funksiya, masalan, global o'zgaruvchini o'zgartirishi yoki ekranga chop etishi mumkin.", "en": "A function with a side effect might modify a global variable or print to the screen." } },
+        { "prompt": { "uz": "`make_counter` misoliga o'xshab, har chaqirilganda hisobni pasaytiradigan (`decrement`) yopilish yozing.", "en": "Following the `make_counter` example, write a closure that decrements a count each time it's called." } }
       ],
       "quiz": [
         {
@@ -570,6 +693,17 @@
           ],
           "correct": 1,
           "explanation": { "uz": "Qaytarilgan qiymatdan tashqari, funksiyaning dastur holatiga har qanday ta'siri yon ta'sir (side effect) deb ataladi.", "en": "Any effect a function has on program state beyond its return value is called a side effect." }
+        },
+        {
+          "q": { "uz": "`make_counter()` ikki marta alohida chaqirilsa (`c1 = make_counter()` va `c2 = make_counter()`), nima yuz beradi?", "en": "If `make_counter()` is called twice separately (`c1 = make_counter()` and `c2 = make_counter()`), what happens?" },
+          "options": [
+            { "uz": "c1 va c2 bitta umumiy hisobni bo'lishadi", "en": "c1 and c2 share one common count" },
+            { "uz": "c1 va c2 har biri o'zining mustaqil `count` nusxasiga ega bo'ladi", "en": "c1 and c2 each get their own independent copy of `count`" },
+            { "uz": "Ikkinchi chaqiruv xato beradi", "en": "The second call raises an error" },
+            { "uz": "count avtomatik ravishda global o'zgaruvchiga aylanadi", "en": "count automatically becomes a global variable" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "Har bir make_counter() chaqiruvi yopilishning yangi, mustaqil nusxasini yaratadi, shuning uchun c1 va c2 bir-biriga ta'sir qilmaydigan alohida `count`larga ega bo'ladi.", "en": "Each call to make_counter() creates a new, independent closure instance, so c1 and c2 have separate `count` values that don't affect each other." }
         }
       ]
     },
@@ -763,6 +897,22 @@
         { "type": "callout", "variant": "warning", "title": { "uz": "Keng tarqalgan xatolar", "en": "Common mistakes" }, "text": {
           "uz": "Bazaviy holatni butunlay unutish yoki uni hech qachon yetib bo'lmaydigan qilib yozish (masalan, `n - 1` o'rniga xato bilan `n + 1` yozish) — bu cheksiz rekursiyaga va stack overflow'ga olib keladi. Yana bir xato — Fibonachchi misolidagidek, samarasiz rekursiyani hech qanday optimallashtirmasdan katta kirishlar uchun ishlatish.",
           "en": "Forgetting the base case entirely, or writing it so it's never actually reached (e.g., mistakenly writing `n + 1` instead of `n - 1`) leads to infinite recursion and a stack overflow. Another mistake is using an inefficient recursive approach — like the naive Fibonacci above — on large inputs without any optimization."
+        }},
+        { "type": "h3", "text": { "uz": "Boshqa rekursiya turlari: bosh, daraxt va o'zaro (mutual) rekursiya", "en": "Other recursion patterns: head, tree, and mutual recursion" } },
+        { "type": "p", "text": {
+          "uz": "Quyruq rekursiyadan tashqari, rekursiyaning yana bir necha muhim turi bor. **Bosh rekursiya (head recursion)**da rekursiv chaqiruv funksiyaning **birinchi** amali bo'ladi — ya'ni avval eng chuqur chaqiruvga yetib borilib, keyin natijalar orqaga qaytishda ishlov beriladi. **Daraxt rekursiyasi (tree recursion)**da funksiya bitta chaqiruv ichida **bir nechta** marta o'zini chaqiradi — Fibonachchi misoli aynan shunday, chunki `fib(n-1)` va `fib(n-2)` ikkalasi ham chaqiriladi va chaqiruvlar daraxt shaklida tarqaladi. **O'zaro (mutual/indirect) rekursiya**da esa funksiya o'zini emas, balki boshqa funksiyani chaqiradi, u esa o'z navbatida birinchisini qaytadan chaqiradi:",
+          "en": "Beyond tail recursion, there are a few other important recursion patterns. In **head recursion**, the recursive call is the **first** operation in the function — so execution first dives all the way down before any work happens on the way back up. In **tree recursion**, a function calls itself **more than once** within a single call — the Fibonacci example above is exactly this, since both `fib(n-1)` and `fib(n-2)` are called, branching out like a tree. In **mutual (indirect) recursion**, a function doesn't call itself directly — instead it calls a different function, which in turn calls the first one again:"
+        }},
+        { "type": "code", "code": "def is_even(n):\n    if n == 0:\n        return True\n    return is_odd(n - 1)      # calls a different function\n\ndef is_odd(n):\n    if n == 0:\n        return False\n    return is_even(n - 1)     # calls back the first one\n\nis_even(4)   # True -- is_even(4) -> is_odd(3) -> is_even(2) -> is_odd(1) -> is_even(0) -> True" },
+        { "type": "h4", "text": { "uz": "Memoizatsiya: takroriy hisoblarni keshlash", "en": "Memoization: caching repeated computations" } },
+        { "type": "p", "text": {
+          "uz": "Naiv Fibonachchi misolida ko'rganimizdek, ba'zi rekursiv yechimlar bir xil pastki masalani bir necha marta qayta hisoblaydi. **Memoizatsiya** — bu allaqachon hisoblangan natijalarni (masalan, lug'at ichida) saqlab qo'yib, xuddi shu argument bilan funksiya qayta chaqirilganda hisoblash o'rniga saqlangan natijani qaytarish texnikasi:",
+          "en": "As we saw with the naive Fibonacci example, some recursive solutions recompute the same subproblem many times over. **Memoization** is the technique of caching results that have already been computed (say, in a dictionary), and returning the cached result instead of recomputing whenever the function is called again with the same argument:"
+        }},
+        { "type": "code", "code": "cache = {}\n\ndef fib_memo(n):\n    if n in cache:\n        return cache[n]           # already computed -- reuse it\n    if n <= 1:\n        result = n\n    else:\n        result = fib_memo(n - 1) + fib_memo(n - 2)\n    cache[n] = result              # store before returning\n    return result\n\nfib_memo(30)   # fast: each value computed only once, not exponentially many times" },
+        { "type": "p", "text": {
+          "uz": "Memoizatsiya rekursiyaning tabiiy soddaligini saqlab qolgan holda, uning eng katta kamchiligi — takroriy hisoblashni — bartaraf etadi. Bu g'oya keyinroq \"dinamik dasturlash\" mavzusida yanada chuqurroq o'rganiladi.",
+          "en": "Memoization keeps recursion's natural simplicity while eliminating its biggest weakness — repeated computation. This idea is explored in much more depth later under \"dynamic programming.\""
         }}
       ],
       "keyTerms": [
@@ -771,12 +921,16 @@
         { "term": { "uz": "Rekursiv holat", "en": "Recursive case" }, "definition": { "uz": "Funksiyaning o'zini kichikroq masala bilan qayta chaqiradigan qismi.", "en": "The part of a function where it calls itself with a smaller version of the problem." } },
         { "term": { "uz": "Chaqiruvlar steki", "en": "Call stack" }, "definition": { "uz": "Har bir faol funksiya chaqiruvining ma'lumotlarini saqlaydigan xotira tuzilmasi.", "en": "The memory structure holding data for each active function call." } },
         { "term": { "uz": "Stack overflow", "en": "Stack overflow" }, "definition": { "uz": "Chaqiruvlar steki to'lib toshishi natijasida yuzaga keladigan xato, odatda cheksiz rekursiya sababli.", "en": "An error caused by the call stack filling up, typically due to infinite recursion." } },
-        { "term": { "uz": "Quyruq rekursiya", "en": "Tail recursion" }, "definition": { "uz": "Rekursiv chaqiruv funksiyaning eng oxirgi amali bo'lgan holat, ba'zi tillarda optimallashtirilishi mumkin.", "en": "A recursive call that is the very last operation in a function, which some languages can optimize." } }
+        { "term": { "uz": "Quyruq rekursiya", "en": "Tail recursion" }, "definition": { "uz": "Rekursiv chaqiruv funksiyaning eng oxirgi amali bo'lgan holat, ba'zi tillarda optimallashtirilishi mumkin.", "en": "A recursive call that is the very last operation in a function, which some languages can optimize." } },
+        { "term": { "uz": "Daraxt rekursiyasi", "en": "Tree recursion" }, "definition": { "uz": "Funksiya bitta chaqiruv ichida o'zini bir nechta marta chaqiradigan rekursiya turi (masalan, naiv Fibonachchi).", "en": "A recursion pattern where a function calls itself more than once within a single call (e.g., naive Fibonacci)." } },
+        { "term": { "uz": "O'zaro (mutual) rekursiya", "en": "Mutual recursion" }, "definition": { "uz": "Ikki yoki undan ortiq funksiya bir-birini navbat bilan chaqirib, rekursiyani hosil qilishi.", "en": "Two or more functions calling one another in turn, together forming a recursive cycle." } },
+        { "term": { "uz": "Memoizatsiya", "en": "Memoization" }, "definition": { "uz": "Allaqachon hisoblangan natijalarni saqlab, xuddi shu argumentlar bilan qayta hisoblashning oldini oluvchi optimallashtirish texnikasi.", "en": "An optimization technique that caches already-computed results to avoid recomputing them for the same arguments." } }
       ],
       "exercises": [
         { "prompt": { "uz": "Berilgan sonning barcha raqamlari yig'indisini hisoblovchi rekursiv funksiya yozing (masalan, 123 -> 1+2+3 = 6).", "en": "Write a recursive function that sums the digits of a given number (e.g., 123 -> 1+2+3 = 6)." }, "hint": { "uz": "Bazaviy holat: bir xonali son o'zi bilan teng.", "en": "Base case: a single-digit number equals itself." } },
         { "prompt": { "uz": "Ro'yxatdagi barcha elementlarning yig'indisini rekursiya orqali hisoblovchi funksiya yozing va uni tsikl bilan yozilgan versiyasi bilan solishtiring.", "en": "Write a function that sums all elements of a list using recursion, and compare it to a loop-based version." } },
-        { "prompt": { "uz": "fib(6) uchun rekursiv chaqiruvlar daraxtini qo'lda chizib, nechta marta fib(2) chaqirilishini sanang.", "en": "Draw the recursive call tree for fib(6) by hand and count how many times fib(2) gets called." } }
+        { "prompt": { "uz": "fib(6) uchun rekursiv chaqiruvlar daraxtini qo'lda chizib, nechta marta fib(2) chaqirilishini sanang.", "en": "Draw the recursive call tree for fib(6) by hand and count how many times fib(2) gets called." } },
+        { "prompt": { "uz": "Memoizatsiyalangan `fib_memo` funksiyasi n=30 uchun naiv `fib` funksiyasiga qaraganda nima uchun ancha tezroq ishlashini tushuntiring.", "en": "Explain why the memoized `fib_memo` function runs far faster than the naive `fib` function for n=30." } }
       ],
       "quiz": [
         {
@@ -822,6 +976,28 @@
           ],
           "correct": 1,
           "explanation": { "uz": "fib(n-1) va fib(n-2) chaqiruvlari bir-biriga mos keluvchi ko'p kichik pastki masalalarni bir necha marta qayta hisoblaydi, bu esa n oshgani sayin bajariladigan amallar sonini eksponensial ravishda oshiradi.", "en": "The calls to fib(n-1) and fib(n-2) recompute many overlapping subproblems repeatedly, causing the number of operations to grow exponentially as n increases." }
+        },
+        {
+          "q": { "uz": "is_even va is_odd funksiyalari bir-birini navbat bilan chaqirishi qanday rekursiya turiga misol bo'ladi?", "en": "The is_even and is_odd functions calling each other in turn is an example of which recursion type?" },
+          "options": [
+            { "uz": "Quyruq rekursiya", "en": "Tail recursion" },
+            { "uz": "O'zaro (mutual) rekursiya", "en": "Mutual recursion" },
+            { "uz": "Daraxt rekursiyasi", "en": "Tree recursion" },
+            { "uz": "Bu rekursiya emas", "en": "This is not recursion at all" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "Ikki funksiya bir-birini navbat bilan chaqirib, birgalikda rekursiv tsikl hosil qilishi o'zaro (mutual/indirect) rekursiya deb ataladi.", "en": "Two functions calling one another in turn, together forming a recursive cycle, is called mutual (indirect) recursion." }
+        },
+        {
+          "q": { "uz": "Memoizatsiyaning asosiy maqsadi nima?", "en": "What is the main purpose of memoization?" },
+          "options": [
+            { "uz": "Bazaviy holatni butunlay olib tashlash", "en": "To remove the base case entirely" },
+            { "uz": "Allaqachon hisoblangan natijalarni saqlab, ularni qayta hisoblashning oldini olish", "en": "To cache already-computed results and avoid recomputing them" },
+            { "uz": "Rekursiyani tsiklga avtomatik aylantirish", "en": "To automatically convert recursion into a loop" },
+            { "uz": "Dasturni sekinlashtirish", "en": "To slow the program down" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "Memoizatsiya bir xil argumentlar bilan qilingan hisob-kitob natijasini keshda saqlab, keyingi chaqiruvlarda qayta hisoblash o'rniga o'sha natijani qaytaradi.", "en": "Memoization caches the result computed for a given set of arguments and returns that cached result on later calls instead of recomputing it." }
         }
       ]
     }
