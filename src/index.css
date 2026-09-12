@@ -90,12 +90,15 @@ a:hover{text-decoration:underline;}
   font-weight:700;
   font-size:1.05rem;
   padding:6px 8px 18px;
+  color:var(--text);
+  text-decoration:none;
+  border-radius:8px;
 }
+.brand:hover{text-decoration:none;opacity:.85;}
 .brand .logo{
   width:34px;height:34px;border-radius:9px;
-  background:linear-gradient(135deg,var(--accent),#8a5cf6);
-  display:flex;align-items:center;justify-content:center;
-  color:#fff;font-size:1.1rem;
+  flex:0 0 34px;
+  box-shadow:var(--shadow);
 }
 .nav-module{margin-bottom:6px;}
 .nav-module-btn{

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { useLocation, useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useApp } from '../context/AppContext'
 import { t } from '../data/ui'
 
@@ -43,10 +43,10 @@ export default function Sidebar({
 
   return (
     <aside className={`sidebar${mobileOpen ? ' mobile-open' : ''}${desktopCollapsed ? ' desktop-collapsed' : ''}`}>
-      <div className="brand">
-        <span className="logo">CS</span>
+      <Link to="/" className="brand" onClick={() => onNavigate?.()}>
+        <img className="logo" src="/favicon.svg" alt="" width={34} height={34} />
         <span>{t(lang, 'siteName')}</span>
-      </div>
+      </Link>
       <div className="nav-scroll">
         {modules.map((m) => {
           const isOpen = !!openModules[m.id]
