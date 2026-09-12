@@ -2,7 +2,15 @@ import { useEffect, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useApp } from '../context/AppContext'
 
-export default function Sidebar({ open, onNavigate }: { open: boolean; onNavigate?: () => void }) {
+export default function Sidebar({
+  mobileOpen,
+  desktopCollapsed,
+  onNavigate,
+}: {
+  mobileOpen: boolean
+  desktopCollapsed: boolean
+  onNavigate?: () => void
+}) {
   const { lang, modules, isDone, moduleProgress } = useApp()
   const location = useLocation()
   const navigate = useNavigate()
@@ -33,7 +41,7 @@ export default function Sidebar({ open, onNavigate }: { open: boolean; onNavigat
   }
 
   return (
-    <aside className={`sidebar${open ? ' open' : ''}`}>
+    <aside className={`sidebar${mobileOpen ? ' mobile-open' : ''}${desktopCollapsed ? ' desktop-collapsed' : ''}`}>
       <div className="brand">
         <span className="logo">CS</span>
         <span>CS Akademiya</span>

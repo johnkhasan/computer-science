@@ -2,22 +2,42 @@ import {
   createContext,
   useCallback,
   useContext,
+  useEffect,
   useMemo,
   useState,
   type ReactNode,
 } from 'react'
 import { getModulesIndex } from '../data/modules'
-import type { Lang, LastVisited, LessonRef, ModuleIndexEntry } from '../types'
+import type { Lang, LastVisited, LessonRef, ModuleIndexEntry, Theme } from '../types'
 
 const STORAGE_LANG = 'cs_lang'
 const STORAGE_PROGRESS = 'cs_progress'
 const STORAGE_LAST = 'cs_last'
+const STORAGE_THEME = 'cs_theme'
+const STORAGE_SIDEBAR = 'cs_sidebar_collapsed'
 
 function readLang(): Lang {
   try {
     return localStorage.getItem(STORAGE_LANG) === 'en' ? 'en' : 'uz'
   } catch {
     return 'uz'
+  }
+}
+
+function readTheme(): Theme {
+  try {
+    const v = localStorage.getItem(STORAGE_THEME)
+    return v === 'light' || v === 'dark' ? v : 'system'
+  } catch {
+    return 'system'
+  }
+}
+
+function readSidebarCollapsed(): boolean {
+  try {
+    return localStorage.getItem(STORAGE_SIDEBAR) === '1'
+  } catch {
+    return false
   }
 }
 
@@ -40,6 +60,10 @@ function readLast(): LastVisited | null {
 interface AppContextValue {
   lang: Lang
   setLang: (lang: Lang) => void
+  theme: Theme
+  setTheme: (theme: Theme) => void
+  sidebarCollapsed: boolean
+  toggleSidebarCollapsed: () => void
   modules: ModuleIndexEntry[]
   getModule: (id: string) => ModuleIndexEntry | undefined
   getLessonRef: (moduleId: string, lessonId: string) => { module: ModuleIndexEntry; lesson: LessonRef } | null
@@ -56,6 +80,8 @@ const AppContext = createContext<AppContextValue | null>(null)
 
 export function AppProvider({ children }: { children: ReactNode }) {
   const [lang, setLangState] = useState<Lang>(readLang)
+  const [theme, setThemeState] = useState<Theme>(readTheme)
+  const [sidebarCollapsed, setSidebarCollapsed] = useState<boolean>(readSidebarCollapsed)
   const [progress, setProgressState] = useState<Record<string, true>>(readProgress)
   const [last, setLastState] = useState<LastVisited | null>(readLast)
 
@@ -68,6 +94,33 @@ export function AppProvider({ children }: { children: ReactNode }) {
     } catch {
       /* ignore quota / privacy-mode errors */
     }
+  }, [])
+
+  const setTheme = useCallback((th: Theme) => {
+    setThemeState(th)
+    try {
+      localStorage.setItem(STORAGE_THEME, th)
+    } catch {
+      /* ignore */
+    }
+  }, [])
+
+  useEffect(() => {
+    const root = document.documentElement
+    if (theme === 'light' || theme === 'dark') root.setAttribute('data-theme', theme)
+    else root.removeAttribute('data-theme')
+  }, [theme])
+
+  const toggleSidebarCollapsed = useCallback(() => {
+    setSidebarCollapsed((prev) => {
+      const next = !prev
+      try {
+        localStorage.setItem(STORAGE_SIDEBAR, next ? '1' : '0')
+      } catch {
+        /* ignore */
+      }
+      return next
+    })
   }, [])
 
   const setDone = useCallback((lessonId: string, value: boolean) => {
@@ -134,6 +187,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
     () => ({
       lang,
       setLang,
+      theme,
+      setTheme,
+      sidebarCollapsed,
+      toggleSidebarCollapsed,
       modules,
       getModule,
       getLessonRef,
@@ -145,7 +202,24 @@ export function AppProvider({ children }: { children: ReactNode }) {
       moduleProgress,
       overallProgress,
     }),
-    [lang, setLang, modules, getModule, getLessonRef, progress, isDone, setDone, last, setLast, moduleProgress, overallProgress],
+    [
+      lang,
+      setLang,
+      theme,
+      setTheme,
+      sidebarCollapsed,
+      toggleSidebarCollapsed,
+      modules,
+      getModule,
+      getLessonRef,
+      progress,
+      isDone,
+      setDone,
+      last,
+      setLast,
+      moduleProgress,
+      overallProgress,
+    ],
   )
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>

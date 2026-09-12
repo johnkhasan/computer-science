@@ -75,6 +75,13 @@ a:hover{text-decoration:underline;}
   position:sticky;
   top:0;
   height:100vh;
+  transition:width .18s ease, flex-basis .18s ease, padding .18s ease, border-color .18s ease;
+}
+@media (min-width:881px){
+  .sidebar.desktop-collapsed{
+    width:0;flex-basis:0;padding-left:0;padding-right:0;
+    border-right-color:transparent;overflow:hidden;
+  }
 }
 .brand{
   display:flex;
@@ -164,19 +171,23 @@ a:hover{text-decoration:underline;}
 .progress-pill .bar{width:80px;height:6px;border-radius:99px;background:var(--border);overflow:hidden;}
 .progress-pill .bar > span{display:block;height:100%;background:var(--success);}
 
-.lang-toggle{
+.lang-toggle, .theme-toggle{
   display:flex;border:1px solid var(--border);border-radius:8px;overflow:hidden;
 }
-.lang-toggle button{
+.lang-toggle button, .theme-toggle button{
   border:none;background:var(--bg-elevated);color:var(--text-dim);
   padding:6px 12px;font-size:.8rem;font-weight:700;cursor:pointer;
 }
-.lang-toggle button.active{background:var(--accent);color:#fff;}
-.menu-btn{
-  display:none;
+.theme-toggle button{padding:6px 10px;font-size:.92rem;line-height:1;}
+.lang-toggle button.active, .theme-toggle button.active{background:var(--accent);color:#fff;}
+.menu-btn, .fullscreen-btn{
+  display:inline-flex;align-items:center;justify-content:center;
   background:none;border:1px solid var(--border);border-radius:8px;
   width:36px;height:36px;font-size:1.05rem;cursor:pointer;color:var(--text);
+  flex:0 0 auto;
 }
+.menu-btn:hover, .fullscreen-btn:hover{border-color:var(--accent);color:var(--accent);}
+.fullscreen-btn.active{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);}
 
 /* ---------- Main ---------- */
 .main{
@@ -401,11 +412,18 @@ a:hover{text-decoration:underline;}
     transition:transform .2s ease;
     box-shadow:0 0 0 rgba(0,0,0,0);
   }
-  .sidebar.open{transform:translateX(0);box-shadow:8px 0 24px rgba(0,0,0,.15);}
-  .menu-btn{display:inline-block;}
+  .sidebar.mobile-open{transform:translateX(0);box-shadow:8px 0 24px rgba(0,0,0,.15);}
   .overlay.show{
     display:block;position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:15;
   }
   .content{padding:20px 16px 60px;}
   .topbar{padding:10px 14px;}
+}
+@media (max-width:640px){
+  .progress-pill span:first-child{display:none;}
+  .progress-pill{padding:5px 8px;}
+  .topbar{gap:8px;}
+}
+@media (max-width:400px){
+  .progress-pill{display:none;}
 }

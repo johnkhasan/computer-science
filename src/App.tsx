@@ -6,21 +6,34 @@ import HomePage from './pages/HomePage'
 import ModulePage from './pages/ModulePage'
 import LessonPage from './pages/LessonPage'
 import NotFoundPage from './pages/NotFoundPage'
+import { useApp } from './context/AppContext'
+
+const MOBILE_BREAKPOINT = 880
 
 export default function App() {
-  const [sidebarOpen, setSidebarOpen] = useState(false)
+  const [mobileOpen, setMobileOpen] = useState(false)
+  const { sidebarCollapsed, toggleSidebarCollapsed } = useApp()
   const location = useLocation()
 
   useEffect(() => {
-    setSidebarOpen(false)
+    setMobileOpen(false)
   }, [location.pathname])
+
+  const handleMenuClick = () => {
+    if (window.innerWidth <= MOBILE_BREAKPOINT) setMobileOpen((s) => !s)
+    else toggleSidebarCollapsed()
+  }
 
   return (
     <div className="app-shell">
-      <Sidebar open={sidebarOpen} onNavigate={() => setSidebarOpen(false)} />
-      <div className={`overlay${sidebarOpen ? ' show' : ''}`} onClick={() => setSidebarOpen(false)}></div>
+      <Sidebar
+        mobileOpen={mobileOpen}
+        desktopCollapsed={sidebarCollapsed}
+        onNavigate={() => setMobileOpen(false)}
+      />
+      <div className={`overlay${mobileOpen ? ' show' : ''}`} onClick={() => setMobileOpen(false)}></div>
       <div className="main">
-        <Topbar onMenuClick={() => setSidebarOpen((s) => !s)} />
+        <Topbar onMenuClick={handleMenuClick} />
         <main id="content" className="content">
           <Routes>
             <Route path="/" element={<HomePage />} />

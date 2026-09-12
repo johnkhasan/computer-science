@@ -1,5 +1,7 @@
 export type Lang = 'uz' | 'en'
 
+export type Theme = 'system' | 'light' | 'dark'
+
 export type LocalizedText = Record<Lang, string>
 
 export interface ParagraphBlock {
