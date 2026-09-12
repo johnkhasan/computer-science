@@ -1,0 +1,440 @@
+{
+  "id": "bits-encoding",
+  "order": 1.5,
+  "icon": "🔡",
+  "title": { "uz": "Bitlar, sonlar va kodlash", "en": "Bits, Numbers & Encoding" },
+  "description": {
+    "uz": "roadmap.sh CS o'quv rejasidagi past darajali (low-level) mavzularni chuqur o'rganamiz: sonlar qanday bit darajasida saqlanadi (IEEE 754 suzuvchi nuqta formati, baytlar tartibi/endianness), bitlar ustida amallar (bitwise operatorlar) va matnning bayt darajasida kodlanishi (UTF-8).",
+    "en": "A deep dive into the low-level number-representation and encoding topics from the roadmap.sh CS curriculum: how numbers are actually stored at the bit level (IEEE 754 floating point, byte ordering/endianness), bitwise operators, and how text is encoded at the byte level (UTF-8)."
+  },
+  "lessons": [
+    {
+      "id": "bits-encoding-01-floating-point",
+      "title": { "uz": "Suzuvchi nuqta sonlari (IEEE 754)", "en": "Floating-Point Representation (IEEE 754)" },
+      "summary": {
+        "uz": "Kasr sonlar kompyuter xotirasida qanday saqlanishini, IEEE 754 formatining bit tuzilishini va nima uchun 0.1 + 0.2 aniq 0.3 chiqmasligini real bit misollari orqali o'rganamiz.",
+        "en": "How fractional numbers are actually stored in memory, the bit-level structure of the IEEE 754 format, and why 0.1 + 0.2 doesn't equal exactly 0.3 — worked through real bit-pattern examples."
+      },
+      "blocks": [
+        { "type": "p", "text": {
+          "uz": "Butun sonlarni ikkilik sanoqda aniq ifodalash oson: 13 har doim aynan `1101` bo'ladi. Lekin kasr sonlar bilan vaziyat murakkabroq — 0.1 kabi oddiy o'nlik kasr ham ikkilik sanoqda **cheksiz takrorlanuvchi** ketma-ketlikka aylanadi (xuddi 1/3 o'nlikda 0.333... bo'lgani kabi). Kompyuter esa cheksiz bitni saqlay olmaydi, shuning uchun har doim **taqribiy (approximate)** qiymat bilan cheklanadi. Bu yaqinlashishni standart, tartibli tarzda amalga oshirish uchun **IEEE 754** standarti ishlatiladi — bugungi deyarli barcha dasturlash tillari (`float`, `double`) shu standartga amal qiladi.",
+          "en": "Whole numbers have an exact binary representation: 13 is always exactly `1101`. Fractions are trickier — even a simple decimal fraction like 0.1 becomes an **infinitely repeating** pattern in binary (the same way 1/3 becomes 0.333... in decimal). A computer can't store infinite bits, so it always settles for an **approximation**. The **IEEE 754** standard defines exactly how that approximation is done — nearly every language's `float` and `double` types follow it."
+        }},
+        { "type": "h3", "text": { "uz": "32-bitli format tuzilishi", "en": "The 32-bit format layout" } },
+        { "type": "p", "text": {
+          "uz": "Bir aniqlikdagi (single precision, `float`) 32-bit son uchta qismga bo'linadi: **ishora biti (sign)**, **daraja (exponent)** va **mantissa (significand)**. Son quyidagi formula bilan hisoblanadi:",
+          "en": "A single-precision (`float`) 32-bit number is split into three fields: the **sign bit**, the **exponent**, and the **mantissa (significand)**. The value is computed as:"
+        }},
+        { "type": "code", "code": "32-BIT IEEE 754 (single precision) tuzilishi:\n\n[ S ][   E E E E E E E E   ][ M M M M M M M M M M M M M M M M M M M M M M M ]\n bit31   bit30 ......... bit23   bit22 ................................ bit0\n 1 bit         8 bit                        23 bit\n(ishora)     (daraja, bias=127)           (mantissa/significand)\n\nQiymat = (-1)^S * 1.M(ikkilik) * 2^(E - 127)" },
+        { "type": "p", "text": {
+          "uz": "**Daraja (exponent)** 8 bitda saqlanadi, lekin manfiy darajalarni ham ifodalash uchun unga **127 qo'shiladi** (bu — *bias*). Ya'ni haqiqiy daraja = saqlangan qiymat − 127. **Mantissa** esa har doim `1.xxxx` shaklidagi normallashtirilgan sonning faqat kasr qismini saqlaydi — boshidagi `1.` yozilmaydi, chunki u har doim bor deb hisoblanadi (\"yashirin bit\", *implicit bit*).",
+          "en": "The **exponent** is stored in 8 bits, but to represent negative exponents too, **127 is added to it** (this offset is the *bias*). So the real exponent = stored value − 127. The **mantissa** stores only the fractional part of a normalized `1.xxxx` number — the leading `1.` isn't stored at all, since it's always assumed to be there (the \"implicit bit\")."
+        }},
+        { "type": "h3", "text": { "uz": "Amaliy misol: 6.5 sonini kodlash", "en": "Worked example: encoding 6.5" } },
+        { "type": "p", "text": {
+          "uz": "Keling, 6.5 sonini IEEE 754 32-bit formatida qadam-baqadam kodlaymiz.",
+          "en": "Let's encode the number 6.5 into IEEE 754 32-bit format step by step."
+        }},
+        { "type": "code", "code": "1-qadam: 6.5 ni ikkilik sanoqqa o'tkazamiz\n  6 (o'nlik) = 110 (ikkilik)\n  0.5 (o'nlik) = 0.1 (ikkilik)\n  => 6.5 = 110.1 (ikkilik)\n\n2-qadam: normallashtiramiz (1.xxxx * 2^n shakliga keltiramiz)\n  110.1 = 1.101 * 2^2\n\n3-qadam: uch qismni aniqlaymiz\n  Ishora (S):    0   (son musbat)\n  Daraja (E):    2 + 127 (bias) = 129 = 10000001 (ikkilik)\n  Mantissa (M):  101 (qolgan bitlarni 0 bilan 23 bitgacha to'ldiramiz)\n                 => 10100000000000000000000\n\n4-qadam: barchasini birlashtiramiz\n  0 10000001 10100000000000000000000\n\n5-qadam: hex (16 lik) ko'rinishga o'tkazamiz\n  0x40D00000   (bu — 6.5 ning float sifatidagi aniq bit ko'rinishi)\n\nManfiy qiymat -6.5 uchun faqat ishora biti o'zgaradi:\n  1 10000001 10100000000000000000000  =  0xC0D00000" },
+        { "type": "h3", "text": { "uz": "Nega 0.1 + 0.2 aniq 0.3 ga teng emas?", "en": "Why doesn't 0.1 + 0.2 equal exactly 0.3?" } },
+        { "type": "p", "text": {
+          "uz": "0.1 va 0.2 sonlarining ikkalasi ham ikkilik sanoqda **cheksiz takrorlanuvchi** kasrlardir (xuddi o'nlik sanoqda 1/3 = 0.333... bo'lgani kabi). IEEE 754 formatida ularni faqat 23 (yoki `double` uchun 52) bitgacha saqlash mumkin, shuning uchun ikkalasi ham eng yaqin bitli qiymatga **yaxlitlanadi**. Bu ikki kichik yaxlitlash xatosi qo'shilganda, natija matematik jihatdan aniq 0.3 emas, balki unga juda yaqin, lekin farq qiluvchi songa aylanadi.",
+          "en": "Both 0.1 and 0.2 are **infinitely repeating** fractions in binary (just like 1/3 = 0.333... in decimal). IEEE 754 can only store a finite number of bits (23 for `float`, 52 for `double`), so both values get **rounded** to the nearest representable bit pattern. When you add those two already-rounded values, the tiny rounding errors compound, producing a result that's extremely close to 0.3 — but not mathematically identical to it."
+        }},
+        { "type": "code", "code": ">>> 0.1 + 0.2\n0.30000000000000004\n\n>>> 0.1 + 0.2 == 0.3\nFalse\n\nSabab (soddalashtirilgan):\n0.1 (ikkilik, taqribiy) ≈ 0.0001100110011001100110011...\n0.2 (ikkilik, taqribiy) ≈ 0.0011001100110011001100110...\nIkkalasi ham cheklangan bit sonida yaxlitlanadi -> qo'shilganda\nkichik xato to'planadi -> natija 0.3 ning eng yaqin float\nqiymatidan biroz farq qiladi." },
+        { "type": "callout", "variant": "warning", "title": { "uz": "Muhim qoida", "en": "Important rule" }, "text": {
+          "uz": "Suzuvchi nuqta sonlarini hech qachon `==` bilan to'g'ridan-to'g'ri solishtirmang. Buning o'rniga ikki son orasidagi farq juda kichik (masalan, `abs(a - b) < 1e-9`) ekanligini tekshiring. Bu chegara qiymati odatda **epsilon** deb ataladi.",
+          "en": "Never compare floating-point numbers with `==` directly. Instead, check that the difference between them is smaller than a tiny threshold (e.g. `abs(a - b) < 1e-9`). That threshold is commonly called **epsilon**."
+        }},
+        { "type": "h3", "text": { "uz": "Aniqlik chegaralari va maxsus qiymatlar", "en": "Precision limits and special values" } },
+        { "type": "p", "text": {
+          "uz": "`float` (32 bit) taxminan 7 ta o'nlik xonagacha aniqlikni, `double` (64 bit: 1 ishora + 11 daraja + 52 mantissa biti) esa taxminan 15-17 xonagacha aniqlikni kafolatlaydi. Bundan tashqari, IEEE 754 ba'zi bit kombinatsiyalarini **maxsus qiymatlar** uchun ajratib qo'ygan:",
+          "en": "`float` (32-bit) guarantees roughly 7 decimal digits of precision; `double` (64-bit: 1 sign + 11 exponent + 52 mantissa bits) guarantees roughly 15-17 digits. IEEE 754 also reserves certain bit patterns for **special values**:"
+        }},
+        { "type": "table", "headers": { "uz": ["Qiymat", "Daraja biti", "Mantissa biti", "Ma'nosi"], "en": ["Value", "Exponent bits", "Mantissa bits", "Meaning"] }, "rows": [
+          { "uz": ["+0 / -0", "00000000", "hammasi 0", "Musbat va manfiy nol (ishora biti farq qiladi)"], "en": ["+0 / -0", "00000000", "all 0", "Positive and negative zero (differ only by sign bit)"] },
+          { "uz": ["+Infinity", "11111111", "hammasi 0", "Cheksizlik (masalan, 1.0/0.0 natijasi)"], "en": ["+Infinity", "11111111", "all 0", "Infinity (e.g., the result of 1.0/0.0)"] },
+          { "uz": ["NaN", "11111111", "0 dan farqli", "\"Son emas\" — 0.0/0.0 yoki sqrt(-1) kabi noaniq amal natijasi"], "en": ["NaN", "11111111", "non-zero", "\"Not a Number\" — result of undefined operations like 0.0/0.0 or sqrt(-1)"] }
+        ]},
+        { "type": "callout", "variant": "note", "text": {
+          "uz": "Qiziq xususiyat: `NaN` hech qachon o'ziga teng emas — `NaN == NaN` har doim `false` qaytaradi. Bu dasturlarda NaN ni tekshirishning ishonchli usuli sifatida ishlatiladi (`isNaN()` funksiyasi).",
+          "en": "A quirky fact: `NaN` is never equal to itself — `NaN == NaN` always evaluates to `false`. This is actually used as a reliable way to detect NaN in code (the `isNaN()` function)."
+        }}
+      ],
+      "keyTerms": [
+        { "term": { "uz": "IEEE 754", "en": "IEEE 754" }, "definition": { "uz": "Suzuvchi nuqta sonlarini bit darajasida qanday saqlash kerakligini belgilaydigan xalqaro standart.", "en": "The international standard defining how floating-point numbers are represented at the bit level." } },
+        { "term": { "uz": "Ishora biti (sign bit)", "en": "Sign bit" }, "definition": { "uz": "Son musbat (0) yoki manfiy (1) ekanini bildiruvchi yagona bit.", "en": "The single bit indicating whether a number is positive (0) or negative (1)." } },
+        { "term": { "uz": "Daraja (exponent) va bias", "en": "Exponent and bias" }, "definition": { "uz": "Sonning 2 ning necha darajasiga ko'paytirilishini bildiruvchi maydon; manfiy darajalarni ham ifodalash uchun unga sobit son (127 yoki 1023) qo'shiladi.", "en": "The field indicating what power of 2 the number is scaled by; a fixed offset (127 or 1023) is added so negative exponents can be represented too." } },
+        { "term": { "uz": "Mantissa (significand)", "en": "Mantissa (significand)" }, "definition": { "uz": "Normallashtirilgan sonning kasr qismini saqlovchi bitlar; boshidagi \"1.\" yashirin (implicit) bit hisoblanadi.", "en": "The bits storing the fractional part of the normalized number; the leading \"1.\" is an implicit bit, not stored." } },
+        { "term": { "uz": "Epsilon (machine epsilon)", "en": "Epsilon (machine epsilon)" }, "definition": { "uz": "Suzuvchi nuqta sonlarini solishtirishda ruxsat etiladigan eng kichik farq chegarasi.", "en": "The smallest tolerated difference used when comparing floating-point numbers for \"equality.\"" } },
+        { "term": { "uz": "NaN / Infinity", "en": "NaN / Infinity" }, "definition": { "uz": "Aniqlanmagan amallar (0/0) yoki cheksiz natijalar (1/0) uchun ajratilgan maxsus bit qoliplari.", "en": "Special bit patterns reserved for undefined operations (0/0) or unbounded results (1/0)." } }
+      ],
+      "exercises": [
+        { "prompt": { "uz": "-0.25 sonini 32-bit IEEE 754 formatida qo'lda kodlang: ishora, daraja (bias bilan) va mantissa bitlarini alohida ko'rsating.", "en": "Manually encode -0.25 into 32-bit IEEE 754 format: work out the sign, biased exponent, and mantissa bits separately." }, "hint": { "uz": "Avval 0.25 ni ikkilik sanoqqa o'tkazing (0.01), so'ng uni 1.xxxx * 2^n shaklida normallashtiring.", "en": "First convert 0.25 to binary (0.01), then normalize it into 1.xxxx * 2^n form." } },
+        { "prompt": { "uz": "Nega `if (a == b)` o'rniga suzuvchi nuqta sonlari uchun `if (abs(a - b) < epsilon)` ishlatish kerakligini, dars materialidagi bit-darajasidagi sabablarga tayangan holda tushuntiring.", "en": "Explain, based on the bit-level reasons covered in this lesson, why you should use `if (abs(a - b) < epsilon)` instead of `if (a == b)` for floating-point numbers." } }
+      ],
+      "quiz": [
+        {
+          "q": { "uz": "32-bitli (single precision) IEEE 754 formatida nechta bit mantissaga ajratilgan?", "en": "In the 32-bit (single precision) IEEE 754 format, how many bits are allocated to the mantissa?" },
+          "options": [ { "uz": "8", "en": "8" }, { "uz": "23", "en": "23" }, { "uz": "52", "en": "52" }, { "uz": "1", "en": "1" } ],
+          "correct": 1,
+          "explanation": { "uz": "32 bit = 1 (ishora) + 8 (daraja) + 23 (mantissa) ga bo'linadi.", "en": "32 bits split into 1 (sign) + 8 (exponent) + 23 (mantissa)." }
+        },
+        {
+          "q": { "uz": "Nima uchun 0.1 + 0.2 kompyuterda aniq 0.3 chiqmaydi?", "en": "Why doesn't 0.1 + 0.2 come out to exactly 0.3 on a computer?" },
+          "options": [
+            { "uz": "Chunki kompyuter qo'shishni noto'g'ri bajaradi", "en": "Because the computer performs addition incorrectly" },
+            { "uz": "Chunki 0.1 va 0.2 ikkilik sanoqda cheksiz takrorlanuvchi kasrlar bo'lib, chekli bitlarda yaxlitlanadi", "en": "Because 0.1 and 0.2 are infinitely repeating fractions in binary and get rounded to a finite number of bits" },
+            { "uz": "Chunki 0.3 IEEE 754 da umuman ifodalanmaydi", "en": "Because 0.3 cannot be represented at all in IEEE 754" },
+            { "uz": "Chunki bu faqat bitta dasturlash tiliga xos xato", "en": "Because this is a bug specific to only one programming language" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "0.1 va 0.2 ning ikkalasi ham chekli bit sonida aniq ifodalanmaydi, shuning uchun ular yaxlitlanadi va qo'shilganda kichik xato to'planadi.", "en": "Both 0.1 and 0.2 cannot be represented exactly with a finite number of bits, so they're rounded, and the small errors accumulate when added." }
+        },
+        {
+          "q": { "uz": "IEEE 754 formatida `NaN` qanday aniqlanadi?", "en": "How is `NaN` identified in IEEE 754?" },
+          "options": [
+            { "uz": "Daraja bitlari hammasi 0, mantissa 0 dan farqli", "en": "Exponent bits all 0, mantissa non-zero" },
+            { "uz": "Daraja bitlari hammasi 1, mantissa hammasi 0", "en": "Exponent bits all 1, mantissa all 0" },
+            { "uz": "Daraja bitlari hammasi 1, mantissa 0 dan farqli", "en": "Exponent bits all 1, mantissa non-zero" },
+            { "uz": "Ishora biti 1 ga teng", "en": "Sign bit equals 1" }
+          ],
+          "correct": 2,
+          "explanation": { "uz": "NaN daraja bitlari hammasi 1 (11111111) va mantissa 0 dan farqli bo'lganda hosil bo'ladi; daraja hammasi 1 va mantissa 0 bo'lsa, bu Infinity hisoblanadi.", "en": "NaN occurs when the exponent bits are all 1 (11111111) and the mantissa is non-zero; when the exponent is all 1 and the mantissa is 0, that's Infinity instead." }
+        },
+        {
+          "q": { "uz": "Suzuvchi nuqta sonlarini solishtirishda tavsiya etilgan yondashuv qaysi?", "en": "What is the recommended approach for comparing floating-point numbers?" },
+          "options": [
+            { "uz": "Har doim `==` operatoridan foydalanish", "en": "Always use the `==` operator" },
+            { "uz": "Ularni butun songa aylantirib solishtirish", "en": "Convert them to integers before comparing" },
+            { "uz": "Farqning kichik epsilon qiymatidan kamligini tekshirish", "en": "Check that the difference is smaller than a small epsilon value" },
+            { "uz": "Faqat mantissa bitlarini solishtirish", "en": "Compare only the mantissa bits" }
+          ],
+          "correct": 2,
+          "explanation": { "uz": "Yaxlitlash xatolari tufayli aniq tenglikni tekshirish ishonchsiz; farqning epsilondan kichikligini tekshirish to'g'ri yondashuv.", "en": "Because of rounding errors, checking exact equality is unreliable; checking that the difference is below an epsilon threshold is the correct approach." }
+        }
+      ]
+    },
+
+    {
+      "id": "bits-encoding-02-endianness",
+      "title": { "uz": "Endianness: Big-Endian va Little-Endian", "en": "Endianness: Big-Endian vs Little-Endian" },
+      "summary": {
+        "uz": "Ko'p baytli sonlar (masalan, 32-bit butun son) xotirada qanday tartibda saqlanishini, big-endian va little-endian farqini haqiqiy bayt-dump misoli orqali ko'ramiz.",
+        "en": "How multi-byte values (like a 32-bit integer) are actually laid out in memory, and the difference between big-endian and little-endian byte order — worked through a real byte-dump example."
+      },
+      "blocks": [
+        { "type": "p", "text": {
+          "uz": "Xotira — bu bir qatorga terilgan baytlar (byte) ro'yxati, va har bir baytning o'z **manzili (address)** bor. Bitta bayt (0-255) bitta manzilga sig'adi, lekin 32-bit butun son (`int`) 4 ta baytni, 64-bit son esa 8 ta baytni egallaydi. Savol tug'iladi: bu bir nechta baytni **qaysi tartibda** — eng muhim (\"katta\") baytdan boshlabmi yoki eng kam muhim (\"kichik\") baytdan boshlabmi — joylashtirish kerak? Bu savolga javob **endianness** (baytlar tartibi) deb ataladi.",
+          "en": "Memory is a flat sequence of bytes, and each byte has its own **address**. A single byte (0-255) fits in one address, but a 32-bit integer occupies 4 bytes, and a 64-bit value occupies 8. That raises a question: in what **order** should those bytes be laid out — starting with the most significant (\"biggest\") byte, or the least significant (\"smallest\") one? The answer to that question is called **endianness** (byte order)."
+        }},
+        { "type": "h3", "text": { "uz": "Ikki asosiy yondashuv", "en": "The two main approaches" } },
+        { "type": "ul", "items": [
+          { "uz": "**Big-endian** — eng muhim bayt (Most Significant Byte, MSB) eng kichik manzilda saqlanadi. \"Katta uch birinchi\" — inson o'qishiga o'xshab, chapdan o'ngga, eng katta qismidan boshlab.", "en": "**Big-endian** — the Most Significant Byte (MSB) is stored at the lowest address. \"Big end first\" — like human reading order, left to right, starting with the largest part." },
+          { "uz": "**Little-endian** — eng kam muhim bayt (Least Significant Byte, LSB) eng kichik manzilda saqlanadi. Zamonaviy Intel/AMD (x86, x86-64) protsessorlarining aksariyati shu tartibdan foydalanadi.", "en": "**Little-endian** — the Least Significant Byte (LSB) is stored at the lowest address. Most modern Intel/AMD (x86, x86-64) processors use this order." }
+        ]},
+        { "type": "h3", "text": { "uz": "Amaliy misol: 0x12345678 sonini xotiraga joylashtirish", "en": "Worked example: laying 0x12345678 out in memory" } },
+        { "type": "p", "text": {
+          "uz": "Faraz qilaylik, 32-bit butun son `0x12345678` manzil `0x1000` dan boshlab xotiraga yoziladi. Bu son to'rtta baytga bo'linadi: `12`, `34`, `56`, `78` (eng muhimidan eng kamigacha). Ikki tartibda bu baytlar quyidagicha joylashadi:",
+          "en": "Suppose the 32-bit integer `0x12345678` is written to memory starting at address `0x1000`. It splits into four bytes: `12`, `34`, `56`, `78` (from most to least significant). Under each ordering, those bytes land like this:"
+        }},
+        { "type": "code", "code": "Son: 0x12345678  (baytlarga bo'lingan: 12 | 34 | 56 | 78)\nBoshlang'ich manzil: 0x1000\n\nBIG-ENDIAN (eng muhim bayt birinchi):\n  Manzil:  0x1000  0x1001  0x1002  0x1003\n  Bayt:      12      34      56      78\n\nLITTLE-ENDIAN (eng kam muhim bayt birinchi):\n  Manzil:  0x1000  0x1001  0x1002  0x1003\n  Bayt:      78      56      34      12\n\nDiqqat: son o'zi (0x12345678) o'zgarmaydi — faqat uni xotirada\nqaysi bayt tartibida yozish farq qiladi!" },
+        { "type": "p", "text": {
+          "uz": "Ya'ni son qiymati bir xil qoladi — o'zgargani faqat bu qiymatning xotiradagi \"jismoniy\" bayt tartibi. Agar siz little-endian tizimda xotiraning xom baytlarini (`12 34 56 78` o'rniga `78 56 34 12`) ko'rsangiz va buni bilmasangiz, sonni butunlay noto'g'ri o'qib qolishingiz mumkin.",
+          "en": "The value of the number stays the same — only its \"physical\" byte layout in memory changes. If you inspect raw memory bytes on a little-endian system and see `78 56 34 12` instead of `12 34 56 78`, and you don't know about endianness, you could easily misread the number entirely."
+        }},
+        { "type": "h3", "text": { "uz": "Nima uchun bu muhim?", "en": "Why does this matter?" } },
+        { "type": "ul", "items": [
+          { "uz": "**Tarmoq protokollari** — TCP/IP kabi tarmoq protokollari har doim **network byte order** (big-endian) dan foydalanadi. Little-endian protsessor (masalan, x86) tarmoqqa ma'lumot yuborishdan oldin baytlarni almashtirishi (\"byte swap\") kerak bo'ladi.", "en": "**Network protocols** — protocols like TCP/IP always use **network byte order** (big-endian). A little-endian processor (like x86) must swap bytes before sending data over the network." },
+          { "uz": "**Fayl formatlari** — ba'zi fayl formatlari (masalan, JPEG ichidagi ba'zi maydonlar) big-endian, boshqalari (masalan, BMP) little-endian tartibni belgilaydi; noto'g'ri formatda o'qish faylni buzib qo'yadi.", "en": "**File formats** — some formats (certain fields inside JPEG) specify big-endian order, others (like BMP) specify little-endian; reading with the wrong order corrupts the interpretation." },
+          { "uz": "**Tizimlararo muvofiqlik** — turli protsessor arxitekturalari (masalan, eski PowerPC — big-endian, x86 — little-endian) orasida xom ikkilik ma'lumot almashilganda endianness mos kelmasligi ma'lumotni buzadi.", "en": "**Cross-system compatibility** — when raw binary data is exchanged between different processor architectures (e.g. older PowerPC — big-endian, x86 — little-endian), mismatched endianness corrupts the data." }
+        ]},
+        { "type": "callout", "variant": "tip", "title": { "uz": "Eslab qolish uchun", "en": "Mnemonic" }, "text": {
+          "uz": "\"Big-endian\" — \"katta (muhim) tomon birinchi\" deb yodlang, xuddi odamlar sonlarni chapdan o'ngga, eng katta xonadan boshlab yozgani kabi. \"Little-endian\" esa aksi — eng kichik (kam muhim) tomon birinchi keladi.",
+          "en": "Remember \"big-endian\" as \"the big (significant) end comes first\" — just like humans write numbers left-to-right starting with the most significant digit. \"Little-endian\" is the reverse — the little (least significant) end comes first."
+        }},
+        { "type": "table", "headers": { "uz": ["Xususiyat", "Big-endian", "Little-endian"], "en": ["Property", "Big-endian", "Little-endian"] }, "rows": [
+          { "uz": ["Birinchi saqlanadigan bayt", "Eng muhim (MSB)", "Eng kam muhim (LSB)"], "en": ["First byte stored", "Most significant (MSB)", "Least significant (LSB)"] },
+          { "uz": ["Odatiy misollar", "Tarmoq protokollari (TCP/IP), ba'zi eski protsessorlar", "x86, x86-64, aksariyat zamonaviy ARM rejimlari"], "en": ["Common examples", "Network protocols (TCP/IP), some older CPUs", "x86, x86-64, most modern ARM modes"] },
+          { "uz": ["Xom xotirani o'qish", "Odam o'qishi uchun tabiiyroq", "Kichik son qiymatlarini tez tekshirish qulayroq"], "en": ["Reading raw memory", "More natural for human reading", "Handy for quickly checking small values"] }
+        ]}
+      ],
+      "keyTerms": [
+        { "term": { "uz": "Endianness", "en": "Endianness" }, "definition": { "uz": "Ko'p baytli qiymatning baytlari xotirada qaysi tartibda joylashtirilishini belgilovchi qoida.", "en": "The convention that determines what order the bytes of a multi-byte value are laid out in memory." } },
+        { "term": { "uz": "Big-endian", "en": "Big-endian" }, "definition": { "uz": "Eng muhim bayt (MSB) eng kichik manzilda saqlanadigan bayt tartibi.", "en": "A byte order where the most significant byte (MSB) is stored at the lowest address." } },
+        { "term": { "uz": "Little-endian", "en": "Little-endian" }, "definition": { "uz": "Eng kam muhim bayt (LSB) eng kichik manzilda saqlanadigan bayt tartibi; x86 protsessorlarida qo'llaniladi.", "en": "A byte order where the least significant byte (LSB) is stored at the lowest address; used by x86 processors." } },
+        { "term": { "uz": "Network byte order", "en": "Network byte order" }, "definition": { "uz": "Tarmoq protokollarida standart qilib olingan big-endian bayt tartibi.", "en": "The big-endian byte order adopted as the standard for network protocols." } },
+        { "term": { "uz": "MSB / LSB", "en": "MSB / LSB" }, "definition": { "uz": "Most/Least Significant Byte (bit) — sonning eng muhim va eng kam muhim bayti (biti).", "en": "Most/Least Significant Byte (bit) — the most and least significant byte (bit) of a number." } }
+      ],
+      "exercises": [
+        { "prompt": { "uz": "16-bitli son `0xABCD` manzil `0x2000` dan boshlab xotiraga yozilmoqda. Big-endian va little-endian tartiblarida qaysi manzilda qaysi bayt turishini jadval shaklida ko'rsating.", "en": "A 16-bit value `0xABCD` is written to memory starting at address `0x2000`. Show, in a table, which byte lands at which address under both big-endian and little-endian ordering." }, "hint": { "uz": "Darsdagi 0x12345678 misolidagi kabi, sonni baytlarga (`AB` va `CD`) ajratib boshlang.", "en": "Start by splitting the number into bytes (`AB` and `CD`), just like the 0x12345678 example in this lesson." } },
+        { "prompt": { "uz": "Agar siz little-endian tizimda yaratilgan xom ikkilik faylni big-endian tizimda \"to'g'ridan-to'g'ri\" (konvertatsiyasiz) o'qisangiz, nima bo'lishi mumkinligini tushuntiring.", "en": "Explain what could go wrong if you read a raw binary file created on a little-endian system \"directly\" (without conversion) on a big-endian system." } }
+      ],
+      "quiz": [
+        {
+          "q": { "uz": "Big-endian bayt tartibida qaysi bayt eng kichik manzilda saqlanadi?", "en": "In big-endian byte order, which byte is stored at the lowest address?" },
+          "options": [
+            { "uz": "Eng kam muhim bayt (LSB)", "en": "The least significant byte (LSB)" },
+            { "uz": "Eng muhim bayt (MSB)", "en": "The most significant byte (MSB)" },
+            { "uz": "O'rtadagi bayt", "en": "The middle byte" },
+            { "uz": "Tasodifiy bayt", "en": "A random byte" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "Big-endian nomi \"katta tomon birinchi\" degani — eng muhim bayt eng kichik manzilda joylashadi.", "en": "\"Big-endian\" means \"big end first\" — the most significant byte is placed at the lowest address." }
+        },
+        {
+          "q": { "uz": "0x12345678 sonini little-endian tartibida manzil 0x1000 dan boshlab yozsak, 0x1000 manzilida qaysi bayt turadi?", "en": "If 0x12345678 is written in little-endian order starting at address 0x1000, which byte sits at address 0x1000?" },
+          "options": [ { "uz": "0x12", "en": "0x12" }, { "uz": "0x78", "en": "0x78" }, { "uz": "0x34", "en": "0x34" }, { "uz": "0x56", "en": "0x56" } ],
+          "correct": 1,
+          "explanation": { "uz": "Little-endian tartibda eng kam muhim bayt (0x78) birinchi, ya'ni eng kichik manzilda saqlanadi.", "en": "In little-endian order, the least significant byte (0x78) comes first — stored at the lowest address." }
+        },
+        {
+          "q": { "uz": "Ko'pgina tarmoq protokollari (masalan, TCP/IP) qaysi bayt tartibidan foydalanadi?", "en": "Which byte order do most network protocols (like TCP/IP) use?" },
+          "options": [ { "uz": "Little-endian", "en": "Little-endian" }, { "uz": "Big-endian (\"network byte order\")", "en": "Big-endian (\"network byte order\")" }, { "uz": "Tasodifiy tanlanadi", "en": "It's chosen randomly" }, { "uz": "Faqat 8-bitli tartib", "en": "Only 8-bit ordering" } ],
+          "correct": 1,
+          "explanation": { "uz": "Tarmoq protokollari standart sifatida big-endian tartibni, ya'ni \"network byte order\"ni qabul qilgan.", "en": "Network protocols standardized on big-endian order, known as \"network byte order.\"" }
+        },
+        {
+          "q": { "uz": "Endianness nima uchun amaliy ahamiyatga ega?", "en": "Why is endianness practically significant?" },
+          "options": [
+            { "uz": "U faqat nazariy tushuncha, amaliyotda ahamiyati yo'q", "en": "It's purely theoretical and has no practical effect" },
+            { "uz": "U turli tizimlar/fayl formatlari orasida xom ikkilik ma'lumot almashilganda noto'g'ri o'qishga sabab bo'lishi mumkin", "en": "It can cause data to be misread when raw binary is exchanged across different systems or file formats" },
+            { "uz": "U faqat matnli fayllarga ta'sir qiladi", "en": "It only affects plain text files" },
+            { "uz": "U dasturlash tilining sintaksisini o'zgartiradi", "en": "It changes a programming language's syntax" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "Endianness mos kelmasa, ko'p baytli qiymatlarning baytlari noto'g'ri tartibda o'qilib, umuman boshqa songa aylanib qolishi mumkin — shuning uchun tarmoq va fayl formatlarida u qat'iy belgilanadi.", "en": "A mismatch in endianness means the bytes of a multi-byte value get read in the wrong order, turning into a completely different number — which is why network protocols and file formats define it strictly." }
+        }
+      ]
+    },
+
+    {
+      "id": "bits-encoding-03-bitwise-operators",
+      "title": { "uz": "Bitwise operatorlar", "en": "Bitwise Operators" },
+      "summary": {
+        "uz": "AND, OR, XOR, NOT va siljitish (shift) amallarini haqiqiy bit izlari orqali, hamda ularning bayroqlar, maskalar va tezkor triklardagi amaliy qo'llanilishini ko'ramiz.",
+        "en": "AND, OR, XOR, NOT, and shift operations traced through real bit patterns, plus their practical use in flags, masks, and clever bit tricks."
+      },
+      "blocks": [
+        { "type": "p", "text": {
+          "uz": "**Bitwise operatorlar** sonning har bir bitiga alohida-alohida ta'sir qiladi — butun songa emas. Ular past darajadagi optimallashtirish, bayroqlar (flags) bilan ishlash va apparat bilan bevosita muloqot qilishda juda muhim. Keling, asosiy to'rtta operatorni 4-bitli misollar orqali ko'ramiz.",
+          "en": "**Bitwise operators** act on each bit of a number individually — not on the number as a whole. They're essential for low-level optimization, working with flags, and talking directly to hardware. Let's trace the four core operators using 4-bit examples."
+        }},
+        { "type": "h3", "text": { "uz": "AND, OR, XOR, NOT", "en": "AND, OR, XOR, NOT" } },
+        { "type": "table", "headers": { "uz": ["A", "B", "A AND B", "A OR B", "A XOR B"], "en": ["A", "B", "A AND B", "A OR B", "A XOR B"] }, "rows": [
+          { "uz": ["0", "0", "0", "0", "0"], "en": ["0", "0", "0", "0", "0"] },
+          { "uz": ["0", "1", "0", "1", "1"], "en": ["0", "1", "0", "1", "1"] },
+          { "uz": ["1", "0", "0", "1", "1"], "en": ["1", "0", "0", "1", "1"] },
+          { "uz": ["1", "1", "1", "1", "0"], "en": ["1", "1", "1", "1", "0"] }
+        ]},
+        { "type": "p", "text": {
+          "uz": "**AND** (`&`) — ikkala bit ham 1 bo'lsagina natija 1. **OR** (`|`) — kamida bittasi 1 bo'lsa, natija 1. **XOR** (`^`) — bitlar *har xil* bo'lsagina natija 1 (\"aynan bittasi 1\"). **NOT** (`~`) — yagona operandli, har bir bitni teskarisiga o'zgartiradi (0->1, 1->0).",
+          "en": "**AND** (`&`) — result is 1 only if both bits are 1. **OR** (`|`) — result is 1 if at least one bit is 1. **XOR** (`^`) — result is 1 only if the bits *differ* (\"exactly one is 1\"). **NOT** (`~`) — a single-operand operator that flips every bit (0->1, 1->0)."
+        }},
+        { "type": "code", "code": "Misol: A = 12 (1100), B = 10 (1010)\n\n  1100   (12)\n& 1010   (10)\n------\n  1000   (8)   <- A AND B\n\n  1100   (12)\n| 1010   (10)\n------\n  1110   (14)  <- A OR B\n\n  1100   (12)\n^ 1010   (10)\n------\n  0110   (6)   <- A XOR B\n\n~1100 (4-bitli deb hisoblasak) = 0011  (3)  <- NOT A" },
+        { "type": "h3", "text": { "uz": "Siljitish (shift) amallari", "en": "Shift operations" } },
+        { "type": "p", "text": {
+          "uz": "**Chapga siljitish** (`<<`) barcha bitlarni chapga suradi va o'ngdan 0 bilan to'ldiradi — bu 2 ga ko'paytirishga teng (har bir siljish uchun). **O'ngga siljitish** (`>>`) esa bitlarni o'ngga suradi — bu 2 ga (butun bo'lish) bo'lishga teng.",
+          "en": "**Left shift** (`<<`) pushes all bits left and fills the right with zeros — equivalent to multiplying by 2 for each position shifted. **Right shift** (`>>`) pushes bits right — equivalent to integer division by 2."
+        }},
+        { "type": "code", "code": "5 (0101) << 1  =  1010  (10)    <- 5 * 2 = 10\n5 (0101) << 2  =  10100 (20)    <- 5 * 4 = 20\n\n20 (10100) >> 2  =  00101 (5)   <- 20 / 4 = 5" },
+        { "type": "h3", "text": { "uz": "Amaliy qo'llanilishi 1: bayroqlar va maskalar (flags/masks)", "en": "Practical use 1: flags and masks" } },
+        { "type": "p", "text": {
+          "uz": "Ko'p tizimlarda (masalan, fayl ruxsatlari) har bir bit alohida \"yoniq/o'chiq\" bayroqni bildiradi. Masalan, READ=4 (100), WRITE=2 (010), EXECUTE=1 (001). Bir nechta ruxsatni bitta songa `OR` orqali \"qo'shish\" mumkin, va ma'lum bir ruxsat borligini `AND` orqali tekshirish mumkin.",
+          "en": "Many systems (like file permissions) use each bit as an independent on/off flag. For example, READ=4 (100), WRITE=2 (010), EXECUTE=1 (001). You can combine several permissions into one number with `OR`, and check whether a specific permission is set using `AND`."
+        }},
+        { "type": "code", "code": "READ = 100 (4), WRITE = 010 (2), EXECUTE = 001 (1)\n\nRUXSAT = READ | WRITE  =  100 | 010 = 110  (6, \"rw-\")\n\nTekshirish: RUXSAT da WRITE bormi?\n  110\n& 010\n-----\n  010   (0 dan farqli => WRITE mavjud)" },
+        { "type": "h3", "text": { "uz": "Amaliy qo'llanilishi 2: juft/toq tekshirish", "en": "Practical use 2: checking even/odd" } },
+        { "type": "p", "text": {
+          "uz": "Har qanday butun sonning eng oxirgi (eng kam muhim) biti — uning juft yoki toqligini bildiradi: agar oxirgi bit 1 bo'lsa, son toq; 0 bo'lsa, juft. Shuning uchun `n & 1` amali `n % 2` ga qaraganda tezroq muqobil hisoblanadi.",
+          "en": "The last (least significant) bit of any integer tells you whether it's even or odd: if that bit is 1, the number is odd; if 0, it's even. That's why `n & 1` is a faster alternative to `n % 2`."
+        }},
+        { "type": "code", "code": "7 (0111) & 1 (0001) = 0001 (1)  -> 7 toq (odd)\n8 (1000) & 1 (0001) = 0000 (0)  -> 8 juft (even)" },
+        { "type": "h3", "text": { "uz": "Amaliy qo'llanilishi 3: vaqtinchalik o'zgaruvchisiz almashtirish", "en": "Practical use 3: swapping without a temp variable" } },
+        { "type": "p", "text": {
+          "uz": "XOR ning qiziq xususiyati: `a ^ a = 0` va `a ^ 0 = a`. Bundan foydalanib, ikkita sonni qo'shimcha xotira (vaqtinchalik o'zgaruvchi) ishlatmasdan almashtirish mumkin.",
+          "en": "XOR has a curious property: `a ^ a = 0` and `a ^ 0 = a`. Using this, you can swap two values without any extra (temporary) storage."
+        }},
+        { "type": "code", "code": "a = 5 (0101), b = 9 (1001)\n\n1) a = a ^ b   ->  0101 ^ 1001 = 1100 (12)   [a=12, b=9]\n2) b = a ^ b   ->  1100 ^ 1001 = 0101 (5)    [a=12, b=5]  <- b endi eski a\n3) a = a ^ b   ->  1100 ^ 0101 = 1001 (9)    [a=9,  b=5]  <- a endi eski b\n\nNatija: a=9, b=5  (qiymatlar almashdi, vaqtinchalik o'zgaruvchisiz!)" },
+        { "type": "h3", "text": { "uz": "Amaliy qo'llanilishi 4: ikkining darajasi ekanini tekshirish", "en": "Practical use 4: checking if a number is a power of two" } },
+        { "type": "p", "text": {
+          "uz": "2 ning istalgan darajasi (1, 2, 4, 8, 16, ...) ikkilik sanoqda faqat bitta 1 bitga ega. Shuning uchun `n & (n - 1)` amali 2 ning darajasi bo'lgan sonlar uchun har doim `0` beradi (chunki `n-1` o'sha yagona bitdan pastdagi barcha bitlarni 1 ga aylantiradi va ular bir-biriga mos kelmaydi).",
+          "en": "Any power of two (1, 2, 4, 8, 16, ...) has exactly one bit set to 1 in binary. So `n & (n - 1)` always evaluates to `0` for powers of two (because `n-1` flips all the lower bits to 1, and none of them overlap with the original single bit)."
+        }},
+        { "type": "code", "code": "n = 8  (1000),  n-1 = 7 (0111)\n  1000\n& 0111\n------\n  0000   -> natija 0, demak 8 ikkining darajasi\n\nn = 6  (0110),  n-1 = 5 (0101)\n  0110\n& 0101\n------\n  0100   -> natija 0 dan farqli, demak 6 ikkining darajasi EMAS" },
+        { "type": "callout", "variant": "note", "title": { "uz": "Diqqat: amal tartibi", "en": "Watch out: operator precedence" }, "text": {
+          "uz": "Ko'p tillarda bitwise operatorlarning ustuvorligi taqqoslash operatorlaridan (`==`, `<` kabi) past bo'ladi. Shuning uchun `if (x & 1 == 0)` kabi kod kutilganidek ishlamasligi mumkin — avval qavs qo'yib `(x & 1) == 0` deb yozish xavfsizroq.",
+          "en": "In many languages, bitwise operators have lower precedence than comparison operators (`==`, `<`, etc.). So code like `if (x & 1 == 0)` may not behave as expected — it's safer to add parentheses: `(x & 1) == 0`."
+        }}
+      ],
+      "keyTerms": [
+        { "term": { "uz": "Bitmask (bit maska)", "en": "Bitmask" }, "definition": { "uz": "Ma'lum bitlarni tanlash yoki o'zgartirish uchun ishlatiladigan, oldindan belgilangan bit qoliplari.", "en": "A predefined bit pattern used to select or modify specific bits of a value." } },
+        { "term": { "uz": "Bayroq (flag)", "en": "Flag" }, "definition": { "uz": "Sondagi bitta bit orqali ifodalangan yoniq/o'chiq (true/false) holatni bildiruvchi qiymat.", "en": "A value represented by a single bit in a number, indicating an on/off (true/false) state." } },
+        { "term": { "uz": "XOR almashtirish (XOR swap)", "en": "XOR swap" }, "definition": { "uz": "Ikkita qiymatni qo'shimcha xotirasiz, faqat XOR amali orqali almashtirish tekniкasi.", "en": "A technique for swapping two values using only XOR, without any extra storage." } },
+        { "term": { "uz": "Mantiqiy vs arifmetik siljitish", "en": "Logical vs arithmetic shift" }, "definition": { "uz": "Mantiqiy siljitish bo'shagan joylarni har doim 0 bilan to'ldiradi; arifmetik siljitish esa ishora bitini saqlash uchun ishoraga mos bit bilan to'ldiradi.", "en": "A logical shift always fills vacated bits with 0; an arithmetic shift fills them to preserve the sign bit." } },
+        { "term": { "uz": "2 ning darajasi (power of two)", "en": "Power of two" }, "definition": { "uz": "Ikkilik sanoqda faqat bitta 1 bitga ega bo'lgan son (1, 2, 4, 8, 16, ...).", "en": "A number with exactly one bit set to 1 in binary (1, 2, 4, 8, 16, ...)." } }
+      ],
+      "exercises": [
+        { "prompt": { "uz": "A = 12 (1100) va B = 10 (1010) uchun A & B, A | B va A ^ B natijalarini bit izlarini ko'rsatib hisoblang.", "en": "For A = 12 (1100) and B = 10 (1010), compute A & B, A | B, and A ^ B, showing the bit-by-bit trace." }, "hint": { "uz": "Har bir bitni ustma-ust yozib, mos operator qoidasini alohida-alohida qo'llang.", "en": "Write the bits one above the other and apply the matching operator's rule column by column." } },
+        { "prompt": { "uz": "100 soni 2 ning darajasi ekanligini `n & (n-1)` trikidan foydalanib tekshiring va natijani bit izlari bilan ko'rsating.", "en": "Use the `n & (n-1)` trick to check whether 100 is a power of two, showing the bit-level trace." }, "hint": { "uz": "Avval 100 ni ikkilik sanoqqa o'tkazing, so'ng 99 (100-1) bilan AND qiling.", "en": "First convert 100 to binary, then AND it with 99 (100-1)." } }
+      ],
+      "quiz": [
+        {
+          "q": { "uz": "XOR (`^`) amali qachon 1 natija beradi?", "en": "When does the XOR (`^`) operation return 1?" },
+          "options": [
+            { "uz": "Ikkala bit ham 1 bo'lganda", "en": "When both bits are 1" },
+            { "uz": "Bitlar bir-biridan farq qilganda (biri 0, biri 1)", "en": "When the bits differ (one is 0, the other is 1)" },
+            { "uz": "Ikkala bit ham 0 bo'lganda", "en": "When both bits are 0" },
+            { "uz": "Har doim 1 qaytaradi", "en": "It always returns 1" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "XOR faqat bitlar har xil bo'lganda 1 qaytaradi — bu uning \"eksklyuziv OR\" nomining sababi.", "en": "XOR returns 1 only when the bits differ — hence its name, \"exclusive OR.\"" }
+        },
+        {
+          "q": { "uz": "`n & 1` amali nima uchun ishlatiladi?", "en": "What is `n & 1` commonly used for?" },
+          "options": [
+            { "uz": "Sonni ikkiga ko'paytirish uchun", "en": "To multiply a number by two" },
+            { "uz": "Sonning juft yoki toqligini tekshirish uchun", "en": "To check whether a number is even or odd" },
+            { "uz": "Sonni manfiy qilish uchun", "en": "To negate a number" },
+            { "uz": "Ikki sonni almashtirish uchun", "en": "To swap two numbers" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "Sonning eng oxirgi biti uning juft/toqligini bildiradi: 1 bo'lsa toq, 0 bo'lsa juft.", "en": "A number's last bit indicates parity: 1 means odd, 0 means even." }
+        },
+        {
+          "q": { "uz": "`n & (n - 1) == 0` sharti qanday holatda to'g'ri bo'ladi (n > 0 uchun)?", "en": "For n > 0, when is the condition `n & (n - 1) == 0` true?" },
+          "options": [
+            { "uz": "n toq son bo'lganda", "en": "When n is odd" },
+            { "uz": "n 2 ning darajasi bo'lganda", "en": "When n is a power of two" },
+            { "uz": "n har doim juft bo'lganda", "en": "Whenever n is even" },
+            { "uz": "n asosiy (tub) son bo'lganda", "en": "When n is a prime number" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "2 ning darajalari faqat bitta 1 bitga ega bo'lgani uchun, n-1 o'sha bitdan pastdagi barcha bitlarni to'ldiradi va AND natijasi 0 bo'ladi.", "en": "Powers of two have exactly one bit set, so n-1 fills in all the lower bits, and the AND result comes out to 0." }
+        },
+        {
+          "q": { "uz": "XOR almashtirish (XOR swap) texnikasi nimaga asoslangan?", "en": "What property does the XOR-swap technique rely on?" },
+          "options": [
+            { "uz": "`a ^ a = 0` va `a ^ 0 = a` xususiyatlariga", "en": "The properties `a ^ a = 0` and `a ^ 0 = a`" },
+            { "uz": "AND amalining assotsiativligiga", "en": "The associativity of the AND operation" },
+            { "uz": "Chapga siljitish 2 ga ko'paytirishga tengligiga", "en": "The fact that left-shift equals multiplication by 2" },
+            { "uz": "NOT amalining ikki marta qo'llanishiga", "en": "Applying the NOT operation twice" }
+          ],
+          "correct": 0,
+          "explanation": { "uz": "Uch qadamlik XOR almashtirish aynan shu ikki xususiyat tufayli vaqtinchalik o'zgaruvchisiz ishlaydi.", "en": "The three-step XOR swap works without a temporary variable precisely because of these two properties." }
+        }
+      ]
+    },
+
+    {
+      "id": "bits-encoding-04-character-encoding",
+      "title": { "uz": "Belgilarni kodlash: ASCII, Unicode va UTF-8 chuqur tahlili", "en": "Character Encoding Deep Dive: ASCII, Unicode, and UTF-8" },
+      "summary": {
+        "uz": "Kod nuqtasi (code point) va bayt (byte) o'rtasidagi farqni, UTF-8 ning o'zgaruvchan uzunlikdagi kodlash qoidalarini haqiqiy bayt misoli orqali, va kodlash nomuvofiqligidan kelib chiqadigan mojibake xatolarini chuqur o'rganamiz.",
+        "en": "The difference between a code point and a byte, UTF-8's variable-length encoding rules worked through a real byte example, and the common mojibake bugs caused by encoding mismatches."
+      },
+      "blocks": [
+        { "type": "p", "text": {
+          "uz": "\"Sonlar sistemalari\" darsida biz ASCII va Unicode bilan yuzaki tanishgan edik. Bu darsda esa masalaga chuqurroq kirib boramiz: **kod nuqtasi (code point)** bilan **bayt (byte)** o'rtasidagi farq nima, UTF-8 bitta belgini nechta baytga qanday qoidalar bilan bo'ladi, va nima uchun matn fayllari ba'zan \"tushunarsiz\" belgilar (mojibake) bilan ochiladi.",
+          "en": "In the \"Number Systems\" lesson we met ASCII and Unicode at a surface level. Here we go deeper: what's the difference between a **code point** and a **byte**, exactly how UTF-8's rules split one character into a specific number of bytes, and why text files sometimes open showing garbled (mojibake) characters."
+        }},
+        { "type": "h3", "text": { "uz": "Kod nuqtasi va bayt — ikki xil narsa", "en": "Code point vs. byte — two different things" } },
+        { "type": "p", "text": {
+          "uz": "Unicode standarti har bir belgiga (harf, raqam, emoji, ierogliflar) noyob raqam beradi — bu raqam **kod nuqtasi (code point)** deb ataladi va odatda `U+XXXX` shaklida yoziladi (masalan, lotin `'A'` = `U+0041`, yevro belgisi `'€'` = `U+20AC`). Lekin kod nuqtasi — bu faqat **mavhum raqam**, xotirada u qanday baytlar bilan saqlanishi butunlay boshqa masala: buni **kodlash (encoding)** hal qiladi. UTF-8 — bu Unicode kod nuqtalarini haqiqiy baytlarga aylantiruvchi eng ommabop kodlash usuli.",
+          "en": "The Unicode standard assigns every character (letters, digits, emoji, ideographs) a unique number called a **code point**, usually written as `U+XXXX` (e.g., Latin `'A'` = `U+0041`, the euro sign `'€'` = `U+20AC`). But a code point is just an **abstract number** — how it's actually stored as bytes in memory is a separate matter, handled by an **encoding**. UTF-8 is the most popular encoding that turns Unicode code points into actual bytes."
+        }},
+        { "type": "h3", "text": { "uz": "UTF-8 ning o'zgaruvchan uzunlik qoidalari", "en": "UTF-8's variable-length rules" } },
+        { "type": "p", "text": {
+          "uz": "UTF-8 ning ustunligi shundaki, u har bir belgini kod nuqtasi qiymatiga qarab **1 dan 4 gacha baytda** kodlaydi — kichik (ko'p uchraydigan, masalan lotin harflari) qiymatlar kamroq bayt oladi, katta qiymatlar ko'proq bayt talab qiladi:",
+          "en": "UTF-8's key advantage is that it encodes each character in **1 to 4 bytes** depending on the code point's value — smaller (common, like Latin letters) values take fewer bytes, larger ones take more:"
+        }},
+        { "type": "table", "headers": { "uz": ["Kod nuqtasi diapazoni", "Bayt soni", "Bit qoliplari"], "en": ["Code point range", "Byte count", "Bit pattern"] }, "rows": [
+          { "uz": ["U+0000 – U+007F", "1 bayt", "0xxxxxxx"], "en": ["U+0000 – U+007F", "1 byte", "0xxxxxxx"] },
+          { "uz": ["U+0080 – U+07FF", "2 bayt", "110xxxxx 10xxxxxx"], "en": ["U+0080 – U+07FF", "2 bytes", "110xxxxx 10xxxxxx"] },
+          { "uz": ["U+0800 – U+FFFF", "3 bayt", "1110xxxx 10xxxxxx 10xxxxxx"], "en": ["U+0800 – U+FFFF", "3 bytes", "1110xxxx 10xxxxxx 10xxxxxx"] },
+          { "uz": ["U+10000 – U+10FFFF", "4 bayt", "11110xxx 10xxxxxx 10xxxxxx 10xxxxxx"], "en": ["U+10000 – U+10FFFF", "4 bytes", "11110xxx 10xxxxxx 10xxxxxx 10xxxxxx"] }
+        ]},
+        { "type": "p", "text": {
+          "uz": "Muhim tafsilot: birinchi bayt necha bitli \"boshlovchi\" (`110`, `1110`, `11110`) bilan boshlansa, xuddi shuncha bayt bu belgiga tegishli ekanini bildiradi; qolgan **davomchi baytlar** har doim `10` bilan boshlanadi. Bu qoida tufayli dastur, o'rtadan boshlab o'qishni boshlasa ham, belgi qayerdan boshlanganini aniq bilib oladi (\"self-synchronizing\" xususiyat). Bundan tashqari, 0-127 oralig'idagi (ASCII) belgilar UTF-8 da aynan ASCII bilan bir xil bitta baytga ega — bu UTF-8 ni ASCII bilan **to'liq orqaga mos (backward compatible)** qiladi.",
+          "en": "A key detail: the number of leading `1` bits in the first byte (`110`, `1110`, `11110`) tells you how many bytes belong to this character; all subsequent **continuation bytes** always start with `10`. This rule makes UTF-8 \"self-synchronizing\" — even if a program starts reading from the middle of a stream, it can find where a character begins. Also, code points 0-127 (ASCII) get exactly the same single byte in UTF-8 as they do in plain ASCII — this makes UTF-8 **fully backward compatible** with ASCII."
+        }},
+        { "type": "h3", "text": { "uz": "Amaliy misol: '€' belgisini UTF-8 da kodlash", "en": "Worked example: encoding '€' in UTF-8" } },
+        { "type": "p", "text": {
+          "uz": "Yevro belgisi `'€'` ning kod nuqtasi `U+20AC` (o'nlikda 8364). Bu qiymat `U+0800 – U+FFFF` oralig'iga tushadi, demak 3 baytda kodlanadi. Qadamma-qadam kodlaymiz:",
+          "en": "The euro sign `'€'` has code point `U+20AC` (8364 in decimal). This falls in the `U+0800 – U+FFFF` range, so it's encoded in 3 bytes. Let's work through it step by step:"
+        }},
+        { "type": "code", "code": "1-qadam: U+20AC ni ikkilik sanoqqa o'tkazamiz (16 bitgacha to'ldirib)\n  0x20AC = 0010 0000 1010 1100\n\n2-qadam: 3-baytli qolip shablonini olamiz\n  1110xxxx 10xxxxxx 10xxxxxx   (jami 4+6+6 = 16 bit joy bor)\n\n3-qadam: 16 bitli qiymatni 4-6-6 guruhlarga bo'lamiz\n  0010 | 000010 | 101100\n\n4-qadam: har bir guruhni mos shablonga qo'yamiz\n  byte1: 1110 0010  = 0xE2\n  byte2: 10 000010  = 0x82\n  byte3: 10 101100  = 0xAC\n\nNATIJA: '€' UTF-8 da uchta bayt bilan kodlanadi: E2 82 AC" },
+        { "type": "h3", "text": { "uz": "Umumiy kodlash xatolari: mojibake", "en": "Common encoding bugs: mojibake" } },
+        { "type": "p", "text": {
+          "uz": "**Mojibake** — bu matn bir kodlashda yozilib, boshqa (noto'g'ri) kodlash bilan o'qilganda hosil bo'ladigan \"tushunarsiz belgilar\" muammosi. Masalan, yuqorida hosil qilgan `E2 82 AC` baytlari — agar dastur ularni UTF-8 emas, balki eski **Windows-1252 / Latin-1** kodlashi deb noto'g'ri talqin qilsa — uchta alohida, bir-biriga bog'liq bo'lmagan belgi sifatida ko'rsatiladi:",
+          "en": "**Mojibake** is the \"garbled characters\" problem that happens when text written in one encoding is read back using a different (wrong) one. For example, the bytes `E2 82 AC` we just produced — if a program misinterprets them as the older **Windows-1252 / Latin-1** encoding instead of UTF-8 — get displayed as three separate, unrelated characters:"
+        }},
+        { "type": "code", "code": "To'g'ri (UTF-8 deb o'qilganda):    E2 82 AC  ->  €\nNoto'g'ri (Latin-1 deb o'qilganda): E2 82 AC  ->  â‚¬\n                                     (â = E2, ‚ = 82, ¬ = AC — Latin-1 jadvalida)" },
+        { "type": "p", "text": {
+          "uz": "Bunday xatolar odatda quyidagi holatlarda yuzaga keladi: fayl UTF-8 da saqlanib, dastur uni standart (masalan, Windows tizimida ko'p uchraydigan) kodlash bilan ochganda; ma'lumotlar bazasi ustuni noto'g'ri kodlashga sozlanganda; yoki tarmoq orqali yuborilgan matnda `Content-Type` sarlavhasida kodlash noto'g'ri ko'rsatilganda. Yana bir keng tarqalgan xato — ko'p baytli belgini **o'rtasidan kesib olish** (masalan, faylni belgilangan bayt uzunlikda \"qirqish\"), natijada oxirgi belgi buzilib qoladi, chunki uning davomchi baytlari yo'qolgan bo'ladi.",
+          "en": "This kind of bug typically happens when: a file is saved as UTF-8 but opened with a different default encoding (common on some Windows setups); a database column is configured with the wrong encoding; or text sent over a network has the wrong encoding declared in its `Content-Type` header. Another common bug is **truncating a multi-byte character mid-sequence** (e.g., cutting a file off at a fixed byte length), which corrupts the last character because its continuation bytes get cut away."
+        }},
+        { "type": "callout", "variant": "warning", "title": { "uz": "Amaliy maslahat", "en": "Practical advice" }, "text": {
+          "uz": "Fayl yoki tarmoq bilan ishlashda kodlashni hech qachon \"taxmin qilishga\" qoldirmang — uni doim aniq ko'rsating (masalan, `open(file, encoding=\"utf-8\")`, HTTP javobida `Content-Type: text/html; charset=utf-8`). Bugungi kunda yangi loyihalar uchun deyarli har doim **UTF-8** tavsiya etiladi.",
+          "en": "Never leave encoding to be \"guessed\" when working with files or the network — always specify it explicitly (e.g., `open(file, encoding=\"utf-8\")`, or `Content-Type: text/html; charset=utf-8` in an HTTP response). For new projects today, **UTF-8** is almost always the right default."
+        }},
+        { "type": "callout", "variant": "note", "title": { "uz": "BOM haqida", "en": "About the BOM" }, "text": {
+          "uz": "Ba'zi fayllar boshida **BOM (Byte Order Mark)** — `EF BB BF` baytlar ketma-ketligi — uchraydi. Bu belgi faylning UTF-8 ekanini bildirish uchun qo'yiladi, lekin ba'zi dasturlar uni to'g'ri tanimay, matn boshiga ko'rinmas \"g'alati belgi\" qo'shib qo'yishi mumkin.",
+          "en": "Some files start with a **BOM (Byte Order Mark)** — the byte sequence `EF BB BF`. It signals that the file is UTF-8, but some programs fail to recognize it correctly, leaving what looks like an invisible \"stray character\" at the start of the text."
+        }}
+      ],
+      "keyTerms": [
+        { "term": { "uz": "Kod nuqtasi (code point)", "en": "Code point" }, "definition": { "uz": "Unicode standartida har bir belgiga berilgan noyob mavhum raqam (masalan, U+0041).", "en": "The unique abstract number the Unicode standard assigns to each character (e.g., U+0041)." } },
+        { "term": { "uz": "UTF-8", "en": "UTF-8" }, "definition": { "uz": "Unicode kod nuqtalarini 1 dan 4 gacha baytda kodlaydigan, ASCII bilan orqaga mos keluvchi o'zgaruvchan uzunlikdagi kodlash usuli.", "en": "A variable-length encoding that represents Unicode code points in 1 to 4 bytes and is backward compatible with ASCII." } },
+        { "term": { "uz": "Mojibake", "en": "Mojibake" }, "definition": { "uz": "Matn noto'g'ri kodlash bilan o'qilganda hosil bo'ladigan tushunarsiz, buzilgan belgilar muammosi.", "en": "The garbled-character problem that results when text is read using the wrong encoding." } },
+        { "term": { "uz": "Davomchi bayt (continuation byte)", "en": "Continuation byte" }, "definition": { "uz": "UTF-8 da ko'p baytli belgining birinchi baytidan keyingi, har doim `10` bilan boshlanadigan baytlari.", "en": "In UTF-8, the bytes that follow a multi-byte character's first byte, always starting with the bit pattern `10`." } },
+        { "term": { "uz": "BOM (Byte Order Mark)", "en": "BOM (Byte Order Mark)" }, "definition": { "uz": "Ba'zi fayllar boshiga qo'yiladigan, faylning kodlashini (masalan, UTF-8) belgilovchi maxsus bayt ketma-ketligi.", "en": "A special byte sequence sometimes placed at the start of a file to signal its encoding (e.g., UTF-8)." } }
+      ],
+      "exercises": [
+        { "prompt": { "uz": "Funt sterling belgisi `'£'` ning kod nuqtasi `U+00A3` (o'nlikda 163). Uni darsdagi qadamlarga amal qilib, UTF-8 baytlariga qo'lda kodlang.", "en": "The pound sterling sign `'£'` has code point `U+00A3` (163 in decimal). Manually encode it into UTF-8 bytes, following the steps shown in this lesson." }, "hint": { "uz": "163 soni 128-2047 oralig'iga tushadi, demak 2 baytli `110xxxxx 10xxxxxx` shablonidan foydalaning.", "en": "163 falls in the 128-2047 range, so use the 2-byte `110xxxxx 10xxxxxx` template." } },
+        { "prompt": { "uz": "Do'stingizga UTF-8 da yozilgan o'zbekcha matnli fayl yubordingiz, lekin u ochganda harflar o'rniga g'alati belgilar ko'rindi. Bu qanday yuzaga kelishi mumkinligini, darsda o'rganilgan sabab asosida tushuntiring.", "en": "You sent a friend a text file written in UTF-8, but when they opened it, they saw garbled characters instead of the correct letters. Explain, based on what you learned in this lesson, how this could happen." } }
+      ],
+      "quiz": [
+        {
+          "q": { "uz": "Kod nuqtasi (code point) va bayt (byte) o'rtasidagi farq nimada?", "en": "What is the difference between a code point and a byte?" },
+          "options": [
+            { "uz": "Ular bir xil narsa", "en": "They are the same thing" },
+            { "uz": "Kod nuqtasi — belgiga berilgan mavhum raqam, bayt esa uni xotirada saqlashning haqiqiy shakli (kodlashga bog'liq)", "en": "A code point is the abstract number assigned to a character; a byte is its actual stored form, depending on the encoding" },
+            { "uz": "Bayt har doim kod nuqtasidan katta bo'ladi", "en": "A byte is always larger than a code point" },
+            { "uz": "Kod nuqtasi faqat ASCII uchun ishlatiladi", "en": "Code points are only used for ASCII" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "Kod nuqtasi — Unicode bergan mavhum raqam (masalan, U+20AC); u qanday baytlarga aylanishi tanlangan kodlashga (masalan, UTF-8) bog'liq.", "en": "A code point is the abstract number Unicode assigns (e.g., U+20AC); how it turns into bytes depends on the chosen encoding (e.g., UTF-8)." }
+        },
+        {
+          "q": { "uz": "UTF-8 da 3 baytli belgining birinchi bayti qanday bit shabloni bilan boshlanadi?", "en": "What bit pattern does the first byte of a 3-byte UTF-8 character start with?" },
+          "options": [ { "uz": "0xxxxxxx", "en": "0xxxxxxx" }, { "uz": "110xxxxx", "en": "110xxxxx" }, { "uz": "1110xxxx", "en": "1110xxxx" }, { "uz": "11110xxx", "en": "11110xxx" } ],
+          "correct": 2,
+          "explanation": { "uz": "3 baytli UTF-8 kodlash `1110xxxx 10xxxxxx 10xxxxxx` shablonidan foydalanadi — uchta bosh bitning soni bayt sonini ko'rsatadi.", "en": "3-byte UTF-8 encoding uses the `1110xxxx 10xxxxxx 10xxxxxx` template — the count of leading 1-bits indicates the byte count." }
+        },
+        {
+          "q": { "uz": "Mojibake nima uchun yuzaga keladi?", "en": "What causes mojibake?" },
+          "options": [
+            { "uz": "Protsessor yetarlicha tez ishlamaganda", "en": "When the processor isn't fast enough" },
+            { "uz": "Matn bir kodlashda yozilib, boshqa (mos kelmaydigan) kodlash bilan o'qilganda", "en": "When text written in one encoding is read using a different, mismatched encoding" },
+            { "uz": "Fayl hajmi juda katta bo'lganda", "en": "When the file size is too large" },
+            { "uz": "Faqat rasm fayllarida yuzaga keladi", "en": "It only happens in image files" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "Baytlar to'g'ri, faqat ularni noto'g'ri kodlash qoidasi bilan talqin qilish natijasida belgilar buzilib ko'rinadi.", "en": "The bytes themselves are correct — interpreting them with the wrong decoding rule is what produces garbled characters." }
+        },
+        {
+          "q": { "uz": "UTF-8 ning ASCII bilan \"orqaga mos\" (backward compatible) bo'lishi nimani anglatadi?", "en": "What does it mean that UTF-8 is \"backward compatible\" with ASCII?" },
+          "options": [
+            { "uz": "UTF-8 ASCII fayllarni umuman ocha olmaydi", "en": "UTF-8 cannot open ASCII files at all" },
+            { "uz": "0-127 oralig'idagi belgilar UTF-8 va ASCII da aynan bir xil bitta bayt bilan ifodalanadi", "en": "Characters in the 0-127 range are represented by exactly the same single byte in both UTF-8 and ASCII" },
+            { "uz": "UTF-8 har doim 4 bayt ishlatadi", "en": "UTF-8 always uses 4 bytes" },
+            { "uz": "ASCII fayllar UTF-8 ga aylantirilganda kattalashadi", "en": "ASCII files always grow larger when converted to UTF-8" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "UTF-8 dizayni shunday qilinganki, ASCII (0-127) diapazonidagi belgilar hech qanday o'zgarishsiz, bir xil bitta bayt bilan ifodalanadi.", "en": "UTF-8 is designed so that characters in the ASCII (0-127) range are represented identically, with no change, as a single byte." }
+        }
+      ]
+    }
+  ]
+}

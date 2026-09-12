@@ -1,0 +1,759 @@
+{
+  "id": "git",
+  "order": 10,
+  "icon": "🔧",
+  "title": { "uz": "Versiyalarni boshqarish (Git)", "en": "Version Control (Git)" },
+  "description": {
+    "uz": "Git nima, u qanday ishlaydi va jamoaviy dasturiy loyihalarda kod tarixini, branchlarni va GitHub orqali hamkorlikni qanday boshqarish mumkinligini chuqur o'rganing.",
+    "en": "Learn what Git is, how it works under the hood, and how to manage code history, branches, and team collaboration through GitHub in depth."
+  },
+  "lessons": [
+    {
+      "id": "git-01-what-is-version-control",
+      "title": { "uz": "Versiyalarni boshqarish nima va nega kerak", "en": "What Is Version Control and Why It Matters" },
+      "summary": {
+        "uz": "Versiyalarni boshqarish tizimlari nima muammoni yechishini, Git qanday ishlashini va uning ish katalogi-staging-repo-remote modelini tushunamiz.",
+        "en": "We look at what problem version control solves, what Git is, and Git's mental model of working directory, staging area, local repo, and remote."
+      },
+      "blocks": [
+        { "type": "p", "text": {
+          "uz": "Tasavvur qiling: siz kurs loyihasi ustida ishlayapsiz va faylni \"loyiha_final.py\", keyin \"loyiha_final_v2.py\", keyin \"loyiha_final_HAQIQIY.py\" deb saqlayverasiz. Bir necha kundan so'ng qaysi versiya eng so'nggisi ekanini, nima o'zgarganini va nega o'zgartirilganini eslay olmay qolasiz. Aynan shu muammoni hal qilish uchun **versiyalarni boshqarish tizimlari (Version Control Systems, VCS)** yaratilgan.",
+          "en": "Imagine working on a class project and saving files as \"project_final.py\", then \"project_final_v2.py\", then \"project_final_ACTUAL.py\". A few days later you can't remember which version is the latest, what changed, or why. This is exactly the problem **version control systems (VCS)** were built to solve."
+        }},
+        { "type": "h3", "text": { "uz": "Versiyalarni boshqarish tizimi (VCS) nima?", "en": "What is a version control system?" } },
+        { "type": "p", "text": {
+          "uz": "VCS — bu fayllarga kiritilgan har bir o'zgarishni vaqt bo'yicha kuzatib boradigan, kim, qachon va nima uchun o'zgartirganini saqlaydigan va kerak bo'lsa istalgan eski holatga qaytarish imkonini beruvchi dasturiy vositadir. Bu shunchaki \"zaxira nusxa\" emas — bu loyihaning to'liq, izohlangan *tarixidir*: har bir \"saqlash nuqtasi\" nima uchun qilinganini bilib turasiz.",
+          "en": "A VCS is a tool that tracks every change made to files over time, records who changed what and why, and lets you jump back to any earlier state whenever needed. This is not just a \"backup\" — it's the project's full, annotated *history*: you always know why each save point was made."
+        }},
+        { "type": "h3", "text": { "uz": "Git nima?", "en": "What is Git?" } },
+        { "type": "p", "text": {
+          "uz": "**Git** — bu 2005-yilda Linux yadrosi yaratuvchisi **Linus Torvalds** tomonidan yaratilgan, hozirgi kunda eng ko'p ishlatiladigan **taqsimlangan (distributed) versiyalarni boshqarish tizimi**dir. \"Taqsimlangan\" degani — loyihaning to'liq tarixi (barcha commitlar, branchlar) nafaqat markaziy serverda, balki har bir dasturchining shaxsiy kompyuterida ham to'liq nusxada saqlanadi. Bu shuni anglatadiki, internet aloqasi bo'lmasa ham siz o'z kompyuteringizda ishlashni, commit qilishni va hatto tarixni ko'rishni davom ettira olasiz.",
+          "en": "**Git** is a **distributed version control system** created in 2005 by **Linus Torvalds**, the creator of the Linux kernel, and it is by far the most widely used VCS today. \"Distributed\" means the entire project history (every commit, every branch) is stored not only on a central server but as a full copy on every developer's own machine. This means you can keep working, committing, and even browsing history without an internet connection."
+        }},
+        { "type": "callout", "variant": "tip", "title": { "uz": "Git va GitHub — bir xil narsa emas!", "en": "Git and GitHub are not the same thing!" }, "text": {
+          "uz": "Git — bu sizning kompyuteringizda ishlaydigan dastur (versiyalarni boshqarish vositasi). GitHub esa — Git repozitoriylarini internetda saqlash va jamoa bo'lib ishlash uchun mo'ljallangan xizmat (platforma). Git GitHub'siz ham to'liq ishlay oladi, lekin GitHub o'zi Git asosida qurilgan. GitLab va Bitbucket ham xuddi shunday GitHub'ga o'xshash, lekin boshqa kompaniyalarga tegishli xizmatlardir.",
+          "en": "Git is the tool that runs on your computer and manages versions. GitHub is a service (platform) for hosting Git repositories online and collaborating with a team. Git works perfectly fine without GitHub, but GitHub itself is built on top of Git. GitLab and Bitbucket are similar GitHub-like services owned by other companies."
+        }},
+        { "type": "h3", "text": { "uz": "Versiyalarni boshqarish nima uchun kerak?", "en": "Why do we need version control?" } },
+        { "type": "ul", "items": [
+          { "uz": "**Tarixni saqlash** — loyihaning har bir bosqichi saqlanadi, kerak bo'lsa istalgan eski holatga qaytish mumkin.", "en": "**Preserving history** — every stage of a project is saved, and you can return to any previous state whenever needed." },
+          { "uz": "**Eksperiment qilish imkoniyati** — yangi g'oyani asosiy kodni buzish xavfisiz sinab ko'rish mumkin (buning uchun \"branch\" tushunchasi ishlatiladi, keyingi darslarda o'rganamiz).", "en": "**Freedom to experiment** — you can try a risky new idea without fear of breaking the main code (this uses the concept of a \"branch,\" covered in later lessons)." },
+          { "uz": "**Jamoaviy ishlash** — bir nechta dasturchi bir vaqtning o'zida bitta loyiha ustida ishlashi, keyin ularning ishlarini birlashtirish (merge) mumkin.", "en": "**Collaboration** — multiple developers can work on the same project at the same time, and their work can later be combined (merged)." },
+          { "uz": "**Javobgarlik va shaffoflik** — har bir o'zgarish \"kim, qachon, nima uchun\" degan izoh bilan saqlanadi — bu xatolarni topishni ancha osonlashtiradi.", "en": "**Accountability and transparency** — every change is recorded with who, when, and why — which makes debugging much easier." },
+          { "uz": "**Zaxira nusxa (backup)** — kod bir nechta joyda (masalan, har bir dasturchining kompyuterida va serverda) saqlangani uchun bitta kompyuter buzilib qolsa ham loyiha yo'qolmaydi.", "en": "**Backup** — since the code exists in multiple places (each developer's machine plus the server), losing one computer doesn't lose the project." }
+        ]},
+        { "type": "h3", "text": { "uz": "Git ishlash modeli: to'rt \"joy\"", "en": "Git's mental model: four \"places\"" } },
+        { "type": "p", "text": {
+          "uz": "Gitni tushunish uchun eng muhim narsa — undagi to'rtta \"joy\"ni tushunishdir. Har bir fayl Gitda quyidagi yo'lni bosib o'tadi:",
+          "en": "The single most important thing to understand about Git is the \"four places\" a file passes through:"
+        }},
+        { "type": "code", "code": "Working Directory        Staging Area          Local Repository         Remote Repository\n(ish katalogi)      -->  (staging/index)   -->  (.git papkasi)      -->  (masalan, GitHub)\n\n   fayllarni tahrirlash     git add                  git commit               git push\n                            \"nashrga tayyor\"         doimiy tarix             boshqalar bilan\n                            ro'yxati                 sifatida saqlash         almashish\n\n   <---------------------  git restore --staged                 <---------  git pull / fetch\n   <---------------------------------------------------------- git reset" },
+        { "type": "ul", "items": [
+          { "uz": "**Working Directory (ish katalogi)** — sizning kompyuteringizdagi oddiy fayllar, ularni istalgan matn muharririda tahrirlaysiz. Git bu fayllarni doimo kuzatib turadi, lekin hali hech narsani saqlamaydi.", "en": "**Working directory** — the ordinary files on your computer that you edit in any text editor. Git constantly watches these files but hasn't saved anything yet." },
+          { "uz": "**Staging Area (indeks)** — \"keyingi commitga qo'shmoqchi bo'lgan o'zgarishlar\" ro'yxati. Bu Gitning o'ziga xos xususiyati: siz barcha o'zgargan fayllarni emas, faqat tanlab olganlarini commit qilishingiz mumkin.", "en": "**Staging area (index)** — a list of changes you intend to include in the next commit. This is a distinctive Git feature: you don't have to commit every changed file at once, only the ones you choose." },
+          { "uz": "**Local Repository (mahalliy ombor)** — `.git` papkasida saqlanadigan, barcha commitlar tarixi bo'lgan ma'lumotlar bazasi. Bu — o'z ichida to'liq mustaqil tarix, hech qanday internet talab qilmaydi.", "en": "**Local repository** — the database of all commits, stored inside the `.git` folder. This is a fully self-contained history that needs no internet connection." },
+          { "uz": "**Remote Repository (masofaviy ombor)** — GitHub, GitLab kabi serverlarda saqlanadigan nusxa, jamoa bilan almashish uchun ishlatiladi.", "en": "**Remote repository** — a copy hosted on a server like GitHub or GitLab, used to share work with a team." }
+        ]},
+        { "type": "h3", "text": { "uz": "Git vs markazlashgan (centralized) tizimlar", "en": "Git vs centralized systems" } },
+        { "type": "p", "text": {
+          "uz": "Gitdan oldin ko'proq **markazlashgan (centralized)** tizimlar (masalan, SVN, CVS) ishlatilgan — ularda faqat bitta markaziy server to'liq tarixni saqlaydi, va har bir amal (hatto tarixni ko'rish ham) server bilan aloqa talab qiladi.",
+          "en": "Before Git, most tools were **centralized** (e.g., SVN, CVS) — a single central server held the full history, and every operation (even viewing history) required talking to that server."
+        }},
+        { "type": "table", "headers": { "uz": ["Xususiyat", "Markazlashgan (SVN, CVS)", "Taqsimlangan (Git)"], "en": ["Aspect", "Centralized (SVN, CVS)", "Distributed (Git)"] }, "rows": [
+          { "uz": ["To'liq tarix qayerda saqlanadi", "Faqat markaziy serverda", "Har bir dasturchining kompyuterida ham"], "en": ["Where full history lives", "Only on the central server", "On every developer's machine too"] },
+          { "uz": ["Offlayn ishlash", "Deyarli imkonsiz", "To'liq mumkin (push/pull dan tashqari)"], "en": ["Working offline", "Almost impossible", "Fully possible (except push/pull)"] },
+          { "uz": ["Tezlik", "Ko'p amallar server bilan aloqa talab qiladi, sekinroq", "Ko'p amallar mahalliy, juda tez"], "en": ["Speed", "Many operations need the server, slower", "Most operations are local and fast"] },
+          { "uz": ["Yagona nosozlik nuqtasi", "Ha — server o'chsa, ish to'xtaydi", "Yo'q — har bir nusxa to'liq zaxira"], "en": ["Single point of failure", "Yes — if the server dies, work stops", "No — every copy is a full backup"] }
+        ]},
+        { "type": "callout", "variant": "note", "title": { "uz": "Analogiya", "en": "Analogy" }, "text": {
+          "uz": "Git — bu \"cheksiz Ctrl+Z\" tizimi, lekin oddiy Ctrl+Z dan farqli o'laroq, u har bir \"saqlangan nuqta\"ni (commit) izoh bilan birga abadiy saqlaydi va sizga o'sha nuqtaga istalgan vaqt qaytish, uni boshqalar bilan solishtirish va parallel \"tarmoqlar\" (branch) yaratish imkonini beradi.",
+          "en": "Git is like an \"unlimited, permanent Ctrl+Z\" system. Unlike a plain undo, though, every \"save point\" (commit) is kept forever along with a note explaining it, and you can jump back to it anytime, compare it to others, and create parallel \"timelines\" called branches."
+        }}
+      ],
+      "keyTerms": [
+        { "term": { "uz": "Versiyalarni boshqarish tizimi (VCS)", "en": "Version control system (VCS)" }, "definition": { "uz": "Fayllardagi o'zgarishlarni vaqt bo'yicha kuzatuvchi va eski holatga qaytarish imkonini beruvchi tizim.", "en": "A system that tracks changes to files over time and allows reverting to earlier states." } },
+        { "term": { "uz": "Git", "en": "Git" }, "definition": { "uz": "2005-yilda Linus Torvalds yaratgan, eng ko'p ishlatiladigan taqsimlangan versiyalarni boshqarish tizimi.", "en": "The most widely used distributed version control system, created by Linus Torvalds in 2005." } },
+        { "term": { "uz": "Taqsimlangan (distributed) VCS", "en": "Distributed VCS" }, "definition": { "uz": "Loyihaning to'liq tarixi markaziy serverda emas, har bir foydalanuvchi kompyuterida ham to'liq nusxada saqlanadigan tizim turi.", "en": "A VCS type where the full project history is stored as a complete copy on every user's machine, not just centrally." } },
+        { "term": { "uz": "Staging area (indeks)", "en": "Staging area (index)" }, "definition": { "uz": "Keyingi commitga kiritilishi kerak bo'lgan o'zgarishlarning vaqtinchalik ro'yxati.", "en": "A temporary list of changes intended for the next commit." } },
+        { "term": { "uz": "Repozitoriya (repository)", "en": "Repository" }, "definition": { "uz": "Loyihaning barcha fayllari va ularning to'liq o'zgarish tarixi saqlanadigan joy.", "en": "The place where a project's files and their complete change history are stored." } },
+        { "term": { "uz": "Remote", "en": "Remote" }, "definition": { "uz": "Mahalliy repozitoriya bilan bog'langan, odatda internetda joylashgan repozitoriya nusxasi.", "en": "A copy of a repository, usually hosted online, that a local repository is connected to." } }
+      ],
+      "exercises": [
+        { "prompt": { "uz": "O'zingiz avval fayllarni \"final\", \"final2\", \"final_yangi\" kabi nomlar bilan saqlagan holatni eslang (yoki tasavvur qiling) va bu yondashuvning uchta muammosini yozing.", "en": "Recall (or imagine) a time you saved files as \"final\", \"final2\", \"final_new\" and write down three problems with that approach." } },
+        { "prompt": { "uz": "Working directory, staging area, local repository va remote repository orasidagi farqni o'z so'zlaringiz bilan, har biriga bittadan misol keltirib tushuntiring.", "en": "In your own words, explain the difference between the working directory, staging area, local repository, and remote repository, giving one example for each." }, "hint": { "uz": "Ushbu darsdagi ASCII diagrammaga qayting.", "en": "Revisit the ASCII diagram in this lesson." } }
+      ],
+      "quiz": [
+        {
+          "q": { "uz": "Git va GitHub o'rtasidagi farq nimada?", "en": "What is the difference between Git and GitHub?" },
+          "options": [
+            { "uz": "Ular bir xil narsa, faqat nomi boshqacha", "en": "They are the same thing, just different names" },
+            { "uz": "Git — mahalliy versiya boshqaruv vositasi, GitHub — uni internetda joylashtirish va hamkorlik uchun xizmat", "en": "Git is the local version control tool; GitHub is a hosting/collaboration service built on top of it" },
+            { "uz": "GitHub Git dan oldin yaratilgan", "en": "GitHub was created before Git" },
+            { "uz": "Git faqat GitHub bilan ishlatilishi mumkin", "en": "Git can only be used together with GitHub" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "Git — kompyuteringizda ishlaydigan versiya boshqaruv dasturi, GitHub esa Git repozitoriyalarini internetda saqlash va jamoaviy ishlash uchun qurilgan xizmat. Git GitHub'siz ham to'liq ishlaydi.", "en": "Git is the version-control program that runs on your machine; GitHub is a service built on top of Git for hosting repositories online and collaborating. Git works fully without GitHub." }
+        },
+        {
+          "q": { "uz": "Gitning \"taqsimlangan (distributed)\" bo'lishi nimani anglatadi?", "en": "What does it mean that Git is \"distributed\"?" },
+          "options": [
+            { "uz": "Kod bir nechta dasturlash tillarida yozilgan", "en": "The code is written in multiple programming languages" },
+            { "uz": "Loyihaning to'liq tarixi har bir dasturchining kompyuterida ham saqlanadi, faqat markaziy serverda emas", "en": "The full project history exists on every developer's machine, not only on a central server" },
+            { "uz": "Loyiha bir nechta serverga bo'lib joylashtirilgan", "en": "The project is split across multiple servers" },
+            { "uz": "Faqat internet orqali ishlash mumkin", "en": "It can only be used over the internet" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "Distributed VCS'da har bir klon — repozitoriyaning to'liq nusxasi, shu jumladan butun commit tarixi bilan. Shu sababli offlayn ishlash, commit qilish va tarixni ko'rish mumkin.", "en": "In a distributed VCS, every clone is a full copy of the repository, including its entire commit history — which is why you can work, commit, and browse history offline." }
+        },
+        {
+          "q": { "uz": "Staging area (indeks) nima uchun kerak?", "en": "What is the staging area (index) for?" },
+          "options": [
+            { "uz": "Fayllarni butunlay o'chirish uchun", "en": "To permanently delete files" },
+            { "uz": "Keyingi commitga qaysi o'zgarishlar kiritilishini tanlab belgilash uchun", "en": "To select which changes will be included in the next commit" },
+            { "uz": "Remote serverga ulanish uchun", "en": "To connect to the remote server" },
+            { "uz": "Branchlarni birlashtirish uchun", "en": "To merge branches" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "Staging area sizga barcha o'zgargan fayllarni emas, faqat tanlangan, mantiqan bog'liq o'zgarishlarni bitta commitga kiritish imkonini beradi.", "en": "The staging area lets you include only the selected, logically related changes in a commit, rather than every changed file at once." }
+        },
+        {
+          "q": { "uz": "Markazlashgan (masalan, SVN) va taqsimlangan (Git) VCS o'rtasidagi asosiy farq nimada?", "en": "What is the key difference between a centralized VCS (e.g., SVN) and a distributed VCS (Git)?" },
+          "options": [
+            { "uz": "Markazlashgan tizimda tarix faqat markaziy serverda, taqsimlanganda esa har bir kompyuterda to'liq nusxada saqlanadi", "en": "In a centralized system history lives only on the central server; in a distributed one it's fully copied to every machine" },
+            { "uz": "Markazlashgan tizimlar Gitdan yangiroq", "en": "Centralized systems are newer than Git" },
+            { "uz": "Taqsimlangan tizimlar faqat bitta dasturchi uchun mo'ljallangan", "en": "Distributed systems are designed for only a single developer" },
+            { "uz": "Ular orasida hech qanday amaliy farq yo'q", "en": "There is no practical difference between them" }
+          ],
+          "correct": 0,
+          "explanation": { "uz": "Markazlashgan tizimda har bir amal serverga bog'liq va yagona nosozlik nuqtasi mavjud; Git kabi taqsimlangan tizimda esa har bir nusxa mustaqil to'liq ombor bo'lib xizmat qiladi.", "en": "A centralized system depends on the server for nearly every operation and has a single point of failure; a distributed system like Git makes every copy an independent, full repository." }
+        }
+      ]
+    },
+
+    {
+      "id": "git-02-core-commands",
+      "title": { "uz": "Git asosiy buyruqlari: init, add, commit", "en": "Core Git Commands: init, add, commit" },
+      "summary": {
+        "uz": "Gitning eng ko'p ishlatiladigan buyruqlarini — init, status, add, commit, log va .gitignore ni — amaliy misollar bilan o'rganamiz.",
+        "en": "We learn Git's most frequently used commands — init, status, add, commit, log, and .gitignore — through hands-on examples."
+      },
+      "blocks": [
+        { "type": "p", "text": {
+          "uz": "Endi Gitning eng asosiy buyruqlarini amaliy misollar bilan ko'rib chiqamiz: `git init`, `git add` va `git commit`. Bu uchtasi Gitning \"yurak\" qismi — deyarli har bir Git ish jarayoni shu uchta amaldan boshlanadi.",
+          "en": "Let's walk through Git's most fundamental commands with practical examples: `git init`, `git add`, and `git commit`. These three form the \"heart\" of Git — almost every Git workflow starts with them."
+        }},
+        { "type": "h3", "text": { "uz": "Repozitoriyani boshlash: git init", "en": "Starting a repository: git init" } },
+        { "type": "p", "text": {
+          "uz": "Yangi loyihani Git bilan kuzatishni boshlash uchun loyiha papkasida quyidagi buyruq ishlatiladi:",
+          "en": "To start tracking a new project with Git, run this inside the project folder:"
+        }},
+        { "type": "code", "code": "cd mening-loyiham\ngit init\n\n# Natija:\n# Initialized empty Git repository in /mening-loyiham/.git/" },
+        { "type": "p", "text": {
+          "uz": "Bu buyruq joriy papka ichida yashirin `.git` nomli papka yaratadi — aynan shu yerda butun loyiha tarixi, barcha commitlar va konfiguratsiya saqlanadi. Agar bu papkani o'chirsangiz, butun Git tarixi yo'qoladi (lekin fayllarning o'zi joyida qoladi).",
+          "en": "This creates a hidden folder named `.git` inside the current directory — this is where the entire project history, all commits, and configuration live. Deleting this folder erases all Git history (though your actual files remain untouched)."
+        }},
+        { "type": "h3", "text": { "uz": "Holatni tekshirish: git status", "en": "Checking status: git status" } },
+        { "type": "p", "text": {
+          "uz": "Bu — eng ko'p ishlatiladigan buyruq bo'lishi mumkin. U hozirgi holatni ko'rsatadi: qaysi fayllar o'zgargan, qaysilari staging areada, qaysilari hali kuzatilmayapti (untracked).",
+          "en": "This might be the most frequently used Git command. It shows the current state: which files changed, which are staged, and which are not yet tracked at all."
+        }},
+        { "type": "code", "code": "git status\n\n# Natija taxminan shunday ko'rinadi:\n# On branch main\n# Untracked files:\n#   (use \"git add <file>...\" to include in what will be committed)\n#         app.py\n#         README.md" },
+        { "type": "h3", "text": { "uz": "O'zgarishlarni staging areaga qo'shish: git add", "en": "Staging changes: git add" } },
+        { "type": "code", "code": "# Bitta faylni qo'shish\ngit add app.py\n\n# Bir nechta faylni birdaniga qo'shish\ngit add app.py README.md\n\n# Joriy papkadagi BARCHA o'zgargan fayllarni qo'shish\ngit add ." },
+        { "type": "callout", "variant": "tip", "title": { "uz": "Nega staging area kerak?", "en": "Why does a staging area exist?" }, "text": {
+          "uz": "Faraz qiling, bir vaqtning o'zida ikkita mustaqil narsa ustida ishlayapsiz: bug fix va yangi funksiya. Staging area sizga faqat bug fixga tegishli fayllarni tanlab commit qilish, yangi funksiya fayllarini esa keyingi commitga qoldirish imkonini beradi. Bu commitlarni mantiqiy va toza saqlashga yordam beradi.",
+          "en": "Suppose you're working on two unrelated things at once: a bug fix and a new feature. The staging area lets you selectively commit only the files related to the bug fix, leaving the new feature's files for a later commit. This keeps commits logical and clean."
+        }},
+        { "type": "h3", "text": { "uz": "Staged va unstaged o'zgarishlarni ko'rish: git diff", "en": "Viewing staged and unstaged changes: git diff" } },
+        { "type": "p", "text": {
+          "uz": "Commit qilishdan oldin aynan nima o'zgarganini qatorma-qator ko'rish uchun `git diff` ishlatiladi. Bayroqsiz u faqat staging areaga hali qo'shilmagan o'zgarishlarni ko'rsatadi, `--staged` bayrog'i bilan esa staging areadagi, ya'ni keyingi commitga kiradigan o'zgarishlarni ko'rsatadi.",
+          "en": "Before committing, `git diff` lets you see exactly what changed, line by line. Without a flag it shows changes not yet staged; with `--staged` it shows what's already in the staging area and will go into the next commit."
+        }},
+        { "type": "code", "code": "# Hali staging areaga qo'shilmagan o'zgarishlar\ngit diff\n\n# Staging areadagi (git add qilingan) o'zgarishlar\ngit diff --staged" },
+        { "type": "h3", "text": { "uz": "O'zgarishlarni saqlash: git commit", "en": "Saving changes: git commit" } },
+        { "type": "p", "text": {
+          "uz": "Staging areadagi o'zgarishlarni doimiy tarixga yozish uchun commit qilinadi — har bir commit izoh (commit message) bilan birga keladi:",
+          "en": "To write staged changes permanently into history, you commit them — every commit comes with a message describing it:"
+        }},
+        { "type": "code", "code": "git commit -m \"Foydalanuvchi login funksiyasini qo'shish\"" },
+        { "type": "p", "text": {
+          "uz": "Har bir commit o'ziga xos, noyob identifikator (SHA-1 hash, masalan `a3f5e21...`) oladi, muallif ismi, sana va commit izohi bilan birga saqlanadi. Commit — bu aslida butun loyihaning ma'lum bir paytdagi \"suratga olingan holati\" (snapshot), shunchaki o'zgargan qatorlar emas.",
+          "en": "Each commit gets a unique identifier (a SHA-1 hash, e.g. `a3f5e21...`) and is stored along with the author's name, a timestamp, and the commit message. A commit is essentially a \"snapshot\" of the entire project at a particular moment, not just the changed lines."
+        }},
+        { "type": "h3", "text": { "uz": "Oxirgi commitni tuzatish: git commit --amend", "en": "Fixing the last commit: git commit --amend" } },
+        { "type": "p", "text": {
+          "uz": "Agar commit qilgandan darhol so'ng imloviy xato yoki unutilgan kichik o'zgarishni payqasangiz, yangi commit yaratish o'rniga oxirgi commitni \"tuzatish\" mumkin:",
+          "en": "If you notice a typo or a small forgotten change right after committing, you can \"amend\" the last commit instead of creating a brand-new one:"
+        }},
+        { "type": "code", "code": "git add unutilgan_fayl.py\ngit commit --amend -m \"Yangilangan, to'g'ri izoh bilan commit\"" },
+        { "type": "callout", "variant": "warning", "title": { "uz": "Ehtiyot bo'ling", "en": "Be careful" }, "text": {
+          "uz": "`git commit --amend` commitning identifikatorini (hashini) o'zgartiradi. Agar bu commit allaqachon boshqalar bilan bo'lishilgan (masalan, push qilingan) bo'lsa, uni amend qilish jamoadoshlaringizning tarixi bilan mos kelmay qolishiga olib kelishi mumkin. Faqat hali hech kimga push qilinmagan commitlarni amend qiling.",
+          "en": "`git commit --amend` changes the commit's identifier (hash). If that commit has already been shared with others (e.g., pushed), amending it can make your history mismatch with your teammates'. Only amend commits that haven't been pushed yet."
+        }},
+        { "type": "h3", "text": { "uz": "Tarixni ko'rish: git log", "en": "Viewing history: git log" } },
+        { "type": "code", "code": "git log\n\n# Qisqaroq, bitta qatorli formatda:\ngit log --oneline\n\n# Natija:\n# a3f5e21 Foydalanuvchi login funksiyasini qo'shish\n# 8b2c9d4 Boshlang'ich loyiha strukturasini yaratish" },
+        { "type": "h3", "text": { "uz": ".gitignore fayli", "en": "The .gitignore file" } },
+        { "type": "p", "text": {
+          "uz": "Ba'zi fayllarni (masalan, maxfiy kalitlar, vaqtinchalik fayllar, katta binar fayllar, `node_modules` papkasi) Git kuzatuvidan chetlab o'tish kerak bo'ladi. Buning uchun loyiha ildizida `.gitignore` nomli fayl yaratiladi:",
+          "en": "Some files (secret keys, temporary files, large binaries, a `node_modules` folder) should never be tracked by Git. For this you create a file named `.gitignore` at the project root:"
+        }},
+        { "type": "code", "code": "# .gitignore fayli mazmuni\n__pycache__/\n*.log\n.env\nnode_modules/" },
+        { "type": "p", "text": {
+          "uz": "Bu faylda ko'rsatilgan naqshlarga mos keluvchi fayllar `git status` va `git add .` buyruqlarida e'tiborga olinmaydi. Muhim: `.gitignore` allaqachon Git tomonidan kuzatilayotgan faylni \"unutmaydi\" — u faqat hali kuzatilmagan yangi fayllarga ta'sir qiladi.",
+          "en": "Files matching the patterns listed here are ignored by `git status` and `git add .`. Important: `.gitignore` does not \"un-track\" a file Git is already tracking — it only affects new, untracked files."
+        }},
+        { "type": "h3", "text": { "uz": "To'liq oddiy ish jarayoni misoli", "en": "A complete minimal workflow example" } },
+        { "type": "code", "code": "git init\necho \"print('Salom, dunyo!')\" > app.py\ngit add app.py\ngit commit -m \"Birinchi commit: salom dunyo dasturi\"\ngit status\ngit log --oneline" }
+      ],
+      "keyTerms": [
+        { "term": { "uz": "git init", "en": "git init" }, "definition": { "uz": "Joriy papkada yangi `.git` papkasini yaratib, Git kuzatuvini boshlaydigan buyruq.", "en": "The command that creates a new `.git` folder in the current directory and starts Git tracking." } },
+        { "term": { "uz": "Staging area (git add)", "en": "Staging area (git add)" }, "definition": { "uz": "Fayl o'zgarishlarini keyingi commitga kiritish uchun tayyorlab qo'yish jarayoni.", "en": "The process of preparing file changes to be included in the next commit." } },
+        { "term": { "uz": "Commit", "en": "Commit" }, "definition": { "uz": "Loyihaning ma'lum bir paytdagi to'liq holatining SHA-1 hash bilan belgilangan, doimiy saqlanadigan suratga olingan holati.", "en": "A permanently saved snapshot of the project's full state at a given moment, identified by a SHA-1 hash." } },
+        { "term": { "uz": "git commit --amend", "en": "git commit --amend" }, "definition": { "uz": "Yangi commit yaratish o'rniga eng oxirgi commitni yangi o'zgarishlar yoki izoh bilan almashtiradigan buyruq.", "en": "A command that replaces the most recent commit with new changes or a new message instead of creating a fresh commit." } },
+        { "term": { "uz": ".gitignore", "en": ".gitignore" }, "definition": { "uz": "Qaysi fayl/papka naqshlari Git kuzatuvidan chetlab o'tilishini belgilaydigan konfiguratsiya fayli.", "en": "A configuration file that specifies which file/folder patterns Git should ignore." } },
+        { "term": { "uz": "git diff", "en": "git diff" }, "definition": { "uz": "Working directory, staging area va oxirgi commit orasidagi farqlarni qatorma-qator ko'rsatuvchi buyruq.", "en": "A command that shows line-by-line differences between the working directory, staging area, and last commit." } }
+      ],
+      "exercises": [
+        { "prompt": { "uz": "Bo'sh papka yarating, `git init` bilan uni Git repozitoriyasiga aylantiring, ichiga bitta matn fayli qo'shing va uni commit qiling. Har bir qadamdan keyin `git status` natijasini yozib boring.", "en": "Create an empty folder, turn it into a Git repository with `git init`, add one text file inside it, and commit it. Write down the `git status` output after each step." } },
+        { "prompt": { "uz": "Python loyihasi uchun `.gitignore` fayli yozing, unda kamida uchta naqsh (masalan, `__pycache__/`, `.env`, `*.log`) bo'lsin.", "en": "Write a `.gitignore` file for a Python project containing at least three patterns (e.g., `__pycache__/`, `.env`, `*.log`)." }, "hint": { "uz": "Darsdagi .gitignore misoliga qayting.", "en": "Revisit the .gitignore example in this lesson." } },
+        { "prompt": { "uz": "`git add` va `git commit` o'rtasidagi farqni, staging area tushunchasidan foydalanib, o'z so'zlaringiz bilan tushuntiring.", "en": "Explain, in your own words and using the concept of the staging area, the difference between `git add` and `git commit`." } }
+      ],
+      "quiz": [
+        {
+          "q": { "uz": "git init buyrug'i nima qiladi?", "en": "What does the git init command do?" },
+          "options": [
+            { "uz": "Loyihani GitHub'ga yuklaydi", "en": "It uploads the project to GitHub" },
+            { "uz": "Joriy papkada .git papkasini yaratib, Git kuzatuvini boshlaydi", "en": "It creates a .git folder in the current directory and starts Git tracking" },
+            { "uz": "Barcha fayllarni commit qiladi", "en": "It commits all files" },
+            { "uz": "Yangi branch yaratadi", "en": "It creates a new branch" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "git init hech qanday internetga ulanishni yoki fayl commit qilishni talab qilmaydi — u shunchaki joriy papkani Git kuzatiladigan repozitoriyaga aylantiradi.", "en": "git init requires no internet connection or committing of files — it simply turns the current folder into a Git-tracked repository." }
+        },
+        {
+          "q": { "uz": "git add buyrug'ining vazifasi nima?", "en": "What is the purpose of the git add command?" },
+          "options": [
+            { "uz": "Faylni butunlay o'chiradi", "en": "It permanently deletes the file" },
+            { "uz": "O'zgarishlarni staging areaga qo'shib, commitga tayyorlaydi", "en": "It stages changes, preparing them for a commit" },
+            { "uz": "Remote repozitoriyga ulanadi", "en": "It connects to the remote repository" },
+            { "uz": "Commit tarixini ko'rsatadi", "en": "It shows commit history" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "git add faylni o'zgartirmaydi yoki o'chirmaydi — u faqat tanlangan o'zgarishlarni keyingi commitga kiritish uchun staging areaga qo'shadi.", "en": "git add doesn't modify or delete a file — it only adds the selected changes to the staging area so they can go into the next commit." }
+        },
+        {
+          "q": { "uz": ".gitignore faylining vazifasi nima?", "en": "What is the .gitignore file used for?" },
+          "options": [
+            { "uz": "Commit izohlarini saqlash uchun", "en": "To store commit messages" },
+            { "uz": "Belgilangan naqshlarga mos fayllarni Git kuzatuvidan chetlab o'tish uchun", "en": "To exclude files matching listed patterns from Git tracking" },
+            { "uz": "Branchlar ro'yxatini ko'rsatish uchun", "en": "To list branches" },
+            { "uz": "Remote serverni ko'rsatish uchun", "en": "To specify the remote server" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": ".gitignore faylida ko'rsatilgan naqshlarga mos keluvchi, hali kuzatilmagan fayllar git status va git add . buyruqlarida e'tiborga olinmaydi.", "en": "Untracked files matching the patterns listed in .gitignore are ignored by git status and git add ." }
+        },
+        {
+          "q": { "uz": "git commit --amend buyrug'i haqida qaysi fikr to'g'ri?", "en": "Which statement about git commit --amend is correct?" },
+          "options": [
+            { "uz": "U yangi, mutlaqo alohida commit yaratadi va eskisini o'zgartirmaydi", "en": "It creates a brand-new, separate commit and leaves the old one unchanged" },
+            { "uz": "U eng oxirgi commitni yangi o'zgarishlar/izoh bilan almashtiradi, shuning uchun allaqachon push qilingan commitlarda ehtiyotkorlik talab qiladi", "en": "It replaces the most recent commit with new changes/message, so it requires care on already-pushed commits" },
+            { "uz": "U faqat remote repozitoriyada ishlaydi", "en": "It only works on the remote repository" },
+            { "uz": "U .gitignore faylini avtomatik yaratadi", "en": "It automatically creates a .gitignore file" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "--amend oxirgi commitning hashini o'zgartirib, uni yangilaydi. Agar bu commit allaqachon push qilingan bo'lsa, boshqalarning tarixi bilan nomuvofiqlik yuzaga kelishi mumkin.", "en": "--amend rewrites the last commit, changing its hash. If that commit was already pushed, this can create a mismatch with others' history." }
+        }
+      ]
+    },
+
+    {
+      "id": "git-03-branches-and-merging",
+      "title": { "uz": "Branchlar va merge", "en": "Branches and Merging" },
+      "summary": {
+        "uz": "Branch, HEAD tushunchalarini, branch yaratish/almashish buyruqlarini va fast-forward hamda uch tomonlama merge farqini o'rganamiz.",
+        "en": "We learn the concepts of branch and HEAD, the commands to create and switch branches, and the difference between fast-forward and three-way merges."
+      },
+      "blocks": [
+        { "type": "p", "text": {
+          "uz": "Loyiha kattalashgan sari, bir nechta g'oyani parallel ravishda, bir-biriga xalaqit bermay sinab ko'rish zarurati tug'iladi. Bu yerda Gitning eng kuchli vositalaridan biri — **branch (tarmoq)** tushunchasi yordamga keladi.",
+          "en": "As a project grows, you often need to try out several ideas in parallel without them interfering with each other. This is where one of Git's most powerful tools comes in: the **branch**."
+        }},
+        { "type": "h3", "text": { "uz": "Branch nima?", "en": "What is a branch?" } },
+        { "type": "p", "text": {
+          "uz": "Branch — bu commitlar tarixining mustaqil \"chizig'i\". Har bir Git repozitoriyasi odatda `main` (ba'zan `master`) nomli asosiy branch bilan boshlanadi. Yangi branch yaratganingizda, siz o'sha nuqtadan boshlab mustaqil ravishda o'zgarishlar kiritishingiz mumkin — bu o'zgarishlar asosiy branchga ta'sir qilmaydi, toki siz ularni ataylab birlashtirmaguningizcha (merge).",
+          "en": "A branch is an independent \"line\" of commit history. Every Git repository usually starts with a main branch called `main` (sometimes `master`). When you create a new branch, you can make changes independently starting from that point — those changes don't affect the main branch until you deliberately combine them (merge)."
+        }},
+        { "type": "code", "code": "          C1---C2---C3  (main)\n                      \\\n                       C4---C5  (feature/login)" },
+        { "type": "p", "text": {
+          "uz": "Bu yerda `C3` nuqtasidan `feature/login` nomli yangi branch ajralib chiqqan, va unda alohida `C4`, `C5` commitlari qilingan — main branch esa hali ham faqat `C1-C2-C3` holatida qoladi.",
+          "en": "Here, a new branch called `feature/login` split off at `C3`, and separate commits `C4`, `C5` were made on it — the main branch still sits at just `C1-C2-C3`."
+        }},
+        { "type": "h3", "text": { "uz": "HEAD nima?", "en": "What is HEAD?" } },
+        { "type": "p", "text": {
+          "uz": "**HEAD** — bu \"siz hozir qaysi branch/commitdasiz\" degan ko'rsatkich. Odatda HEAD joriy branchning eng oxirgi commitiga ishora qiladi. Branch almashtirganda (`git checkout` yoki `git switch`), HEAD ham o'sha branchga o'tkaziladi va working directory shu branchning holatiga mos ravishda yangilanadi. Kamdan-kam holatlarda HEAD to'g'ridan-to'g'ri bitta commitga ishora qilishi ham mumkin — bu \"detached HEAD\" holati deb ataladi va odatda faqat eski tarixni ko'rish uchun ishlatiladi.",
+          "en": "**HEAD** is a pointer to \"which branch/commit you are currently on.\" It usually points to the latest commit of the current branch. When you switch branches (`git checkout` or `git switch`), HEAD moves to that branch and your working directory is updated to match its state. In rare cases HEAD can point directly at a single commit — called a \"detached HEAD\" state — usually just to inspect old history."
+        }},
+        { "type": "h3", "text": { "uz": "Branch yaratish va almashish", "en": "Creating and switching branches" } },
+        { "type": "code", "code": "# Yangi branch yaratish\ngit branch feature/login\n\n# Yaratilgan branchga o'tish\ngit checkout feature/login\n\n# Yoki ikkalasini bitta buyruqda: yarat va o'tish\ngit checkout -b feature/login\n\n# Zamonaviyroq usul (Git 2.23+):\ngit switch -c feature/login\n\n# Barcha branchlar ro'yxatini ko'rish\ngit branch\n\n# Endi kerak bo'lmagan branchni o'chirish (merge qilinganidan keyin)\ngit branch -d feature/login" },
+        { "type": "h3", "text": { "uz": "Merge: branchlarni birlashtirish", "en": "Merge: combining branches" } },
+        { "type": "p", "text": {
+          "uz": "Ishni tugatgach, feature branchdagi o'zgarishlarni asosiy branchga qo'shish uchun `merge` ishlatiladi. Buning uchun avval o'zgarishlarni qabul qilib oladigan branchga (odatda `main`) o'tish kerak:",
+          "en": "Once work is done, use `merge` to bring the feature branch's changes into the main branch. First switch to the branch that will receive the changes (usually `main`):"
+        }},
+        { "type": "code", "code": "git checkout main\ngit merge feature/login" },
+        { "type": "h3", "text": { "uz": "Fast-forward merge vs uch tomonlama (three-way) merge", "en": "Fast-forward merge vs three-way merge" } },
+        { "type": "p", "text": { "uz": "Git ikki xil turdagi merge qiladi:", "en": "Git performs two different kinds of merges:" } },
+        { "type": "ul", "items": [
+          { "uz": "**Fast-forward merge** — agar main branch feature branch ajralganidan beri o'zgarmagan bo'lsa, Git shunchaki main ko'rsatkichini feature branchning oxirgi commitiga \"siljitib qo'yadi\". Yangi merge commit yaratilmaydi, tarix chiziqli qoladi.", "en": "**Fast-forward merge** — if main hasn't changed since the feature branch split off, Git simply moves the main pointer forward to the feature branch's latest commit. No new merge commit is created, and history stays linear." },
+          { "uz": "**Uch tomonlama (three-way) merge** — agar main branch feature ajralganidan beri o'zgargan bo'lsa (ya'ni ikkala branch ham parallel rivojlangan bo'lsa), Git uchta commitni solishtiradi: ikkala branchning oxirgi commiti va ularning umumiy \"ota-bobo\" (common ancestor) commiti. Natijada maxsus **merge commit** yaratiladi — bu commitning ikkita ota-commiti bo'ladi.", "en": "**Three-way merge** — if main has changed since the split (i.e., both branches evolved in parallel), Git compares three commits: the latest commit of each branch and their common ancestor commit. The result is a special **merge commit** — a commit that has two parent commits." }
+        ]},
+        { "type": "code", "code": "Fast-forward:                     Three-way merge:\nmain:  C1---C2                    main:  C1---C2--------C5 (merge commit)\n              \\                                \\      /\nfeature:       C3---C4            feature:       C3---C4\n\n(main C3, C4 gacha shunchaki       (main ham o'z holicha rivojlangan,\n\"siljiydi\")                        shuning uchun alohida merge commit kerak)" },
+        { "type": "h4", "text": { "uz": "To'liq amaliy misol", "en": "A complete practical example" } },
+        { "type": "code", "code": "git switch -c feature/login          # yangi branch yaratib, o'tish\n# ... login.py faylida o'zgarish qilinadi ...\ngit add login.py\ngit commit -m \"Login formasini qo'shish\"\n\ngit switch main                      # main branchga qaytish\ngit merge feature/login              # o'zgarishlarni main ga qo'shish\ngit branch -d feature/login          # endi kerak bo'lmagan branchni o'chirish" },
+        { "type": "h3", "text": { "uz": "Nega branch va merge muhim?", "en": "Why do branches and merges matter?" } },
+        { "type": "ul", "items": [
+          { "uz": "Har bir yangi funksiya yoki bug fix uchun alohida branch ochish orqali asosiy kod (main) doimo barqaror va ishlaydigan holatda saqlanadi.", "en": "Opening a separate branch for each feature or bug fix keeps the main branch stable and always in a working state." },
+          { "uz": "Bir nechta dasturchi bir vaqtning o'zida turli branchlarda ishlashi, bir-biriga xalaqit bermasligi mumkin.", "en": "Multiple developers can work on different branches at the same time without stepping on each other's toes." },
+          { "uz": "Agar eksperiment muvaffaqiyatsiz chiqsa, oddiygina o'sha branchni o'chirib tashlash mumkin — main branchga hech qanday zarar yetmaydi.", "en": "If an experiment fails, you can simply delete that branch — main is never harmed." }
+        ]},
+        { "type": "callout", "variant": "note", "title": { "uz": "Analogiya", "en": "Analogy" }, "text": {
+          "uz": "Branch — bu kitobning muqobil syujeti (parallel timeline) kabi. Siz asosiy hikoyani (main) davom ettirmasdan turib, alohida bo'limda (\"nima bo'lardi agar...\") voqealarni yozasiz. Agar bu bo'lim yaxshi chiqsa, uni asosiy hikoyaga (merge orqali) qo'shib qo'yasiz; yoqmasa — shunchaki tashlab yuborasiz.",
+          "en": "A branch is like an alternate storyline in a book. You keep writing a \"what if...\" section separately, without touching the main story (main). If that section turns out great, you fold it back into the main story (via a merge); if not, you simply discard it."
+        }}
+      ],
+      "keyTerms": [
+        { "term": { "uz": "Branch", "en": "Branch" }, "definition": { "uz": "Commitlar tarixining mustaqil, parallel rivojlanadigan chizig'i.", "en": "An independent, parallel line of commit history." } },
+        { "term": { "uz": "HEAD", "en": "HEAD" }, "definition": { "uz": "Siz hozir qaysi branch yoki commitda turganingizni ko'rsatuvchi ko'rsatkich.", "en": "A pointer indicating which branch or commit you are currently on." } },
+        { "term": { "uz": "Fast-forward merge", "en": "Fast-forward merge" }, "definition": { "uz": "Main branch feature ajralganidan beri o'zgarmagan holatda, branch ko'rsatkichini shunchaki oldinga siljitish orqali bajariladigan merge turi.", "en": "A type of merge that simply moves a branch pointer forward when the base branch hasn't changed since the split." } },
+        { "term": { "uz": "Uch tomonlama (three-way) merge", "en": "Three-way merge" }, "definition": { "uz": "Ikkala branch ham parallel rivojlangan holatda, ikkita ota-commitga ega maxsus merge commit yaratish orqali bajariladigan merge turi.", "en": "A merge type that creates a special merge commit with two parents when both branches evolved in parallel." } },
+        { "term": { "uz": "Merge commit", "en": "Merge commit" }, "definition": { "uz": "Ikkita (yoki undan ortiq) ota-commitga ega bo'lgan maxsus commit.", "en": "A special commit that has two (or more) parent commits." } },
+        { "term": { "uz": "main / master", "en": "main / master" }, "definition": { "uz": "Ko'pchilik repozitoriyalarning standart, asosiy branchi.", "en": "The default, primary branch of most repositories." } }
+      ],
+      "exercises": [
+        { "prompt": { "uz": "Yangi repozitoriya yarating, `feature/about-page` nomli branch oching, unda bitta fayl qo'shib commit qiling, so'ng uni main branchga merge qiling. Har bir qadamdan keyin `git log --oneline --graph --all` natijasini kuzating.", "en": "Create a new repository, open a branch called `feature/about-page`, add and commit one file on it, then merge it into main. Watch the output of `git log --oneline --graph --all` after each step." } },
+        { "prompt": { "uz": "Fast-forward va uch tomonlama merge o'rtasidagi farqni, ushbu darsdagi diagrammadan foydalanib, o'z so'zlaringiz bilan tushuntiring.", "en": "Explain, in your own words and using the diagram from this lesson, the difference between a fast-forward and a three-way merge." }, "hint": { "uz": "Savol: main branch feature ajralgandan keyin o'zgarganmi yoki yo'qmi?", "en": "Ask yourself: did main change after the feature branch split off, or not?" } }
+      ],
+      "quiz": [
+        {
+          "q": { "uz": "HEAD nimani anglatadi?", "en": "What does HEAD refer to?" },
+          "options": [
+            { "uz": "Repozitoriyaning eng birinchi commiti", "en": "The very first commit of the repository" },
+            { "uz": "Siz hozir turgan branch/commitga ishora qiluvchi ko'rsatkich", "en": "A pointer indicating which branch/commit you are currently on" },
+            { "uz": "Remote serverning manzili", "en": "The address of the remote server" },
+            { "uz": ".gitignore faylining nomi", "en": "The name of the .gitignore file" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "HEAD har doim sizning joriy joylashuvingizni — qaysi branch yoki commitda ekanligingizni — ko'rsatadi va branch almashtirilganda avtomatik yangilanadi.", "en": "HEAD always shows your current location — which branch or commit you're on — and updates automatically when you switch branches." }
+        },
+        {
+          "q": { "uz": "Fast-forward merge qachon sodir bo'ladi?", "en": "When does a fast-forward merge happen?" },
+          "options": [
+            { "uz": "Main branch feature branch ajralganidan beri o'zgarmagan bo'lsa", "en": "When main has not changed since the feature branch split off" },
+            { "uz": "Ikkala branch ham parallel ravishda o'zgargan bo'lsa", "en": "When both branches changed in parallel" },
+            { "uz": "Har doim, istisnosiz", "en": "Always, without exception" },
+            { "uz": "Faqat GitHub'da ishlatilganda", "en": "Only when using GitHub" }
+          ],
+          "correct": 0,
+          "explanation": { "uz": "Agar main o'zgarmagan bo'lsa, Git yangi merge commit yaratishga hojat qoldirmasdan, main ko'rsatkichini shunchaki feature branchning oxirgi commitiga siljitadi.", "en": "If main hasn't moved, Git has no need to create a new merge commit — it simply advances the main pointer to the feature branch's latest commit." }
+        },
+        {
+          "q": { "uz": "Uch tomonlama (three-way) merge natijasida nima yuzaga chiqadi?", "en": "What results from a three-way merge?" },
+          "options": [
+            { "uz": "Ikkita ota-commiti bo'lgan alohida merge commit", "en": "A separate merge commit that has two parent commits" },
+            { "uz": "Branch avtomatik o'chib ketadi", "en": "The branch is automatically deleted" },
+            { "uz": "Hech qanday yangi commit yaratilmaydi", "en": "No new commit is created" },
+            { "uz": "Faqat main branch o'chiriladi", "en": "Only the main branch is deleted" }
+          ],
+          "correct": 0,
+          "explanation": { "uz": "Ikkala branch ham mustaqil rivojlangani uchun Git ularni birlashtirish natijasini alohida commitga yozadi — bu commitning ikkita ota-commiti bo'ladi.", "en": "Since both branches evolved independently, Git records the combined result as a separate commit that has two parent commits." }
+        },
+        {
+          "q": { "uz": "git branch -d feature/login buyrug'i nima qiladi?", "en": "What does git branch -d feature/login do?" },
+          "options": [
+            { "uz": "feature/login branchini yaratadi", "en": "It creates the feature/login branch" },
+            { "uz": "feature/login branchiga o'tadi", "en": "It switches to the feature/login branch" },
+            { "uz": "Allaqachon merge qilingan feature/login branchini o'chiradi", "en": "It deletes the (already merged) feature/login branch" },
+            { "uz": "feature/login branchini remote'ga push qiladi", "en": "It pushes the feature/login branch to the remote" }
+          ],
+          "correct": 2,
+          "explanation": { "uz": "-d bayrog'i branchni faqat u allaqachon boshqa branchga (odatda main) merge qilingan bo'lsagina xavfsiz o'chiradi, aks holda Git ogohlantiradi.", "en": "The -d flag safely deletes a branch only if it has already been merged into another branch (usually main); otherwise Git warns you." }
+        }
+      ]
+    },
+
+    {
+      "id": "git-04-github-remote-push-pull-pr",
+      "title": { "uz": "GitHub bilan ishlash: remote, push, pull, Pull Request", "en": "Working with GitHub: remote, push, pull, Pull Requests" },
+      "summary": {
+        "uz": "Remote repozitoriya tushunchasini, push/pull/clone buyruqlarini va fork+Pull Request orqali ochiq loyihalarga hissa qo'shish jarayonini o'rganamiz.",
+        "en": "We learn the concept of a remote repository, the push/pull/clone commands, and the fork-plus-Pull-Request workflow for contributing to projects."
+      },
+      "blocks": [
+        { "type": "p", "text": {
+          "uz": "Hozirgacha biz faqat mahalliy (local) repozitoriya bilan ishladik. Endi bu tarixni internetdagi serverga — **remote repozitoriya**ga — qanday ulash va u orqali jamoa bilan qanday ishlashni ko'ramiz. Bu darsda **GitHub**ni misol sifatida olamiz, lekin xuddi shu tamoyillar GitLab, Bitbucket kabi platformalarga ham tegishli.",
+          "en": "So far we've only worked with a local repository. Now let's see how to connect that history to a server on the internet — a **remote repository** — and collaborate with a team through it. We'll use **GitHub** as our example, but the same principles apply to platforms like GitLab and Bitbucket."
+        }},
+        { "type": "h3", "text": { "uz": "Remote nima?", "en": "What is a remote?" } },
+        { "type": "p", "text": {
+          "uz": "**Remote** — bu sizning mahalliy repozitoriyangiz bilan bog'langan, odatda internetda joylashgan repozitoriya nusxasiga beriladigan nom (taxallus). Standart nomi — `origin`. Bitta repozitoriyada bir nechta remote bo'lishi ham mumkin (masalan, o'zingizning fork'ingiz va asl loyiha).",
+          "en": "A **remote** is a nickname your local repository uses for a copy of the repository usually hosted online. The default name is `origin`. A single repository can have several remotes (e.g., your own fork and the original project)."
+        }},
+        { "type": "code", "code": "# Remote qo'shish\ngit remote add origin https://github.com/foydalanuvchi/loyiha.git\n\n# Qo'shilgan remote'larni ko'rish\ngit remote -v\n\n# Natija:\n# origin  https://github.com/foydalanuvchi/loyiha.git (fetch)\n# origin  https://github.com/foydalanuvchi/loyiha.git (push)" },
+        { "type": "h3", "text": { "uz": "Push: mahalliy commitlarni serverga yuborish", "en": "Push: sending local commits to the server" } },
+        { "type": "code", "code": "# Birinchi marta push qilishda branchni \"kuzatuvga\" ulash\ngit push -u origin main\n\n# Keyingi safarlarda shunchaki\ngit push" },
+        { "type": "p", "text": {
+          "uz": "`-u` (`--set-upstream`) bayrog'i mahalliy `main` branchni remote'dagi `origin/main` bilan bog'laydi — shundan keyin oddiy `git push` va `git pull` buyruqlarini branch nomisiz ham ishlatish mumkin bo'ladi.",
+          "en": "The `-u` (`--set-upstream`) flag links your local `main` branch to `origin/main` on the remote — afterward, plain `git push` and `git pull` work without needing to specify the branch name."
+        }},
+        { "type": "h3", "text": { "uz": "Pull: serverdagi o'zgarishlarni olib kelish", "en": "Pull: bringing changes down from the server" } },
+        { "type": "p", "text": {
+          "uz": "Boshqa dasturchilar remote repozitoriyaga o'z o'zgarishlarini push qilgan bo'lsa, siz ularni o'zingizning mahalliy repozitoriyangizga olib kelishingiz kerak:",
+          "en": "If other developers have pushed changes to the remote, you need to bring them into your local repository:"
+        }},
+        { "type": "code", "code": "git pull\n\n# Aslida ikkita amal ketma-ket bajariladi:\ngit fetch     # remote'dagi yangi commitlarni yuklab olish (birlashtirmasdan)\ngit merge origin/main   # yuklab olingan o'zgarishlarni joriy branchga birlashtirish" },
+        { "type": "p", "text": {
+          "uz": "`git pull` aslida ikkita amalni ketma-ket bajaradi: `git fetch` (remote'dagi yangi commitlarni yuklab olish, lekin ularni joriy branchga birlashtirmaslik) va `git merge` (yuklab olingan o'zgarishlarni joriy branchga birlashtirish). `git fetch`ni alohida ishlatish foydali — u sizga birlashtirishdan oldin nima o'zgarganini ko'rib chiqish imkonini beradi.",
+          "en": "`git pull` is actually two operations in sequence: `git fetch` (download new commits from the remote without merging them into your current branch) and `git merge` (merge the downloaded changes into your current branch). Using `git fetch` alone is useful when you want to inspect what changed before merging it in."
+        }},
+        { "type": "h3", "text": { "uz": "Clone: mavjud repozitoriyani ko'chirib olish", "en": "Clone: copying an existing repository" } },
+        { "type": "p", "text": {
+          "uz": "Agar loyiha allaqachon GitHub'da mavjud bo'lsa va siz uni birinchi marta o'z kompyuteringizga olmoqchi bo'lsangiz:",
+          "en": "If a project already exists on GitHub and you want to get it onto your computer for the first time:"
+        }},
+        { "type": "code", "code": "git clone https://github.com/foydalanuvchi/loyiha.git" },
+        { "type": "p", "text": {
+          "uz": "Bu buyruq butun tarix bilan birga repozitoriyaning to'liq nusxasini yaratadi va `origin` remote'ini avtomatik sozlaydi.",
+          "en": "This creates a full copy of the repository, including its entire history, and automatically configures the `origin` remote."
+        }},
+        { "type": "h3", "text": { "uz": "Fork va Pull Request (PR) ish jarayoni", "en": "The fork-and-Pull-Request workflow" } },
+        { "type": "p", "text": { "uz": "Ochiq manbali (open-source) loyihalarga hissa qo'shishning odatiy usuli quyidagicha:", "en": "The standard way to contribute to open-source projects looks like this:" } },
+        { "type": "ol", "items": [
+          { "uz": "**Fork** — asl repozitoriyaning o'z GitHub akkauntingizdagi to'liq nusxasini yaratasiz (bu tugma orqali, bitta bosishda amalga oshadi).", "en": "**Fork** — you create a full copy of the original repository under your own GitHub account (a single button click)." },
+          { "uz": "**Clone** — o'zingizning fork'ingizni mahalliy kompyuteringizga ko'chirib olasiz.", "en": "**Clone** — you download your fork to your local machine." },
+          { "uz": "**Branch yaratish** — o'zgartirish uchun alohida branch ochasiz (masalan, `fix/typo-in-readme`).", "en": "**Create a branch** — you open a separate branch for your change (e.g., `fix/typo-in-readme`)." },
+          { "uz": "**O'zgartirish va commit qilish** — kerakli o'zgarishlarni kiritib, commit qilasiz.", "en": "**Edit and commit** — you make the change and commit it." },
+          { "uz": "**Push** — o'zgarishlarni o'zingizning fork'ingizga push qilasiz.", "en": "**Push** — you push your changes to your fork." },
+          { "uz": "**Pull Request (PR) ochish** — GitHub'da \"sizning fork'ingizdagi branchni asl loyihaning main branchiga birlashtirishni so'rayman\" degan taklif yuborasiz. PR — bu shunchaki taklif; loyiha egasi uni ko'rib chiqadi, izoh qoldiradi, o'zgartirish so'raydi va oxir-oqibat \"merge\" tugmasini bosib qabul qiladi (yoki rad etadi).", "en": "**Open a Pull Request (PR)** — on GitHub, you propose \"please merge this branch from my fork into the original project's main branch.\" A PR is just a proposal; the project's maintainer reviews it, leaves comments, requests changes, and eventually accepts it by clicking \"merge\" (or rejects it)." }
+        ]},
+        { "type": "h4", "text": { "uz": "PR ish jarayonining buyruq ko'rinishi", "en": "The PR workflow in commands" } },
+        { "type": "code", "code": "# 1-2. GitHub'da \"Fork\" tugmasini bosgandan keyin:\ngit clone https://github.com/mening-akkauntim/loyiha.git\ncd loyiha\n\n# 3. Yangi branch ochish\ngit switch -c fix/typo-in-readme\n\n# 4. O'zgartirish va commit qilish\ngit add README.md\ngit commit -m \"README dagi imlo xatosini tuzatish\"\n\n# 5. O'z fork'ingizga push qilish\ngit push -u origin fix/typo-in-readme\n\n# 6. Endi GitHub veb-saytida \"Compare & pull request\" tugmasi orqali PR ochiladi" },
+        { "type": "callout", "variant": "note", "title": { "uz": "Muhim farq", "en": "Important distinction" }, "text": {
+          "uz": "Agar loyihaga to'g'ridan-to'g'ri yozish huquqingiz bo'lsa (masalan, o'z jamoangiznikida), fork qilish shart emas — shunchaki repozitoriyani clone qilib, yangi branch ochib, to'g'ridan-to'g'ri o'sha repozitoriyaga push qilib, PR ochaverasiz. Fork faqat sizda yozish huquqi bo'lmagan repozitoriylarga hissa qo'shish uchun kerak.",
+          "en": "If you already have direct write access to a project (e.g., your own team's repository), forking isn't necessary — you just clone the repository, create a branch, push directly to that same repository, and open a PR. Forking is only needed for contributing to repositories you don't have write access to."
+        }},
+        { "type": "h3", "text": { "uz": "Nega to'g'ridan-to'g'ri main'ga push qilinmaydi?", "en": "Why not push directly to main?" } },
+        { "type": "p", "text": {
+          "uz": "Ko'pchilik jamoalar main branchni to'g'ridan-to'g'ri o'zgartirishni taqiqlaydi (bu \"branch protection\" deb ataladi) — barcha o'zgarishlar PR orqali, kamida bitta hamkasbning ko'rib chiqishi (code review) bilan kirishi shart qilinadi. Bu kod sifatini nazorat qilish va xatolarni erta aniqlashning eng samarali usullaridan biridir.",
+          "en": "Many teams disallow direct changes to the main branch (called \"branch protection\") — every change must come in through a PR, with at least one teammate's code review required. This is one of the most effective ways to maintain code quality and catch mistakes early."
+        }}
+      ],
+      "keyTerms": [
+        { "term": { "uz": "Remote (origin)", "en": "Remote (origin)" }, "definition": { "uz": "Mahalliy repozitoriya bilan bog'langan, odatda internetda joylashgan repozitoriya nusxasiga beriladigan nom; standart nomi origin.", "en": "The nickname a local repository uses for a copy of the repository hosted online; the default name is origin." } },
+        { "term": { "uz": "git push", "en": "git push" }, "definition": { "uz": "Mahalliy commitlarni remote repozitoriyaga yuboruvchi buyruq.", "en": "The command that sends local commits to a remote repository." } },
+        { "term": { "uz": "git fetch / git pull", "en": "git fetch / git pull" }, "definition": { "uz": "fetch — remote'dagi yangi commitlarni birlashtirmasdan yuklab oladi; pull — fetch va merge'ni ketma-ket bajaradi.", "en": "fetch downloads new remote commits without merging; pull performs fetch followed by merge." } },
+        { "term": { "uz": "Fork", "en": "Fork" }, "definition": { "uz": "Boshqa birovning repozitoriyasidan o'z akkauntingizda to'liq nusxa yaratish.", "en": "Creating a full copy of someone else's repository under your own account." } },
+        { "term": { "uz": "Pull Request (PR)", "en": "Pull Request (PR)" }, "definition": { "uz": "Bir branchdagi o'zgarishlarni boshqa branch/repozitoriyaga birlashtirishni so'rovchi, ko'rib chiqiladigan taklif.", "en": "A reviewable proposal to merge changes from one branch/repository into another." } },
+        { "term": { "uz": "Branch protection", "en": "Branch protection" }, "definition": { "uz": "Main kabi muhim branchga to'g'ridan-to'g'ri push qilishni taqiqlab, faqat PR orqali kiritishni majburlaydigan GitHub sozlamasi.", "en": "A GitHub setting that forbids direct pushes to an important branch like main, requiring changes to come through a PR." } }
+      ],
+      "exercises": [
+        { "prompt": { "uz": "GitHub'da bo'sh repozitoriya yarating, uni mahalliy kompyuteringizga clone qiling, bitta fayl qo'shib commit qiling va uni push qiling.", "en": "Create an empty repository on GitHub, clone it to your machine, add and commit one file, and push it." } },
+        { "prompt": { "uz": "GitHub'dagi biror ochiq manbali (kichik) loyihani fork qiling, uni clone qiling va yangi branch oching (PR yubormasangiz ham bo'ladi — maqsad jarayonni his qilish).", "en": "Fork a small open-source project on GitHub, clone it, and open a new branch (you don't have to actually submit the PR — the goal is to feel the workflow)." }, "hint": { "uz": "Fork tugmasi repozitoriya sahifasining yuqori o'ng burchagida joylashgan.", "en": "The Fork button is in the top-right corner of the repository page." } },
+        { "prompt": { "uz": "git fetch va git pull o'rtasidagi farqni o'z so'zlaringiz bilan tushuntiring va qachon faqat fetch ishlatish afzalroq bo'lishini yozing.", "en": "Explain in your own words the difference between git fetch and git pull, and write down when using fetch alone is preferable." } }
+      ],
+      "quiz": [
+        {
+          "q": { "uz": "git push -u origin main buyrug'idagi -u bayrog'i nima qiladi?", "en": "What does the -u flag do in git push -u origin main?" },
+          "options": [
+            { "uz": "Faylni o'chiradi", "en": "It deletes a file" },
+            { "uz": "Mahalliy branchni remote branch bilan bog'lab, keyingi push/pull larni soddalashtiradi", "en": "It links the local branch to the remote branch, simplifying future push/pull commands" },
+            { "uz": "Yangi repozitoriya yaratadi", "en": "It creates a new repository" },
+            { "uz": "Commit tarixini o'chiradi", "en": "It clears commit history" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "-u (--set-upstream) mahalliy branch bilan remote branch orasida doimiy bog'lanish o'rnatadi, shu sabab keyingi push/pull'larda branch nomini yozish shart emas.", "en": "-u (--set-upstream) establishes a permanent link between the local and remote branch, so future push/pull commands don't need the branch name specified." }
+        },
+        {
+          "q": { "uz": "git pull aslida qanday ikkita amalni bajaradi?", "en": "Which two operations does git pull actually perform?" },
+          "options": [
+            { "uz": "git add va git commit", "en": "git add and git commit" },
+            { "uz": "git fetch va git merge", "en": "git fetch and git merge" },
+            { "uz": "git clone va git push", "en": "git clone and git push" },
+            { "uz": "git init va git status", "en": "git init and git status" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "git pull avval remote'dagi yangi commitlarni yuklab oladi (fetch), so'ng ularni joriy branchga birlashtiradi (merge).", "en": "git pull first downloads new commits from the remote (fetch), then merges them into the current branch (merge)." }
+        },
+        {
+          "q": { "uz": "Fork qilish odatda qachon kerak bo'ladi?", "en": "When is forking a repository typically necessary?" },
+          "options": [
+            { "uz": "Sizda repozitoriyaga to'g'ridan-to'g'ri yozish huquqi bo'lmaganda", "en": "When you don't have direct write access to the repository" },
+            { "uz": "Har safar commit qilishdan oldin", "en": "Every time before making a commit" },
+            { "uz": "Faqat mahalliy branch yaratishda", "en": "Only when creating a local branch" },
+            { "uz": "Repozitoriyani o'chirish uchun", "en": "To delete a repository" }
+          ],
+          "correct": 0,
+          "explanation": { "uz": "Agar sizda repozitoriyaga yozish huquqi bo'lsa, uni to'g'ridan-to'g'ri clone qilib, branch ochib push qilaverasiz — fork faqat yozish huquqi bo'lmagan holatlarda kerak.", "en": "If you already have write access, you simply clone, branch, and push directly — forking is only needed when you lack that access." }
+        },
+        {
+          "q": { "uz": "Ko'pchilik jamoalar nima uchun main branchga to'g'ridan-to'g'ri push qilishni taqiqlaydi?", "en": "Why do many teams forbid pushing directly to the main branch?" },
+          "options": [
+            { "uz": "Chunki main branch texnik jihatdan mavjud bo'lmaydi", "en": "Because a main branch technically doesn't exist" },
+            { "uz": "Har bir o'zgarish PR va code review orqali o'tishi kod sifatini nazorat qilish va xatolarni erta topishga yordam beradi", "en": "Requiring every change to go through a PR and code review helps maintain code quality and catch mistakes early" },
+            { "uz": "Chunki GitHub buni texnik jihatdan imkonsiz qiladi", "en": "Because GitHub makes it technically impossible by default" },
+            { "uz": "Chunki main branch faqat o'qish uchun mo'ljallangan tarix ko'rinishi", "en": "Because main is only meant as a read-only history view" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "\"Branch protection\" orqali main faqat PR va tekshiruvdan o'tgan o'zgarishlarni qabul qiladi — bu jamoaviy nazoratni ta'minlaydi.", "en": "\"Branch protection\" makes main accept only reviewed changes coming through a PR, ensuring collective oversight." }
+        }
+      ]
+    },
+
+    {
+      "id": "git-05-resolving-merge-conflicts",
+      "title": { "uz": "Konfliktlarni hal qilish", "en": "Resolving Merge Conflicts" },
+      "summary": {
+        "uz": "Merge konflikt qachon yuzaga kelishini, konflikt belgilarini qanday o'qish va hal qilishni, hamda konfliktlardan qochish yo'llarini o'rganamiz.",
+        "en": "We learn when a merge conflict happens, how to read and resolve conflict markers, and how to avoid conflicts in the first place."
+      },
+      "blocks": [
+        { "type": "p", "text": {
+          "uz": "Git juda aqlli tizim bo'lsa-da, u ba'zan ikkita o'zgarishni avtomatik birlashtira olmay qoladi. Bu holat **merge konflikt (merge conflict)** deb ataladi va har bir Git foydalanuvchisi ertami-kechmi bunga duch keladi. Yaxshi xabar shuki, konflikt hal qilish — qo'rqinchli emas, faqat aniq tushunishni talab qiladigan jarayon.",
+          "en": "Even though Git is quite smart, sometimes it simply cannot automatically combine two changes. This situation is called a **merge conflict**, and every Git user runs into one sooner or later. The good news: resolving a conflict isn't scary — it just requires a clear understanding of what's happening."
+        }},
+        { "type": "h3", "text": { "uz": "Konflikt qachon yuzaga keladi?", "en": "When does a conflict happen?" } },
+        { "type": "p", "text": {
+          "uz": "Konflikt odatda quyidagi holatda paydo bo'ladi: ikkita branch (masalan, `main` va `feature/login`) **bir xil faylning bir xil qatorini** boshqa-boshqacha o'zgartirgan bo'lsa, va siz ularni merge qilishga harakat qilsangiz, Git qaysi versiyani saqlashni \"bilmaydi\" — shuning uchun sizdan qaror qilishni so'raydi.",
+          "en": "A conflict typically arises when two branches (say, `main` and `feature/login`) have each modified **the same line of the same file** differently, and you try to merge them — Git doesn't \"know\" which version to keep, so it asks you to decide."
+        }},
+        { "type": "code", "code": "git checkout main\ngit merge feature/login\n\n# Natija:\n# Auto-merging index.html\n# CONFLICT (content): Merge conflict in index.html\n# Automatic merge failed; fix conflicts and then commit the result." },
+        { "type": "p", "text": {
+          "uz": "Shu holatda `git status` buyrug'i konfliktli faylni \"both modified\" (ikkala tomonda ham o'zgartirilgan) deb ko'rsatadi — bu Gitning \"men bu faylni avtomatik birlashtira olmadim\" degan aniq belgisidir.",
+          "en": "At this point, `git status` marks the conflicted file as \"both modified\" — a clear signal that Git could not merge that file automatically."
+        }},
+        { "type": "h3", "text": { "uz": "Konflikt belgilarini o'qish", "en": "Reading conflict markers" } },
+        { "type": "p", "text": {
+          "uz": "Git konfliktli faylni ochganingizda, u ichida maxsus belgilar bilan ajratilgan bo'ladi:",
+          "en": "When you open the conflicted file, Git marks it up with special separators:"
+        }},
+        { "type": "code", "code": "<<<<<<< HEAD\n<h1>Xush kelibsiz, mehmon!</h1>\n=======\n<h1>Xush kelibsiz, aziz foydalanuvchi!</h1>\n>>>>>>> feature/login" },
+        { "type": "ul", "items": [
+          { "uz": "`<<<<<<< HEAD` dan `=======` gacha — bu joriy branchdagi (odatda `main`, siz turgan branch) versiya.", "en": "Between `<<<<<<< HEAD` and `=======` — the version from the current branch (usually `main`, the one you're on)." },
+          { "uz": "`=======` dan `>>>>>>> feature/login` gacha — bu birlashtirilayotgan branchdagi versiya.", "en": "Between `=======` and `>>>>>>> feature/login` — the version from the branch being merged in." }
+        ]},
+        { "type": "h4", "text": { "uz": "Kod faylida konflikt misoli", "en": "A conflict example in a code file" } },
+        { "type": "p", "text": {
+          "uz": "Konfliktlar faqat HTML/matn fayllarida emas, istalgan manba kod faylida yuzaga kelishi mumkin. Masalan, ikkita dasturchi bitta funksiyaning qaytish qiymatini boshqacha o'zgartirsa:",
+          "en": "Conflicts aren't limited to HTML or text files — they can appear in any source file. For example, two developers changing the same function's return value differently:"
+        }},
+        { "type": "code", "code": "def hisobla_chegirma(narx):\n<<<<<<< HEAD\n    return narx * 0.9   # main branchda: 10% chegirma\n=======\n    return narx * 0.85  # feature/promo branchda: 15% chegirma\n>>>>>>> feature/promo" },
+        { "type": "h3", "text": { "uz": "Konfliktni qanday hal qilish kerak?", "en": "How to resolve a conflict" } },
+        { "type": "p", "text": { "uz": "Konfliktni hal qilish uchun quyidagi qadamlarni bajaring:", "en": "Follow these steps to resolve it:" } },
+        { "type": "ol", "items": [
+          { "uz": "Konfliktli faylni matn muharririda oching.", "en": "Open the conflicted file in a text editor." },
+          { "uz": "Ikkala versiyani diqqat bilan o'qing va qaysi natija to'g'ri ekanini hal qiling — bitta versiyani saqlashingiz, ikkalasini birlashtirishingiz yoki mutlaqo yangi variant yozishingiz mumkin.", "en": "Read both versions carefully and decide what the correct final result should be — you might keep one version, combine both, or write something entirely new." },
+          { "uz": "`<<<<<<<`, `=======` va `>>>>>>>` belgilarining barchasini fayldan **butunlay o'chiring** — bu belgilar Gitning yordamchi izohlari, xolos, ular faylda qolib ketmasligi kerak.", "en": "**Completely remove** the `<<<<<<<`, `=======`, and `>>>>>>>` markers from the file — these are just Git's helper annotations and must not remain in the file." },
+          { "uz": "Faylni saqlab, uni staging areaga qo'shing: `git add index.html`.", "en": "Save the file and stage it: `git add index.html`." },
+          { "uz": "Merge'ni yakunlash uchun commit qiling: `git commit` (Git odatda avtomatik izoh taklif qiladi, uni o'zgartirmasdan qabul qilsangiz ham bo'ladi).", "en": "Commit to finish the merge: `git commit` (Git usually suggests an automatic message, which you can accept as-is)." }
+        ]},
+        { "type": "code", "code": "# Konfliktni \"Xush kelibsiz, aziz foydalanuvchi!\" versiyasini\n# tanlab hal qilgandan keyin:\n\ngit add index.html\ngit commit -m \"Merge feature/login: konfliktni hal qilish\"" },
+        { "type": "p", "text": {
+          "uz": "Murakkab yoki ko'p sonli konfliktlar uchun matn muharriri o'rniga maxsus vizual vositalardan (`git mergetool` buyrug'i orqali chaqiriladigan VS Code, Meld, KDiff3 kabi vositalar) foydalanish ham mumkin — ular ikkala versiyani yonma-yon ko'rsatib, tanlashni osonlashtiradi.",
+          "en": "For complex or numerous conflicts, you can also use a dedicated visual tool instead of a plain text editor (launched via `git mergetool`, such as VS Code, Meld, or KDiff3) — these show both versions side by side and make choosing easier."
+        }},
+        { "type": "h3", "text": { "uz": "Konfliktlardan qochish uchun maslahatlar", "en": "Tips to avoid conflicts" } },
+        { "type": "ul", "items": [
+          { "uz": "**Tez-tez pull qiling** — main branchdagi o'zgarishlarni o'z branchingizga imkon qadar tez-tez birlashtirib turing, shunda kichik va oson hal qilinadigan konfliktlar bilan to'qnashasiz, katta va murakkab emas.", "en": "**Pull frequently** — merge changes from main into your branch as often as you reasonably can, so you deal with small, easy conflicts rather than large, tangled ones." },
+          { "uz": "**Kichik va aniq maqsadli branchlar yarating** — bir branchda ko'p narsani o'zgartirmang, bu konflikt ehtimolini oshiradi.", "en": "**Keep branches small and focused** — changing too much in one branch raises the odds of a conflict." },
+          { "uz": "**Jamoa bilan aloqada bo'ling** — agar bilasiz bir hamkasbingiz aynan shu faylda ishlayotgan bo'lsa, oldindan kelishib olish foydali.", "en": "**Communicate with your team** — if you know a teammate is working on the same file, coordinating beforehand helps a lot." }
+        ]},
+        { "type": "callout", "variant": "tip", "title": { "uz": "Muhim", "en": "Important" }, "text": {
+          "uz": "Konflikt — bu xatolik yoki fojia emas, bu Gitning \"men ikkita o'zgarishni avtomatik birlashtira olmadim, iltimos siz qaror qiling\" degan tabiiy xabaridir. Har bir tajribali dasturchi konfliktlarni muntazam hal qiladi — bu jarayon odatiy va o'rganib olinadigan ko'nikma.",
+          "en": "A conflict is not an error or a disaster — it's just Git's natural way of saying \"I couldn't automatically combine these two changes, please decide.\" Every experienced developer resolves conflicts regularly — it's a routine, learnable skill."
+        }},
+        { "type": "h3", "text": { "uz": "Merge'ni bekor qilish", "en": "Aborting a merge" } },
+        { "type": "p", "text": {
+          "uz": "Agar konflikt juda murakkab bo'lib ketsa va siz merge jarayonini butunlay bekor qilib, boshidan boshlamoqchi bo'lsangiz:",
+          "en": "If a conflict gets too messy and you want to cancel the merge entirely and start over:"
+        }},
+        { "type": "code", "code": "git merge --abort" },
+        { "type": "p", "text": {
+          "uz": "Bu buyruq sizni merge boshlanishidan oldingi holatga qaytaradi — hech qanday o'zgarish yo'qolmaydi, faqat merge jarayoni bekor qilinadi.",
+          "en": "This restores you to the state before the merge began — nothing is lost, the merge attempt is simply cancelled."
+        }}
+      ],
+      "keyTerms": [
+        { "term": { "uz": "Merge konflikt", "en": "Merge conflict" }, "definition": { "uz": "Ikkita branch bir xil faylning bir xil qatorini turlicha o'zgartirganda Git avtomatik birlashtira olmaydigan holat.", "en": "A situation where Git cannot automatically combine two branches because they modified the same line of the same file differently." } },
+        { "term": { "uz": "Konflikt belgilari", "en": "Conflict markers" }, "definition": { "uz": "`<<<<<<<`, `=======`, `>>>>>>>` — Gitning konfliktli qismlarni ajratib ko'rsatish uchun ishlatadigan maxsus belgilari.", "en": "The `<<<<<<<`, `=======`, `>>>>>>>` markers Git uses to delimit conflicting sections." } },
+        { "term": { "uz": "both modified", "en": "both modified" }, "definition": { "uz": "git status buyrug'i konfliktli faylni ushbu holat sifatida belgilaydi.", "en": "The status git status assigns to a file that both branches modified and that now conflicts." } },
+        { "term": { "uz": "git merge --abort", "en": "git merge --abort" }, "definition": { "uz": "Boshlangan merge jarayonini butunlay bekor qilib, merge boshlanishidan oldingi holatga qaytaruvchi buyruq.", "en": "A command that cancels an in-progress merge entirely and restores the pre-merge state." } },
+        { "term": { "uz": "git mergetool", "en": "git mergetool" }, "definition": { "uz": "Konfliktlarni vizual, yonma-yon interfeys orqali hal qilish imkonini beruvchi yordamchi vosita.", "en": "A helper tool that lets you resolve conflicts through a visual, side-by-side interface." } }
+      ],
+      "exercises": [
+        { "prompt": { "uz": "Ataylab konflikt yarating: bitta faylni ikkita branchda (masalan main va feature/test) bir xil qatorda turlicha o'zgartiring, so'ng ularni merge qilishga harakat qiling. Konflikt belgilarini o'qib, uni qo'lda hal qiling.", "en": "Deliberately create a conflict: modify the same line of one file differently on two branches (e.g., main and feature/test), then try to merge them. Read the conflict markers and resolve it by hand." } },
+        { "prompt": { "uz": "Oldingi mashqda hal qilgan konfliktingizni git merge --abort bilan bekor qilib ko'ring, so'ng qaytadan merge qilib, bu safar hal qiling.", "en": "Cancel the conflict from the previous exercise using git merge --abort, then merge again and resolve it this time." }, "hint": { "uz": "abort qilgandan keyin git status orqali holatni tekshiring.", "en": "After aborting, check the state with git status." } }
+      ],
+      "quiz": [
+        {
+          "q": { "uz": "Merge konflikt odatda qachon yuzaga keladi?", "en": "When does a merge conflict typically occur?" },
+          "options": [
+            { "uz": "Har bir git push da", "en": "On every git push" },
+            { "uz": "Ikkita branch bir xil faylning bir xil qatorini turlicha o'zgartirganda", "en": "When two branches modify the same line of the same file differently" },
+            { "uz": "Faqat git init qilinganda", "en": "Only when running git init" },
+            { "uz": "Fayl o'chirilganda har doim", "en": "Whenever a file is deleted" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "Git ko'p o'zgarishlarni avtomatik birlashtira oladi, lekin ikkita branch bir xil qatorni har xil o'zgartirsa, u qaysi versiyani saqlashni hal qila olmaydi va konflikt e'lon qiladi.", "en": "Git can automatically merge most changes, but if two branches edit the same line differently, it cannot decide which to keep and reports a conflict." }
+        },
+        {
+          "q": { "uz": "Konfliktni hal qilgandan so'ng <<<<<<<, ======= va >>>>>>> belgilariga nima qilish kerak?", "en": "After resolving a conflict, what should be done with the <<<<<<<, =======, and >>>>>>> markers?" },
+          "options": [
+            { "uz": "Ularni faylda saqlab qo'yish kerak", "en": "They should be kept in the file" },
+            { "uz": "Ularni faylning oxiriga ko'chirish kerak", "en": "They should be moved to the end of the file" },
+            { "uz": "Ularning barchasini fayldan butunlay o'chirish kerak", "en": "They should all be completely removed from the file" },
+            { "uz": "Faqat ======= ni qoldirish kerak", "en": "Only the ======= marker should be kept" }
+          ],
+          "correct": 2,
+          "explanation": { "uz": "Bu belgilar faylning haqiqiy mazmuni emas, Gitning vaqtinchalik yordamchi izohlari — hal qilingandan so'ng ular faylda umuman qolmasligi kerak.", "en": "These markers are not real file content — they're Git's temporary helper annotations and must not remain in the file once resolved." }
+        },
+        {
+          "q": { "uz": "git merge --abort buyrug'i nima qiladi?", "en": "What does git merge --abort do?" },
+          "options": [
+            { "uz": "Konfliktni avtomatik hal qiladi", "en": "It automatically resolves the conflict" },
+            { "uz": "Merge jarayonini bekor qilib, merge boshlanishidan oldingi holatga qaytaradi", "en": "It cancels the merge and restores the state from before the merge began" },
+            { "uz": "Branchni butunlay o'chiradi", "en": "It permanently deletes the branch" },
+            { "uz": "Barcha commitlarni o'chiradi", "en": "It deletes all commits" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "--abort hech qanday ma'lumotni yo'qotmasdan, sizni merge boshlanishidan avvalgi toza holatga qaytaradi.", "en": "--abort loses no data and simply returns you to the clean state that existed right before the merge began." }
+        },
+        {
+          "q": { "uz": "Konflikt bo'lgan paytda git status buyrug'i shu faylni qanday belgilaydi?", "en": "How does git status label a file that is currently in conflict?" },
+          "options": [
+            { "uz": "\"deleted\"", "en": "\"deleted\"" },
+            { "uz": "\"both modified\"", "en": "\"both modified\"" },
+            { "uz": "\"untracked\"", "en": "\"untracked\"" },
+            { "uz": "\"ignored\"", "en": "\"ignored\"" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "\"both modified\" belgisi ikkala branch ham shu faylni o'zgartirganini va Git ularni avtomatik birlashtira olmaganini bildiradi.", "en": "The \"both modified\" label indicates both branches changed this file and Git could not merge them automatically." }
+        }
+      ]
+    },
+
+    {
+      "id": "git-06-best-practices-workflow",
+      "title": { "uz": "Git best practices va ish jarayoni (workflow)", "en": "Git Best Practices and Workflow" },
+      "summary": {
+        "uz": "Yaxshi commit yozish san'atini, branching strategiyalarini, code review madaniyatini va boshqa jamoaviy Git amaliyotlarini o'rganamiz.",
+        "en": "We learn the art of writing good commits, branching strategies, code review culture, and other team practices around Git."
+      },
+      "blocks": [
+        { "type": "p", "text": {
+          "uz": "Gitning buyruqlarini bilish — bu boshlanishi, xolos. Uni **samarali va toza** ishlatish uchun jamoalar yillar davomida sinovdan o'tgan amaliyotlar (best practices) to'plamini ishlab chiqishgan. Bu darsda ana shu amaliyotlarni va eng mashhur ish jarayonlarini (workflow) ko'rib chiqamiz.",
+          "en": "Knowing Git's commands is just the beginning. Using it **effectively and cleanly** is a set of practices teams have refined over years of experience. In this lesson we'll cover those practices and the most popular workflows."
+        }},
+        { "type": "h3", "text": { "uz": "Yaxshi commit yozish san'ati", "en": "The art of writing a good commit" } },
+        { "type": "p", "text": {
+          "uz": "Commit — bu shunchaki \"saqlash\" emas, bu **hikoya**. Yaxshi commit bitta aniq maqsadga xizmat qiladi va o'zini tushunarli izohlaydi.",
+          "en": "A commit isn't just a \"save\" — it's a piece of a **story**. A good commit serves one clear purpose and explains itself clearly."
+        }},
+        { "type": "ul", "items": [
+          { "uz": "**Kichik va atomik commitlar** — har bir commit bitta mantiqiy o'zgarishni ifodalashi kerak (masalan, \"login formasiga validatsiya qo'shish\"), 10 xil narsani bitta commitga qamab qo'ymang.", "en": "**Small, atomic commits** — each commit should represent one logical change (e.g., \"add validation to login form\"), not ten unrelated things bundled together." },
+          { "uz": "**Aniq va ma'noli izohlar** — \"fix bug\" yoki \"update\" kabi noaniq izohlar o'rniga, nima va nega o'zgartirilganini yozing.", "en": "**Clear, meaningful messages** — instead of vague messages like \"fix bug\" or \"update,\" write what changed and why." },
+          { "uz": "**Buyruq maylida yozish** — ko'p loyihalarda commit izohini \"Add feature\" (buyruq mayli) shaklida yozish odat tusiga kirgan, \"Added feature\" yoki \"Adding feature\" emas.", "en": "**Use the imperative mood** — most projects write commit messages as \"Add feature\" (imperative), not \"Added feature\" or \"Adding feature.\"" }
+        ]},
+        { "type": "code", "code": "# Yomon misol\ngit commit -m \"fix\"\ngit commit -m \"asdasd\"\ngit commit -m \"update stuff\"\n\n# Yaxshi misol\ngit commit -m \"Login formasida email formatini tekshirishni qo'shish\"\ngit commit -m \"Foydalanuvchi profili sahifasidagi memory leak muammosini tuzatish\"" },
+        { "type": "h3", "text": { "uz": "Branching strategiyalari", "en": "Branching strategies" } },
+        { "type": "p", "text": { "uz": "Jamoalar odatda ikkita asosiy yondashuvdan birini tanlaydi:", "en": "Teams typically choose one of two main approaches:" } },
+        { "type": "table", "headers": { "uz": ["Jihat", "Feature branching", "Trunk-based development"], "en": ["Aspect", "Feature branching", "Trunk-based development"] }, "rows": [
+          { "uz": ["G'oya", "Har bir funksiya/tuzatish uchun alohida, uzoqroq umr ko'radigan branch", "Juda kichik o'zgarishlar to'g'ridan-to'g'ri (yoki juda qisqa branch orqali) main'ga tez-tez kiritiladi"], "en": ["Idea", "A separate, longer-lived branch per feature/fix", "Very small changes land in main directly (or via very short-lived branches) frequently"] },
+          { "uz": ["Konflikt xavfi", "Branch uzoq yashasa, oshadi", "Kichik va tez integratsiya tufayli past"], "en": ["Conflict risk", "Rises the longer a branch lives", "Low, thanks to small, frequent integration"] },
+          { "uz": ["Talab qiladi", "PR va code review madaniyati", "Kuchli avtomatik test va CI madaniyati"], "en": ["Requires", "A PR and code review culture", "A strong automated testing and CI culture"] },
+          { "uz": ["Kim uchun qulay", "Kichik/o'rta jamoalar, boshlang'ich loyihalar", "Katta, tajribali, CI/CD ga tayyor jamoalar"], "en": ["Best suited for", "Small/medium teams, early-stage projects", "Large, experienced teams with mature CI/CD"] }
+        ]},
+        { "type": "h3", "text": { "uz": "Branch nomlash konvensiyalari", "en": "Branch naming conventions" } },
+        { "type": "code", "code": "feature/user-authentication\nbugfix/navbar-mobile-view\nhotfix/critical-payment-error\nrefactor/database-queries" },
+        { "type": "p", "text": {
+          "uz": "Bunday prefikslar (`feature/`, `bugfix/`, `hotfix/`) branch nima uchun ochilganini bir qarashda tushunishga yordam beradi.",
+          "en": "Prefixes like these (`feature/`, `bugfix/`, `hotfix/`) make it obvious at a glance why a branch was created."
+        }},
+        { "type": "h3", "text": { "uz": "Code review va Pull Request madaniyati", "en": "Code review and Pull Request culture" } },
+        { "type": "ul", "items": [
+          { "uz": "Har bir PR imkon qadar kichik va bitta maqsadga yo'naltirilgan bo'lsin — katta PR'larni ko'rib chiqish qiyin va sekin.", "en": "Keep every PR as small and focused on a single purpose as possible — large PRs are slow and hard to review." },
+          { "uz": "PR tavsifida nima o'zgargani va nega o'zgartirilganini yozing, kerak bo'lsa skrinshot yoki test natijalarini qo'shing.", "en": "Write what changed and why in the PR description, adding screenshots or test results when useful." },
+          { "uz": "Kamida bitta hamkasbingizdan tasdiq (approval) olishni odatga aylantiring.", "en": "Make it a habit to require at least one teammate's approval." }
+        ]},
+        { "type": "h3", "text": { "uz": "Boshqa muhim amaliyotlar", "en": "Other important practices" } },
+        { "type": "ul", "items": [
+          { "uz": "**.gitignore ni loyiha boshida sozlang** — maxfiy ma'lumotlar (`.env` fayllari, API kalitlar) hech qachon repozitoriyaga tushmasligi kerak.", "en": "**Set up .gitignore at the start** — secrets (`.env` files, API keys) should never end up in the repository." },
+          { "uz": "**main branchni himoyalang** — GitHub'da \"branch protection rules\" orqali main'ga to'g'ridan-to'g'ri push qilishni taqiqlang, faqat PR orqali kirishga ruxsat bering.", "en": "**Protect the main branch** — use GitHub's \"branch protection rules\" to forbid direct pushes to main, allowing changes only through PRs." },
+          { "uz": "**Tez-tez commit qiling, tez-tez pull qiling** — uzoq vaqt commit qilmasdan ishlash katta, boshqarish qiyin bo'lgan o'zgarishlar va ko'proq konfliktlarga olib keladi.", "en": "**Commit and pull often** — going a long time without committing leads to large, hard-to-manage changes and more conflicts." },
+          { "uz": "**Force push'dan ehtiyot bo'ling** — `git push --force` umumiy (shared) branchlarda boshqalarning ishini yo'qotib qo'yishi mumkin; buning o'rniga `git push --force-with-lease` ishlatish xavfsizroq.", "en": "**Be careful with force push** — `git push --force` on a shared branch can wipe out other people's work; `git push --force-with-lease` is a safer alternative." }
+        ]},
+        { "type": "callout", "variant": "tip", "title": { "uz": "Yakuniy maslahat", "en": "Final tip" }, "text": {
+          "uz": "Git — bu vosita, lekin uning atrofidagi *jamoaviy odatlar* (kichik commitlar, aniq izohlar, muntazam code review) aynan loyihaning uzoq muddatli sog'lig'ini belgilaydi. Texnik jihatdan to'g'ri Git buyrug'ini bilish yetarli emas — uni intizom bilan, jamoa bilan kelishilgan tartibda qo'llash muhimroq.",
+          "en": "Git is a tool, but the *team habits* around it (small commits, clear messages, regular code review) are what actually determine a project's long-term health. Knowing the technically correct Git command isn't enough — applying it with discipline and a team-agreed process matters more."
+        }}
+      ],
+      "keyTerms": [
+        { "term": { "uz": "Atomik commit", "en": "Atomic commit" }, "definition": { "uz": "Bitta va faqat bitta mantiqiy o'zgarishni ifodalovchi commit.", "en": "A commit that represents one, and only one, logical change." } },
+        { "term": { "uz": "Feature branching", "en": "Feature branching" }, "definition": { "uz": "Har bir funksiya yoki tuzatish uchun alohida branch ochib, PR orqali main'ga birlashtiruvchi yondashuv.", "en": "An approach where each feature or fix gets its own branch, merged into main via a PR." } },
+        { "term": { "uz": "Trunk-based development", "en": "Trunk-based development" }, "definition": { "uz": "Dasturchilar juda kichik o'zgarishlarni tez-tez, to'g'ridan-to'g'ri asosiy branchga qo'shadigan yondashuv.", "en": "An approach where developers frequently integrate very small changes directly into the main branch." } },
+        { "term": { "uz": "Branch protection rules", "en": "Branch protection rules" }, "definition": { "uz": "Muhim branchlarga to'g'ridan-to'g'ri push qilishni cheklovchi GitHub sozlamalari.", "en": "GitHub settings that restrict direct pushes to important branches." } },
+        { "term": { "uz": "git push --force-with-lease", "en": "git push --force-with-lease" }, "definition": { "uz": "Boshqalarning yangi commitlarini tasodifan ustidan yozib yubormaydigan, xavfsizroq force push turi.", "en": "A safer form of force push that avoids accidentally overwriting others' new commits." } },
+        { "term": { "uz": "Code review", "en": "Code review" }, "definition": { "uz": "PRni merge qilishdan oldin hamkasb tomonidan tekshirib chiqish jarayoni.", "en": "The process of a teammate reviewing a PR before it is merged." } }
+      ],
+      "exercises": [
+        { "prompt": { "uz": "O'zingizning oxirgi loyihangizdagi (yoki mashq uchun yaratilgan repozitoriyadagi) 5 ta commit izohini tekshiring va ular \"yaxshi commit\" mezonlariga (kichik, aniq, buyruq maylida) mos kelish-kelmasligini baholang.", "en": "Look at 5 commit messages from your latest project (or a practice repository) and evaluate whether they meet the \"good commit\" criteria (small, clear, imperative mood)." } },
+        { "prompt": { "uz": "Feature branching va trunk-based development yondashuvlaridan qaysi biri kichik, ikki kishilik jamoa uchun ko'proq mos kelishini asoslab yozing.", "en": "Write a justified answer for which approach — feature branching or trunk-based development — better suits a small, two-person team." }, "hint": { "uz": "Darsdagi taqqoslash jadvalini ko'rib chiqing.", "en": "Review the comparison table in this lesson." } },
+        { "prompt": { "uz": "O'z loyihangiz uchun branch nomlash konvensiyasini (masalan, feature/, bugfix/, hotfix/ prefikslari bilan) yozib chiqing va ikkita namunaviy branch nomi yarating.", "en": "Write a branch naming convention for your own project (e.g., using feature/, bugfix/, hotfix/ prefixes) and create two example branch names." } }
+      ],
+      "quiz": [
+        {
+          "q": { "uz": "Yaxshi commit izohi qanday xususiyatga ega bo'lishi kerak?", "en": "What quality should a good commit message have?" },
+          "options": [
+            { "uz": "Iloji boricha qisqa va noaniq bo'lishi", "en": "Being as short and vague as possible" },
+            { "uz": "Nima va nega o'zgartirilganini aniq va tushunarli tarzda tushuntirishi", "en": "Clearly explaining what changed and why" },
+            { "uz": "Faqat sana ko'rsatishi", "en": "Only stating a date" },
+            { "uz": "Har doim inglizcha bo'lmasligi", "en": "Never being in English" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "\"fix\" yoki \"update\" kabi noaniq izohlar keyinchalik tarixni tushunishni qiyinlashtiradi; yaxshi izoh nima va nega o'zgartirilganini ochib beradi.", "en": "Vague messages like \"fix\" or \"update\" make history hard to understand later; a good message reveals what changed and why." }
+        },
+        {
+          "q": { "uz": "Feature branching yondashuvining mohiyati nimada?", "en": "What is the core idea of feature branching?" },
+          "options": [
+            { "uz": "Barcha o'zgarishlar to'g'ridan-to'g'ri main'ga kiritiladi", "en": "All changes are made directly on main" },
+            { "uz": "Har bir yangi funksiya yoki tuzatish uchun alohida branch ochib, keyin PR orqali birlashtiriladi", "en": "A separate branch is opened for each feature or fix, then merged in via a PR" },
+            { "uz": "Branchlar hech qachon o'chirilmaydi", "en": "Branches are never deleted" },
+            { "uz": "Faqat bitta dasturchi ishlatishi mumkin", "en": "It can only be used by a single developer" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "Feature branching har bir vazifa uchun alohida, izolyatsiyalangan branch ochishga asoslanadi — bu main'ni barqaror saqlab, PR orqali nazoratli birlashtirishga imkon beradi.", "en": "Feature branching is based on opening a separate, isolated branch per task, keeping main stable while allowing controlled merging via a PR." }
+        },
+        {
+          "q": { "uz": "Nega umumiy (shared) branchlarda git push --force ishlatishdan ehtiyot bo'lish kerak?", "en": "Why should you be cautious using git push --force on a shared branch?" },
+          "options": [
+            { "uz": "U repozitoriyani butunlay o'chirib yuboradi", "en": "It permanently deletes the entire repository" },
+            { "uz": "U boshqa dasturchilarning tarixini yo'qotib qo'yishi mumkin", "en": "It can overwrite and lose other developers' history" },
+            { "uz": "U faqat local branchlarda ishlaydi", "en": "It only works on local branches" },
+            { "uz": "U avtomatik ravishda barcha konfliktlarni hal qiladi", "en": "It automatically resolves all conflicts" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "--force remote tarixni majburan sizning versiyangiz bilan almashtiradi — agar boshqalar shu orada yangi commit qilgan bo'lsa, ularning ishi yo'qolib ketishi mumkin.", "en": "--force forcibly overwrites remote history with your version — if others committed in the meantime, their work can be lost." }
+        },
+        {
+          "q": { "uz": "Trunk-based development qaysi jamoalarga ko'proq mos keladi?", "en": "Which teams is trunk-based development better suited to?" },
+          "options": [
+            { "uz": "Kuchli avtomatik test va CI madaniyatiga ega, tajribali jamoalarga", "en": "Experienced teams with a strong automated testing and CI culture" },
+            { "uz": "Hech qanday test yozmaydigan jamoalarga", "en": "Teams that write no tests at all" },
+            { "uz": "Faqat bitta kishilik loyihalarga", "en": "Only single-person projects" },
+            { "uz": "Faqat mobil ilovalarga", "en": "Only mobile applications" }
+          ],
+          "correct": 0,
+          "explanation": { "uz": "Trunk-based development juda tez-tez integratsiya qilingani uchun buzilgan kodni darhol aniqlaydigan kuchli avtomatik testlarni talab qiladi, shuning uchun tajribali, CI/CD ga tayyor jamoalar uchun mosroq.", "en": "Because integration happens so frequently, trunk-based development requires strong automated tests that catch breakage immediately, making it better suited to experienced, CI/CD-ready teams." }
+        }
+      ]
+    }
+  ]
+}

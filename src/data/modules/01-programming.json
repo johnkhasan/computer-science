@@ -1,0 +1,829 @@
+{
+  "id": "programming",
+  "order": 1,
+  "icon": "💻",
+  "title": { "uz": "Dasturlash asoslari", "en": "Programming Fundamentals" },
+  "description": {
+    "uz": "Dasturlarning qanday bajarilishidan tortib o'zgaruvchilar, shartlar, tsikllar, funksiyalar, massivlar va rekursiyagacha — istalgan dasturlash tilini o'rganishdan oldin zarur bo'lgan asosiy tushunchalar.",
+    "en": "From how programs actually run to variables, conditionals, loops, functions, arrays, and recursion — the core building blocks you need before learning any specific programming language."
+  },
+  "lessons": [
+    {
+      "id": "programming-01-compilation-interpretation",
+      "title": { "uz": "Dastur qanday bajariladi: kompilyatsiya va interpretatsiya", "en": "How Programs Run: Compilation and Interpretation" },
+      "summary": {
+        "uz": "Manba kod protsessor tushunadigan mashina koduga qanday aylanishini, kompilyatsiya va interpretatsiya farqini hamda JIT strategiyasini o'rganamiz.",
+        "en": "We look at how source code becomes machine code the processor can run, how compilation differs from interpretation, and how JIT strategies bridge the two."
+      },
+      "blocks": [
+        { "type": "p", "text": {
+          "uz": "Biz dasturlash tilida (Python, JavaScript, C++ kabi) kod yozganimizda, aslida *odamlar o'qiy oladigan* matn yozamiz. Lekin protsessor (CPU) faqat bitta \"tilni\" tushunadi — **mashina kodi (machine code)**, ya'ni ikkilik sonlar ketma-ketligi. Demak, bizning manba kodimiz (source code) protsessor tushunadigan shaklga qandaydir yo'l bilan aylantirilishi kerak. Buning ikkita asosiy yondashuvi bor: **kompilyatsiya (compilation)** va **interpretatsiya (interpretation)**.",
+          "en": "When we write code in a language like Python, JavaScript, or C++, we're really writing text meant for *humans* to read. But the processor (CPU) understands only one \"language\" — **machine code**, a sequence of binary numbers. So our source code must somehow be translated into something the processor can execute. There are two main approaches to this: **compilation** and **interpretation**."
+        }},
+        { "type": "h3", "text": { "uz": "Kompilyatsiya: butun dasturni oldindan tarjima qilish", "en": "Compilation: translating the whole program ahead of time" } },
+        { "type": "p", "text": {
+          "uz": "Kompilyatsiyada maxsus dastur — **kompilyator (compiler)** — butun manba kodini bir marta o'qib chiqadi va uni to'liq mashina koduga aylantirib, ijro etiladigan fayl (executable) hosil qiladi. Shundan keyin bu faylni istagancha marta, kompilyatorsiz ishga tushirish mumkin. `C`, `C++`, `Rust`, `Go` kabi tillar shu tarzda ishlaydi.",
+          "en": "With compilation, a special program — the **compiler** — reads the entire source code once and translates it completely into machine code, producing an executable file. That file can then be run as many times as needed without the compiler being involved again. Languages like `C`, `C++`, `Rust`, and `Go` work this way."
+        }},
+        { "type": "code", "code": "source_code.c  --[compiler]-->  program.exe\n\n# The user only ever runs program.exe afterward;\n# the compilation step happens once, not on every run." },
+        { "type": "p", "text": {
+          "uz": "Kompilyatsiyaning afzalligi — natijaviy dastur odatda juda tez ishlaydi, chunki barcha tarjima ishi oldindan, bir marta qilib qo'yilgan. Kamchiligi — har bir operatsion tizim va protsessor arxitekturasi (Windows, macOS, ARM, x86) uchun alohida kompilyatsiya qilish talab qilinishi mumkin, va bitta qatordagi xatoni tuzatish uchun ham butun dasturni qayta kompilyatsiya qilish kerak bo'ladi.",
+          "en": "The advantage of compilation is that the resulting program usually runs very fast, since all translation work happened once, ahead of time. The downside is that a separate compilation is often needed for each operating system and processor architecture (Windows, macOS, ARM, x86), and fixing even a single line requires recompiling the whole program."
+        }},
+        { "type": "h3", "text": { "uz": "Interpretatsiya: qadam-baqadam bajarish", "en": "Interpretation: running step by step" } },
+        { "type": "p", "text": {
+          "uz": "**Interpretator (interpreter)** esa manba kodini oldindan to'liq mashina koduga aylantirmaydi. Buning o'rniga u kodni qatordan-qatorga o'qiydi va darhol bajaradi — xuddi sinxron tarjimon notiq gapirayotgan zahoti tarjima qilib borgani kabi. `Python`, `Ruby` va (an'anaviy tarzda) `JavaScript` shu tarzda ishlaydi. Interpretatorning afzalligi — dasturni yozish va sinab ko'rish tezroq: kodni o'zgartirib, darhol ishga tushirish mumkin, alohida \"build\" bosqichi shart emas. Kamchiligi — dastur odatda kompilyatsiya qilingan dasturga nisbatan sekinroq ishlaydi, chunki tarjima jarayoni har safar, dastur ishga tushirilganda qaytadan bajariladi.",
+          "en": "An **interpreter**, by contrast, does not translate the source code into machine code ahead of time. Instead, it reads the code line by line and executes it immediately — much like a live interpreter translating a speech as it's being spoken. `Python`, `Ruby`, and (traditionally) `JavaScript` work this way. The advantage is faster writing and testing: you can change a line and run it right away, with no separate build step. The downside is that the program typically runs slower than a compiled one, since translation happens all over again every time the program runs."
+        }},
+        { "type": "h3", "text": { "uz": "Oraliq yo'l: bayt-kod va Just-In-Time (JIT) kompilyatsiya", "en": "A middle ground: bytecode and Just-In-Time (JIT) compilation" } },
+        { "type": "p", "text": {
+          "uz": "Ko'pgina zamonaviy tillar bu ikki yondashuvni birlashtiradi. Masalan, `Java` va `Python` avval manba kodni **bayt-kod (bytecode)** deb ataluvchi oraliq formatga kompilyatsiya qiladi — bu haqiqiy mashina kodi emas, balki virtual mashina (masalan, Java Virtual Machine — JVM) tushunadigan universal ko'rsatmalar to'plami. Keyin bu bayt-kod interpretatsiya qilinadi yoki **JIT kompilyatori** yordamida ishga tushirish vaqtida (runtime) tezkor ravishda haqiqiy mashina koduga aylantiriladi. Zamonaviy JavaScript dvigatellari (masalan, brauzerlardagi V8) ham aynan shu JIT strategiyasidan foydalanadi.",
+          "en": "Many modern languages combine both approaches. `Java` and `Python`, for example, first compile source code into an intermediate format called **bytecode** — not real machine code, but a universal instruction set understood by a virtual machine (like the Java Virtual Machine, or JVM). That bytecode is then either interpreted, or converted into real machine code on the fly at runtime by a **JIT compiler** (\"Just-In-Time\"). Modern JavaScript engines (like V8 inside browsers) use exactly this JIT strategy — which is why JavaScript runs far faster today than it did decades ago."
+        }},
+        { "type": "table", "headers": { "uz": ["Xususiyat", "Kompilyatsiya", "Interpretatsiya", "Bayt-kod + JIT"], "en": ["Property", "Compilation", "Interpretation", "Bytecode + JIT"] }, "rows": [
+          { "uz": ["Bajarilish tezligi", "Odatda tezroq", "Odatda sekinroq", "O'rtacha, vaqt o'tishi bilan tezlashadi"], "en": ["Execution speed", "Usually faster", "Usually slower", "Medium, speeds up over time"] },
+          { "uz": ["Ishga tushirishdan oldin", "To'liq tarjima kerak", "Kerak emas", "Bayt-kodga qisqa kompilyatsiya"], "en": ["Before running", "Full translation required", "Not required", "Short compile to bytecode"] },
+          { "uz": ["Xatoni topish", "Kompilyatsiya vaqtida", "Bajarilish vaqtida", "Ikkalasi ham, bosqichga qarab"], "en": ["Error detection", "At compile time", "At run time", "Both, depending on the stage"] },
+          { "uz": ["Misol tillar", "C, C++, Rust, Go", "Klassik Ruby, Bash", "Java, Python, zamonaviy JavaScript"], "en": ["Example languages", "C, C++, Rust, Go", "Classic Ruby, Bash", "Java, Python, modern JavaScript"] }
+        ]},
+        { "type": "h3", "text": { "uz": "Assambleya va past darajadagi qatlam", "en": "Assembly and the low-level layer" } },
+        { "type": "p", "text": {
+          "uz": "Kompilyatsiya odatda bevosita mashina koduga sakramaydi — ko'p kompilyatorlar avval kodni **assambleya tili (assembly language)**ga aylantiradi. Bu — mashina kodiga deyarli bir-birga mos keladigan, lekin odam biroz o'qiy oladigan matnli shakl (masalan, `MOV`, `ADD`, `JMP` kabi buyruqlar). Keyin alohida dastur — **assembler** — bu matnni haqiqiy ikkilik mashina koduga aylantiradi. Shuning uchun to'liq zanjir odatda: yuqori darajali kod → assambleya → mashina kodi bo'ladi. Bu qatlamni bilish nima uchun ba'zi tillar (C kabi) \"apparatga yaqin\" deb hisoblanishini tushunishga yordam beradi.",
+          "en": "Compilation usually doesn't jump straight to machine code — many compilers first translate code into **assembly language**, a nearly one-to-one, somewhat human-readable form of machine instructions (things like `MOV`, `ADD`, `JMP`). A separate program, the **assembler**, then turns that text into actual binary machine code. So the full pipeline is typically: high-level code → assembly → machine code. Understanding this layer explains why languages like C are considered \"close to the hardware.\""
+        }},
+        { "type": "h3", "text": { "uz": "Nega bu farq muhim: xato turlari", "en": "Why this distinction matters: kinds of errors" } },
+        { "type": "p", "text": {
+          "uz": "Bu farqni tushunish kod yozganda paydo bo'ladigan ikki turdagi xatoni farqlashga yordam beradi. **Kompilyatsiya vaqtidagi xato (compile-time error)** — sintaksis xatosi kabi narsa, dastur ishga tushishidan oldin, kompilyator tomonidan aniqlanadi. **Bajarilish vaqtidagi xato (runtime error)** esa dastur allaqachon ishlayotganda, masalan, nolga bo'lish yoki mavjud bo'lmagan faylni ochishga urinish kabi holatda yuzaga keladi.",
+          "en": "Understanding this helps distinguish two kinds of errors you'll hit while coding. A **compile-time error** — like a syntax mistake — is caught by the compiler before the program ever runs. A **runtime error** happens while the program is already executing, such as dividing by zero or trying to open a file that doesn't exist."
+        }},
+        { "type": "h4", "text": { "uz": "Misol: xato qachon aniqlanadi?", "en": "Example: when is an error caught?" } },
+        { "type": "code", "code": "# Compiled language (e.g. C): a missing semicolon\n# is caught immediately by the compiler, before\n# the program ever produces an executable.\n\nint x = 5\nprint(x)\n# --> compile-time error: expected ';'\n\n# Interpreted language (e.g. Python): a typo inside\n# a branch that never runs stays hidden until\n# that exact line is executed.\n\ndef risky(n):\n    if n > 100:\n        retunr n   # typo: only discovered if n > 100\n    return n\n\nrisky(5)     # runs fine, bug never triggered\nrisky(200)   # NameError raised only now, at runtime" },
+        { "type": "p", "text": {
+          "uz": "Interpretatsiya qilinadigan tillarda ko'p sintaksis xatolari faqat o'sha qator haqiqatan ham bajarilganda aniqlanadi, shuning uchun bunday tillarda \"yashirin\" xatolar (ayniqsa kam ishlatiladigan shart tarmoqlarida) ko'proq uchraydi.",
+          "en": "In interpreted languages, many mistakes are only caught when that particular line actually runs, which is why \"hidden\" bugs (especially in rarely-taken branches) are more common until that code path is actually exercised."
+        }},
+        { "type": "callout", "variant": "tip", "title": { "uz": "Analogiya", "en": "Analogy" }, "text": {
+          "uz": "Kompilyatsiya — butun kitobni boshqa tilga oldindan tarjima qilib, keyin uni chop etishga o'xshaydi: bir marta ko'p mehnat, keyin tez o'qish. Interpretatsiya esa sinxron tarjimonga o'xshaydi: notiq gapirayotganda darhol tarjima qiladi — tezkor tayyorlanadi, lekin har safar tarjima jarayoni qaytariladi.",
+          "en": "Compilation is like translating an entire book into another language ahead of time and then printing it: a lot of upfront work, but fast reading afterward. Interpretation is like a live interpreter at a conference: they translate as the speaker talks — quick to start, but the translation work repeats every single time."
+        }},
+        { "type": "callout", "variant": "warning", "title": { "uz": "Keng tarqalgan noto'g'ri tushunchalar", "en": "Common misconceptions" }, "text": {
+          "uz": "\"Kompilyatsiya qilingan tillar har doim tezroq\" degan fikr har doim ham to'g'ri emas — yaxshi yozilgan JIT (masalan, zamonaviy JavaScript yoki Java) ba'zi holatlarda oddiy kompilyatordan ham tezroq ishlashi mumkin, chunki u dastur qanday ishlayotganini kuzatib, real vaqtda optimallashtiradi. Shuningdek, \"interpretatorda umuman kompilyatsiya yo'q\" degan fikr ham noto'g'ri — Python ham kodni ishga tushirishdan oldin ichki bayt-kodga kompilyatsiya qiladi, faqat bu foydalanuvchidan yashiringan.",
+          "en": "\"Compiled languages are always faster\" isn't strictly true — a well-tuned JIT (like modern JavaScript or Java) can sometimes outperform a naive compiler, since it observes the program's actual runtime behavior and optimizes accordingly. Likewise, \"interpreted languages have no compilation at all\" is also wrong — Python compiles code to internal bytecode before running it too; that step is just hidden from the user."
+        }}
+      ],
+      "keyTerms": [
+        { "term": { "uz": "Kompilyator", "en": "Compiler" }, "definition": { "uz": "Manba kodni ishga tushirishdan oldin to'liq mashina koduga aylantiruvchi dastur.", "en": "A program that translates source code fully into machine code before the program is run." } },
+        { "term": { "uz": "Interpretator", "en": "Interpreter" }, "definition": { "uz": "Manba kodni qatordan-qatorga o'qib, darhol bajaruvchi dastur.", "en": "A program that reads source code line by line and executes it immediately." } },
+        { "term": { "uz": "Mashina kodi", "en": "Machine code" }, "definition": { "uz": "Protsessor bevosita tushunadigan ikkilik ko'rsatmalar ketma-ketligi.", "en": "The sequence of binary instructions a processor can execute directly." } },
+        { "term": { "uz": "Bayt-kod", "en": "Bytecode" }, "definition": { "uz": "Virtual mashina tushunadigan, haqiqiy mashina kodi bo'lmagan oraliq ko'rsatmalar formati.", "en": "An intermediate instruction format understood by a virtual machine, not real machine code." } },
+        { "term": { "uz": "JIT kompilyatsiya", "en": "JIT compilation" }, "definition": { "uz": "Bayt-kodni ishga tushirish vaqtida real vaqtda mashina koduga aylantirish strategiyasi.", "en": "The strategy of converting bytecode into machine code on the fly, at runtime." } },
+        { "term": { "uz": "Kompilyatsiya/bajarilish vaqtidagi xato", "en": "Compile-time / runtime error" }, "definition": { "uz": "Mos ravishda dastur ishga tushishidan oldin yoki u ishlayotgan paytda topiladigan xato turlari.", "en": "Errors caught before the program runs versus while it is already executing." } }
+      ],
+      "exercises": [
+        { "prompt": { "uz": "Sizga tanish bo'lgan uchta dasturlash tilini olib, ularning har birini kompilyatsiya qilinadigan, interpretatsiya qilinadigan yoki bayt-kod+JIT ishlatadigan tillar sifatida tasniflang.", "en": "Take three programming languages you're familiar with and classify each as compiled, interpreted, or bytecode+JIT based." }, "hint": { "uz": "Ishonchingiz komil bo'lmasa, tilning rasmiy hujjatlarida \"compiler\" yoki \"interpreter\" so'zini qidiring.", "en": "If unsure, search the language's official docs for the words \"compiler\" or \"interpreter.\"" } },
+        { "prompt": { "uz": "Nima uchun kompilyatsiya qilingan dasturda bitta kichik o'zgarish qilish uchun butun dasturni qayta kompilyatsiya qilish kerakligini, interpretatsiya qilinadigan tilda esa bu shart emasligini tushuntiring.", "en": "Explain why a compiled program requires recompiling the whole thing for a small change, while an interpreted one does not." } }
+      ],
+      "quiz": [
+        {
+          "q": { "uz": "Kompilyatsiya va interpretatsiya o'rtasidagi asosiy farq nima?", "en": "What is the main difference between compilation and interpretation?" },
+          "options": [
+            { "uz": "Kompilyatsiya butun dasturni oldindan mashina koduga aylantiradi, interpretatsiya esa qatordan-qatorga bajaradi", "en": "Compilation translates the whole program to machine code up front; interpretation runs it line by line" },
+            { "uz": "Ular aynan bir xil jarayon, faqat nomi boshqacha", "en": "They are the exact same process with a different name" },
+            { "uz": "Interpretatsiya faqat C tilida ishlatiladi", "en": "Interpretation is only used in C" },
+            { "uz": "Kompilyatsiya faqat veb-brauzerlarda ishlatiladi", "en": "Compilation is only used in web browsers" }
+          ],
+          "correct": 0,
+          "explanation": { "uz": "Kompilyator butun manba kodni bir marta to'liq tarjima qilib ijro etiladigan fayl yaratadi, interpretator esa har safar kodni qatordan-qatorga o'qib darhol bajaradi.", "en": "A compiler translates the entire source once into an executable, while an interpreter reads and runs the code line by line every time it executes." }
+        },
+        {
+          "q": { "uz": "JIT (Just-In-Time) kompilyatsiyaning vazifasi nima?", "en": "What does JIT (Just-In-Time) compilation do?" },
+          "options": [
+            { "uz": "Kodni yozishdan oldin uni o'chirib tashlaydi", "en": "It deletes code before it is written" },
+            { "uz": "Bayt-kodni ishga tushirish vaqtida tezkor ravishda mashina koduga aylantiradi", "en": "It converts bytecode into machine code on the fly at runtime" },
+            { "uz": "Faqat matnli fayllarni o'qiydi", "en": "It only reads text files" },
+            { "uz": "Dasturni internetga yuklaydi", "en": "It uploads the program to the internet" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "JIT kompilyatori bayt-kodni dastur ishlayotgan vaqtda kuzatib, uni real vaqt rejimida haqiqiy mashina koduga aylantiradi va shu orqali tezlikni oshiradi.", "en": "A JIT compiler observes bytecode while the program runs and converts it into real machine code on the fly, boosting performance." }
+        },
+        {
+          "q": { "uz": "Quyidagi zanjirlardan qaysi biri kompilyatsiya jarayonini to'g'ri tasvirlaydi?", "en": "Which of the following correctly describes a typical compilation pipeline?" },
+          "options": [
+            { "uz": "Mashina kodi → assambleya → yuqori darajali kod", "en": "Machine code -> assembly -> high-level code" },
+            { "uz": "Yuqori darajali kod → assambleya → mashina kodi", "en": "High-level code -> assembly -> machine code" },
+            { "uz": "Bayt-kod → yuqori darajali kod → mashina kodi", "en": "Bytecode -> high-level code -> machine code" },
+            { "uz": "Yuqori darajali kod to'g'ridan-to'g'ri protsessorga elektr signal sifatida yuboriladi", "en": "High-level code is sent directly to the processor as an electrical signal" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "Ko'p kompilyatorlar avval yuqori darajali kodni assambleya tiliga, so'ng assembler yordamida haqiqiy mashina koduga aylantiradi.", "en": "Many compilers first translate high-level code into assembly, then an assembler converts that into real machine code." }
+        },
+        {
+          "q": { "uz": "Quyidagilardan qaysi biri odatda interpretatsiya qilinadigan til hisoblanadi?", "en": "Which of the following is typically an interpreted language?" },
+          "options": [
+            { "uz": "C", "en": "C" },
+            { "uz": "Rust", "en": "Rust" },
+            { "uz": "Python", "en": "Python" },
+            { "uz": "Go", "en": "Go" }
+          ],
+          "correct": 2,
+          "explanation": { "uz": "Python odatda interpretator (aslida ichki bayt-kod + interpretator) orqali ishga tushiriladi, C, Rust va Go esa mashina koduga to'liq kompilyatsiya qilinadi.", "en": "Python is typically run through an interpreter (technically bytecode + interpreter), while C, Rust, and Go are fully compiled to machine code." }
+        }
+      ]
+    },
+
+    {
+      "id": "programming-02-variables-types-operators",
+      "title": { "uz": "O'zgaruvchilar, ma'lumot turlari va operatorlar", "en": "Variables, Data Types, and Operators" },
+      "summary": {
+        "uz": "O'zgaruvchi, tayinlash, asosiy ma'lumot turlari va arifmetik/mantiqiy operatorlarni ko'rib chiqamiz.",
+        "en": "We cover variables, assignment, core data types, and arithmetic/logical operators."
+      },
+      "blocks": [
+        { "type": "p", "text": {
+          "uz": "Har qanday dasturning yuragi — **ma'lumot bilan ishlash**dir. Buning uchun eng asosiy vosita — **o'zgaruvchi (variable)**. O'zgaruvchi — bu xotiradagi ma'lum bir joyga qo'yilgan \"nom yorlig'i\" bo'lib, u orqali biz qandaydir qiymatni saqlab, keyinroq unga murojaat qilishimiz mumkin.",
+          "en": "At the heart of every program is **working with data**. The most basic tool for that is the **variable** — a named location in memory that lets us store a value and refer back to it later."
+        }},
+        { "type": "h3", "text": { "uz": "O'zgaruvchi nima va u qanday ishlaydi", "en": "What a variable is and how it works" } },
+        { "type": "p", "text": {
+          "uz": "O'zgaruvchini qutiga o'xshatish mumkin: qutining ustiga nom yozilgan (masalan, `yosh`), qutining ichida esa qandaydir qiymat yotadi (masalan, `25`). O'zgaruvchiga qiymat berish jarayoni **tayinlash (assignment)** deb ataladi va odatda `=` belgisi bilan ifodalanadi.",
+          "en": "You can picture a variable as a labeled box: the label is its name (e.g., `age`), and inside sits some value (e.g., `25`). Giving a variable a value is called **assignment**, usually written with the `=` sign."
+        }},
+        { "type": "code", "code": "age = 25\nname = \"Aziz\"\nprice = 19.99\n\n# A variable's value can be changed later:\nage = age + 1   # now age = 26" },
+        { "type": "p", "text": {
+          "uz": "Diqqat qiling: dasturlashda `=` matematikadagi \"tenglik\" emas, balki \"o'ngdagi ifodani hisoblab, natijani chapdagi o'zgaruvchiga saqla\" degan ma'noni bildiradi. Shu sababli `age = age + 1` yozuvi matematik jihatdan g'alati ko'rinsa-da, dasturlashda mutlaqo to'g'ri va tez-tez ishlatiladi.",
+          "en": "Note that in programming, `=` is not mathematical \"equality\" — it means \"evaluate the right-hand expression, then store the result in the variable on the left.\" That's why `age = age + 1` looks strange mathematically but is perfectly valid and common in code."
+        }},
+        { "type": "h3", "text": { "uz": "Asosiy ma'lumot turlari (data types)", "en": "Core data types" } },
+        { "type": "p", "text": { "uz": "Har bir qiymat qandaydir **turga (type)** ega, va tur qiymat ustida qanday amallar bajarish mumkinligini belgilaydi. Eng asosiy turlar:", "en": "Every value has a **type**, and the type determines what operations can be performed on it. The most fundamental types are:" } },
+        { "type": "ul", "items": [
+          { "uz": "**Butun son (integer, int)** — kasrsiz sonlar: `5`, `-42`, `0`.", "en": "**Integer (int)** — whole numbers with no fraction: `5`, `-42`, `0`." },
+          { "uz": "**Haqiqiy son (float/double)** — kasrli sonlar: `3.14`, `-0.5`.", "en": "**Float/double** — numbers with a fractional part: `3.14`, `-0.5`." },
+          { "uz": "**Mantiqiy qiymat (boolean, bool)** — faqat ikkita qiymat: `True` (rost) yoki `False` (yolg'on).", "en": "**Boolean (bool)** — exactly two values: `True` or `False`." },
+          { "uz": "**Satr (string, str)** — matn: `\"salom\"`, `\"12345\"` (diqqat: qo'shtirnoq ichidagi `\"12345\"` son emas, matn hisoblanadi).", "en": "**String (str)** — text: `\"hello\"`, `\"12345\"` (note: `\"12345\"` in quotes is text, not a number)." },
+          { "uz": "**Bo'sh qiymat (null/None)** — o'zgaruvchida hech qanday qiymat yo'qligini anglatadigan maxsus belgi.", "en": "**Null/None** — a special marker meaning a variable holds no value at all." }
+        ]},
+        { "type": "h4", "text": { "uz": "Turlar orasida aylantirish (type conversion)", "en": "Converting between types" } },
+        { "type": "p", "text": {
+          "uz": "Ba'zan bitta turdagi qiymatni boshqa turga aylantirish kerak bo'ladi — masalan, foydalanuvchi kiritgan matnni songa aylantirish. Bu **type casting/conversion** deb ataladi:",
+          "en": "Sometimes a value in one type needs to become another — for example, turning user-entered text into a number. This is called **type casting/conversion**:"
+        }},
+        { "type": "code", "code": "text_value = \"42\"\nnumber_value = int(text_value)   # 42 (integer)\nback_to_text = str(number_value) # \"42\" (string again)\n\nint(\"abc\")   # ERROR: cannot convert non-numeric text to a number" },
+        { "type": "p", "text": {
+          "uz": "Ba'zi tillar (Python, JavaScript) **dinamik tiplashtirilgan (dynamically typed)** bo'lib, o'zgaruvchining turi ishga tushirish vaqtida avtomatik aniqlanadi va hatto o'zgarishi mumkin. Boshqa tillar (C, Java) **statik tiplashtirilgan (statically typed)** bo'lib, o'zgaruvchining turi kod yozilganda aniq ko'rsatilishi va o'zgarmasligi kerak. Statik tiplash xatolarni erta topishga yordam beradi, dinamik tiplash esa kodni yozishni tezlashtiradi.",
+          "en": "Some languages (Python, JavaScript) are **dynamically typed** — a variable's type is figured out automatically at runtime and can even change. Others (C, Java) are **statically typed** — a variable's type must be declared explicitly and cannot change. Static typing helps catch errors early; dynamic typing makes writing code faster."
+        }},
+        { "type": "h3", "text": { "uz": "Operatorlar: qiymatlar ustida amal bajarish", "en": "Operators: performing actions on values" } },
+        { "type": "p", "text": { "uz": "**Arifmetik operatorlar** sonlar ustida hisob-kitob qiladi:", "en": "**Arithmetic operators** perform calculations on numbers:" } },
+        { "type": "code", "code": "7 + 3   # = 10  (addition)\n7 - 3   # = 4   (subtraction)\n7 * 3   # = 21  (multiplication)\n7 / 3   # = 2.333...  (division)\n7 // 3  # = 2   (integer/floor division)\n7 % 3   # = 1   (remainder / modulo)\n7 ** 2  # = 49  (exponentiation)" },
+        { "type": "p", "text": {
+          "uz": "**Solishtirish operatorlari** ikkita qiymatni solishtirib, mantiqiy natija (`True`/`False`) qaytaradi: `==` (teng), `!=` (teng emas), `>`, `<`, `>=`, `<=`. **Mantiqiy operatorlar** esa mantiqiy qiymatlarni birlashtiradi: `and` (ikkalasi ham rost bo'lsa rost), `or` (kamida bittasi rost bo'lsa rost), `not` (qiymatni teskarisiga o'zgartiradi).",
+          "en": "**Comparison operators** compare two values and return a boolean: `==` (equal), `!=` (not equal), `>`, `<`, `>=`, `<=`. **Logical operators** combine boolean values: `and` (true only if both are true), `or` (true if at least one is true), `not` (flips a value)."
+        }},
+        { "type": "callout", "variant": "warning", "title": { "uz": "Diqqat, keng tarqalgan xato", "en": "Watch out, common mistake" }, "text": {
+          "uz": "`=` (tayinlash) va `==` (solishtirish) — ikki xil narsa! `age = 18` — bu `age`ga 18 qiymatini beradi. `age == 18` esa `age` haqiqatan ham 18ga tengmi-yo'qmi, shuni tekshiradi va `True` yoki `False` qaytaradi. Bu ikkisini chalkashtirish boshlang'ich dasturchilarning eng ko'p uchraydigan xatolaridan biri.",
+          "en": "`=` (assignment) and `==` (comparison) are two different things! `age = 18` assigns 18 to `age`. `age == 18` checks whether `age` is actually equal to 18, returning `True` or `False`. Mixing these up is one of the most common beginner mistakes."
+        }},
+        { "type": "h3", "text": { "uz": "Konstantalar va o'zgaruvchi nomlash qoidalari", "en": "Constants and variable naming conventions" } },
+        { "type": "p", "text": {
+          "uz": "Ba'zi qiymatlar dastur davomida hech qachon o'zgarmasligi kerak — ularni **konstanta (constant)** deb belgilash mumkin (ko'p tillarda katta harflar bilan yoziladi, masalan `MAX_SPEED = 120`). O'zgaruvchi nomlari odatda kichik harflar va pastki chiziqcha bilan yoziladi (`total_price`), mazmunli va tushunarli bo'lishi kerak — `x` yoki `a1` kabi nomlar o'rniga `student_count` kabi nom kodni ancha o'qishga oson qiladi.",
+          "en": "Some values should never change during a program's run — these can be marked as **constants** (often written in all caps, e.g., `MAX_SPEED = 120`). Variable names are usually lowercase with underscores (`total_price`) and should be meaningful — a name like `student_count` makes code far easier to read than a vague one like `x` or `a1`."
+        }}
+      ],
+      "keyTerms": [
+        { "term": { "uz": "O'zgaruvchi", "en": "Variable" }, "definition": { "uz": "Xotiradagi nomlangan joy bo'lib, u orqali qiymat saqlanadi va keyinroq unga murojaat qilinadi.", "en": "A named location in memory used to store a value and refer to it later." } },
+        { "term": { "uz": "Tayinlash (assignment)", "en": "Assignment" }, "definition": { "uz": "O'ngdagi ifoda qiymatini hisoblab, uni chapdagi o'zgaruvchiga saqlash amali.", "en": "The act of evaluating the right-hand expression and storing the result in the left-hand variable." } },
+        { "term": { "uz": "Ma'lumot turi (data type)", "en": "Data type" }, "definition": { "uz": "Qiymatning qanday kategoriyaga tegishli ekanini va u ustida qanday amallar bajarish mumkinligini belgilaydi.", "en": "The category a value belongs to, which determines what operations can be performed on it." } },
+        { "term": { "uz": "Statik/dinamik tiplash", "en": "Static/dynamic typing" }, "definition": { "uz": "Tur kod yozilganda belgilanadigan (statik) yoki ishga tushirish vaqtida aniqlanadigan (dinamik) tillashtirish yondashuvlari.", "en": "Typing approaches where a variable's type is fixed at write time (static) or determined at runtime (dynamic)." } },
+        { "term": { "uz": "Operator", "en": "Operator" }, "definition": { "uz": "Qiymatlar ustida arifmetik, solishtirish yoki mantiqiy amal bajaruvchi belgi.", "en": "A symbol that performs an arithmetic, comparison, or logical action on values." } },
+        { "term": { "uz": "Konstanta", "en": "Constant" }, "definition": { "uz": "Dastur davomida qiymati o'zgarmasligi kutiladigan o'zgaruvchi.", "en": "A variable whose value is expected to never change during the program's run." } }
+      ],
+      "exercises": [
+        { "prompt": { "uz": "Uchta o'zgaruvchi yarating: `ism` (satr), `yosh` (butun son) va `bo'y` (haqiqiy son), so'ng ularni bitta jumlaga birlashtirib chop eting.", "en": "Create three variables: `name` (string), `age` (integer), and `height` (float), then combine them into one printed sentence." } },
+        { "prompt": { "uz": "17 % 5 va 17 // 5 amallarining natijalarini qo'lda hisoblang va farqini tushuntiring.", "en": "Manually compute the results of 17 % 5 and 17 // 5, and explain the difference." }, "hint": { "uz": "`%` qoldiqni, `//` esa butun bo'linma qismini beradi.", "en": "`%` gives the remainder, `//` gives the whole quotient." } },
+        { "prompt": { "uz": "`=` va `==` orasidagi farqni tushuntiruvchi ikkita qisqa kod misoli yozing.", "en": "Write two short code examples illustrating the difference between `=` and `==`." } }
+      ],
+      "quiz": [
+        {
+          "q": { "uz": "Dasturlashda `=` belgisi nimani anglatadi?", "en": "In programming, what does the `=` sign mean?" },
+          "options": [
+            { "uz": "Ikki qiymatning tengligini tekshiradi", "en": "It checks whether two values are equal" },
+            { "uz": "O'ngdagi qiymatni hisoblab, chapdagi o'zgaruvchiga saqlaydi (tayinlash)", "en": "It evaluates the right side and stores it in the variable on the left (assignment)" },
+            { "uz": "Faqat matn bilan ishlaydi", "en": "It only works with text" },
+            { "uz": "Dasturni to'xtatadi", "en": "It stops the program" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "`=` — tayinlash operatori: u o'ng tomondagi ifodani hisoblaydi va natijani chap tomondagi o'zgaruvchida saqlaydi, tenglikni tekshirmaydi.", "en": "`=` is the assignment operator: it evaluates the right-hand expression and stores the result in the left-hand variable — it does not test equality." }
+        },
+        {
+          "q": { "uz": "7 % 3 amalining natijasi nechaga teng?", "en": "What is the result of 7 % 3?" },
+          "options": [ { "uz": "2", "en": "2" }, { "uz": "1", "en": "1" }, { "uz": "2.33", "en": "2.33" }, { "uz": "21", "en": "21" } ],
+          "correct": 1,
+          "explanation": { "uz": "7 ni 3 ga bo'lganda butun qismi 2 bo'ladi va qoldiq 1 qoladi (2*3=6, 7-6=1), shuning uchun 7 % 3 = 1.", "en": "Dividing 7 by 3 gives a whole part of 2 with a remainder of 1 (2*3=6, 7-6=1), so 7 % 3 = 1." }
+        },
+        {
+          "q": { "uz": "Statik tiplashtirilgan til bilan dinamik tiplashtirilgan til o'rtasidagi farq nima?", "en": "What is the difference between a statically typed and a dynamically typed language?" },
+          "options": [
+            { "uz": "Statik tilda tur kod yozilganda aniqlanadi va o'zgarmaydi, dinamikda esa ishga tushirish vaqtida aniqlanadi", "en": "In a statically typed language the type is fixed when the code is written; in a dynamic one it's determined at runtime" },
+            { "uz": "Dinamik tillarda o'zgaruvchi bo'lmaydi", "en": "Dynamic languages have no variables" },
+            { "uz": "Statik tillar faqat matn bilan ishlaydi", "en": "Static languages only work with text" },
+            { "uz": "Ular bir xil narsa", "en": "They are the same thing" }
+          ],
+          "correct": 0,
+          "explanation": { "uz": "Statik tiplashda tur deklaratsiya vaqtida belgilanadi va o'zgarmaydi (masalan, C, Java), dinamik tiplashda esa tur avtomatik aniqlanadi va hatto ishga tushirish davomida o'zgarishi mumkin (masalan, Python).", "en": "In static typing the type is fixed at declaration and never changes (e.g. C, Java); in dynamic typing the type is inferred automatically and can even change during execution (e.g. Python)." }
+        },
+        {
+          "q": { "uz": "`int(\"abc\")` kabi yozuv ishga tushirilganda nima yuz beradi?", "en": "What happens when something like `int(\"abc\")` is executed?" },
+          "options": [
+            { "uz": "0 qiymatini qaytaradi", "en": "It returns the value 0" },
+            { "uz": "Xato (error) beradi, chunki \"abc\" songa aylantirib bo'lmaydi", "en": "It raises an error, since \"abc\" cannot be converted to a number" },
+            { "uz": "Avtomatik ravishda satrga aylanadi", "en": "It automatically turns into a string" },
+            { "uz": "Dasturni sekinlashtiradi, lekin xato bermaydi", "en": "It slows the program down but does not error" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "\"abc\" raqamli belgilardan iborat emas, shuning uchun uni songa aylantirishga urinish xatoga olib keladi.", "en": "\"abc\" is not made of numeric characters, so attempting to convert it to a number raises an error." }
+        }
+      ]
+    },
+
+    {
+      "id": "programming-03-conditionals",
+      "title": { "uz": "Shart operatorlari: if / else / else if", "en": "Conditionals: if / else / else if" },
+      "summary": {
+        "uz": "Dasturlar qanday qaror qabul qilishini — if, else va elif zanjirlarini hamda ularni birlashtirish mantig'ini o'rganamiz.",
+        "en": "We learn how programs make decisions — if, else, and elif chains, and the logic of combining conditions."
+      },
+      "blocks": [
+        { "type": "p", "text": {
+          "uz": "Dasturlarning aksariyati shunchaki qatordan-qatorga ketma-ket bajarilib qolmaydi — ular **qaror qabul qilishi** kerak: \"agar foydalanuvchi 18 yoshdan katta bo'lsa, ruxsat ber\", \"agar hisob balansi yetarli bo'lsa, to'lovni amalga oshir\". Buning uchun **shart operatorlari (conditional statements)** ishlatiladi.",
+          "en": "Most programs don't just run line by line in a straight sequence — they need to **make decisions**: \"if the user is over 18, allow access,\" \"if the account balance is sufficient, process the payment.\" This is what **conditional statements** are for."
+        }},
+        { "type": "h3", "text": { "uz": "Oddiy if operatori", "en": "The basic if statement" } },
+        { "type": "p", "text": {
+          "uz": "`if` operatori mantiqiy shartni tekshiradi: agar shart **True** bo'lsa, unga tegishli kod bloki bajariladi; agar **False** bo'lsa, o'sha blok butunlay o'tkazib yuboriladi.",
+          "en": "An `if` statement checks a boolean condition: if the condition is **True**, the associated block of code runs; if it's **False**, the block is skipped entirely."
+        }},
+        { "type": "code", "code": "age = 20\n\nif age >= 18:\n    print(\"Access granted\")" },
+        { "type": "p", "text": {
+          "uz": "Bu yerda `age >= 18` — shart. Agar u True bo'lsa (bizning holatda shunday, chunki 20 >= 18), ichkaridagi qator bajariladi. Diqqat qiling: shartga tegishli kod blokini ajratib ko'rsatish uchun ko'plab tillarda **siljitish (indentation)** yoki jingalak qavslar `{ }` ishlatiladi.",
+          "en": "Here, `age >= 18` is the condition. Since it's True (20 is indeed >= 18), the line inside runs. Note that most languages mark which lines belong to a condition using **indentation** or curly braces `{ }`."
+        }},
+        { "type": "h3", "text": { "uz": "else: shart yolg'on bo'lganda nima qilish kerak", "en": "else: what to do when the condition is false" } },
+        { "type": "p", "text": { "uz": "`else` bloki shart **False** bo'lganda bajariladigan muqobil yo'lni belgilaydi:", "en": "An `else` block defines the alternate path taken when the condition is **False**:" } },
+        { "type": "code", "code": "age = 15\n\nif age >= 18:\n    print(\"Access granted\")\nelse:\n    print(\"Sorry, you don't have access yet\")" },
+        { "type": "p", "text": { "uz": "Bu ikki yo'ldan faqat bittasi bajariladi — hech qachon ikkalasi ham, hech qachon hech biri emas.", "en": "Exactly one of these two paths runs — never both, never neither." } },
+        { "type": "h3", "text": { "uz": "elif / else if: bir nechta shartni ketma-ket tekshirish", "en": "elif / else if: checking multiple conditions in sequence" } },
+        { "type": "p", "text": { "uz": "Ba'zan ikki variantdan ko'proq bo'lishi mumkin. Bunday holatda `elif` (Python) yoki `else if` (JavaScript, Java, C++) ishlatiladi:", "en": "Sometimes there are more than two possibilities. For that, use `elif` (Python) or `else if` (JavaScript, Java, C++):" } },
+        { "type": "code", "code": "score = 73\n\nif score >= 90:\n    grade = \"A\"\nelif score >= 80:\n    grade = \"B\"\nelif score >= 70:\n    grade = \"C\"\nelse:\n    grade = \"F\"\n\n# since score = 73, the result is: grade = \"C\"" },
+        { "type": "p", "text": {
+          "uz": "Muhim jihat: shartlar **yuqoridan pastga qarab, ketma-ket** tekshiriladi va birinchi True bo'lgan shart topilgan zahoti, qolgan barcha shartlar tekshirilmasdan o'tkazib yuboriladi. Shuning uchun tartib muhim: agar `score >= 70` shartini birinchi qo'ysak, 73 ball uchun ham \"C\" bo'lib qoladi, lekin 95 ball uchun ham xato ravishda \"C\" chiqib qoladi (chunki 95 >= 70 ham True). Shu sababli shartlar odatda eng qattiq (tor) dan eng bo'sh (keng) ga qarab tartiblanadi.",
+          "en": "An important detail: conditions are checked **from top to bottom, in order**, and as soon as the first True condition is found, all remaining conditions are skipped. That's why order matters: if `score >= 70` came first, a score of 73 would still give \"C,\" but so would a score of 95 (since 95 >= 70 is also True) — incorrectly. That's why conditions are usually ordered from most strict (narrow) to least strict (broad)."
+        }},
+        { "type": "h3", "text": { "uz": "Shartlarni ichma-ich joylashtirish va murakkab shartlar", "en": "Nesting conditionals and building complex conditions" } },
+        { "type": "p", "text": {
+          "uz": "Shart bloklari ichiga boshqa shart bloklarini joylashtirish mumkin (nested conditionals), va shartlarni `and`, `or`, `not` operatorlari bilan birlashtirib, murakkabroq mantiq yaratish mumkin:",
+          "en": "Conditional blocks can be nested inside other conditional blocks, and conditions can be combined with `and`, `or`, and `not` to build more complex logic:"
+        }},
+        { "type": "code", "code": "age = 25\nhas_license = True\n\nif age >= 18 and has_license:\n    print(\"Allowed to drive\")\nelse:\n    print(\"Not allowed to drive\")" },
+        { "type": "h4", "text": { "uz": "Truthy va falsy qiymatlar", "en": "Truthy and falsy values" } },
+        { "type": "p", "text": {
+          "uz": "Ko'p tillarda `if` sharti faqat `True`/`False`ni emas, balki har qanday qiymatni ham qabul qilishi mumkin — bunda qiymat avtomatik ravishda mantiqiyga aylantiriladi. Odatda bo'sh satr `\"\"`, son `0`, bo'sh ro'yxat `[]` va `None/null` — **falsy** (yolg'onga teng) hisoblanadi, qolgan deyarli barcha qiymatlar — **truthy** (rostga teng). Bu qulay, lekin ehtiyotkorlik ham talab qiladi: `if count:` yozuvi `count` 0 bo'lmasa True bo'ladi, lekin ba'zan dasturchi aslida `count is not None`ni tekshirmoqchi bo'ladi, va bu ikkisi har doim bir xil natija bermaydi (masalan, `count = 0` holatida).",
+          "en": "In many languages, an `if` condition can accept more than just `True`/`False` — any value is automatically converted to a boolean. Typically an empty string `\"\"`, the number `0`, an empty list `[]`, and `None`/`null` are **falsy**; almost everything else is **truthy**. This is convenient but requires care: `if count:` is True whenever `count` isn't 0, but sometimes the programmer really meant to check `count is not None` — and those two checks don't always agree (e.g., when `count = 0`)."
+        }},
+        { "type": "callout", "variant": "tip", "title": { "uz": "Analogiya", "en": "Analogy" }, "text": {
+          "uz": "Shart operatorlarini yo'l ayirg'ichga o'xshatish mumkin. Har bir chorraha (shart) sizni ikki yo'ldan biriga yo'naltiradi. `elif` zanjiri esa bir nechta ketma-ket chorrahalarga o'xshaydi — birinchi to'g'ri yo'l topilgan zahoti, siz o'sha yo'ldan yurasiz va qolganlariga qaramaysiz ham.",
+          "en": "Think of conditionals as a fork in the road. Each junction (a condition) sends you down one of two paths. An `elif` chain is like a series of consecutive junctions — the moment the right path is found, you take it and never even look at the remaining ones."
+        }},
+        { "type": "callout", "variant": "warning", "title": { "uz": "Keng tarqalgan xatolar", "en": "Common mistakes" }, "text": {
+          "uz": "Shartni `=` bilan yozish (`if age = 18`) — bu xato, kerakli operator `==`. Yana bir keng tarqalgan xato — `elif` zanjirida shartlarni noto'g'ri tartibda joylashtirish (yuqorida ko'rsatilganidek). Uchinchisi — har bir holatni alohida `if` bilan tekshirish, `elif`dan foydalanmaslik: bu nafaqat kodni sekinlashtiradi (barcha shartlar tekshiriladi), balki mantiqiy xatoga ham olib kelishi mumkin, chunki bir nechta blok bir vaqtda bajarilib qolishi mumkin.",
+          "en": "Writing a condition with `=` instead of `==` (e.g., `if age = 18`) is a mistake. Another common error is ordering conditions incorrectly in an `elif` chain (as shown above). A third is using separate `if` statements for each case instead of `elif`: this not only slows code down (every condition gets checked) but can introduce logic bugs, since multiple blocks might end up running at once."
+        }}
+      ],
+      "keyTerms": [
+        { "term": { "uz": "Shart operatori (if)", "en": "Conditional (if)" }, "definition": { "uz": "Mantiqiy shart True bo'lsa bajariladigan, False bo'lsa o'tkazib yuboriladigan kod bloki.", "en": "A block of code that runs when a boolean condition is True and is skipped when it's False." } },
+        { "term": { "uz": "elif / else if", "en": "elif / else if" }, "definition": { "uz": "Avvalgi shart False bo'lganda tekshiriladigan qo'shimcha shart.", "en": "An additional condition checked only when the preceding condition was False." } },
+        { "term": { "uz": "Mantiqiy operatorlar", "en": "Logical operators" }, "definition": { "uz": "`and`, `or`, `not` kabi shartlarni birlashtiruvchi yoki teskarisiga o'zgartiruvchi operatorlar.", "en": "Operators like `and`, `or`, `not` that combine or invert conditions." } },
+        { "term": { "uz": "Truthy/falsy", "en": "Truthy/falsy" }, "definition": { "uz": "Boolean bo'lmagan qiymatning shart tekshirilganda True yoki False sifatida talqin qilinishi.", "en": "How a non-boolean value is interpreted as True or False when evaluated in a condition." } },
+        { "term": { "uz": "Ichma-ich shartlar (nested conditionals)", "en": "Nested conditionals" }, "definition": { "uz": "Bir shart blokining ichida joylashgan boshqa shart bloki.", "en": "A conditional block placed inside another conditional block." } }
+      ],
+      "exercises": [
+        { "prompt": { "uz": "Foydalanuvchidan yosh qabul qilib, uni \"bola\" (0-12), \"o'smir\" (13-17) yoki \"kattalar\" (18+) toifalaridan biriga ajratuvchi elif zanjirini yozing.", "en": "Write an elif chain that takes an age and classifies it as \"child\" (0-12), \"teen\" (13-17), or \"adult\" (18+)." }, "hint": { "uz": "Shartlarni eng tor holatdan boshlang.", "en": "Start from the narrowest condition." } },
+        { "prompt": { "uz": "Ikki mantiqiy o'zgaruvchi (`is_raining`, `has_umbrella`) yordamida \"tashqariga chiqish xavfsizmi\" degan mantiqni `and`/`or`/`not` bilan yozing.", "en": "Using two boolean variables (`is_raining`, `has_umbrella`), write the logic for \"is it safe to go outside\" using `and`/`or`/`not`." } },
+        { "prompt": { "uz": "`if count:` va `if count is not None:` bir xil natija bermaydigan bitta konkret misol keltiring.", "en": "Give one concrete example where `if count:` and `if count is not None:` give different results." } }
+      ],
+      "quiz": [
+        {
+          "q": { "uz": "elif zanjirida shartlar qanday tartibda tekshiriladi?", "en": "In an elif chain, in what order are conditions checked?" },
+          "options": [
+            { "uz": "Tasodifiy tartibda", "en": "In random order" },
+            { "uz": "Yuqoridan pastga, birinchi True topilgan zahoti to'xtaydi", "en": "Top to bottom, stopping as soon as the first True condition is found" },
+            { "uz": "Pastdan yuqoriga", "en": "Bottom to top" },
+            { "uz": "Barcha shartlar har doim tekshiriladi", "en": "All conditions are always checked, regardless" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "elif zanjiri shartlarni yozilish tartibida, yuqoridan pastga tekshiradi va birinchi rost bo'lgan shartdan keyingi barcha shartlarni o'tkazib yuboradi.", "en": "An elif chain checks conditions in the order they're written, top to bottom, and skips everything after the first one that's True." }
+        },
+        {
+          "q": { "uz": "\"if age = 18\" yozuvida qanday xato bor?", "en": "What is wrong with writing \"if age = 18\"?" },
+          "options": [
+            { "uz": "Hech qanday xato yo'q", "en": "There is no mistake" },
+            { "uz": "Solishtirish uchun == emas, = ishlatilgan", "en": "It uses = instead of == for comparison" },
+            { "uz": "age o'zgaruvchisi mavjud emas", "en": "The variable age does not exist" },
+            { "uz": "18 soni noto'g'ri", "en": "The number 18 is invalid" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "Shartlarda tenglikni tekshirish uchun == kerak; = tayinlash operatori bo'lib, ko'p tillarda bu yerda sintaksis xatosiga olib keladi.", "en": "Conditions need == to test equality; = is the assignment operator and using it here causes a syntax error in most languages." }
+        },
+        {
+          "q": { "uz": "score = 95 bo'lganda, avvalgi darsdagi kabi elif zanjirida (>=90 -> A, >=80 -> B, >=70 -> C, else F) baho nechaga teng bo'ladi?", "en": "If score = 95, using the elif chain from the lesson (>=90 -> A, >=80 -> B, >=70 -> C, else F), what is the resulting grade?" },
+          "options": [ { "uz": "A", "en": "A" }, { "uz": "B", "en": "B" }, { "uz": "C", "en": "C" }, { "uz": "F", "en": "F" } ],
+          "correct": 0,
+          "explanation": { "uz": "95 >= 90 shartining o'zi True bo'lgani uchun birinchi shartda to'xtaladi va baho \"A\" bo'ladi.", "en": "Since 95 >= 90 is already True, the chain stops at the very first condition, giving grade \"A\"." }
+        },
+        {
+          "q": { "uz": "Bo'sh ro'yxat `[]` odatda shart tekshirilganda qanday talqin qilinadi?", "en": "How is an empty list `[]` typically interpreted when used as a condition?" },
+          "options": [
+            { "uz": "Truthy (rost)", "en": "Truthy" },
+            { "uz": "Falsy (yolg'on)", "en": "Falsy" },
+            { "uz": "Har doim xato beradi", "en": "It always raises an error" },
+            { "uz": "Faqat sonlarda ishlatiladi", "en": "It only works with numbers" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "Ko'pgina tillarda bo'sh ro'yxat, bo'sh satr va 0 kabi qiymatlar falsy hisoblanadi, ya'ni shart ostida False sifatida talqin qilinadi.", "en": "In most languages, an empty list, empty string, and 0 are considered falsy — they're interpreted as False in a condition." }
+        }
+      ]
+    },
+
+    {
+      "id": "programming-04-loops",
+      "title": { "uz": "Tsikllar: for va while", "en": "Loops: for and while" },
+      "summary": {
+        "uz": "Bir xil amalni takrorlash uchun for va while tsikllarini, break/continue boshqaruvini va cheksiz tsikl xavfini ko'rib chiqamiz.",
+        "en": "We cover for and while loops for repeating actions, break/continue control flow, and the risk of infinite loops."
+      },
+      "blocks": [
+        { "type": "p", "text": {
+          "uz": "Ko'p vaziyatlarda bir xil amalni bir necha marta takrorlash kerak bo'ladi — masalan, ro'yxatdagi har bir elementni chop etish yoki foydalanuvchidan to'g'ri parol kiritilguncha so'rash. Bu holatlarda kodni qo'lda o'n marta nusxalash o'rniga **tsikllar (loops)** ishlatiladi.",
+          "en": "Many situations call for repeating the same action multiple times — printing every item in a list, or asking the user for input until they type a valid password. Instead of copying code by hand ten times, we use **loops**."
+        }},
+        { "type": "h3", "text": { "uz": "for tsikli: ma'lum sonli takrorlash", "en": "The for loop: repeating a known number of times" } },
+        { "type": "p", "text": { "uz": "`for` tsikli odatda oldindan ma'lum bo'lgan ketma-ketlik (ro'yxat, diapazon) bo'ylab yurish uchun ishlatiladi:", "en": "A `for` loop is typically used to walk through a sequence (a list, a range) you already know:" } },
+        { "type": "code", "code": "for i in range(5):\n    print(i)\n\n# Output: 0, 1, 2, 3, 4 (runs 5 times)" },
+        { "type": "p", "text": { "uz": "`range(5)` — 0 dan 4 gacha (5 taga qadar, lekin 5 ni o'z ichiga olmagan) sonlar ketma-ketligini beradi. `for` tsikli ro'yxat elementlari bo'ylab ham yurishi mumkin:", "en": "`range(5)` produces numbers from 0 to 4 (up to but not including 5). A `for` loop can also walk through the elements of a list:" } },
+        { "type": "code", "code": "fruits = [\"apple\", \"pomegranate\", \"grape\"]\nfor fruit in fruits:\n    print(fruit)\n\n# Output: apple, pomegranate, grape" },
+        { "type": "h3", "text": { "uz": "while tsikli: shart True bo'lguncha takrorlash", "en": "The while loop: repeating until a condition is true" } },
+        { "type": "p", "text": { "uz": "`while` tsikli oldindan takrorlar sonini bilmasak, lekin qandaydir shart rost bo'lgunicha davom etishimiz kerak bo'lganda ishlatiladi:", "en": "A `while` loop is used when you don't know the number of repetitions in advance, but need to keep going as long as some condition holds:" } },
+        { "type": "code", "code": "counter = 0\nwhile counter < 5:\n    print(counter)\n    counter = counter + 1\n\n# Output: 0, 1, 2, 3, 4" },
+        { "type": "p", "text": { "uz": "Har bir takrorlanishda shart (`counter < 5`) qayta tekshiriladi. Shart False bo'lgan zahoti, tsikl to'xtaydi.", "en": "The condition (`counter < 5`) is re-checked on every iteration. As soon as it becomes False, the loop stops." } },
+        { "type": "callout", "variant": "warning", "title": { "uz": "Diqqat, cheksiz tsikl xavfi", "en": "Watch out, infinite loop risk" }, "text": {
+          "uz": "`while` tsiklida shart hech qachon False bo'lmasa, tsikl **abadiy** ishlaydi va dastur \"osilib qoladi\". Har doim tsikl ichida shart o'zgarishiga (masalan, `counter`ni oshirishga) ishonch hosil qiling. `for` tsiklida bu muammo kamroq uchraydi, chunki takrorlanish soni odatda oldindan aniq belgilangan bo'ladi.",
+          "en": "If the condition in a `while` loop never becomes False, the loop runs **forever** and the program hangs. Always make sure something inside the loop changes the condition (e.g., incrementing `counter`). This is less of a risk with `for` loops, since the number of iterations is usually fixed up front."
+        }},
+        { "type": "h3", "text": { "uz": "break va continue: tsikl oqimini boshqarish", "en": "break and continue: controlling loop flow" } },
+        { "type": "p", "text": { "uz": "`break` operatori tsiklni darhol, muddatidan oldin to'xtatadi:", "en": "`break` stops a loop immediately, before it would naturally finish:" } },
+        { "type": "code", "code": "for n in [2, 4, 7, 8, 10]:\n    if n == 7:\n        break\n    print(n)\n\n# Output: 2, 4 (the loop stops once it reaches 7)" },
+        { "type": "p", "text": { "uz": "`continue` operatori esa faqat joriy takrorlanishni o'tkazib yuboradi va tsiklning keyingi qadamiga o'tadi (tsiklni butunlay to'xtatmaydi):", "en": "`continue` only skips the current iteration and moves to the next step (it does not stop the loop entirely):" } },
+        { "type": "code", "code": "for n in [1, 2, 3, 4, 5]:\n    if n % 2 == 0:\n        continue\n    print(n)\n\n# Output: 1, 3, 5 (even numbers are skipped)" },
+        { "type": "h3", "text": { "uz": "Tsiklni tanlash: qachon for, qachon while?", "en": "Choosing a loop: when to use for vs while" } },
+        { "type": "p", "text": {
+          "uz": "Umumiy qoida: agar takrorlanishlar soni oldindan ma'lum bo'lsa yoki siz allaqachon mavjud bo'lgan to'plam (ro'yxat, satr) bo'ylab yurmoqchi bo'lsangiz — `for` ishlating. Agar takrorlanish qachon tugashi noma'lum bo'lib, faqat qandaydir shartga bog'liq bo'lsa (masalan, \"foydalanuvchi to'g'ri javob berguncha so'rash\") — `while` ishlating.",
+          "en": "A general rule: if the number of iterations is known ahead of time, or you're walking through an existing collection, use `for`. If you don't know when the repetition should end and it only depends on a condition (e.g., \"keep asking until the user gives a valid answer\"), use `while`."
+        }},
+        { "type": "h4", "text": { "uz": "do-while: kamida bir marta bajarish", "en": "do-while: running at least once" } },
+        { "type": "p", "text": {
+          "uz": "Ba'zi tillarda (masalan, C, JavaScript) `do-while` deb ataluvchi variant ham mavjud — u oddiy `while`dan farqli o'laroq, shartni tsikl **tanasi bajarilgandan keyin** tekshiradi. Bu shuni anglatadiki, tana kamida bir marta bajariladi, hatto shart boshidanoq False bo'lsa ham. Bu, masalan, foydalanuvchidan kamida bir marta kirim so'rab, keyin uni tekshirish kerak bo'lgan holatlarda foydali.",
+          "en": "Some languages (C, JavaScript) also offer a `do-while` variant — unlike a plain `while`, it checks the condition **after** the loop body runs. That means the body executes at least once, even if the condition is False from the start. This is handy, for instance, when you need to prompt the user at least once before validating their input."
+        }},
+        { "type": "h3", "text": { "uz": "Ichma-ich tsikllar (nested loops)", "en": "Nested loops" } },
+        { "type": "p", "text": { "uz": "Tsikl ichiga boshqa tsikl joylashtirish mumkin — bu, masalan, ikki o'lchovli jadval yoki katak (grid) bilan ishlashda foydali:", "en": "A loop can be placed inside another loop — useful, for example, when working with a two-dimensional table or grid:" } },
+        { "type": "code", "code": "for row in range(3):\n    for col in range(3):\n        print(row, col)\n\n# Output: (0,0) (0,1) (0,2) (1,0) (1,1) (1,2) (2,0) (2,1) (2,2)" },
+        { "type": "p", "text": {
+          "uz": "Bunda ichki tsikl har bir tashqi tsikl qadami uchun **to'liq** qayta ishga tushadi — shuning uchun umumiy takrorlanishlar soni ikkala tsikl uzunliklarining ko'paytmasiga teng (bu yerda 3 x 3 = 9). Ichma-ich tsikllar qulay, lekin murakkablikni tez oshiradi — uch qavatli ichma-ich tsikl 1000 elementli ro'yxatda milliard martagacha takrorlanishga olib kelishi mumkin, shuning uchun ularni ehtiyotkorlik bilan ishlatish kerak.",
+          "en": "Here, the inner loop runs to **completion** for every single step of the outer loop — so total iterations equal the product of both loop lengths (here, 3 x 3 = 9). Nested loops are convenient but grow expensive quickly — three nested loops over a 1000-item list can mean up to a billion iterations, so they should be used carefully."
+        }},
+        { "type": "callout", "variant": "tip", "title": { "uz": "Maslahat", "en": "Tip" }, "text": {
+          "uz": "Agar o'zingizni \"men buni nechchi marta takrorlash kerakligini bilaman\" deb his qilsangiz — `for` tanlang. Agar \"bilmayman, faqat shu shart to'g'ri bo'lguncha davom etaman\" deb o'ylasangiz — `while` tanlang. Ikkalanib qolsangiz, deyarli har doim `for` xavfsizroq — chunki cheksiz tsikl xavfi kamroq.",
+          "en": "If you find yourself thinking \"I know exactly how many times this repeats\" — pick `for`. If it's \"I don't know, I just keep going while this condition holds\" — pick `while`. When in doubt, `for` is almost always the safer choice, since the risk of an infinite loop is lower."
+        }}
+      ],
+      "keyTerms": [
+        { "term": { "uz": "Tsikl (loop)", "en": "Loop" }, "definition": { "uz": "Bir xil kod blokini bir necha marta takrorlab bajaruvchi konstruksiya.", "en": "A construct that repeatedly executes the same block of code." } },
+        { "term": { "uz": "Iteratsiya", "en": "Iteration" }, "definition": { "uz": "Tsiklning bitta to'liq takrorlanishi.", "en": "One complete repetition of a loop." } },
+        { "term": { "uz": "Cheksiz tsikl", "en": "Infinite loop" }, "definition": { "uz": "Shart hech qachon False bo'lmagani uchun abadiy davom etaveradigan tsikl.", "en": "A loop that never stops because its condition never becomes False." } },
+        { "term": { "uz": "break / continue", "en": "break / continue" }, "definition": { "uz": "Mos ravishda tsiklni butunlay to'xtatuvchi va faqat joriy iteratsiyani o'tkazib yuboruvchi operatorlar.", "en": "Statements that stop a loop entirely, or skip only the current iteration, respectively." } },
+        { "term": { "uz": "Ichma-ich tsikl", "en": "Nested loop" }, "definition": { "uz": "Boshqa tsiklning ichida joylashgan tsikl.", "en": "A loop placed inside another loop." } }
+      ],
+      "exercises": [
+        { "prompt": { "uz": "1 dan 20 gacha bo'lgan sonlardan faqat 3 ga bo'linadiganlarini chop etuvchi `for` tsiklini yozing.", "en": "Write a `for` loop that prints only the numbers from 1 to 20 that are divisible by 3." }, "hint": { "uz": "`n % 3 == 0` shartidan foydalaning.", "en": "Use the condition `n % 3 == 0`." } },
+        { "prompt": { "uz": "Foydalanuvchidan (tasavvuriy) to'g'ri parol kiritilguncha so'rovchi `while` tsiklini yozing.", "en": "Write a `while` loop that (hypothetically) keeps prompting the user until the correct password is entered." } },
+        { "prompt": { "uz": "3x3 ko'paytirish jadvalini chop etuvchi ichma-ich tsikl yozing va nechta marta takrorlanishini hisoblang.", "en": "Write nested loops that print a 3x3 multiplication table, and calculate how many total iterations it runs." } }
+      ],
+      "quiz": [
+        {
+          "q": { "uz": "range(5) qaysi sonlar ketma-ketligini beradi?", "en": "What sequence of numbers does range(5) produce?" },
+          "options": [ { "uz": "1, 2, 3, 4, 5", "en": "1, 2, 3, 4, 5" }, { "uz": "0, 1, 2, 3, 4", "en": "0, 1, 2, 3, 4" }, { "uz": "0, 1, 2, 3, 4, 5", "en": "0, 1, 2, 3, 4, 5" }, { "uz": "5, 4, 3, 2, 1", "en": "5, 4, 3, 2, 1" } ],
+          "correct": 1,
+          "explanation": { "uz": "range(5) 0 dan boshlanib, 5 gacha (lekin 5ni o'z ichiga olmay) sonlarni beradi, jami 5 ta son: 0,1,2,3,4.", "en": "range(5) starts at 0 and goes up to but not including 5, giving 5 numbers total: 0,1,2,3,4." }
+        },
+        {
+          "q": { "uz": "while tsiklida shart hech qachon False bo'lmasa nima yuz beradi?", "en": "What happens if the condition in a while loop never becomes False?" },
+          "options": [
+            { "uz": "Tsikl darhol to'xtaydi", "en": "The loop stops immediately" },
+            { "uz": "Dastur xato beradi va yopiladi", "en": "The program errors and closes" },
+            { "uz": "Tsikl abadiy davom etadi (cheksiz tsikl)", "en": "The loop runs forever (an infinite loop)" },
+            { "uz": "Tsikl avtomatik ravishda for tsikliga aylanadi", "en": "The loop automatically becomes a for loop" }
+          ],
+          "correct": 2,
+          "explanation": { "uz": "while tsikli har iteratsiyada shartni qayta tekshiradi; agar shart hech qachon False bo'lmasa, tsikl to'xtash sababiga ega bo'lmay, abadiy ishlaydi.", "en": "A while loop re-checks its condition each iteration; if that condition never becomes False, there's no stopping trigger and the loop runs forever." }
+        },
+        {
+          "q": { "uz": "break va continue operatorlari o'rtasidagi farq nima?", "en": "What is the difference between break and continue?" },
+          "options": [
+            { "uz": "Ular bir xil ishni bajaradi", "en": "They do the same thing" },
+            { "uz": "break tsiklni butunlay to'xtatadi, continue esa faqat joriy takrorlanishni o'tkazib yuboradi", "en": "break stops the loop entirely, while continue only skips the current iteration" },
+            { "uz": "continue tsiklni to'xtatadi, break esa o'tkazib yuboradi", "en": "continue stops the loop, while break only skips an iteration" },
+            { "uz": "Ikkalasi ham faqat while tsiklida ishlaydi", "en": "Both only work inside while loops" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "break tsiklni umuman tugatadi va undan chiqadi, continue esa joriy iteratsiyaning qolgan qismini o'tkazib yuborib, tsiklning keyingi qadamiga o'tadi.", "en": "break exits the loop entirely, while continue skips the rest of the current iteration and moves on to the next one." }
+        },
+        {
+          "q": { "uz": "Ikkita ichma-ich tsikl, ikkalasi ham 4 marta takrorlansa, ichki tana jami nechta marta bajariladi?", "en": "If two nested loops each iterate 4 times, how many total times does the inner body execute?" },
+          "options": [ { "uz": "4", "en": "4" }, { "uz": "8", "en": "8" }, { "uz": "16", "en": "16" }, { "uz": "2", "en": "2" } ],
+          "correct": 2,
+          "explanation": { "uz": "Ichki tsikl har bir tashqi iteratsiya uchun to'liq qayta ishga tushadi, shuning uchun jami takrorlanish 4 x 4 = 16 ga teng.", "en": "The inner loop runs to completion for every outer iteration, so total repetitions equal 4 x 4 = 16." }
+        }
+      ]
+    },
+
+    {
+      "id": "programming-05-functions-scope",
+      "title": { "uz": "Funksiyalar va o'zgaruvchilar sohasi", "en": "Functions and Variable Scope" },
+      "summary": {
+        "uz": "Funksiya yaratish, parametr/argument farqi, o'zgaruvchilar sohasi (scope) va sof funksiyalar tushunchasini o'rganamiz.",
+        "en": "We learn to define functions, the parameter/argument distinction, variable scope, and the idea of pure functions."
+      },
+      "blocks": [
+        { "type": "p", "text": {
+          "uz": "Dastur kattalashgani sari, bir xil kod bloklarini qayta-qayta yozish noqulay va xatoga moyil bo'lib qoladi. **Funksiya (function)** — bu ma'lum bir vazifani bajaradigan, nom berilgan va qayta-qayta chaqirilishi mumkin bo'lgan kod bo'lagi.",
+          "en": "As programs grow, writing the same block of code over and over becomes error-prone and unwieldy. A **function** is a named, reusable piece of code that performs a specific task and can be called repeatedly."
+        }},
+        { "type": "h3", "text": { "uz": "Funksiya nima uchun kerak", "en": "Why functions matter" } },
+        { "type": "p", "text": {
+          "uz": "Funksiyalar kodni uchta muhim afzallik bilan ta'minlaydi: **qayta ishlatish (reuse)** — bir marta yozib, istagancha chaqirish; **tashkil qilish (organization)** — katta muammoni kichik, tushunarli qismlarga bo'lish; va **abstraksiya (abstraction)** — funksiyadan foydalanuvchi uning ichida *qanday* ishlashini bilishi shart emas, faqat *nima* qilishini bilsa kifoya.",
+          "en": "Functions give code three important benefits: **reuse** — write once, call as many times as you like; **organization** — break a big problem into small, understandable pieces; and **abstraction** — a function's user doesn't need to know *how* it works internally, only *what* it does."
+        }},
+        { "type": "h3", "text": { "uz": "Funksiya yaratish: parametrlar va qaytariladigan qiymat", "en": "Defining a function: parameters and return values" } },
+        { "type": "code", "code": "def square(number):\n    result = number * number\n    return result\n\n# Calling the function:\nsquare(5)   # result: 25\nsquare(9)   # result: 81" },
+        { "type": "p", "text": {
+          "uz": "Bu yerda `number` — **parametr (parameter)**, ya'ni funksiya chaqirilganda unga beriladigan \"kirish qiymati\" uchun joy egallovchi nom. Funksiya chaqirilganda beriladigan haqiqiy qiymat (masalan, `5` yoki `9`) **argument (argument)** deb ataladi. `return` kalit so'zi esa funksiya hisoblagan natijani chaqiruvchi kodga \"qaytaradi\" va shu bilan funksiyaning bajarilishini tugatadi.",
+          "en": "Here, `number` is a **parameter** — a placeholder name for the \"input value\" the function receives when called. The actual value passed in (e.g., `5` or `9`) is called an **argument**. The `return` keyword sends the function's computed result back to the calling code and ends its execution."
+        }},
+        { "type": "p", "text": { "uz": "Funksiya bir nechta parametr qabul qilishi mumkin:", "en": "A function can accept multiple parameters:" } },
+        { "type": "code", "code": "def sum_two(a, b):\n    return a + b\n\nresult = sum_two(3, 4)   # result = 7" },
+        { "type": "h3", "text": { "uz": "O'zgaruvchilar sohasi (scope): o'zgaruvchi qayerda \"ko'rinadi\"", "en": "Variable scope: where a variable is \"visible\"" } },
+        { "type": "p", "text": {
+          "uz": "**Scope** — bu o'zgaruvchining kodning qaysi qismida murojaat qilinishi mumkinligini belgilaydi. Funksiya ichida yaratilgan o'zgaruvchi — **lokal o'zgaruvchi (local variable)** deb ataladi va faqat o'sha funksiya ichida \"ko'rinadi\", funksiya tugagach yo'qoladi:",
+          "en": "**Scope** defines which parts of the code can refer to a given variable. A variable created inside a function is a **local variable** — it is only \"visible\" inside that function and disappears once the function finishes:"
+        }},
+        { "type": "code", "code": "def calculate():\n    result = 100   # local variable\n    return result\n\ncalculate()\nprint(result)   # ERROR! \"result\" does not exist out here" },
+        { "type": "p", "text": {
+          "uz": "Funksiyadan tashqarida, butun dastur davomida yaratilgan o'zgaruvchi esa **global o'zgaruvchi (global variable)** deyiladi va (odatda) barcha funksiyalar ichidan o'qish uchun ko'rinadi:",
+          "en": "A variable created outside any function, for the whole program, is called a **global variable** and is (usually) visible for reading inside every function:"
+        }},
+        { "type": "code", "code": "max_score = 100   # global variable\n\ndef calculate_percent(score):\n    return (score / max_score) * 100" },
+        { "type": "table", "headers": { "uz": ["Xususiyat", "Lokal o'zgaruvchi", "Global o'zgaruvchi"], "en": ["Property", "Local variable", "Global variable"] }, "rows": [
+          { "uz": ["Qayerda yaratiladi", "Funksiya ichida", "Funksiyadan tashqarida"], "en": ["Where created", "Inside a function", "Outside any function"] },
+          { "uz": ["Ko'rinish doirasi", "Faqat o'sha funksiya ichida", "Odatda butun dastur bo'ylab"], "en": ["Visibility", "Only inside that function", "Usually the whole program"] },
+          { "uz": ["Umri", "Funksiya tugaguncha", "Dastur ishlab turgan davomida"], "en": ["Lifetime", "Until the function returns", "As long as the program runs"] }
+        ]},
+        { "type": "callout", "variant": "warning", "title": { "uz": "Nega global o'zgaruvchilardan ehtiyot bo'lish kerak", "en": "Why be careful with global variables" }, "text": {
+          "uz": "Global o'zgaruvchilarni ko'p ishlatish dasturni tushunish va nosozliklarni tuzatishni qiyinlashtiradi — chunki har qanday funksiya, dasturning istalgan joyidan, o'sha qiymatni o'zgartirishi mumkin, va bu qayerda o'zgarganini kuzatish qiyin bo'lib qoladi. Yaxshi amaliyot — imkon qadar ma'lumotni parametr sifatida uzatish va natijani `return` orqali olish.",
+          "en": "Overusing global variables makes a program harder to understand and debug — because any function, anywhere in the program, might change that value, and tracking down where it changed becomes hard. Good practice is to pass data in as parameters wherever possible, and get results back out via `return`."
+        }},
+        { "type": "h3", "text": { "uz": "Sof funksiyalar va yon ta'sirlar (side effects)", "en": "Pure functions and side effects" } },
+        { "type": "p", "text": {
+          "uz": "**Sof funksiya (pure function)** — bu faqat o'ziga berilgan parametrlarga asoslanib natija qaytaradigan va dasturning boshqa hech qanday qismiga ta'sir qilmaydigan funksiya (masalan, global o'zgaruvchini o'zgartirmaydigan, faylga yozmaydigan). Sof funksiyalarni sinash (test qilish) va tushunish ancha oson, chunki ularning natijasi faqat kiritilgan argumentlarga bog'liq. Funksiya global o'zgaruvchini o'zgartirsa yoki ekranga biror narsa chiqarsa — bu **yon ta'sir (side effect)** deb ataladi.",
+          "en": "A **pure function** produces a result based only on the parameters it receives, without affecting any other part of the program (it doesn't modify a global variable, write to a file, and so on). Pure functions are much easier to test and reason about, since their output depends only on the arguments passed in. When a function modifies a global variable or prints something to the screen, that's called a **side effect**."
+        }},
+        { "type": "h4", "text": { "uz": "Standart parametr qiymatlari", "en": "Default parameter values" } },
+        { "type": "p", "text": { "uz": "Ko'p tillarda parametrga standart (default) qiymat berish mumkin — agar argument berilmasa, o'sha standart qiymat ishlatiladi:", "en": "Many languages let you give a parameter a default value — used automatically if no argument is supplied:" } },
+        { "type": "code", "code": "def greet(name=\"Guest\"):\n    print(\"Hello, \" + name)\n\ngreet()          # Output: Hello, Guest\ngreet(\"Layla\")   # Output: Hello, Layla" },
+        { "type": "callout", "variant": "note", "title": { "uz": "Kelgusi mavzuga ko'prik", "en": "A bridge to what's next" }, "text": {
+          "uz": "Funksiya o'zining ichida o'zini chaqirishi ham mumkin — bu **rekursiya** deb ataladi va ushbu modulning oxirgi darsida batafsil ko'rib chiqiladi.",
+          "en": "A function can even call itself from within its own body — this is called **recursion**, and it's covered in depth in the final lesson of this module."
+        }}
+      ],
+      "keyTerms": [
+        { "term": { "uz": "Funksiya", "en": "Function" }, "definition": { "uz": "Ma'lum vazifani bajaradigan, nomga ega va qayta chaqirilishi mumkin bo'lgan kod bo'lagi.", "en": "A named, reusable block of code that performs a specific task." } },
+        { "term": { "uz": "Parametr", "en": "Parameter" }, "definition": { "uz": "Funksiya ta'rifida kirish qiymati uchun joy egallovchi nom.", "en": "A placeholder name in a function definition that stands in for an input value." } },
+        { "term": { "uz": "Argument", "en": "Argument" }, "definition": { "uz": "Funksiya chaqirilganda parametrga beriladigan haqiqiy qiymat.", "en": "The actual value supplied for a parameter when a function is called." } },
+        { "term": { "uz": "Scope (sohasi)", "en": "Scope" }, "definition": { "uz": "O'zgaruvchining kodning qaysi qismida murojaat qilinishi mumkinligini belgilovchi qoida.", "en": "The rule determining which parts of the code can access a given variable." } },
+        { "term": { "uz": "Sof funksiya", "en": "Pure function" }, "definition": { "uz": "Faqat argumentlariga bog'liq natija qaytaradigan, yon ta'sirsiz funksiya.", "en": "A function whose output depends only on its arguments and that has no side effects." } },
+        { "term": { "uz": "Yon ta'sir (side effect)", "en": "Side effect" }, "definition": { "uz": "Funksiyaning qaytarilgan qiymatdan tashqari dasturning boshqa qismiga ta'sir qilishi (masalan, global o'zgaruvchini o'zgartirish).", "en": "Any effect a function has beyond its return value, such as modifying a global variable." } }
+      ],
+      "exercises": [
+        { "prompt": { "uz": "Ikki sonni qabul qilib, ularning o'rtachasini qaytaradigan funksiya yozing.", "en": "Write a function that takes two numbers and returns their average." } },
+        { "prompt": { "uz": "Standart qiymatga ega bitta parametrli funksiya yozing va uni argumentsiz hamda argument bilan ikki marta chaqiring.", "en": "Write a function with one parameter that has a default value, and call it once with and once without an argument." } },
+        { "prompt": { "uz": "Sof funksiya va yon ta'sirga ega funksiyaga har biriga bittadan misol yozing, farqini izohlab bering.", "en": "Write one example of a pure function and one with a side effect, and explain the difference." }, "hint": { "uz": "Yon ta'sirli funksiya, masalan, global o'zgaruvchini o'zgartirishi yoki ekranga chop etishi mumkin.", "en": "A function with a side effect might modify a global variable or print to the screen." } }
+      ],
+      "quiz": [
+        {
+          "q": { "uz": "Parametr va argument o'rtasidagi farq nima?", "en": "What is the difference between a parameter and an argument?" },
+          "options": [
+            { "uz": "Ular bir xil narsa", "en": "They are the same thing" },
+            { "uz": "Parametr — funksiya ta'rifidagi joy egallovchi nom, argument — chaqirishda beriladigan haqiqiy qiymat", "en": "A parameter is the placeholder name in the function definition; an argument is the actual value supplied when calling it" },
+            { "uz": "Argument faqat sonlar bo'lishi mumkin", "en": "An argument can only be a number" },
+            { "uz": "Parametr faqat global o'zgaruvchi bo'ladi", "en": "A parameter is always a global variable" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "Parametr funksiya ta'rifida joy egallaydi, argument esa funksiya haqiqatan chaqirilganda o'sha o'ringa qo'yiladigan qiymatdir.", "en": "The parameter is the placeholder in the definition, while the argument is the actual value substituted in when the function is actually called." }
+        },
+        {
+          "q": { "uz": "Lokal o'zgaruvchi haqida qaysi gap to'g'ri?", "en": "Which statement about a local variable is correct?" },
+          "options": [
+            { "uz": "U dasturning istalgan joyidan ko'rinadi", "en": "It is visible from anywhere in the program" },
+            { "uz": "U faqat yaratilgan funksiya ichida ko'rinadi va funksiya tugagach yo'qoladi", "en": "It is only visible inside the function it was created in, and disappears once the function ends" },
+            { "uz": "U hech qachon o'zgartirilmaydi", "en": "It can never be changed" },
+            { "uz": "U faqat butun sonlarni saqlaydi", "en": "It can only store integers" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "Lokal o'zgaruvchining scope'i uni yaratgan funksiya bilan cheklangan; funksiya tugagach, u xotiradan tozalanadi.", "en": "A local variable's scope is limited to the function that created it; once the function returns, it is cleared from memory." }
+        },
+        {
+          "q": { "uz": "Sof funksiya (pure function) ning asosiy xususiyati nima?", "en": "What is the key property of a pure function?" },
+          "options": [
+            { "uz": "U har doim ekranga chiqaradi", "en": "It always prints to the screen" },
+            { "uz": "U global o'zgaruvchilarni o'zgartiradi", "en": "It always modifies global variables" },
+            { "uz": "Uning natijasi faqat berilgan argumentlarga bog'liq va u boshqa hech narsaga ta'sir qilmaydi", "en": "Its output depends only on the given arguments, and it doesn't affect anything else" },
+            { "uz": "U hech qachon qiymat qaytarmaydi", "en": "It never returns a value" }
+          ],
+          "correct": 2,
+          "explanation": { "uz": "Sof funksiya deterministik: bir xil argumentlar bilan chaqirilsa, har doim bir xil natija qaytaradi va dasturning boshqa hech qanday holatiga ta'sir qilmaydi.", "en": "A pure function is deterministic: called with the same arguments, it always returns the same result and affects no other program state." }
+        },
+        {
+          "q": { "uz": "Funksiya global o'zgaruvchini o'zgartirsa, bu odatda qanday ataladi?", "en": "When a function modifies a global variable, what is that usually called?" },
+          "options": [
+            { "uz": "Sof funksiya", "en": "A pure function" },
+            { "uz": "Yon ta'sir (side effect)", "en": "A side effect" },
+            { "uz": "Rekursiya", "en": "Recursion" },
+            { "uz": "Argument", "en": "An argument" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "Qaytarilgan qiymatdan tashqari, funksiyaning dastur holatiga har qanday ta'siri yon ta'sir (side effect) deb ataladi.", "en": "Any effect a function has on program state beyond its return value is called a side effect." }
+        }
+      ]
+    },
+
+    {
+      "id": "programming-06-arrays-strings",
+      "title": { "uz": "Massivlar/ro'yxatlar va satrlar bilan ishlash", "en": "Working with Arrays/Lists and Strings" },
+      "summary": {
+        "uz": "Massiv/ro'yxat indekslashni, asosiy amallarni, satrlarning o'zgarmasligini va ko'p o'lchovli massivlarni o'rganamiz.",
+        "en": "We cover array/list indexing, core operations, string immutability, and multi-dimensional arrays."
+      },
+      "blocks": [
+        { "type": "p", "text": {
+          "uz": "Hozirgacha biz bitta qiymatni saqlaydigan o'zgaruvchilar bilan ishladik. Lekin ko'pincha bir nechta qiymatni birgalikda saqlash kerak bo'ladi — masalan, sinfdagi barcha o'quvchilarning ismlari. Buning uchun **massiv (array)** yoki **ro'yxat (list)** ishlatiladi.",
+          "en": "So far we've worked with variables that hold a single value. But often we need to store several values together — for example, the names of every student in a class. That's what an **array** (or **list**) is for."
+        }},
+        { "type": "h3", "text": { "uz": "Massiv/ro'yxat nima va u qanday indekslanadi", "en": "What an array/list is and how indexing works" } },
+        { "type": "p", "text": {
+          "uz": "Massiv — bu ketma-ket joylashgan elementlar to'plami bo'lib, har bir elementga uning **indeksi (index)** orqali murojaat qilinadi. Deyarli barcha zamonaviy tillarda indekslash **0 dan** boshlanadi:",
+          "en": "An array is a collection of elements arranged in sequence, where each element is accessed via its **index**. In nearly every modern language, indexing starts at **0**:"
+        }},
+        { "type": "code", "code": "fruits = [\"apple\", \"pomegranate\", \"grape\", \"peach\"]\n#            0            1            2        3\n\nprint(fruits[0])   # apple\nprint(fruits[2])   # grape\nlen(fruits)         # 4" },
+        { "type": "p", "text": {
+          "uz": "Indeks 0 dan boshlanishining sababi shundaki, indeks aslida \"boshidan qancha qadam uzoqlikda\" degan ma'noni bildiradi — birinchi element boshidan 0 qadam uzoqlikda turadi. Bu boshlang'ich dasturchilar uchun keng tarqalgan chalkashlik manbai: `fruits[3]` — bu \"soni bo'yicha 4-element\" emas, balki oxirgi (4-chi) elementdir, chunki hisoblash 0 dan boshlangan.",
+          "en": "Indexing starts at 0 because an index really means \"how many steps from the start\" — the first element is 0 steps from the start. This is a common source of confusion for beginners: `fruits[3]` is not the \"4th element by count,\" it just happens to be the 4th (last) element here, precisely because counting starts at 0."
+        }},
+        { "type": "h3", "text": { "uz": "Massiv bilan asosiy amallar", "en": "Basic operations on arrays" } },
+        { "type": "code", "code": "fruits.append(\"pear\")        # add an element at the end\nfruits.remove_at(1)           # remove the element at index 1 (\"pomegranate\")\nfruits[0] = \"quince\"          # replace the element at index 0\n\nfor fruit in fruits:\n    print(fruit)                # print every element" },
+        { "type": "table", "headers": { "uz": ["Amal", "Nima qiladi", "Vaqt murakkabligi (taxminan)"], "en": ["Operation", "What it does", "Approximate time cost"] }, "rows": [
+          { "uz": ["`arr[i]`", "Indeks bo'yicha elementni o'qish", "Doimiy — juda tez"], "en": ["`arr[i]`", "Read the element at an index", "Constant — very fast"] },
+          { "uz": ["`arr.append(x)`", "Oxiriga element qo'shish", "Odatda doimiy"], "en": ["`arr.append(x)`", "Add an element at the end", "Usually constant"] },
+          { "uz": ["`arr.remove_at(i)`", "Boshqa elementlarni siljitib, elementni o'chirish", "Ro'yxat uzunligiga bog'liq (sekinroq)"], "en": ["`arr.remove_at(i)`", "Remove an element, shifting the rest", "Depends on list length (slower)"] },
+          { "uz": ["`x in arr`", "Elementning mavjudligini tekshirish", "Ro'yxat uzunligiga bog'liq"], "en": ["`x in arr`", "Check whether an element exists", "Depends on list length"] }
+        ]},
+        { "type": "p", "text": {
+          "uz": "Ro'yxat elementlari bo'ylab yurish uchun `for` tsikli juda qulay, chunki u indeksni qo'lda boshqarishni talab qilmaydi. Lekin ba'zan indeksning o'ziga ham kerak bo'ladi — bunday holda ko'p tillarda `enumerate` kabi vosita yoki oddiy `for i in range(len(fruits))` shakli ishlatiladi.",
+          "en": "A `for` loop is very convenient for walking through a list's elements, since it doesn't require manually managing an index. Sometimes you need the index itself too — in that case many languages offer something like `enumerate`, or the plain form `for i in range(len(fruits))`."
+        }},
+        { "type": "h4", "text": { "uz": "Chegaradan tashqariga chiqish xatosi (index out of bounds)", "en": "Index out of bounds errors" } },
+        { "type": "p", "text": {
+          "uz": "Agar mavjud bo'lmagan indeksga murojaat qilsak (masalan, 4 ta elementli ro'yxatda `fruits[10]`ni so'rasak), dastur **\"index out of bounds\"** xatosi beradi. Bu — massivlar bilan ishlashdagi eng keng tarqalgan runtime xatolaridan biri, shuning uchun tsikl chegaralarini har doim ehtiyotkorlik bilan tekshirish kerak.",
+          "en": "If you access an index that doesn't exist (say, `fruits[10]` on a 4-element list), the program raises an **\"index out of bounds\"** error. This is one of the most common runtime errors when working with arrays, so loop bounds should always be checked carefully."
+        }},
+        { "type": "h4", "text": { "uz": "Manfiy indekslar va kesish (slicing)", "en": "Negative indices and slicing" } },
+        { "type": "p", "text": {
+          "uz": "Ko'p tillarda (masalan, Python) manfiy indekslar oxiridan hisoblashni bildiradi: `fruits[-1]` oxirgi elementni, `fruits[-2]` esa oxiridan ikkinchisini beradi. **Kesish (slicing)** esa ro'yxat yoki satrning bir qismini yangi ro'yxat/satr sifatida oladi: `fruits[1:3]` 1-indeksdan boshlab 3-indeksgacha (lekin 3 kirmagan holda) elementlarni qaytaradi.",
+          "en": "In many languages (e.g., Python), negative indices count from the end: `fruits[-1]` gives the last element, `fruits[-2]` the second-to-last. **Slicing** extracts part of a list or string as a new one: `fruits[1:3]` returns the elements from index 1 up to, but not including, index 3."
+        }},
+        { "type": "h3", "text": { "uz": "Satrlar (strings): belgilar ketma-ketligi", "en": "Strings: sequences of characters" } },
+        { "type": "p", "text": {
+          "uz": "Satr — bu, aslida, belgilar (characters) massivi kabi ishlaydi va ko'p jihatdan ro'yxatga o'xshab ishlatiladi:",
+          "en": "A string effectively behaves like an array of characters, and is used similarly to a list in many ways:"
+        }},
+        { "type": "code", "code": "word = \"hello\"\nprint(word[0])        # 'h'\nprint(len(word))      # 5\nprint(word[1:4])      # 'ell' (a slice: from index 1 up to, not including, index 4)" },
+        { "type": "p", "text": {
+          "uz": "Muhim jihat: ko'pgina tillarda satrlar **o'zgarmas (immutable)** — ya'ni `word[0] = \"H\"` kabi to'g'ridan-to'g'ri o'zgartirish mumkin emas, buning o'rniga yangi satr yaratish kerak bo'ladi. Bu, masalan, `word.replace(\"h\", \"H\")` kabi amallar `word`ning o'zini o'zgartirmasdan, **yangi** satr qaytarishini anglatadi.",
+          "en": "Important detail: in many languages strings are **immutable** — you cannot modify one directly (`word[0] = \"H\"` is not allowed); instead you build a new string. This means operations like `word.replace(\"h\", \"H\")` return a **new** string rather than modifying `word` in place."
+        }},
+        { "type": "h3", "text": { "uz": "Foydali satr amallari", "en": "Useful string operations" } },
+        { "type": "code", "code": "text = \"Hello World\"\ntext.lower()                    # \"hello world\"\ntext.upper()                    # \"HELLO WORLD\"\ntext.split(\" \")                 # [\"Hello\", \"World\"] -- split on a space\ntext.replace(\"World\", \"Coder\")  # \"Hello Coder\"\n\"Hello\" + \" \" + \"World\"          # \"Hello World\" -- concatenation" },
+        { "type": "callout", "variant": "tip", "title": { "uz": "Analogiya", "en": "Analogy" }, "text": {
+          "uz": "Massivni raqamlangan qutilar qatoriga o'xshatish mumkin — har bir quti o'z tartib raqamiga ega, va siz to'g'ridan-to'g'ri istalgan qutini raqami orqali ochib qiymatini olishingiz mumkin (bu — massivning \"tasodifiy kirish (random access)\" xususiyati, ya'ni har qanday elementga bir xil tezlikda kirish mumkin).",
+          "en": "Think of an array as a row of numbered boxes — each box has its own position number, and you can open any box directly by its number to get its value (this is the array's \"random access\" property: every element can be reached in the same amount of time, regardless of position)."
+        }},
+        { "type": "h3", "text": { "uz": "Ko'p o'lchovli massivlar", "en": "Multi-dimensional arrays" } },
+        { "type": "p", "text": { "uz": "Massiv ichida boshqa massivlarni saqlash mumkin — bu jadval yoki matritsani ifodalash uchun ishlatiladi:", "en": "An array can hold other arrays inside it — used to represent a table or a matrix:" } },
+        { "type": "code", "code": "matrix = [\n    [1, 2, 3],\n    [4, 5, 6],\n    [7, 8, 9]\n]\n\nprint(matrix[1][2])   # 6 (row 1, column 2)" },
+        { "type": "callout", "variant": "warning", "title": { "uz": "Keng tarqalgan xato", "en": "Common mistake" }, "text": {
+          "uz": "Satr o'zgarmas ekanini unutib, `word[0] = \"H\"` kabi yozish ko'p tillarda xatoga olib keladi. Yana bir keng tarqalgan xato — `for i in range(len(arr) + 1)` kabi tsikl chegarasini bittaga oshirib qo'yish, bu esa \"index out of bounds\" xatosini keltirib chiqaradi (bu \"off-by-one\" xatosi deb ataladi).",
+          "en": "Forgetting that strings are immutable and writing something like `word[0] = \"H\"` causes an error in many languages. Another common mistake is an off-by-one loop bound, like `for i in range(len(arr) + 1)`, which triggers an \"index out of bounds\" error."
+        }}
+      ],
+      "keyTerms": [
+        { "term": { "uz": "Massiv / ro'yxat", "en": "Array / list" }, "definition": { "uz": "Ketma-ket joylashgan, indeks orqali murojaat qilinadigan elementlar to'plami.", "en": "A sequential collection of elements accessed via an index." } },
+        { "term": { "uz": "Indeks", "en": "Index" }, "definition": { "uz": "Elementning ro'yxat boshidan qancha qadam uzoqlikda joylashganini bildiruvchi son (0 dan boshlanadi).", "en": "A number indicating how far an element sits from the start of the list (starting at 0)." } },
+        { "term": { "uz": "Kesish (slicing)", "en": "Slicing" }, "definition": { "uz": "Ro'yxat yoki satrning bir qismini yangi ro'yxat/satr sifatida ajratib olish.", "en": "Extracting a portion of a list or string as a new list or string." } },
+        { "term": { "uz": "O'zgarmaslik (immutability)", "en": "Immutability" }, "definition": { "uz": "Qiymatni yaratilgandan keyin o'rnida o'zgartirib bo'lmaslik xususiyati (satrlar odatda shunday).", "en": "The property that a value cannot be modified in place after creation (strings are typically like this)." } },
+        { "term": { "uz": "Chegaradan tashqariga chiqish xatosi", "en": "Index out of bounds error" }, "definition": { "uz": "Mavjud bo'lmagan indeksga murojaat qilinganda yuzaga keladigan runtime xatosi.", "en": "A runtime error raised when accessing a non-existent index." } }
+      ],
+      "exercises": [
+        { "prompt": { "uz": "5 ta shahar nomidan iborat ro'yxat yarating, uning uchinchi elementini chop eting va oxiriga yangi shahar qo'shing.", "en": "Create a list of 5 city names, print its third element, and append a new city to the end." } },
+        { "prompt": { "uz": "Berilgan satrni teskari tartibda chop etuvchi kod yozing (kesishdan foydalaning).", "en": "Write code that prints a given string in reverse order (use slicing)." }, "hint": { "uz": "Manfiy qadam bilan kesish (`[::-1]` kabi) foydali bo'lishi mumkin.", "en": "A slice with a negative step (like `[::-1]`) can help." } },
+        { "prompt": { "uz": "3x3 matritsaning diagonal elementlarini (matritsa[0][0], matritsa[1][1], matritsa[2][2]) yig'indisini hisoblang.", "en": "Compute the sum of a 3x3 matrix's diagonal elements (matrix[0][0], matrix[1][1], matrix[2][2])." } }
+      ],
+      "quiz": [
+        {
+          "q": { "uz": "4 elementli ro'yxatda birinchi elementning indeksi nechaga teng?", "en": "In a list of 4 elements, what is the index of the first element?" },
+          "options": [ { "uz": "1", "en": "1" }, { "uz": "0", "en": "0" }, { "uz": "4", "en": "4" }, { "uz": "-1", "en": "-1" } ],
+          "correct": 1,
+          "explanation": { "uz": "Deyarli barcha zamonaviy tillarda indekslash 0 dan boshlanadi, shuning uchun birinchi element indeksi 0 ga teng.", "en": "In nearly every modern language, indexing starts at 0, so the first element's index is 0." }
+        },
+        {
+          "q": { "uz": "Ko'pgina tillarda satrlarning \"o'zgarmas (immutable)\" bo'lishi nimani anglatadi?", "en": "What does it mean that strings are \"immutable\" in many languages?" },
+          "options": [
+            { "uz": "Satrlarni umuman yaratib bo'lmaydi", "en": "Strings cannot be created at all" },
+            { "uz": "Mavjud satrni to'g'ridan-to'g'ri o'zgartirib bo'lmaydi, yangi satr yaratish kerak", "en": "An existing string cannot be modified in place; a new string must be created instead" },
+            { "uz": "Satrlar faqat bitta belgidan iborat bo'lishi kerak", "en": "Strings must contain only a single character" },
+            { "uz": "Satrlar ro'yxatga aylantirib bo'lmaydi", "en": "Strings can never be converted to a list" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "Immutable degani — obyektni yaratilgandan keyin o'rnida o'zgartirib bo'lmaydi; satr ustidagi \"o'zgartiruvchi\" amallar aslida yangi satr qaytaradi.", "en": "Immutable means the object cannot be changed in place after creation; \"modifying\" operations on a string actually return a brand-new string." }
+        },
+        {
+          "q": { "uz": "Mavjud bo'lmagan indeksga murojaat qilinganda qanday xato yuzaga keladi?", "en": "What kind of error occurs when accessing a non-existent index?" },
+          "options": [
+            { "uz": "Sintaksis xatosi", "en": "A syntax error" },
+            { "uz": "Index out of bounds (chegaradan tashqariga chiqish) xatosi", "en": "An index out of bounds error" },
+            { "uz": "Hech qanday xato bo'lmaydi", "en": "No error occurs" },
+            { "uz": "Dastur avtomatik tuzatib qo'yadi", "en": "The program automatically fixes it" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "Mavjud bo'lmagan indeksga murojaat qilish bajarilish vaqtida (runtime) \"index out of bounds\" xatosiga olib keladi, chunki bu sintaksis emas, mantiqiy/qiymat xatosi.", "en": "Accessing a non-existent index raises an \"index out of bounds\" error at runtime, since this is a value/logic mistake rather than a syntax one." }
+        },
+        {
+          "q": { "uz": "`matrix[1][2]` yozuvi 2 o'lchovli massivda nimani anglatadi?", "en": "What does `matrix[1][2]` mean in a 2D array?" },
+          "options": [
+            { "uz": "1-qator, 2-ustundagi element", "en": "The element at row 1, column 2" },
+            { "uz": "Massivning umumiy uzunligi", "en": "The total length of the array" },
+            { "uz": "Faqat birinchi qatorni oladi", "en": "It only takes the first row" },
+            { "uz": "Bu noto'g'ri sintaksis", "en": "This is invalid syntax" }
+          ],
+          "correct": 0,
+          "explanation": { "uz": "Ko'p o'lchovli massivda birinchi qavs qatorni, ikkinchi qavs esa o'sha qatordagi ustunni tanlaydi — shuning uchun matrix[1][2] 1-qator (0 dan sanaganda) va 2-ustundagi qiymatni beradi.", "en": "In a multi-dimensional array, the first bracket selects the row and the second selects the column within it — so matrix[1][2] gives the value at row 1 (0-indexed) and column 2." }
+        }
+      ]
+    },
+
+    {
+      "id": "programming-07-recursion",
+      "title": { "uz": "Rekursiya", "en": "Recursion" },
+      "summary": {
+        "uz": "Funksiya o'zini o'zi qanday chaqirishi, bazaviy/rekursiv holatlar, chaqiruvlar steki va rekursiya bilan tsiklni solishtirishni o'rganamiz.",
+        "en": "We learn how a function calls itself, base/recursive cases, the call stack, and how recursion compares to iteration."
+      },
+      "blocks": [
+        { "type": "p", "text": {
+          "uz": "**Rekursiya (recursion)** — bu funksiyaning o'zini o'zi chaqirish usuli. Bu birinchi qarashda g'alati va hatto cheksiz halqaga o'xshab tuyulishi mumkin, lekin to'g'ri qurilganda rekursiya ba'zi masalalarni ajoyib darajada oddiy va tushunarli tarzda yechish imkonini beradi — ayniqsa masalaning tabiati o'zi \"kichikroq nusxasiga\" bog'liq bo'lgan hollarda (masalan, daraxt tuzilmalari, fayllar tizimidagi papkalar).",
+          "en": "**Recursion** is a technique where a function calls itself. At first this might sound strange, even like an infinite loop, but when built correctly, recursion lets you solve certain problems in a remarkably simple and clear way — especially problems whose nature is itself defined in terms of \"a smaller version of itself\" (tree structures, folders inside a file system, and so on)."
+        }},
+        { "type": "h3", "text": { "uz": "Rekursiv funksiyaning ikkita majburiy qismi", "en": "The two required parts of a recursive function" } },
+        { "type": "ul", "items": [
+          { "uz": "**Bazaviy holat (base case)** — masalaning eng oddiy, rekursiyasiz yechiladigan holati. Bu — rekursiyaning \"to'xtash sharti\".", "en": "A **base case** — the simplest form of the problem, solved without further recursion. This is the recursion's \"stopping condition.\"" },
+          { "uz": "**Rekursiv holat (recursive case)** — funksiyaning o'zini, lekin kichikroq yoki oddiyroq masala bilan chaqirishi.", "en": "A **recursive case** — where the function calls itself, but with a smaller or simpler version of the problem." }
+        ]},
+        { "type": "p", "text": {
+          "uz": "Agar bazaviy holat bo'lmasa yoki unga hech qachon yetib bo'lmasa, funksiya **cheksiz chaqiriladi** va oxir-oqibat dastur \"stack overflow\" (chaqiruvlar stekining to'lib toshishi) xatosi bilan yiqiladi.",
+          "en": "If there's no base case, or it's never reached, the function calls itself **infinitely**, and the program eventually crashes with a **\"stack overflow\"** error (the call stack filling up)."
+        }},
+        { "type": "h3", "text": { "uz": "Klassik misol: faktorial", "en": "The classic example: factorial" } },
+        { "type": "p", "text": {
+          "uz": "*n!* (n faktorial) — 1 dan n gacha bo'lgan barcha butun sonlarning ko'paytmasi (masalan, 5! = 5x4x3x2x1 = 120). Buni rekursiv tarzda quyidagicha ta'riflash mumkin: `n! = n × (n-1)!`, va bazaviy holat: `0! = 1`.",
+          "en": "*n!* (n factorial) is the product of all whole numbers from 1 to n (e.g., 5! = 5x4x3x2x1 = 120). This can be defined recursively as `n! = n * (n-1)!`, with the base case `0! = 1`."
+        }},
+        { "type": "code", "code": "def factorial(n):\n    if n == 0:                    # base case\n        return 1\n    return n * factorial(n - 1)   # recursive case\n\nfactorial(5)\n# factorial(5) = 5 * factorial(4)\n#              = 5 * (4 * factorial(3))\n#              = 5 * (4 * (3 * factorial(2)))\n#              = 5 * (4 * (3 * (2 * factorial(1))))\n#              = 5 * (4 * (3 * (2 * (1 * factorial(0)))))\n#              = 5 * (4 * (3 * (2 * (1 * 1))))\n#              = 120" },
+        { "type": "h3", "text": { "uz": "Chaqiruvlar steki (call stack) qanday ishlaydi", "en": "How the call stack works" } },
+        { "type": "p", "text": {
+          "uz": "Har safar funksiya chaqirilganda, kompyuter xotirada yangi \"kadr (frame)\" yaratadi va uni **chaqiruvlar steki**ga qo'yadi — bu kadrda o'sha chaqiruvning lokal o'zgaruvchilari va qaysi qatorga qaytish kerakligi haqidagi ma'lumot saqlanadi. `factorial(5)` chaqirilganda, u `factorial(4)`ni chaqiradi, u esa `factorial(3)`ni, va hokazo — har bir chaqiruv stekka qo'shiladi. Bazaviy holatga yetib borgach, funksiyalar teskari tartibda, stekdan birma-bir \"yechilib\", natijalarini qaytara boshlaydi. Agar rekursiya juda chuqur bo'lsa (masalan, bazaviy holatga yetish uchun millionlab chaqiruv kerak bo'lsa), stek to'lib, **\"stack overflow\"** xatosi yuzaga keladi.",
+          "en": "Every time a function is called, the computer creates a new \"frame\" in memory and pushes it onto the **call stack** — this frame holds that call's local variables and where execution should return to. When `factorial(5)` is called, it calls `factorial(4)`, which calls `factorial(3)`, and so on — each call adds a frame to the stack. Once the base case is reached, the functions start \"unwinding\" in reverse order, one by one, returning their results. If the recursion is too deep, the stack fills up and a **\"stack overflow\"** error occurs."
+        }},
+        { "type": "h4", "text": { "uz": "Chuqur (deep) va quyruq (tail) rekursiya", "en": "Deep recursion and tail recursion" } },
+        { "type": "p", "text": {
+          "uz": "Agar rekursiv chaqiruv funksiyaning **eng oxirgi** amali bo'lsa (undan keyin hech qanday hisob-kitob qolmasa), bu **quyruq rekursiya (tail recursion)** deb ataladi. Ba'zi tillar va kompilyatorlar buni maxsus optimallashtirib, qo'shimcha stek kadri yaratmasdan, xuddi tsikl kabi ishlashini ta'minlaydi (**tail-call optimization**). Biroq, Python kabi ko'plab keng tarqalgan tillar bu optimallashtirishni amalga oshirmaydi, shuning uchun ularda juda chuqur rekursiya baribir stack overflow'ga olib kelishi mumkin.",
+          "en": "When the recursive call is the **very last** operation in a function (nothing is computed after it returns), this is called **tail recursion**. Some languages and compilers specially optimize this so it runs like a loop without growing the stack (**tail-call optimization**). However, many widely used languages, including Python, don't perform this optimization, so very deep recursion can still cause a stack overflow there."
+        }},
+        { "type": "h3", "text": { "uz": "Rekursiya va tsikl (iteration): qaysi birini tanlash kerak?", "en": "Recursion vs. iteration: which to choose?" } },
+        { "type": "p", "text": { "uz": "Deyarli har qanday rekursiv yechimni tsikl (for/while) yordamida ham yozish mumkin, va aksincha. Rekursiya odatda quyidagi holatlarda afzalroq va tushunarliroq bo'ladi:", "en": "Almost any recursive solution can also be written using a loop (for/while), and vice versa. Recursion is usually preferable and clearer when:" } },
+        { "type": "ul", "items": [
+          { "uz": "Masala tabiiy ravishda \"kichikroq nusxalarga\" bo'linadigan bo'lsa (daraxtlar, grafiklar, \"bo'l va hukmronlik qil\" algoritmlari kabi).", "en": "The problem naturally splits into \"smaller copies of itself\" (trees, graphs, divide-and-conquer algorithms)." },
+          { "uz": "Yechim matematik ta'rif bilan tabiiy mos kelsa (faktorial, Fibonachchi kabi).", "en": "The solution matches a mathematical definition naturally (factorial, Fibonacci)." }
+        ]},
+        { "type": "p", "text": { "uz": "Tsikl esa odatda quyidagi holatlarda afzalroq:", "en": "A loop is usually preferable when:" } },
+        { "type": "ul", "items": [
+          { "uz": "Xotira va tezlik muhim bo'lganda — chunki har bir rekursiv chaqiruv qo'shimcha xotira (stek kadri) talab qiladi, tsikl esa buni talab qilmaydi.", "en": "Memory and speed matter — every recursive call requires extra memory (a stack frame), while a loop does not." },
+          { "uz": "Masala oddiy, chiziqli takrorlanishdan iborat bo'lsa (masalan, ro'yxat elementlarini yig'ish).", "en": "The problem is a simple, linear repetition (e.g., summing the elements of a list)." }
+        ]},
+        { "type": "table", "headers": { "uz": ["Xususiyat", "Rekursiya", "Tsikl (iteration)"], "en": ["Property", "Recursion", "Iteration"] }, "rows": [
+          { "uz": ["Xotira sarfi", "Har bir chaqiruv uchun stek kadri", "Qo'shimcha kadr kerak emas"], "en": ["Memory use", "A stack frame per call", "No extra frame needed"] },
+          { "uz": ["O'qish qulayligi", "Ko'pincha daraxtsimon masalalarda tushunarliroq", "Chiziqli masalalarda tushunarliroq"], "en": ["Readability", "Often clearer for tree-shaped problems", "Often clearer for linear problems"] },
+          { "uz": ["Xavf", "Chuqur rekursiyada stack overflow", "Noto'g'ri shartda cheksiz tsikl"], "en": ["Risk", "Stack overflow on deep recursion", "Infinite loop on a bad condition"] }
+        ]},
+        { "type": "callout", "variant": "tip", "title": { "uz": "Analogiya", "en": "Analogy" }, "text": {
+          "uz": "Rekursiyani rus matryoshka qo'g'irchoqlariga o'xshatish mumkin — har bir qo'g'irchoq o'z ichida kichikroq nusxasini saqlaydi, toki eng kichik, ichi bo'sh qo'g'irchoqqa (bazaviy holat) yetib bormaguncha. Shundan keyin siz orqaga qarab, har bir qo'g'irchoqni birma-bir yopib chiqasiz — bu xuddi rekursiv chaqiruvlar natijalarini qaytarib, \"yig'ishtirib\" chiqishga o'xshaydi.",
+          "en": "Think of recursion like Russian nesting dolls (matryoshka) — each doll holds a smaller copy of itself inside, until you reach the smallest, hollow doll (the base case). Then you work your way back, closing up each doll one by one — much like recursive calls returning their results and \"collapsing\" back up the chain."
+        }},
+        { "type": "h3", "text": { "uz": "Yana bir misol: Fibonachchi ketma-ketligi", "en": "Another example: the Fibonacci sequence" } },
+        { "type": "code", "code": "def fib(n):\n    if n <= 1:\n        return n                # base case: fib(0)=0, fib(1)=1\n    return fib(n-1) + fib(n-2)  # recursive case\n\nfib(6)   # result: 8" },
+        { "type": "p", "text": {
+          "uz": "Diqqat qiling: bu yerda ikkita bazaviy holat bor (`n == 0` va `n == 1`), va rekursiv holat funksiyani **ikki marta** chaqiradi. Bu shuni ko'rsatadiki, rekursiya har doim ham eng samarali yechim bo'lavermaydi — bu misolda ko'p qiymatlar qayta-qayta hisoblanadi, shuning uchun katta *n* lar uchun bu usul juda sekin ishlaydi (bu muammo keyinroq \"dinamik dasturlash\" mavzusida yechiladi).",
+          "en": "Notice there are two base cases here (`n == 0` and `n == 1`), and the recursive case calls the function **twice**. This shows recursion isn't always the most efficient solution — in this example many values get recomputed repeatedly, so this approach becomes very slow for large *n* (a problem addressed later under \"dynamic programming\")."
+        }},
+        { "type": "callout", "variant": "warning", "title": { "uz": "Keng tarqalgan xatolar", "en": "Common mistakes" }, "text": {
+          "uz": "Bazaviy holatni butunlay unutish yoki uni hech qachon yetib bo'lmaydigan qilib yozish (masalan, `n - 1` o'rniga xato bilan `n + 1` yozish) — bu cheksiz rekursiyaga va stack overflow'ga olib keladi. Yana bir xato — Fibonachchi misolidagidek, samarasiz rekursiyani hech qanday optimallashtirmasdan katta kirishlar uchun ishlatish.",
+          "en": "Forgetting the base case entirely, or writing it so it's never actually reached (e.g., mistakenly writing `n + 1` instead of `n - 1`) leads to infinite recursion and a stack overflow. Another mistake is using an inefficient recursive approach — like the naive Fibonacci above — on large inputs without any optimization."
+        }}
+      ],
+      "keyTerms": [
+        { "term": { "uz": "Rekursiya", "en": "Recursion" }, "definition": { "uz": "Funksiyaning o'zini o'zi chaqirish orqali masalani yechish usuli.", "en": "A technique where a function solves a problem by calling itself." } },
+        { "term": { "uz": "Bazaviy holat", "en": "Base case" }, "definition": { "uz": "Rekursiyani to'xtatuvchi, eng oddiy va rekursiyasiz yechiladigan holat.", "en": "The simplest case that stops the recursion, solved without further recursive calls." } },
+        { "term": { "uz": "Rekursiv holat", "en": "Recursive case" }, "definition": { "uz": "Funksiyaning o'zini kichikroq masala bilan qayta chaqiradigan qismi.", "en": "The part of a function where it calls itself with a smaller version of the problem." } },
+        { "term": { "uz": "Chaqiruvlar steki", "en": "Call stack" }, "definition": { "uz": "Har bir faol funksiya chaqiruvining ma'lumotlarini saqlaydigan xotira tuzilmasi.", "en": "The memory structure holding data for each active function call." } },
+        { "term": { "uz": "Stack overflow", "en": "Stack overflow" }, "definition": { "uz": "Chaqiruvlar steki to'lib toshishi natijasida yuzaga keladigan xato, odatda cheksiz rekursiya sababli.", "en": "An error caused by the call stack filling up, typically due to infinite recursion." } },
+        { "term": { "uz": "Quyruq rekursiya", "en": "Tail recursion" }, "definition": { "uz": "Rekursiv chaqiruv funksiyaning eng oxirgi amali bo'lgan holat, ba'zi tillarda optimallashtirilishi mumkin.", "en": "A recursive call that is the very last operation in a function, which some languages can optimize." } }
+      ],
+      "exercises": [
+        { "prompt": { "uz": "Berilgan sonning barcha raqamlari yig'indisini hisoblovchi rekursiv funksiya yozing (masalan, 123 -> 1+2+3 = 6).", "en": "Write a recursive function that sums the digits of a given number (e.g., 123 -> 1+2+3 = 6)." }, "hint": { "uz": "Bazaviy holat: bir xonali son o'zi bilan teng.", "en": "Base case: a single-digit number equals itself." } },
+        { "prompt": { "uz": "Ro'yxatdagi barcha elementlarning yig'indisini rekursiya orqali hisoblovchi funksiya yozing va uni tsikl bilan yozilgan versiyasi bilan solishtiring.", "en": "Write a function that sums all elements of a list using recursion, and compare it to a loop-based version." } },
+        { "prompt": { "uz": "fib(6) uchun rekursiv chaqiruvlar daraxtini qo'lda chizib, nechta marta fib(2) chaqirilishini sanang.", "en": "Draw the recursive call tree for fib(6) by hand and count how many times fib(2) gets called." } }
+      ],
+      "quiz": [
+        {
+          "q": { "uz": "Rekursiv funksiyaning majburiy ikkita qismi qaysilar?", "en": "What are the two required parts of a recursive function?" },
+          "options": [
+            { "uz": "Kirish va chiqish", "en": "Input and output" },
+            { "uz": "Bazaviy holat va rekursiv holat", "en": "A base case and a recursive case" },
+            { "uz": "Tsikl va shart", "en": "A loop and a condition" },
+            { "uz": "Parametr va argument", "en": "A parameter and an argument" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "Har qanday to'g'ri ishlaydigan rekursiya rekursiyani to'xtatuvchi bazaviy holatga va funksiyani kichikroq masala bilan qayta chaqiruvchi rekursiv holatga muhtoj.", "en": "Any correctly working recursion needs a base case to stop it and a recursive case that calls the function again with a smaller problem." }
+        },
+        {
+          "q": { "uz": "Bazaviy holat bo'lmasa yoki unga yetib bo'lmasa, nima yuz beradi?", "en": "What happens if there is no base case, or it is never reached?" },
+          "options": [
+            { "uz": "Funksiya darhol to'g'ri natija qaytaradi", "en": "The function immediately returns the correct result" },
+            { "uz": "Funksiya cheksiz chaqiriladi va stack overflow xatosi yuzaga keladi", "en": "The function calls itself infinitely and a stack overflow error occurs" },
+            { "uz": "Dastur avtomatik ravishda tsiklga aylanadi", "en": "The program automatically converts to a loop" },
+            { "uz": "Hech narsa o'zgarmaydi", "en": "Nothing changes" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "Bazaviy holatsiz funksiya to'xtash sababiga ega bo'lmaydi va o'zini cheksiz chaqiraveradi, natijada chaqiruvlar steki to'lib, stack overflow xatosi yuzaga keladi.", "en": "Without a base case, the function has no stopping trigger and keeps calling itself, eventually filling the call stack and causing a stack overflow." }
+        },
+        {
+          "q": { "uz": "Chaqiruvlar steki (call stack) nima uchun ishlatiladi?", "en": "What is the call stack used for?" },
+          "options": [
+            { "uz": "Fayllarni doimiy saqlash uchun", "en": "For permanently storing files" },
+            { "uz": "Har bir funksiya chaqiruvining lokal ma'lumotlari va qaytish nuqtasini saqlash uchun", "en": "For holding each function call's local data and where it should return to" },
+            { "uz": "Faqat global o'zgaruvchilarni saqlash uchun", "en": "Only for storing global variables" },
+            { "uz": "Internetdan ma'lumot yuklab olish uchun", "en": "For downloading data from the internet" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "Har bir funksiya chaqirilganda stekka yangi kadr qo'shiladi, u lokal o'zgaruvchilarni va bajarilish qaysi qatorga qaytishi kerakligini saqlaydi.", "en": "Every function call pushes a new frame onto the stack, holding its local variables and the point execution should return to." }
+        },
+        {
+          "q": { "uz": "Naiv (optimallashtirilmagan) rekursiv Fibonachchi funksiyasi katta n lar uchun nima uchun sekin ishlaydi?", "en": "Why is the naive (unoptimized) recursive Fibonacci function slow for large n?" },
+          "options": [
+            { "uz": "Chunki u hech qachon to'g'ri natija bermaydi", "en": "Because it never returns the correct result" },
+            { "uz": "Chunki bir xil qiymatlar bir necha marta qayta-qayta hisoblanadi", "en": "Because the same values get recomputed over and over" },
+            { "uz": "Chunki u faqat manfiy sonlar bilan ishlaydi", "en": "Because it only works with negative numbers" },
+            { "uz": "Chunki rekursiya umuman ishlamaydi", "en": "Because recursion doesn't work at all" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "fib(n-1) va fib(n-2) chaqiruvlari bir-biriga mos keluvchi ko'p kichik pastki masalalarni bir necha marta qayta hisoblaydi, bu esa n oshgani sayin bajariladigan amallar sonini eksponensial ravishda oshiradi.", "en": "The calls to fib(n-1) and fib(n-2) recompute many overlapping subproblems repeatedly, causing the number of operations to grow exponentially as n increases." }
+        }
+      ]
+    }
+  ]
+}

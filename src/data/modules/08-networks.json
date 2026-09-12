@@ -1,0 +1,797 @@
+{
+  "id": "networks",
+  "order": 8,
+  "icon": "🌐",
+  "title": { "uz": "Kompyuter tarmoqlari", "en": "Computer Networks" },
+  "description": {
+    "uz": "Qurilmalar internet orqali qanday muloqot qilishi — OSI/TCP-IP modellaridan tortib IP manzillash va subnetting, TCP/UDP, HTTP(S), DNS va tarmoq xavfsizligi asoslarigacha.",
+    "en": "How devices communicate across the internet — from the OSI/TCP-IP layering models to IP addressing and subnetting, TCP/UDP, HTTP(S), DNS, and the fundamentals of network security."
+  },
+  "lessons": [
+    {
+      "id": "networks-01-osi-tcp-ip",
+      "title": { "uz": "Tarmoq asoslari: OSI va TCP/IP modeli", "en": "Networking Basics: The OSI and TCP/IP Models" },
+      "summary": {
+        "uz": "Tarmoq nima ekanini, ma'lumot uzatishni tushunish uchun ishlatiladigan 7 qatlamli OSI va 4 qatlamli TCP/IP modellarini, hamda inkapsulyatsiya jarayonini ko'rib chiqamiz.",
+        "en": "What a network is, and the 7-layer OSI model and 4-layer TCP/IP model used to reason about data transmission, plus the process of encapsulation."
+      },
+      "blocks": [
+        { "type": "p", "text": {
+          "uz": "Kompyuter tarmog'i — bir-biri bilan ma'lumot almashish uchun ulangan qurilmalar (kompyuterlar, serverlar, marshrutizatorlar, telefonlar, aqlli uskunalar) to'plamidir. Internet esa millionlab kichik tarmoqlarni bir-biriga bog'lovchi ulkan \"tarmoqlar tarmog'i\"dir. Ikki qurilma orasida oddiy bir xabar yuborish, tashqi ko'rinishidan farqli o'laroq, aslida juda murakkab jarayon: signal fizik muhit (kabel, radio to'lqin) orqali o'tishi, to'g'ri qurilmaga yetib borishi, o'sha qurilmadagi to'g'ri dasturga yetkazilishi va oxirida tushunarli formatda \"qayta yig'ilishi\" kerak. Bu murakkablikni boshqarish uchun tarmoq muhandislari **qatlamli (layered) modellar**dan foydalanadi: har bir qatlam faqat o'z vazifasiga javobgar bo'lib, qo'shni qatlamlar bilan qat'iy belgilangan \"interfeys\" orqali ishlaydi, va bir qatlamning ichki ishlashi o'zgarsa ham, boshqa qatlamlarga ta'sir qilmaydi.",
+          "en": "A computer network is a set of devices — computers, servers, routers, phones, smart devices — connected so they can exchange data. The internet is simply an enormous \"network of networks\" that links millions of smaller networks together. Sending even a simple message between two devices is, despite appearing effortless, actually a complicated process: a signal has to travel through a physical medium (cable, radio wave), reach the correct device, be delivered to the correct program on that device, and finally be reassembled into something meaningful. To manage this complexity, network engineers rely on **layered models**: each layer is responsible for exactly one job and communicates with neighboring layers through a strictly defined interface, so that changes inside one layer don't ripple into the others."
+        }},
+        { "type": "h3", "text": { "uz": "OSI modeli: 7 ta qatlam", "en": "The OSI model: 7 layers" } },
+        { "type": "p", "text": {
+          "uz": "**OSI (Open Systems Interconnection)** modeli — 1980-yillarda Xalqaro Standartlashtirish Tashkiloti (ISO) tomonidan ishlab chiqilgan, tarmoq aloqasini tushuntirish uchun nazariy asos bo'lib xizmat qiladigan 7 qatlamli modeldir. U amalda to'liq holda kamdan-kam qo'llaniladi, lekin tushunchalarni tushuntirish va muammolarni diagnostika qilish uchun juda foydali \"til\" hisoblanadi. Qatlamlar yuqoridan pastga (foydalanuvchiga eng yaqinidan eng uzoqqacha) quyidagicha tartiblanadi:",
+          "en": "The **OSI (Open Systems Interconnection)** model, developed by the International Organization for Standardization (ISO) in the 1980s, is a 7-layer theoretical framework for describing network communication. It is rarely implemented in its complete form in practice, but it remains an extremely useful vocabulary for explaining concepts and diagnosing problems. From the layer closest to the user down to the one closest to the wire, the layers are:"
+        }},
+        { "type": "ol", "items": [
+          { "uz": "**7 — Amaliy qatlam (Application)** — foydalanuvchi bevosita ko'radigan protokollar: HTTP, FTP, SMTP.", "en": "**7 — Application** — protocols users directly interact with: HTTP, FTP, SMTP." },
+          { "uz": "**6 — Taqdimot qatlami (Presentation)** — ma'lumotni shifrlash, siqish va formatlash (masalan, TLS shifrlash, JSON/XML kodlash).", "en": "**6 — Presentation** — encrypting, compressing, and formatting data (e.g., TLS encryption, JSON/XML encoding)." },
+          { "uz": "**5 — Seans qatlami (Session)** — ikki tomon orasidagi \"suhbat\"ni ochish, boshqarish va yopish.", "en": "**5 — Session** — opening, managing, and closing a \"conversation\" between two parties." },
+          { "uz": "**4 — Transport qatlami (Transport)** — ma'lumotni bo'laklarga bo'lib yetkazish; TCP va UDP shu yerda ishlaydi.", "en": "**4 — Transport** — breaking data into chunks and delivering them; TCP and UDP live here." },
+          { "uz": "**3 — Tarmoq qatlami (Network)** — paketlarni bir tarmoqdan boshqasiga marshrutlash; IP protokoli shu qatlamda ishlaydi.", "en": "**3 — Network** — routing packets from one network to another; the IP protocol operates at this layer." },
+          { "uz": "**2 — Kanal qatlami (Data Link)** — bitta jismoniy segment ichida ramkalarni (frame) uzatish; Ethernet, Wi-Fi (MAC manzillar) shu yerda.", "en": "**2 — Data Link** — delivering frames within a single physical segment; Ethernet and Wi-Fi (MAC addresses) live here." },
+          { "uz": "**1 — Jismoniy qatlam (Physical)** — bitlarni elektr signal, yorug'lik impulsi yoki radio to'lqin sifatida jismonan uzatish.", "en": "**1 — Physical** — physically transmitting bits as electrical signals, light pulses, or radio waves." }
+        ]},
+        { "type": "h3", "text": { "uz": "TCP/IP modeli: amaliyotda ishlatiladigan 4 qatlam", "en": "The TCP/IP model: the 4 layers actually used in practice" } },
+        { "type": "p", "text": {
+          "uz": "Zamonaviy internet aslida **TCP/IP modeli**ga asoslanadi — bu OSI dan soddaroq, amaliy modeldir. U qatlamlarni quyidagicha guruhlaydi:",
+          "en": "The modern internet is really built on the **TCP/IP model** — a simpler, more practical model than OSI. It groups the layers as follows:"
+        }},
+        { "type": "ol", "items": [
+          { "uz": "**Amaliy qatlam** — OSI ning 5, 6, 7-qatlamlarini birlashtiradi (HTTP, DNS, SMTP kabi protokollar).", "en": "**Application layer** — combines OSI's layers 5, 6, and 7 (protocols like HTTP, DNS, SMTP)." },
+          { "uz": "**Transport qatlami** — OSI ning 4-qatlamiga mos keladi (TCP, UDP).", "en": "**Transport layer** — corresponds to OSI layer 4 (TCP, UDP)." },
+          { "uz": "**Internet qatlami** — OSI ning 3-qatlamiga mos keladi (IP, marshrutlash).", "en": "**Internet layer** — corresponds to OSI layer 3 (IP, routing)." },
+          { "uz": "**Tarmoq kirish qatlami** — OSI ning 1 va 2-qatlamlarini birlashtiradi (Ethernet, Wi-Fi, jismoniy uzatish).", "en": "**Network access layer** — combines OSI's layers 1 and 2 (Ethernet, Wi-Fi, physical transmission)." }
+        ]},
+        { "type": "table", "headers": { "uz": ["OSI qatlami", "TCP/IP qatlami", "Misol protokol/texnologiya"], "en": ["OSI layer", "TCP/IP layer", "Example protocol/technology"] }, "rows": [
+          { "uz": ["7. Amaliy", "Amaliy", "HTTP, DNS, SMTP"], "en": ["7. Application", "Application", "HTTP, DNS, SMTP"] },
+          { "uz": ["6. Taqdimot", "Amaliy", "TLS, JPEG, JSON"], "en": ["6. Presentation", "Application", "TLS, JPEG, JSON"] },
+          { "uz": ["5. Seans", "Amaliy", "Sessiya boshqaruvi"], "en": ["5. Session", "Application", "Session management"] },
+          { "uz": ["4. Transport", "Transport", "TCP, UDP"], "en": ["4. Transport", "Transport", "TCP, UDP"] },
+          { "uz": ["3. Tarmoq", "Internet", "IP, ICMP, marshrutizatorlar"], "en": ["3. Network", "Internet", "IP, ICMP, routers"] },
+          { "uz": ["2. Kanal", "Tarmoq kirish", "Ethernet, Wi-Fi, MAC manzil"], "en": ["2. Data Link", "Network access", "Ethernet, Wi-Fi, MAC address"] },
+          { "uz": ["1. Jismoniy", "Tarmoq kirish", "Kabel, optik tola, radio signal"], "en": ["1. Physical", "Network access", "Cable, fiber optics, radio signal"] }
+        ]},
+        { "type": "h3", "text": { "uz": "Analogiya: xat yuborish tizimi", "en": "Analogy: the postal system" } },
+        { "type": "p", "text": {
+          "uz": "Qatlamli modelni tushunish uchun oddiy xat yuborishni tasavvur qiling. Siz xatni yozasiz (amaliy qatlam), uni konvertga solasiz va manzil yozasiz (transport/tarmoq qatlamlari — \"kimga\" va \"qayerga\" ma'lumoti), pochta bo'limi uni saralab, mos yo'lga yuboradi (marshrutlash), oxirida esa xat haqiqiy transport (yuk mashinasi, samolyot) orqali jismonan tashiladi (jismoniy qatlam). Har bir bosqichdagi ishchi faqat o'z vazifasini biladi — konvertni yozgan odam yuk mashinasi haydovchisi ishini bilishi shart emas.",
+          "en": "To picture the layered model, imagine mailing a letter. You write the letter (application layer), put it in an envelope and write the address (transport/network layers — \"who\" and \"where\"), the post office sorts it and routes it along the correct path (routing), and finally the letter is physically carried by a truck or plane (physical layer). Each worker at each stage only knows their own job — the person who wrote the envelope address doesn't need to know how the truck driver does theirs."
+        }},
+        { "type": "h4", "text": { "uz": "Amaliy misol: bitta so'rov nechta \"sakrash\" (hop) orqali o'tadi", "en": "A concrete example: how many \"hops\" a single request travels through" } },
+        { "type": "p", "text": {
+          "uz": "Jismoniy va tarmoq qatlamlarining amalda qanday ishlashini ko'rish uchun `traceroute` (Windows'da `tracert`) buyrug'idan foydalanish mumkin — u sizning qurilmangizdan maqsadli serverga qadar paket qaysi marshrutizatorlar (routerlar) orqali o'tishini ko'rsatadi. Har bir qator — bitta \"sakrash\" (hop), ya'ni bitta marshrutizator orqali o'tish va undan javob olish uchun ketgan vaqt (millisekundlarda):",
+          "en": "To see how the physical and network layers behave in practice, you can use the `traceroute` command (`tracert` on Windows) — it shows which routers a packet passes through on its way from your device to a destination server. Each line is one \"hop\" through a router, along with the round-trip time it took to hear back (in milliseconds):"
+        }},
+        { "type": "code", "code": "$ traceroute example.com\n\n 1  192.168.1.1 (uy routeri)              1.2 ms\n 2  10.20.0.1 (provayder shlyuzi)         6.8 ms\n 3  81.95.113.1 (mintaqaviy tugun)        9.4 ms\n 4  195.66.224.12 (magistral tugun)      14.1 ms\n 5  93.184.216.34 (example.com)          22.7 ms\n\nHar bir qator OSI 3-qatlamida (Tarmoq/IP) bir marshrutizatordan\notishni bildiradi. Paket har bir tugunda qayta yo'naltiriladi (routing),\nlekin 4-qatlamdagi (Transport) ulanish faqat manba va manzil orasida,\nuchma-uch saqlanadi." },
+        { "type": "callout", "variant": "note", "title": { "uz": "Inkapsulyatsiya", "en": "Encapsulation" }, "text": {
+          "uz": "Ma'lumot yuboruvchi tomonda yuqoridan pastga (7→1), qabul qiluvchi tomonda esa pastdan yuqoriga (1→7) qatlamlar orqali o'tadi. Har bir qatlam o'ziga xos \"sarlavha\" (header) qo'shadi — bu jarayon **inkapsulyatsiya (encapsulation)** deb ataladi. Qabul qiluvchi tomonda esa har bir qatlam o'ziga tegishli sarlavhani olib tashlaydi — bu **dekapsulyatsiya (decapsulation)** deyiladi.",
+          "en": "On the sending side, data flows top to bottom (7→1); on the receiving side, it flows bottom to top (1→7). Each layer adds its own \"header\" of metadata as it goes — this process is called **encapsulation**. On the receiving side, each layer strips off its corresponding header — this is called **decapsulation**."
+        }}
+      ],
+      "keyTerms": [
+        { "term": { "uz": "OSI modeli", "en": "OSI model" }, "definition": { "uz": "Tarmoq aloqasini 7 qatlamga bo'lib tushuntiruvchi nazariy taxnika model.", "en": "A theoretical reference model that describes network communication in 7 layers." } },
+        { "term": { "uz": "TCP/IP modeli", "en": "TCP/IP model" }, "definition": { "uz": "Amalda internetni boshqaradigan, OSI ning soddalashtirilgan 4 qatlamli varianti.", "en": "The simplified 4-layer model that actually governs the internet in practice." } },
+        { "term": { "uz": "Inkapsulyatsiya", "en": "Encapsulation" }, "definition": { "uz": "Ma'lumot pastga tushar ekan, har bir qatlam o'z sarlavhasini qo'shib borish jarayoni.", "en": "The process of each layer adding its own header as data moves down the stack." } },
+        { "term": { "uz": "Protokol", "en": "Protocol" }, "definition": { "uz": "Ikki qurilma qanday muloqot qilishi kerakligini belgilaydigan qoidalar to'plami.", "en": "A set of rules that defines how two devices should communicate." } },
+        { "term": { "uz": "Paket / Ramka", "en": "Packet / Frame" }, "definition": { "uz": "Tarmoq orqali uzatiladigan ma'lumotning kichik, sarlavhali bo'lagi (tarmoq qatlamida — paket, kanal qatlamida — ramka).", "en": "A small, header-wrapped chunk of data transmitted over a network (called a packet at the network layer, a frame at the data link layer)." } }
+      ],
+      "exercises": [
+        { "prompt": { "uz": "Do'stingizga video qo'ng'iroq qilishni OSI modelining barcha 7 qatlami orqali qadam-baqadam tavsiflab bering — har bir qatlamda nima sodir bo'lishini o'z so'zlaringiz bilan yozing.", "en": "Describe making a video call to a friend by walking through all 7 layers of the OSI model — write what happens at each layer in your own words." }, "hint": { "uz": "7-qatlamdan (video ilovasi) boshlab, 1-qatlamgacha (Wi-Fi signali) tushib boring.", "en": "Start from layer 7 (the video app) and work your way down to layer 1 (the Wi-Fi signal)." } },
+        { "prompt": { "uz": "Nega amalda faqat 4 qatlamli TCP/IP modeli ishlatiladi-yu, 7 qatlamli OSI modeli hali ham o'rgatiladi? Sabablarini yozing.", "en": "Why is only the 4-layer TCP/IP model used in practice, yet the 7-layer OSI model is still taught? Write down your reasoning." } },
+        { "prompt": { "uz": "`traceroute` misolidagi jadvalni qayta ko'rib chiqing va har bir qatordagi \"sakrash\" (hop) OSI modelining qaysi qatlamida sodir bo'layotganini tushuntiring.", "en": "Revisit the traceroute example and explain at which OSI layer each \"hop\" in the table is occurring." } }
+      ],
+      "quiz": [
+        {
+          "q": { "uz": "OSI modelida nechta qatlam bor?", "en": "How many layers does the OSI model have?" },
+          "options": [ { "uz": "4", "en": "4" }, { "uz": "5", "en": "5" }, { "uz": "7", "en": "7" }, { "uz": "9", "en": "9" } ],
+          "correct": 2,
+          "explanation": { "uz": "OSI modeli 7 ta qatlamdan iborat: jismoniy, kanal, tarmoq, transport, seans, taqdimot va amaliy.", "en": "The OSI model has 7 layers: physical, data link, network, transport, session, presentation, and application." }
+        },
+        {
+          "q": { "uz": "TCP va UDP qaysi qatlamda ishlaydi?", "en": "At which layer do TCP and UDP operate?" },
+          "options": [
+            { "uz": "Amaliy qatlam", "en": "Application layer" },
+            { "uz": "Transport qatlami", "en": "Transport layer" },
+            { "uz": "Jismoniy qatlam", "en": "Physical layer" },
+            { "uz": "Kanal qatlami", "en": "Data Link layer" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "TCP va UDP transport qatlamining protokollari bo'lib, ma'lumotni bo'laklarga bo'lib yetkazish bilan shug'ullanadi.", "en": "TCP and UDP are transport-layer protocols responsible for breaking data into chunks and delivering it." }
+        },
+        {
+          "q": { "uz": "Har bir qatlam ma'lumotga o'z sarlavhasini qo'shishi qanday jarayon deb ataladi?", "en": "What is the process called where each layer adds its own header to the data?" },
+          "options": [
+            { "uz": "Marshrutlash (routing)", "en": "Routing" },
+            { "uz": "Inkapsulyatsiya (encapsulation)", "en": "Encapsulation" },
+            { "uz": "Shifrlash (encryption)", "en": "Encryption" },
+            { "uz": "Subnetting", "en": "Subnetting" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "Inkapsulyatsiya deganda ma'lumot yuqoridan pastga o'tayotganda har bir qatlam o'zining sarlavhasini qo'shib borishi tushuniladi.", "en": "Encapsulation refers to each layer adding its own header as data travels down the layer stack." }
+        },
+        {
+          "q": { "uz": "TCP/IP modelidagi \"Amaliy qatlam\" OSI modelining qaysi qatlamlariga mos keladi?", "en": "Which OSI layers does the TCP/IP model's \"Application layer\" correspond to?" },
+          "options": [
+            { "uz": "Faqat 7-qatlamga", "en": "Only layer 7" },
+            { "uz": "5, 6 va 7-qatlamlarga", "en": "Layers 5, 6, and 7" },
+            { "uz": "1 va 2-qatlamlarga", "en": "Layers 1 and 2" },
+            { "uz": "Faqat 4-qatlamga", "en": "Only layer 4" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "TCP/IP modeli soddalashtirilgan bo'lgani uchun OSI ning seans, taqdimot va amaliy qatlamlarini (5, 6, 7) bitta \"Amaliy qatlam\"ga birlashtiradi.", "en": "Because the TCP/IP model is simplified, it merges OSI's session, presentation, and application layers (5, 6, 7) into a single \"Application layer.\"" }
+        }
+      ]
+    },
+
+    {
+      "id": "networks-02-ip-addressing-subnetting",
+      "title": { "uz": "IP manzillar va subnetting", "en": "IP Addressing and Subnetting" },
+      "summary": {
+        "uz": "IPv4 manzillarining tuzilishi, tarmoq/host qismlariga bo'linishi, CIDR notatsiyasi va bitta tarmoqni kichik subnetlarga bo'lish (subnetting) amaliyotini o'rganamiz.",
+        "en": "The structure of IPv4 addresses, how they split into network/host portions, CIDR notation, and the practice of subnetting a network into smaller pieces."
+      },
+      "blocks": [
+        { "type": "p", "text": {
+          "uz": "Tarmoqdagi har bir qurilma bir-biridan ajratib olinishi uchun noyob \"manzil\"ga ega bo'lishi kerak — xuddi har bir uy o'z pochta manzili bo'lgani kabi. Bu vazifani **IP (Internet Protocol)** manzillari bajaradi. Bugungi kunda eng ko'p ishlatiladigan versiya — **IPv4** bo'lib, u 32 bitli sondan iborat va odatda o'qish qulayligi uchun 4 ta o'nlik son ko'rinishida, nuqta bilan ajratib yoziladi: masalan, `192.168.1.10`. Har bir son (oktet) 0 dan 255 gacha qiymat oladi, chunki u 8 bitdan iborat (2⁸ = 256 ta holat).",
+          "en": "Every device on a network needs a unique \"address\" so it can be told apart from others — just like every house needs a postal address. This job is done by **IP (Internet Protocol)** addresses. The most widely used version today is **IPv4**, a 32-bit number usually written as four decimal numbers separated by dots for readability, e.g. `192.168.1.10`. Each number (octet) ranges from 0 to 255, since it represents 8 bits (2⁸ = 256 possible values)."
+        }},
+        { "type": "h3", "text": { "uz": "Tarmoq va host qismi", "en": "Network portion and host portion" } },
+        { "type": "p", "text": {
+          "uz": "Har bir IP manzil ikki qismga bo'linadi: **tarmoq qismi** (qaysi tarmoqqa tegishli ekanligini bildiradi) va **host qismi** (o'sha tarmoq ichidagi aniq qurilmani bildiradi). Qaysi bitlar tarmoqqa, qaysilari hostga tegishli ekanligini **subnet mask** yoki **CIDR notatsiyasi** (masalan, `/24`) ko'rsatadi. `/24` degani — birinchi 24 bit tarmoq qismi, qolgan 8 bit host qismi degani.",
+          "en": "Every IP address is split into two parts: the **network portion** (identifies which network it belongs to) and the **host portion** (identifies the specific device within that network). Which bits belong to which part is indicated by a **subnet mask** or **CIDR notation** (e.g. `/24`). `/24` means the first 24 bits are the network portion and the remaining 8 bits are the host portion."
+        }},
+        { "type": "h3", "text": { "uz": "Klasslar haqida tarixiy ma'lumot", "en": "A historical note on classes" } },
+        { "type": "p", "text": { "uz": "Ilgari IP manzillar \"klass\"larga bo'lingan edi (A, B, C klasslari) — bu klassik (classful) tizim edi:", "en": "IP addresses used to be divided into \"classes\" (A, B, C) — the classful system:" } },
+        { "type": "table", "headers": { "uz": ["Klass", "Birinchi oktet oralig'i", "Standart mask", "Qo'llanilishi"], "en": ["Class", "First octet range", "Default mask", "Typical use"] }, "rows": [
+          { "uz": ["A", "1–126", "/8", "Juda katta tarmoqlar"], "en": ["A", "1–126", "/8", "Very large networks"] },
+          { "uz": ["B", "128–191", "/16", "O'rta hajmli tarmoqlar"], "en": ["B", "128–191", "/16", "Medium-sized networks"] },
+          { "uz": ["C", "192–223", "/24", "Kichik tarmoqlar (uy/ofis)"], "en": ["C", "192–223", "/24", "Small networks (home/office)"] }
+        ]},
+        { "type": "p", "text": {
+          "uz": "Bugungi kunda bu qattiq klasslar o'rniga moslashuvchan **CIDR (Classless Inter-Domain Routing)** tizimi ishlatiladi — bu tizim tarmoq hajmini istalgan o'lchamda belgilash imkonini beradi.",
+          "en": "Today, this rigid class system has been replaced by the flexible **CIDR (Classless Inter-Domain Routing)** system, which lets network size be defined at any granularity."
+        }},
+        { "type": "h3", "text": { "uz": "Subnetting: bitta tarmoqni bo'laklarga bo'lish", "en": "Subnetting: splitting one network into pieces" } },
+        { "type": "p", "text": {
+          "uz": "Faraz qilaylik, kompaniyada `192.168.1.0/24` tarmog'i bor — bu 256 ta manzil (2⁸) beradi, ulardan 254 tasi hostlar uchun ishlatilishi mumkin (bittasi tarmoq manzili, bittasi broadcast manzili uchun ajratiladi). Endi shu tarmoqni 4 ta kichik bo'limga (masalan, 4 ta bo'lim uchun) bo'lishni xohlaymiz. Buning uchun tarmoq qismiga 2 ta qo'shimcha bit qo'shamiz (2² = 4 bo'lim), ya'ni `/24` dan `/26` ga o'tamiz. Nega aynan 2 bit? Chunki oxirgi oktetning ikkita eng yuqori biti \"qarzga olinib\" (borrowed) tarmoq qismiga qo'shiladi:",
+          "en": "Suppose a company has the network `192.168.1.0/24` — that gives 256 addresses (2⁸), of which 254 are usable for hosts (one address is reserved for the network itself, one for broadcast). Now suppose we want to split this into 4 smaller segments (say, for 4 departments). We do this by borrowing 2 extra bits for the network portion (2² = 4 segments), moving from `/24` to `/26`. Why exactly 2 bits? Because the two highest-order bits of the last octet are \"borrowed\" and added to the network portion:"
+        }},
+        { "type": "code", "code": "Oxirgi oktet, ikkilik ko'rinishda (8 bit):\n\n/24 mask:  11111111.11111111.11111111.00000000\n/26 mask:  11111111.11111111.11111111.11000000\n                                        ^^ 2 ta qarzga olingan bit\n\n2 bit qarzga olindi  ->  2^2 = 4 ta subnet hosil bo'ladi\nQolgan 6 bit host uchun -> 2^6 = 64 ta manzil har bir subnetda" },
+        { "type": "code", "code": "192.168.1.0/24  ->  4 ta /26 subnetga bo'linadi:\n\nSubnet 1: 192.168.1.0/26    (192.168.1.0   - 192.168.1.63)\nSubnet 2: 192.168.1.64/26   (192.168.1.64  - 192.168.1.127)\nSubnet 3: 192.168.1.128/26  (192.168.1.128 - 192.168.1.191)\nSubnet 4: 192.168.1.192/26  (192.168.1.192 - 192.168.1.255)\n\nHar bir /26 subnetda: 64 ta manzil, 62 tasi host uchun\n(birinchisi tarmoq manzili, oxirgisi broadcast manzili)" },
+        { "type": "p", "text": {
+          "uz": "Bu — **subnetting** deb ataladi: bitta katta tarmoqni kichikroq, mustaqil boshqariladigan segmentlarga bo'lish jarayoni. Bu tarmoq trafigini kamaytirishga, xavfsizlikni oshirishga (masalan, buxgalteriya bo'limi tarmog'ini IT bo'limidan ajratish) va manzillarni tejashga yordam beradi.",
+          "en": "This process — called **subnetting** — splits one large network into smaller, independently manageable segments. It helps reduce network traffic, improve security (e.g., keeping the accounting department's network separate from IT), and conserve addresses."
+        }},
+        { "type": "h3", "text": { "uz": "Ommaviy va xususiy manzillar", "en": "Public vs. private addresses" } },
+        { "type": "p", "text": {
+          "uz": "Ba'zi IP diapazonlari faqat lokal tarmoqlar uchun ajratilgan va internetga to'g'ridan-to'g'ri chiqmaydi — bular **xususiy (private) manzillar** deb ataladi: `10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`. Uy routeringiz sizga shu diapazondan manzil beradi, keyin esa **NAT (Network Address Translation)** orqali bir nechta uy qurilmalari bitta ommaviy IP orqali internetga chiqadi.",
+          "en": "Certain IP ranges are reserved for local networks only and never appear directly on the internet — these are called **private addresses**: `10.0.0.0/8`, `172.16.0.0/12`, and `192.168.0.0/16`. Your home router assigns you an address from this range, and then **NAT (Network Address Translation)** lets many home devices share a single public IP to reach the internet."
+        }},
+        { "type": "callout", "variant": "note", "title": { "uz": "IPv6 haqida", "en": "On IPv6" }, "text": {
+          "uz": "IPv4 manzillari (taxminan 4.3 milliard) tugab qolayotgani sababli, 128 bitli **IPv6** ishlab chiqildi — u shunchalik katta manzil fondiga egaki, amalda hech qachon tugamaydi. IPv6 manzillar `2001:0db8:85a3::8a2e:0370:7334` kabi o'n oltilik ko'rinishda yoziladi.",
+          "en": "Because IPv4 addresses (roughly 4.3 billion) are running out, the 128-bit **IPv6** standard was developed — its address space is so vast it will effectively never run out. IPv6 addresses are written in hexadecimal, like `2001:0db8:85a3::8a2e:0370:7334`."
+        }}
+      ],
+      "keyTerms": [
+        { "term": { "uz": "IPv4 manzil", "en": "IPv4 address" }, "definition": { "uz": "Qurilmani tarmoqda aniqlaydigan 32 bitli, 4 oktetdan iborat manzil.", "en": "A 32-bit address, written as 4 octets, that identifies a device on a network." } },
+        { "term": { "uz": "Subnet mask / CIDR", "en": "Subnet mask / CIDR" }, "definition": { "uz": "IP manzilning qaysi qismi tarmoqqa, qaysi qismi hostga tegishli ekanligini ko'rsatuvchi belgi (masalan, /24).", "en": "A notation (e.g. /24) indicating which part of an IP address is the network portion and which is the host portion." } },
+        { "term": { "uz": "Subnetting", "en": "Subnetting" }, "definition": { "uz": "Bitta katta tarmoqni bir nechta kichik, mustaqil subnetlarga bo'lish jarayoni.", "en": "The process of splitting one large network into several smaller, independent subnets." } },
+        { "term": { "uz": "Xususiy IP manzil", "en": "Private IP address" }, "definition": { "uz": "Faqat lokal tarmoq ichida ishlatiladigan, internetga to'g'ridan-to'g'ri chiqmaydigan IP diapazoni.", "en": "An IP range used only inside a local network and never routed directly on the internet." } },
+        { "term": { "uz": "NAT", "en": "NAT" }, "definition": { "uz": "Bir nechta lokal qurilmani bitta ommaviy IP manzil orqali internetga chiqarish texnologiyasi.", "en": "A technology that lets multiple local devices share a single public IP address to reach the internet." } },
+        { "term": { "uz": "IPv6", "en": "IPv6" }, "definition": { "uz": "128 bitli, IPv4 dan ancha katta manzil fondiga ega yangi IP standarti.", "en": "The newer, 128-bit IP standard with a vastly larger address space than IPv4." } }
+      ],
+      "exercises": [
+        { "prompt": { "uz": "`10.0.5.0/24` tarmog'ini 2 ta teng subnetga bo'ling. Yangi mask nechaga teng bo'ladi va har bir subnetning manzil diapazonini yozing.", "en": "Split the network `10.0.5.0/24` into 2 equal subnets. What is the new mask, and what is the address range of each subnet?" }, "hint": { "uz": "2 ta subnet uchun 1 bit qarzga olinadi (2^1 = 2).", "en": "For 2 subnets, you borrow 1 bit (2^1 = 2)." } },
+        { "prompt": { "uz": "Nega uy routeringiz sizga odatda `192.168.x.x` ko'rinishidagi manzil beradi, lekin siz internetda \"mening IP manzilim nima\" deb qidirsangiz butunlay boshqa raqam chiqadi? Tushuntiring.", "en": "Why does your home router usually assign you an address like `192.168.x.x`, yet searching \"what is my IP\" online shows a completely different number? Explain." }, "hint": { "uz": "NAT tushunchasini eslang.", "en": "Recall the concept of NAT." } },
+        { "prompt": { "uz": "`172.16.5.20` manzili xususiymi yoki ommaviymi? Sababini tushuntiring.", "en": "Is the address `172.16.5.20` private or public? Explain why." } }
+      ],
+      "quiz": [
+        {
+          "q": { "uz": "IPv4 manzili nechta bitdan iborat?", "en": "How many bits does an IPv4 address consist of?" },
+          "options": [ { "uz": "16", "en": "16" }, { "uz": "32", "en": "32" }, { "uz": "64", "en": "64" }, { "uz": "128", "en": "128" } ],
+          "correct": 1,
+          "explanation": { "uz": "IPv4 manzili 32 bitdan iborat bo'lib, odatda 4 ta 8-bitli oktetga bo'linadi (masalan, 192.168.1.10).", "en": "An IPv4 address consists of 32 bits, usually split into four 8-bit octets (e.g., 192.168.1.10)." }
+        },
+        {
+          "q": { "uz": "192.168.1.0/24 tarmog'ini 4 ta teng subnetga bo'lish uchun mask qanday o'zgaradi?", "en": "To split 192.168.1.0/24 into 4 equal subnets, how does the mask change?" },
+          "options": [
+            { "uz": "/24 dan /22 ga", "en": "From /24 to /22" },
+            { "uz": "/24 dan /26 ga", "en": "From /24 to /26" },
+            { "uz": "/24 dan /30 ga", "en": "From /24 to /30" },
+            { "uz": "O'zgarmaydi", "en": "It stays the same" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "4 ta subnet hosil qilish uchun 2 bit qarzga olinadi (2^2=4), demak /24 dan /26 ga o'tiladi.", "en": "To create 4 subnets, 2 bits are borrowed (2^2=4), moving the mask from /24 to /26." }
+        },
+        {
+          "q": { "uz": "Quyidagilardan qaysi biri xususiy (private) IP diapazoni?", "en": "Which of the following is a private IP address range?" },
+          "options": [
+            { "uz": "8.8.8.0/24", "en": "8.8.8.0/24" },
+            { "uz": "192.168.0.0/16", "en": "192.168.0.0/16" },
+            { "uz": "142.250.0.0/16", "en": "142.250.0.0/16" },
+            { "uz": "93.184.0.0/16", "en": "93.184.0.0/16" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "192.168.0.0/16 — RFC 1918 tomonidan xususiy tarmoqlar uchun ajratilgan uchta diapazondan biri; qolganlari ommaviy manzillar.", "en": "192.168.0.0/16 is one of the three ranges reserved by RFC 1918 for private networks; the others listed are public addresses." }
+        },
+        {
+          "q": { "uz": "`192.168.1.0/26` subnetida nechta manzil host uchun ishlatilishi mumkin?", "en": "In the subnet `192.168.1.0/26`, how many addresses are usable for hosts?" },
+          "options": [ { "uz": "64", "en": "64" }, { "uz": "62", "en": "62" }, { "uz": "30", "en": "30" }, { "uz": "254", "en": "254" } ],
+          "correct": 1,
+          "explanation": { "uz": "/26 — 6 bit host uchun qoladi (2^6=64 manzil), ammo bittasi tarmoq manzili, bittasi broadcast manzili sifatida ajratilgani uchun 62 tasi host uchun qoladi.", "en": "/26 leaves 6 bits for hosts (2^6=64 addresses), but one is reserved as the network address and one as the broadcast address, leaving 62 usable for hosts." }
+        }
+      ]
+    },
+
+    {
+      "id": "networks-03-tcp-udp",
+      "title": { "uz": "TCP va UDP protokollari", "en": "The TCP and UDP Protocols" },
+      "summary": {
+        "uz": "Transport qatlamining ikki asosiy protokoli — ishonchli, ulanishga asoslangan TCP va tez, ulanishsiz UDP — qanday ishlashini va ular orasidagi tanlovni ko'rib chiqamiz.",
+        "en": "How the transport layer's two main protocols work — reliable, connection-oriented TCP and fast, connectionless UDP — and how to choose between them."
+      },
+      "blocks": [
+        { "type": "p", "text": {
+          "uz": "IP protokoli paketlarni bir tarmoqdan boshqasiga yetkazishga javobgar, lekin u paketlar to'g'ri tartibda yetib borishini yoki umuman yetib borishini kafolatlamaydi. Bu vazifani **transport qatlami** bajaradi, va bu yerda ikkita asosiy protokol ishlaydi: **TCP (Transmission Control Protocol)** va **UDP (User Datagram Protocol)**. Ikkalasi ham **portlar** yordamida bitta qurilmadagi qaysi dastur (masalan, brauzer yoki o'yin) ma'lumotni qabul qilishi kerakligini aniqlaydi (masalan, veb-server odatda 80/443-portda tinglaydi).",
+          "en": "The IP protocol is responsible for getting packets from one network to another, but it makes no guarantee that packets arrive in order, or arrive at all. That job belongs to the **transport layer**, where two main protocols operate: **TCP (Transmission Control Protocol)** and **UDP (User Datagram Protocol)**. Both use **ports** to identify which program on a given device should receive the data (e.g., a web server typically listens on port 80/443)."
+        }},
+        { "type": "h3", "text": { "uz": "TCP: ishonchli, ammo sekinroq", "en": "TCP: reliable, but slower" } },
+        { "type": "p", "text": {
+          "uz": "TCP — **ulanishga asoslangan (connection-oriented)** protokol: ma'lumot yuborishdan oldin ikki tomon \"aloqa o'rnatadi\". Bu **uch bosqichli qo'l siqishuv (three-way handshake)** orqali amalga oshiriladi:",
+          "en": "TCP is a **connection-oriented** protocol: before any data is sent, the two sides establish a connection. This happens through the **three-way handshake**:"
+        }},
+        { "type": "code", "code": "Klient                          Server\n  |------ SYN --------------------->|   \"Ulanish o'rnatmoqchiman\" (seq=100)\n  |<----- SYN-ACK ------------------|   \"Roziman, men ham tayyorman\" (seq=300, ack=101)\n  |------ ACK --------------------->|   \"Tasdiqlayman, boshlaymiz\" (ack=301)\n  |                                  |\n  |<===== ma'lumot almashinuvi =====>|\n  |                                  |\n  |------ FIN --------------------->|   \"Tugatmoqchiman\"\n  |<----- ACK -----------------------|\n  |<----- FIN -----------------------|   \"Men ham tugataman\"\n  |------ ACK --------------------->|   ulanish yopildi" },
+        { "type": "p", "text": {
+          "uz": "Ulanish o'rnatilgach, TCP quyidagi kafolatlarni beradi:",
+          "en": "Once the connection is established, TCP provides several guarantees:"
+        }},
+        { "type": "ul", "items": [
+          { "uz": "**Yetkazib berish kafolati** — har bir yuborilgan paket uchun tasdiqlash (ACK) kutiladi; agar paket yo'qolsa, u qayta yuboriladi.", "en": "**Delivery guarantee** — an acknowledgment (ACK) is expected for every packet sent; if a packet is lost, it gets retransmitted." },
+          { "uz": "**Tartib saqlash** — paketlar noto'g'ri tartibda kelsa ham, TCP ularni to'g'ri tartibda qayta yig'adi (har bir baytga ketma-ket raqam — sequence number — beriladi).", "en": "**Ordering** — even if packets arrive out of order, TCP reassembles them in the correct sequence (every byte gets a sequence number)." },
+          { "uz": "**Oqim boshqaruvi (flow control)** — qabul qiluvchi tomon \"meni ma'lumot bilan bosib qo'yma\" deb signal bera oladi.", "en": "**Flow control** — the receiver can signal \"don't overwhelm me with data.\"" },
+          { "uz": "**Tirbandlikni boshqarish (congestion control)** — tarmoq band bo'lganda yuborish tezligi avtomatik pasaytiriladi.", "en": "**Congestion control** — the sending rate is automatically reduced when the network is congested." }
+        ]},
+        { "type": "p", "text": {
+          "uz": "Bu kafolatlar narxi bor: qo'shimcha sarlavhalar, qo'shimcha \"aylanish vaqti\" (round-trip time) va murakkabroq amalga oshirish tufayli TCP UDP ga qaraganda sekinroq.",
+          "en": "These guarantees come at a cost: extra headers, extra round-trip time, and a more complex implementation make TCP slower than UDP."
+        }},
+        { "type": "h3", "text": { "uz": "UDP: tez, ammo kafolatsiz", "en": "UDP: fast, but no guarantees" } },
+        { "type": "p", "text": {
+          "uz": "UDP — **ulanishsiz (connectionless)** protokol: hech qanday qo'l siqishuv bo'lmaydi, ma'lumot shunchaki yuboriladi, va uning yetib borish-bormasligi nazorat qilinmaydi. Bu TCP ga nisbatan ancha soddaroq va tezroq, chunki ortiqcha \"hisob-kitob\" yo'q. UDP paketni yo'qotilsa, uni qayta yubormaydi va tartibini ham tekshirmaydi — bu vazifalar (kerak bo'lsa) ilova darajasida hal qilinadi.",
+          "en": "UDP is a **connectionless** protocol: there's no handshake, data is simply sent, and whether it arrives is not tracked. This makes UDP much simpler and faster than TCP, since there's no extra bookkeeping. If a UDP packet is lost, it is not retransmitted, and ordering is not checked either — those concerns (if needed) are handled by the application itself."
+        }},
+        { "type": "h3", "text": { "uz": "TCP va UDP taqqoslanishi", "en": "TCP vs. UDP comparison" } },
+        { "type": "table", "headers": { "uz": ["Xususiyat", "TCP", "UDP"], "en": ["Feature", "TCP", "UDP"] }, "rows": [
+          { "uz": ["Ulanish", "Ulanishga asoslangan (handshake)", "Ulanishsiz"], "en": ["Connection", "Connection-oriented (handshake)", "Connectionless"] },
+          { "uz": ["Ishonchlilik", "Kafolatlangan yetkazib berish", "Kafolat yo'q"], "en": ["Reliability", "Guaranteed delivery", "No guarantee"] },
+          { "uz": ["Tartib", "Saqlanadi", "Saqlanmaydi"], "en": ["Ordering", "Preserved", "Not preserved"] },
+          { "uz": ["Sarlavha hajmi", "Kattaroq (~20 bayt)", "Kichikroq (~8 bayt)"], "en": ["Header size", "Larger (~20 bytes)", "Smaller (~8 bytes)"] },
+          { "uz": ["Tezlik", "Sekinroq (qo'shimcha yuk)", "Tezroq (kam yuk)"], "en": ["Speed", "Slower (extra overhead)", "Faster (less overhead)"] },
+          { "uz": ["Tipik qo'llanilishi", "Veb-saytlar, elektron pochta, fayl uzatish", "Video striming, VoIP, o'yinlar, DNS"], "en": ["Typical use", "Websites, email, file transfer", "Video streaming, VoIP, gaming, DNS"] }
+        ]},
+        { "type": "callout", "variant": "tip", "title": { "uz": "Qachon qaysi birini tanlash kerak?", "en": "When to choose which?" }, "text": {
+          "uz": "Agar har bir bayt muhim bo'lsa (masalan, bank tranzaksiyasi, fayl yuklab olish) — TCP. Agar tezlik va real vaqt muhimroq bo'lib, bir nechta yo'qolgan paket muammo tug'dirmasa (video qo'ng'iroq, jonli striming) — UDP. Qiziqarli fakt: DNS so'rovlari odatda UDP orqali yuboriladi, chunki so'rov juda kichik va tez javob talab qilinadi.",
+          "en": "If every byte matters (a bank transaction, a file download) — use TCP. If speed and real-time delivery matter more, and a few lost packets aren't a problem (a video call, live streaming) — use UDP. Interesting fact: DNS queries are usually sent over UDP, because the request is tiny and a fast response is what matters most."
+        }}
+      ],
+      "keyTerms": [
+        { "term": { "uz": "TCP", "en": "TCP" }, "definition": { "uz": "Ulanishga asoslangan, ma'lumotni ishonchli va tartibli yetkazib beruvchi transport protokoli.", "en": "A connection-oriented transport protocol that delivers data reliably and in order." } },
+        { "term": { "uz": "UDP", "en": "UDP" }, "definition": { "uz": "Ulanishsiz, tez, lekin yetkazib berish kafolati bo'lmagan transport protokoli.", "en": "A connectionless, fast transport protocol with no delivery guarantee." } },
+        { "term": { "uz": "Port", "en": "Port" }, "definition": { "uz": "Bitta qurilmadagi qaysi dastur ma'lumotni qabul qilishi kerakligini aniqlaydigan raqam.", "en": "A number that identifies which program on a device should receive incoming data." } },
+        { "term": { "uz": "Uch bosqichli qo'l siqishuv", "en": "Three-way handshake" }, "definition": { "uz": "TCP ulanishini o'rnatish uchun ishlatiladigan SYN → SYN-ACK → ACK ketma-ketligi.", "en": "The SYN → SYN-ACK → ACK sequence used to establish a TCP connection." } },
+        { "term": { "uz": "Oqim boshqaruvi", "en": "Flow control" }, "definition": { "uz": "Qabul qiluvchini ma'lumot bilan haddan tashqari yuklamaslik uchun TCP mexanizmi.", "en": "A TCP mechanism that prevents overwhelming the receiver with too much data." } },
+        { "term": { "uz": "Tirbandlikni boshqarish", "en": "Congestion control" }, "definition": { "uz": "Tarmoq band bo'lganda TCP yuborish tezligini avtomatik pasaytiradigan mexanizm.", "en": "A mechanism by which TCP automatically slows its sending rate when the network is congested." } }
+      ],
+      "exercises": [
+        { "prompt": { "uz": "Onlayn bank ilovasi va jonli futbol translyatsiyasi uchun mos transport protokolni tanlang va tanlovingizni asoslang.", "en": "Choose the appropriate transport protocol for an online banking app and for a live football stream, and justify your choice." }, "hint": { "uz": "Qaysi holatda \"bitta baytning yo'qolishi\" halokatli, qaysi holatda muhim emas?", "en": "In which case would losing a single byte be catastrophic, and in which is it unimportant?" } },
+        { "prompt": { "uz": "Uch bosqichli qo'l siqishuv nima uchun ikki tomonlama (SYN va SYN-ACK) tasdiqlashni talab qiladi — nega bitta SYN yetarli emas?", "en": "Why does the three-way handshake require two-sided acknowledgment (SYN and SYN-ACK) — why isn't a single SYN enough?" } },
+        { "prompt": { "uz": "TCP ning \"tirbandlikni boshqarish\" mexanizmi bo'lmasa, tarmoqda nima sodir bo'lishi mumkinligini tasavvur qiling va yozing.", "en": "Imagine and describe what could happen on a network if TCP's congestion control mechanism did not exist." } }
+      ],
+      "quiz": [
+        {
+          "q": { "uz": "TCP ulanishini o'rnatishda ishlatiladigan protsess qanday nomlanadi?", "en": "What is the process of establishing a TCP connection called?" },
+          "options": [
+            { "uz": "Ikki bosqichli tasdiqlash", "en": "Two-step verification" },
+            { "uz": "Uch bosqichli qo'l siqishuv (three-way handshake)", "en": "Three-way handshake" },
+            { "uz": "DNS resolution", "en": "DNS resolution" },
+            { "uz": "Subnetting", "en": "Subnetting" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "TCP ulanishi SYN, SYN-ACK va ACK xabarlaridan iborat uch bosqichli qo'l siqishuv orqali o'rnatiladi.", "en": "A TCP connection is established through the three-way handshake consisting of SYN, SYN-ACK, and ACK messages." }
+        },
+        {
+          "q": { "uz": "Video striming va onlayn o'yinlar uchun odatda qaysi protokol qulayroq?", "en": "Which protocol is typically better suited for video streaming and online gaming?" },
+          "options": [ { "uz": "TCP", "en": "TCP" }, { "uz": "UDP", "en": "UDP" }, { "uz": "HTTP", "en": "HTTP" }, { "uz": "DNS", "en": "DNS" } ],
+          "correct": 1,
+          "explanation": { "uz": "UDP qo'shimcha yukni talab qilmagani uchun tezroq va real vaqt rejimidagi ilovalar uchun qulayroq, bu yerda bir necha yo'qolgan paket kritik emas.", "en": "UDP has less overhead and is faster, making it better for real-time applications where a few lost packets aren't critical." }
+        },
+        {
+          "q": { "uz": "TCP ning UDP dan asosiy afzalligi nima?", "en": "What is TCP's main advantage over UDP?" },
+          "options": [
+            { "uz": "TCP har doim tezroq ishlaydi", "en": "TCP is always faster" },
+            { "uz": "TCP yetkazib berish, tartib va oqimni kafolatlaydi", "en": "TCP guarantees delivery, ordering, and flow control" },
+            { "uz": "TCP hech qanday sarlavha ishlatmaydi", "en": "TCP uses no headers at all" },
+            { "uz": "TCP faqat video uchun mo'ljallangan", "en": "TCP is designed only for video" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "TCP ning asosiy afzalligi — ma'lumotni yo'qotilmasdan, to'g'ri tartibda yetkazib berishni kafolatlashi, bu esa uni bank yoki fayl uzatish kabi vazifalar uchun ishonchli qiladi.", "en": "TCP's main advantage is guaranteeing that data arrives without loss and in the correct order, making it reliable for tasks like banking or file transfer." }
+        },
+        {
+          "q": { "uz": "UDP nima uchun TCP ga qaraganda tezroq ishlaydi?", "en": "Why does UDP run faster than TCP?" },
+          "options": [
+            { "uz": "Chunki UDP ma'lumotni siqadi", "en": "Because UDP compresses data" },
+            { "uz": "Chunki UDP qo'l siqishuv, tasdiqlash va qayta yuborishga vaqt sarflamaydi", "en": "Because UDP skips the handshake, acknowledgments, and retransmission overhead" },
+            { "uz": "Chunki UDP faqat lokal tarmoqda ishlaydi", "en": "Because UDP only works on local networks" },
+            { "uz": "Chunki UDP kattaroq sarlavha ishlatadi", "en": "Because UDP uses a larger header" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "UDP hech qanday ulanish o'rnatmaydi va tasdiqlash kutmaydi, shu sababli qo'shimcha \"hisob-kitob\"siz tezroq ishlaydi.", "en": "UDP establishes no connection and waits for no acknowledgments, so it runs faster without that extra bookkeeping." }
+        }
+      ]
+    },
+
+    {
+      "id": "networks-04-http-https",
+      "title": { "uz": "HTTP/HTTPS: veb qanday ishlaydi", "en": "HTTP/HTTPS: How the Web Works" },
+      "summary": {
+        "uz": "HTTP so'rov-javob modelini, sarlavhalar va status kodlarni, hamda HTTPS/TLS orqali aloqani xavfsiz qilish mexanizmini o'rganamiz.",
+        "en": "We look at the HTTP request-response model, headers and status codes, and how HTTPS/TLS secures the connection."
+      },
+      "blocks": [
+        { "type": "p", "text": {
+          "uz": "Brauzeringizga sayt manzilini kiritganingizda, sahna ortida **HTTP (HyperText Transfer Protocol)** protokoli ishga tushadi. HTTP — klient (brauzer) va server o'rtasidagi **so'rov-javob (request-response)** modeliga asoslangan amaliy qatlam protokoli. Muhim xususiyati — HTTP **holatsiz (stateless)**: har bir so'rov mustaqil bo'lib, server oldingi so'rovlarni \"eslab qolmaydi\" (agar cookie yoki sessiya kabi qo'shimcha mexanizmlar ishlatilmasa).",
+          "en": "When you type a website address into your browser, the **HTTP (HyperText Transfer Protocol)** protocol springs into action behind the scenes. HTTP is an application-layer protocol built on a **request-response** model between a client (the browser) and a server. A key property of HTTP is that it is **stateless**: each request stands on its own, and the server doesn't \"remember\" previous requests unless extra mechanisms like cookies or sessions are used."
+        }},
+        { "type": "h3", "text": { "uz": "HTTP so'rovining tuzilishi", "en": "The structure of an HTTP request" } },
+        { "type": "p", "text": {
+          "uz": "Har bir HTTP so'rovi uch qismdan iborat: **metod** (qanday amal bajarilishi kerakligi), **sarlavhalar (headers)** (qo'shimcha ma'lumot) va ixtiyoriy **tana (body)** (yuboriladigan ma'lumot). Eng ko'p ishlatiladigan metodlar: `GET` (ma'lumot olish), `POST` (yangi ma'lumot yuborish), `PUT`/`PATCH` (mavjudini yangilash), `DELETE` (o'chirish). Quyida haqiqiy brauzerdan ketadigan so'rovga o'xshash, sarlavhalari to'liqroq misol keltirilgan:",
+          "en": "Every HTTP request has three parts: a **method** (what action to perform), **headers** (metadata), and an optional **body** (data being sent). The most common methods are `GET` (retrieve data), `POST` (submit new data), `PUT`/`PATCH` (update existing data), and `DELETE` (remove data). Below is a more complete example resembling a real request sent by a browser:"
+        }},
+        { "type": "code", "code": "GET /users/42 HTTP/1.1\nHost: example.com\nUser-Agent: Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15)\nAccept: application/json\nAccept-Language: uz-UZ,en;q=0.8\nAccept-Encoding: gzip, deflate, br\nConnection: keep-alive\nCookie: session_id=a1b2c3d4; theme=dark\nAuthorization: Bearer eyJhbGciOi...\n\n(GET so'rovida odatda tana bo'lmaydi)" },
+        { "type": "h3", "text": { "uz": "HTTP javobining tuzilishi", "en": "The structure of an HTTP response" } },
+        { "type": "p", "text": {
+          "uz": "Server so'rovga javob berayotganda, u **status kod**, sarlavhalar va tana (odatda so'ralgan ma'lumot, masalan HTML yoki JSON) qaytaradi:",
+          "en": "When the server responds, it returns a **status code**, headers, and a body (usually the requested data, such as HTML or JSON):"
+        }},
+        { "type": "code", "code": "HTTP/1.1 200 OK\nContent-Type: application/json\nContent-Length: 58\nCache-Control: max-age=3600\nSet-Cookie: session_id=a1b2c3d4; HttpOnly; Secure\nServer: nginx/1.24.0\n\n{\"id\": 42, \"name\": \"Aziza\", \"role\": \"developer\"}" },
+        { "type": "h3", "text": { "uz": "Status kodlar", "en": "Status codes" } },
+        { "type": "table", "headers": { "uz": ["Kod", "Toifa", "Ma'nosi"], "en": ["Code", "Category", "Meaning"] }, "rows": [
+          { "uz": ["200", "2xx — Muvaffaqiyatli", "So'rov muvaffaqiyatli bajarildi"], "en": ["200", "2xx — Success", "The request completed successfully"] },
+          { "uz": ["201", "2xx — Muvaffaqiyatli", "Yangi resurs muvaffaqiyatli yaratildi"], "en": ["201", "2xx — Success", "A new resource was successfully created"] },
+          { "uz": ["301", "3xx — Yo'naltirish", "Resurs boshqa manzilga butunlay ko'chirilgan"], "en": ["301", "3xx — Redirection", "The resource has permanently moved to a new location"] },
+          { "uz": ["400", "4xx — Klient xatosi", "Noto'g'ri so'rov (masalan, noto'g'ri format)"], "en": ["400", "4xx — Client error", "Malformed request (e.g., bad format)"] },
+          { "uz": ["401", "4xx — Klient xatosi", "Autentifikatsiya talab qilinadi"], "en": ["401", "4xx — Client error", "Authentication is required"] },
+          { "uz": ["403", "4xx — Klient xatosi", "Kirish taqiqlangan (autentifikatsiya bor, lekin ruxsat yo'q)"], "en": ["403", "4xx — Client error", "Access forbidden (authenticated, but not authorized)"] },
+          { "uz": ["404", "4xx — Klient xatosi", "Resurs topilmadi"], "en": ["404", "4xx — Client error", "The resource was not found"] },
+          { "uz": ["500", "5xx — Server xatosi", "Serverda kutilmagan xatolik yuz berdi"], "en": ["500", "5xx — Server error", "An unexpected error occurred on the server"] }
+        ]},
+        { "type": "h3", "text": { "uz": "HTTPS va TLS: xavfsiz aloqa", "en": "HTTPS and TLS: secure communication" } },
+        { "type": "p", "text": {
+          "uz": "Oddiy HTTP ma'lumotni **ochiq matn (plaintext)** holida yuboradi — bu degani, agar kimdir tarmoq trafigini kuzatib tursa (masalan, umumiy Wi-Fi tarmog'ida), u parollar va shaxsiy ma'lumotlarni o'qiy oladi. **HTTPS** — bu HTTP ustiga **TLS (Transport Layer Security)** qatlamini qo'shgan xavfsiz versiya. TLS quyidagilarni ta'minlaydi:",
+          "en": "Plain HTTP sends data as **plaintext** — meaning that if someone is monitoring network traffic (say, on a shared public Wi-Fi network), they could read passwords and personal data. **HTTPS** is the secure version of HTTP, with a **TLS (Transport Layer Security)** layer added on top. TLS provides:"
+        }},
+        { "type": "ul", "items": [
+          { "uz": "**Shifrlash (encryption)** — trafik yo'lda o'qib bo'lmaydigan holga keltiriladi.", "en": "**Encryption** — traffic becomes unreadable to anyone intercepting it in transit." },
+          { "uz": "**Yaxlitlik (integrity)** — ma'lumot yo'lda o'zgartirilmaganligini kafolatlaydi.", "en": "**Integrity** — guarantees data wasn't tampered with along the way." },
+          { "uz": "**Autentifikatsiya** — server sertifikatlar orqali \"haqiqatan ham u aytgan sayt ekanligini\" isbotlaydi (masalan, ishonchli sertifikat organi — Certificate Authority — tomonidan tasdiqlangan raqamli sertifikat orqali).", "en": "**Authentication** — the server proves it really is the site it claims to be, using certificates (a digital certificate validated by a trusted Certificate Authority)." }
+        ]},
+        { "type": "h4", "text": { "uz": "TLS handshake (soddalashtirilgan)", "en": "The TLS handshake (simplified)" } },
+        { "type": "ol", "items": [
+          { "uz": "Klient serverga ulanadi va qo'llab-quvvatlanadigan shifrlash usullari ro'yxatini yuboradi (\"ClientHello\").", "en": "The client connects to the server and sends a list of supported encryption methods (\"ClientHello\")." },
+          { "uz": "Server o'zining raqamli sertifikatini va tanlangan shifrlash usulini qaytaradi (\"ServerHello\").", "en": "The server responds with its digital certificate and the chosen encryption method (\"ServerHello\")." },
+          { "uz": "Klient sertifikatni tekshiradi (ishonchli Certificate Authority tomonidan tasdiqlanganmi) va umumiy sessiya kalitini xavfsiz tarzda kelishib oladi.", "en": "The client verifies the certificate (was it issued by a trusted Certificate Authority?) and securely negotiates a shared session key." },
+          { "uz": "Ikkala tomon ham shu sessiya kaliti bilan qolgan butun aloqani shifrlaydi.", "en": "Both sides now encrypt the rest of the session using that shared session key." }
+        ]},
+        { "type": "callout", "variant": "warning", "title": { "uz": "Eslatma", "en": "Note" }, "text": {
+          "uz": "Brauzeringizdagi qulf belgisi shunchaki \"ulanish shifrlangan\" degani — u saytning halol yoki xavfsiz ekanligini kafolatlamaydi. Hatto firibgar saytlar ham HTTPS ishlatishi mumkin.",
+          "en": "The padlock icon in your browser just means \"this connection is encrypted\" — it does not guarantee that a site is honest or safe. Even fraudulent sites can use HTTPS."
+        }}
+      ],
+      "keyTerms": [
+        { "term": { "uz": "HTTP", "en": "HTTP" }, "definition": { "uz": "Klient va server o'rtasidagi so'rov-javob almashinuvini belgilaydigan amaliy qatlam protokoli.", "en": "The application-layer protocol that defines request-response exchanges between client and server." } },
+        { "term": { "uz": "HTTPS", "en": "HTTPS" }, "definition": { "uz": "TLS shifrlashi bilan himoyalangan HTTP versiyasi.", "en": "The version of HTTP secured with TLS encryption." } },
+        { "term": { "uz": "TLS", "en": "TLS" }, "definition": { "uz": "Ma'lumotni shifrlash, yaxlitligini saqlash va tomonlarni autentifikatsiya qilish uchun ishlatiladigan xavfsizlik protokoli.", "en": "A security protocol used to encrypt data, preserve its integrity, and authenticate the parties involved." } },
+        { "term": { "uz": "Status kod", "en": "Status code" }, "definition": { "uz": "HTTP javobida so'rov natijasini bildiruvchi uch xonali son (masalan, 404).", "en": "A three-digit number in an HTTP response indicating the outcome of the request (e.g., 404)." } },
+        { "term": { "uz": "Holatsizlik (statelessness)", "en": "Statelessness" }, "definition": { "uz": "HTTP so'rovlarining bir-biridan mustaqilligi — server oldingi so'rovni eslab qolmasligi.", "en": "The independence of HTTP requests from one another — the server does not remember previous requests." } },
+        { "term": { "uz": "Sertifikat organi (CA)", "en": "Certificate Authority (CA)" }, "definition": { "uz": "Veb-saytlarning raqamli sertifikatlarini tasdiqlaydigan ishonchli tashkilot.", "en": "A trusted organization that issues and validates websites' digital certificates." } }
+      ],
+      "exercises": [
+        { "prompt": { "uz": "Yangi foydalanuvchi ro'yxatidan o'tkazish uchun qaysi HTTP metodini ishlatgan bo'lardingiz va nega? U qaysi status kodni qaytarishi kerak?", "en": "Which HTTP method would you use to register a new user, and why? What status code should it return on success?" }, "hint": { "uz": "Yangi resurs yaratilyapti — bu 2xx toifasidagi qaysi aniq kodga to'g'ri keladi?", "en": "A new resource is being created — which specific 2xx code fits this?" } },
+        { "prompt": { "uz": "HTTP \"holatsiz\" protokol bo'lsa, sayt sizni nega \"eslab qoladi\" (masalan, tizimga kirganingizni)? Cookie mexanizmini o'z so'zlaringiz bilan tushuntiring.", "en": "If HTTP is \"stateless,\" why does a website seem to \"remember\" you (e.g., that you're logged in)? Explain the cookie mechanism in your own words." } },
+        { "prompt": { "uz": "Umumiy kafeda ochiq Wi-Fi orqali `http://` (HTTPS emas) saytga parolingizni kiritsangiz nima xavf tug'ilishi mumkinligini tasvirlab bering.", "en": "Describe the risk of entering your password on an `http://` (not HTTPS) site while connected to open public café Wi-Fi." } }
+      ],
+      "quiz": [
+        {
+          "q": { "uz": "HTTP protokoli \"holatsiz (stateless)\" ekanligi nimani anglatadi?", "en": "What does it mean that HTTP is \"stateless\"?" },
+          "options": [
+            { "uz": "Server hech qachon javob bermaydi", "en": "The server never responds" },
+            { "uz": "Har bir so'rov mustaqil, server oldingi so'rovlarni eslab qolmaydi", "en": "Each request is independent; the server doesn't remember previous ones" },
+            { "uz": "HTTP faqat GET so'rovlarini qo'llab-quvvatlaydi", "en": "HTTP only supports GET requests" },
+            { "uz": "HTTP shifrlanmagan protokol", "en": "HTTP is an unencrypted protocol" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "Holatsizlik degani — server har bir so'rovni mustaqil deb qaraydi va cookie/sessiya kabi qo'shimcha mexanizmsiz oldingi so'rovlarni eslab qolmaydi.", "en": "Statelessness means the server treats each request independently and, without extra mechanisms like cookies or sessions, doesn't remember previous requests." }
+        },
+        {
+          "q": { "uz": "404 status kodi nimani bildiradi?", "en": "What does a 404 status code mean?" },
+          "options": [
+            { "uz": "So'rov muvaffaqiyatli bajarildi", "en": "The request succeeded" },
+            { "uz": "Server ichki xatoligi", "en": "Internal server error" },
+            { "uz": "Resurs topilmadi", "en": "The resource was not found" },
+            { "uz": "Ulanish vaqti tugadi", "en": "The connection timed out" }
+          ],
+          "correct": 2,
+          "explanation": { "uz": "404 — 4xx (klient xatosi) toifasidan bo'lib, so'ralgan resurs serverda topilmaganini bildiradi.", "en": "404 is a 4xx (client error) code indicating that the requested resource could not be found on the server." }
+        },
+        {
+          "q": { "uz": "TLS HTTPS ga qaysi xususiyatlarni qo'shadi?", "en": "Which properties does TLS add to HTTPS?" },
+          "options": [
+            { "uz": "Faqat tezlik", "en": "Only speed" },
+            { "uz": "Shifrlash, yaxlitlik va autentifikatsiya", "en": "Encryption, integrity, and authentication" },
+            { "uz": "Faqat sahifa dizaynini yaxshilash", "en": "Only improved page design" },
+            { "uz": "Faqat qidiruv tizimlarida yuqori reyting", "en": "Only better search engine ranking" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "TLS uch narsani ta'minlaydi: trafikni shifrlash, ma'lumot o'zgartirilmaganligini tasdiqlovchi yaxlitlik va serverning haqiqiyligini tasdiqlovchi autentifikatsiya.", "en": "TLS provides three things: encrypting traffic, integrity that confirms data wasn't tampered with, and authentication that verifies the server's identity." }
+        },
+        {
+          "q": { "uz": "HTTPS saytda qulf belgisi ko'rinishi nimani anglatadi va nimani anglatMAYdi?", "en": "What does the padlock icon on an HTTPS site mean — and NOT mean?" },
+          "options": [
+            { "uz": "Sayt shubhasiz halol va xavfsiz ekanligini bildiradi", "en": "It guarantees the site is honest and safe" },
+            { "uz": "Faqat ulanish shifrlanganligini bildiradi, saytning halolligini kafolatlamaydi", "en": "It only means the connection is encrypted; it doesn't guarantee the site is honest" },
+            { "uz": "Sayt tezroq yuklanishini bildiradi", "en": "It means the site loads faster" },
+            { "uz": "Sayt reklama ko'rsatmasligini bildiradi", "en": "It means the site shows no ads" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "Qulf belgisi faqat aloqa TLS orqali shifrlanganligini bildiradi; hatto firibgar saytlar ham HTTPS sertifikat olib, qulf belgisini ko'rsatishi mumkin.", "en": "The padlock only indicates the connection is encrypted via TLS; even fraudulent sites can obtain an HTTPS certificate and display the padlock." }
+        }
+      ]
+    },
+
+    {
+      "id": "networks-05-dns",
+      "title": { "uz": "DNS tizimi", "en": "The DNS System" },
+      "summary": {
+        "uz": "DNS \"internetning telefon kitobi\" sifatida domen nomlarini IP manzillarga qanday aylantirishini, ierarxiyasini va yozuv turlarini bosqichma-bosqich o'rganamiz.",
+        "en": "How DNS, the internet's \"phone book,\" translates domain names into IP addresses, step by step — including its hierarchy and record types."
+      },
+      "blocks": [
+        { "type": "p", "text": {
+          "uz": "Kompyuterlar bir-biri bilan IP manzillar orqali muloqot qiladi, lekin odamlar uchun `142.250.74.14` kabi raqamlarni eslab qolish noqulay. Shu sababli **DNS (Domain Name System)** yaratilgan — u \"internetning telefon kitobi\" vazifasini bajaradi: `google.com` kabi tushunarli domen nomlarini tegishli IP manzillarga aylantiradi.",
+          "en": "Computers talk to each other using IP addresses, but numbers like `142.250.74.14` are inconvenient for humans to remember. That's why the **DNS (Domain Name System)** was created — it acts as the \"phone book of the internet,\" translating human-friendly domain names like `google.com` into the corresponding IP addresses."
+        }},
+        { "type": "h3", "text": { "uz": "DNS ierarxiyasi", "en": "The DNS hierarchy" } },
+        { "type": "p", "text": { "uz": "DNS markazlashmagan, ierarxik (daraxtsimon) tizim bo'lib, quyidagi darajalardan iborat:", "en": "DNS is a decentralized, hierarchical (tree-shaped) system made up of these levels:" } },
+        { "type": "ul", "items": [
+          { "uz": "**Ildiz serverlari (root servers)** — ierarxiyaning eng tepasida, butun dunyoda 13 ta asosiy \"ildiz\" IP manzil klasteri ishlaydi.", "en": "**Root servers** — at the very top of the hierarchy; 13 primary \"root\" IP clusters operate worldwide." },
+          { "uz": "**TLD serverlari (Top-Level Domain)** — `.com`, `.uz`, `.org` kabi domen kengaytmalarini boshqaradi.", "en": "**TLD servers (Top-Level Domain)** — manage domain extensions like `.com`, `.uz`, `.org`." },
+          { "uz": "**Vakolatli (authoritative) serverlar** — muayyan domen (masalan, `example.com`) uchun aniq javoblarni saqlaydigan serverlar.", "en": "**Authoritative servers** — hold the actual answers for a specific domain (e.g., `example.com`)." }
+        ]},
+        { "type": "h3", "text": { "uz": "DNS so'rovi qanday ishlaydi: qadam-baqadam", "en": "How a DNS query works, step by step" } },
+        { "type": "p", "text": { "uz": "Brauzerga `example.com` manzilini kiritganingizda, quyidagi jarayon sodir bo'ladi:", "en": "When you type `example.com` into your browser, the following happens:" } },
+        { "type": "ol", "items": [
+          { "uz": "Brauzer avval o'z **keshi (cache)**ni tekshiradi — agar oldin shu domen so'ralgan bo'lsa, natija darhol qaytariladi.", "en": "The browser first checks its own **cache** — if this domain was looked up recently, the result is returned instantly." },
+          { "uz": "Agar keshda bo'lmasa, so'rov operatsion tizim va odatda internet provayderi (yoki Google 8.8.8.8 kabi) taqdim etadigan **rekursiv resolver**ga yuboriladi.", "en": "If not cached, the query goes to a **recursive resolver**, usually provided by your operating system or ISP (or a public one like Google's 8.8.8.8)." },
+          { "uz": "Resolver, agar o'zida ham natija bo'lmasa, **ildiz serverga** murojaat qiladi: \"example.com\" ni qayerdan topaman?", "en": "If the resolver doesn't have it cached either, it asks a **root server**: \"where do I find example.com?\"" },
+          { "uz": "Ildiz server javob beradi: \".com\" TLD serveriga murojaat qil.", "en": "The root server replies: \"ask the .com TLD server.\"" },
+          { "uz": "TLD server javob beradi: \"example.com\" uchun vakolatli server manzili shu.", "en": "The TLD server replies: \"here is the authoritative server for example.com.\"" },
+          { "uz": "Resolver vakolatli serverga murojaat qiladi va aniq IP manzilni oladi (masalan, `93.184.216.34`).", "en": "The resolver queries the authoritative server and gets the actual IP address (e.g., `93.184.216.34`)." },
+          { "uz": "Resolver bu javobni keshga saqlaydi va brauzerga qaytaradi; brauzer endi shu IP manzilga to'g'ridan-to'g'ri ulanadi.", "en": "The resolver caches this answer and returns it to the browser; the browser then connects directly to that IP address." }
+        ]},
+        { "type": "code", "code": "$ dig example.com\n\n;; QUESTION SECTION:\n;example.com.              IN    A\n\n;; QIDIRISH ZANJIRI (query chain):\nresolver -> ildiz server (.)\n         -> TLD server (.com)\n         -> vakolatli server (ns1.example.com)\n\n;; ANSWER SECTION:\nexample.com.        3600   IN    A    93.184.216.34\n\n;; Query time: 24 msec (kesh bo'sh bo'lganda)\n;; Query time: 1 msec  (keshdan qaytarilganda)" },
+        { "type": "h3", "text": { "uz": "DNS yozuv turlari", "en": "DNS record types" } },
+        { "type": "table", "headers": { "uz": ["Yozuv turi", "Vazifasi"], "en": ["Record type", "Purpose"] }, "rows": [
+          { "uz": ["A", "Domenni IPv4 manzilga bog'laydi"], "en": ["A", "Maps a domain to an IPv4 address"] },
+          { "uz": ["AAAA", "Domenni IPv6 manzilga bog'laydi"], "en": ["AAAA", "Maps a domain to an IPv6 address"] },
+          { "uz": ["CNAME", "Bir domenni boshqa domen nomiga yo'naltiradi (taxallus)"], "en": ["CNAME", "Points one domain to another domain name (an alias)"] },
+          { "uz": ["MX", "Domenning elektron pochta serverini ko'rsatadi"], "en": ["MX", "Specifies the domain's mail server"] },
+          { "uz": ["NS", "Domen uchun vakolatli nom serverlarini ko'rsatadi"], "en": ["NS", "Specifies the authoritative name servers for a domain"] }
+        ]},
+        { "type": "h3", "text": { "uz": "Keshlash va TTL", "en": "Caching and TTL" } },
+        { "type": "p", "text": {
+          "uz": "Har bir DNS yozuvida **TTL (Time To Live)** — soniyalarda ko'rsatilgan \"yashash muddati\" bo'ladi. Bu vaqt davomida resolverlar natijani qayta so'ramasdan keshdan foydalanadi. Bu butun tizimni tezlashtiradi va ildiz/TLD serverlarga bo'lgan yukni sezilarli kamaytiradi — aks holda har bir so'rov uchun butun ierarxiyani qayta aylanib chiqish kerak bo'lardi.",
+          "en": "Every DNS record has a **TTL (Time To Live)** — a lifespan measured in seconds. During this time, resolvers reuse the cached result instead of asking again. This speeds up the whole system and significantly reduces the load on root and TLD servers — otherwise, every single query would have to travel through the entire hierarchy each time."
+        }},
+        { "type": "callout", "variant": "note", "title": { "uz": "Qiziq fakt", "en": "Fun fact" }, "text": {
+          "uz": "DNS so'rovlari odatda UDP orqali yuboriladi (53-portda), chunki so'rov-javob juda kichik va tezkorlik muhim. Faqat ba'zi maxsus holatlarda (masalan, javob juda katta bo'lganda) TCP ga o'tiladi.",
+          "en": "DNS queries are typically sent over UDP (on port 53), since the request and response are tiny and speed matters. Only in special cases (e.g., when the response is too large) does it fall back to TCP."
+        }}
+      ],
+      "keyTerms": [
+        { "term": { "uz": "DNS", "en": "DNS" }, "definition": { "uz": "Domen nomlarini IP manzillarga aylantiruvchi ierarxik, taqsimlangan tizim.", "en": "The hierarchical, distributed system that translates domain names into IP addresses." } },
+        { "term": { "uz": "Ildiz server", "en": "Root server" }, "definition": { "uz": "DNS ierarxiyasining eng tepasida joylashgan, TLD serverlarga yo'naltiradigan server.", "en": "The server at the very top of the DNS hierarchy that points to TLD servers." } },
+        { "term": { "uz": "TLD server", "en": "TLD server" }, "definition": { "uz": "`.com`, `.uz` kabi domen kengaytmalarini boshqaruvchi server.", "en": "A server that manages a domain extension such as `.com` or `.uz`." } },
+        { "term": { "uz": "Vakolatli server", "en": "Authoritative server" }, "definition": { "uz": "Muayyan domen uchun aniq DNS javoblarini saqlaydigan server.", "en": "The server holding the actual DNS answers for a specific domain." } },
+        { "term": { "uz": "Rekursiv resolver", "en": "Recursive resolver" }, "definition": { "uz": "Foydalanuvchi nomidan butun DNS ierarxiyasi bo'ylab so'rov yuritib, yakuniy javobni qaytaruvchi vositachi server.", "en": "An intermediary server that queries the whole DNS hierarchy on the user's behalf and returns the final answer." } },
+        { "term": { "uz": "TTL", "en": "TTL" }, "definition": { "uz": "DNS yozuvi keshda necha soniya saqlanishi mumkinligini bildiruvchi qiymat.", "en": "A value indicating how many seconds a DNS record may remain cached." } }
+      ],
+      "exercises": [
+        { "prompt": { "uz": "`mail.example.com` uchun elektron pochta yuborilganda qaysi DNS yozuv turi ishlatiladi? Sababini tushuntiring.", "en": "Which DNS record type is used when email is sent to `mail.example.com`? Explain why." }, "hint": { "uz": "Domenning pochta serverini ko'rsatuvchi yozuv turini eslang.", "en": "Recall the record type that points to a domain's mail server." } },
+        { "prompt": { "uz": "Agar `example.com` ning TTL qiymati 3600 soniya bo'lsa va siz shu domenni ketma-ket ikki marta (5 daqiqa oralig'ida) so'rasangiz, ikkinchi so'rovda nima sodir bo'ladi? Tushuntiring.", "en": "If `example.com`'s TTL is 3600 seconds, and you look it up twice within 5 minutes, what happens on the second lookup? Explain." } },
+        { "prompt": { "uz": "DNS so'rovi qadam-baqadam jarayonini (kesh -> resolver -> ildiz -> TLD -> vakolatli server) o'z so'zlaringiz bilan diagramma sifatida chizib bering yoki yozing.", "en": "Draw or write out, in your own words, the step-by-step DNS resolution process (cache -> resolver -> root -> TLD -> authoritative server)." } }
+      ],
+      "quiz": [
+        {
+          "q": { "uz": "DNS ning asosiy vazifasi nima?", "en": "What is DNS's main job?" },
+          "options": [
+            { "uz": "IP manzillarni shifrlash", "en": "Encrypting IP addresses" },
+            { "uz": "Domen nomlarini IP manzillarga aylantirish", "en": "Translating domain names into IP addresses" },
+            { "uz": "Veb-sahifalarni siqish", "en": "Compressing web pages" },
+            { "uz": "Fayllarni serverlar orasida uzatish", "en": "Transferring files between servers" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "DNS ning yagona asosiy vazifasi — inson uchun qulay domen nomlarini kompyuterlar tushunadigan IP manzillarga aylantirish.", "en": "DNS's single core job is translating human-friendly domain names into the IP addresses computers understand." }
+        },
+        {
+          "q": { "uz": "DNS resolution jarayonida qaysi server birinchi bo'lib so'raladi (kesh bo'sh bo'lsa)?", "en": "In the DNS resolution process, which server is queried first (assuming an empty cache)?" },
+          "options": [
+            { "uz": "Vakolatli server", "en": "The authoritative server" },
+            { "uz": "TLD server", "en": "The TLD server" },
+            { "uz": "Ildiz server", "en": "The root server" },
+            { "uz": "Mahalliy fayl serveri", "en": "A local file server" }
+          ],
+          "correct": 2,
+          "explanation": { "uz": "Kesh bo'sh bo'lganda, rekursiv resolver eng avval ierarxiyaning tepasidagi ildiz serverga murojaat qiladi, u esa mos TLD serverga yo'naltiradi.", "en": "With an empty cache, the recursive resolver first contacts the root server at the top of the hierarchy, which then directs it to the correct TLD server." }
+        },
+        {
+          "q": { "uz": "A yozuvi qaysi ma'lumotni saqlaydi?", "en": "What information does an A record store?" },
+          "options": [
+            { "uz": "Domenning IPv4 manzilini", "en": "The domain's IPv4 address" },
+            { "uz": "Elektron pochta serverini", "en": "The mail server" },
+            { "uz": "Domen egasining ismini", "en": "The domain owner's name" },
+            { "uz": "TLS sertifikatini", "en": "The TLS certificate" }
+          ],
+          "correct": 0,
+          "explanation": { "uz": "A yozuvi (Address record) domen nomini uning IPv4 manziliga bog'laydi; IPv6 uchun esa AAAA yozuvi ishlatiladi.", "en": "An A (Address) record maps a domain name to its IPv4 address; AAAA is used for IPv6." }
+        },
+        {
+          "q": { "uz": "TTL qiymati katta bo'lgan DNS yozuvi uchun nima to'g'ri?", "en": "What is true of a DNS record with a large TTL value?" },
+          "options": [
+            { "uz": "U keshda uzoqroq vaqt saqlanadi va kamroq qayta so'raladi", "en": "It stays cached longer and is looked up less often" },
+            { "uz": "U hech qachon keshlanmaydi", "en": "It is never cached" },
+            { "uz": "U faqat UDP orqali uzatiladi", "en": "It is only transmitted over UDP" },
+            { "uz": "U avtomatik ravishda shifrlanadi", "en": "It is automatically encrypted" }
+          ],
+          "correct": 0,
+          "explanation": { "uz": "Katta TTL — yozuv uzoqroq keshda qolishini va ildiz/TLD serverlarga kamroq murojaat qilinishini bildiradi.", "en": "A large TTL means the record stays cached longer, reducing how often root/TLD servers need to be queried again." }
+        }
+      ]
+    },
+
+    {
+      "id": "networks-06-security-basics",
+      "title": { "uz": "Tarmoq xavfsizligi asoslari", "en": "Network Security Basics" },
+      "summary": {
+        "uz": "CIA triadasi, firewall va VPN qanday himoya berishi, uzatishdagi shifrlash tushunchasi hamda keng tarqalgan hujum turlarini faqat tushunchaviy darajada ko'rib chiqamiz.",
+        "en": "The CIA triad, how firewalls and VPNs protect networks, encryption in transit, and common attack types — covered at a purely conceptual level."
+      },
+      "blocks": [
+        { "type": "p", "text": {
+          "uz": "Tarmoqlar orqali ma'lumot uzatish qulaylik bilan birga xavf ham keltiradi: ma'lumot yo'lda kimdir tomonidan o'g'irlanishi, o'zgartirilishi yoki tizimga ruxsatsiz kirish urinishlari bo'lishi mumkin. Tarmoq xavfsizligi ko'pincha **CIA triadasi** deb ataluvchi uchta asosiy maqsadga asoslanadi: **Confidentiality (maxfiylik)** — faqat ruxsat etilgan shaxslar ma'lumotni ko'ra oladi; **Integrity (yaxlitlik)** — ma'lumot yo'lda o'zgartirilmaydi; **Availability (mavjudlik)** — tizim kerakli vaqtda ishlab turadi.",
+          "en": "Sending data across networks brings convenience, but also risk: data could be intercepted, altered in transit, or a system could face unauthorized access attempts. Network security is often built around three core goals known as the **CIA triad**: **Confidentiality** — only authorized parties can view the data; **Integrity** — data isn't altered in transit; **Availability** — the system stays up and usable when needed."
+        }},
+        { "type": "h3", "text": { "uz": "Firewall (o'tovqal)", "en": "Firewalls" } },
+        { "type": "p", "text": {
+          "uz": "**Firewall** — tarmoq trafigini oldindan belgilangan qoidalar asosida kuzatib, ruxsat etilgan yoki taqiqlangan deb belgilaydigan tizim (dastur yoki qurilma). Masalan, firewall \"faqat 80 va 443-portlardagi trafikka ruxsat ber, qolgan hamma narsani bloklang\" kabi qoida bilan sozlanishi mumkin. Firewall — tarmoq bilan tashqi dunyo orasidagi birinchi himoya chizig'i hisoblanadi.",
+          "en": "A **firewall** is a system (software or hardware) that inspects network traffic against a set of predefined rules and decides what's allowed or blocked. For example, a firewall might be configured with a rule like \"only allow traffic on ports 80 and 443, block everything else.\" A firewall is the first line of defense between a network and the outside world."
+        }},
+        { "type": "h3", "text": { "uz": "VPN (Virtual Private Network)", "en": "VPN (Virtual Private Network)" } },
+        { "type": "p", "text": {
+          "uz": "**VPN** — foydalanuvchi qurilmasi va masofaviy server orasida shifrlangan \"tunnel\" yaratadigan texnologiya. VPN ishlatilganda, trafik avval shifrlanadi, keyin VPN serveriga yuboriladi va u yerdan internetga chiqadi. Bu:",
+          "en": "A **VPN** creates an encrypted \"tunnel\" between a user's device and a remote server. When using a VPN, traffic is encrypted first, sent to the VPN server, and only then routed onward to the internet. This:"
+        }},
+        { "type": "ul", "items": [
+          { "uz": "Umumiy (ochiq) Wi-Fi tarmoqlarida trafikni tinglovchilardan himoya qiladi.", "en": "Protects traffic from eavesdroppers on public Wi-Fi networks." },
+          { "uz": "Kompaniya xodimlariga uzoqdan kompaniyaning ichki tarmog'iga xavfsiz ulanish imkonini beradi.", "en": "Lets employees connect securely to a company's internal network from anywhere." },
+          { "uz": "Foydalanuvchining haqiqiy IP manzilini yashiradi (server nuqtai nazaridan VPN serverining IP manzili ko'rinadi).", "en": "Hides the user's real IP address (from the destination's perspective, the VPN server's IP is what's visible)." }
+        ]},
+        { "type": "h3", "text": { "uz": "Uzatishdagi shifrlash (encryption in transit)", "en": "Encryption in transit" } },
+        { "type": "p", "text": {
+          "uz": "Oldingi darsda ko'rganimiz **TLS** — bu \"uzatishdagi shifrlash\"ning eng keng tarqalgan misoli: ma'lumot bir nuqtadan ikkinchisiga yuborilayotganda shifrlanadi, shunda uni yo'lda kim tutib qolsa ham o'qiy olmaydi. Bunga qarama-qarshi tushuncha — **\"saqlashdagi shifrlash\" (encryption at rest)** — ma'lumot diskda saqlanayotganda shifrlangan bo'lishi. Ikkalasi ham to'liq xavfsizlik uchun zarur: biri ma'lumotni yo'lda, ikkinchisi esa turgan joyida himoya qiladi.",
+          "en": "The **TLS** we saw in an earlier lesson is the most common example of \"encryption in transit\": data is encrypted while traveling from one point to another, so that anyone intercepting it along the way cannot read it. The contrasting idea is **encryption at rest** — data being encrypted while stored on disk. Both are needed for full security: one protects data while it moves, the other while it sits still."
+        }},
+        { "type": "h3", "text": { "uz": "Keng tarqalgan hujum turlari (tushunish uchun, tavsifiy)", "en": "Common attack types (descriptive, for understanding only)" } },
+        { "type": "p", "text": {
+          "uz": "Quyidagi tushunchalar — nima ekanligini tushunish uchun berilgan, ular qanday amalga oshirilishi haqida emas:",
+          "en": "The following concepts are described to build understanding of what they are — not how to carry them out:"
+        }},
+        { "type": "ul", "items": [
+          { "uz": "**DDoS (Distributed Denial of Service)** — bir vaqtning o'zida juda ko'p qurilma (odatda zararlangan \"botnet\") maqsadli serverga ulkan miqdorda so'rov yuborib, uni haqiqiy foydalanuvchilarga xizmat ko'rsata olmaydigan holga keltiradi. Himoya: trafikni filtrlash, tarqatilgan yuk balanslash, maxsus DDoS himoya xizmatlari.", "en": "**DDoS (Distributed Denial of Service)** — a huge number of devices (typically a compromised \"botnet\") flood a target server with requests at the same time, overwhelming it so it can no longer serve legitimate users. Defenses: traffic filtering, distributed load balancing, dedicated DDoS-protection services." },
+          { "uz": "**MITM (Man-in-the-Middle)** — hujumchi ikki tomon o'rtasidagi aloqaga \"yashirincha\" kirib, ma'lumotni tinglaydi yoki o'zgartiradi, ikkala tomon ham bundan bexabar qoladi. Himoya: HTTPS/TLS kabi so'nggidan-so'nggigacha shifrlash.", "en": "**MITM (Man-in-the-Middle)** — an attacker secretly inserts themselves into the communication between two parties, eavesdropping on or altering data while both sides remain unaware. Defense: end-to-end encryption such as HTTPS/TLS." },
+          { "uz": "**Fishing (phishing)** — foydalanuvchini ishonchli tashkilot (bank, kompaniya) nomidan soxta xabar yoki sayt orqali maxfiy ma'lumot (parol, karta raqami) berishga aldash. Himoya: xabar manbasini tekshirish, ikki faktorli autentifikatsiya.", "en": "**Phishing** — tricking a user, via a fake message or site posing as a trusted organization (a bank, a company), into giving up secret information (a password, a card number). Defense: verifying the source of messages, two-factor authentication." },
+          { "uz": "**Zararli dastur (malware)** — tizimga ruxsatsiz kirish, ma'lumot o'g'irlash yoki zarar yetkazish uchun mo'ljallangan dastur. Himoya: antivirus, dasturlarni yangilab turish, ishonchsiz manbalardan yuklamaslik.", "en": "**Malware** — software designed to gain unauthorized access, steal data, or cause damage. Defense: antivirus software, keeping software updated, avoiding downloads from untrusted sources." }
+        ]},
+        { "type": "h3", "text": { "uz": "Chuqurlashgan himoya (defense in depth)", "en": "Defense in depth" } },
+        { "type": "p", "text": {
+          "uz": "Xavfsizlikda hech qachon bitta himoya vositasiga tayanib bo'lmaydi. Amaliyotda **ko'p qatlamli himoya** yondashuvi qo'llaniladi: firewall + shifrlash + kuchli autentifikatsiya + muntazam yangilanishlar + xodimlarni o'qitish — har biri boshqa qatlamdagi zaiflikni qoplaydi.",
+          "en": "Security should never rely on a single protective measure. In practice, a **layered defense** approach is used: firewalls + encryption + strong authentication + regular updates + staff training — each layer compensating for weaknesses in the others."
+        }},
+        { "type": "callout", "variant": "warning", "title": { "uz": "Muhim", "en": "Key point" }, "text": {
+          "uz": "Xavfsizlik — bu bir martalik sozlash emas, balki doimiy jarayon. Yangi zaifliklar doimiy topilib turadi, shuning uchun tizimlarni muntazam yangilab, monitoring qilib turish zarur.",
+          "en": "Security is not a one-time setup but an ongoing process. New vulnerabilities are constantly discovered, so systems must be regularly updated and monitored."
+        }}
+      ],
+      "keyTerms": [
+        { "term": { "uz": "CIA triadasi", "en": "CIA triad" }, "definition": { "uz": "Xavfsizlikning uchta asosiy maqsadi: maxfiylik, yaxlitlik va mavjudlik.", "en": "The three core security goals: confidentiality, integrity, and availability." } },
+        { "term": { "uz": "Firewall", "en": "Firewall" }, "definition": { "uz": "Qoidalar asosida tarmoq trafigini ruxsat berish yoki bloklash uchun ishlatiladigan tizim.", "en": "A system that allows or blocks network traffic based on a set of rules." } },
+        { "term": { "uz": "VPN", "en": "VPN" }, "definition": { "uz": "Foydalanuvchi qurilmasi va uzoq server orasida shifrlangan tunnel yaratadigan texnologiya.", "en": "A technology that creates an encrypted tunnel between a user's device and a remote server." } },
+        { "term": { "uz": "Uzatishdagi shifrlash", "en": "Encryption in transit" }, "definition": { "uz": "Ma'lumot bir nuqtadan ikkinchisiga yuborilayotgan payt shifrlanishi.", "en": "Data being encrypted while it travels from one point to another." } },
+        { "term": { "uz": "DDoS", "en": "DDoS" }, "definition": { "uz": "Ko'plab qurilmalar orqali serverni so'rovlar bilan bosib, uni ishlamas holga keltiruvchi hujum turi.", "en": "An attack that overwhelms a server with requests from many devices, making it unavailable." } },
+        { "term": { "uz": "MITM", "en": "MITM" }, "definition": { "uz": "Hujumchi ikki tomon o'rtasidagi aloqaga yashirin kirib, ma'lumotni tinglaydigan yoki o'zgartiradigan hujum turi.", "en": "An attack where the attacker secretly intercepts and possibly alters communication between two parties." } }
+      ],
+      "exercises": [
+        { "prompt": { "uz": "Bank ilovasi CIA triadasining har uchala tarkibiy qismini (Confidentiality, Integrity, Availability) qanday ta'minlashi kerakligini har biri uchun bittadan misol bilan tushuntiring.", "en": "Explain how a banking app should ensure each of the three CIA triad components (Confidentiality, Integrity, Availability), giving one example for each." }, "hint": { "uz": "Masalan, shifrlash qaysi maqsadga xizmat qiladi, zaxira serverlar esa qaysi biriga?", "en": "For instance, which goal does encryption serve, and which does having backup servers serve?" } },
+        { "prompt": { "uz": "Ochiq (parolsiz) kafe Wi-Fi tarmog'idan foydalanayotganda VPN yoqilmagan bo'lsa, qanday xavflar yuzaga kelishi mumkin? Kamida ikkita xavfni tasvirlang.", "en": "What risks arise when using an open (password-free) café Wi-Fi network without a VPN enabled? Describe at least two risks." } },
+        { "prompt": { "uz": "\"Firewall + antivirus yetarli, boshqa hech narsa kerak emas\" degan fikrga qo'shilasizmi? \"Defense in depth\" tushunchasidan foydalanib javob bering.", "en": "Do you agree with the statement \"a firewall plus antivirus is enough, nothing else is needed\"? Answer using the concept of \"defense in depth.\"" } }
+      ],
+      "quiz": [
+        {
+          "q": { "uz": "CIA triadasidagi \"I\" harfi nimani anglatadi?", "en": "What does the \"I\" in the CIA triad stand for?" },
+          "options": [
+            { "uz": "Internet", "en": "Internet" },
+            { "uz": "Yaxlitlik (Integrity)", "en": "Integrity" },
+            { "uz": "Identifikatsiya", "en": "Identification" },
+            { "uz": "Interfeys", "en": "Interface" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "CIA triadasi Confidentiality (maxfiylik), Integrity (yaxlitlik) va Availability (mavjudlik)dan tashkil topadi.", "en": "The CIA triad stands for Confidentiality, Integrity, and Availability." }
+        },
+        {
+          "q": { "uz": "Firewallning asosiy vazifasi nima?", "en": "What is the main job of a firewall?" },
+          "options": [
+            { "uz": "Domen nomlarini IP manzillarga aylantirish", "en": "Translating domain names to IP addresses" },
+            { "uz": "Belgilangan qoidalar asosida tarmoq trafigini ruxsat berish yoki bloklash", "en": "Allowing or blocking network traffic based on defined rules" },
+            { "uz": "Fayllarni siqish", "en": "Compressing files" },
+            { "uz": "Veb-sahifalarni render qilish", "en": "Rendering web pages" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "Firewall oldindan belgilangan qoidalar (masalan, faqat ma'lum portlarga ruxsat berish) asosida kirish/chiqish trafigini nazorat qiladi.", "en": "A firewall inspects inbound/outbound traffic against predefined rules (e.g., allowing only certain ports) to decide what passes through." }
+        },
+        {
+          "q": { "uz": "MITM hujumidan himoyalanishning asosiy vositasi qaysi?", "en": "What is the primary defense against a MITM attack?" },
+          "options": [
+            { "uz": "Tezroq internet ulanishi", "en": "A faster internet connection" },
+            { "uz": "So'nggidan-so'nggigacha shifrlash (masalan, HTTPS/TLS)", "en": "End-to-end encryption (e.g., HTTPS/TLS)" },
+            { "uz": "Ko'proq RAM o'rnatish", "en": "Installing more RAM" },
+            { "uz": "IP manzilni o'zgartirish", "en": "Changing the IP address" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "HTTPS/TLS kabi so'nggidan-so'nggigacha shifrlash trafikni hatto tutib olingan taqdirda ham o'qib bo'lmaydigan qiladi, bu esa MITM hujumining samarasini yo'qqa chiqaradi.", "en": "End-to-end encryption like HTTPS/TLS makes intercepted traffic unreadable, neutralizing the effectiveness of a MITM attack." }
+        },
+        {
+          "q": { "uz": "\"Defense in depth\" (chuqurlashgan himoya) tamoyili nimani anglatadi?", "en": "What does the \"defense in depth\" principle mean?" },
+          "options": [
+            { "uz": "Faqat bitta, eng kuchli himoya vositasiga tayanish", "en": "Relying on only one, the strongest, protective measure" },
+            { "uz": "Bir nechta himoya qatlamini birgalikda qo'llash, har biri boshqasining kamchiligini qoplaydi", "en": "Using multiple layers of defense together, each compensating for the others' weaknesses" },
+            { "uz": "Xavfsizlik dasturini faqat bir marta o'rnatish", "en": "Installing security software only once" },
+            { "uz": "Faqat parol uzunligini oshirish", "en": "Only increasing password length" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "Defense in depth — firewall, shifrlash, autentifikatsiya, yangilanishlar va o'qitish kabi bir nechta himoya qatlamini birga qo'llash orqali bitta qatlam ishlamay qolsa ham tizim himoyalangan qolishini ta'minlaydi.", "en": "Defense in depth combines multiple layers — firewalls, encryption, authentication, updates, and training — so that if one layer fails, the system remains protected by the others." }
+        }
+      ]
+    },
+
+    {
+      "id": "networks-07-sockets",
+      "title": { "uz": "Soketlar va soket dasturlash asoslari", "en": "Sockets and Socket Programming Basics" },
+      "summary": {
+        "uz": "Soket nima ekanini, TCP server va klient uchun soket hayot siklini, oqim (stream) va datagramma soketlari orasidagi farqni, hamda klient-server o'zaro aloqasining ketma-ket diagrammasini ko'rib chiqamiz.",
+        "en": "What a socket is, the socket lifecycle for a TCP server and client, the difference between stream and datagram sockets, and a sequence diagram of client-server interaction."
+      },
+      "blocks": [
+        { "type": "p", "text": {
+          "uz": "Oldingi darsda biz TCP va UDP protokollarining transport qatlamida qanday ishlashini ko'rdik, ammo dastur darajasida — ya'ni siz yozadigan kod ichida — bu protokollar bilan qanday \"gaplashish\" mumkin? Bu savolga javob **soket (socket)** tushunchasidir. Soket — bu tarmoq orqali aloqa qilish uchun ishlatiladigan **yakuniy nuqta (endpoint)** bo'lib, u ikkita narsa bilan aniqlanadi: **IP manzil** (qaysi qurilma) va **port raqami** (qaysi qurilmadagi qaysi dastur). Operatsion tizim soketni deyarli faylga o'xshash obyekt sifatida taqdim etadi — unga yozish (send) va undan o'qish (recv) mumkin, xuddi fayl bilan ishlagandek.",
+          "en": "In the previous lesson we saw how TCP and UDP behave at the transport layer, but how do you actually \"talk\" to those protocols from inside the code you write? The answer is the **socket**. A socket is an **endpoint** for network communication, identified by two things: an **IP address** (which device) and a **port number** (which program on that device). The operating system exposes a socket as an object that behaves almost like a file — you can write to it (`send`) and read from it (`recv`), much like working with a file."
+        }},
+        { "type": "callout", "variant": "note", "title": { "uz": "Soket vs port", "en": "Socket vs. port" }, "text": {
+          "uz": "Port — bu shunchaki raqam (masalan, 443). Soket esa — shu portni operatsion tizim darajasida ishlatishga imkon beruvchi dasturiy obyekt: u protokol turini (TCP/UDP), lokal manzil-port juftligini va (ulangan bo'lsa) masofadagi manzil-port juftligini o'zida saqlaydi.",
+          "en": "A port is just a number (e.g., 443). A socket is the software object that lets your program actually use that port at the OS level: it tracks the protocol type (TCP/UDP), the local address-port pair, and (once connected) the remote address-port pair."
+        }},
+        { "type": "h3", "text": { "uz": "TCP serverning soket hayot sikli", "en": "The TCP server socket lifecycle" } },
+        { "type": "p", "text": {
+          "uz": "Har qanday TCP serveri (masalan, veb-server) mijozlarni kutib olishdan oldin bir necha aniq qadamni bajaradi. Bu qadamlar deyarli barcha dasturlash tillarida (C, Python, Java, Go) bir xil nom va tartibda uchraydi:",
+          "en": "Every TCP server (like a web server) goes through a precise set of steps before it can accept clients. These steps appear under nearly identical names and order across languages (C, Python, Java, Go):"
+        }},
+        { "type": "code", "code": "TCP SERVER: soket hayot sikli (psevdokod)\n\n1. sock = socket(AF_INET, SOCK_STREAM)\n   // yangi TCP soket yaratiladi (hali manzilga bog'lanmagan)\n\n2. bind(sock, local_ip, local_port)\n   // soketni aniq IP + port juftligiga \"biriktirish\"\n   // masalan: bind(sock, \"0.0.0.0\", 8080)\n\n3. listen(sock, backlog=128)\n   // soketni \"tinglash\" holatiga o'tkazish;\n   // backlog -- navbatda kuta oladigan ulanishlar soni\n\n4. while server_running:\n       client_sock, client_addr = accept(sock)\n       // yangi kiruvchi ulanishni qabul qilish (bloklovchi chaqiruv);\n       // har bir mijoz uchun ALOHIDA yangi soket (client_sock) yaratiladi\n\n       data = recv(client_sock, buffer_size)\n       // mijozdan ma'lumot o'qish\n\n       send(client_sock, response)\n       // mijozga javob yuborish\n\n       close(client_sock)\n       // shu mijoz bilan ulanishni yopish (server esa tinglashda qoladi)\n\n5. close(sock)\n   // server butunlay to'xtaganda asosiy tinglovchi soket yopiladi" },
+        { "type": "callout", "variant": "tip", "title": { "uz": "Nega ikkita soket?", "en": "Why two sockets?" }, "text": {
+          "uz": "Diqqat qiling: `accept()` chaqirilganda **yangi** soket (`client_sock`) qaytariladi, asosiy tinglovchi soket (`sock`) esa yopilmaydi va yangi mijozlarni kutishda davom etadi. Bu server bir vaqtning o'zida ko'plab mijozlarga xizmat ko'rsatishiga imkon beradi: har bir mijoz o'zining shaxsiy soketiga ega bo'ladi, tinglovchi soket esa faqat \"eshik\" vazifasini bajaradi.",
+          "en": "Notice that `accept()` returns a **new** socket (`client_sock`), while the original listening socket (`sock`) stays open and keeps waiting for new clients. This is what lets a server handle many clients at once: each client gets its own dedicated socket, while the listening socket only ever acts as the \"front door.\""
+        }},
+        { "type": "h3", "text": { "uz": "TCP klientning soket hayot sikli", "en": "The TCP client socket lifecycle" } },
+        { "type": "p", "text": {
+          "uz": "Klient tomoni ancha soddaroq — unga tinglash yoki qabul qilish shart emas, u faqat ma'lum bir manzilga ulanadi:",
+          "en": "The client side is much simpler — it never needs to listen or accept, it simply connects to a known address:"
+        }},
+        { "type": "code", "code": "TCP CLIENT: soket hayot sikli (psevdokod)\n\n1. sock = socket(AF_INET, SOCK_STREAM)\n   // yangi TCP soket yaratiladi\n\n2. connect(sock, server_ip, server_port)\n   // serverga ulanishga urinish -- bu yerda\n   // uch bosqichli qo'l siqishuv (SYN / SYN-ACK / ACK) sodir bo'ladi\n\n3. send(sock, request)\n   // serverga so'rov yuborish\n\n4. data = recv(sock, buffer_size)\n   // serverdan javobni o'qish\n\n5. close(sock)\n   // ulanishni yopish (FIN almashinuvi orqali)" },
+        { "type": "h3", "text": { "uz": "Klient-server soket almashinuvining ketma-ket diagrammasi", "en": "Sequence diagram of a client-server socket exchange" } },
+        { "type": "p", "text": {
+          "uz": "Ikkala tomonning chaqiruvlarini yonma-yon qo'ysak, quyidagi manzara hosil bo'ladi:",
+          "en": "Placing both sides' calls side by side produces the following picture:"
+        }},
+        { "type": "code", "code": "  KLIENT                                   SERVER\n                                          socket()\n                                          bind(0.0.0.0:8080)\n                                          listen()\n                                             |\n                                        [ accept() da bloklanadi ]\n  socket()                                   |\n  connect(server_ip:8080) -------- SYN ----->|\n                          <----- SYN-ACK -----|  accept() qaytadi,\n                          -------- ACK ------>|  client_sock yaratiladi\n                                             |\n  send(\"GET /data\") ------- ma'lumot ------->|\n                                             |  recv(client_sock)\n                                             |  ... so'rovni qayta ishlash ...\n                          <---- ma'lumot -----|  send(client_sock, javob)\n  recv() -- javobni o'qiydi                   |\n                                             |\n  close() ---------------- FIN ------------->|\n                          <------- ACK -------|\n                          <------- FIN -------|  close(client_sock)\n  ------------------------ ACK -------------->|\n\n  (server esa listen() holatida qolib, keyingi mijozni kutadi)" },
+        { "type": "h3", "text": { "uz": "Oqim soketi (stream) va datagramma soketi (datagram)", "en": "Stream sockets vs. datagram sockets" } },
+        { "type": "p", "text": {
+          "uz": "Soket yaratilganda uning **turi** ko'rsatiladi, va bu tur ostidagi transport protokolini belgilaydi:",
+          "en": "When a socket is created, its **type** is specified, and this determines the underlying transport protocol:"
+        }},
+        { "type": "ul", "items": [
+          { "uz": "**Oqim soketi (`SOCK_STREAM`)** — TCP ustida ishlaydi. Ulanishga asoslangan: avval `connect`/`accept` orqali \"aloqa\" o'rnatiladi, so'ng ma'lumot ikki tomon orasida uzluksiz **bayt oqimi** sifatida uzatiladi — chegaralar (bitta `send` qayerda tugab, ikkinchisi qayerdan boshlanishi) saqlanmaydi, tartib va yetkazib berish esa kafolatlanadi.", "en": "**Stream socket (`SOCK_STREAM`)** — runs over TCP. Connection-oriented: a connection is first established via `connect`/`accept`, after which data flows between the two sides as a continuous **byte stream** — message boundaries (where one `send` ends and another begins) are not preserved, but ordering and delivery are guaranteed." },
+          { "uz": "**Datagramma soketi (`SOCK_DGRAM`)** — UDP ustida ishlaydi. Ulanishsiz: `connect` shart emas, har bir `sendto()` chaqiruvi mustaqil **datagramma** (alohida paket) sifatida, har safar manzil ko'rsatilgan holda yuboriladi. Xabar chegaralari saqlanadi (bitta `recvfrom()` aynan bitta yuborilgan datagrammani qaytaradi), ammo yetkazib berish yoki tartib kafolatlanmaydi.", "en": "**Datagram socket (`SOCK_DGRAM`)** — runs over UDP. Connectionless: no `connect` is required, and each `sendto()` call sends an independent **datagram** (a discrete packet), with the destination specified every time. Message boundaries are preserved (one `recvfrom()` returns exactly one sent datagram), but delivery and ordering are not guaranteed." }
+        ]},
+        { "type": "table", "headers": { "uz": ["Xususiyat", "Oqim soketi (SOCK_STREAM)", "Datagramma soketi (SOCK_DGRAM)"], "en": ["Feature", "Stream socket (SOCK_STREAM)", "Datagram socket (SOCK_DGRAM)"] }, "rows": [
+          { "uz": ["Asosidagi protokol", "TCP", "UDP"], "en": ["Underlying protocol", "TCP", "UDP"] },
+          { "uz": ["Ulanish", "connect/accept talab qiladi", "connect shart emas"], "en": ["Connection", "Requires connect/accept", "No connect needed"] },
+          { "uz": ["Xabar chegarasi", "Saqlanmaydi (baytlar oqimi)", "Saqlanadi (har bir datagramma alohida)"], "en": ["Message boundaries", "Not preserved (byte stream)", "Preserved (each datagram separate)"] },
+          { "uz": ["Yetkazib berish kafolati", "Bor", "Yo'q"], "en": ["Delivery guarantee", "Yes", "No"] },
+          { "uz": ["Tipik chaqiruvlar", "send/recv", "sendto/recvfrom"], "en": ["Typical calls", "send/recv", "sendto/recvfrom"] }
+        ]},
+        { "type": "callout", "variant": "warning", "title": { "uz": "Keng tarqalgan xato", "en": "A common mistake" }, "text": {
+          "uz": "Oqim soketida `recv()` bitta `send()` chaqiruviga to'g'ri keladigan hajmni qaytarishi shart emas — u kelgan baytlarning istalgan qismini qaytarishi mumkin (masalan, ikkita kichik xabar bitta `recv()` da birlashib kelishi yoki bitta katta xabar bir necha `recv()` ga bo'linib kelishi mumkin). Shu sababli, dastur darajasida ko'pincha xabar chegaralarini o'zi belgilash kerak bo'ladi (masalan, xabar oldidan uning uzunligini yuborish yoki maxsus ajratuvchi belgidan foydalanish).",
+          "en": "On a stream socket, `recv()` is not guaranteed to return exactly what a single `send()` sent — it may return any chunk of the arrived bytes (two small messages might arrive merged into one `recv()`, or one large message might be split across several `recv()` calls). Because of this, applications often need to define their own message boundaries (e.g., sending a length prefix before each message, or using a delimiter character)."
+        }}
+      ],
+      "keyTerms": [
+        { "term": { "uz": "Soket (socket)", "en": "Socket" }, "definition": { "uz": "IP manzil va port juftligi bilan aniqlanadigan, tarmoq orqali aloqa qilish uchun ishlatiladigan dasturiy yakuniy nuqta.", "en": "A software endpoint for network communication, identified by an IP address and port pair." } },
+        { "term": { "uz": "bind / listen / accept", "en": "bind / listen / accept" }, "definition": { "uz": "TCP serverining soketni manzilga biriktirish, tinglash holatiga o'tkazish va kiruvchi ulanishlarni qabul qilish uchun ishlatadigan uch asosiy chaqiruvi.", "en": "The three core calls a TCP server uses to attach a socket to an address, put it in a listening state, and accept incoming connections." } },
+        { "term": { "uz": "connect", "en": "connect" }, "definition": { "uz": "Klient tomonidan serverga ulanish o'rnatish uchun ishlatiladigan chaqiruv; TCP holatida uch bosqichli qo'l siqishuvni ishga tushiradi.", "en": "The call a client uses to establish a connection to a server; for TCP it triggers the three-way handshake." } },
+        { "term": { "uz": "Oqim soketi (stream socket)", "en": "Stream socket" }, "definition": { "uz": "TCP ustida ishlaydigan, ulanishga asoslangan, xabar chegaralarini saqlamaydigan soket turi.", "en": "A connection-oriented socket type running over TCP that does not preserve message boundaries." } },
+        { "term": { "uz": "Datagramma soketi (datagram socket)", "en": "Datagram socket" }, "definition": { "uz": "UDP ustida ishlaydigan, ulanishsiz, har bir xabarni alohida paket sifatida yuboradigan soket turi.", "en": "A connectionless socket type running over UDP that sends each message as an independent packet." } },
+        { "term": { "uz": "Backlog", "en": "Backlog" }, "definition": { "uz": "`listen()` chaqiruvida ko'rsatiladigan, hali `accept()` qilinmagan kiruvchi ulanishlar navbatining maksimal uzunligi.", "en": "The maximum length of the queue of incoming connections that have not yet been accepted, specified in the `listen()` call." } }
+      ],
+      "exercises": [
+        { "prompt": { "uz": "TCP serverining to'liq soket hayot siklini (`socket -> bind -> listen -> accept -> recv/send -> close`) o'z so'zlaringiz bilan, har bir qadamda nima sodir bo'lishini tushuntirib yozing.", "en": "Write out the full TCP server socket lifecycle (`socket -> bind -> listen -> accept -> recv/send -> close`) in your own words, explaining what happens at each step." }, "hint": { "uz": "Darsdagi psevdokodga qayting va har bir qatorni oddiy tilga o'giring.", "en": "Revisit the pseudocode in this lesson and translate each line into plain language." } },
+        { "prompt": { "uz": "Nega TCP serverida `accept()` chaqirilganda asosiy tinglovchi soket emas, balki YANGI soket qaytariladi? Agar shunday bo'lmaganida nima muammo yuzaga kelardi?", "en": "Why does `accept()` on a TCP server return a NEW socket rather than reusing the original listening socket? What problem would arise if it didn't?" }, "hint": { "uz": "Bitta vaqtda bir nechta mijozga xizmat ko'rsatish kerakligini eslang.", "en": "Recall the need to serve multiple clients at the same time." } },
+        { "prompt": { "uz": "Oddiy chat dasturi uchun qaysi soket turini (stream yoki datagram) tanlagan bo'lardingiz va nega? Fayl uzatish dasturi uchun-chi?", "en": "For a simple chat application, which socket type (stream or datagram) would you choose, and why? What about a file-transfer program?" } }
+      ],
+      "quiz": [
+        {
+          "q": { "uz": "Soket nima bilan aniqlanadi?", "en": "What identifies a socket?" },
+          "options": [
+            { "uz": "Faqat IP manzil bilan", "en": "Only an IP address" },
+            { "uz": "IP manzil va port raqami juftligi bilan", "en": "A pair of IP address and port number" },
+            { "uz": "Faqat port raqami bilan", "en": "Only a port number" },
+            { "uz": "Domen nomi bilan", "en": "A domain name" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "Soket tarmoq aloqasining yakuniy nuqtasi bo'lib, u aynan IP manzil va port raqami juftligi orqali aniqlanadi.", "en": "A socket is an endpoint of network communication, and it is identified precisely by the pair of IP address and port number." }
+        },
+        {
+          "q": { "uz": "TCP server uchun soket hayot siklidagi to'g'ri tartib qaysi?", "en": "What is the correct order of the socket lifecycle for a TCP server?" },
+          "options": [
+            { "uz": "connect -> send -> recv -> close", "en": "connect -> send -> recv -> close" },
+            { "uz": "socket -> bind -> listen -> accept -> recv/send -> close", "en": "socket -> bind -> listen -> accept -> recv/send -> close" },
+            { "uz": "bind -> socket -> accept -> listen -> close", "en": "bind -> socket -> accept -> listen -> close" },
+            { "uz": "listen -> bind -> socket -> connect -> close", "en": "listen -> bind -> socket -> connect -> close" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "Server avval soket yaratadi, uni manzilga bog'laydi (bind), tinglash holatiga o'tkazadi (listen), so'ng mijozlarni qabul qiladi (accept) va ma'lumot almashadi.", "en": "A server first creates a socket, binds it to an address, puts it into listening mode, then accepts clients and exchanges data." }
+        },
+        {
+          "q": { "uz": "Oqim soketi (SOCK_STREAM) bilan datagramma soketi (SOCK_DGRAM) o'rtasidagi asosiy farq nima?", "en": "What is the key difference between a stream socket (SOCK_STREAM) and a datagram socket (SOCK_DGRAM)?" },
+          "options": [
+            { "uz": "Oqim soketi UDP ustida, datagramma soketi TCP ustida ishlaydi", "en": "Stream sockets run over UDP, datagram sockets run over TCP" },
+            { "uz": "Oqim soketi TCP ustida ulanishga asoslangan ishlaydi, datagramma soketi UDP ustida ulanishsiz ishlaydi", "en": "Stream sockets run connection-oriented over TCP, datagram sockets run connectionless over UDP" },
+            { "uz": "Ular bir xil protokol ustida ishlaydi, faqat nomi farq qiladi", "en": "They run over the same protocol and only differ in name" },
+            { "uz": "Datagramma soketi har doim tezroq va ishonchliroq", "en": "Datagram sockets are always faster and more reliable" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "SOCK_STREAM TCP ustida ishlaydigan ulanishga asoslangan soket bo'lib, tartib va yetkazib berishni kafolatlaydi; SOCK_DGRAM esa UDP ustida ishlaydigan ulanishsiz soket bo'lib, hech qanday kafolat bermaydi.", "en": "SOCK_STREAM is a connection-oriented socket over TCP that guarantees order and delivery; SOCK_DGRAM is a connectionless socket over UDP that provides no such guarantees." }
+        },
+        {
+          "q": { "uz": "TCP serverida `accept()` chaqirilgach nima sodir bo'ladi?", "en": "What happens once `accept()` is called on a TCP server?" },
+          "options": [
+            { "uz": "Asosiy tinglovchi soket yopiladi", "en": "The main listening socket is closed" },
+            { "uz": "Shu mijoz bilan ishlash uchun yangi soket qaytariladi, tinglovchi soket esa ishlashda davom etadi", "en": "A new socket is returned for that client, while the listening socket keeps running" },
+            { "uz": "Server avtomatik ravishda o'chadi", "en": "The server automatically shuts down" },
+            { "uz": "Mijoz bilan UDP ulanishi o'rnatiladi", "en": "A UDP connection is established with the client" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "accept() shu mijoz bilan alohida muloqot qilish uchun yangi soket qaytaradi, asosiy tinglovchi soket esa yopilmasdan yangi mijozlarni kutishda davom etadi.", "en": "accept() returns a new socket dedicated to that client, while the original listening socket remains open and keeps waiting for further clients." }
+        }
+      ]
+    }
+  ]
+}

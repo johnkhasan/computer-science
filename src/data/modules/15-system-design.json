@@ -1,0 +1,642 @@
+{
+  "id": "system-design",
+  "order": 9.5,
+  "icon": "🏗️",
+  "title": { "uz": "Tizim dizayni", "en": "System Design" },
+  "description": {
+    "uz": "Millionlab foydalanuvchiga xizmat ko'rsatadigan tizimlarni qanday loyihalash mumkinligini — masshtablash, keshlash, xabar navbatlari, API arxitekturalari va bulut dizayn naqshlarini — o'rganamiz.",
+    "en": "Learn how to design systems that serve millions of users — scaling, caching, message queues, API architectures, and cloud design patterns that make distributed systems reliable."
+  },
+  "lessons": [
+    {
+      "id": "system-design-01-scaling-load-balancing",
+      "title": { "uz": "Masshtablash, yuklamani muvozanatlash va klasterlash", "en": "Scaling, Load Balancing, and Clustering" },
+      "summary": {
+        "uz": "Gorizontal va vertikal masshtablash o'rtasidagi kelishuvlarni, load balancer nima qilishini va klaster nima ekanini o'rganamiz.",
+        "en": "We explore the trade-offs between horizontal and vertical scaling, what a load balancer actually does, and what a cluster is."
+      },
+      "blocks": [
+        { "type": "p", "text": {
+          "uz": "Ilovangiz 10 ta foydalanuvchi bilan mukammal ishlaydi. Lekin 10 million foydalanuvchi kelganida nima bo'ladi? **Masshtablash (scaling)** — tizimning ko'proq yuklamani (trafik, ma'lumot, hisoblash) qo'shimcha nosozliksiz ko'tara olish qobiliyatini oshirish jarayonidir. Bu tizim dizaynining eng markaziy muammosi hisoblanadi: bitta server hech qachon abadiy yetarli bo'lmaydi.",
+          "en": "Your app works flawlessly with 10 users. But what happens when 10 million show up? **Scaling** is the process of increasing a system's ability to handle more load — traffic, data, computation — without falling over. It's the central problem of system design: a single server is never enough forever."
+        }},
+        { "type": "h3", "text": { "uz": "Vertikal vs gorizontal masshtablash", "en": "Vertical vs horizontal scaling" } },
+        { "type": "p", "text": {
+          "uz": "Yuklamani ko'tarish uchun ikkita asosiy strategiya bor:",
+          "en": "There are two fundamental strategies for handling more load:"
+        }},
+        { "type": "ul", "items": [
+          { "uz": "**Vertikal masshtablash (scale up)** — mavjud serverga ko'proq resurs qo'shish: kuchliroq protsessor, ko'proq RAM, tezroq disk. Bitta mashinani \"kattalashtirasiz\".", "en": "**Vertical scaling (scale up)** — adding more resources to an existing server: a stronger CPU, more RAM, faster disk. You make a single machine \"bigger\"." },
+          { "uz": "**Gorizontal masshtablash (scale out)** — yangi serverlar qo'shish va yuklamani ular orasida taqsimlash. Bitta katta mashina o'rniga ko'plab o'rtacha mashinalar ishlatiladi.", "en": "**Horizontal scaling (scale out)** — adding more servers and spreading the load across them. Instead of one big machine, you use many ordinary ones." }
+        ]},
+        { "type": "table", "headers": { "uz": ["Jihat", "Vertikal (scale up)", "Gorizontal (scale out)"], "en": ["Aspect", "Vertical (scale up)", "Horizontal (scale out)"] }, "rows": [
+          { "uz": ["Amalga oshirish", "Oddiy — server komponentlarini yangilash", "Murakkabroq — trafikni taqsimlash kerak"], "en": ["Implementation", "Simple — upgrade server components", "More complex — traffic must be distributed"] },
+          { "uz": ["Chegara", "Fizik chegara bor (bitta mashinaning maksimal RAM/CPU)", "Deyarli cheksiz — server qo'sha beraverasiz"], "en": ["Limit", "Hits a physical ceiling (max RAM/CPU per machine)", "Nearly unlimited — you can keep adding servers"] },
+          { "uz": ["Nosozlikka chidamlilik", "Yagona nosozlik nuqtasi (single point of failure)", "Bitta server o'chsa ham tizim ishlayveradi"], "en": ["Fault tolerance", "Single point of failure", "System keeps working even if one server dies"] },
+          { "uz": ["Narx", "Kichik miqyosda arzonroq, lekin cho'qqiga yetganda keskin qimmatlashadi", "Ko'plab oddiy serverlar bilan ko'pincha uzoq muddatda tejamliroq"], "en": ["Cost", "Cheaper at small scale, but gets sharply expensive near the ceiling", "Often more cost-effective long-term with many commodity servers"] }
+        ]},
+        { "type": "h3", "text": { "uz": "Load balancer nima qiladi?", "en": "What does a load balancer do?" } },
+        { "type": "p", "text": {
+          "uz": "Gorizontal masshtablashda muammo tug'iladi: foydalanuvchi so'rovi qaysi serverga borishi kerak? Bu savolga **load balancer (yuklamani muvozanatlovchi)** javob beradi — u kiruvchi so'rovlarni bir nechta backend serverlar orasida taqsimlaydigan komponent. U odatda mijoz va server klasteri orasida joylashadi, shuning uchun mijoz uchun qancha server borligi umuman ko'rinmaydi.",
+          "en": "Horizontal scaling raises a question: which server should handle a given request? That's the job of a **load balancer** — a component that distributes incoming requests across multiple backend servers. It typically sits between the client and the server cluster, so the client never even knows how many servers exist."
+        }},
+        { "type": "code", "code": "                         +------------------+\n                         |   Load Balancer  |\n  Client requests  ----> |  (round-robin,   |\n                         |  health checks)  |\n                         +--------+---------+\n                                  |\n                +-----------------+-----------------+\n                |                 |                 |\n           +----v----+      +----v----+      +----v----+\n           | Server 1 |     | Server 2 |     | Server 3 |\n           +---------+      +---------+      +---------+" },
+        { "type": "h3", "text": { "uz": "Load balancing algoritmlari", "en": "Load balancing algorithms" } },
+        { "type": "ul", "items": [
+          { "uz": "**Round-robin** — so'rovlar serverlar orasida ketma-ket, navbat bilan taqsimlanadi (1, 2, 3, 1, 2, 3, ...). Oddiy, lekin barcha serverlar bir xil kuchga ega deb hisoblaydi.", "en": "**Round-robin** — requests are handed out to servers in a repeating sequence (1, 2, 3, 1, 2, 3, ...). Simple, but assumes every server has equal capacity." },
+          { "uz": "**Least connections** — hozirda eng kam faol ulanishga ega serverga so'rov yuboriladi. Uzoq davom etadigan so'rovlar bo'lganda round-robin dan adolatliroq.", "en": "**Least connections** — the request goes to whichever server currently has the fewest active connections. Fairer than round-robin when requests vary in duration." },
+          { "uz": "**IP hash** — mijozning IP manzili asosida hash hisoblanadi va shu mijoz doim bir xil serverga yo'naltiriladi (\"sticky\" xulq-atvor uchun foydali).", "en": "**IP hash** — a hash of the client's IP determines the server, so the same client is consistently routed to the same server (useful for \"sticky\" behavior)." },
+          { "uz": "**Weighted round-robin** — har bir serverga \"og'irlik\" beriladi (masalan, kuchliroq server ko'proq so'rov oladi) — bir xil bo'lmagan server quvvatlarida foydali.", "en": "**Weighted round-robin** — each server gets a \"weight\" (a more powerful server receives more requests) — useful when server capacities differ." }
+        ]},
+        { "type": "callout", "variant": "tip", "title": { "uz": "Health checks", "en": "Health checks" }, "text": {
+          "uz": "Load balancer doimiy ravishda har bir serverga \"tirikmisan?\" so'rovlarini (health check) yuboradi. Agar server javob bermasa, u vaqtincha ro'yxatdan chiqariladi va trafik faqat sog'lom serverlarga yo'naltiriladi — bu tizimning nosozlikka chidamliligini ta'minlaydi.",
+          "en": "A load balancer continuously sends \"are you alive?\" probes (health checks) to each server. If one stops responding, it's temporarily pulled out of rotation, and traffic goes only to healthy servers — this is what makes the system fault-tolerant."
+        }},
+        { "type": "h3", "text": { "uz": "Klaster nima?", "en": "What is a cluster?" } },
+        { "type": "p", "text": {
+          "uz": "**Klaster (cluster)** — bir xil vazifani bajaruvchi va tashqaridan yagona tizim sifatida ko'rinadigan, o'zaro bog'langan serverlar guruhi. Load balancer + bir nechta backend server birgalikda klasterni tashkil qiladi. Klasterlashning maqsadi ikki tomonlama: **masshtablash** (ko'proq yuklamani ko'tarish) va **yuqori mavjudlik** (high availability) — bitta tugun (node) ishdan chiqsa ham, boshqalari xizmat ko'rsatishda davom etadi.",
+          "en": "A **cluster** is a group of interconnected servers that perform the same job and appear as a single system from the outside. A load balancer plus several backend servers together form a cluster. Clustering serves two goals: **scalability** (handling more load) and **high availability** — if one node fails, the others keep serving traffic."
+        }}
+      ],
+      "keyTerms": [
+        { "term": { "uz": "Gorizontal masshtablash", "en": "Horizontal scaling" }, "definition": { "uz": "Yuklamani ko'tarish uchun ko'proq server qo'shish strategiyasi.", "en": "The strategy of adding more servers to handle increased load." } },
+        { "term": { "uz": "Vertikal masshtablash", "en": "Vertical scaling" }, "definition": { "uz": "Mavjud serverga ko'proq resurs (CPU, RAM) qo'shish strategiyasi.", "en": "The strategy of adding more resources (CPU, RAM) to an existing server." } },
+        { "term": { "uz": "Load balancer", "en": "Load balancer" }, "definition": { "uz": "Kiruvchi so'rovlarni bir nechta backend server orasida taqsimlovchi komponent.", "en": "A component that distributes incoming requests across multiple backend servers." } },
+        { "term": { "uz": "Klaster", "en": "Cluster" }, "definition": { "uz": "Yagona tizim sifatida ishlaydigan, o'zaro bog'langan serverlar guruhi.", "en": "A group of interconnected servers that operate as a single logical system." } },
+        { "term": { "uz": "Health check", "en": "Health check" }, "definition": { "uz": "Load balancer tomonidan serverning ishlayotganini tekshirish uchun yuboriladigan davriy so'rov.", "en": "A periodic probe a load balancer sends to check whether a server is still alive and responsive." } },
+        { "term": { "uz": "Yuqori mavjudlik (HA)", "en": "High availability (HA)" }, "definition": { "uz": "Tizimning bitta komponent ishdan chiqqanida ham ishlab turishini ta'minlovchi xususiyat.", "en": "The property of a system continuing to operate even when one component fails." } }
+      ],
+      "exercises": [
+        { "prompt": { "uz": "E-tijorat saytini o'ylab ko'ring: Black Friday kunida trafik 100 baravar oshadi. Vertikal va gorizontal masshtablashdan qaysi biri to'g'riroq yechim bo'lishi mumkin va nima uchun?", "en": "Consider an e-commerce site: on Black Friday, traffic spikes 100x. Which scaling approach — vertical or horizontal — is the better fit, and why?" }, "hint": { "uz": "Fizik chegaralar va nosozlikka chidamlilikni eslang.", "en": "Think about physical limits and fault tolerance." } },
+        { "prompt": { "uz": "3 ta serverga ega tizimda round-robin va least-connections algoritmlari qanday holatlarda turlicha natija berishini misol bilan tushuntiring.", "en": "For a system with 3 servers, give an example scenario where round-robin and least-connections would route requests differently." } }
+      ],
+      "quiz": [
+        {
+          "q": { "uz": "Gorizontal masshtablashning vertikal masshtablashdan asosiy afzalligi nima?", "en": "What is the main advantage of horizontal scaling over vertical scaling?" },
+          "options": [
+            { "uz": "U har doim arzonroq", "en": "It is always cheaper" },
+            { "uz": "Fizik chegarasi yo'q va nosozlikka chidamliroq", "en": "It has no hard physical ceiling and is more fault-tolerant" },
+            { "uz": "Uni sozlash oddiyroq", "en": "It is simpler to configure" },
+            { "uz": "Load balancer talab qilmaydi", "en": "It requires no load balancer" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "Gorizontal masshtablashda cheksiz ko'proq server qo'shish mumkin va bitta server o'chsa ham qolganlar ishlashda davom etadi; vertikalda esa bitta mashinaning fizik chegarasi bor.", "en": "Horizontal scaling lets you keep adding servers indefinitely, and losing one server doesn't take the system down; vertical scaling is capped by a single machine's physical limits." }
+        },
+        {
+          "q": { "uz": "Least-connections algoritmi qaysi holatda round-robin dan ko'ra adolatliroq taqsimot beradi?", "en": "In which scenario does least-connections give a fairer distribution than round-robin?" },
+          "options": [
+            { "uz": "So'rovlarning bajarilish vaqti juda xilma-xil bo'lganda", "en": "When requests vary widely in how long they take to process" },
+            { "uz": "Barcha so'rovlar bir xil vaqt olganda", "en": "When all requests take exactly the same time" },
+            { "uz": "Faqat bitta server bo'lganda", "en": "When there is only a single server" },
+            { "uz": "Health check o'chirilganda", "en": "When health checks are disabled" }
+          ],
+          "correct": 0,
+          "explanation": { "uz": "Round-robin so'rov davomiyligini hisobga olmaydi; agar ba'zi so'rovlar uzoq davom etsa, least-connections faol yuklamani hisobga olib adolatliroq taqsimlaydi.", "en": "Round-robin ignores how long each request takes; when durations vary, least-connections balances by actual active load, which is fairer." }
+        },
+        {
+          "q": { "uz": "Load balancer'dagi health check nima uchun kerak?", "en": "Why are health checks needed in a load balancer?" },
+          "options": [
+            { "uz": "Serverlarning parolini tekshirish uchun", "en": "To check the servers' passwords" },
+            { "uz": "Nosog'lom serverlarni trafikdan chiqarib tashlash uchun", "en": "To remove unhealthy servers from rotation" },
+            { "uz": "Kod yozishni tezlashtirish uchun", "en": "To speed up writing code" },
+            { "uz": "Faqat statistik hisobot uchun", "en": "Only for statistical reporting" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "Health check javob bermayotgan serverni aniqlaydi va load balancer trafikni faqat sog'lom serverlarga yo'naltiradi.", "en": "Health checks detect unresponsive servers so the load balancer can route traffic only to healthy ones." }
+        },
+        {
+          "q": { "uz": "Klasterning asosiy ikki maqsadi qaysilar?", "en": "What are the two primary goals of clustering?" },
+          "options": [
+            { "uz": "Xavfsizlik va dizayn", "en": "Security and design" },
+            { "uz": "Masshtablash va yuqori mavjudlik", "en": "Scalability and high availability" },
+            { "uz": "Narxni oshirish va murakkablashtirish", "en": "Increasing cost and complexity" },
+            { "uz": "Faqat ma'lumotlarni arxivlash", "en": "Only archiving data" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "Klasterlash ko'proq yuklamani ko'tarish (masshtablash) va bitta tugun ishdan chiqqanda ham ishlashni davom ettirish (yuqori mavjudlik) uchun ishlatiladi.", "en": "Clustering exists to handle more load (scalability) and to keep serving traffic even if one node fails (high availability)." }
+        }
+      ]
+    },
+
+    {
+      "id": "system-design-02-caching-cdn-proxies",
+      "title": { "uz": "Keshlash, CDN va proksi serverlar", "en": "Caching, CDNs, and Proxies" },
+      "summary": {
+        "uz": "Cache-aside va write-through strategiyalarini, CDN nima uchun kechikishni kamaytirishini va forward/reverse proksi farqini o'rganamiz.",
+        "en": "We look at cache-aside and write-through strategies, why a CDN reduces latency, and the difference between forward and reverse proxies."
+      },
+      "blocks": [
+        { "type": "p", "text": {
+          "uz": "Ma'lumotlar bazasidan har bir so'rov uchun ma'lumot o'qish sekin va qimmat bo'lishi mumkin. **Keshlash (caching)** — tez-tez so'raladigan ma'lumotning nusxasini tezroq xotirada (odatda RAM'da) saqlash orqali takroriy so'rovlarni tezlashtirish usuli. Kesh — tizim dizaynidagi eng arzon va eng ta'sirchan optimallashtirish vositalaridan biri.",
+          "en": "Reading data from a database on every single request is slow and expensive. **Caching** is the technique of storing a copy of frequently requested data in faster storage (usually RAM) so repeated requests are served quickly. Caching is one of the cheapest, highest-impact optimizations in system design."
+        }},
+        { "type": "h3", "text": { "uz": "Keshlash strategiyalari", "en": "Caching strategies" } },
+        { "type": "ul", "items": [
+          { "uz": "**Cache-aside (lazy loading)** — dastur avval keshni tekshiradi. Ma'lumot topilmasa (\"cache miss\"), ma'lumotlar bazasidan o'qiydi, natijani keshga yozadi va qaytaradi. Keyingi shu xil so'rov to'g'ridan-to'g'ri keshdan javob oladi (\"cache hit\").", "en": "**Cache-aside (lazy loading)** — the application checks the cache first. On a miss, it reads from the database, writes the result into the cache, then returns it. The next identical request gets served directly from the cache (a \"cache hit\")." },
+          { "uz": "**Write-through** — yozish vaqtida ma'lumot bir vaqtning o'zida ham keshga, ham ma'lumotlar bazasiga yoziladi. Kesh doimo yangilangan holatda bo'ladi, lekin har bir yozish biroz sekinlashadi (ikkita joyga yozish kerak).", "en": "**Write-through** — on a write, data is written to both the cache and the database at the same time. The cache stays always up to date, at the cost of slightly slower writes (two destinations to update)." }
+        ]},
+        { "type": "code", "code": "CACHE-ASIDE (o'qish oqimi)\n\nApp -> Cache: get(key)\nCache -> App: MISS\nApp -> DB:    read(key)\nDB   -> App:  value\nApp -> Cache: set(key, value)\nApp -> Client: value\n\n(keyingi so'rov)\nApp -> Cache: get(key)\nCache -> App: HIT -> value (DB'ga umuman murojaat yo'q)" },
+        { "type": "callout", "variant": "warning", "title": { "uz": "Eskirgan ma'lumot xavfi", "en": "Stale data risk" }, "text": {
+          "uz": "Cache-aside'da ma'lumotlar bazasi to'g'ridan-to'g'ri yangilansa (keshni chetlab o'tib), kesh eskirgan (stale) qiymatni saqlab qolishi mumkin. Shuning uchun keshlangan yozuvlarga **TTL (time-to-live)** — muddati tugash vaqti — belgilash odatiy amaliyot hisoblanadi.",
+          "en": "In cache-aside, if the database is updated directly (bypassing the cache), the cache can end up holding a stale value. That's why cached entries are commonly given a **TTL (time-to-live)** — an expiration time."
+        }},
+        { "type": "h3", "text": { "uz": "CDN (Content Delivery Network)", "en": "CDN (Content Delivery Network)" } },
+        { "type": "p", "text": {
+          "uz": "Agar sizning serveringiz Nyu-Yorkda joylashgan bo'lsa-yu, foydalanuvchi Toshkentda bo'lsa, har bir so'rov okean osti kabellari orqali yuzlab millisekund sarflaydi. **CDN** — dunyo bo'ylab tarqalgan \"chekka\" (edge) serverlar tarmog'i bo'lib, statik kontentni (rasm, video, CSS, JS) foydalanuvchiga geografik jihatdan eng yaqin serverdan yetkazib beradi. Natijada kechikish (latency) sezilarli darajada kamayadi va asosiy server yukdan bo'shatiladi.",
+          "en": "If your server sits in New York and a user is in Tashkent, every request travels hundreds of milliseconds across undersea cables. A **CDN** is a globally distributed network of \"edge\" servers that deliver static content (images, video, CSS, JS) from whichever server is geographically closest to the user. This dramatically cuts latency and offloads traffic from the origin server."
+        }},
+        { "type": "code", "code": "                       ORIGIN SERVER (Nyu-York)\n                              |\n            +-----------------+-----------------+\n            |                 |                 |\n     Edge (Tashkent)   Edge (London)      Edge (Tokio)\n            |                 |                 |\n     Foydalanuvchi      Foydalanuvchi     Foydalanuvchi\n     (O'zbekiston)       (Angliya)         (Yaponiya)\n\n  Har bir foydalanuvchi o'ziga eng yaqin edge'dan kesh javob oladi." },
+        { "type": "h3", "text": { "uz": "Forward proksi vs reverse proksi", "en": "Forward proxy vs reverse proxy" } },
+        { "type": "p", "text": {
+          "uz": "Proksi — mijoz va server orasida turib so'rovlarni uzatuvchi vositachi. Ikki turi bir-biridan aynan *kimning manfaatini himoya qilishi* bilan farqlanadi.",
+          "en": "A proxy is an intermediary that sits between a client and a server, forwarding requests. The two types differ in *whose interest they represent*."
+        }},
+        { "type": "table", "headers": { "uz": ["Jihat", "Forward proksi", "Reverse proksi"], "en": ["Aspect", "Forward proxy", "Reverse proxy"] }, "rows": [
+          { "uz": ["Kim uchun ishlaydi", "Mijoz (client) nomidan ishlaydi", "Server nomidan ishlaydi"], "en": ["Acts on behalf of", "The client", "The server"] },
+          { "uz": ["Server nuqtai nazaridan", "Server proksi ortidagi haqiqiy mijozni ko'rmaydi", "Mijoz proksi ortidagi haqiqiy serverni ko'rmaydi"], "en": ["From the other side's view", "The server never sees the real client behind the proxy", "The client never sees the real server behind the proxy"] },
+          { "uz": ["Odatiy vazifa", "Anonimlik, kontent filtrlash, korporativ tarmoq nazorati", "Load balancing, keshlash, SSL tugatish, xavfsizlik"], "en": ["Typical use", "Anonymity, content filtering, corporate network control", "Load balancing, caching, SSL termination, security"] },
+          { "uz": ["Misol", "Kompaniya xodimlari internetga forward proksi orqali chiqadi", "Nginx ko'plab backend serverlar oldida turadi"], "en": ["Example", "Company employees access the internet through a forward proxy", "Nginx sitting in front of many backend servers"] }
+        ]},
+        { "type": "callout", "variant": "note", "text": {
+          "uz": "Load balancer aslida — reverse proksining maxsus bir turi: u ham server tomonda turadi, mijozdan haqiqiy backendlarni yashiradi va so'rovlarni ular orasida taqsimlaydi.",
+          "en": "A load balancer is actually a specialized form of reverse proxy: it too sits on the server side, hides the real backends from the client, and distributes requests among them."
+        }}
+      ],
+      "keyTerms": [
+        { "term": { "uz": "Kesh (cache)", "en": "Cache" }, "definition": { "uz": "Tez-tez so'raladigan ma'lumotning tezkor xotiradagi nusxasi.", "en": "A copy of frequently requested data kept in fast storage." } },
+        { "term": { "uz": "Cache-aside", "en": "Cache-aside" }, "definition": { "uz": "Dastur avval keshni tekshiradigan, topilmasa ma'lumotlar bazasidan o'qib keshni to'ldiradigan strategiya.", "en": "A strategy where the app checks the cache first and fills it from the database on a miss." } },
+        { "term": { "uz": "Write-through", "en": "Write-through" }, "definition": { "uz": "Yozish vaqtida ma'lumot bir vaqtda keshga ham, ma'lumotlar bazasiga ham yoziladigan strategiya.", "en": "A strategy where writes go to both the cache and the database simultaneously." } },
+        { "term": { "uz": "TTL (time-to-live)", "en": "TTL (time-to-live)" }, "definition": { "uz": "Keshdagi yozuvning necha vaqtdan so'ng eskirgan hisoblanishini belgilovchi muddat.", "en": "The duration after which a cached entry is considered stale and expires." } },
+        { "term": { "uz": "CDN", "en": "CDN" }, "definition": { "uz": "Statik kontentni foydalanuvchiga geografik yaqin serverdan yetkazuvchi global tarmoq.", "en": "A global network that delivers static content from servers geographically close to the user." } },
+        { "term": { "uz": "Forward/reverse proksi", "en": "Forward/reverse proxy" }, "definition": { "uz": "Mos ravishda mijoz yoki server nomidan ishlaydigan vositachi server.", "en": "An intermediary server acting on behalf of the client (forward) or the server (reverse)." } }
+      ],
+      "exercises": [
+        { "prompt": { "uz": "Ijtimoiy tarmoq profilining rasmlarini keshlash uchun cache-aside va write-through'dan qaysi biri mos kelishini asoslang.", "en": "Argue whether cache-aside or write-through fits better for caching a social network profile's images." }, "hint": { "uz": "Rasm qanchalik tez-tez o'zgaradi va o'qish/yozish nisbati qanday?", "en": "Consider how often the image changes and the read/write ratio." } },
+        { "prompt": { "uz": "Nginx serverini reverse proksi sifatida ishlatishning uchta amaliy foydasini sanab bering.", "en": "List three practical benefits of using Nginx as a reverse proxy." } }
+      ],
+      "quiz": [
+        {
+          "q": { "uz": "Cache-aside strategiyasida \"cache miss\" yuz berganda nima sodir bo'ladi?", "en": "In cache-aside, what happens on a \"cache miss\"?" },
+          "options": [
+            { "uz": "So'rov butunlay rad etiladi", "en": "The request is rejected entirely" },
+            { "uz": "Ma'lumot bazadan o'qiladi va keshga yoziladi", "en": "Data is read from the database and written into the cache" },
+            { "uz": "Kesh butunlay o'chiriladi", "en": "The cache is wiped entirely" },
+            { "uz": "Foydalanuvchi qayta ro'yxatdan o'tadi", "en": "The user has to re-register" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "Cache miss'da dastur ma'lumotlar bazasidan o'qiydi, natijani keshga yozadi va keyin qaytaradi.", "en": "On a miss, the app reads from the database, stores the result in the cache, and returns it." }
+        },
+        {
+          "q": { "uz": "CDN asosan qaysi muammoni yechadi?", "en": "What problem does a CDN primarily solve?" },
+          "options": [
+            { "uz": "Ma'lumotlar bazasi zaifliklarini", "en": "Database vulnerabilities" },
+            { "uz": "Geografik masofa tufayli yuzaga keladigan yuqori kechikishni", "en": "High latency caused by geographic distance" },
+            { "uz": "Parollarni shifrlashni", "en": "Password encryption" },
+            { "uz": "Kod versiyalashni", "en": "Code versioning" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "CDN kontentni foydalanuvchiga geografik yaqin edge serverdan yetkazib, tarmoq masofasidan kelib chiqadigan kechikishni kamaytiradi.", "en": "A CDN serves content from an edge server geographically close to the user, cutting the latency caused by network distance." }
+        },
+        {
+          "q": { "uz": "Reverse proksi kimning nomidan ishlaydi?", "en": "On whose behalf does a reverse proxy act?" },
+          "options": [
+            { "uz": "Mijoz nomidan", "en": "The client's" },
+            { "uz": "Server nomidan", "en": "The server's" },
+            { "uz": "Faqat load balancer nomidan", "en": "Only the load balancer's" },
+            { "uz": "Hech kimning nomidan", "en": "No one's" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "Reverse proksi server tomonida turadi va haqiqiy backendlarni mijozdan yashiradi.", "en": "A reverse proxy sits on the server side and hides the real backends from the client." }
+        },
+        {
+          "q": { "uz": "TTL (time-to-live) nima uchun kerak?", "en": "Why is a TTL (time-to-live) needed on cached data?" },
+          "options": [
+            { "uz": "Keshni tezroq qilish uchun", "en": "To make the cache faster" },
+            { "uz": "Eskirgan ma'lumot cheksiz saqlanib qolmasligi uchun", "en": "So stale data doesn't stay cached forever" },
+            { "uz": "Load balancer'ni sozlash uchun", "en": "To configure the load balancer" },
+            { "uz": "Mijozni autentifikatsiya qilish uchun", "en": "To authenticate the client" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "TTL keshdagi yozuvga muddat belgilaydi — muddat tugagach yozuv eskirgan hisoblanadi va yangilanishi kerak bo'ladi.", "en": "TTL gives a cached entry an expiration — after it passes, the entry is considered stale and must be refreshed." }
+        }
+      ]
+    },
+
+    {
+      "id": "system-design-03-message-queues",
+      "title": { "uz": "Xabar navbatlari", "en": "Message Queues" },
+      "summary": {
+        "uz": "Nima uchun asinxron ishlov berish muhimligini, producer/consumer modelini va yetkazib berish kafolatlarini o'rganamiz.",
+        "en": "We look at why asynchronous processing matters, the producer/consumer model, and message delivery guarantees."
+      },
+      "blocks": [
+        { "type": "p", "text": {
+          "uz": "Foydalanuvchi video yuklaganda, tizim uni darhol siqishi, ko'plab formatlarga o'girishi va bildirishnoma yuborishi kerak bo'lishi mumkin. Agar bularning barchasi foydalanuvchi so'rovi davomida **sinxron** bajarilsa, foydalanuvchi 30 soniya kutib turishi kerak bo'ladi. **Xabar navbati (message queue)** shu muammoni hal qiladi: og'ir ishlarni fon rejimida, **asinxron** tarzda bajarish imkonini beradi.",
+          "en": "When a user uploads a video, the system might need to compress it, transcode it into several formats, and send a notification. If all of that happens **synchronously** within the request, the user waits 30 seconds staring at a spinner. A **message queue** solves this by letting heavy work happen in the background, **asynchronously**."
+        }},
+        { "type": "h3", "text": { "uz": "Producer/consumer modeli", "en": "The producer/consumer model" } },
+        { "type": "p", "text": {
+          "uz": "Xabar navbati uchta asosiy komponentdan iborat: **producer (ishlab chiqaruvchi)** xabarni navbatga qo'shadi, **queue (navbat)** xabarlarni saqlab turadi, **consumer (iste'molchi)** xabarlarni navbatdan olib qayta ishlaydi. Muhim jihati — producer va consumer bir-biridan **ajratilgan (decoupled)**: producer consumer haqida, u qachon va qanday ishlashi haqida bilishi shart emas.",
+          "en": "A message queue has three core parts: a **producer** puts a message onto the queue, the **queue** holds messages, and a **consumer** pulls messages off the queue and processes them. The key idea is that producer and consumer are **decoupled** — the producer doesn't need to know anything about the consumer, or when or how it will process the message."
+        }},
+        { "type": "code", "code": "  Producer                    Queue                    Consumer\n  (web server)          +--------------+          (worker process)\n     |                  | msg1 | msg2  |                  |\n     | publish(video_id)|  msg3 | ...  |                  |\n     +----------------->|              |                  |\n                        +--------------+                  |\n                              |  poll / pull                |\n                              +----------------------------->\n                                                     process(msg1)\n                                                     transcode video\n                                                     send notification\n\n  Web server darhol \"200 OK, qabul qilindi\" javobini qaytaradi,\n  transcode ishi esa fonda, alohida worker'da bajariladi." },
+        { "type": "h3", "text": { "uz": "Nima uchun asinxron ishlov berish muhim?", "en": "Why does asynchronous processing matter?" } },
+        { "type": "ul", "items": [
+          { "uz": "**Tezkor javob** — foydalanuvchi og'ir ishning tugashini kutmaydi, darhol \"qabul qilindi\" javobini oladi.", "en": "**Fast responses** — the user doesn't wait for heavy work to finish; they get an immediate \"accepted\" response." },
+          { "uz": "**Yuklama tekislash (load leveling)** — trafik keskin oshganda (masalan, minglab video bir vaqtda yuklansa), navbat xabarlarni bufer sifatida saqlaydi va workerlar o'z sur'atida ularni qayta ishlaydi.", "en": "**Load leveling** — when traffic spikes (thousands of videos uploaded at once), the queue buffers the messages and workers process them at their own sustainable pace." },
+          { "uz": "**Nosozlikka chidamlilik** — agar worker ishdan chiqsa, qayta ishlanmagan xabar navbatda qoladi va boshqa worker uni qayta ishlashi mumkin.", "en": "**Resilience** — if a worker crashes, the unprocessed message stays in the queue and another worker can pick it up." }
+        ]},
+        { "type": "h3", "text": { "uz": "Yetkazib berish kafolatlari", "en": "Delivery guarantees" } },
+        { "type": "ul", "items": [
+          { "uz": "**At-most-once** — xabar bir marta yoki umuman yetkazilmasligi mumkin. Xabar yo'qolishi mumkin, lekin hech qachon takrorlanmaydi. Tez, lekin ishonchsiz.", "en": "**At-most-once** — a message is delivered once or not at all. It may be lost, but it will never be duplicated. Fast, but not reliable." },
+          { "uz": "**At-least-once** — xabar kamida bir marta yetkaziladi, lekin ba'zan bir necha marta takrorlanishi mumkin (masalan, consumer xabarni qayta ishlagandan keyin, lekin \"qabul qilindi\" deb belgilashdan oldin qulasa). Eng ko'p ishlatiladigan yondashuv.", "en": "**At-least-once** — a message is delivered at least once, but might occasionally be redelivered (e.g., if a consumer crashes after processing but before acknowledging it). The most common approach in practice." },
+          { "uz": "**Exactly-once** — xabar aniq bir marta qayta ishlanadi, na kam, na ko'p. Nazariy jihatdan eng ideal, lekin amalda ta'minlash juda qiyin va qimmat — ko'pincha \"at-least-once + idempotentlik\" kombinatsiyasi bilan simulyatsiya qilinadi.", "en": "**Exactly-once** — a message is processed precisely once, no more, no less. The ideal in theory, but genuinely hard and expensive to guarantee — often approximated in practice via \"at-least-once + idempotency\"." }
+        ]},
+        { "type": "callout", "variant": "tip", "title": { "uz": "Idempotentlik yechimi", "en": "The idempotency trick" }, "text": {
+          "uz": "Amalda \"exactly-once\"ga eng yaqin natijaga at-least-once yetkazish + **idempotent** consumer orqali erishiladi: consumer har bir xabarga noyob ID biriktirib, xuddi shu ID allaqachon qayta ishlangan bo'lsa, uni e'tiborsiz qoldiradi. Shunda xabar bir necha marta kelsa ham, natija xuddi bir marta kelgandek bo'ladi.",
+          "en": "In practice, the closest thing to \"exactly-once\" comes from at-least-once delivery combined with an **idempotent** consumer: the consumer tags each message with a unique ID and skips it if that ID was already processed. Then even if a message arrives multiple times, the effect is as if it arrived once."
+        }},
+        { "type": "callout", "variant": "note", "title": { "uz": "Dead-letter queue", "en": "Dead-letter queue" }, "text": {
+          "uz": "Agar consumer bir xabarni bir necha marta qayta ishlashga urinib muvaffaqiyatsiz bo'lsa (masalan, xabar buzilgan bo'lsa), u odatiy navbatda cheksiz aylanib qolmasligi uchun alohida **dead-letter queue**'ga o'tkaziladi — bu yerda uni keyinroq qo'lda tekshirish mumkin.",
+          "en": "If a consumer repeatedly fails to process a message (say, it's malformed), it's moved to a separate **dead-letter queue** instead of looping forever in the main queue — so it can be inspected manually later."
+        }}
+      ],
+      "keyTerms": [
+        { "term": { "uz": "Xabar navbati", "en": "Message queue" }, "definition": { "uz": "Producer va consumer o'rtasida xabarlarni asinxron uzatish uchun ishlatiladigan tuzilma.", "en": "A structure used to pass messages asynchronously between producers and consumers." } },
+        { "term": { "uz": "Producer", "en": "Producer" }, "definition": { "uz": "Xabarni navbatga qo'shuvchi komponent.", "en": "The component that publishes a message onto the queue." } },
+        { "term": { "uz": "Consumer", "en": "Consumer" }, "definition": { "uz": "Navbatdan xabarni olib qayta ishlovchi komponent.", "en": "The component that pulls a message off the queue and processes it." } },
+        { "term": { "uz": "At-least-once yetkazish", "en": "At-least-once delivery" }, "definition": { "uz": "Xabarning kamida bir marta, ba'zan takror yetkazilishini kafolatlaydigan model.", "en": "A guarantee that a message is delivered at least once, occasionally more than once." } },
+        { "term": { "uz": "Idempotentlik", "en": "Idempotency" }, "definition": { "uz": "Bir amalni bir necha marta bajarish natijasi bir marta bajarilgandagi bilan bir xil bo'lishi xususiyati.", "en": "The property that performing an operation multiple times has the same effect as performing it once." } },
+        { "term": { "uz": "Dead-letter queue", "en": "Dead-letter queue" }, "definition": { "uz": "Muvaffaqiyatsiz qayta ishlangan xabarlar yig'iladigan alohida navbat.", "en": "A separate queue that collects messages which repeatedly failed processing." } }
+      ],
+      "exercises": [
+        { "prompt": { "uz": "Onlayn do'kon buyurtma berilgandan so'ng: to'lovni tasdiqlash, ombordan mahsulotni band qilish va email yuborish kerak. Qaysi qadamlarni sinxron, qaysilarini xabar navbati orqali asinxron bajarish kerak deb hisoblaysiz? Asoslang.", "en": "After an online order is placed: payment must be confirmed, inventory reserved, and a confirmation email sent. Which steps should be synchronous and which should go through an async message queue? Justify your choice." }, "hint": { "uz": "Qaysi qadam natijasisiz foydalanuvchiga darhol javob berib bo'lmaydi?", "en": "Which step's result is required before you can respond to the user at all?" } },
+        { "prompt": { "uz": "\"At-least-once + idempotentlik\" yondashuvi email yuborish tizimida qanday amalga oshirilishi mumkinligini tasvirlab bering.", "en": "Describe how the \"at-least-once + idempotency\" approach could be implemented for an email-sending system." } }
+      ],
+      "quiz": [
+        {
+          "q": { "uz": "Xabar navbatining asosiy maqsadi nima?", "en": "What is the main purpose of a message queue?" },
+          "options": [
+            { "uz": "Ma'lumotlar bazasini almashtirish", "en": "To replace the database" },
+            { "uz": "Producer va consumer'ni ajratib, asinxron ishlov berishni ta'minlash", "en": "To decouple producer and consumer and enable asynchronous processing" },
+            { "uz": "Faqat xato xabarlarini saqlash", "en": "To store only error messages" },
+            { "uz": "Load balancer'ni almashtirish", "en": "To replace the load balancer" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "Xabar navbati producer va consumer'ni bir-biridan mustaqil qiladi va og'ir ishlarni fonda, asinxron bajarish imkonini beradi.", "en": "A message queue decouples producer from consumer and lets heavy work run asynchronously in the background." }
+        },
+        {
+          "q": { "uz": "At-least-once yetkazishda qanday muammo yuzaga kelishi mumkin?", "en": "What problem can arise with at-least-once delivery?" },
+          "options": [
+            { "uz": "Xabar hech qachon yetkazilmaydi", "en": "The message is never delivered" },
+            { "uz": "Xabar bir necha marta qayta ishlanishi mumkin", "en": "The message may be processed more than once" },
+            { "uz": "Navbat butunlay ishlamay qoladi", "en": "The queue stops working entirely" },
+            { "uz": "Producer consumer'ga aylanadi", "en": "The producer turns into a consumer" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "At-least-once modelida ishonchlilik uchun xabar ba'zan takror yuborilishi mumkin, shuning uchun consumer idempotent bo'lishi kerak.", "en": "For reliability, at-least-once delivery may redeliver a message, which is why consumers need to be idempotent." }
+        },
+        {
+          "q": { "uz": "Idempotentlik nima uchun muhim?", "en": "Why does idempotency matter?" },
+          "options": [
+            { "uz": "Xabarlarni tezroq yuboradi", "en": "It makes messages send faster" },
+            { "uz": "Bir xabar bir necha marta kelsa ham, natija bitta marta kelgandek bo'lishini ta'minlaydi", "en": "It ensures the same effect even if a message arrives multiple times" },
+            { "uz": "Navbat hajmini kamaytiradi", "en": "It reduces the size of the queue" },
+            { "uz": "Faqat xavfsizlikka tegishli", "en": "It's only related to security" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "Idempotent consumer allaqachon qayta ishlangan xabarni qayta bajarmaydi, shu bilan takroriy yetkazishdan kelib chiqadigan nosozliklarning oldini oladi.", "en": "An idempotent consumer skips a message it already processed, preventing bugs from duplicate delivery." }
+        },
+        {
+          "q": { "uz": "Dead-letter queue nima uchun ishlatiladi?", "en": "What is a dead-letter queue used for?" },
+          "options": [
+            { "uz": "Muvaffaqiyatli qayta ishlangan xabarlarni saqlash uchun", "en": "Storing successfully processed messages" },
+            { "uz": "Takroriy muvaffaqiyatsiz bo'lgan xabarlarni alohida joyga o'tkazib, keyinroq tekshirish uchun", "en": "Moving repeatedly-failed messages aside for later inspection" },
+            { "uz": "Load balancer sozlamalarini saqlash uchun", "en": "Storing load balancer settings" },
+            { "uz": "Yangi producer yaratish uchun", "en": "Creating new producers" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "Muvaffaqiyatsiz qayta ishlangan xabarlar asosiy navbatda cheksiz aylanib qolmasligi uchun dead-letter queue'ga o'tkaziladi.", "en": "Repeatedly failing messages are routed to a dead-letter queue so they don't loop forever in the main queue." }
+        }
+      ]
+    },
+
+    {
+      "id": "system-design-04-rest-graphql-grpc",
+      "title": { "uz": "API arxitektura uslublari: REST, GraphQL va gRPC", "en": "API Architectural Styles: REST, GraphQL, and gRPC" },
+      "summary": {
+        "uz": "REST, GraphQL va gRPC'ning asosiy falsafasini, qisqa misollarini va o'zaro kelishuvlarini taqqoslaymiz.",
+        "en": "We compare the core philosophy, short examples, and trade-offs of REST, GraphQL, and gRPC."
+      },
+      "blocks": [
+        { "type": "p", "text": {
+          "uz": "Ikkita tizim (masalan, mobil ilova va server) o'zaro ma'lumot almashishi uchun umumiy \"til\" — API arxitektura uslubi kerak. Uch mashhur yondashuv mavjud: **REST**, **GraphQL** va **gRPC**. Ularning har biri boshqacha muammoni birinchi o'ringa qo'yadi.",
+          "en": "For two systems (say, a mobile app and a server) to exchange data, they need a shared \"language\" — an API architectural style. Three popular approaches exist: **REST**, **GraphQL**, and **gRPC**. Each prioritizes a different problem."
+        }},
+        { "type": "h3", "text": { "uz": "REST", "en": "REST" } },
+        { "type": "p", "text": {
+          "uz": "**REST (Representational State Transfer)** — resurslarga asoslangan falsafa: har bir narsa (foydalanuvchi, buyurtma, mahsulot) o'z **URL** manziliga ega bo'lgan \"resurs\" sifatida qaraladi, va bu resurs ustidagi amallar standart HTTP metodlari (GET, POST, PUT, DELETE) orqali bajariladi. REST oddiy, HTTP keshlashdan foydalanadi va deyarli har qanday mijoz tomonidan tushuniladi.",
+          "en": "**REST (Representational State Transfer)** is a resource-centric philosophy: everything (a user, an order, a product) is treated as a \"resource\" with its own **URL**, and operations on it use standard HTTP methods (GET, POST, PUT, DELETE). REST is simple, plays nicely with HTTP caching, and is understood by nearly any client."
+        }},
+        { "type": "code", "code": "GET /users/42/orders HTTP/1.1\nHost: api.example.com\n\n--- Javob ---\nHTTP/1.1 200 OK\nContent-Type: application/json\n\n{\n  \"orders\": [\n    { \"id\": 101, \"total\": 49.90, \"status\": \"shipped\" },\n    { \"id\": 102, \"total\": 12.50, \"status\": \"pending\" }\n  ]\n}" },
+        { "type": "h3", "text": { "uz": "GraphQL", "en": "GraphQL" } },
+        { "type": "p", "text": {
+          "uz": "REST'ning muammosi — **over-fetching** (kerak bo'lmagan ma'lumot ham qaytariladi) va **under-fetching** (bitta ekranni to'ldirish uchun bir nechta so'rov yuborishga to'g'ri keladi). **GraphQL** mijozga so'rovda aynan qaysi maydonlar kerakligini belgilash imkonini beradi — bitta so'rov orqali bir nechta bog'liq resursdan aynan kerakli maydonlarni oladi.",
+          "en": "REST's pain points are **over-fetching** (getting fields you don't need) and **under-fetching** (needing several requests to fill one screen). **GraphQL** lets the client specify exactly which fields it wants — a single query can pull precisely the needed fields from several related resources at once."
+        }},
+        { "type": "code", "code": "# So'rov (query)\nquery {\n  user(id: 42) {\n    name\n    orders {\n      id\n      total\n    }\n  }\n}\n\n# Javob\n{\n  \"data\": {\n    \"user\": {\n      \"name\": \"Aziza\",\n      \"orders\": [\n        { \"id\": 101, \"total\": 49.90 },\n        { \"id\": 102, \"total\": 12.50 }\n      ]\n    }\n  }\n}" },
+        { "type": "h3", "text": { "uz": "gRPC", "en": "gRPC" } },
+        { "type": "p", "text": {
+          "uz": "**gRPC** — Google tomonidan yaratilgan, **Protocol Buffers (protobuf)** deb ataluvchi ixcham ikkilik formatdan va HTTP/2'dan foydalanadigan uzoq protsedura chaqiruvi (RPC) freymvorki. Xizmatlar va metodlar `.proto` faylida qat'iy sxema (schema) sifatida oldindan belgilanadi, so'ngra bu fayldan turli tillar uchun kod avtomatik generatsiya qilinadi. gRPC juda tez va mikroservislar orasidagi ichki aloqa (service-to-service) uchun ideal.",
+          "en": "**gRPC** is a remote procedure call (RPC) framework built by Google that uses a compact binary format called **Protocol Buffers (protobuf)** over HTTP/2. Services and methods are defined upfront as a strict schema in a `.proto` file, and code is auto-generated from it for multiple languages. gRPC is very fast and ideal for internal service-to-service communication between microservices."
+        }},
+        { "type": "code", "code": "// order.proto — xizmat sxemasi\nservice OrderService {\n  rpc GetOrders (UserRequest) returns (OrderList);\n}\n\nmessage UserRequest {\n  int32 user_id = 1;\n}\n\nmessage OrderList {\n  repeated Order orders = 1;\n}\n\nmessage Order {\n  int32 id = 1;\n  float total = 2;\n}" },
+        { "type": "h3", "text": { "uz": "Taqqoslash", "en": "Comparison" } },
+        { "type": "table", "headers": { "uz": ["Jihat", "REST", "GraphQL", "gRPC"], "en": ["Aspect", "REST", "GraphQL", "gRPC"] }, "rows": [
+          { "uz": ["Format", "Odatda JSON", "JSON", "Ikkilik (protobuf)"], "en": ["Format", "Usually JSON", "JSON", "Binary (protobuf)"] },
+          { "uz": ["Over/under-fetching", "Muammo bo'lishi mumkin", "Yechilgan — mijoz kerakli maydonni tanlaydi", "Yo'q — sxema aniq belgilangan"], "en": ["Over/under-fetching", "Can be a problem", "Solved — client picks the fields", "N/A — schema is fixed and precise"] },
+          { "uz": ["Tezlik", "O'rtacha", "O'rtacha", "Juda yuqori (HTTP/2 + binary)"], "en": ["Speed", "Moderate", "Moderate", "Very high (HTTP/2 + binary)"] },
+          { "uz": ["Keshlash", "HTTP orqali oson", "Qiyinroq (bir xil endpoint, POST)", "Qo'shimcha ish talab qiladi"], "en": ["Caching", "Easy via HTTP", "Harder (single endpoint, usually POST)", "Requires extra work"] },
+          { "uz": ["Eng mos joy", "Ommaviy, oddiy CRUD API'lar", "Murakkab, ko'p bog'liq ma'lumotli frontendlar", "Mikroservislar ichki aloqasi"], "en": ["Best fit", "Public, simple CRUD APIs", "Complex frontends with lots of related data", "Internal microservice-to-microservice calls"] },
+          { "uz": ["O'rganish qiyinligi", "Past", "O'rtacha", "Yuqoriroq (protobuf, kod generatsiyasi)"], "en": ["Learning curve", "Low", "Moderate", "Higher (protobuf, codegen)"] }
+        ]},
+        { "type": "callout", "variant": "tip", "text": {
+          "uz": "Aksariyat katta kompaniyalar barcha uchtasini birga ishlatadi: mikroservislar orasida — gRPC (tezlik uchun), frontend uchun ochiq API — GraphQL yoki REST (moslashuvchanlik yoki soddalik uchun).",
+          "en": "Most large companies use all three together: gRPC between internal microservices (for speed), and GraphQL or REST for public-facing APIs (for flexibility or simplicity)."
+        }}
+      ],
+      "keyTerms": [
+        { "term": { "uz": "REST", "en": "REST" }, "definition": { "uz": "Resurslarni URL va standart HTTP metodlari orqali boshqarishga asoslangan API uslubi.", "en": "An API style based on manipulating resources via URLs and standard HTTP methods." } },
+        { "term": { "uz": "GraphQL", "en": "GraphQL" }, "definition": { "uz": "Mijozga so'rovda aynan qaysi maydonlar kerakligini belgilash imkonini beruvchi so'rov tili va runtime.", "en": "A query language and runtime that lets clients specify exactly which fields they need." } },
+        { "term": { "uz": "gRPC", "en": "gRPC" }, "definition": { "uz": "Protobuf va HTTP/2 asosidagi, yuqori tezlikdagi uzoq protsedura chaqiruvi (RPC) freymvorki.", "en": "A high-performance RPC framework built on Protocol Buffers and HTTP/2." } },
+        { "term": { "uz": "Over-fetching / under-fetching", "en": "Over-fetching / under-fetching" }, "definition": { "uz": "Mos ravishda kerakdan ortiq yoki kerakdan kam ma'lumot olish muammosi.", "en": "The problem of getting more data than needed, or needing multiple requests to get enough." } },
+        { "term": { "uz": "Protocol Buffers (protobuf)", "en": "Protocol Buffers (protobuf)" }, "definition": { "uz": "Google tomonidan yaratilgan, ixcham va tezkor ikkilik serializatsiya formati.", "en": "A compact, fast binary serialization format created by Google." } },
+        { "term": { "uz": "Schema (sxema)", "en": "Schema" }, "definition": { "uz": "API'dagi ma'lumot tuzilmasi va metodlarni oldindan qat'iy belgilaydigan tavsif.", "en": "A formal, upfront description of an API's data structures and methods." } }
+      ],
+      "exercises": [
+        { "prompt": { "uz": "Mobil ilovaning bosh sahifasi bir vaqtning o'zida foydalanuvchi profili, so'nggi buyurtmalari va tavsiya etilgan mahsulotlarni ko'rsatishi kerak. Bu holatda REST'dan ko'ra GraphQL nima uchun qulayroq bo'lishi mumkinligini tushuntiring.", "en": "A mobile app's home screen needs to show the user's profile, recent orders, and recommended products all at once. Explain why GraphQL might be more convenient here than REST." }, "hint": { "uz": "Nechta alohida so'rov kerak bo'lishini REST va GraphQL uchun solishtiring.", "en": "Compare how many separate requests each approach would need." } },
+        { "prompt": { "uz": "Ikkita mikroservis (masalan, to'lov xizmati va buyurtma xizmati) orasidagi ichki aloqa uchun nima uchun ko'pincha gRPC tanlanishini tushuntiring.", "en": "Explain why gRPC is often chosen for internal communication between two microservices (e.g. a payment service and an order service)." } }
+      ],
+      "quiz": [
+        {
+          "q": { "uz": "GraphQL qaysi ikkita klassik REST muammosini hal qilish uchun yaratilgan?", "en": "Which two classic REST problems was GraphQL designed to solve?" },
+          "options": [
+            { "uz": "Xavfsizlik va shifrlash", "en": "Security and encryption" },
+            { "uz": "Over-fetching va under-fetching", "en": "Over-fetching and under-fetching" },
+            { "uz": "Load balancing va keshlash", "en": "Load balancing and caching" },
+            { "uz": "Autentifikatsiya va avtorizatsiya", "en": "Authentication and authorization" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "GraphQL mijozga aynan kerakli maydonlarni so'rash imkonini berib, ortiqcha (over-fetching) yoki yetarli bo'lmagan (under-fetching) ma'lumot olish muammolarini hal qiladi.", "en": "GraphQL lets the client request exactly the fields it needs, solving both over-fetching and under-fetching." }
+        },
+        {
+          "q": { "uz": "gRPC odatda qaysi formatdan foydalanadi?", "en": "What format does gRPC typically use?" },
+          "options": [
+            { "uz": "JSON matn formati", "en": "Plain-text JSON" },
+            { "uz": "XML", "en": "XML" },
+            { "uz": "Protocol Buffers (ikkilik format)", "en": "Protocol Buffers (a binary format)" },
+            { "uz": "CSV", "en": "CSV" }
+          ],
+          "correct": 2,
+          "explanation": { "uz": "gRPC ixcham va tez ikkilik protobuf formatidan va HTTP/2'dan foydalanadi.", "en": "gRPC uses the compact, fast binary protobuf format over HTTP/2." }
+        },
+        {
+          "q": { "uz": "Qaysi API uslubi HTTP keshlash bilan tabiiy ravishda eng yaxshi ishlaydi?", "en": "Which API style works most naturally with HTTP caching?" },
+          "options": [
+            { "uz": "REST, chunki har bir resurs o'z URL manziliga ega", "en": "REST, because each resource has its own URL" },
+            { "uz": "GraphQL, chunki u bitta endpoint ishlatadi", "en": "GraphQL, because it uses a single endpoint" },
+            { "uz": "gRPC, chunki u ikkilik format", "en": "gRPC, because it's binary" },
+            { "uz": "Uchalasi ham bir xil darajada", "en": "All three equally" }
+          ],
+          "correct": 0,
+          "explanation": { "uz": "REST'da har bir resurs o'ziga xos URL'ga ega bo'lgani uchun HTTP keshlash mexanizmlari (masalan, GET so'rovlarini keshlash) tabiiy ravishda ishlaydi.", "en": "Because each REST resource has its own URL, standard HTTP caching mechanisms (like caching GET responses) apply naturally." }
+        },
+        {
+          "q": { "uz": "gRPC nima uchun asosan mikroservislar ichki aloqasida ishlatiladi?", "en": "Why is gRPC mainly used for internal microservice communication?" },
+          "options": [
+            { "uz": "Chunki u brauzerlarda ishlatish uchun eng qulay", "en": "Because it's the most convenient to use in browsers" },
+            { "uz": "Chunki u juda tez ishlaydi va qat'iy sxemaga asoslangan, lekin brauzer qo'llabligi cheklangan", "en": "Because it's very fast and strictly schema-based, though browser support is limited" },
+            { "uz": "Chunki u faqat matnli ma'lumot bilan ishlaydi", "en": "Because it only works with text data" },
+            { "uz": "Chunki u REST'dan ancha sekinroq", "en": "Because it's much slower than REST" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "gRPC'ning tezligi va qat'iy sxemasi ichki xizmatlar orasidagi aloqa uchun ideal, ammo brauzerlarda to'g'ridan-to'g'ri ishlatish murakkabroq, shu sababli u ko'proq server-server aloqasida qo'llaniladi.", "en": "gRPC's speed and strict schema make it ideal for service-to-service calls, but direct browser support is more complex, so it's mostly used server-to-server." }
+        }
+      ]
+    },
+
+    {
+      "id": "system-design-05-cloud-design-patterns",
+      "title": { "uz": "Bulut dizayn naqshlari", "en": "Cloud Design Patterns" },
+      "summary": {
+        "uz": "Circuit Breaker, Retry with backoff, Sidecar va Strangler Fig kabi keng tarqalgan bulut dizayn naqshlarini o'rganamiz.",
+        "en": "We cover widely-used cloud design patterns: Circuit Breaker, Retry with backoff, Sidecar, and Strangler Fig."
+      },
+      "blocks": [
+        { "type": "p", "text": {
+          "uz": "Taqsimlangan tizimlarda tarmoq nosozliklari, sekin xizmatlar va qisman ishdan chiqishlar — istisno emas, balki kundalik voqelik. Yillar davomida muhandislar bu muammolarga takroriy javob beruvchi, isbotlangan yechimlarni — **dizayn naqshlari (design patterns)**ni ishlab chiqishgan. Keling, to'rttasini ko'rib chiqamiz.",
+          "en": "In distributed systems, network failures, slow services, and partial outages aren't exceptions — they're everyday reality. Over the years, engineers have developed proven, repeatable solutions to these problems: **design patterns**. Let's look at four of them."
+        }},
+        { "type": "h3", "text": { "uz": "Circuit Breaker (zanjir uzuvchi)", "en": "Circuit Breaker" } },
+        { "type": "p", "text": {
+          "uz": "**Muammo**: agar A xizmati doimiy ravishda ishlamayotgan B xizmatiga so'rov yuborishda davom etsa, A o'zi ham sekinlashadi yoki qulaydi — chunki har bir so'rov javob kutib \"osilib\" qoladi (kaskadli nosozlik). **Yechim**: Circuit Breaker nosozliklar sonini kuzatib boradi. Agar nosozliklar chegaradan oshsa, \"zanjir ochiladi\" — keyingi so'rovlar B'ga umuman yuborilmay, darhol xatolik qaytariladi. Bir muddat o'tgach, sinov uchun bitta so'rov yuboriladi; agar u muvaffaqiyatli bo'lsa, zanjir yana yopiladi.",
+          "en": "**Problem**: if service A keeps sending requests to a service B that's persistently failing, A itself slows down or crashes too, since every request hangs waiting for a response (a cascading failure). **Solution**: a Circuit Breaker tracks the failure rate. Once failures cross a threshold, the \"circuit opens\" — further requests to B are rejected immediately without even being sent. After a cooldown, one trial request is let through; if it succeeds, the circuit closes again."
+        }},
+        { "type": "code", "code": "Holatlar: CLOSED -> OPEN -> HALF-OPEN -> CLOSED (yoki yana OPEN)\n\nCLOSED:     so'rovlar B'ga erkin o'tadi, nosozliklar sanaladi\n            agar nosozlik > chegara --> OPEN'ga o'tish\n\nOPEN:       so'rovlar B'ga umuman yuborilmaydi, darhol xato qaytadi\n            timeout tugagach --> HALF-OPEN'ga o'tish\n\nHALF-OPEN:  bitta sinov so'rovi yuboriladi\n            muvaffaqiyatli --> CLOSED\n            muvaffaqiyatsiz --> yana OPEN" },
+        { "type": "h3", "text": { "uz": "Retry with backoff (qayta urinish + kutish)", "en": "Retry with backoff" } },
+        { "type": "p", "text": {
+          "uz": "**Muammo**: tarmoqdagi vaqtinchalik nosozliklar (masalan, bir lahzalik ulanish uzilishi) tez-tez uchraydi va odatda o'zi tuzatiladi. **Yechim**: so'rov muvaffaqiyatsiz bo'lsa, uni darhol emas, balki ortib boruvchi kutish vaqti bilan qayta urinib ko'rish kerak — bu **exponential backoff** (eksponensial orqaga chekinish) deyiladi: 1s, 2s, 4s, 8s, ... Agar minglab mijoz bir vaqtda qayta urinib ko'rsa, ularning barchasi aynan bir xil vaqtda qayta urinmasligi uchun kutish vaqtiga tasodifiy qo'shimcha (**jitter**) qo'shiladi.",
+          "en": "**Problem**: transient network glitches (a momentary connection drop) are common and usually self-resolve. **Solution**: on failure, retry not immediately but with an increasing wait — **exponential backoff**: 1s, 2s, 4s, 8s, ... If thousands of clients retry at once, a random extra delay (**jitter**) is added so they don't all hammer the server in perfect unison."
+        }},
+        { "type": "code", "code": "urinish = 0\nwhile urinish < MAX_URINISH:\n    natija = so'rov_yubor()\n    agar natija == muvaffaqiyatli:\n        break\n    kutish = min(2^urinish, MAX_KUTISH) + tasodifiy_jitter()\n    sleep(kutish)\n    urinish += 1\n\n# 1-urinish: ~1s kutish\n# 2-urinish: ~2s kutish\n# 3-urinish: ~4s kutish  (+ jitter har birida)" },
+        { "type": "callout", "variant": "warning", "text": {
+          "uz": "Retry va Circuit Breaker ko'pincha birgalikda ishlatiladi: Circuit Breaker \"ochiq\" holatda bo'lsa, qayta urinishlar darhol to'xtatiladi — aks holda qayta urinishlar allaqachon qulagan xizmatni yanada ko'proq so'rov bilan \"bosib\" qo'yishi mumkin.",
+          "en": "Retry and Circuit Breaker are often combined: while the circuit is \"open,\" retries stop immediately — otherwise retries would keep piling more requests onto an already-failing service."
+        }},
+        { "type": "h3", "text": { "uz": "Sidecar", "en": "Sidecar" } },
+        { "type": "p", "text": {
+          "uz": "**Muammo**: loglash, monitoring, TLS shifrlash, qayta urinish kabi \"yordamchi\" (cross-cutting) vazifalarni har bir mikroservis kodiga alohida-alohida qo'shish takrorlanish va texnologik bog'liqlikni keltirib chiqaradi. **Yechim**: bu vazifalar asosiy xizmat bilan bir konteynerlar guruhida (pod) ishlaydigan, lekin alohida **sidecar** konteynerga chiqariladi. Asosiy xizmat o'z biznes logikasiga e'tibor qaratadi, sidecar esa tarmoq va infratuzilma masalalarini \"orqadan\" hal qiladi (masalan, Kubernetes'dagi Istio service mesh proksisi).",
+          "en": "**Problem**: adding cross-cutting concerns like logging, monitoring, TLS encryption, or retries into every microservice's own code duplicates work and creates technology lock-in. **Solution**: those concerns are pulled out into a separate **sidecar** container that runs alongside the main service in the same pod. The main service focuses purely on business logic; the sidecar quietly handles networking and infrastructure concerns (e.g. an Istio service-mesh proxy in Kubernetes)."
+        }},
+        { "type": "code", "code": "  +-------------------- POD ---------------------+\n  |                                                |\n  |   +----------------+     +-----------------+  |\n  |   | Main container |<--->|  Sidecar         |  |\n  |   | (biznes logika)|     |  (proksi, TLS,   |  |\n  |   |                |     |  loglash, retry) |  |\n  |   +----------------+     +--------+--------+  |\n  |                                    |           |\n  +------------------------------------|-----------+\n                                       v\n                              Tashqi tarmoq / boshqa servislar" },
+        { "type": "h3", "text": { "uz": "Strangler Fig (\"bo'g'uvchi anjir\")", "en": "Strangler Fig" } },
+        { "type": "p", "text": {
+          "uz": "**Muammo**: katta, eski monolit tizimni birdaniga qayta yozish juda xavfli — bu oylab davom etadigan, muvaffaqiyatsizlikka moyil loyiha bo'ladi. **Yechim**: nomi tropik \"bo'g'uvchi anjir\" o'simligidan olingan — u eski daraxt atrofida asta-sekin o'sib, uni butunlay o'rab, oxir-oqibat \"bo'g'ib\" o'rnini egallaydi. Xuddi shunday, eski tizim monolitni bitta yo'l bilan birdan almashtirish o'rniga, oldiga proksi (\"fasad\") qo'yiladi va funksiyalar birma-bir yangi xizmatlarga ko'chiriladi — proksi har bir so'rovni eski yoki yangi tizimga yo'naltiradi. Vaqt o'tishi bilan eski tizimning ulushi kamayib, oxiri butunlay olib tashlanadi.",
+          "en": "**Problem**: rewriting a large, legacy monolith all at once is extremely risky — a months-long project prone to failure. **Solution**: named after the tropical strangler fig plant, which slowly grows around an old tree, gradually engulfing and eventually replacing it. Similarly, instead of a big-bang rewrite, a proxy (\"facade\") is placed in front of the monolith, and functionality is migrated to new services one piece at a time — the proxy routes each request to either the old or the new system. Over time the legacy system's share shrinks until it's finally retired entirely."
+        }},
+        { "type": "code", "code": "Bosqich 1:           Bosqich 2 (o'tish davri):        Bosqich 3 (yakun):\n\nClient                Client                          Client\n  |                      |                               |\n  v                      v                               v\nMonolit               Fasad/Proksi                    Fasad/Proksi\n(hammasi)             /            \\                    /       \\\n                Monolit        Yangi xizmat A     Yangi xizmat A  Yangi xizmat B\n               (qolgan qism)                      (Monolit endi yo'q)" },
+        { "type": "callout", "variant": "tip", "text": {
+          "uz": "Strangler Fig'ning eng katta afzalligi — riskni bo'laklarga bo'lishi: har bir migratsiya kichik va qaytarib bo'ladigan bosqich bo'lib, butun tizimni bir vaqtning o'zida to'xtatib qo'yish xavfi bo'lmaydi.",
+          "en": "The biggest advantage of Strangler Fig is that it slices risk into small pieces: each migration step is small and reversible, with no risk of taking down the entire system at once."
+        }}
+      ],
+      "keyTerms": [
+        { "term": { "uz": "Circuit Breaker", "en": "Circuit Breaker" }, "definition": { "uz": "Muntazam ishlamayotgan xizmatga so'rov yuborishni to'xtatib, kaskadli nosozlikning oldini oluvchi naqsh.", "en": "A pattern that stops sending requests to a persistently failing service, preventing cascading failure." } },
+        { "term": { "uz": "Exponential backoff", "en": "Exponential backoff" }, "definition": { "uz": "Har bir qayta urinish orasidagi kutish vaqtini eksponensial ravishda oshirib borish strategiyasi.", "en": "A strategy of exponentially increasing the wait time between successive retries." } },
+        { "term": { "uz": "Jitter", "en": "Jitter" }, "definition": { "uz": "Ko'p mijoz bir vaqtda qayta urinishining oldini olish uchun kutish vaqtiga qo'shiladigan tasodifiy qiymat.", "en": "A random value added to a wait time to prevent many clients from retrying in perfect sync." } },
+        { "term": { "uz": "Sidecar", "en": "Sidecar" }, "definition": { "uz": "Yordamchi vazifalarni (loglash, proksi, TLS) asosiy xizmatdan ajratib, alohida konteynerga chiqaruvchi naqsh.", "en": "A pattern that offloads cross-cutting concerns (logging, proxying, TLS) into a separate container alongside the main service." } },
+        { "term": { "uz": "Strangler Fig", "en": "Strangler Fig" }, "definition": { "uz": "Eski monolit tizimni bosqichma-bosqich, funksiyama-funksiya yangi tizimga ko'chirish naqshi.", "en": "A pattern for incrementally migrating a legacy monolith to a new system, one piece of functionality at a time." } },
+        { "term": { "uz": "Kaskadli nosozlik", "en": "Cascading failure" }, "definition": { "uz": "Bitta xizmatdagi nosozlik boshqa bog'liq xizmatlarga zanjir bo'lib tarqalishi.", "en": "A failure in one service that chains outward and drags down other dependent services." } }
+      ],
+      "exercises": [
+        { "prompt": { "uz": "To'lov xizmatiga so'rov yuboruvchi buyurtma xizmati misolida Circuit Breaker qanday qadamlar bilan kaskadli nosozlikning oldini olishini tavsiflab bering.", "en": "Using an order service that calls a payment service as an example, describe step by step how a Circuit Breaker prevents cascading failure." }, "hint": { "uz": "CLOSED -> OPEN -> HALF-OPEN holatlarini eslang.", "en": "Recall the CLOSED -> OPEN -> HALF-OPEN state cycle." } },
+        { "prompt": { "uz": "20 yillik eski buxgalteriya tizimini bitta hafta sonli 'katta portlash' (big bang) tarzida emas, Strangler Fig naqshi orqali qanday almashtirish mumkinligini rejalashtiring.", "en": "Plan how you would replace a 20-year-old accounting system using the Strangler Fig pattern instead of a risky one-week \"big bang\" rewrite." } }
+      ],
+      "quiz": [
+        {
+          "q": { "uz": "Circuit Breaker qaysi muammoni yechish uchun ishlatiladi?", "en": "What problem does the Circuit Breaker pattern address?" },
+          "options": [
+            { "uz": "Ma'lumotlar bazasini zaxiralash", "en": "Backing up a database" },
+            { "uz": "Nosog'lom xizmatga so'rov yuborishni davom ettirish natijasida yuzaga keladigan kaskadli nosozlik", "en": "Cascading failure caused by continuing to call an unhealthy service" },
+            { "uz": "Statik fayllarni keshlash", "en": "Caching static files" },
+            { "uz": "API versiyalashni boshqarish", "en": "Managing API versioning" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "Circuit Breaker nosog'lom xizmatga so'rov yuborishni to'xtatib, undan kelib chiqadigan kaskadli nosozlikning oldini oladi.", "en": "Circuit Breaker stops calls to an unhealthy service, preventing the cascading failure that would otherwise result." }
+        },
+        {
+          "q": { "uz": "Retry strategiyasida \"jitter\" nima uchun qo'shiladi?", "en": "Why is \"jitter\" added to a retry strategy?" },
+          "options": [
+            { "uz": "Qayta urinishlarni butunlay o'chirish uchun", "en": "To disable retries entirely" },
+            { "uz": "Ko'plab mijozlarning bir vaqtda qayta urinishi natijasida yuzaga keladigan yuklama to'lqinini yumshatish uchun", "en": "To soften the load spike caused by many clients retrying at the exact same moment" },
+            { "uz": "Xabarlarni tezroq yetkazish uchun", "en": "To deliver messages faster" },
+            { "uz": "Ma'lumotni shifrlash uchun", "en": "To encrypt data" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "Jitter kutish vaqtiga tasodifiylik qo'shib, ko'plab mijozning bir xil daqiqada qayta urinishi natijasida serverga to'satdan katta yuklama tushishining oldini oladi.", "en": "Jitter adds randomness to the wait time, preventing many clients from hammering the server at exactly the same instant." }
+        },
+        {
+          "q": { "uz": "Sidecar naqshining maqsadi nima?", "en": "What is the purpose of the Sidecar pattern?" },
+          "options": [
+            { "uz": "Biznes logikasini bir nechta tilga tarjima qilish", "en": "Translating business logic into multiple languages" },
+            { "uz": "Yordamchi vazifalarni (loglash, proksi, TLS) asosiy xizmatdan alohida konteynerga ajratish", "en": "Offloading cross-cutting concerns (logging, proxying, TLS) into a separate container" },
+            { "uz": "Ma'lumotlar bazasini gorizontal masshtablash", "en": "Horizontally scaling a database" },
+            { "uz": "Frontend komponentlarini keshlash", "en": "Caching frontend components" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "Sidecar yordamchi (cross-cutting) vazifalarni asosiy xizmat kodidan chetlashtirib, alohida konteynerga chiqaradi.", "en": "Sidecar pulls cross-cutting concerns out of the main service's code into a separate container." }
+        },
+        {
+          "q": { "uz": "Strangler Fig naqshi qaysi holatda eng foydali?", "en": "When is the Strangler Fig pattern most useful?" },
+          "options": [
+            { "uz": "Yangi loyihani noldan boshlaganda", "en": "When starting a brand-new project from scratch" },
+            { "uz": "Eski monolit tizimni xavfsiz, bosqichma-bosqich yangi tizimga ko'chirishda", "en": "When safely migrating a legacy monolith to a new system incrementally" },
+            { "uz": "Faqat statik veb-saytlarda", "en": "Only for static websites" },
+            { "uz": "Faqat ma'lumotlar bazasi zaxira nusxasini olishda", "en": "Only for taking database backups" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "Strangler Fig eski tizimni bir zarbda emas, balki kichik, qaytarib bo'ladigan qadamlar bilan asta-sekin almashtirish uchun mo'ljallangan.", "en": "Strangler Fig is designed to replace a legacy system gradually, in small reversible steps, rather than all at once." }
+        }
+      ]
+    },
+
+    {
+      "id": "system-design-06-realtime-communication",
+      "title": { "uz": "Real vaqtda aloqa: Long Polling, Short Polling, WebSocket va SSE", "en": "Real-Time Communication: Long Polling, Short Polling, WebSockets, and SSE" },
+      "summary": {
+        "uz": "Serverdan mijozga real vaqtda ma'lumot yetkazishning to'rt usulini — short polling, long polling, WebSocket va SSE'ni — solishtirib, qachon qaysi birini tanlashni o'rganamiz.",
+        "en": "We compare four ways to push real-time data from server to client — short polling, long polling, WebSockets, and SSE — and when to choose each."
+      },
+      "blocks": [
+        { "type": "p", "text": {
+          "uz": "Oddiy HTTP so'rovi bitta yo'nalishda ishlaydi: mijoz so'raydi, server javob beradi va aloqa tugaydi. Lekin chat ilovasi, jonli bildirishnomalar yoki birja narxlari kabi holatlarda serverda **yangi voqea sodir bo'lishi bilan** mijozga darhol xabar berish kerak bo'ladi. Buning uchun to'rtta asosiy texnika mavjud.",
+          "en": "A plain HTTP request is one-directional: the client asks, the server answers, and the connection ends. But for a chat app, live notifications, or stock prices, the server needs to tell the client the moment something new happens. Four main techniques exist for this."
+        }},
+        { "type": "h3", "text": { "uz": "Short polling (qisqa so'rov)", "en": "Short polling" } },
+        { "type": "p", "text": {
+          "uz": "Mijoz muntazam oraliqlarda (masalan, har 5 soniyada) serverga \"yangilik bormi?\" deb so'rab turadi. Server har doim darhol javob beradi — hatto yangilik bo'lmasa ham.",
+          "en": "The client repeatedly asks the server \"anything new?\" at fixed intervals (e.g. every 5 seconds). The server always responds immediately — even when there's nothing new."
+        }},
+        { "type": "code", "code": "Mijoz                              Server\n  |--- GET /updates -------------->|\n  |<-- 200 OK { new: false } ------|\n  (5 soniya kutish)\n  |--- GET /updates -------------->|\n  |<-- 200 OK { new: false } ------|\n  (5 soniya kutish)\n  |--- GET /updates -------------->|\n  |<-- 200 OK { new: true, msg }---|" },
+        { "type": "h3", "text": { "uz": "Long polling (uzoq so'rov)", "en": "Long polling" } },
+        { "type": "p", "text": {
+          "uz": "Mijoz so'rov yuboradi, lekin server yangilik bo'lmaguncha javob **bermay, so'rovni ochiq ushlab turadi**. Yangilik paydo bo'lishi bilan (yoki timeout tugaganda) server javob qaytaradi, va mijoz darhol yangi so'rov yuboradi. Bu short polling'dan farqli — bo'sh javoblar sonini keskin kamaytiradi.",
+          "en": "The client sends a request, but the server **holds it open without responding** until there's actually something new. Once new data appears (or a timeout hits), the server responds, and the client immediately opens a new request. Unlike short polling, this drastically cuts the number of empty responses."
+        }},
+        { "type": "code", "code": "Mijoz                              Server\n  |--- GET /updates -------------->|\n  |        (server javobni ushlab turadi, hech narsa yo'q)\n  |        ... 20 soniya o'tadi ...\n  |        (yangi xabar keladi!)\n  |<-- 200 OK { msg: \"salom!\" } ----|\n  |--- GET /updates -------------->|  (darhol yangi so'rov)\n  |        (yana kutish)" },
+        { "type": "h3", "text": { "uz": "WebSocket", "en": "WebSocket" } },
+        { "type": "p", "text": {
+          "uz": "WebSocket — bitta HTTP \"handshake\" bilan boshlanib, keyin **doimiy, ikki tomonlama (full-duplex)** ulanishga aylanadigan protokol. Ulanish ochilgach, ham mijoz, ham server istalgan vaqtda, so'rov-javob tsiklisiz, bir-biriga xabar yubora oladi. Bu chatlar, jonli o'yinlar va hamkorlikda tahrirlash kabi ikki tomonlama, tez-tez aloqa talab qiladigan holatlar uchun ideal.",
+          "en": "WebSocket starts with a single HTTP \"handshake\" and then upgrades into a persistent, **full-duplex** (two-way) connection. Once open, both client and server can send messages to each other at any time, with no request-response cycle needed. This makes it ideal for chats, live games, and collaborative editing — anything needing frequent, bidirectional traffic."
+        }},
+        { "type": "code", "code": "Mijoz                              Server\n  |--- HTTP Upgrade so'rovi ------>|\n  |<-- 101 Switching Protocols ----|\n  |====== WebSocket ulanishi ochiq (doimiy) ======|\n  |--- msg: \"salom\" --------------->|\n  |<-- msg: \"qalaysiz?\" ------------|\n  |<-- msg: \"yangi bildirishnoma\" --|   (server o'zi ham istalgan payt yuboradi)\n  |--- msg: \"rahmat\" -------------->|" },
+        { "type": "h3", "text": { "uz": "SSE (Server-Sent Events)", "en": "SSE (Server-Sent Events)" } },
+        { "type": "p", "text": {
+          "uz": "SSE — bitta HTTP ulanish orqali serverdan mijozga **faqat bir tomonlama**, uzluksiz oqim (stream) shaklida voqea yuborish usuli. Mijoz brauzerdagi oddiy `EventSource` obyekti orqali ulanadi va ulanish avtomatik qayta tiklanadi. WebSocket'dan soddaroq, chunki u oddiy HTTP ustida ishlaydi, lekin faqat server -> mijoz yo'nalishida ishlaydi.",
+          "en": "SSE lets the server push a continuous, **one-way** stream of events to the client over a single HTTP connection. The client connects via the browser's plain `EventSource` object, and the connection auto-reconnects if dropped. It's simpler than WebSocket because it runs over plain HTTP, but it only flows server -> client."
+        }},
+        { "type": "code", "code": "Mijoz (EventSource)                Server\n  |--- GET /events (Accept: text/event-stream) -->|\n  |<== ulanish ochiq, oqim boshlanadi ============|\n  |<-- data: {\"price\": 101.2}\\n\\n -----------------|\n  |<-- data: {\"price\": 101.5}\\n\\n -----------------|\n  |<-- data: {\"price\": 100.9}\\n\\n -----------------|\n  (ulanish uzilsa, brauzer avtomatik qayta ulanadi)" },
+        { "type": "h3", "text": { "uz": "To'rttasini taqqoslash", "en": "Comparing all four" } },
+        { "type": "table", "headers": { "uz": ["Jihat", "Short polling", "Long polling", "WebSocket", "SSE"], "en": ["Aspect", "Short polling", "Long polling", "WebSocket", "SSE"] }, "rows": [
+          { "uz": ["Yo'nalish", "So'rov-javob", "So'rov-javob", "Ikki tomonlama (full-duplex)", "Faqat server -> mijoz"], "en": ["Direction", "Request-response", "Request-response", "Bidirectional (full-duplex)", "Server -> client only"] },
+          { "uz": ["Kechikish", "Yuqori (so'rov oralig'iga bog'liq)", "Past", "Eng past", "Past"] , "en": ["Latency", "High (depends on poll interval)", "Low", "Lowest", "Low"] },
+          { "uz": ["Server yuklamasi", "Yuqori (ko'p bo'sh so'rov)", "O'rtacha", "Past (ulanish ochiq turadi, lekin samarali)", "Past"], "en": ["Server load", "High (many empty requests)", "Moderate", "Low (connection stays open, but efficient)", "Low"] },
+          { "uz": ["Murakkablik", "Eng oddiy", "O'rtacha", "Yuqoriroq", "O'rtacha"], "en": ["Complexity", "Simplest", "Moderate", "Higher", "Moderate"] },
+          { "uz": ["Avtomatik qayta ulanish", "Yo'q, har safar yangi so'rov", "Qo'lda amalga oshiriladi", "Qo'lda amalga oshirilishi kerak", "Brauzerda o'rnatilgan"], "en": ["Auto-reconnect", "N/A, new request each time", "Manual", "Must be implemented manually", "Built into the browser"] },
+          { "uz": ["Mos holat", "Kam talab qilinadigan, kam-kam yangilanadigan holatlar", "Eski brauzerlarni qo'llab-quvvatlash kerak bo'lganda", "Chat, o'yinlar, hamkorlikda tahrirlash", "Bildirishnomalar, jonli narxlar, log oqimi"], "en": ["Best fit", "Low-priority, rarely-changing data", "When you must support very old browsers", "Chat, games, collaborative editing", "Notifications, live prices, log streaming"] }
+        ]},
+        { "type": "callout", "variant": "tip", "title": { "uz": "Qaysi birini tanlash kerak?", "en": "Which one to choose?" }, "text": {
+          "uz": "Agar aloqa **faqat bir tomonlama** (server mijozga yuboradi, mijoz javob qaytarmaydi) bo'lsa — **SSE** eng oddiy va samarali yechim. Agar mijoz ham serverga tez-tez, real vaqtda xabar yuborishi kerak bo'lsa (masalan, chat) — **WebSocket** kerak. Agar yangilanish tezligi unchalik muhim bo'lmasa va soddalik ustuvor bo'lsa — **long polling** yetarli. **Short polling**ni faqat eng oddiy, kam yuklamali holatlarda yoki prototipda ishlatish tavsiya etiladi.",
+          "en": "If communication is **strictly one-way** (server sends, client doesn't respond) — **SSE** is the simplest and most efficient choice. If the client also needs to send frequent, real-time messages (like a chat) — you need **WebSocket**. If update speed isn't critical and simplicity matters more — **long polling** is good enough. **Short polling** should mostly be reserved for the simplest, low-load cases or quick prototypes."
+        }}
+      ],
+      "keyTerms": [
+        { "term": { "uz": "Short polling", "en": "Short polling" }, "definition": { "uz": "Mijoz muntazam oraliqlarda serverga so'rov yuborib, yangilikni tekshirib turadigan usul.", "en": "A technique where the client repeatedly requests the server at fixed intervals to check for updates." } },
+        { "term": { "uz": "Long polling", "en": "Long polling" }, "definition": { "uz": "Server yangilik paydo bo'lguncha so'rovga javob bermay kutib turadigan, keyin javob qaytaradigan usul.", "en": "A technique where the server holds a request open until new data is available, then responds." } },
+        { "term": { "uz": "WebSocket", "en": "WebSocket" }, "definition": { "uz": "HTTP handshake bilan boshlanib, doimiy ikki tomonlama ulanishga aylanuvchi protokol.", "en": "A protocol that starts with an HTTP handshake and upgrades to a persistent, bidirectional connection." } },
+        { "term": { "uz": "SSE (Server-Sent Events)", "en": "SSE (Server-Sent Events)" }, "definition": { "uz": "Serverdan mijozga bir tomonlama, uzluksiz voqea oqimi yuborish usuli.", "en": "A technique for streaming a continuous, one-way flow of events from server to client." } },
+        { "term": { "uz": "Full-duplex", "en": "Full-duplex" }, "definition": { "uz": "Ikkala tomon ham bir vaqtning o'zida ma'lumot yubora oladigan aloqa turi.", "en": "A type of connection where both sides can send data at the same time." } }
+      ],
+      "exercises": [
+        { "prompt": { "uz": "Quyidagi uchta holat uchun eng mos real vaqt texnikasini tanlang va asoslang: (1) onlayn shaxmat o'yini, (2) veb-saytdagi \"yangi email keldi\" bildirishnomasi, (3) admin panelidagi kunlik statistika hisobotini yangilash.", "en": "Choose and justify the best real-time technique for each: (1) an online chess game, (2) a \"you have new email\" browser notification, (3) refreshing a daily stats report in an admin panel." }, "hint": { "uz": "Aloqa yo'nalishi (bir yoki ikki tomonlama) va yangilanish tezligini hisobga oling.", "en": "Consider the direction of communication (one-way vs two-way) and how urgent the updates are." } },
+        { "prompt": { "uz": "Nima uchun long polling short polling'ga qaraganda server yuklamasini kamaytirishini tushuntiring.", "en": "Explain why long polling reduces server load compared to short polling." } }
+      ],
+      "quiz": [
+        {
+          "q": { "uz": "Short polling'ning asosiy kamchiligi nima?", "en": "What is the main downside of short polling?" },
+          "options": [
+            { "uz": "U hech qachon ishlamaydi", "en": "It never works" },
+            { "uz": "Ko'plab bo'sh so'rovlar tufayli server yuklamasi ortadi", "en": "It creates high server load from many empty requests" },
+            { "uz": "U faqat mobil qurilmalarda ishlaydi", "en": "It only works on mobile devices" },
+            { "uz": "U ikki tomonlama aloqani qo'llab-quvvatlamaydi", "en": "It doesn't support two-way communication" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "Short polling'da mijoz doimiy ravishda so'rov yuboradi, hatto yangilik bo'lmasa ham — bu ko'p ortiqcha, foydasiz trafik va server yuklamasini keltirib chiqaradi.", "en": "Short polling has the client constantly requesting even when there's nothing new, generating a lot of wasted traffic and server load." }
+        },
+        {
+          "q": { "uz": "WebSocket'ning long polling'dan asosiy farqi nima?", "en": "What is the key difference between WebSocket and long polling?" },
+          "options": [
+            { "uz": "WebSocket faqat matn yubora oladi", "en": "WebSocket can only send text" },
+            { "uz": "WebSocket doimiy, ikki tomonlama ulanish o'rnatadi, so'rov-javob tsiklisiz", "en": "WebSocket establishes a persistent, bidirectional connection without a request-response cycle" },
+            { "uz": "Long polling tezroq ishlaydi", "en": "Long polling is faster" },
+            { "uz": "WebSocket faqat serverdan mijozga ishlaydi", "en": "WebSocket only works server-to-client" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "WebSocket bir marta handshake qilingandan so'ng doimiy, ikki tomonlama ulanishga aylanadi va har ikki tomon istalgan vaqt xabar yubora oladi, long polling esa har safar yangi HTTP so'rov ochishni talab qiladi.", "en": "WebSocket upgrades once to a persistent bidirectional connection where either side can send anytime, while long polling still needs a fresh HTTP request each round." }
+        },
+        {
+          "q": { "uz": "SSE (Server-Sent Events) qaysi holatga eng mos keladi?", "en": "Which scenario best fits SSE (Server-Sent Events)?" },
+          "options": [
+            { "uz": "Ikki foydalanuvchi bir-biriga real vaqtda chat yozishi", "en": "Two users chatting with each other in real time" },
+            { "uz": "Faqat serverdan mijozga bir tomonlama jonli bildirishnomalar yuborish", "en": "One-way live notifications pushed from server to client only" },
+            { "uz": "Onlayn multiplayer o'yin", "en": "An online multiplayer game" },
+            { "uz": "Fayl yuklab olish", "en": "Downloading a file" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "SSE faqat bir tomonlama (server -> mijoz) oqim uchun mo'ljallangan va bunday holatlarda WebSocket'dan soddaroq yechim beradi.", "en": "SSE is designed for one-directional (server-to-client) streaming and offers a simpler solution than WebSocket for that case." }
+        },
+        {
+          "q": { "uz": "Quyidagilardan qaysi biri WebSocket ulanishining to'g'ri tavsifi?", "en": "Which of the following correctly describes a WebSocket connection?" },
+          "options": [
+            { "uz": "U har bir xabar uchun yangi HTTP so'rov ochadi", "en": "It opens a new HTTP request for every message" },
+            { "uz": "U HTTP handshake bilan boshlanib, keyin doimiy full-duplex ulanishga aylanadi", "en": "It starts with an HTTP handshake and then upgrades into a persistent full-duplex connection" },
+            { "uz": "U faqat brauzer tomonidan boshlanishi mumkin emas", "en": "It can never be initiated by the browser" },
+            { "uz": "U faqat statik fayllarni uzatish uchun ishlatiladi", "en": "It is only used for transferring static files" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "WebSocket bitta HTTP \"Upgrade\" handshake bilan boshlanadi, so'ngra ulanish doimiy va ikki tomonlama (full-duplex) bo'lib qoladi.", "en": "WebSocket begins with a single HTTP \"Upgrade\" handshake, after which the connection remains persistent and bidirectional (full-duplex)." }
+        }
+      ]
+    }
+  ]
+}

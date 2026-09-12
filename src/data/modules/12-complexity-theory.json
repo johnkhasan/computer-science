@@ -1,0 +1,1672 @@
+{
+  "id": "complexity-theory",
+  "order": 4.5,
+  "icon": "🧮",
+  "title": {
+    "uz": "Hisoblash murakkabligi nazariyasi",
+    "en": "Computational Complexity Theory"
+  },
+  "description": {
+    "uz": "Big-O ning intuitiv tushunchasidan chuqurroqqa o'tib, asimptotik notatsiyaning rasmiy matematik ta'riflarini va P, NP, NP-to'liq kabi hisoblash murakkabligi sinflarini o'rganamiz.",
+    "en": "We go beyond the intuitive idea of Big-O into the formal mathematical definitions of asymptotic notation, and explore computational complexity classes like P, NP, and NP-complete."
+  },
+  "lessons": [
+    {
+      "id": "complexity-theory-01-asymptotic-notation",
+      "title": {
+        "uz": "Asimptotik notatsiya: rasmiy ta'riflar",
+        "en": "Asymptotic Notation, Formally"
+      },
+      "summary": {
+        "uz": "Algoritmlar modulidagi Big-O intuitsiyasidan o'tib, Θ, Ω, o, ω notatsiyalarining rasmiy, limitga asoslangan ta'riflarini, isbotlangan misollarni va tail recursion mavzusini chuqur o'rganamiz.",
+        "en": "Building on the Big-O intuition from the Algorithms module, we dive into the formal, limit-based definitions of Θ, Ω, o, and ω, work through rigorous proofs, and study tail vs. non-tail recursion in depth."
+      },
+      "blocks": [
+        {
+          "type": "p",
+          "text": {
+            "uz": "\"Algoritmlar\" modulidagi darsda Big-O notatsiyasi bilan intuitiv tanishgan edik: u algoritmning eng yomon holatdagi o'sish sur'atini tavsiflaydi. Ammo \"O(n²)\" deganda aniq nimani nazarda tutamiz? Qachon bir funksiya boshqasidan \"katta\" yoki \"kichik\" deb hisoblanadi? Bu savollarga matematik qat'iylik bilan javob berish uchun hisoblash murakkabligi nazariyasi besh xil asimptotik notatsiyadan foydalanadi: **O** (yuqori chegara), **Ω** (quyi chegara), **Θ** (aniq chegara), **o** (qat'iy yuqori chegara) va **ω** (qat'iy quyi chegara).",
+            "en": "In the Algorithms module, we met Big-O intuitively: it describes an algorithm's worst-case growth rate. But what exactly do we mean by \"O(n²)\"? When is one function \"bigger\" or \"smaller\" than another, precisely? To answer this with mathematical rigor, complexity theory uses five asymptotic notations: **O** (upper bound), **Ω** (lower bound), **Θ** (tight bound), **o** (strict upper bound), and **ω** (strict lower bound)."
+          }
+        },
+        {
+          "type": "h3",
+          "text": {
+            "uz": "Big-O: rasmiy ta'rif",
+            "en": "Big-O: the formal definition"
+          }
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "f(n) = O(g(n)) deyiladi, agar shunday musbat konstantalar **c** va **n₀** mavjud bo'lsaki, barcha n ≥ n₀ uchun: 0 ≤ f(n) ≤ c·g(n). Boshqacha aytganda, yetarlicha katta n lar uchun f(n) g(n) ning qandaydir konstant karralisidan oshib ketmaydi. Bu — f ning g dan **tez o'smasligi** haqidagi da'vo, ya'ni yuqori chegara.",
+            "en": "We say f(n) = O(g(n)) if there exist positive constants **c** and **n₀** such that for all n ≥ n₀: 0 ≤ f(n) ≤ c·g(n). In other words, for sufficiently large n, f(n) never exceeds some constant multiple of g(n). This is a claim that f grows **no faster** than g — an upper bound."
+          }
+        },
+        {
+          "type": "h3",
+          "text": {
+            "uz": "Big-Omega (Ω): quyi chegara",
+            "en": "Big-Omega (Ω): the lower bound"
+          }
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "f(n) = Ω(g(n)) deyiladi, agar shunday musbat konstantalar **c** va **n₀** mavjud bo'lsaki, barcha n ≥ n₀ uchun: 0 ≤ c·g(n) ≤ f(n). Bu Big-O ning \"ko'zgudagi aksi\": endi f g dan **sekin o'smasligi** kafolatlanadi. Ω — algoritm bajarishi *shart bo'lgan* eng kam ishni ifodalaydi, ya'ni algoritmning eng yaxshi holatidagi (yoki umuman qanday amalga oshirilishidan qat'iy nazar zarur bo'lgan) pastki chegarasi.",
+            "en": "We say f(n) = Ω(g(n)) if there exist positive constants **c** and **n₀** such that for all n ≥ n₀: 0 ≤ c·g(n) ≤ f(n). This is the mirror image of Big-O: now f is guaranteed to grow **no slower** than g. Ω expresses the minimum work an algorithm *must* do — a lower bound on its best case, or on any correct implementation whatsoever."
+          }
+        },
+        {
+          "type": "h3",
+          "text": {
+            "uz": "Big-Theta (Θ): aniq chegara",
+            "en": "Big-Theta (Θ): the tight bound"
+          }
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "f(n) = Θ(g(n)) deyiladi, agar f(n) = O(g(n)) VA f(n) = Ω(g(n)) bir vaqtda o'rinli bo'lsa. Rasmiy tarzda: shunday musbat konstantalar c₁, c₂ va n₀ mavjudki, barcha n ≥ n₀ uchun: c₁·g(n) ≤ f(n) ≤ c₂·g(n). Θ — f ning o'sish sur'ati g bilan **bir xil tartibda** ekanini bildiradi: na undan sezilarli tez, na sezilarli sekin. Amaliyotda algoritmning \"haqiqiy\" murakkabligini eng aniq ifodalovchi notatsiya aynan Θ hisoblanadi, chunki u yuqori va quyi chegarani birlashtiradi.",
+            "en": "We say f(n) = Θ(g(n)) if both f(n) = O(g(n)) AND f(n) = Ω(g(n)) hold simultaneously. Formally: there exist positive constants c₁, c₂, and n₀ such that for all n ≥ n₀: c₁·g(n) ≤ f(n) ≤ c₂·g(n). Θ says f's growth rate is **exactly the same order** as g's: neither noticeably faster nor slower. In practice, Θ is the notation that most precisely captures an algorithm's \"true\" complexity, since it sandwiches f between an upper and a lower bound."
+          }
+        },
+        {
+          "type": "table",
+          "headers": {
+            "uz": [
+              "Notatsiya",
+              "Ma'nosi",
+              "Rasmiy shart"
+            ],
+            "en": [
+              "Notation",
+              "Meaning",
+              "Formal condition"
+            ]
+          },
+          "rows": [
+            {
+              "uz": [
+                "O(g)",
+                "Yuqori chegara (≤)",
+                "∃ c, n₀: 0 ≤ f(n) ≤ c·g(n), n ≥ n₀ uchun"
+              ],
+              "en": [
+                "O(g)",
+                "Upper bound (≤)",
+                "∃ c, n₀: 0 ≤ f(n) ≤ c·g(n) for n ≥ n₀"
+              ]
+            },
+            {
+              "uz": [
+                "Ω(g)",
+                "Quyi chegara (≥)",
+                "∃ c, n₀: 0 ≤ c·g(n) ≤ f(n), n ≥ n₀ uchun"
+              ],
+              "en": [
+                "Ω(g)",
+                "Lower bound (≥)",
+                "∃ c, n₀: 0 ≤ c·g(n) ≤ f(n) for n ≥ n₀"
+              ]
+            },
+            {
+              "uz": [
+                "Θ(g)",
+                "Aniq chegara (=)",
+                "O(g) va Ω(g) ikkalasi ham o'rinli"
+              ],
+              "en": [
+                "Θ(g)",
+                "Tight bound (=)",
+                "Both O(g) and Ω(g) hold"
+              ]
+            },
+            {
+              "uz": [
+                "o(g)",
+                "Qat'iy yuqori chegara (<)",
+                "∀ c > 0, ∃ n₀: 0 ≤ f(n) < c·g(n), n ≥ n₀ uchun"
+              ],
+              "en": [
+                "o(g)",
+                "Strict upper bound (<)",
+                "∀ c > 0, ∃ n₀: 0 ≤ f(n) < c·g(n) for n ≥ n₀"
+              ]
+            },
+            {
+              "uz": [
+                "ω(g)",
+                "Qat'iy quyi chegara (>)",
+                "∀ c > 0, ∃ n₀: 0 ≤ c·g(n) < f(n), n ≥ n₀ uchun"
+              ],
+              "en": [
+                "ω(g)",
+                "Strict lower bound (>)",
+                "∀ c > 0, ∃ n₀: 0 ≤ c·g(n) < f(n) for n ≥ n₀"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "h3",
+          "text": {
+            "uz": "Limitga asoslangan intuitsiya",
+            "en": "Limit-based intuition"
+          }
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "Ko'p hollarda notatsiyani limit orqali tekshirish qulayroq (agar limit mavjud bo'lsa). L = lim(n→∞) f(n)/g(n) bo'lsin:",
+            "en": "In many practical cases, it's easier to check the notation via a limit (when the limit exists). Let L = lim(n→∞) f(n)/g(n):"
+          }
+        },
+        {
+          "type": "ul",
+          "items": [
+            {
+              "uz": "Agar **L = 0** bo'lsa → f(n) = o(g(n)) (f qat'iy sekinroq o'sadi)",
+              "en": "If **L = 0** → f(n) = o(g(n)) (f grows strictly slower)"
+            },
+            {
+              "uz": "Agar **0 < L < ∞** bo'lsa → f(n) = Θ(g(n)) (bir xil tartibda o'sadi)",
+              "en": "If **0 < L < ∞** → f(n) = Θ(g(n)) (same growth order)"
+            },
+            {
+              "uz": "Agar **L = ∞** bo'lsa → f(n) = ω(g(n)) (f qat'iy tezroq o'sadi)",
+              "en": "If **L = ∞** → f(n) = ω(g(n)) (f grows strictly faster)"
+            },
+            {
+              "uz": "Agar **L < ∞** (0 dan katta yoki teng) bo'lsa → f(n) = O(g(n))",
+              "en": "If **L < ∞** (zero or finite) → f(n) = O(g(n))"
+            },
+            {
+              "uz": "Agar **L > 0** (chekli yoki cheksiz) bo'lsa → f(n) = Ω(g(n))",
+              "en": "If **L > 0** (finite or infinite) → f(n) = Ω(g(n))"
+            }
+          ]
+        },
+        {
+          "type": "h3",
+          "text": {
+            "uz": "Isbotlangan misol: f(n) = O(n²), lekin Θ(n²) emas",
+            "en": "Worked proof: f(n) = O(n²) but not Θ(n²)"
+          }
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "f(n) = n funksiyasini ko'raylik. Da'vo: f(n) = O(n²), lekin f(n) ≠ Θ(n²).",
+            "en": "Consider f(n) = n. Claim: f(n) = O(n²), but f(n) ≠ Θ(n²)."
+          }
+        },
+        {
+          "type": "code",
+          "code": "ISBOT 1: f(n) = n ekan, f(n) = O(n^2)\n\nTa'rifga ko'ra c va n0 topishimiz kerak: barcha n >= n0 uchun n <= c * n^2.\nc = 1 va n0 = 1 ni tanlaymiz.\nn >= 1 bo'lsa: n <= n^2  (chunki n^2 - n = n(n-1) >= 0 barcha n >= 1 uchun)\nDemak, n <= 1 * n^2 barcha n >= 1 uchun to'g'ri => f(n) = O(n^2). [ISBOTLANDI]\n\nISBOT 2: f(n) = n ekan, f(n) != Theta(n^2)\n\nTheta(n^2) bo'lishi uchun HAM Omega(n^2) bo'lishi shart edi, ya'ni:\n  ∃ c > 0, n0: barcha n >= n0 uchun  c * n^2 <= n\nBuni qayta yozsak:  c * n <= 1  =>  n <= 1/c\nAmmo bu faqat CHEKLI sondagi n lar uchun to'g'ri bo'lishi mumkin\n(n <= 1/c cheklangan oraliq), n esa cheksizlikka intiladi.\nYetarlicha katta n0 uchun bu tengsizlik albatta buziladi.\nDemak, hech qanday c va n0 topib bo'lmaydi => f(n) != Omega(n^2)\n=> f(n) != Theta(n^2). [ISBOTLANDI]\n\nXULOSA: n chiziqli o'sadi, n^2 esa kvadratik - ular bir xil\n\"tartibda\" emas, shuning uchun n ni n^2 ning YUQORI chegarasi\ndeyish mumkin (bo'sh, ammo to'g'ri chegara), lekin ANIQ chegarasi emas."
+        },
+        {
+          "type": "h3",
+          "text": {
+            "uz": "Isbotlangan misol: 3n² + 5n + 2 = Θ(n²)",
+            "en": "Worked proof: 3n² + 5n + 2 = Θ(n²)"
+          }
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "Bu — algoritmlar tahlilida eng ko'p uchraydigan holat: polinomning \"yetakchi hadi\" (leading term) uning Θ sinfini belgilaydi.",
+            "en": "This is the most common situation in algorithm analysis: a polynomial's leading term determines its Θ class."
+          }
+        },
+        {
+          "type": "code",
+          "code": "f(n) = 3n^2 + 5n + 2 ekan, f(n) = Theta(n^2) ni isbotlaymiz.\n\nYUQORI CHEGARA (O(n^2)):\nn >= 1 uchun: 5n <= 5n^2 va 2 <= 2n^2, shuning uchun\n  f(n) = 3n^2 + 5n + 2 <= 3n^2 + 5n^2 + 2n^2 = 10n^2\nc2 = 10, n0 = 1 desak: f(n) <= 10 * n^2 barcha n >= 1 uchun. [OK]\n\nQUYI CHEGARA (Omega(n^2)):\nBarcha hadlar musbat bo'lgani uchun:\n  f(n) = 3n^2 + 5n + 2 >= 3n^2\nc1 = 3, n0 = 1 desak: f(n) >= 3 * n^2 barcha n >= 1 uchun. [OK]\n\nXULOSA: c1=3, c2=10, n0=1 uchun  3n^2 <= f(n) <= 10n^2\n=> f(n) = Theta(n^2)."
+        },
+        {
+          "type": "h3",
+          "text": {
+            "uz": "n log n — o(n²), lekin Θ(n²) emas va Θ(n) ham emas",
+            "en": "n log n — o(n²), but neither Θ(n²) nor Θ(n)"
+          }
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "Limitni hisoblaymiz: lim(n→∞) (n log n)/n² = lim(n→∞) (log n)/n = 0 (chunki log n har qanday musbat darajali polinomdan sekinroq o'sadi). L = 0 bo'lgani uchun n log n = o(n²) — ya'ni n log n n² dan **qat'iy** sekin o'sadi (shunchaki teng emas, balki nolga intiluvchi nisbat bilan). Boshqa tomondan, lim(n→∞) (n log n)/n = log n = ∞ bo'lgani uchun n log n = ω(n), ya'ni u n dan qat'iy tezroq o'sadi. Demak, n log n aynan n bilan n² orasida, amma ikkalasiga ham teng emas.",
+            "en": "Compute the limit: lim(n→∞) (n log n)/n² = lim(n→∞) (log n)/n = 0 (since log n grows slower than any positive power of n). Since L = 0, n log n = o(n²) — it grows **strictly** slower than n² (not merely bounded, but with a ratio tending to zero). On the other hand, lim(n→∞) (n log n)/n = log n = ∞, so n log n = ω(n) — it grows strictly faster than n. So n log n sits strictly between n and n², equal to neither."
+          }
+        },
+        {
+          "type": "callout",
+          "variant": "tip",
+          "title": {
+            "uz": "Amaliy qoida",
+            "en": "Practical rule of thumb"
+          },
+          "text": {
+            "uz": "Algoritmlar tahlilida deyarli har doim biz **Θ** dan foydalanishimiz kerak (chunki u aniq o'sish sinfini bildiradi), lekin muhandislar odatda **O** dan foydalanadilar, chunki ular ko'proq \"kafolatlangan yomon holat qanchalik yomon bo'lishi mumkinligi\"ga qiziqishadi va aniq quyi chegarani isbotlash ko'pincha shart emas.",
+            "en": "In rigorous algorithm analysis we should almost always use **Θ** (since it pins down the exact growth class), but engineers conventionally use **O** because they mostly care about \"how bad can the guaranteed worst case get,\" and proving a matching lower bound is often unnecessary for that purpose."
+          }
+        },
+        {
+          "type": "h3",
+          "text": {
+            "uz": "Tail Recursion va Non-Tail Recursion",
+            "en": "Tail Recursion vs. Non-Tail Recursion"
+          }
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "Asimptotik notatsiya nafaqat vaqtni, balki **xotira** (space complexity)ni ham o'lchaydi — va rekursiya bu borada muhim amaliy masalani keltirib chiqaradi. Har bir rekursiv chaqiruv **call stack**ga yangi \"stack frame\" qo'shadi (mahalliy o'zgaruvchilar, qaytish manzili va h.k. saqlanadigan xotira bo'lagi). Agar rekursiya chuqurligi n bo'lsa, oddiy rekursiya O(n) qo'shimcha xotira talab qiladi.",
+            "en": "Asymptotic notation measures not just time but also **space** — and recursion raises an important practical issue here. Every recursive call pushes a new **stack frame** onto the call stack (a chunk of memory holding local variables, the return address, etc.). If the recursion depth is n, ordinary recursion requires O(n) extra memory."
+          }
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "**Non-tail (quyruq bo'lmagan) rekursiya** — funksiya o'zini chaqirgandan so'ng, natija qaytgach, yana ish bajaradi (masalan, natijani biror songa ko'paytiradi). Bu shuni anglatadiki, har bir chaqiruv \"tugallanmagan\" holda stekda qoladi — chunki rekursiv chaqiruv qaytgandan keyin bajarilishi kerak bo'lgan qo'shimcha amal bor.",
+            "en": "**Non-tail recursion** — the function does more work *after* its recursive call returns (e.g., multiplying the result by something). This means each call frame must stay \"unfinished\" on the stack, because there's leftover work to do once the recursive call comes back."
+          }
+        },
+        {
+          "type": "code",
+          "code": "// Non-tail rekursiya: faktorialni hisoblash\nfunction factorial(n) {\n  if (n <= 1) return 1;\n  return n * factorial(n - 1);   // <- chaqiruvdan KEYIN ko'paytirish bor\n}\n\n// Chaqiruv stekining holati factorial(4) uchun:\n// factorial(4) -> kutmoqda: 4 * ...\n//   factorial(3) -> kutmoqda: 3 * ...\n//     factorial(2) -> kutmoqda: 2 * ...\n//       factorial(1) -> qaytadi: 1\n//     2 * 1 = 2  qaytadi\n//   3 * 2 = 6  qaytadi\n// 4 * 6 = 24 qaytadi\n// Har bir daraja \"ko'paytirish\" amalini eslab qolishi kerak -> O(n) stek chuqurligi"
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "**Tail (quyruq) rekursiya** — rekursiv chaqiruv funksiyaning **so'nggi** amali bo'lib, uning natijasi hech qanday qo'shimcha o'zgarishsiz to'g'ridan-to'g'ri qaytariladi. Bunda joriy stack frame'ga endi hech narsa kerak emas — u \"eslab qolishi\" kerak bo'lgan hech qanday kutilayotgan amal yo'q. Ko'plab tillar va kompilyatorlar (masalan, Scheme, Scala, va ba'zi funksional tillar) buni aniqlab, **tail call optimization (TCO)** orqali joriy stack frame'ni qayta ishlatadi — natijada rekursiya chuqurligidan qat'iy nazar O(1) qo'shimcha xotira ishlatiladi, xuddi oddiy sikl kabi.",
+            "en": "**Tail recursion** — the recursive call is the function's **last** action, and its result is returned directly with no further modification. In this case the current stack frame no longer needs to hold anything — there's no pending operation left to remember. Many languages and compilers (Scheme, Scala, and some functional languages) detect this and apply **tail call optimization (TCO)**, reusing the current stack frame — so the recursion uses O(1) extra memory regardless of depth, just like an ordinary loop."
+          }
+        },
+        {
+          "type": "code",
+          "code": "// Tail rekursiya: akkumulyator bilan faktorial\nfunction factorialTail(n, acc = 1) {\n  if (n <= 1) return acc;\n  return factorialTail(n - 1, n * acc);  // <- SO'NGGI amal, hech narsa kutmaydi\n}\n\n// TCO qo'llab-quvvatlansa, stack frame har safar QAYTA ISHLATILADI:\n// factorialTail(4, 1) -> factorialTail(3, 4) -> factorialTail(2, 12)\n// -> factorialTail(1, 24) -> 24 qaytadi\n// Stek chuqurligi doim O(1) - chunki eski frame kerak emas edi."
+        },
+        {
+          "type": "callout",
+          "variant": "warning",
+          "title": {
+            "uz": "Muhim ogohlantirish",
+            "en": "Important caveat"
+          },
+          "text": {
+            "uz": "**JavaScript** (V8/Node.js), **Python** va **Java** kabi ko'plab keng tarqalgan tillar/muhitlar amalda tail call optimization'ni **qo'llamaydi** (garchi til spetsifikatsiyasi buni ruxsat etsa ham, masalan ES6 da). Shu sababli bu tillarda chuqur rekursiya — tail bo'lsin yoki bo'lmasin — \"Maximum call stack size exceeded\" yoki \"RecursionError\" xatosiga olib kelishi mumkin. Amaliyotda muhandislar ko'pincha chuqur rekursiyani aylanma sikl (iteration) yoki aniq stek (explicit stack) bilan almashtiradilar.",
+            "en": "Many widely used languages/runtimes — **JavaScript** (V8/Node.js), **Python**, and **Java** — do **not** actually perform tail call optimization in practice (even where the language spec permits it, as in ES6). As a result, deep recursion in these languages — tail or not — can crash with \"Maximum call stack size exceeded\" or a `RecursionError`. In practice, engineers often replace deep recursion with iteration (a loop) or an explicit stack data structure."
+          }
+        },
+        {
+          "type": "h4",
+          "text": {
+            "uz": "1-darsdagi Big-O bilan bog'liq: vaqt va xotira ikkalasi ham asimptotik",
+            "en": "Connecting back to Big-O: both time and space are asymptotic"
+          }
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "Shuni ta'kidlash kerakki, tail recursion optimizatsiyasi funksiyaning **vaqt murakkabligini** (masalan, O(n) qoladi — baribir n marta chaqiriladi) o'zgartirmaydi, faqat **fazoviy murakkablikni** O(n) dan O(1) gacha kamaytiradi. Bu — \"Algoritmlar\" modulidagi time-space tradeoff mavzusining rekursiyaga tegishli aniq namunasidir.",
+            "en": "It's worth emphasizing that tail-call optimization doesn't change a function's **time complexity** (it's still O(n) — it's called n times either way); it only reduces **space complexity** from O(n) to O(1). This is a concrete instance of the time-space tradeoff theme from the Algorithms module, applied specifically to recursion."
+          }
+        }
+      ],
+      "keyTerms": [
+        {
+          "term": {
+            "uz": "Big-Theta (Θ)",
+            "en": "Big-Theta (Θ)"
+          },
+          "definition": {
+            "uz": "f(n) ning o'sish sur'ati g(n) bilan bir xil tartibda ekanini bildiruvchi aniq (ham yuqori, ham quyi) asimptotik chegara.",
+            "en": "A tight (both upper and lower) asymptotic bound stating that f(n) grows at exactly the same order as g(n)."
+          }
+        },
+        {
+          "term": {
+            "uz": "Big-Omega (Ω)",
+            "en": "Big-Omega (Ω)"
+          },
+          "definition": {
+            "uz": "Funksiyaning kamida qanday tezlikda o'sishini kafolatlaydigan quyi asimptotik chegara.",
+            "en": "An asymptotic lower bound guaranteeing how slowly a function grows at minimum."
+          }
+        },
+        {
+          "term": {
+            "uz": "Small-o (o) va small-omega (ω)",
+            "en": "Small-o (o) and small-omega (ω)"
+          },
+          "definition": {
+            "uz": "Mos ravishda qat'iy yuqori va qat'iy quyi chegaralar — funksiyalar o'rtasidagi nisbat mos ravishda 0 yoki cheksizlikka intiladi.",
+            "en": "Strict upper and strict lower bounds respectively — the ratio between the functions tends to 0 or infinity, respectively."
+          }
+        },
+        {
+          "term": {
+            "uz": "Stack frame",
+            "en": "Stack frame"
+          },
+          "definition": {
+            "uz": "Funksiya chaqiruvi paytida call stackga qo'shiladigan, mahalliy o'zgaruvchilar va qaytish manzilini saqlovchi xotira bo'lagi.",
+            "en": "A block of memory pushed onto the call stack during a function call, holding local variables and the return address."
+          }
+        },
+        {
+          "term": {
+            "uz": "Tail call optimization (TCO)",
+            "en": "Tail call optimization (TCO)"
+          },
+          "definition": {
+            "uz": "Kompilyator/interpretatorning tail rekursiyani stack frame'ni qayta ishlatib O(1) xotirada bajarishga aylantiruvchi optimizatsiyasi.",
+            "en": "A compiler/interpreter optimization that turns tail recursion into O(1)-space execution by reusing the stack frame."
+          }
+        },
+        {
+          "term": {
+            "uz": "Fazoviy murakkablik (space complexity)",
+            "en": "Space complexity"
+          },
+          "definition": {
+            "uz": "Algoritm ishlashi uchun zarur bo'lgan qo'shimcha xotira miqdorining asimptotik o'lchovi.",
+            "en": "The asymptotic measure of extra memory an algorithm requires to run."
+          }
+        }
+      ],
+      "exercises": [
+        {
+          "prompt": {
+            "uz": "f(n) = 5n³ + 100n² + 2 funksiyasi uchun f(n) = Θ(n³) ekanini rasmiy ta'rif bo'yicha (c₁, c₂, n₀ konstantalarini aniq ko'rsatib) isbotlang.",
+            "en": "For f(n) = 5n³ + 100n² + 2, prove formally that f(n) = Θ(n³), explicitly stating the constants c₁, c₂, and n₀."
+          },
+          "hint": {
+            "uz": "Darsdagi 3n²+5n+2 = Θ(n²) isbotidagi usulni takrorlang: avval yuqori, keyin quyi chegarani alohida ko'rsating.",
+            "en": "Repeat the method from the 3n²+5n+2 = Θ(n²) proof in the lesson: show the upper bound and lower bound separately."
+          }
+        },
+        {
+          "prompt": {
+            "uz": "Fibonachchi sonini hisoblovchi oddiy rekursiv funksiyani (fib(n) = fib(n-1) + fib(n-2)) yozing va u nima uchun tail-rekursiv emasligini tushuntiring. Keyin uni akkumulyator bilan tail-rekursiv shaklga o'tkazing.",
+            "en": "Write a simple recursive Fibonacci function (fib(n) = fib(n-1) + fib(n-2)) and explain why it is not tail-recursive. Then rewrite it in tail-recursive form using an accumulator."
+          },
+          "hint": {
+            "uz": "Fibonachchida ikkita rekursiv chaqiruv bor va ular qo'shiladi — \"qo'shish\" amali chaqiruvdan keyin sodir bo'ladi.",
+            "en": "Fibonacci has two recursive calls that get added together — the addition happens after the calls return."
+          }
+        }
+      ],
+      "quiz": [
+        {
+          "q": {
+            "uz": "f(n) = Θ(g(n)) bo'lishi uchun qanday shart bajarilishi kerak?",
+            "en": "What condition must hold for f(n) = Θ(g(n))?"
+          },
+          "options": [
+            {
+              "uz": "Faqat f(n) = O(g(n)) bo'lishi kifoya",
+              "en": "Only f(n) = O(g(n)) needs to hold"
+            },
+            {
+              "uz": "f(n) = O(g(n)) VA f(n) = Ω(g(n)) ikkalasi ham bajarilishi kerak",
+              "en": "Both f(n) = O(g(n)) AND f(n) = Ω(g(n)) must hold"
+            },
+            {
+              "uz": "Faqat f(n) = Ω(g(n)) bo'lishi kifoya",
+              "en": "Only f(n) = Ω(g(n)) needs to hold"
+            },
+            {
+              "uz": "f(n) va g(n) aynan bir xil funksiya bo'lishi kerak",
+              "en": "f(n) and g(n) must be the exact same function"
+            }
+          ],
+          "correct": 1,
+          "explanation": {
+            "uz": "Θ — aniq chegara bo'lgani uchun u ham yuqori (O), ham quyi (Ω) chegarani bir vaqtda talab qiladi.",
+            "en": "Θ is a tight bound, so it requires both an upper bound (O) and a lower bound (Ω) to hold simultaneously."
+          }
+        },
+        {
+          "q": {
+            "uz": "lim(n→∞) f(n)/g(n) = 0 bo'lsa, bu qaysi munosabatni bildiradi?",
+            "en": "If lim(n→∞) f(n)/g(n) = 0, what relationship does this indicate?"
+          },
+          "options": [
+            {
+              "uz": "f(n) = Θ(g(n))",
+              "en": "f(n) = Θ(g(n))"
+            },
+            {
+              "uz": "f(n) = ω(g(n))",
+              "en": "f(n) = ω(g(n))"
+            },
+            {
+              "uz": "f(n) = o(g(n))",
+              "en": "f(n) = o(g(n))"
+            },
+            {
+              "uz": "f(n) = Ω(g(n))",
+              "en": "f(n) = Ω(g(n))"
+            }
+          ],
+          "correct": 2,
+          "explanation": {
+            "uz": "Nisbat nolga intilishi f ning g dan qat'iy sekinroq o'sishini bildiradi — bu aynan small-o ning ta'rifi.",
+            "en": "A ratio tending to zero means f grows strictly slower than g — this is exactly the definition of small-o."
+          }
+        },
+        {
+          "q": {
+            "uz": "n = n funksiyasi n² uchun qanday munosabatda?",
+            "en": "What is the relationship of the function n to n²?"
+          },
+          "options": [
+            {
+              "uz": "n = Θ(n²)",
+              "en": "n = Θ(n²)"
+            },
+            {
+              "uz": "n = O(n²) lekin n ≠ Θ(n²)",
+              "en": "n = O(n²) but n ≠ Θ(n²)"
+            },
+            {
+              "uz": "n = Ω(n²)",
+              "en": "n = Ω(n²)"
+            },
+            {
+              "uz": "Ular hech qanday munosabatda emas",
+              "en": "They have no relationship at all"
+            }
+          ],
+          "correct": 1,
+          "explanation": {
+            "uz": "n har doim n² dan kichik yoki teng bo'lgani uchun (n≥1 uchun) u O(n²) bo'ladi, lekin n² ga nisbatan quyi chegara bera olmagani uchun Θ(n²) emas.",
+            "en": "Since n ≤ n² for n ≥ 1, n is O(n²), but because it cannot serve as a matching lower bound for n², it is not Θ(n²)."
+          }
+        },
+        {
+          "q": {
+            "uz": "Tail recursion bilan non-tail recursion o'rtasidagi asosiy farq nima?",
+            "en": "What is the key difference between tail recursion and non-tail recursion?"
+          },
+          "options": [
+            {
+              "uz": "Tail recursion har doim tezroq ishlaydi (vaqt murakkabligi kamroq)",
+              "en": "Tail recursion always runs faster (lower time complexity)"
+            },
+            {
+              "uz": "Tail recursionda rekursiv chaqiruv funksiyaning so'nggi amali bo'lib, TCO orqali O(1) xotirada bajarilishi mumkin",
+              "en": "In tail recursion the recursive call is the function's last action, allowing TCO to run it in O(1) space"
+            },
+            {
+              "uz": "Non-tail recursion umuman xotira ishlatmaydi",
+              "en": "Non-tail recursion uses no memory at all"
+            },
+            {
+              "uz": "Ular faqat sintaksis jihatidan farq qiladi, xotiraga ta'siri yo'q",
+              "en": "They only differ syntactically and have no effect on memory"
+            }
+          ],
+          "correct": 1,
+          "explanation": {
+            "uz": "Tail rekursiyada chaqiruvdan keyin qo'shimcha amal yo'q, shu sababli kompilyator stack frame'ni qayta ishlatib O(1) xotirada bajarishi mumkin; vaqt murakkabligi esa o'zgarmaydi.",
+            "en": "In tail recursion there's no pending work after the call, so the compiler can reuse the stack frame and run in O(1) space; time complexity itself is unaffected."
+          }
+        }
+      ]
+    },
+    {
+      "id": "complexity-theory-02-p-vs-np",
+      "title": {
+        "uz": "P va NP muammosi",
+        "en": "The P vs NP Problem"
+      },
+      "summary": {
+        "uz": "Qaror muammolari, P va NP sinflarining rasmiy ta'riflari, \"yechish\" va \"tekshirish\" o'rtasidagi farq, hamda nima uchun P=NP savoli hisoblash nazariyasining eng mashhur ochiq muammosi ekanini o'rganamiz.",
+        "en": "We define decision problems formally, introduce the classes P and NP, explore the difference between solving and verifying, and examine why P vs NP is the most famous open problem in computer science."
+      },
+      "blocks": [
+        {
+          "type": "p",
+          "text": {
+            "uz": "Oldingi darsda asimptotik notatsiya orqali *bitta* algoritmning tezligini o'lchashni o'rgandik. Endi savolni kattalashtiramiz: **masalalarning o'zi** qanchalik \"qiyin\"? Ba'zi masalalar uchun tez algoritm mavjud, ba'zilari uchun esa — millionlab olimlar 50 yildan ortiq izlab, hali topa olmagan. Hisoblash murakkabligi nazariyasi masalalarni \"qiyinlik sinflari\"ga ajratadi, va bu bobda eng muhim ikkitasi bilan — **P** va **NP** bilan tanishamiz.",
+            "en": "In the previous lesson we used asymptotic notation to measure the speed of a *single* algorithm. Now let's zoom out: how \"hard\" are **problems themselves**? For some problems, a fast algorithm exists; for others, thousands of researchers have searched for over 50 years and still haven't found one. Complexity theory sorts problems into \"hardness classes,\" and in this lesson we meet the two most important ones: **P** and **NP**."
+          }
+        },
+        {
+          "type": "h3",
+          "text": {
+            "uz": "Qaror muammolari (decision problems)",
+            "en": "Decision problems"
+          }
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "Nazariyani soddalashtirish uchun murakkablik nazariyasi odatda **qaror muammolari** bilan ishlaydi — javobi faqat \"ha\" yoki \"yo'q\" bo'lgan savollar. Masalan, \"bu grafda A dan B ga uzunligi ≤ k bo'lgan yo'l bormi?\" — qaror muammosi, \"eng qisqa yo'l uzunligi qancha?\" esa optimallashtirish muammosi. Ko'p optimallashtirish muammolari mos qaror muammosiga oson aylantiriladi (masalan, \"k dan qisqa yo'l bormi?\" savolini k ni ikkilik qidiruv bilan siljitib eng qisqa yo'lni topish mumkin), shuning uchun bu soddalashtirish umumiylikni yo'qotmaydi.",
+            "en": "To simplify theory, complexity theory typically works with **decision problems** — questions whose answer is only \"yes\" or \"no.\" For example, \"is there a path from A to B in this graph with length ≤ k?\" is a decision problem, while \"what is the shortest path length?\" is an optimization problem. Many optimization problems reduce easily to a corresponding decision problem (e.g., you can binary-search over k to find the shortest path), so this simplification loses no generality."
+          }
+        },
+        {
+          "type": "h3",
+          "text": {
+            "uz": "P sinfi: polinomial vaqtda yechiladigan masalalar",
+            "en": "The class P: problems solvable in polynomial time"
+          }
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "**P** (Polynomial time) — deterministik Turing mashinasi (oddiy kompyuter deb tasavvur qiling) tomonidan **polinomial vaqtda** yechilishi mumkin bo'lgan barcha qaror muammolari sinfi. \"Polinomial vaqt\" degani — algoritmning vaqt murakkabligi O(n^k) ko'rinishida ifodalanadi, bunda k — qandaydir konstanta (kirish hajmiga bog'liq emas). Masalan, saralash (O(n log n)), grafda eng qisqa yo'l topish (O(n²) yoki tezroq), ikki sonni ko'paytirish — barchasi P ga kiradi.",
+            "en": "**P** (Polynomial time) is the class of all decision problems solvable by a deterministic Turing machine (think: an ordinary computer) in **polynomial time**. \"Polynomial time\" means the algorithm's time complexity is O(n^k) for some constant k (independent of input size). Sorting (O(n log n)), finding shortest paths in a graph (O(n²) or faster), multiplying two numbers — all belong to P."
+          }
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "P sinfidagi masalalar amaliyotda \"boshqarib bo'ladigan\" (tractable) deb hisoblanadi — chunki polinomial o'sish, hatto katta bo'lsa ham (masalan, n⁵), eksponensial o'sishga (2ⁿ) qaraganda cheksiz darajada sekinroq \"portlaydi\". Bu farqni oldingi darsdagi jadvalda ko'rgan edik.",
+            "en": "Problems in P are considered \"tractable\" in practice — because polynomial growth, even if the exponent is large (say, n⁵), \"blows up\" infinitely more slowly than exponential growth (2ⁿ). We saw this contrast in the growth-rate table from the previous lesson."
+          }
+        },
+        {
+          "type": "h3",
+          "text": {
+            "uz": "NP sinfi: polinomial vaqtda tekshiriladigan masalalar",
+            "en": "The class NP: problems verifiable in polynomial time"
+          }
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "**NP** (Nondeterministic Polynomial time) — bu \"yechish qiyin, lekin tekshirish oson\" masalalar sinfi. Rasmiy ta'rif: qaror muammosi NP ga tegishli, agar \"ha\" javobi uchun berilgan bir **sertifikat (guvohnoma)** ni polinomial vaqt ichida **tekshirish** mumkin bo'lsa. Diqqat qiling: bu masalani *yechish* qiyin bo'lishi mumkinligini, lekin agar kimdir bizga yechim taklif qilsa, uni *tekshirish* tez bo'lishini bildiradi.",
+            "en": "**NP** (Nondeterministic Polynomial time) is the class of \"hard to solve, but easy to check\" problems. Formal definition: a decision problem is in NP if, given a **certificate (witness)** for a \"yes\" answer, that certificate can be **verified** in polynomial time. Note the key distinction: the problem may be hard to *solve*, but if someone hands you a candidate solution, checking it is fast."
+          }
+        },
+        {
+          "type": "h4",
+          "text": {
+            "uz": "Klassik misol: Sudoku va Hamiltonian yo'l",
+            "en": "Classic example: Sudoku and Hamiltonian Path"
+          }
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "Katta Sudoku jadvalini (masalan, 1000×1000) noldan yechish juda ko'p vaqt talab qilishi mumkin — barcha imkoniyatlarni sinab ko'rish eksponensial portlashga olib keladi. Ammo agar kimdir sizga **to'ldirilgan** Sudoku jadvalini bersa, uning to'g'ri yoki noto'g'riligini tekshirish oddiy: har bir qator, ustun va 3×3 kataklarni tekshirib chiqish — bu polinomial vaqt ichida bajariladi. Xuddi shunday, grafda **Hamiltonian yo'l** (har bir uchdan aynan bir marta o'tuvchi yo'l) bor-yo'qligini yechish qiyin, lekin taklif qilingan yo'lni tekshirish — uning uzunligi n bo'lgan uchlar ro'yxati ekanini va har bir qadam grafda chekka (edge) borligini tekshirish — tez amalga oshiriladi.",
+            "en": "Solving a huge Sudoku grid (say, 1000×1000) from scratch can take enormous time — trying all possibilities leads to an exponential blowup. But if someone hands you a **filled-in** Sudoku grid, checking whether it's valid is easy: check every row, column, and 3×3 box — this runs in polynomial time. Similarly, deciding whether a graph has a **Hamiltonian path** (a path visiting every vertex exactly once) is hard, but verifying a proposed path — checking it lists all n vertices and each step is a real edge in the graph — is fast."
+          }
+        },
+        {
+          "type": "h3",
+          "text": {
+            "uz": "P ⊆ NP: nega P har doim NP ning bir qismi?",
+            "en": "P ⊆ NP: why P is always a subset of NP"
+          }
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "Har qanday P dagi masala avtomatik ravishda NP ga ham tegishli: agar masalani polinomial vaqtda **yecha olsak**, unda uni polinomial vaqtda **tekshirish** ham mumkin — shunchaki sertifikatni e'tiborsiz qoldirib, masalani noldan qayta yechib, natijani solishtiramiz. Shuning uchun P ⊆ NP munosabati **isbotlangan** haqiqatdir. Muammo — bunga teskari yo'nalish: **NP ⊆ P** ekanligi (ya'ni P = NP) hali isbotlanmagan yoki rad etilmagan.",
+            "en": "Any problem in P is automatically in NP too: if we can **solve** a problem in polynomial time, we can certainly **verify** it in polynomial time as well — just ignore the certificate, re-solve the problem from scratch, and compare. So P ⊆ NP is a **proven** fact. The open question is the reverse direction: whether **NP ⊆ P** as well (i.e., whether P = NP) — this has neither been proven nor refuted."
+          }
+        },
+        {
+          "type": "table",
+          "headers": {
+            "uz": [
+              "Savol turi",
+              "Misol",
+              "Sinf"
+            ],
+            "en": [
+              "Question type",
+              "Example",
+              "Class"
+            ]
+          },
+          "rows": [
+            {
+              "uz": [
+                "Yechish ham, tekshirish ham oson (polinomial)",
+                "Ro'yxatni saralash, eng qisqa yo'l",
+                "P"
+              ],
+              "en": [
+                "Both solving and verifying are easy (polynomial)",
+                "Sorting a list, shortest path",
+                "P"
+              ]
+            },
+            {
+              "uz": [
+                "Yechish qiyin (ma'lum), tekshirish oson",
+                "Sudoku, Hamiltonian yo'l, SAT",
+                "NP (P dan tashqarida deb taxmin qilinadi)"
+              ],
+              "en": [
+                "Solving seems hard, verifying is easy",
+                "Sudoku, Hamiltonian path, SAT",
+                "NP (believed to be outside P)"
+              ]
+            },
+            {
+              "uz": [
+                "Hatto tekshirish ham noma'lum darajada qiyin",
+                "Shaxmatda ma'lum pozitsiyadan g'alaba strategiyasi (umumlashtirilgan)",
+                "NP dan ham tashqarida (PSPACE va h.k.)"
+              ],
+              "en": [
+                "Even verifying is believed to be hard",
+                "Generalized chess: does a winning strategy exist from a position",
+                "Beyond NP (PSPACE, etc.)"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "h3",
+          "text": {
+            "uz": "Nega P=NP shunchalik mashhur ochiq muammo?",
+            "en": "Why is P vs NP such a famous open problem?"
+          }
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "**P = NP?** savoli — Clay Matematika Institutining \"Ming yillik masalalari\" (Millennium Prize Problems) ro'yxatidagi yetti masaladan biri bo'lib, uni to'g'ri yechgan kishiga $1,000,000 mukofot va'da qilingan (2000-yildan buyon hech kim bu mukofotni olmagan). Savol shu: agar biror masalaning yechimini **tekshirish** oson bo'lsa, uni **topish** ham har doim oson bo'ladimi?",
+            "en": "The question **P = NP?** is one of the seven Clay Mathematics Institute's Millennium Prize Problems, carrying a $1,000,000 award for a correct proof (unclaimed since 2000). The question boils down to: if verifying a solution to a problem is easy, is *finding* that solution always easy too?"
+          }
+        },
+        {
+          "type": "ul",
+          "items": [
+            {
+              "uz": "**Agar P = NP isbotlansa** — bu amaliy dunyoni tubdan o'zgartiradi. Ming yillardan buyon \"faqat qo'pol kuch bilan\" yechilayotgan deb hisoblangan minglab muammolar (marshrutlashtirish, jadval tuzish, oqilona dorilar loyihalash) uchun tez algoritmlar mavjud bo'lar edi. Biroq bu zamonaviy kriptografiyaning katta qismini (RSA kabi) ham buzib tashlashi mumkin, chunki ular \"faktorlash qiyin\" degan taxminga tayanadi.",
+              "en": "**If P = NP were proven** — it would radically reshape the practical world. Thousands of problems long assumed solvable only \"by brute force\" (routing, scheduling, rational drug design) would suddenly have fast algorithms. But it would also likely break much of modern cryptography (like RSA), which relies on the assumption that certain problems (e.g., factoring) are hard."
+            },
+            {
+              "uz": "**Agar P ≠ NP isbotlansa** (ko'pchilik olimlar shunga ishonadi) — bu bizga NP-to'liq masalalar uchun umuman tez, universal algoritm yo'qligini rasmiy ravishda tasdiqlaydi, va biz ularni yechishda faqat taxminiy (approximation) yoki evristik usullarga tayanishimiz kerakligini ilmiy jihatdan asoslaydi.",
+              "en": "**If P ≠ NP were proven** (which most researchers believe is true) — it would formally confirm that no fast, universal algorithm exists for NP-complete problems at all, giving scientific grounding to the practice of relying on approximation or heuristic methods for them."
+            }
+          ]
+        },
+        {
+          "type": "callout",
+          "variant": "note",
+          "title": {
+            "uz": "Muhim: hozircha isbotlanmagan",
+            "en": "Important: still unproven either way"
+          },
+          "text": {
+            "uz": "Ko'pchilik mutaxassislar P ≠ NP ekaniga ishonadi (chunki minglab NP masalalar uchun o'nlab yillik izlanishlarga qaramay hech kim polinomial algoritm topa olmagan), lekin bu shunchaki **ko'pchilik ishonch**, isbot emas. Matematik jihatdan savol hamon ochiq turibdi.",
+            "en": "Most experts believe P ≠ NP (since despite decades of effort, nobody has found a polynomial algorithm for thousands of NP problems), but this is merely a **majority belief**, not a proof. Mathematically, the question remains wide open."
+          }
+        }
+      ],
+      "keyTerms": [
+        {
+          "term": {
+            "uz": "Qaror muammosi (decision problem)",
+            "en": "Decision problem"
+          },
+          "definition": {
+            "uz": "Javobi faqat \"ha\" yoki \"yo'q\" bo'lgan hisoblash muammosi.",
+            "en": "A computational problem whose answer is only \"yes\" or \"no\"."
+          }
+        },
+        {
+          "term": {
+            "uz": "P sinfi",
+            "en": "Class P"
+          },
+          "definition": {
+            "uz": "Deterministik algoritm bilan polinomial vaqtda yechilishi mumkin bo'lgan qaror muammolari to'plami.",
+            "en": "The set of decision problems solvable by a deterministic algorithm in polynomial time."
+          }
+        },
+        {
+          "term": {
+            "uz": "NP sinfi",
+            "en": "Class NP"
+          },
+          "definition": {
+            "uz": "\"Ha\" javobiga sertifikat berilganda, uni polinomial vaqtda tekshirish mumkin bo'lgan qaror muammolari to'plami.",
+            "en": "The set of decision problems for which a \"yes\"-certificate can be verified in polynomial time."
+          }
+        },
+        {
+          "term": {
+            "uz": "Sertifikat (witness/certificate)",
+            "en": "Certificate (witness)"
+          },
+          "definition": {
+            "uz": "Muammoning \"ha\" javobini isbotlash uchun keltiriladigan, tekshirilishi mumkin bo'lgan yechim namunasi.",
+            "en": "A candidate solution offered as proof of a \"yes\" answer, which can be checked for validity."
+          }
+        },
+        {
+          "term": {
+            "uz": "P = NP muammosi",
+            "en": "The P vs NP problem"
+          },
+          "definition": {
+            "uz": "P va NP sinflari bir xilmi degan, Millennium Prize ro'yxatidagi ochiq matematik savol.",
+            "en": "The open Millennium Prize question of whether the classes P and NP are identical."
+          }
+        }
+      ],
+      "exercises": [
+        {
+          "prompt": {
+            "uz": "\"Grafda A dan B gacha uzunligi aynan k bo'lgan sikl bormi?\" degan qaror muammosi uchun mumkin bo'lgan sertifikatni tasvirlang va uni tekshirish nima uchun polinomial vaqt talab qilishini tushuntiring.",
+            "en": "For the decision problem \"does the graph contain a cycle of length exactly k passing through A and B?\", describe a possible certificate and explain why verifying it takes polynomial time."
+          },
+          "hint": {
+            "uz": "Sertifikat — bu taklif qilingan sikldagi uchlarning tartiblangan ro'yxati bo'lishi mumkin.",
+            "en": "The certificate could simply be an ordered list of the vertices in the proposed cycle."
+          }
+        },
+        {
+          "prompt": {
+            "uz": "Nima uchun P ⊆ NP ekanligi isbotlangan, lekin NP ⊆ P ekanligi (ya'ni P=NP) isbotlanmagan? O'z so'zlaringiz bilan tushuntiring.",
+            "en": "Why is P ⊆ NP a proven fact, while NP ⊆ P (i.e., P = NP) remains unproven? Explain in your own words."
+          }
+        }
+      ],
+      "quiz": [
+        {
+          "q": {
+            "uz": "NP sinfining rasmiy ta'rifi qanday?",
+            "en": "What is the formal definition of the class NP?"
+          },
+          "options": [
+            {
+              "uz": "Hech qanday algoritm bilan yechilmaydigan muammolar",
+              "en": "Problems that cannot be solved by any algorithm"
+            },
+            {
+              "uz": "\"Ha\" javobi uchun berilgan sertifikatni polinomial vaqtda tekshirish mumkin bo'lgan qaror muammolari",
+              "en": "Decision problems for which a certificate for a \"yes\" answer can be verified in polynomial time"
+            },
+            {
+              "uz": "Faqat eksponensial vaqtda yechiladigan muammolar",
+              "en": "Problems that can only be solved in exponential time"
+            },
+            {
+              "uz": "P sinfiga umuman aloqasi bo'lmagan alohida muammolar to'plami",
+              "en": "A completely separate set of problems unrelated to P"
+            }
+          ],
+          "correct": 1,
+          "explanation": {
+            "uz": "NP — sertifikat berilganda uni polinomial vaqtda tekshirish mumkin bo'lgan muammolar sinfi; bu yechishning emas, tekshirishning tezligiga asoslangan ta'rif.",
+            "en": "NP is defined by verification, not solving speed: it's the class where, given a certificate, checking it takes polynomial time."
+          }
+        },
+        {
+          "q": {
+            "uz": "Quyidagilardan qaysi biri to'g'ri: P va NP munosabati haqida nima ISBOTLANGAN?",
+            "en": "Which of the following about P and NP has actually been PROVEN?"
+          },
+          "options": [
+            {
+              "uz": "P = NP",
+              "en": "P = NP"
+            },
+            {
+              "uz": "P ≠ NP",
+              "en": "P ≠ NP"
+            },
+            {
+              "uz": "P ⊆ NP",
+              "en": "P ⊆ NP"
+            },
+            {
+              "uz": "NP ⊆ P",
+              "en": "NP ⊆ P"
+            }
+          ],
+          "correct": 2,
+          "explanation": {
+            "uz": "P ⊆ NP isbotlangan, chunki yechish oson bo'lgan har qanday masalani tekshirish ham oson. Boshqa uchta variant hali ochiq yoki noto'g'ri.",
+            "en": "P ⊆ NP is proven, since anything easy to solve is automatically easy to verify. The other three options remain open or are false."
+          }
+        },
+        {
+          "q": {
+            "uz": "Agar P = NP isbotlansa, bu nimaga ta'sir qilishi mumkin?",
+            "en": "If P = NP were proven, what might it affect?"
+          },
+          "options": [
+            {
+              "uz": "Hech nimaga, bu faqat nazariy qiziqish",
+              "en": "Nothing — it's only a theoretical curiosity"
+            },
+            {
+              "uz": "Zamonaviy kriptografiyaning katta qismi (masalan, RSA) buzilishi mumkin",
+              "en": "Much of modern cryptography (e.g., RSA) could be broken"
+            },
+            {
+              "uz": "Faqat matematik olimlarning ish o'rinlarini yo'qotishi",
+              "en": "Only mathematicians losing their jobs"
+            },
+            {
+              "uz": "Internetning tezligini oshirishi",
+              "en": "Increasing internet speed"
+            }
+          ],
+          "correct": 1,
+          "explanation": {
+            "uz": "RSA kabi kriptografik tizimlar faktorlash kabi masalalarning \"qiyinligi\"ga tayanadi; agar P=NP bo'lsa, bunday masalalar tez yechiladigan bo'lib qolishi mumkin.",
+            "en": "Cryptosystems like RSA rely on the assumed hardness of problems like factoring; if P = NP, such problems could become fast to solve."
+          }
+        },
+        {
+          "q": {
+            "uz": "Qaror muammosi bilan optimallashtirish muammosi o'rtasidagi farq nima?",
+            "en": "What is the difference between a decision problem and an optimization problem?"
+          },
+          "options": [
+            {
+              "uz": "Ular bir xil narsa",
+              "en": "They are the same thing"
+            },
+            {
+              "uz": "Qaror muammosining javobi ha/yo'q, optimallashtirish esa eng yaxshi qiymatni topishni talab qiladi",
+              "en": "A decision problem's answer is yes/no, while optimization asks to find the best value"
+            },
+            {
+              "uz": "Optimallashtirish muammolari doim P sinfiga kiradi",
+              "en": "Optimization problems always belong to class P"
+            },
+            {
+              "uz": "Qaror muammolari faqat grafларда uchraydi",
+              "en": "Decision problems only occur in graphs"
+            }
+          ],
+          "correct": 1,
+          "explanation": {
+            "uz": "Qaror muammosi ha/yo'q javob beradi (masalan, \"k dan qisqa yo'l bormi?\"), optimallashtirish esa aniq eng yaxshi natijani (masalan, \"eng qisqa yo'l qancha?\") talab qiladi.",
+            "en": "A decision problem answers yes/no (\"is there a path shorter than k?\"), while optimization seeks the actual best value (\"what is the shortest path?\")."
+          }
+        }
+      ]
+    },
+    {
+      "id": "complexity-theory-03-np-complete-np-hard-conp",
+      "title": {
+        "uz": "NP-to'liq, NP-qiyin va Co-NP sinflari",
+        "en": "NP-Complete, NP-Hard, and Co-NP"
+      },
+      "summary": {
+        "uz": "Reduksiya tushunchasi, Cook-Levin teoremasi, NP-to'liq va NP-qiyin masalalar orasidagi farq, Co-NP sinfi va bu tasniflarning muhandislar uchun amaliy ahamiyatini o'rganamiz.",
+        "en": "We cover reductions, the Cook-Levin theorem, the distinction between NP-complete and NP-hard problems, the class Co-NP, and what recognizing an NP-hard problem means in practice for engineers."
+      },
+      "blocks": [
+        {
+          "type": "p",
+          "text": {
+            "uz": "P va NP sinflarini bilib oldik, ammo NP ichida ham \"eng qiyin\" masalalar mavjud — ular NP dagi *barcha* boshqa masalalardan kamida qiyin. Bu tushunchani rasmiylashtirish uchun avval **reduksiya (reduction)** g'oyasini tushunishimiz kerak.",
+            "en": "We now know P and NP, but within NP there exist \"hardest\" problems — ones at least as hard as *every other* problem in NP. To formalize this we first need the idea of a **reduction**."
+          }
+        },
+        {
+          "type": "h3",
+          "text": {
+            "uz": "Reduksiya: bir masalani boshqasiga aylantirish",
+            "en": "Reductions: transforming one problem into another"
+          }
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "**Polinomial reduksiya** (A ≤ₚ B deb yoziladi) — A masalasining istalgan namunasini B masalasining namunasiga polinomial vaqt ichida aylantirish mumkinligini bildiradi, shunda A ning javobi B ning javobiga mos keladi. Boshqacha aytganda: agar bizda B ni yechuvchi tez algoritm bo'lsa, uni A ni yechish uchun ham (qo'shimcha polinomial ishlov bilan) ishlatishimiz mumkin. Bu — \"agar B ni yecha olsam, A ni ham yecha olaman\" degani, ya'ni **A B dan qiyin emas**.",
+            "en": "A **polynomial-time reduction** (written A ≤ₚ B) means any instance of problem A can be transformed into an instance of problem B in polynomial time, such that A's answer matches B's answer. In other words: if we have a fast algorithm for B, we can use it (with polynomial extra work) to solve A too. This means \"if I can solve B, I can solve A,\" i.e., **A is no harder than B**."
+          }
+        },
+        {
+          "type": "h3",
+          "text": {
+            "uz": "NP-qiyin (NP-hard): ta'rif",
+            "en": "NP-hard: the definition"
+          }
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "Masala **H NP-qiyin** deyiladi, agar NP dagi *har qanday* masala L uchun L ≤ₚ H bo'lsa — ya'ni H kamida NP dagi eng qiyin masala qadar qiyin. Muhim jihat: **NP-qiyin masala NP ning o'zida bo'lishi shart emas** — u undan ham qiyinroq bo'lishi, hatto umuman yechilmaydigan (decidable bo'lmagan) bo'lishi ham mumkin. Masalan, \"to'xtash muammosi\" (halting problem) NP-qiyin, lekin umuman yechib bo'lmaydi, shuning uchun NP ga kirmaydi.",
+            "en": "A problem **H is NP-hard** if for *every* problem L in NP, L ≤ₚ H — meaning H is at least as hard as the hardest problem in NP. Crucially, **an NP-hard problem need not be in NP itself** — it can be even harder, even undecidable. The halting problem, for instance, is NP-hard but entirely undecidable, so it isn't in NP."
+          }
+        },
+        {
+          "type": "h3",
+          "text": {
+            "uz": "NP-to'liq (NP-complete): ta'rif",
+            "en": "NP-complete: the definition"
+          }
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "Masala **NP-to'liq** deyiladi, agar u ikkala shartni ham bajarsa: (1) u **NP ning o'zida** bo'lsa (ya'ni yechim tez tekshiriladi) VA (2) u **NP-qiyin** bo'lsa (ya'ni NP dagi barcha masalalar unga qisqartiriladi). Demak, NP-to'liq masalalar — NP ning \"eng qiyin a'zolari\": ular NP ichida joylashgan, lekin NP dagi har qanday boshqa masaladan kamida qiyin.",
+            "en": "A problem is **NP-complete** if it satisfies both conditions: (1) it is **in NP** itself (its solution is quickly verifiable), AND (2) it is **NP-hard** (every problem in NP reduces to it). So NP-complete problems are NP's \"hardest members\": they live inside NP, yet are at least as hard as any other problem in NP."
+          }
+        },
+        {
+          "type": "h3",
+          "text": {
+            "uz": "Cook-Levin teoremasi: birinchi NP-to'liq masala",
+            "en": "The Cook-Levin theorem: the first NP-complete problem"
+          }
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "1971-yilda **Stiven Kuk** (keyinroq mustaqil ravishda **Leonid Levin** ham) tomonidan isbotlangan **Cook-Levin teoremasi** hisoblash murakkabligi nazariyasining asosiy natijalaridan biri hisoblanadi: u **Boolean qanoatlantirish masalasi (SAT)** ning NP-to'liq ekanini isbotladi. SAT — berilgan Boolean formulasi (masalan, (x₁ ∨ ¬x₂) ∧ (x₂ ∨ x₃)) uchun uni \"rost\" qiluvchi x₁, x₂, x₃ qiymatlari mavjudmi, degan savol. Bu teorema muhim, chunki u NP-to'liqlik tushunchasining **bo'sh emasligini** isbotladi — ya'ni hech bo'lmasa bitta shunday masala mavjudligini ko'rsatdi. Shu asosdan boshlab, minglab boshqa masalalar (masalan, 3-SAT, Clique, Vertex Cover) SAT dan reduksiya orqali NP-to'liq ekani isbotlandi.",
+            "en": "Proved in 1971 by **Stephen Cook** (and independently by **Leonid Levin**), the **Cook-Levin theorem** is one of complexity theory's foundational results: it proves that the **Boolean Satisfiability Problem (SAT)** is NP-complete. SAT asks: given a Boolean formula (e.g., (x₁ ∨ ¬x₂) ∧ (x₂ ∨ x₃)), do values for x₁, x₂, x₃ exist that make it true? This theorem matters because it proved the concept of NP-completeness is **non-empty** — that at least one such problem exists. From that base, thousands of other problems (3-SAT, Clique, Vertex Cover, and more) were shown NP-complete by reducing SAT to them."
+          }
+        },
+        {
+          "type": "h3",
+          "text": {
+            "uz": "Co-NP: NP ning \"teskarisi\"",
+            "en": "Co-NP: NP's \"mirror image\""
+          }
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "**Co-NP** — har bir masalasi NP dagi masalaning **inkori (complement)** bo'lgan sinf. Rasmiy ta'rif: L masalasi Co-NP ga tegishli, agar uning inkori (\"yo'q\" javob beruvchi holatlar) NP da bo'lsa. Boshqacha aytganda, NP da biz **\"ha\"** javobini tez tekshira olamiz (sertifikat orqali), Co-NP da esa biz **\"yo'q\"** javobini tez tekshira olamiz. Masalan, \"bu Boolean formula qanoatlantirilmaydimi (UNSAT)?\" — Co-NP masalasi: agar formula qanoatlantirilmasa buni isbotlash uchun barcha mumkin qiymat kombinatsiyalarini rad etish kerak, va bitta \"qisqa sertifikat\" bilan buni tekshirish umumiy holda qiyin.",
+            "en": "**Co-NP** is the class whose problems are each the **complement** of an NP problem. Formally, L is in Co-NP if its complement (the \"no\"-instances) is in NP. In other words, in NP we can quickly verify a **\"yes\"** answer (via a certificate); in Co-NP we can quickly verify a **\"no\"** answer. For instance, \"is this Boolean formula unsatisfiable (UNSAT)?\" is a Co-NP problem: proving unsatisfiability generally requires ruling out every possible assignment, and no single short certificate makes that easy in general."
+          }
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "P = Co-P ekani ma'lum (chunki polinomial algoritmni \"teskari\" javob berish uchun oddiygina moslashtirish mumkin), shuning uchun P ⊆ NP ∩ Co-NP. Lekin **NP = Co-NP** ekanmi — bu ham hali ochiq savol (P vs NP ga o'xshab). Ko'pchilik NP ≠ Co-NP deb taxmin qiladi, chunki \"ha\" ekanini tekshirish bilan \"yo'q\" ekanini tekshirish tabiatan boshqacha ko'rinadi (SAT va UNSAT solishtiring).",
+            "en": "P = Co-P is known (since a polynomial algorithm can trivially be adapted to flip its answer), so P ⊆ NP ∩ Co-NP. But whether **NP = Co-NP** is also an open question (much like P vs NP). Most researchers conjecture NP ≠ Co-NP, since verifying a \"yes\" seems fundamentally different in nature from verifying a \"no\" (compare SAT and UNSAT)."
+          }
+        },
+        {
+          "type": "h3",
+          "text": {
+            "uz": "Sinflar orasidagi munosabat: vizual diagramma",
+            "en": "How the classes relate: a visual diagram"
+          }
+        },
+        {
+          "type": "code",
+          "code": "Hisoblash murakkabligi sinflarining (taxminiy, P != NP faraz qilingan) tuzilishi:\n\n +------------------------------------------------------------+\n |                     BARCHA QAROR MUAMMOLARI                |\n |   +----------------------------------------------------+   |\n |   |                        NP                          |   |\n |   |   +---------------+        +------------------+    |   |\n |   |   |       P       |        |   NP-to'liq      |    |   |\n |   |   | (tez yechiladi|        | (NP ning eng     |    |   |\n |   |   |  va tekshiri- |        |  qiyin a'zolari, |    |   |\n |   |   |  ladi)        |        |  masalan SAT,    |    |   |\n |   |   +---------------+        |  TSP-qaror, Knap-|    |   |\n |   |                            |  sack-qaror)     |    |   |\n |   |                            +------------------+    |   |\n |   +----------------------------------------------------+   |\n |                                                              |\n |         +------------------------------------------+       |\n |         |              NP-QIYIN (NP-hard)          |       |\n |         |   NP-to'liq shu doiraga TO'LIQ kiradi,    |       |\n |         |   lekin bu doira NP dan CHIQIB HAM ketadi |       |\n |         |   (masalan, halting problem shu yerda,    |       |\n |         |   lekin NP da emas)                        |       |\n |         +------------------------------------------+       |\n +------------------------------------------------------------+\n\nMuhim: NP-to'liq = NP ∩ NP-qiyin (ikkala doiraning kesishmasi)"
+        },
+        {
+          "type": "callout",
+          "variant": "tip",
+          "title": {
+            "uz": "Diagrammani qanday o'qish kerak",
+            "en": "How to read the diagram"
+          },
+          "text": {
+            "uz": "P — NP ichidagi eng \"oson\" bo'lak. NP-to'liq — NP ichidagi eng \"qiyin\" bo'lak (P bilan kesishmaydi, agar P≠NP bo'lsa). NP-qiyin — bundan ham kattaroq doira bo'lib, NP-to'liq masalalarning barchasini o'z ichiga oladi, lekin undan ham qiyinroq (hatto yechib bo'lmaydigan) masalalarni ham qamrab oladi, chunki NP-qiyin ta'rifida masalaning o'zi NP da bo'lishi shart emas.",
+            "en": "P is the \"easiest\" slice inside NP. NP-complete is the \"hardest\" slice inside NP (disjoint from P, assuming P≠NP). NP-hard is an even bigger circle that contains all NP-complete problems but extends beyond NP too, since NP-hard's definition doesn't require the problem itself to be in NP."
+          }
+        },
+        {
+          "type": "h3",
+          "text": {
+            "uz": "Muhandislar uchun amaliy ahamiyati",
+            "en": "Practical implications for engineers"
+          }
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "Agar siz ish davomida duch kelgan masalangiz NP-qiyin ekanini aniqlasangiz, bu — muhim signal. Bu shuni bildiradiki, siz (yoki hech kim) uni har doim to'g'ri va tez (polinomial vaqtda) yechuvchi umumiy algoritm topa olmaysiz — aks holda P=NP isbotlangan bo'lardi. Bu holatda amaliy strategiyalar quyidagilardan iborat bo'ladi:",
+            "en": "If you determine that a problem you're facing at work is NP-hard, that's an important signal. It means you (or anyone) cannot find a general algorithm that always solves it correctly and fast (in polynomial time) — otherwise P=NP would be proven. In that case, practical strategies include:"
+          }
+        },
+        {
+          "type": "ul",
+          "items": [
+            {
+              "uz": "**Kirish hajmini cheklash** — agar n har doim kichik bo'lsa (masalan, 20 tadan kam), qo'pol kuch (brute-force) yoki eksponensial algoritm ham amalda yetarli bo'lishi mumkin.",
+              "en": "**Bound the input size** — if n is always small (say, under 20), brute force or an exponential algorithm may be perfectly fine in practice."
+            },
+            {
+              "uz": "**Taxminiy (approximation) algoritmlar** — aniq eng yaxshi yechim o'rniga, kafolatlangan sifat chegarasi bilan \"yetarlicha yaxshi\" yechimni tez topish (masalan, optimaldan ko'pi bilan 2 barobar yomonroq bo'lmagan yechim).",
+              "en": "**Approximation algorithms** — instead of the exact best solution, quickly find a \"good enough\" one with a guaranteed quality bound (e.g., no worse than 2x optimal)."
+            },
+            {
+              "uz": "**Evristikalar (heuristics)** — kafolatsiz, lekin amaliyotda odatda yaxshi natija beruvchi usullar (masalan, genetik algoritmlar, simulated annealing).",
+              "en": "**Heuristics** — methods with no guarantee, but that typically perform well in practice (e.g., genetic algorithms, simulated annealing)."
+            },
+            {
+              "uz": "**Maxsus holatlar (special cases)** — masalaning umumiy versiyasi qiyin bo'lsa ham, siz duch kelgan aniq versiya qo'shimcha cheklovlar (masalan, grafning maxsus tuzilishi) tufayli osonroq bo'lishi mumkin.",
+              "en": "**Special-case restrictions** — even if the general version is hard, your specific instance might be easier due to extra structure (e.g., a restricted graph shape)."
+            }
+          ]
+        },
+        {
+          "type": "callout",
+          "variant": "warning",
+          "title": {
+            "uz": "Umumiy xato",
+            "en": "Common mistake"
+          },
+          "text": {
+            "uz": "\"NP-qiyin\" degani \"hech qanday holatda yechib bo'lmaydi\" degani emas — bu \"barcha holatlarni birdek tez yechuvchi umumiy algoritm yo'q\" degani. Kichik yoki tuzilishga ega bo'lgan aniq holatlar ko'pincha muvaffaqiyatli yechiladi (masalan, zamonaviy SAT-yechuvchilar millionlab o'zgaruvchili real formulalarni tez yechadi, garchi SAT umumiy holda NP-to'liq bo'lsa ham).",
+            "en": "\"NP-hard\" does not mean \"unsolvable in every case\" — it means \"there's no general algorithm that solves every instance fast.\" Small or structured specific instances are often solved successfully in practice (modern SAT solvers routinely solve real formulas with millions of variables quickly, even though SAT is NP-complete in general)."
+          }
+        }
+      ],
+      "keyTerms": [
+        {
+          "term": {
+            "uz": "Reduksiya (reduction)",
+            "en": "Reduction"
+          },
+          "definition": {
+            "uz": "Bir masalani boshqasiga polinomial vaqt ichida aylantirish jarayoni, bu orqali bir masalaning qiyinligini boshqasiniki bilan solishtirish mumkin bo'ladi.",
+            "en": "The process of transforming one problem into another in polynomial time, letting us compare the hardness of the two."
+          }
+        },
+        {
+          "term": {
+            "uz": "NP-qiyin (NP-hard)",
+            "en": "NP-hard"
+          },
+          "definition": {
+            "uz": "NP dagi barcha masalalar undan qisqartiriladigan (reduce qilinadigan), lekin o'zi NP da bo'lishi shart bo'lmagan masala.",
+            "en": "A problem to which every problem in NP reduces, but which need not itself be in NP."
+          }
+        },
+        {
+          "term": {
+            "uz": "NP-to'liq (NP-complete)",
+            "en": "NP-complete"
+          },
+          "definition": {
+            "uz": "Ham NP ga tegishli, ham NP-qiyin bo'lgan masala — NP ning eng qiyin a'zosi.",
+            "en": "A problem that is both in NP and NP-hard — one of NP's hardest members."
+          }
+        },
+        {
+          "term": {
+            "uz": "Cook-Levin teoremasi",
+            "en": "Cook-Levin theorem"
+          },
+          "definition": {
+            "uz": "SAT masalasining NP-to'liq ekanini isbotlagan, hisoblash murakkabligi nazariyasining asosiy teoremasi.",
+            "en": "The foundational theorem proving that SAT is NP-complete."
+          }
+        },
+        {
+          "term": {
+            "uz": "Co-NP",
+            "en": "Co-NP"
+          },
+          "definition": {
+            "uz": "Har bir a'zosi biror NP masalaning inkori (complement) bo'lgan murakkablik sinfi — \"yo'q\" javoblarni tez tekshirish mumkin bo'lgan masalalar.",
+            "en": "The complexity class whose members are complements of NP problems — problems where a \"no\" answer can be quickly verified."
+          }
+        }
+      ],
+      "exercises": [
+        {
+          "prompt": {
+            "uz": "Agar A ≤ₚ B (A dan B ga polinomial reduksiya bor) va B P sinfida ekani ma'lum bo'lsa, A haqida nima deya olasiz? O'z fikringizni asoslang.",
+            "en": "If A ≤ₚ B (a polynomial reduction from A to B exists) and B is known to be in P, what can you conclude about A? Justify your reasoning."
+          },
+          "hint": {
+            "uz": "Reduksiyaning ta'rifini va uning nima uchun \"A B dan qiyin emas\" degan ma'noni bildirishini eslang.",
+            "en": "Recall the definition of a reduction and why it means \"A is no harder than B.\""
+          }
+        },
+        {
+          "prompt": {
+            "uz": "Ish joyida duch kelishi mumkin bo'lgan real hayotiy masalani tanlang (masalan, xodimlar jadvalini tuzish) va uni NP-qiyin deb faraz qilib, undan qanday amaliy strategiyalar (approksimatsiya, evristika va h.k.) bilan yondashish mumkinligini yozing.",
+            "en": "Pick a real-world problem you might face at work (e.g., employee scheduling), assume it's NP-hard, and describe what practical strategies (approximation, heuristics, etc.) you'd use to tackle it."
+          }
+        }
+      ],
+      "quiz": [
+        {
+          "q": {
+            "uz": "NP-to'liq masalaning ta'rifi ikkita shartdan iborat. Ular qaysilar?",
+            "en": "The definition of NP-complete consists of two conditions. What are they?"
+          },
+          "options": [
+            {
+              "uz": "P da bo'lish VA NP-qiyin bo'lish",
+              "en": "Being in P AND being NP-hard"
+            },
+            {
+              "uz": "NP da bo'lish VA NP-qiyin bo'lish",
+              "en": "Being in NP AND being NP-hard"
+            },
+            {
+              "uz": "Co-NP da bo'lish VA P da bo'lish",
+              "en": "Being in Co-NP AND being in P"
+            },
+            {
+              "uz": "Faqat NP-qiyin bo'lish yetarli",
+              "en": "Being NP-hard alone is sufficient"
+            }
+          ],
+          "correct": 1,
+          "explanation": {
+            "uz": "NP-to'liq masala NP ning o'zida (tez tekshiriladigan) bo'lishi VA barcha NP masalalaridan qiyin bo'lmasligi (NP-qiyin) kerak.",
+            "en": "An NP-complete problem must be in NP itself (quickly verifiable) AND at least as hard as every problem in NP (NP-hard)."
+          }
+        },
+        {
+          "q": {
+            "uz": "Cook-Levin teoremasi nimani isbotladi?",
+            "en": "What did the Cook-Levin theorem prove?"
+          },
+          "options": [
+            {
+              "uz": "P = NP ekanini",
+              "en": "That P = NP"
+            },
+            {
+              "uz": "SAT masalasining NP-to'liq ekanini",
+              "en": "That the SAT problem is NP-complete"
+            },
+            {
+              "uz": "Barcha grafik masalalar P sinfida ekanini",
+              "en": "That all graph problems are in P"
+            },
+            {
+              "uz": "NP-qiyin masalalar mavjud emasligini",
+              "en": "That NP-hard problems don't exist"
+            }
+          ],
+          "correct": 1,
+          "explanation": {
+            "uz": "1971-yilda Kuk (va mustaqil ravishda Levin) SAT ning NP-to'liq ekanini isbotladi — bu birinchi ma'lum NP-to'liq masala bo'ldi.",
+            "en": "In 1971, Cook (and independently Levin) proved SAT is NP-complete — the first known NP-complete problem."
+          }
+        },
+        {
+          "q": {
+            "uz": "NP-qiyin masala NP ning o'zida bo'lishi shartmi?",
+            "en": "Must an NP-hard problem be in NP itself?"
+          },
+          "options": [
+            {
+              "uz": "Ha, har doim NP da bo'lishi shart",
+              "en": "Yes, it must always be in NP"
+            },
+            {
+              "uz": "Yo'q, NP-qiyin masala NP dan ham qiyinroq (hatto yechilmaydigan) bo'lishi mumkin",
+              "en": "No, an NP-hard problem can be even harder than NP (even undecidable)"
+            },
+            {
+              "uz": "Faqat P bo'lsa NP-qiyin bo'la oladi",
+              "en": "It can only be NP-hard if it is in P"
+            },
+            {
+              "uz": "NP-qiyin va NP-to'liq aynan bir xil narsa",
+              "en": "NP-hard and NP-complete are exactly the same thing"
+            }
+          ],
+          "correct": 1,
+          "explanation": {
+            "uz": "NP-qiyin ta'rifi faqat NP dagi barcha masalalar undan reduksiya qilinishini talab qiladi; masalaning o'zi NP da bo'lishi shart emas (masalan, halting problem).",
+            "en": "NP-hard only requires every NP problem to reduce to it; the problem itself need not be in NP (e.g., the halting problem)."
+          }
+        },
+        {
+          "q": {
+            "uz": "Bir masala NP-qiyin ekanini bilish muhandis uchun amaliy jihatdan nimani anglatadi?",
+            "en": "Practically, what does knowing a problem is NP-hard tell an engineer?"
+          },
+          "options": [
+            {
+              "uz": "Masalani hech qachon yechib bo'lmaydi",
+              "en": "The problem can never be solved at all"
+            },
+            {
+              "uz": "Barcha holatlar uchun kafolatlangan tez, aniq yechim beruvchi umumiy algoritm yo'qligini, shuning uchun approksimatsiya/evristika kabi strategiyalar kerakligini",
+              "en": "There is no general algorithm guaranteed to solve every instance exactly and fast, so strategies like approximation/heuristics are needed"
+            },
+            {
+              "uz": "Masala albatta P sinfida ekanini",
+              "en": "That the problem is definitely in class P"
+            },
+            {
+              "uz": "Bu faqat nazariy qiziqish, amaliy ahamiyati yo'q",
+              "en": "It's purely theoretical with no practical relevance"
+            }
+          ],
+          "correct": 1,
+          "explanation": {
+            "uz": "NP-qiyinlik signal beradi: qo'pol kuchdan boshqa umumiy tez yechim yo'q, shuning uchun kichik kirishlar, approksimatsiya yoki evristikalarga tayanish oqilona.",
+            "en": "NP-hardness is a signal that no fast general solution exists beyond brute force, so relying on small inputs, approximation, or heuristics is the sensible path."
+          }
+        }
+      ]
+    },
+    {
+      "id": "complexity-theory-04-classic-hard-problems",
+      "title": {
+        "uz": "Klassik qiyin masalalar: Sayohatchi sotuvchi, Ryukzak va Eng uzun yo'l",
+        "en": "Classic Hard Problems: TSP, Knapsack, and Longest Path"
+      },
+      "summary": {
+        "uz": "Uchta mashhur NP-qiyin masalani — Sayohatchi sotuvchi (TSP), Ryukzak (Knapsack) va Eng uzun yo'l (Longest Path) — batafsil ko'rib chiqamiz: ularning qo'pol kuch va taxminiy/evristik yechimlarini hamda real hayotdagi ahamiyatini o'rganamiz.",
+        "en": "We examine three famous NP-hard problems in depth — the Traveling Salesman Problem, Knapsack, and Longest Path — covering brute-force vs. approximate/heuristic solutions and their real-world relevance."
+      },
+      "blocks": [
+        {
+          "type": "p",
+          "text": {
+            "uz": "Oldingi darsda NP-to'liq va NP-qiyin tushunchalarini nazariy jihatdan o'rgandik. Endi bu nazariyani uchta klassik, amaliyotda tez-tez uchraydigan masala orqali \"jonli\" ko'ramiz. Har biri boshqacha ko'rinishga ega, lekin barchasi bitta umumiy xususiyatga ega: **kirish hajmi o'sishi bilan qo'pol kuch yechimi eksponensial ravishda portlab ketadi**.",
+            "en": "The previous lesson covered NP-complete and NP-hard theoretically. Now let's see the theory \"in action\" through three classic problems that show up constantly in practice. Each looks different, but they all share one property: **the brute-force solution explodes exponentially as input size grows**."
+          }
+        },
+        {
+          "type": "h3",
+          "text": {
+            "uz": "1. Sayohatchi sotuvchi masalasi (Traveling Salesman Problem, TSP)",
+            "en": "1. The Traveling Salesman Problem (TSP)"
+          }
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "**Masala**: berilgan n ta shahar va ular orasidagi masofalar asosida, sotuvchi har bir shaharga aynan bir marta tashrif buyurib, boshlang'ich shaharga qaytadigan **eng qisqa** marshrutni toping. Qaror muammosi shakli: \"uzunligi ≤ k bo'lgan shunday marshrut bormi?\" — bu shakl NP-to'liq (SAT dan reduksiya orqali isbotlanadi).",
+            "en": "**The problem**: given n cities and the distances between them, find the **shortest** possible route that visits every city exactly once and returns to the start. In decision form: \"is there such a route of length ≤ k?\" — this version is NP-complete (provable by reduction from SAT-family problems)."
+          }
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "**Nima uchun qiyin?** Mumkin bo'lgan marshrutlar soni (n-1)!/2 ga teng (aylanma yo'nalish va boshlanish nuqtasini hisobga olmaganda). n = 10 uchun bu ~181,440 marshrut — kompyuter uchun sezilarsiz. Ammo n = 20 uchun bu son ~6×10¹⁶ ga yetadi — hatto sekundiga milliard marshrutni tekshiruvchi kompyuter ham buni yillab hisoblaydi. n = 50 uchun bu son butun koinot yoshidan ko'proq vaqt talab qiladi.",
+            "en": "**Why is it hard?** The number of possible routes is (n-1)!/2 (ignoring direction and starting point). For n = 10, that's ~181,440 routes — trivial for a computer. But for n = 20, it reaches ~6×10¹⁶ — even a computer checking a billion routes per second would take years. For n = 50, it would take longer than the age of the universe."
+          }
+        },
+        {
+          "type": "code",
+          "code": "TSP uchun qo'pol kuch (brute-force) hajmi:\n\nn = 10:  (10-1)!/2   =~ 181,440 marshrut          -> millisekundlar\nn = 15:  (15-1)!/2   =~ 43,589,145,600            -> soatlab\nn = 20:  (20-1)!/2   =~ 60,822,550,204,416,000    -> yillab\nn = 30:  (30-1)!/2   =~ 4.4 * 10^30               -> koinot yoshidan ko'p\n\nDinamik dasturlash (Held-Karp algoritmi) buni O(n^2 * 2^n) gacha\nyaxshilaydi - hamon eksponensial, lekin ancha yaxshi:\nn = 20 uchun Held-Karp: ~20^2 * 2^20 =~ 4*10^8 amal -> soniyalar ichida!"
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "**Yondashuvlar**: Kichik n (~20 gacha) uchun **Held-Karp dinamik dasturlash algoritmi** (O(n²·2ⁿ)) qo'pol kuchdan ancha yaxshi. Katta n uchun esa **taxminiy algoritmlar** ishlatiladi — masalan, uchburchak tengsizligi bajarilganda (masofalar \"real\" bo'lsa) **Christofides algoritmi** optimal yechimdan ko'pi bilan 1.5 barobar yomon bo'lmagan natijani kafolatlaydi. Amaliyotda esa **evristikalar** (masalan, eng yaqin qo'shni, 2-opt local search, muzlatib qattiqlashtirish) millionlab shaharlar uchun ham juda yaxshi (optimaldan bir necha foiz farq qiluvchi) yechimlarni sekundlar ichida topadi.",
+            "en": "**Approaches**: for small n (up to ~20), the **Held-Karp dynamic programming algorithm** (O(n²·2ⁿ)) beats brute force substantially. For larger n, **approximation algorithms** are used — for instance, when the triangle inequality holds (distances are \"real\"), the **Christofides algorithm** guarantees a result no worse than 1.5× optimal. In practice, **heuristics** (nearest-neighbor, 2-opt local search, simulated annealing) find solutions within a few percent of optimal for millions of cities, in seconds."
+          }
+        },
+        {
+          "type": "callout",
+          "variant": "note",
+          "title": {
+            "uz": "Real hayotdagi ahamiyati",
+            "en": "Real-world relevance"
+          },
+          "text": {
+            "uz": "TSP shunchaki nazariy o'yin emas — u yetkazib berish marshrutlarini optimallashtirish (kuryerlar, pochta), mikrosxema ishlab chiqarishda payvandlash boshini harakatlantirish tartibi, hatto DNK ketma-ketligini yig'ish kabi ko'plab sohalarda amalda qo'llaniladi.",
+            "en": "TSP isn't just a theoretical game — it's used in optimizing delivery routes (couriers, mail), the order in which a soldering head moves on circuit-board manufacturing, and even DNA sequence assembly."
+          }
+        },
+        {
+          "type": "h3",
+          "text": {
+            "uz": "2. Ryukzak masalasi (Knapsack Problem)",
+            "en": "2. The Knapsack Problem"
+          }
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "**Masala**: har biri o'z og'irligi (wᵢ) va qiymatiga (vᵢ) ega n ta buyum berilgan. Sig'imi W bo'lgan ryukzakka buyumlarni shunday tanlab joylashtiring-ki, umumiy og'irlik W dan oshmasin, lekin umumiy qiymat **maksimal** bo'lsin (0/1 versiyasida har bir buyum yoki olinadi, yoki olinmaydi — bo'laklarga bo'lib bo'lmaydi).",
+            "en": "**The problem**: given n items, each with a weight (wᵢ) and a value (vᵢ), choose items to place in a knapsack of capacity W such that total weight doesn't exceed W, but total value is **maximized** (in the 0/1 version, each item is either taken whole or not at all — no splitting)."
+          }
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "**Nima uchun qiyin?** Har bir buyum uchun \"olish\" yoki \"olmaslik\" tanlovi bor, shuning uchun jami 2ⁿ ta mumkin kombinatsiya mavjud. Qo'pol kuch usuli barcha kombinatsiyalarni sanab chiqadi — bu O(2ⁿ), n oshgani sayin tezda amalda qo'llab bo'lmaydigan holga keladi. 0/1 Knapsack qaror shaklida (\"jami qiymat ≥ V bo'ladigan tanlov bormi?\") NP-to'liq.",
+            "en": "**Why is it hard?** Each item offers a binary choice — take it or not — giving 2ⁿ total possible combinations. Brute force enumerates them all: O(2ⁿ), quickly becoming infeasible as n grows. In decision form (\"is there a selection with total value ≥ V?\"), 0/1 Knapsack is NP-complete."
+          }
+        },
+        {
+          "type": "code",
+          "code": "0/1 Knapsack - qo'pol kuch vs dinamik dasturlash:\n\nQo'pol kuch: barcha 2^n kichik to'plamni sanash -> O(2^n * n)\n  n = 30 uchun: 2^30 =~ 1.07 miliard kombinatsiya (amalda sekin)\n\nDinamik dasturlash (klassik DP jadval usuli): O(n * W)\n  Bu \"psevdo-polinomial\" - W qiymatiga chiziqli bog'liq,\n  lekin W odatda binar sonlarda EKSPONENSIAL hajmda kodlangan,\n  shuning uchun bu haqiqiy polinomial algoritm EMAS.\n  Amalda, agar W (sig'im) unchalik katta bo'lmasa, DP juda tez ishlaydi:\n  n=100, W=1000 uchun: 100 * 1000 = 100,000 amal -> millisekundlar!"
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "**Yondashuvlar**: klassik **dinamik dasturlash** yechimi O(n·W) vaqtda ishlaydi — bu \"psevdo-polinomial\" deb ataladi, chunki u W ning **qiymatiga** (uning bit uzunligiga emas) chiziqli bog'liq; shuning uchun W juda katta bo'lsa (masalan, ikkilik ko'rinishda 64 bit), bu usul ham amalda sekinlashadi. Katta W lar uchun **FPTAS (fully polynomial-time approximation scheme)** — istalgan aniqlik darajasida optimaldan yaqin yechim beruvchi maxsus taxminiy algoritm sinfi — qo'llaniladi. Kichikroq amaliy holatlarda esa \"ochko'z\" (greedy: qiymat/og'irlik nisbati bo'yicha saralash) evristikasi tez, taxminiy yechim beradi.",
+            "en": "**Approaches**: the classic **dynamic programming** solution runs in O(n·W) time — called \"pseudo-polynomial\" because it's linear in the **value** of W (not its bit-length); so for very large W (e.g., 64-bit values), it too slows down in practice. For large W, an **FPTAS (fully polynomial-time approximation scheme)** — a family of approximation algorithms that trade off runtime against how close to optimal the result is — is used. For smaller practical cases, a \"greedy\" heuristic (sort by value/weight ratio) gives a fast, approximate answer."
+          }
+        },
+        {
+          "type": "callout",
+          "variant": "tip",
+          "title": {
+            "uz": "Real hayotdagi ahamiyati",
+            "en": "Real-world relevance"
+          },
+          "text": {
+            "uz": "Knapsack — byudjet taqsimlash (qaysi loyihalarga cheklangan byudjetdan mablag' ajratish), yuk mashinasiga eng qimmatli yuklarni cheklangan hajmga joylashtirish, hatto investitsiya portfelini tanlash kabi ko'plab moliyaviy va logistik qarorlarning matematik modeli hisoblanadi.",
+            "en": "Knapsack is the mathematical model behind budget allocation (which projects to fund with a limited budget), loading the most valuable cargo into a truck with limited capacity, and even selecting an investment portfolio."
+          }
+        },
+        {
+          "type": "h3",
+          "text": {
+            "uz": "3. Eng uzun yo'l masalasi (Longest Path Problem)",
+            "en": "3. The Longest Path Problem"
+          }
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "**Masala**: berilgan grafda ikkita uch (A va B) orasidagi **eng uzun oddiy yo'lni** (uchlar takrorlanmaydigan yo'lni) toping. Qiziq jihati: bu masalaning \"aksincha\" ko'rinishi — **eng qisqa yo'l** (shortest path) — Dijkstra algoritmi bilan O((V+E) log V) da, ya'ni P sinfida tez yechiladi! Ammo eng uzun yo'lni topish — NP-qiyin.",
+            "en": "**The problem**: given a graph, find the **longest simple path** (a path with no repeated vertices) between two vertices A and B. Here's the twist: the \"opposite\" version — **shortest path** — is solved quickly in P via Dijkstra's algorithm in O((V+E) log V)! But finding the *longest* path is NP-hard."
+          }
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "**Nima uchun qiyin, aslida eng qisqa yo'l oson bo'lsa ham?** Sabab — evristik \"ochko'zlik\" (greedy) tamoyilining ishlamasligida. Eng qisqa yo'lda, agar biz A dan C ga eng qisqa yo'lni bilsak va C dan B ga eng qisqa yo'lni bilsak, ularni birlashtirib A dan B ga eng qisqa yo'lni olamiz (bu — Dijkstra algoritmining asosi). Ammo eng uzun yo'lda bu **ishlamaydi**: A dan C gacha va C dan B gacha bo'lgan eng uzun ikkita yo'l bir xil uchlardan o'tishi mumkin, bu esa \"oddiy yo'l\" (uchlar takrorlanmasligi) shartini buzadi. Shuning uchun bu masalani kichik quyi masalalarga bo'lib, natijalarni birlashtirib bo'lmaydi — bu esa dinamik dasturlash yondashuvini ishlatib bo'lmasligini anglatadi. Rasmiy ravishda, Longest Path Hamiltonian yo'l masalasiga reduksiya qilinadi va NP-to'liq ekani isbotlanadi.",
+            "en": "**Why is it hard, when shortest path is easy?** The reason is that the greedy principle breaks down. In shortest path, if we know the shortest A-to-C path and the shortest C-to-B path, we can combine them for the shortest A-to-B path (this is the basis of Dijkstra's algorithm). But this **fails** for longest path: the longest A-to-C and C-to-B paths might share vertices, violating the \"simple path\" (no repeats) requirement. So the problem can't be decomposed into independent subproblems whose solutions combine cleanly — meaning dynamic programming doesn't apply the same way. Formally, Longest Path reduces to and from the Hamiltonian Path problem, and is proven NP-complete."
+          }
+        },
+        {
+          "type": "code",
+          "code": "Nega \"quyi tuzilma optimalligi\" (optimal substructure) buziladi:\n\nGraf:  A -- C -- B\n        \\       /\n         +--D--+\n\nEng qisqa A->B: to'g'ridan-to'g'ri qaysi yo'l qisqa bo'lsa, shuni tanlaymiz.\nA->C->B va A->D->B mustaqil hisoblanishi mumkin, chunki ular takrorlanmaydi.\n\nEng uzun A->B uchun esa: agar \"eng uzun A->C\" yo'li D orqali o'tsa\n(A->D->C) VA \"eng uzun C->B\" yo'li ham D orqali o'tsa (C->D->B),\nularni birlashtirganda D ikki marta takrorlanadi - bu ENDI ODDIY YO'L EMAS.\nShuning uchun kichik yechimlarni mustaqil holda birlashtirib bo'lmaydi."
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "**Yondashuvlar**: umumiy graflar uchun qo'pol kuch — barcha mumkin yo'llarni sanab chiqish (eksponensial, O(n!) darajasida yomon holatlarda). Amalda **atsiklik yo'naltirilgan graflar (DAG)** uchun Eng uzun yo'l aslida **P** sinfida yechiladi (topologik saralash + dinamik dasturlash orqali O(V+E) da) — chunki tsikl yo'qligi \"quyi tuzilma optimalligi\" muammosini bartaraf etadi. Umumiy (tsiklli) graflar uchun esa **filiallash va chegaralash (branch and bound)** va evristik qidiruv (masalan, A* ning moslashtirilgan varianti) ishlatiladi.",
+            "en": "**Approaches**: for general graphs, brute force enumerates all possible paths (exponential, O(n!) in bad cases). In practice, for **directed acyclic graphs (DAGs)**, Longest Path is actually in **P** (solvable via topological sort + dynamic programming in O(V+E)) — because the absence of cycles removes the optimal-substructure problem. For general (cyclic) graphs, **branch and bound** and heuristic search (an adapted A*-style search) are used."
+          }
+        },
+        {
+          "type": "callout",
+          "variant": "note",
+          "title": {
+            "uz": "Real hayotdagi ahamiyati",
+            "en": "Real-world relevance"
+          },
+          "text": {
+            "uz": "DAG holatidagi Eng uzun yo'l loyiha boshqaruvida **kritik yo'l usuli (Critical Path Method, CPM)** sifatida keng qo'llaniladi — bu loyihaning eng uzun (demak, tezlashtirib bo'lmaydigan) vazifalar ketma-ketligini aniqlab, umumiy bajarilish muddatini belgilaydi.",
+            "en": "The DAG version of Longest Path is widely used in project management as the **Critical Path Method (CPM)** — identifying the longest (and therefore un-shortenable) sequence of tasks, which determines a project's overall completion time."
+          }
+        },
+        {
+          "type": "h3",
+          "text": {
+            "uz": "Umumiy xulosa: uchta masalaning umumiy sabog'i",
+            "en": "The common lesson across all three problems"
+          }
+        },
+        {
+          "type": "table",
+          "headers": {
+            "uz": [
+              "Masala",
+              "Qo'pol kuch",
+              "Amaliy yondashuv"
+            ],
+            "en": [
+              "Problem",
+              "Brute force",
+              "Practical approach"
+            ]
+          },
+          "rows": [
+            {
+              "uz": [
+                "TSP",
+                "O(n!) — barcha marshrutlar",
+                "Held-Karp DP (kichik n), Christofides approksimatsiyasi, evristikalar"
+              ],
+              "en": [
+                "TSP",
+                "O(n!) — all routes",
+                "Held-Karp DP (small n), Christofides approximation, heuristics"
+              ]
+            },
+            {
+              "uz": [
+                "Knapsack (0/1)",
+                "O(2ⁿ) — barcha kichik to'plamlar",
+                "Psevdo-polinomial DP O(n·W), FPTAS, greedy evristika"
+              ],
+              "en": [
+                "Knapsack (0/1)",
+                "O(2ⁿ) — all subsets",
+                "Pseudo-polynomial DP O(n·W), FPTAS, greedy heuristic"
+              ]
+            },
+            {
+              "uz": [
+                "Eng uzun yo'l",
+                "O(n!) darajasida — barcha oddiy yo'llar",
+                "DAG bo'lsa P (topologik saralash + DP), aks holda branch-and-bound"
+              ],
+              "en": [
+                "Longest Path",
+                "O(n!)-scale — all simple paths",
+                "P if DAG (topological sort + DP), else branch-and-bound"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "Uchala masala ham bir xil naqshni ko'rsatadi: **aniq (exact), umumiy va tez yechim mavjud emas** (agar P≠NP bo'lsa), lekin muhandislar amaliyotda muvaffaqiyatli ishlaydi — chunki ular yoki (1) masalaning maxsus tuzilishidan foydalanadilar (DAG holatidagi eng uzun yo'l), yoki (2) aniqlikni biroz qurbon qilib tezlikka erishadilar (approksimatsiya, evristika), yoki (3) kirish hajmini amaliy chegaralar ichida ushlab turadilar.",
+            "en": "All three problems reveal the same pattern: **no exact, general, fast solution exists** (assuming P≠NP), yet engineers succeed in practice by either (1) exploiting special structure in the problem (Longest Path on a DAG), (2) trading a bit of accuracy for speed (approximation, heuristics), or (3) keeping the input size within practical bounds."
+          }
+        }
+      ],
+      "keyTerms": [
+        {
+          "term": {
+            "uz": "Sayohatchi sotuvchi masalasi (TSP)",
+            "en": "Traveling Salesman Problem (TSP)"
+          },
+          "definition": {
+            "uz": "Barcha shaharlarga bir marta tashrif buyurib, boshlanish nuqtasiga qaytuvchi eng qisqa marshrutni topish masalasi.",
+            "en": "The problem of finding the shortest route that visits every city once and returns to the start."
+          }
+        },
+        {
+          "term": {
+            "uz": "Ryukzak masalasi (Knapsack)",
+            "en": "Knapsack Problem"
+          },
+          "definition": {
+            "uz": "Og'irlik chegarasi ostida umumiy qiymatni maksimallashtiruvchi buyumlar to'plamini tanlash masalasi.",
+            "en": "The problem of selecting a set of items that maximizes total value under a weight limit."
+          }
+        },
+        {
+          "term": {
+            "uz": "Eng uzun yo'l masalasi",
+            "en": "Longest Path Problem"
+          },
+          "definition": {
+            "uz": "Grafda ikkita uch orasidagi eng uzun oddiy (takrorlanmaydigan) yo'lni topish masalasi.",
+            "en": "The problem of finding the longest simple (non-repeating) path between two vertices in a graph."
+          }
+        },
+        {
+          "term": {
+            "uz": "Psevdo-polinomial algoritm",
+            "en": "Pseudo-polynomial algorithm"
+          },
+          "definition": {
+            "uz": "Vaqt murakkabligi kirish sonining qiymatiga (bit uzunligiga emas) polinomial bog'liq bo'lgan algoritm — katta sonlar uchun amalda sekinlashadi.",
+            "en": "An algorithm whose time complexity is polynomial in the numeric value of the input (not its bit-length) — it slows down in practice for large numbers."
+          }
+        },
+        {
+          "term": {
+            "uz": "FPTAS",
+            "en": "FPTAS"
+          },
+          "definition": {
+            "uz": "Istalgan aniqlik darajasida optimalga yaqin yechim beruvchi, ish vaqti aniqlik va kirish hajmiga polinomial bog'liq bo'lgan taxminiy algoritmlar sinfi.",
+            "en": "A fully polynomial-time approximation scheme: an approximation algorithm family whose runtime is polynomial in both input size and desired accuracy."
+          }
+        },
+        {
+          "term": {
+            "uz": "Kritik yo'l usuli (CPM)",
+            "en": "Critical Path Method (CPM)"
+          },
+          "definition": {
+            "uz": "Loyiha vazifalarini DAG sifatida modellashtirib, eng uzun (tezlashtirib bo'lmaydigan) vazifalar ketma-ketligini aniqlovchi loyiha boshqaruvi usuli.",
+            "en": "A project-management technique that models tasks as a DAG to find the longest (un-shortenable) chain of dependent tasks."
+          }
+        }
+      ],
+      "exercises": [
+        {
+          "prompt": {
+            "uz": "n = 12 shahar uchun TSP ni qo'pol kuch bilan yechish uchun taxminan nechta marshrutni tekshirish kerakligini hisoblang ((n-1)!/2 formulasi bilan) va kompyuter sekundiga 100 million marshrutni tekshira olsa, bu qancha vaqt olishini baholang.",
+            "en": "Calculate roughly how many routes must be checked to brute-force TSP for n = 12 cities (using (n-1)!/2), and estimate how long that would take if the computer can check 100 million routes per second."
+          },
+          "hint": {
+            "uz": "11!/2 ni hisoblang, so'ng uni 100,000,000 ga bo'ling.",
+            "en": "Compute 11!/2, then divide by 100,000,000."
+          }
+        },
+        {
+          "prompt": {
+            "uz": "Nega Eng qisqa yo'l masalasi P sinfida, ammo Eng uzun yo'l masalasi NP-qiyin ekanini o'z so'zlaringiz bilan, \"quyi tuzilma optimalligi\" tushunchasiga tayanib tushuntiring.",
+            "en": "In your own words, explain why Shortest Path is in P but Longest Path is NP-hard, referring to the concept of \"optimal substructure.\""
+          },
+          "hint": {
+            "uz": "Ikkita quyi eng uzun yo'lni birlashtirganda nima uchun \"oddiy yo'l\" sharti buzilishi mumkinligini o'ylang.",
+            "en": "Think about why combining two longest sub-paths might violate the \"simple path\" requirement."
+          }
+        }
+      ],
+      "quiz": [
+        {
+          "q": {
+            "uz": "TSP uchun qo'pol kuch yondashuvining vaqt murakkabligi qanday tartibda?",
+            "en": "What order of time complexity does the brute-force approach to TSP have?"
+          },
+          "options": [
+            {
+              "uz": "O(n log n)",
+              "en": "O(n log n)"
+            },
+            {
+              "uz": "O(n²)",
+              "en": "O(n²)"
+            },
+            {
+              "uz": "Faktorial tartibda, taxminan O(n!)",
+              "en": "Factorial order, roughly O(n!)"
+            },
+            {
+              "uz": "O(log n)",
+              "en": "O(log n)"
+            }
+          ],
+          "correct": 2,
+          "explanation": {
+            "uz": "Mumkin marshrutlar soni (n-1)!/2 ga teng bo'lib, bu faktorial o'sishni bildiradi — n biroz oshsagina qo'pol kuch amalda ishlatib bo'lmas holga keladi.",
+            "en": "The number of possible routes is (n-1)!/2, a factorial growth rate — brute force quickly becomes infeasible even for modest n."
+          }
+        },
+        {
+          "q": {
+            "uz": "0/1 Knapsack uchun dinamik dasturlash yechimi (O(n·W)) nima uchun \"haqiqiy\" polinomial algoritm deb hisoblanmaydi?",
+            "en": "Why is the O(n·W) dynamic programming solution for 0/1 Knapsack not considered a \"true\" polynomial algorithm?"
+          },
+          "options": [
+            {
+              "uz": "Chunki u umuman ishlamaydi",
+              "en": "Because it doesn't actually work"
+            },
+            {
+              "uz": "Chunki u W ning qiymatiga (bit uzunligiga emas) bog'liq, ya'ni psevdo-polinomial",
+              "en": "Because it's linear in the value of W (not its bit-length), making it pseudo-polynomial"
+            },
+            {
+              "uz": "Chunki u faqat kichik n uchun ishlaydi",
+              "en": "Because it only works for small n"
+            },
+            {
+              "uz": "Chunki u NP-to'liq masalalarga umuman aloqasi yo'q",
+              "en": "Because it has nothing to do with NP-complete problems"
+            }
+          ],
+          "correct": 1,
+          "explanation": {
+            "uz": "Algoritm murakkabligi kirishning bit uzunligiga emas, balki W sonining o'zi qiymatiga bog'liq bo'lgani uchun, W katta (masalan, 64-bitli) bo'lsa, amalda sekinlashadi — shuning uchun bu psevdo-polinomial deb ataladi.",
+            "en": "Since complexity depends on the value of W rather than its bit-length, large W (e.g., 64-bit) makes it slow in practice — hence the term pseudo-polynomial."
+          }
+        },
+        {
+          "q": {
+            "uz": "Nega Eng uzun yo'l masalasi umumiy graflarda NP-qiyin, DAG (atsiklik graf)larda esa P sinfida?",
+            "en": "Why is Longest Path NP-hard on general graphs but in P on DAGs?"
+          },
+          "options": [
+            {
+              "uz": "DAGlarda tsikl yo'qligi \"quyi tuzilma optimalligi\"ni tiklaydi, shuning uchun topologik saralash + DP ishlaydi",
+              "en": "The absence of cycles in a DAG restores \"optimal substructure,\" so topological sort + DP works"
+            },
+            {
+              "uz": "DAGlar har doim kichikroq bo'ladi",
+              "en": "DAGs are always smaller in size"
+            },
+            {
+              "uz": "Bu tasodifiy, hech qanday matematik sabab yo'q",
+              "en": "It's arbitrary, with no mathematical reason"
+            },
+            {
+              "uz": "Umumiy graflarda uchlar soni cheksiz bo'lishi mumkin",
+              "en": "General graphs can have infinitely many vertices"
+            }
+          ],
+          "correct": 0,
+          "explanation": {
+            "uz": "Tsikllar bo'lmagani uchun DAGda yo'llar bir-birini \"qayta kesishmasdan\" mustaqil kichik masalalarga bo'linadi, bu esa dinamik dasturlashni qo'llash imkonini beradi.",
+            "en": "Without cycles, paths in a DAG decompose into independent subproblems without re-crossing themselves, which is exactly what makes dynamic programming applicable."
+          }
+        },
+        {
+          "q": {
+            "uz": "Christofides algoritmi nima uchun ishlatiladi?",
+            "en": "What is the Christofides algorithm used for?"
+          },
+          "options": [
+            {
+              "uz": "0/1 Knapsackni aniq yechish uchun",
+              "en": "To exactly solve 0/1 Knapsack"
+            },
+            {
+              "uz": "Uchburchak tengsizligi bajarilganda TSP uchun optimaldan ko'pi bilan 1.5 barobar yomon bo'lmagan yechim kafolatlash uchun",
+              "en": "To guarantee a TSP solution no worse than 1.5x optimal when the triangle inequality holds"
+            },
+            {
+              "uz": "Eng uzun yo'lni DAGlarda tez topish uchun",
+              "en": "To quickly find the longest path in DAGs"
+            },
+            {
+              "uz": "SAT masalasini yechish uchun",
+              "en": "To solve the SAT problem"
+            }
+          ],
+          "correct": 1,
+          "explanation": {
+            "uz": "Christofides algoritmi TSP uchun taxminiy algoritm bo'lib, masofalar uchburchak tengsizligini qanoatlantirganda optimal yechimdan ko'pi bilan 1.5 barobar yomon natijani kafolatlaydi.",
+            "en": "Christofides is an approximation algorithm for TSP that guarantees a result no worse than 1.5x optimal when distances satisfy the triangle inequality."
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,712 @@
+{
+  "id": "architecture",
+  "order": 6,
+  "icon": "🖥️",
+  "title": { "uz": "Kompyuter arxitekturasi", "en": "Computer Architecture" },
+  "description": {
+    "uz": "CPU ning ichki tuzilishi, xotira ierarxiyasi, mashina ko'rsatmalari, arxitektura turlari, kesh xotira va zamonaviy protsessorlardagi parallellik mexanizmlarini chuqur o'rganamiz.",
+    "en": "A deep dive into CPU internals, the memory hierarchy, machine instructions, architecture styles, cache memory, and the parallelism mechanisms behind modern processors."
+  },
+  "lessons": [
+    {
+      "id": "architecture-01-cpu-structure",
+      "title": { "uz": "CPU tuzilishi: registrlar, ALU va boshqaruv bloki", "en": "CPU Structure: Registers, ALU, and Control Unit" },
+      "summary": {
+        "uz": "CPU ichidagi asosiy qismlar — registrlar, ALU va boshqaruv bloki — bir-biri bilan qanday ishlashini chuqur o'rganamiz.",
+        "en": "We dig into the CPU's internal components — registers, the ALU, and the control unit — and how they work together."
+      },
+      "blocks": [
+        { "type": "p", "text": {
+          "uz": "Kirish modulida biz CPU ni \"kompyuterning miyasi\" sifatida tanishtirgan va fetch-decode-execute tsiklini yuzaki ko'rib chiqqan edik. Endi shu \"miya\"ning ichiga kirib, uni tashkil etuvchi asosiy qismlarni batafsil o'rganamiz: **registrlar**, **ALU (Arifmetik-Mantiqiy Qurilma)** va **boshqaruv bloki (Control Unit)**.",
+          "en": "In the intro module we introduced the CPU as the \"brain\" of the computer and looked at the fetch-decode-execute cycle at a high level. Now let's open up that \"brain\" and study its core components in depth: **registers**, the **ALU (Arithmetic Logic Unit)**, and the **Control Unit**."
+        }},
+        { "type": "h3", "text": { "uz": "CPU ning umumiy sxemasi", "en": "The big picture of a CPU" } },
+        { "type": "p", "text": {
+          "uz": "CPU bir nechta o'zaro bog'langan komponentlardan iborat bo'lib, ular ichki **shina (bus)** orqali ma'lumot almashadi:",
+          "en": "A CPU consists of several interconnected components that exchange data over an internal **bus**:"
+        }},
+        { "type": "code", "code": "                +-------------------------------------+\n                |                 CPU                 |\n                |                                     |\n                |  +-----------+      +-------------+  |\n Xotira  <------+->| Boshqaruv |<---->|  Registrlar |  |\n (RAM)   <------+->|  bloki    |      | (PC, IR,    |  |\n                |  | (Control) |<---->|  AC, MDR..) |  |\n                |  +-----+-----+      +------+------+  |\n                |        |                   |         |\n                |        v                   v         |\n                |   boshqaruv           +--------+     |\n                |   signallari          |  ALU   |<----+\n                |                       +--------+     |\n                +-------------------------------------+" },
+        { "type": "h3", "text": { "uz": "Registrlar (Registers)", "en": "Registers" } },
+        { "type": "p", "text": {
+          "uz": "Registr — CPU ichidagi eng tezkor, lekin eng kichik hajmli xotira katakchasi. Odatda bir registr 32 yoki 64 bitlik ma'lumot sig'diradi va unga murojaat qilish RAM ga murojaat qilishdan o'nlab-yuzlab marta tezroq, chunki registr protsessorning o'zi ichida joylashgan. Eng muhim registrlarni ko'rib chiqamiz:",
+          "en": "A register is the fastest but smallest storage location inside the CPU. It typically holds 32 or 64 bits, and accessing it is tens to hundreds of times faster than accessing RAM, simply because it physically lives inside the processor. Let's look at the most important registers:"
+        }},
+        { "type": "ul", "items": [
+          { "uz": "**Dastur hisoblagichi (Program Counter, PC)** — navbatdagi bajarilishi kerak bo'lgan ko'rsatmaning xotiradagi manzilini saqlaydi. Har bir ko'rsatma bajarilgandan so'ng PC odatda avtomatik oshiriladi, shoxlanish (branch) yoki sakrash (jump) buyrug'i bo'lsa esa PC yangi manzilga o'zgartiriladi.", "en": "**Program Counter (PC)** — holds the memory address of the next instruction to execute. After each instruction, the PC is normally incremented automatically; a branch or jump instruction instead loads a new address into it." },
+          { "uz": "**Ko'rsatma registri (Instruction Register, IR)** — xotiradan hozirgina olingan ko'rsatmani vaqtincha saqlaydi, boshqaruv bloki uni shu yerdan o'qib dekodlaydi.", "en": "**Instruction Register (IR)** — temporarily holds the instruction just fetched from memory, which the control unit then decodes." },
+          { "uz": "**Akkumulyator (Accumulator, AC)** — ALU natijalari odatda shu yerga yoziladi; ko'plab oddiy arxitekturalarda barcha arifmetik amallar akkumulyator orqali o'tadi.", "en": "**Accumulator (AC)** — the ALU typically writes its results here; in many simple architectures every arithmetic operation flows through the accumulator." },
+          { "uz": "**Xotira manzili va ma'lumot registrlari (MAR, MDR)** — CPU RAM bilan aloqa qilayotganda, MAR o'qiladigan/yoziladigan manzilni, MDR esa o'sha manzildagi ma'lumotni vaqtincha ushlab turadi.", "en": "**Memory Address Register (MAR) and Memory Data Register (MDR)** — when the CPU talks to RAM, the MAR holds the address being read or written, and the MDR temporarily holds the data at that address." },
+          { "uz": "**Umumiy maqsadli registrlar (General-Purpose Registers, GPR)** — zamonaviy protsessorlarda (masalan, x86-64 da 16 ta, ARM da 31 ta) dasturchi yoki kompilyator vaqtinchalik qiymatlarni saqlash uchun erkin foydalanadigan registrlar.", "en": "**General-Purpose Registers (GPRs)** — in modern processors (e.g., 16 in x86-64, 31 in ARM), these are freely usable registers the compiler or programmer uses to hold temporary values." }
+        ]},
+        { "type": "h3", "text": { "uz": "ALU — Arifmetik-Mantiqiy Qurilma", "en": "The ALU — Arithmetic Logic Unit" } },
+        { "type": "p", "text": {
+          "uz": "ALU — CPU ning \"hisoblash mashinasi\". U ikkita kirish (odatda ikkita registrdan keladigan sonlar) va boshqaruv blokidan keladigan \"qaysi amalni bajarish kerak\" signalini qabul qiladi, so'ng natijani chiqaradi. ALU quyidagi turdagi amallarni bajaradi:",
+          "en": "The ALU is the CPU's \"calculating engine.\" It takes two inputs (usually values from registers) plus a signal from the control unit specifying which operation to perform, and produces a result. The ALU performs operations such as:"
+        }},
+        { "type": "ul", "items": [
+          { "uz": "**Arifmetik amallar** — qo'shish, ayirish, ko'paytirish (ba'zi oddiy ALU larda bo'lish va ko'paytirish alohida blok orqali amalga oshiriladi).", "en": "**Arithmetic operations** — addition, subtraction, multiplication (some simple ALUs handle division and multiplication with a separate dedicated unit)." },
+          { "uz": "**Mantiqiy amallar** — `AND`, `OR`, `XOR`, `NOT` — bitlar darajasidagi operatsiyalar.", "en": "**Logical operations** — `AND`, `OR`, `XOR`, `NOT` — bit-level operations." },
+          { "uz": "**Siljitish amallari (shift)** — bitlarni chapga yoki o'ngga siljitish, bu ko'paytirish/bo'lishning 2 ga darajasi bilan tezkor varianti hisoblanadi.", "en": "**Shift operations** — shifting bits left or right, a fast way to multiply or divide by powers of two." },
+          { "uz": "**Taqqoslash (comparison)** — ikki son teng, kichik yoki katta ekanini aniqlash — bu shartli o'tishlar (`if`, `while`) uchun asos bo'ladi.", "en": "**Comparisons** — determining whether two numbers are equal, less than, or greater than each other — the foundation for conditional branches (`if`, `while`)." }
+        ]},
+        { "type": "p", "text": {
+          "uz": "ALU har bir amaldan so'ng **bayroqlar (flags)** deb ataluvchi maxsus bir bitli registrlarni yangilaydi: masalan, `Zero flag` (natija nolga tengmi), `Carry flag` (o'tkazish biti bor-yo'qligi), `Negative flag` (natija manfiymi). Masalan, `SUB R1, R2, R2` (ya'ni R2 dan R2 ni ayirish) bajarilsa, natija har doim 0 bo'lgani uchun `Zero flag = 1` qiymatini oladi — boshqaruv bloki keyingi shartli sakrashni aynan shu bayroqqa qarab qaror qiladi.",
+          "en": "After every operation, the ALU updates special single-bit registers called **flags**: for example, the `Zero flag` (was the result zero), the `Carry flag` (was there a carry-out), or the `Negative flag` (was the result negative). For instance, executing `SUB R1, R2, R2` (subtracting R2 from R2) always produces 0, so `Zero flag = 1` — the control unit then decides the next conditional jump based on exactly that flag."
+        }},
+        { "type": "h3", "text": { "uz": "Boshqaruv bloki (Control Unit)", "en": "The Control Unit" } },
+        { "type": "p", "text": {
+          "uz": "Boshqaruv bloki — CPU ning \"dirijyori\". U o'zi hech qanday hisoblash amalini bajarmaydi, lekin barcha boshqa qismlarga \"qachon va nima qilish kerakligini\" aytadigan signallar yuboradi. Uning asosiy vazifalari:",
+          "en": "The control unit is the CPU's \"conductor.\" It performs no computation itself, but sends signals telling every other part of the CPU when and what to do. Its main responsibilities are:"
+        }},
+        { "type": "ol", "items": [
+          { "uz": "**Fetch** — PC da ko'rsatilgan manzildan ko'rsatmani xotiradan olib, IR ga joylashtiradi.", "en": "**Fetch** — retrieve the instruction at the address held in the PC from memory and load it into the IR." },
+          { "uz": "**Decode** — IR dagi bitlarni tahlil qilib, bu qaysi amal (qo'shish, yuklash, saqlash va h.k.) ekanini va qaysi registr/manzillar ishtirok etishini aniqlaydi.", "en": "**Decode** — analyze the bits in the IR to determine which operation (add, load, store, etc.) is being requested and which registers or addresses are involved." },
+          { "uz": "**Execute uchun signal generatsiyasi** — ALU ga qaysi amalni bajarishni, registrlarga qachon yozish yoki o'qishni, xotiraga qachon murojaat qilishni bildiruvchi boshqaruv signallarini ishlab chiqaradi.", "en": "**Generate execute signals** — produce the control signals that tell the ALU which operation to perform, tell registers when to read or write, and tell memory when to be accessed." }
+        ]},
+        { "type": "p", "text": {
+          "uz": "Ikki xil boshqaruv bloki dizayni mavjud: **simli (hardwired)** — mantiqiy elementlar (gates) yordamida qattiq \"simlangan\" tezkor, lekin o'zgartirish qiyin bo'lgan dizayn; va **mikrodasturlashtirilgan (microprogrammed)** — boshqaruv signallari alohida kichik \"mikro-dastur\" xotirasida saqlanadi, bu moslashuvchan, lekin biroz sekinroq. Zamonaviy murakkab protsessorlar (masalan, x86) ko'pincha ikkalasining gibridini ishlatadi.",
+          "en": "There are two classic control unit designs: **hardwired** — built from logic gates, physically \"wired\" for speed but hard to modify; and **microprogrammed** — control signals are stored as a small internal \"microprogram,\" which is more flexible but slightly slower. Modern complex processors (e.g., x86) often use a hybrid of both approaches."
+        }},
+        { "type": "callout", "variant": "tip", "title": { "uz": "Analogiya", "en": "Analogy" }, "text": {
+          "uz": "Boshqaruv blokini orkestr dirijyori, ALU ni esa musiqachilar deb tasavvur qiling. Dirijyor o'zi hech qanday cholg'u asbobida chalmaydi — u faqat kimga qachon kirishni ko'rsatadi. Registrlar esa musiqachining oldidagi notalar varag'i: eng tez kerak bo'ladigan ma'lumot shu yerda, qo'l uzatib olish masofasida turadi.",
+          "en": "Picture the control unit as an orchestra conductor and the ALU as the musicians. The conductor doesn't play any instrument — they only signal who comes in and when. Registers are like the sheet music right in front of a musician: the data needed most urgently sits within arm's reach."
+        }}
+      ],
+      "keyTerms": [
+        { "term": { "uz": "Program Counter (PC)", "en": "Program Counter (PC)" }, "definition": { "uz": "Navbatdagi bajariladigan ko'rsatmaning xotiradagi manzilini saqlovchi registr.", "en": "The register holding the memory address of the next instruction to execute." } },
+        { "term": { "uz": "Instruction Register (IR)", "en": "Instruction Register (IR)" }, "definition": { "uz": "Xotiradan hozirgina olingan ko'rsatmani vaqtincha saqlaydigan registr.", "en": "The register that temporarily holds the instruction just fetched from memory." } },
+        { "term": { "uz": "ALU", "en": "ALU" }, "definition": { "uz": "Arifmetik va mantiqiy amallarni bajaruvchi CPU qismi.", "en": "The CPU component that performs arithmetic and logical operations." } },
+        { "term": { "uz": "Boshqaruv bloki (Control Unit)", "en": "Control Unit" }, "definition": { "uz": "Fetch-decode-execute tsiklini boshqaruvchi, boshqa qismlarga signal yuboruvchi CPU qismi.", "en": "The CPU component that orchestrates the fetch-decode-execute cycle by sending control signals to other parts." } },
+        { "term": { "uz": "Bayroq (flag)", "en": "Flag" }, "definition": { "uz": "ALU amal natijasi haqida ma'lumot beruvchi bir bitli maxsus registr (masalan, Zero flag).", "en": "A single-bit special register reporting a fact about the ALU's last result (e.g., the Zero flag)." } },
+        { "term": { "uz": "Umumiy maqsadli registr (GPR)", "en": "General-Purpose Register (GPR)" }, "definition": { "uz": "Dasturchi yoki kompilyator erkin foydalanadigan, maxsus vazifaga biriktirilmagan registr.", "en": "A register freely usable by the programmer or compiler, not tied to a specific fixed role." } }
+      ],
+      "exercises": [
+        { "prompt": { "uz": "PC, IR va AC registrlarining har biri qaysi vaziyatda ishlatilishini o'zingiz misol keltirib tushuntiring (masalan, `ADD R1, R2, R3` ko'rsatmasi bajarilayotganda).", "en": "Explain, with your own example, when the PC, IR, and AC registers each come into play (e.g., while executing `ADD R1, R2, R3`)." }, "hint": { "uz": "Fetch bosqichida qaysi registr ishlaydi, decode bosqichida qaysi biri, va hokazo.", "en": "Think about which register is active during fetch, which during decode, and so on." } },
+        { "prompt": { "uz": "Nega ALU o'zi mustaqil ravishda \"qachon ishlash kerakligini\" bilmaydi va bu vazifa boshqaruv blokiga yuklatilgan? O'z so'zlaringiz bilan tushuntiring.", "en": "Why doesn't the ALU independently know \"when to act,\" leaving that responsibility to the control unit? Explain in your own words." } }
+      ],
+      "quiz": [
+        {
+          "q": { "uz": "Dastur hisoblagichi (PC) nimani saqlaydi?", "en": "What does the Program Counter (PC) hold?" },
+          "options": [
+            { "uz": "Navbatdagi bajarilishi kerak bo'lgan ko'rsatmaning xotiradagi manzilini", "en": "The memory address of the next instruction to execute" },
+            { "uz": "ALU dan chiqqan oxirgi natijani", "en": "The last result produced by the ALU" },
+            { "uz": "Dasturning umumiy ishlash vaqtini", "en": "The total runtime of the program" },
+            { "uz": "Diskdagi fayllar sonini", "en": "The number of files on disk" }
+          ],
+          "correct": 0,
+          "explanation": { "uz": "PC har doim keyingi bajariladigan ko'rsatmaning manzilini ko'rsatib turadi; har bir ko'rsatma bajarilgach u odatda avtomatik oshiriladi.", "en": "The PC always points at the address of the next instruction to execute; after each instruction it is normally incremented automatically." }
+        },
+        {
+          "q": { "uz": "Quyidagilardan qaysi biri ALU vazifasi emas?", "en": "Which of the following is NOT a task performed by the ALU?" },
+          "options": [
+            { "uz": "Ikki sonni qo'shish", "en": "Adding two numbers" },
+            { "uz": "Mantiqiy AND/OR amallarini bajarish", "en": "Performing logical AND/OR operations" },
+            { "uz": "Xotiradan navbatdagi ko'rsatmani olish", "en": "Fetching the next instruction from memory" },
+            { "uz": "Ikki sonni taqqoslash", "en": "Comparing two numbers" }
+          ],
+          "correct": 2,
+          "explanation": { "uz": "Ko'rsatmani xotiradan olish (fetch) — boshqaruv blokining vazifasi, ALU esa faqat arifmetik/mantiqiy hisoblash va taqqoslash bilan shug'ullanadi.", "en": "Fetching an instruction from memory is the control unit's job; the ALU only performs arithmetic/logical computation and comparison." }
+        },
+        {
+          "q": { "uz": "Boshqaruv bloki (Control Unit) ning asosiy vazifasi nima?", "en": "What is the main role of the Control Unit?" },
+          "options": [
+            { "uz": "Barcha arifmetik hisoblashlarni bajarish", "en": "Performing all arithmetic calculations" },
+            { "uz": "Ma'lumotni doimiy saqlash", "en": "Storing data permanently" },
+            { "uz": "Boshqa qismlarga qachon va nima qilishni ko'rsatuvchi signallar yuborish", "en": "Sending signals that tell other components when and what to do" },
+            { "uz": "Tarmoq paketlarini yo'naltirish", "en": "Routing network packets" }
+          ],
+          "correct": 2,
+          "explanation": { "uz": "Boshqaruv bloki o'zi hisoblash bajarmaydi — u faqat fetch/decode/execute signallarini generatsiya qilib, boshqa qismlarni muvofiqlashtiradi.", "en": "The control unit performs no computation itself — it only generates fetch/decode/execute signals to coordinate the other components." }
+        },
+        {
+          "q": { "uz": "`SUB R1, R2, R2` (R2 dan R2 ni ayirish) bajarilgach, qaysi bayroq muqarrar ravishda 1 ga teng bo'ladi?", "en": "After executing `SUB R1, R2, R2` (subtracting R2 from R2), which flag is guaranteed to be set to 1?" },
+          "options": [
+            { "uz": "Carry flag", "en": "Carry flag" },
+            { "uz": "Zero flag", "en": "Zero flag" },
+            { "uz": "Negative flag", "en": "Negative flag" },
+            { "uz": "Hech biri", "en": "None of them" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "Har qanday son o'zidan ayirilsa, natija har doim 0 bo'ladi, shuning uchun ALU Zero flag ni 1 ga o'rnatadi.", "en": "Any number minus itself is always 0, so the ALU sets the Zero flag to 1." }
+        }
+      ]
+    },
+
+    {
+      "id": "architecture-02-memory-hierarchy",
+      "title": { "uz": "Xotira ierarxiyasi: registr, kesh, RAM, disk", "en": "Memory Hierarchy: Registers, Cache, RAM, Disk" },
+      "summary": {
+        "uz": "Nega kompyuterlar bitta xotira o'rniga bir nechta darajali xotira ierarxiyasidan foydalanishini va har bir darajaning tezlik/hajm/narx nisbatini o'rganamiz.",
+        "en": "We explore why computers use a multi-level memory hierarchy instead of one kind of memory, and the speed/capacity/cost trade-offs at each level."
+      },
+      "blocks": [
+        { "type": "p", "text": {
+          "uz": "Ideal holatda biz cheksiz hajmli, cheksiz tez va arzon xotiraga ega bo'lishni xohlaymiz. Afsuski, amalda bu uch xususiyat — **tezlik**, **hajm** va **narx** — bir-biriga zid: tezroq xotira odatda qimmatroq va kichikroq bo'ladi. Shu sababli zamonaviy kompyuterlar bitta xotira o'rniga bir nechta darajali **xotira ierarxiyasi (memory hierarchy)** dan foydalanadi.",
+          "en": "Ideally, we'd want memory that is infinitely large, infinitely fast, and free. Unfortunately, in practice these three properties — **speed**, **capacity**, and **cost** — trade off against each other: faster memory tends to be more expensive and smaller. That's why modern computers don't use a single kind of memory, but a multi-level **memory hierarchy**."
+        }},
+        { "type": "h3", "text": { "uz": "Ierarxiya piramidasi", "en": "The hierarchy pyramid" } },
+        { "type": "code", "code": "                /\\\n               /  \\        Registrlar   ~1 KB,       <1 ns    (eng tez, eng qimmat)\n              /----\\\n             / L1   \\      L1 kesh      ~32-64 KB,   ~1 ns\n            /--------\\\n           / L2 kesh  \\    L2 kesh      ~256KB-1MB,  ~3-10 ns\n          /------------\\\n         /   L3 kesh     \\ L3 kesh      ~8-32 MB,    ~10-20 ns\n        /------------------\\\n       /        RAM          \\          ~8-64 GB,    ~50-100 ns\n      /------------------------\\\n     /      SSD / Disk           \\      ~256GB-4TB,  ~0.01-10 ms  (eng sekin, eng arzon)\n    /--------------------------------\\" },
+        { "type": "p", "text": {
+          "uz": "Piramidaning tepasiga yaqinlashgan sari xotira **tezroq, kichikroq va bir baytga to'g'ri keladigan narxi qimmatroq** bo'ladi. Pastga tushgan sari esa **sekinroq, ammo katta hajmli va arzon** bo'ladi. Bu piramidaning ishlashi keyingi darslarda ko'rib chiqiladigan *lokallik prinsipi*ga asoslanadi: dastur odatda ma'lumotning kichik bir qismini tez-tez ishlatadi, shuning uchun o'sha qismni tepaga (tezkor xotiraga) joylashtirish samarali bo'ladi.",
+          "en": "The closer to the top, the **faster, smaller, and more expensive per byte** memory becomes. The further down, the **slower but larger and cheaper** it gets. This pyramid works because of the *principle of locality*, covered in a later lesson: a running program typically reuses a small subset of its data repeatedly, so it pays off to keep that subset near the top, in fast memory."
+        }},
+        { "type": "h3", "text": { "uz": "Har bir darajaning vazifasi", "en": "The role of each level" } },
+        { "type": "ul", "items": [
+          { "uz": "**Registrlar** — CPU ichida, dasturchi/kompilyator to'g'ridan-to'g'ri nazorat qiladigan eng tezkor xotira. Hajmi juda kichik (bir nechta o'nlab qiymat).", "en": "**Registers** — the fastest memory, inside the CPU, directly controlled by the compiler/programmer. Very small (a few dozen values)." },
+          { "uz": "**L1, L2, L3 kesh (cache)** — CPU chipi ichida yoki unga juda yaqin joylashgan, RAM dan olingan ma'lumotlarning nusxasini vaqtincha saqlovchi tezkor xotira. L1 eng kichik va tezkor (har bir yadroga alohida), L3 esa kattaroq va odatda barcha yadrolar o'rtasida umumiy bo'ladi.", "en": "**L1, L2, L3 cache** — fast memory located inside or very close to the CPU chip that temporarily holds copies of data fetched from RAM. L1 is the smallest and fastest (private to each core); L3 is larger and usually shared across all cores." },
+          { "uz": "**RAM (asosiy xotira)** — hozirda ishlayotgan barcha dasturlar va ularning ma'lumotlari saqlanadigan asosiy operativ xotira. Kesh ga qaraganda ancha katta (gigabaytlab), lekin sekinroq va quvvat o'chganda ma'lumot yo'qoladi (uchuvchan).", "en": "**RAM (main memory)** — the primary working memory holding all currently running programs and their data. Much larger than cache (gigabytes), but slower, and volatile (data is lost on power-off)." },
+          { "uz": "**Ikkilamchi xotira (SSD/HDD)** — quvvat o'chganda ham ma'lumot saqlanib qoladigan (nonvolatile) doimiy xotira. Eng katta hajmli, lekin RAM ga nisbatan minglab marta sekinroq.", "en": "**Secondary storage (SSD/HDD)** — non-volatile storage that keeps data even when powered off. Largest in capacity, but thousands of times slower than RAM." }
+        ]},
+        { "type": "h3", "text": { "uz": "Nima uchun bitta katta va tezkor xotira qilish mumkin emas?", "en": "Why can't we just build one big, fast memory?" } },
+        { "type": "p", "text": {
+          "uz": "Texnik jihatdan mumkin bo'lsa ham, iqtisodiy jihatdan mumkin emas. Registr yoki L1 kesh kabi tezkor xotira **SRAM (Static RAM)** texnologiyasida quriladi — u har bir bit uchun 6 ta tranzistor talab qiladi va juda qimmat. RAM esa **DRAM (Dynamic RAM)** texnologiyasida quriladi — bir bit uchun bitta tranzistor va bitta kondensator kifoya, shuning uchun arzon, lekin sekinroq (chunki kondensator vaqti-vaqti bilan \"yangilanishi\" — refresh — kerak). Agar butun 16 GB xotirani SRAM bilan qursak, u kompyuterning narxini yuzlab marta oshirar edi.",
+          "en": "Technically we could, but not economically. Fast memory like registers or L1 cache is built using **SRAM (Static RAM)** technology, which needs 6 transistors per bit and is very expensive. RAM is built using **DRAM (Dynamic RAM)** technology — one transistor and one capacitor per bit is enough, so it's cheap, but slower (because the capacitor needs to be periodically \"refreshed\"). If we built an entire 16 GB of memory out of SRAM, it would raise the cost of a computer by orders of magnitude."
+        }},
+        { "type": "h3", "text": { "uz": "Xotiraga murojaat vaqtini taqqoslash", "en": "Comparing access times" } },
+        { "type": "table", "headers": { "uz": ["Daraja", "Taxminiy vaqt", "Nisbiy tezlik (registrga nisbatan)"], "en": ["Level", "Approx. latency", "Relative slowdown vs. register"] }, "rows": [
+          { "uz": ["Registr", "< 1 ns", "1x"], "en": ["Register", "< 1 ns", "1x"] },
+          { "uz": ["L1 kesh", "~1 ns", "~2-4x sekinroq"], "en": ["L1 cache", "~1 ns", "~2-4x slower"] },
+          { "uz": ["L2 kesh", "~3-10 ns", "~10x sekinroq"], "en": ["L2 cache", "~3-10 ns", "~10x slower"] },
+          { "uz": ["RAM", "~50-100 ns", "~100x sekinroq"], "en": ["RAM", "~50-100 ns", "~100x slower"] },
+          { "uz": ["SSD", "~0.01-0.1 ms", "~100,000x sekinroq"], "en": ["SSD", "~0.01-0.1 ms", "~100,000x slower"] },
+          { "uz": ["HDD", "~1-10 ms", "~10,000,000x sekinroq"], "en": ["HDD", "~1-10 ms", "~10,000,000x slower"] }
+        ]},
+        { "type": "p", "text": {
+          "uz": "Bu raqamlarni his qilish uchun quyidagi misolni ko'ring: agar registrga murojaat qilish 1 sekundga cho'zilgan bo'lganida (miqyosni kattalashtirsak), RAM ga murojaat qilish taxminan 1-2 daqiqa, SSD ga murojaat esa bir necha **kun** davom etardi. Shuning uchun protsessor imkon qadar kamroq to'g'ridan-to'g'ri RAM yoki diskka murojaat qilishga, ko'proq keshdan foydalanishga harakat qiladi.",
+          "en": "To feel these numbers, consider this: if accessing a register took 1 second (scaling everything up), accessing RAM would take roughly 1-2 minutes, and accessing an SSD would take several **days**. That's exactly why the processor tries to avoid going straight to RAM or disk whenever possible, relying on cache instead."
+        }},
+        { "type": "callout", "variant": "note", "title": { "uz": "Analogiya", "en": "Analogy" }, "text": {
+          "uz": "Xotira ierarxiyasini kutubxona bilan solishtiring: registrlar — sizning qo'lingizdagi kitob (darhol ochib o'qiy olasiz), kesh — stol ustidagi bir necha kitob (turib borish kerak, lekin yaqin), RAM — xonadagi javon (borish kerak, biroz vaqt ketadi), disk esa — shahar chekkasidagi arxiv ombori (borish uchun mashinada sayohat qilish kerak, lekin millionlab kitob sig'adi).",
+          "en": "Compare the memory hierarchy to a library. Registers are the book already in your hands (instantly readable), cache is a stack of books on your desk (a short reach away), RAM is the bookshelf across the room (takes a moment to walk to), and disk is the archive warehouse across town (you need to drive there, but it holds millions of books)."
+        }}
+      ],
+      "keyTerms": [
+        { "term": { "uz": "Xotira ierarxiyasi", "en": "Memory hierarchy" }, "definition": { "uz": "Tezlik, hajm va narx bo'yicha bosqichma-bosqich tashkil etilgan xotira darajalari tizimi.", "en": "The system of memory levels organized in stages by speed, capacity, and cost." } },
+        { "term": { "uz": "Kesh (Cache)", "en": "Cache" }, "definition": { "uz": "RAM dan olingan ma'lumotlarning vaqtincha nusxasini saqlaydigan tezkor xotira darajasi.", "en": "A fast memory level that temporarily holds copies of data fetched from RAM." } },
+        { "term": { "uz": "RAM", "en": "RAM" }, "definition": { "uz": "Ishlayotgan dasturlar va ma'lumotlarni vaqtincha saqlaydigan, uchuvchan asosiy xotira.", "en": "The volatile main memory that temporarily holds running programs and their data." } },
+        { "term": { "uz": "Ikkilamchi xotira (Secondary storage)", "en": "Secondary storage" }, "definition": { "uz": "Quvvat o'chirilganda ham ma'lumotni saqlab qoluvchi disk/SSD kabi doimiy xotira.", "en": "Non-volatile storage like disk/SSD that retains data even when powered off." } },
+        { "term": { "uz": "SRAM", "en": "SRAM" }, "definition": { "uz": "Har bir bit uchun 6 tranzistor talab qiluvchi, tez lekin qimmat xotira texnologiyasi (registr, kesh uchun ishlatiladi).", "en": "A fast but expensive memory technology needing 6 transistors per bit, used for registers and cache." } },
+        { "term": { "uz": "DRAM", "en": "DRAM" }, "definition": { "uz": "Bir bit uchun bitta tranzistor va kondensator ishlatadigan, arzon lekin sekinroq xotira texnologiyasi (RAM uchun ishlatiladi).", "en": "A cheaper but slower memory technology using one transistor and one capacitor per bit, used for RAM." } }
+      ],
+      "exercises": [
+        { "prompt": { "uz": "Xotira ierarxiyasi piramidasini o'z so'zlaringiz bilan (tepadan pastga) tavsiflab bering — har bir daraja o'z ustidagi va ostidagi darajadan nimasi bilan farq qilishini yozing.", "en": "Describe the memory hierarchy pyramid in your own words (top to bottom) — write how each level differs from the one above and below it." } },
+        { "prompt": { "uz": "Agar SRAM narxi to'satdan DRAM narxiga tenglashib qolsa, kompyuter arxitekturasi qanday o'zgarishi mumkin edi? Taxmin qiling.", "en": "If SRAM's cost suddenly dropped to match DRAM's, how might computer architecture change? Speculate." }, "hint": { "uz": "Agar narx to'siq bo'lmasa, xotira ierarxiyasiga ehtiyoj qolarmidi?", "en": "If cost were no longer a barrier, would we still need a memory hierarchy at all?" } }
+      ],
+      "quiz": [
+        {
+          "q": { "uz": "Xotira ierarxiyasida tepaga yaqinlashgan sari nima o'zgaradi?", "en": "As you move up the memory hierarchy, what generally changes?" },
+          "options": [
+            { "uz": "Xotira sekinlashadi va kattalashadi", "en": "Memory becomes slower and larger" },
+            { "uz": "Xotira tezlashadi, lekin hajmi kichrayadi", "en": "Memory becomes faster but smaller in capacity" },
+            { "uz": "Hech narsa o'zgarmaydi", "en": "Nothing changes" },
+            { "uz": "Faqat narx pasayadi", "en": "Only the price decreases" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "Piramidaning tepasi tezroq, ammo kichikroq va bir baytga qimmatroq bo'ladi; pastga tushgan sari sekinroq, ammo katta va arzon bo'ladi.", "en": "The top of the pyramid is faster but smaller and more expensive per byte; the bottom is slower but larger and cheaper." }
+        },
+        {
+          "q": { "uz": "SRAM DRAM ga qaraganda nima uchun qimmatroq?", "en": "Why is SRAM more expensive than DRAM?" },
+          "options": [
+            { "uz": "SRAM har bir bit uchun ko'proq tranzistor talab qiladi", "en": "SRAM requires more transistors per bit" },
+            { "uz": "SRAM faqat diskda ishlatiladi", "en": "SRAM is only used on disks" },
+            { "uz": "DRAM umuman tranzistor ishlatmaydi", "en": "DRAM uses no transistors at all" },
+            { "uz": "SRAM quvvatni saqlab qolmaydi", "en": "SRAM cannot hold any charge" }
+          ],
+          "correct": 0,
+          "explanation": { "uz": "SRAM bir bit uchun 6 ta tranzistor talab qiladi, DRAM esa faqat bitta tranzistor va bitta kondensator ishlatadi — shuning uchun DRAM ancha arzon.", "en": "SRAM needs 6 transistors per bit, while DRAM needs just one transistor and one capacitor — making DRAM far cheaper." }
+        },
+        {
+          "q": { "uz": "RAM \"uchuvchan (volatile)\" deyilishining sababi nima?", "en": "Why is RAM called \"volatile\"?" },
+          "options": [
+            { "uz": "U juda tez ishlaydi", "en": "It operates very quickly" },
+            { "uz": "Quvvat o'chirilganda undagi ma'lumot yo'qoladi", "en": "Its contents are lost when power is turned off" },
+            { "uz": "U faqat matn saqlaydi", "en": "It can only store text" },
+            { "uz": "U diskdan kattaroq", "en": "It is larger than disk" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "RAM ma'lumotni saqlash uchun doimiy quvvatga muhtoj; quvvat o'chsa, kondensatorlardagi zaryad yo'qoladi va ma'lumot ham yo'qoladi.", "en": "RAM needs continuous power to retain data; when power is cut, the charge in its capacitors dissipates and the data is lost." }
+        },
+        {
+          "q": { "uz": "RAM ga murojaat qilish (~100 ns) L1 keshga murojaat qilishdan (~1 ns) taxminan necha marta sekinroq?", "en": "Roughly how many times slower is a RAM access (~100 ns) compared to an L1 cache access (~1 ns)?" },
+          "options": [
+            { "uz": "~2 marta", "en": "~2 times" },
+            { "uz": "~10 marta", "en": "~10 times" },
+            { "uz": "~100 marta", "en": "~100 times" },
+            { "uz": "~1,000,000 marta", "en": "~1,000,000 times" }
+          ],
+          "correct": 2,
+          "explanation": { "uz": "L1 kesh ~1 ns, RAM esa ~50-100 ns atrofida ishlaydi, ya'ni taxminan 100 marta sekinroq — jadvaldagi \"nisbiy tezlik\" ustuniga mos keladi.", "en": "L1 cache runs at ~1 ns while RAM runs at ~50-100 ns, roughly a 100x slowdown — matching the \"relative slowdown\" column in the table." }
+        }
+      ]
+    },
+
+    {
+      "id": "architecture-03-machine-instructions",
+      "title": { "uz": "Mashina ko'rsatmalari va assembler asoslari", "en": "Machine Instructions and Assembly Basics" },
+      "summary": {
+        "uz": "Yuqori darajali kod protsessor tushunadigan mashina ko'rsatmalariga qanday aylanishini, ko'rsatma tuzilishini va asosiy assembler buyruqlarini o'rganamiz.",
+        "en": "We learn how high-level code becomes machine instructions the processor understands, how an instruction is structured, and the core assembly mnemonics."
+      },
+      "blocks": [
+        { "type": "p", "text": {
+          "uz": "Yuqori darajali tilda yozilgan (Python, Java, C++) kod oxir-oqibat protsessor tushunadigan **mashina ko'rsatmalari (machine instructions)** ga aylanadi — bular faqat 0 va 1 lardan iborat ikkilik kodlar. **Assembler (assembly)** — bu mashina ko'rsatmalarining inson o'qiy oladigan, deyarli bir-birga mos keladigan matnli ifodasi.",
+          "en": "Code written in a high-level language (Python, Java, C++) ultimately becomes **machine instructions** that the processor understands — pure binary codes of 0s and 1s. **Assembly language** is the human-readable, nearly one-to-one textual representation of those machine instructions."
+        }},
+        { "type": "h3", "text": { "uz": "Mashina ko'rsatmasining tuzilishi", "en": "The structure of a machine instruction" } },
+        { "type": "p", "text": {
+          "uz": "Har bir mashina ko'rsatmasi odatda ikki asosiy qismdan iborat: **opkod (opcode)** — qaysi amal bajarilishini bildiruvchi bit ketma-ketligi, va **operandlar (operands)** — amal qaysi registr, xotira manzili yoki doimiy qiymat ustida bajarilishini bildiruvchi qo'shimcha bitlar.",
+          "en": "Each machine instruction usually has two main parts: the **opcode** — a bit sequence identifying which operation to perform — and the **operands** — additional bits specifying which registers, memory addresses, or constant values the operation acts on."
+        }},
+        { "type": "code", "code": "Oddiylashtirilgan 16 bitlik ko'rsatma formati:\n\n  15        12 11        8 7                0\n +------------+------------+------------------+\n |   OPCODE   |   REG (Rd) |  OPERAND / ADDR  |\n +------------+------------+------------------+\n    4 bit         4 bit           8 bit\n\nMisol:  0001  0010  00000101\n        |     |     |\n        |     |     +-- manzil/qiymat: 5\n        |     +-------- registr: R2\n        +-------------- opkod: 0001 = LOAD\n\nTalqin: \"5-manzildagi qiymatni R2 registriga yukla\" (LOAD R2, [5])" },
+        { "type": "h3", "text": { "uz": "Asosiy assembler buyruqlari (mnemonics)", "en": "Common assembly instructions (mnemonics)" } },
+        { "type": "p", "text": {
+          "uz": "Assembler tilida har bir opkodga o'qish oson bo'lgan **mnemonika** (masalan, `LOAD`, `ADD`) beriladi. Eng ko'p uchraydigan buyruq turlarini ko'rib chiqamiz:",
+          "en": "In assembly, each opcode gets an easy-to-read **mnemonic** (e.g., `LOAD`, `ADD`). Here are the most common instruction categories:"
+        }},
+        { "type": "ul", "items": [
+          { "uz": "**Ma'lumot uzatish**: `LOAD` (xotiradan registrga o'qish), `STORE` (registrdan xotiraga yozish), `MOV` (registrlar orasida ko'chirish).", "en": "**Data movement**: `LOAD` (read from memory into a register), `STORE` (write a register to memory), `MOV` (move data between registers)." },
+          { "uz": "**Arifmetik amallar**: `ADD`, `SUB`, `MUL`, `DIV`.", "en": "**Arithmetic**: `ADD`, `SUB`, `MUL`, `DIV`." },
+          { "uz": "**Mantiqiy amallar**: `AND`, `OR`, `XOR`, `NOT`.", "en": "**Logical**: `AND`, `OR`, `XOR`, `NOT`." },
+          { "uz": "**Boshqaruv oqimi**: `JMP` (shartsiz sakrash), `JZ`/`JE` (agar Zero flag ko'tarilgan bo'lsa sakrash), `CALL`/`RET` (funksiya chaqirish va qaytish).", "en": "**Control flow**: `JMP` (unconditional jump), `JZ`/`JE` (jump if the Zero flag is set), `CALL`/`RET` (call a function and return)." },
+          { "uz": "**Taqqoslash**: `CMP` — ikki qiymatni taqqoslab bayroqlarni yangilaydi, keyingi shartli sakrash shu bayroqlarga tayanadi.", "en": "**Comparison**: `CMP` — compares two values and updates flags, which a subsequent conditional jump relies on." }
+        ]},
+        { "type": "h3", "text": { "uz": "Manzillash rejimlari (addressing modes)", "en": "Addressing modes" } },
+        { "type": "p", "text": {
+          "uz": "Operand qiymati qayerdan olinishini bildiruvchi bir necha usul mavjud. Eng muhim uchtasi:",
+          "en": "There are several ways an operand's value can be specified. The three most important:"
+        }},
+        { "type": "table", "headers": { "uz": ["Rejim", "Misol", "Ma'nosi"], "en": ["Mode", "Example", "Meaning"] }, "rows": [
+          { "uz": ["Bevosita (immediate)", "`LOAD R1, =5`", "R1 ga bevosita 5 soni yoziladi"], "en": ["Immediate", "`LOAD R1, =5`", "the literal value 5 is loaded into R1"] },
+          { "uz": ["To'g'ridan-to'g'ri (direct)", "`LOAD R1, [1000]`", "1000-manzildagi qiymat R1 ga yuklanadi"], "en": ["Direct", "`LOAD R1, [1000]`", "the value at address 1000 is loaded into R1"] },
+          { "uz": ["Registrli (register)", "`MOV R1, R2`", "R2 dagi qiymat R1 ga ko'chiriladi"], "en": ["Register", "`MOV R1, R2`", "the value in R2 is copied into R1"] }
+        ]},
+        { "type": "h3", "text": { "uz": "Misol: ikki sonni qo'shish va natijani saqlash", "en": "Example: adding two numbers and storing the result" } },
+        { "type": "p", "text": {
+          "uz": "Quyida \"5 + 3 ni hisoblab, natijani xotiraga saqlash\" masalasi soddalashtirilgan assembler-uslubida yozilgan:",
+          "en": "Here is \"compute 5 + 3 and store the result to memory\" written in simplified assembly style:"
+        }},
+        { "type": "code", "code": "LOAD  R1, [1000]     ; R1 = xotiraning 1000-manzilidagi qiymat (5)\nLOAD  R2, [1001]     ; R2 = xotiraning 1001-manzilidagi qiymat (3)\nADD   R3, R1, R2     ; R3 = R1 + R2  =>  R3 = 8\nSTORE [1002], R3     ; natijani 1002-manzilga yoz" },
+        { "type": "h3", "text": { "uz": "Misol: sikl (loop) — 0 dan n-1 gacha sonlarni qo'shish", "en": "Example: a loop — summing values from 0 to n-1" } },
+        { "type": "p", "text": {
+          "uz": "Yuqori darajali tildagi `for` sikli past darajada shartli sakrashlar yordamida qanday amalga oshirilishini ko'ramiz:",
+          "en": "Let's see how a high-level `for` loop is implemented at a lower level using conditional jumps:"
+        }},
+        { "type": "code", "code": "       LOAD  R1, =0        ; jami (sum) = 0\n       LOAD  R2, =0        ; hisoblagich (i) = 0\n       LOAD  R3, =5        ; chegara (n) = 5\nLOOP:  CMP   R2, R3        ; i ni n bilan taqqosla\n       JGE   END           ; agar i >= n bo'lsa, tsikldan chiq\n       ADD   R1, R1, R2    ; jami = jami + i\n       ADD   R2, R2, =1    ; i = i + 1\n       JMP   LOOP          ; tsikl boshiga qaytish\nEND:   STORE [2000], R1    ; natijani xotiraga yoz" },
+        { "type": "p", "text": {
+          "uz": "Diqqat qiling: yuqori darajali tilda bitta qator (`for i in range(5): sum += i`) past darajada bir nechta alohida ko'rsatma va shartli sakrashga aylanadi — 5 marta takrorlanuvchi bitta Python qatori taxminan 5 x 4 = 20 ta mashina ko'rsatmasiga aylanishi mumkin. Bu — nega kompilyatorlar shunchalik muhimligini, va nega ba'zi past darajali optimallashtirishlar dasturni sezilarli tezlashtirishi mumkinligini tushuntiradi.",
+          "en": "Notice that one line of high-level code (`for i in range(5): sum += i`) expands into several individual instructions and conditional jumps at the low level — a single Python line repeated 5 times can turn into roughly 5 x 4 = 20 machine instructions. This is exactly why compilers matter so much, and why certain low-level optimizations can meaningfully speed up a program."
+        }},
+        { "type": "h3", "text": { "uz": "CISC va RISC: ikki falsafa", "en": "CISC vs. RISC: two philosophies" } },
+        { "type": "p", "text": {
+          "uz": "Ko'rsatmalar to'plami arxitekturasi (ISA) bo'yicha ikki asosiy yondashuv mavjud: **CISC (Complex Instruction Set Computer)** — bitta ko'rsatma bir nechta past darajadagi amalni bajaradi (masalan, x86), va **RISC (Reduced Instruction Set Computer)** — ko'rsatmalar soni kam, lekin har biri sodda va bir taktda tez bajariladi (masalan, ARM, RISC-V). Zamonaviy smartfonlar asosan RISC (ARM) arxitekturasida ishlaydi, chunki bu kam quvvat sarflaydi.",
+          "en": "There are two major approaches to instruction set architecture (ISA) design: **CISC (Complex Instruction Set Computer)** — a single instruction performs several low-level operations (e.g., x86), and **RISC (Reduced Instruction Set Computer)** — a small number of simple instructions, each executing quickly in a single cycle (e.g., ARM, RISC-V). Modern smartphones mostly run RISC (ARM) architectures because they consume less power."
+        }},
+        { "type": "callout", "variant": "note", "title": { "uz": "Muhim tushuncha", "en": "Key idea" }, "text": {
+          "uz": "Assembler kod — mashina kodining faqat \"o'qilishi oson\" shakli. **Assembler dastur (assembler)** deb ataluvchi maxsus dastur bu matnni to'g'ridan-to'g'ri ikkilik mashina kodiga aylantiradi — bu jarayonda hech qanday murakkab tahlil (kompilyatsiya kabi) bo'lmaydi, chunki assembler kod va mashina kodi deyarli 1:1 mos keladi.",
+          "en": "Assembly code is simply the \"readable\" form of machine code. A special program called an **assembler** translates this text directly into binary machine code — with no complex analysis involved (unlike compilation), because assembly and machine code correspond almost 1:1."
+        }}
+      ],
+      "keyTerms": [
+        { "term": { "uz": "Opkod (opcode)", "en": "Opcode" }, "definition": { "uz": "Ko'rsatmaning qaysi amal ekanligini bildiruvchi bit ketma-ketligi.", "en": "The bit sequence in an instruction identifying which operation to perform." } },
+        { "term": { "uz": "Operand", "en": "Operand" }, "definition": { "uz": "Amal qaysi registr, manzil yoki qiymat ustida bajarilishini bildiruvchi ko'rsatma qismi.", "en": "The part of an instruction specifying which register, address, or value the operation acts on." } },
+        { "term": { "uz": "Mnemonika (mnemonic)", "en": "Mnemonic" }, "definition": { "uz": "Opkodga berilgan, inson uchun o'qish oson bo'lgan matnli nom (masalan, ADD, LOAD).", "en": "The human-readable text name given to an opcode (e.g., ADD, LOAD)." } },
+        { "term": { "uz": "Ko'rsatmalar to'plami arxitekturasi (ISA)", "en": "Instruction Set Architecture (ISA)" }, "definition": { "uz": "Protsessor tushunadigan barcha ko'rsatmalar to'plami va ularning formati.", "en": "The complete set of instructions a processor understands, along with their format." } },
+        { "term": { "uz": "CISC", "en": "CISC" }, "definition": { "uz": "Bitta ko'rsatma bir nechta murakkab amalni bajaradigan ISA falsafasi (masalan, x86).", "en": "An ISA philosophy where a single instruction performs several complex operations (e.g., x86)." } },
+        { "term": { "uz": "RISC", "en": "RISC" }, "definition": { "uz": "Kam sonli, sodda va tez bajariladigan ko'rsatmalarga asoslangan ISA falsafasi (masalan, ARM).", "en": "An ISA philosophy built on a small set of simple, fast-executing instructions (e.g., ARM)." } }
+      ],
+      "exercises": [
+        { "prompt": { "uz": "Ushbu darsdagi uslubda, \"ikki sonni ayirish va natijani 1003-manzilga yozish\" masalasini assembler-uslubidagi pseudokodda yozing.", "en": "In the style shown in this lesson, write pseudo-assembly for \"subtract two numbers and store the result at address 1003.\"" }, "hint": { "uz": "LOAD, SUB va STORE buyruqlaridan foydalaning, darsdagi qo'shish misoliga qarang.", "en": "Use LOAD, SUB, and STORE, following the pattern of the addition example in this lesson." } },
+        { "prompt": { "uz": "Darsdagi sikl (loop) misolini o'zgartirib, 0 dan 5 gacha emas, balki 0 dan 10 gacha bo'lgan sonlarni qo'shadigan qilib qayta yozing.", "en": "Modify the loop example in this lesson to sum numbers from 0 to 10 instead of 0 to 5." } }
+      ],
+      "quiz": [
+        {
+          "q": { "uz": "Mashina ko'rsatmasidagi \"opkod\" nimani bildiradi?", "en": "What does the \"opcode\" in a machine instruction represent?" },
+          "options": [
+            { "uz": "Bajariladigan amalning turini", "en": "The type of operation to perform" },
+            { "uz": "Xotiraning umumiy hajmini", "en": "The total size of memory" },
+            { "uz": "Dasturchining ismini", "en": "The programmer's name" },
+            { "uz": "Ekrandagi piksel rangini", "en": "The color of a pixel on screen" }
+          ],
+          "correct": 0,
+          "explanation": { "uz": "Opkod ko'rsatmaning qaysi amal (LOAD, ADD va h.k.) ekanligini bildiruvchi bit ketma-ketligi.", "en": "The opcode is the bit sequence identifying which operation (LOAD, ADD, etc.) the instruction represents." }
+        },
+        {
+          "q": { "uz": "CMP buyrug'idan keyin odatda qaysi buyruq keladi?", "en": "Which instruction typically follows a CMP instruction?" },
+          "options": [
+            { "uz": "STORE", "en": "STORE" },
+            { "uz": "Shartli sakrash (masalan, JGE, JZ)", "en": "A conditional jump (e.g., JGE, JZ)" },
+            { "uz": "LOAD", "en": "LOAD" },
+            { "uz": "NOT", "en": "NOT" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "CMP faqat bayroqlarni yangilaydi; keyingi qadamda shu bayroqlarga qarab shartli sakrash (JGE, JZ va h.k.) bajariladi.", "en": "CMP only updates the flags; the next step is typically a conditional jump (JGE, JZ, etc.) that acts on those flags." }
+        },
+        {
+          "q": { "uz": "RISC arxitekturasining asosiy g'oyasi nima?", "en": "What is the core idea behind a RISC architecture?" },
+          "options": [
+            { "uz": "Har bir ko'rsatma bir nechta murakkab amalni bajaradi", "en": "Each instruction performs several complex operations" },
+            { "uz": "Kam sonli, sodda va tez bajariladigan ko'rsatmalar to'plami", "en": "A small set of simple, fast-executing instructions" },
+            { "uz": "Faqat mantiqiy amallardan iborat bo'lish", "en": "Consisting only of logical operations" },
+            { "uz": "Ko'rsatmalar hech qachon registrlarni ishlatmaydi", "en": "Instructions never use registers" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "RISC — kam sonli, sodda ko'rsatmalarga asoslangan bo'lib, har biri odatda bitta taktda tez bajariladi (masalan, ARM, RISC-V).", "en": "RISC is built on a small set of simple instructions, each typically executing quickly in a single cycle (e.g., ARM, RISC-V)." }
+        },
+        {
+          "q": { "uz": "`LOAD R1, =5` ko'rsatmasi qaysi manzillash rejimidan foydalanadi?", "en": "Which addressing mode does `LOAD R1, =5` use?" },
+          "options": [
+            { "uz": "Bevosita (immediate)", "en": "Immediate" },
+            { "uz": "To'g'ridan-to'g'ri (direct)", "en": "Direct" },
+            { "uz": "Registrli (register)", "en": "Register" },
+            { "uz": "Bilvosita (indirect)", "en": "Indirect" }
+          ],
+          "correct": 0,
+          "explanation": { "uz": "`=5` belgisi qiymat xotiradan emas, bevosita ko'rsatmaning o'zidan olinishini bildiradi — bu bevosita (immediate) rejim.", "en": "The `=5` notation means the value comes directly from the instruction itself, not from memory — this is the immediate addressing mode." }
+        }
+      ]
+    },
+
+    {
+      "id": "architecture-04-von-neumann-harvard",
+      "title": { "uz": "Fon Neyman va Garvard arxitekturalari", "en": "Von Neumann vs. Harvard Architecture" },
+      "summary": {
+        "uz": "Fon Neyman va Garvard arxitekturalarini chuqur taqqoslaymiz, Fon Neyman tirbandligini va zamonaviy protsessorlarda ikkisining qanday birlashtirilganini o'rganamiz.",
+        "en": "We compare the von Neumann and Harvard architectures in depth, examine the von Neumann bottleneck, and see how modern processors blend the two."
+      },
+      "blocks": [
+        { "type": "p", "text": {
+          "uz": "Kirish modulida biz Fon Neyman arxitekturasi bilan yuzaki tanishgan edik: dastur va ma'lumot bir xil xotirada saqlanadi. Endi buni **Garvard arxitekturasi** bilan solishtirib, ikkisining afzallik va kamchiliklarini chuqurroq tahlil qilamiz.",
+          "en": "In the intro module we briefly met the von Neumann architecture: program and data share the same memory. Now let's compare it against the **Harvard architecture** and dig deeper into the trade-offs of each."
+        }},
+        { "type": "h3", "text": { "uz": "Fon Neyman arxitekturasi: bitta umumiy xotira", "en": "Von Neumann architecture: one shared memory" } },
+        { "type": "code", "code": "   +-----+          +---------------------------+\n   | CPU |<-------->|      Yagona xotira        |\n   +-----+  bitta   |  (dastur + ma'lumotlar)   |\n             shina  +---------------------------+" },
+        { "type": "p", "text": {
+          "uz": "Bu modelda CPU ham ko'rsatmalarni, ham ma'lumotlarni **bitta shina (bus)** orqali, bitta umumiy xotiradan oladi. Bu dizaynning eng katta afzalligi — **soddalik va moslashuvchanlik**: xotira dastur va ma'lumot orasida erkin taqsimlanadi, dastur o'zini o'zi ma'lumot sifatida o'zgartirishi ham mumkin (garchi bu amaliyotda kamdan-kam va xavfli hisoblansa ham).",
+          "en": "In this model, the CPU fetches both instructions and data through a **single bus**, from a single shared memory. The biggest advantage of this design is **simplicity and flexibility**: memory can be freely divided between program and data, and a program can even treat itself as data (though in practice this is rare and risky)."
+        }},
+        { "type": "h3", "text": { "uz": "Garvard arxitekturasi: ikkita alohida xotira", "en": "Harvard architecture: two separate memories" } },
+        { "type": "code", "code": "   +----------------+          +------------------+\n   | Ko'rsatmalar   |<-------->|                  |\n   | xotirasi       |          |                  |\n   +----------------+          |       CPU        |\n                               |                  |\n   +----------------+          |                  |\n   | Ma'lumotlar    |<-------->|                  |\n   | xotirasi       |          +------------------+\n   +----------------+" },
+        { "type": "p", "text": {
+          "uz": "Garvard arxitekturasida ko'rsatmalar va ma'lumotlar **alohida xotira va alohida shinalar** orqali saqlanadi va uzatiladi. Bu shuni anglatadiki, CPU bir vaqtning o'zida ham navbatdagi ko'rsatmani olishi, ham joriy ko'rsatma uchun ma'lumotni o'qishi mumkin — ikkalasi bir-biriga xalaqit bermaydi.",
+          "en": "In the Harvard architecture, instructions and data are stored and transferred through **separate memories and separate buses**. This means the CPU can fetch the next instruction and read data for the current instruction at the same time — neither one blocks the other."
+        }},
+        { "type": "h3", "text": { "uz": "Ikkalasini taqqoslash", "en": "Comparing the two" } },
+        { "type": "table", "headers": { "uz": ["Xususiyat", "Fon Neyman", "Garvard"], "en": ["Property", "Von Neumann", "Harvard"] }, "rows": [
+          { "uz": ["Xotira", "Bitta umumiy xotira", "Ko'rsatma va ma'lumot uchun alohida"], "en": ["Memory", "One shared memory", "Separate for instructions and data"] },
+          { "uz": ["Shina", "Bitta umumiy shina", "Ikkita mustaqil shina"], "en": ["Bus", "One shared bus", "Two independent buses"] },
+          { "uz": ["Parallel fetch/read", "Yo'q — navbat bilan", "Ha — bir vaqtda"], "en": ["Parallel fetch/read", "No — one at a time", "Yes — simultaneous"] },
+          { "uz": ["Moslashuvchanlik", "Yuqori (xotira erkin taqsimlanadi)", "Past (qattiq belgilangan hajmlar)"], "en": ["Flexibility", "High (memory allocated freely)", "Lower (fixed sizes)"] },
+          { "uz": ["Murakkablik/narx", "Kamroq murakkab", "Ko'proq murakkab (ikki xotira tizimi)"], "en": ["Complexity/cost", "Simpler", "More complex (two memory systems)"] },
+          { "uz": ["Odatiy qo'llanilishi", "Shaxsiy kompyuterlar, serverlar", "Mikrokontrollerlar, DSP, protsessor ichidagi kesh"], "en": ["Typical use", "PCs, servers", "Microcontrollers, DSPs, on-chip cache"] }
+        ]},
+        { "type": "h3", "text": { "uz": "Fon Neyman \"tirbandligi\" (bottleneck)", "en": "The von Neumann bottleneck" } },
+        { "type": "p", "text": {
+          "uz": "Fon Neyman arxitekturasining eng ko'p tanqid qilinadigan kamchiligi — **Fon Neyman tirbandligi** deb ataladi: CPU tezligi yildan-yilga sezilarli oshib bormoqda, lekin CPU va xotira orasidagi *bitta* shina orqali o'tkazish qobiliyati (bandwidth) shunchalik tez o'smaydi. Masalan, 3 GHz chastotali CPU nazariy jihatdan sekundiga milliardlab ko'rsatmani bajarishga qodir, lekin agar bitta shina sekundiga faqat bir necha o'nlab gigabayt ma'lumot o'tkaza olsa, CPU ko'p vaqtini xotiradan javob kutib o'tkazadi — bu holat **stall (to'xtash)** deb ataladi.",
+          "en": "The most-criticized drawback of the von Neumann architecture is called the **von Neumann bottleneck**: CPU speed has increased dramatically year over year, but the bandwidth of the *single* bus between CPU and memory hasn't kept pace. For example, a 3 GHz CPU is theoretically capable of billions of instructions per second, but if the single bus can only move a few dozen gigabytes per second, the CPU spends much of its time waiting on memory — a situation called a **stall**."
+        }},
+        { "type": "h3", "text": { "uz": "Amaliyotda qanday hal qilinadi?", "en": "How is this solved in practice?" } },
+        { "type": "p", "text": {
+          "uz": "Qiziqarli jihati shundaki, zamonaviy umumiy maqsadli protsessorlar (masalan, sizning noutbukingizdagi Intel yoki AMD protsessor) tashqi ko'rinishda Fon Neyman modeliga asoslangan (RAM bitta va umumiy), lekin protsessor *ichida*, ayniqsa L1 kesh darajasida, ko'pincha **Garvard uslubidagi** yechim qo'llaniladi: alohida **ko'rsatmalar keshi (I-cache)** va **ma'lumotlar keshi (D-cache)** mavjud bo'lib, bu CPU ga bir vaqtning o'zida ham ko'rsatma, ham ma'lumot olish imkonini beradi. Bunday yondashuv **\"modifikatsiyalangan Garvard arxitekturasi\"** deb ataladi — tashqarida Fon Neyman (bitta RAM), ichkarida Garvard (alohida keshlar).",
+          "en": "Interestingly, modern general-purpose processors (like the Intel or AMD chip in your laptop) appear von-Neumann on the outside (one shared RAM), but *inside* the processor, especially at the L1 cache level, they often use a **Harvard-style** solution: a separate **instruction cache (I-cache)** and **data cache (D-cache)** exist, letting the CPU fetch an instruction and read data at the same time. This approach is called a **\"modified Harvard architecture\"** — von Neumann on the outside (one RAM), Harvard on the inside (separate caches)."
+        }},
+        { "type": "p", "text": {
+          "uz": "Sof Garvard arxitekturasi esa ko'proq **mikrokontrollerlar** (masalan, Arduino da ishlatiladigan AVR chiplar) va **raqamli signal protsessorlari (DSP)** da ishlatiladi, chunki bu qurilmalarda dastur va ma'lumot hajmlari oldindan aniq va bir-biriga aralashib ketishi kerak emas — bu esa yuqori bashoratlilik va tezlik beradi.",
+          "en": "Pure Harvard architecture is more commonly used in **microcontrollers** (e.g., the AVR chips used in Arduino boards) and **digital signal processors (DSPs)**, since in these devices program and data sizes are known ahead of time and don't need to mix — which gives higher predictability and speed."
+        }},
+        { "type": "callout", "variant": "tip", "title": { "uz": "Xulosa", "en": "Takeaway" }, "text": {
+          "uz": "Fon Neyman — moslashuvchan, lekin xotira tirbandligiga moyil; Garvard — tezroq va parallel, lekin qattiqroq va murakkabroq. Zamonaviy CPU lar ikkalasining eng yaxshi tomonlarini birlashtirgan gibrid yechimlardan foydalanadi.",
+          "en": "Von Neumann is flexible but prone to a memory bottleneck; Harvard is faster and parallel, but stricter and more complex. Modern CPUs use hybrid designs that combine the best of both."
+        }}
+      ],
+      "keyTerms": [
+        { "term": { "uz": "Fon Neyman arxitekturasi", "en": "Von Neumann architecture" }, "definition": { "uz": "Dastur va ma'lumot bir xil xotira va shinada saqlanadigan klassik model.", "en": "The classic model where program and data share the same memory and bus." } },
+        { "term": { "uz": "Garvard arxitekturasi", "en": "Harvard architecture" }, "definition": { "uz": "Ko'rsatma va ma'lumot uchun alohida xotira va shina ishlatiladigan model.", "en": "A model where instructions and data use separate memories and buses." } },
+        { "term": { "uz": "Shina (bus)", "en": "Bus" }, "definition": { "uz": "CPU va xotira o'rtasida ma'lumot uzatuvchi elektr yo'llar to'plami.", "en": "The set of electrical pathways carrying data between the CPU and memory." } },
+        { "term": { "uz": "Fon Neyman tirbandligi", "en": "Von Neumann bottleneck" }, "definition": { "uz": "CPU tezligi va bitta shinaning o'tkazish qobiliyati orasidagi nomutanosiblikdan kelib chiquvchi cheklov.", "en": "The performance limit arising from the mismatch between CPU speed and a single bus's bandwidth." } },
+        { "term": { "uz": "Modifikatsiyalangan Garvard arxitekturasi", "en": "Modified Harvard architecture" }, "definition": { "uz": "Tashqi ko'rinishda Fon Neyman (bitta RAM), ichkarida Garvard (alohida I-cache/D-cache) bo'lgan gibrid dizayn.", "en": "A hybrid design that is von Neumann on the outside (one RAM) but Harvard on the inside (separate I-cache/D-cache)." } }
+      ],
+      "exercises": [
+        { "prompt": { "uz": "Nega mikrokontrollerlar (masalan, Arduino) sof Garvard arxitekturasidan, kompyuteringiz esa modifikatsiyalangan Garvarddan foydalanadi? Ikkalasining talablari qanday farq qilishini tushuntiring.", "en": "Why do microcontrollers (like Arduino) use a pure Harvard architecture while your computer uses a modified Harvard design? Explain how their requirements differ." } },
+        { "prompt": { "uz": "Fon Neyman tirbandligini o'z so'zlaringiz bilan, real hayotdagi analogiya (masalan, bitta yo'lakli ombor) orqali tushuntirib bering.", "en": "Explain the von Neumann bottleneck in your own words, using a real-world analogy (e.g., a warehouse with a single corridor)." }, "hint": { "uz": "Analogiyada \"bitta yo'l\" nimani, \"tez yuruvchi ishchilar\" nimani anglatishi kerak?", "en": "In your analogy, what should the \"single corridor\" represent, and what should the \"fast workers\" represent?" } }
+      ],
+      "quiz": [
+        {
+          "q": { "uz": "Fon Neyman arxitekturasining asosiy xususiyati nima?", "en": "What is the defining feature of the von Neumann architecture?" },
+          "options": [
+            { "uz": "Dastur va ma'lumot alohida xotirada saqlanadi", "en": "Program and data are stored in separate memories" },
+            { "uz": "Dastur va ma'lumot bir xil xotirada saqlanadi", "en": "Program and data share the same memory" },
+            { "uz": "CPU umuman xotiraga muhtoj emas", "en": "The CPU needs no memory at all" },
+            { "uz": "Faqat mikrokontrollerlarda ishlatiladi", "en": "It is only used in microcontrollers" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "Fon Neyman modelida dastur va ma'lumot bitta umumiy xotirada, bitta shina orqali saqlanadi va uzatiladi.", "en": "In the von Neumann model, program and data are stored in and transferred through a single shared memory and bus." }
+        },
+        {
+          "q": { "uz": "\"Fon Neyman tirbandligi\" nimani anglatadi?", "en": "What does the \"von Neumann bottleneck\" refer to?" },
+          "options": [
+            { "uz": "CPU va xotira orasidagi bitta shina orqali o'tkazish qobiliyati cheklovi", "en": "The bandwidth limit of the single bus between CPU and memory" },
+            { "uz": "Diskning to'lib qolishi", "en": "The disk becoming full" },
+            { "uz": "Dasturchining xatosi", "en": "A programmer's mistake" },
+            { "uz": "Internetning sekinligi", "en": "Slow internet speed" }
+          ],
+          "correct": 0,
+          "explanation": { "uz": "CPU tezligi o'sib borsa-da, bitta umumiy shinaning o'tkazish qobiliyati unga yetib bora olmasligi natijasida CPU xotiradan ma'lumot kutib turishga majbur bo'ladi.", "en": "As CPU speed grows, the single shared bus's bandwidth fails to keep up, forcing the CPU to wait on memory." }
+        },
+        {
+          "q": { "uz": "Zamonaviy CPU lar ichida L1 kesh darajasida odatda qaysi yondashuv qo'llaniladi?", "en": "What approach do modern CPUs typically use at the L1 cache level?" },
+          "options": [
+            { "uz": "Sof Fon Neyman — ko'rsatma va ma'lumot butunlay birlashtirilgan", "en": "Pure von Neumann — instructions and data fully merged" },
+            { "uz": "Modifikatsiyalangan Garvard — alohida ko'rsatma va ma'lumot keshlari", "en": "Modified Harvard — separate instruction and data caches" },
+            { "uz": "Faqat diskka asoslangan yondashuv", "en": "A disk-based approach only" },
+            { "uz": "Hech qanday kesh ishlatilmaydi", "en": "No cache is used at all" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "L1 darajasida alohida I-cache (ko'rsatmalar) va D-cache (ma'lumot) mavjud bo'lib, bu ularni bir vaqtda olish imkonini beradi — modifikatsiyalangan Garvard.", "en": "At L1 there are separate I-cache (instructions) and D-cache (data), allowing both to be fetched simultaneously — this is the modified Harvard approach." }
+        },
+        {
+          "q": { "uz": "Sof Garvard arxitekturasi ko'proq qaysi qurilmalarda ishlatiladi?", "en": "Where is pure Harvard architecture most commonly used?" },
+          "options": [
+            { "uz": "Shaxsiy kompyuterlar va serverlarda", "en": "Personal computers and servers" },
+            { "uz": "Mikrokontrollerlar va raqamli signal protsessorlarida (DSP)", "en": "Microcontrollers and digital signal processors (DSPs)" },
+            { "uz": "Faqat o'yin konsollarida", "en": "Only in gaming consoles" },
+            { "uz": "Faqat tarmoq routerlarida", "en": "Only in network routers" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "Mikrokontrollerlar va DSP larda dastur va ma'lumot hajmi oldindan ma'lum bo'lgani uchun sof Garvard dizayni yuqori bashoratlilik va tezlik beradi.", "en": "In microcontrollers and DSPs, program and data sizes are known in advance, so a pure Harvard design offers higher predictability and speed." }
+        }
+      ]
+    },
+
+    {
+      "id": "architecture-05-cache-locality",
+      "title": { "uz": "Kesh xotira va lokallik prinsipi", "en": "Cache Memory and the Principle of Locality" },
+      "summary": {
+        "uz": "Kesh xotira nima uchun ishlashini, temporal va spatial lokallikni, hit rate hisoblashni va kesh-do'stona kod yozishni chuqur o'rganamiz.",
+        "en": "We explore why caching works, temporal and spatial locality, computing hit rate, and how to write cache-friendly code."
+      },
+      "blocks": [
+        { "type": "p", "text": {
+          "uz": "Oldingi darslarda kesh xotirani xotira ierarxiyasining tezkor darajasi sifatida tilga oldik. Endi kesh *nima uchun* ishlashini va uning ishlashi asosida yotgan fundamental g'oyani — **lokallik prinsipi (principle of locality)** ni chuqur o'rganamiz.",
+          "en": "In earlier lessons we mentioned cache memory as the fast level of the memory hierarchy. Now let's dig into *why* caching works, based on the fundamental idea behind it: the **principle of locality**."
+        }},
+        { "type": "h3", "text": { "uz": "Lokallik prinsipi", "en": "The principle of locality" } },
+        { "type": "p", "text": {
+          "uz": "Kuzatishlar shuni ko'rsatadiki, dasturlar xotiraga *tasodifiy* emas, balki *naqshli (patterned)* tarzda murojaat qiladi. Bu naqsh ikki turga bo'linadi:",
+          "en": "Observation shows that programs access memory not *randomly*, but in *patterns*. This pattern falls into two categories:"
+        }},
+        { "type": "ul", "items": [
+          { "uz": "**Vaqtinchalik lokallik (temporal locality)** — agar dastur biror xotira manziliga murojaat qilgan bo'lsa, u yaqin kelajakda ham o'sha manzilga qayta murojaat qilish ehtimoli katta. Misol: sikl (loop) ichidagi o'zgaruvchi har bir iteratsiyada qayta-qayta ishlatiladi.", "en": "**Temporal locality** — if a program accesses a memory location, it is likely to access that same location again in the near future. Example: a loop variable is reused on every iteration." },
+          { "uz": "**Fazoviy lokallik (spatial locality)** — agar dastur biror xotira manziliga murojaat qilgan bo'lsa, u yaqin orada joylashgan manzillarga ham murojaat qilish ehtimoli katta. Misol: massiv (array) elementlari ketma-ket xotirada joylashgan va odatda ketma-ket o'qiladi.", "en": "**Spatial locality** — if a program accesses a memory location, it is likely to access nearby locations soon after. Example: array elements sit contiguously in memory and are typically read in sequence." }
+        ]},
+        { "type": "code", "code": "for i in range(0, 1000):\n    sum += array[i]\n\n- array[i], array[i+1], array[i+2] ... ketma-ket xotirada -> FAZOVIY lokallik\n- \"sum\" o'zgaruvchisi har bir iteratsiyada qayta ishlatiladi -> VAQTINCHALIK lokallik" },
+        { "type": "h3", "text": { "uz": "Kesh qanday ishlaydi", "en": "How the cache works" } },
+        { "type": "p", "text": {
+          "uz": "Kesh — bu RAM dagi ma'lumotlarning kichik, tezkor nusxasi. CPU biror manzildagi ma'lumotni so'raganida, avval kesh tekshiriladi:",
+          "en": "A cache is a small, fast copy of data from RAM. When the CPU requests data at some address, the cache is checked first:"
+        }},
+        { "type": "ul", "items": [
+          { "uz": "**Kesh hit (cache hit)** — so'ralgan ma'lumot keshda mavjud bo'lsa, u darhol (juda tez) qaytariladi.", "en": "**Cache hit** — if the requested data is already in the cache, it's returned immediately (very fast)." },
+          { "uz": "**Kesh miss (cache miss)** — ma'lumot keshda bo'lmasa, uni RAM dan olish kerak (sekinroq), va bu jarayonda odatda so'ralgan manzil atrofidagi butun bir **kesh bloki (cache line, odatda 64 bayt)** ham keshga ko'chiriladi — chunki fazoviy lokallikka ko'ra, yaqin orada shu atrofdagi ma'lumot ham kerak bo'lishi mumkin.", "en": "**Cache miss** — if the data isn't in the cache, it must be fetched from RAM (slower), and in the process the entire **cache line** (typically 64 bytes) surrounding the requested address is copied into the cache too — because by spatial locality, nearby data is likely to be needed soon." }
+        ]},
+        { "type": "code", "code": "CPU so'rovi: manzil 1004 dagi qiymat kerak\n\n  1. Kesh tekshiriladi:\n     +--------------------------------+\n     |  L1 kesh (64 baytlik bloklar)  |\n     +--------------------------------+\n     | ... 1000-1063 -> BOR (HIT!)    |\n     +--------------------------------+\n  2. HIT -> qiymat darhol qaytariladi (~1 ns)\n\n  Agar keshda bo'lmasa (MISS):\n  1. RAM dan 1000-1063 oralig'idagi butun blok olinadi (~100 ns)\n  2. Blok keshga joylashtiriladi\n  3. Qiymat CPU ga qaytariladi" },
+        { "type": "p", "text": {
+          "uz": "64 baytlik kesh bloki, masalan, 16 ta 4 baytlik `int` qiymatni yoki 8 ta 8 baytlik `double` qiymatni bittada olib keladi — shuning uchun bitta massiv elementiga murojaat qilganingizda, unga qo'shni bo'lgan yana o'nlab element \"bepul\" ravishda keshga tushib qoladi.",
+          "en": "A 64-byte cache line, for example, brings in 16 four-byte `int` values or 8 eight-byte `double` values in one go — so accessing a single array element pulls a dozen or so neighboring elements into the cache \"for free\" at the same time."
+        }},
+        { "type": "h3", "text": { "uz": "Kesh samaradorligining o'lchovi: hit rate", "en": "Measuring cache effectiveness: hit rate" } },
+        { "type": "p", "text": {
+          "uz": "Kesh samaradorligi **hit rate (mos tushish darajasi)** bilan o'lchanadi — so'rovlarning necha foizi keshda topilganini bildiradi. Yaxshi yozilgan dasturlarda (masalan, massivlarni ketma-ket qayta ishlovchi kod) hit rate 90-95% dan yuqori bo'lishi mumkin, bu esa dasturning umumiy tezligiga sezilarli ta'sir qiladi. O'rtacha xotiraga murojaat vaqtini quyidagi formula bilan hisoblash mumkin:",
+          "en": "Cache effectiveness is measured by the **hit rate** — the fraction of requests found in the cache. Well-written programs (e.g., code that sequentially processes arrays) can achieve hit rates above 90-95%, which has a significant impact on overall program speed. The average memory access time can be computed with this formula:"
+        }},
+        { "type": "code", "code": "O'rtacha vaqt = (Hit rate x Kesh vaqti) + (Miss rate x (Kesh vaqti + RAM vaqti))\n\nMisol 1: Hit rate = 95%, kesh vaqti = 1ns, RAM vaqti = 100ns\n= 0.95 x 1 + 0.05 x (1 + 100)\n= 0.95 + 5.05\n= 6 ns  (RAM ning o'zidan ~16 marta tezroq!)\n\nMisol 2: Hit rate = 50% (yomon yozilgan, lokallikni buzuvchi kod)\n= 0.50 x 1 + 0.50 x (1 + 100)\n= 0.50 + 50.50\n= 51 ns  (deyarli RAM tezligiga teng — kesh foydasi deyarli yo'qoladi)" },
+        { "type": "h3", "text": { "uz": "Dasturchi lokallikni qanday hisobga oladi", "en": "How programmers account for locality" } },
+        { "type": "p", "text": {
+          "uz": "Lokallik prinsipi shunchaki nazariy tushuncha emas — u real kod tezligiga bevosita ta'sir qiladi. Masalan, ikki o'lchovli massivni qatorlar bo'yicha (row-major) aylanish fazoviy lokallikni saqlaydi va tezroq ishlaydi, ustunlar bo'yicha aylanish esa har safar xotiraning uzoq qismiga \"sakrab\" kesh miss sonini oshiradi:",
+          "en": "The principle of locality isn't just theoretical — it directly affects real code performance. For example, iterating over a 2D array row-major preserves spatial locality and runs faster, while iterating column-major \"jumps\" to a distant part of memory each time, increasing cache misses:"
+        }},
+        { "type": "code", "code": "# Tez (qator bo'yicha - lokallikni hurmat qiladi)\nfor i in range(n):\n    for j in range(n):\n        sum += matrix[i][j]\n\n# Sekinroq (ustun bo'yicha - lokallikni buzadi, kesh miss ko'p)\nfor j in range(n):\n    for i in range(n):\n        sum += matrix[i][j]" },
+        { "type": "callout", "variant": "warning", "title": { "uz": "Amaliy xulosa", "en": "Practical takeaway" }, "text": {
+          "uz": "Kesh xotira \"sehr\" emas — u faqat dasturlarning odatiy xulq-atvoriga (yaqin xotirani qayta-qayta ishlatish) tayanadi. Shu sababli zamonaviy dasturchilar ma'lumotlar tuzilmalarini tanlashda va tsikllarni yozishda xotira lokalligini hisobga olishga harakat qilishadi — bu \"kesh-do'stona (cache-friendly)\" kod deb ataladi.",
+          "en": "Caching isn't \"magic\" — it relies entirely on programs' typical behavior of reusing nearby memory repeatedly. That's why modern programmers try to account for memory locality when choosing data structures and writing loops — this is called writing \"cache-friendly\" code."
+        }}
+      ],
+      "keyTerms": [
+        { "term": { "uz": "Lokallik prinsipi", "en": "Principle of locality" }, "definition": { "uz": "Dasturlarning xotiraga tasodifiy emas, balki naqshli murojaat qilish xususiyati.", "en": "The tendency of programs to access memory in patterns rather than randomly." } },
+        { "term": { "uz": "Vaqtinchalik lokallik", "en": "Temporal locality" }, "definition": { "uz": "Yaqinda murojaat qilingan manzilga yana tez orada murojaat qilinish ehtimoli.", "en": "The likelihood that a recently accessed address will be accessed again soon." } },
+        { "term": { "uz": "Fazoviy lokallik", "en": "Spatial locality" }, "definition": { "uz": "Murojaat qilingan manzilga yaqin joylashgan manzillarga ham tez orada murojaat qilinish ehtimoli.", "en": "The likelihood that addresses near a recently accessed one will also be accessed soon." } },
+        { "term": { "uz": "Kesh bloki (cache line)", "en": "Cache line" }, "definition": { "uz": "Kesh miss vaqtida RAM dan bir vaqtda ko'chiriladigan xotira bloki (odatda 64 bayt).", "en": "The block of memory (typically 64 bytes) copied from RAM at once on a cache miss." } },
+        { "term": { "uz": "Hit rate", "en": "Hit rate" }, "definition": { "uz": "So'rovlarning necha foizi keshda topilganini ko'rsatuvchi ko'rsatkich.", "en": "The percentage of memory requests found in the cache." } },
+        { "term": { "uz": "Kesh-do'stona kod (cache-friendly code)", "en": "Cache-friendly code" }, "definition": { "uz": "Xotira lokalligini hisobga olib, kesh miss sonini kamaytiradigan tarzda yozilgan kod.", "en": "Code written to minimize cache misses by respecting memory locality." } }
+      ],
+      "exercises": [
+        { "prompt": { "uz": "Hit rate = 80%, kesh vaqti = 2ns, RAM vaqti = 100ns bo'lganda o'rtacha xotiraga murojaat vaqtini hisoblang.", "en": "Compute the average memory access time when hit rate = 80%, cache time = 2ns, and RAM time = 100ns." }, "hint": { "uz": "Darsdagi formuladan foydalaning: O'rtacha vaqt = (Hit rate x Kesh vaqti) + (Miss rate x (Kesh vaqti + RAM vaqti)).", "en": "Use the formula from the lesson: Average time = (Hit rate x Cache time) + (Miss rate x (Cache time + RAM time))." } },
+        { "prompt": { "uz": "Ustunlar bo'yicha (column-major) massiv aylanishi nega kesh miss sonini oshirishini o'z so'zlaringiz bilan tushuntiring va bunga alternativ yozuvni taklif qiling.", "en": "Explain in your own words why column-major array iteration increases cache misses, and propose an alternative way to write it." } }
+      ],
+      "quiz": [
+        {
+          "q": { "uz": "Vaqtinchalik lokallik (temporal locality) nimani anglatadi?", "en": "What does temporal locality mean?" },
+          "options": [
+            { "uz": "Yaqin manzillarga tez-tez murojaat qilish", "en": "Frequently accessing nearby addresses" },
+            { "uz": "Bir manzilga yaqin vaqt ichida qayta-qayta murojaat qilish", "en": "Accessing the same address repeatedly within a short time" },
+            { "uz": "Faqat bir marta murojaat qilish", "en": "Accessing something only once" },
+            { "uz": "Diskka murojaat qilish", "en": "Accessing the disk" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "Vaqtinchalik lokallik — bir marta murojaat qilingan manzilga yaqin kelajakda yana murojaat qilinish ehtimoli yuqori ekanini bildiradi.", "en": "Temporal locality means an address that was just accessed is likely to be accessed again soon." }
+        },
+        {
+          "q": { "uz": "Kesh miss (cache miss) yuz berganda odatda nima sodir bo'ladi?", "en": "What typically happens on a cache miss?" },
+          "options": [
+            { "uz": "Dastur to'xtaydi va xato beradi", "en": "The program crashes with an error" },
+            { "uz": "Butun kesh bloki (cache line) RAM dan olinib keshga joylashtiriladi", "en": "The entire cache line is fetched from RAM and placed in the cache" },
+            { "uz": "CPU registrlarini tozalaydi", "en": "The CPU clears its registers" },
+            { "uz": "Faqat bitta bit yangilanadi", "en": "Only a single bit is updated" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "Kesh miss bo'lganda, so'ralgan manzil atrofidagi butun kesh bloki (odatda 64 bayt) RAM dan olinib keshga yozib qo'yiladi.", "en": "On a cache miss, the entire cache line (typically 64 bytes) surrounding the requested address is fetched from RAM and stored in the cache." }
+        },
+        {
+          "q": { "uz": "Ikki o'lchovli massivni qator bo'yicha (row-major) aylanish nega tezroq ishlaydi?", "en": "Why is iterating a 2D array row-major typically faster?" },
+          "options": [
+            { "uz": "Chunki u fazoviy lokallikni saqlaydi va kesh miss sonini kamaytiradi", "en": "Because it preserves spatial locality and reduces cache misses" },
+            { "uz": "Chunki u kamroq amal talab qiladi", "en": "Because it requires fewer operations" },
+            { "uz": "Chunki u faqat butun sonlar bilan ishlaydi", "en": "Because it only works with integers" },
+            { "uz": "Bu ikkisi orasida farq yo'q", "en": "There is no real difference between the two" }
+          ],
+          "correct": 0,
+          "explanation": { "uz": "Qator bo'yicha aylanish massivning xotirada ketma-ket joylashgan qismlariga murojaat qiladi, bu fazoviy lokallikni saqlaydi va kesh hit sonini oshiradi.", "en": "Row-major iteration accesses contiguous parts of the array in memory, preserving spatial locality and increasing cache hits." }
+        },
+        {
+          "q": { "uz": "Hit rate 95% dan 50% ga tushib qolsa, o'rtacha xotiraga murojaat vaqtiga qanday ta'sir qiladi (kesh=1ns, RAM=100ns bo'lganda)?", "en": "If hit rate drops from 95% to 50% (with cache=1ns, RAM=100ns), what happens to average access time?" },
+          "options": [
+            { "uz": "Deyarli o'zgarmaydi", "en": "It stays roughly the same" },
+            { "uz": "Taxminan 6ns dan ~51ns ga ko'tariladi — sezilarli sekinlashadi", "en": "It rises from roughly 6ns to ~51ns — a significant slowdown" },
+            { "uz": "Tezlik yaxshilanadi", "en": "Speed improves" },
+            { "uz": "RAM butunlay ishlatilmay qoladi", "en": "RAM stops being used altogether" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "Formulaga ko'ra hit rate pasayishi miss holatlarining ko'payishiga olib keladi, natijada o'rtacha vaqt deyarli RAM tezligiga (~51ns) yaqinlashadi.", "en": "By the formula, a lower hit rate means more misses, pushing the average time much closer to RAM's own speed (~51ns)." }
+        }
+      ]
+    },
+
+    {
+      "id": "architecture-06-parallelism-pipelining",
+      "title": { "uz": "Parallellik: pipelining va ko'p yadroli protsessorlar", "en": "Parallelism: Pipelining and Multicore Processors" },
+      "summary": {
+        "uz": "Pipelining, pipeline to'siqlari, ko'p yadroli protsessorlar va Amdal qonuni orqali zamonaviy protsessorlar tezlikni qanday oshirishini o'rganamiz.",
+        "en": "We learn how modern processors gain speed through pipelining, pipeline hazards, multicore designs, and Amdahl's Law."
+      },
+      "blocks": [
+        { "type": "p", "text": {
+          "uz": "2000-yillarning boshigacha protsessorlar tezligi asosan **taktlar chastotasini oshirish (clock speed)** orqali yaxshilanib borardi. Ammo issiqlik va quvvat iste'moli cheklovlariga duch kelgach, ishlab chiqaruvchilar boshqa yo'l — **parallellik (parallelism)** — orqali tezlikni oshirishga o'tishdi. Bu darsda ikkita asosiy parallellik mexanizmini ko'rib chiqamiz: **pipelining** va **ko'p yadroli (multicore) protsessorlar**.",
+          "en": "Until the early 2000s, processor speed mostly improved by **raising the clock speed**. Once heat and power-consumption limits were hit, manufacturers turned to a different path for speed: **parallelism**. In this lesson we'll look at two key parallelism mechanisms: **pipelining** and **multicore processors**."
+        }},
+        { "type": "h3", "text": { "uz": "Pipelining nima?", "en": "What is pipelining?" } },
+        { "type": "p", "text": {
+          "uz": "Oddiy holatda CPU bitta ko'rsatmani to'liq bajarib bo'lgach (fetch -> decode -> execute), keyingisiga o'tadi. **Pipelining** g'oyasi — bu bosqichlarni konveyer kabi bir-biriga ustma-ust qo'yish: bitta ko'rsatma \"execute\" bosqichida bo'lganida, keyingi ko'rsatma allaqachon \"decode\" bosqichida, undan keyingisi esa \"fetch\" bosqichida bo'lishi mumkin.",
+          "en": "Normally, a CPU fully finishes one instruction (fetch -> decode -> execute) before moving to the next. **Pipelining** overlaps these stages like an assembly line: while one instruction is in the \"execute\" stage, the next can already be in \"decode,\" and the one after that in \"fetch.\""
+        }},
+        { "type": "code", "code": "Pipeline'siz (ketma-ket bajarish), har bosqich 1 takt:\n\nVaqt:        1    2    3    4    5    6    7    8    9\nKo'rsatma1: F    D    E\nKo'rsatma2:           F    D    E\nKo'rsatma3:                     F    D    E\n-> 3 ko'rsatma uchun 9 takt kerak\n\nPipeline bilan (3 bosqichli: Fetch, Decode, Execute):\n\nVaqt:        1    2    3    4    5\nKo'rsatma1: F    D    E\nKo'rsatma2:      F    D    E\nKo'rsatma3:           F    D    E\n-> 3 ko'rsatma uchun atigi 5 takt kerak!" },
+        { "type": "p", "text": {
+          "uz": "Zamonaviy protsessorlarda pipeline odatda 3 emas, balki 10-20 bosqichdan iborat bo'ladi (masalan, fetch, decode, register read, execute, memory access, write-back va boshqalar). Bu shuni anglatadiki, bir vaqtning o'zida bir nechta ko'rsatma turli bosqichlarda \"parallel\" ishlanmoqda — garchi har bir ko'rsatmaning o'zi hali ham ketma-ket bosqichlardan o'tsa ham.",
+          "en": "Modern processors typically have pipelines with not 3 but 10-20 stages (e.g., fetch, decode, register read, execute, memory access, write-back, and more). This means several instructions are being processed \"in parallel\" across different stages at any given moment, even though each individual instruction still moves through the stages in order."
+        }},
+        { "type": "h3", "text": { "uz": "Pipeline to'siqlari (hazards)", "en": "Pipeline hazards" } },
+        { "type": "p", "text": { "uz": "Pipelining har doim ham silliq ishlamaydi — uni buzadigan uchta asosiy muammo bor:", "en": "Pipelining doesn't always run smoothly — three main problems can disrupt it:" } },
+        { "type": "ul", "items": [
+          { "uz": "**Struktura to'sig'i (structural hazard)** — ikki bosqich bir xil apparat resursiga (masalan, xotiraga) bir vaqtda murojaat qilmoqchi bo'lganda.", "en": "**Structural hazard** — two stages want to use the same hardware resource (e.g., memory) at the same time." },
+          { "uz": "**Ma'lumot to'sig'i (data hazard)** — keyingi ko'rsatma oldingi ko'rsatmaning hali tayyor bo'lmagan natijasiga muhtoj bo'lganda. Masalan: `ADD R1, R2, R3` dan keyin darhol `SUB R4, R1, R5` kelsa — ikkinchi ko'rsatma R1 ning yangi qiymatini kutishga majbur bo'ladi, chunki birinchi ko'rsatma R1 ni hali \"write-back\" bosqichida yozib ulgurmagan bo'lishi mumkin.", "en": "**Data hazard** — the next instruction needs a result from a previous instruction that isn't ready yet. For example: `ADD R1, R2, R3` immediately followed by `SUB R4, R1, R5` — the second instruction must wait for R1's new value, since the first instruction may not have written it back yet." },
+          { "uz": "**Boshqaruv to'sig'i (control hazard)** — shartli sakrash (branch) ko'rsatmasi tufayli, keyingi qaysi ko'rsatma bajarilishi noaniq bo'lib qolganda. Protsessorlar buni **shoxlanishni bashorat qilish (branch prediction)** orqali yechishga harakat qiladi — natija noto'g'ri chiqsa, pipeline \"tozalanadi\" (flush) va vaqt yo'qotiladi.", "en": "**Control hazard** — a conditional branch instruction makes it uncertain which instruction should execute next. Processors try to solve this with **branch prediction** — if the guess is wrong, the pipeline is \"flushed\" and time is lost." }
+        ]},
+        { "type": "h3", "text": { "uz": "Ko'p yadroli (multicore) protsessorlar", "en": "Multicore processors" } },
+        { "type": "p", "text": {
+          "uz": "Pipelining bitta ko'rsatma oqimini tezlashtirsa, **multicore** yondashuvi butunlay boshqacha yo'l tutadi: bitta chip ichiga **bir nechta mustaqil CPU yadrosi** joylashtiriladi, va ular bir vaqtning o'zida *butunlay boshqa-boshqa dastur oqimlarini (threads)* parallel bajarishi mumkin.",
+          "en": "While pipelining speeds up a single instruction stream, the **multicore** approach takes a completely different path: multiple independent CPU cores are placed on a single chip, and they can run *entirely separate program threads* in parallel at the same time."
+        }},
+        { "type": "code", "code": "          +------------------------------------+\n          |              CPU chipi              |\n          |  +--------+  +--------+  +--------+  |\n          |  | Yadro 1|  | Yadro 2|  | Yadro 3|  |\n          |  |(L1cache)| |(L1cache)| |(L1cache)|  |\n          |  +--------+  +--------+  +--------+  |\n          |            umumiy L3 kesh            |\n          +------------------------------------+" },
+        { "type": "p", "text": {
+          "uz": "Har bir yadro o'z registrlari, ALU si va odatda o'z L1/L2 keshiga ega — bu esa har bir yadroning mustaqil ravishda o'z fetch-decode-execute tsiklini yuritishiga imkon beradi. L3 kesh odatda barcha yadrolar o'rtasida umumiy bo'ladi.",
+          "en": "Each core has its own registers, ALU, and typically its own L1/L2 cache — letting each core run its own fetch-decode-execute cycle independently. L3 cache is usually shared across all cores."
+        }},
+        { "type": "h3", "text": { "uz": "Nega multicore har doim ham 2x/4x tezlik bermaydi", "en": "Why multicore doesn't always give a 2x/4x speedup" } },
+        { "type": "p", "text": {
+          "uz": "4 yadroli protsessor nazariy jihatdan 4 barobar tezroq ishlashi mumkin — lekin faqat **dastur parallellashtirilishi mumkin bo'lsa**. Bu **Amdal qonuni (Amdahl's Law)** bilan izohlanadi: agar dasturning ma'lum qismi (masalan, 20%) tabiatan ketma-ket bajarilishi shart bo'lsa (masalan, natijalarni yig'ish), qolgan 80% ni cheksiz ko'p yadroga bo'lsak ham, umumiy tezlik ma'lum chegaradan oshmaydi.",
+          "en": "A 4-core processor could theoretically run 4 times faster — but only **if the program can actually be parallelized**. This is explained by **Amdahl's Law**: if some portion of a program (say 20%) is inherently sequential (e.g., combining results at the end), then no matter how many cores you throw at the remaining 80%, the overall speedup is capped at a fixed limit."
+        }},
+        { "type": "code", "code": "Amdal qonuni: Speedup = 1 / ((1 - P) + P / N)\n  P = parallellashtirilishi mumkin bo'lgan qism (masalan, 0.8 = 80%)\n  N = yadrolar soni\n\nMisol: P = 0.8, N = 4\nSpeedup = 1 / ((1 - 0.8) + 0.8 / 4)\n        = 1 / (0.2 + 0.2)\n        = 1 / 0.4\n        = 2.5x  (4 yadro bo'lsa ham, atigi 2.5 barobar tezlashadi)\n\nAgar N cheksizga intilsa:\nSpeedup -> 1 / 0.2 = 5x  (ketma-ket 20% qism umumiy tezlikni abadiy cheklaydi)" },
+        { "type": "p", "text": {
+          "uz": "Shu sababli ko'plab dasturlar (masalan, oddiy matn muharriri) 8 yadroli protsessorda ham 1 yadroli protsessordagidek tezlikda ishlashi mumkin — chunki ular parallellashtirilmagan.",
+          "en": "That's why many programs (e.g., a simple text editor) run about as fast on an 8-core processor as on a single-core one — because they were never parallelized."
+        }},
+        { "type": "h3", "text": { "uz": "Instruction-Level Parallelism (ILP) va superscalar", "en": "Instruction-Level Parallelism (ILP) and superscalar design" } },
+        { "type": "p", "text": {
+          "uz": "Pipeline dan tashqari, zamonaviy protsessorlar **superscalar** dizaynga ega — ya'ni bitta yadro bir taktda *bir nechta* ko'rsatmani bir vaqtda boshlashi mumkin (masalan, bitta ALU o'rniga ikkita ALU bo'lishi), agar ular bir-biriga bog'liq bo'lmasa. Bu **ko'rsatma darajasidagi parallellik (ILP)** deb ataladi va multicore dan farqli o'laroq, bitta oqim (thread) ichida ishlaydi.",
+          "en": "Beyond pipelining, modern processors use a **superscalar** design — meaning a single core can start *multiple* instructions in the same cycle (e.g., having two ALUs instead of one), as long as those instructions don't depend on each other. This is called **Instruction-Level Parallelism (ILP)**, and unlike multicore, it operates within a single thread."
+        }},
+        { "type": "callout", "variant": "tip", "title": { "uz": "Xulosa", "en": "Takeaway" }, "text": {
+          "uz": "Zamonaviy tezlik uch xil parallellik darajasining kombinatsiyasidan kelib chiqadi: **pipelining** (bir ko'rsatma bosqichlarini ustma-ust qo'yish), **superscalar/ILP** (bir yadroda bir necha ko'rsatmani bir vaqtda boshlash) va **multicore** (bir necha mustaqil yadroda turli oqimlarni parallel bajarish). Dasturchi sifatida bu arxitekturani tushunish — nega ba'zi kodlar tezroq ishlashini, nega ba'zi vazifalarni \"ko'p oqimli (multithreaded)\" qilish kerakligini tushunishga yordam beradi.",
+          "en": "Modern speed comes from a combination of three levels of parallelism: **pipelining** (overlapping stages of a single instruction stream), **superscalar/ILP** (starting several instructions at once within one core), and **multicore** (running separate threads in parallel across independent cores). Understanding this as a programmer helps explain why some code runs faster than expected, and why certain tasks benefit from being made \"multithreaded.\""
+        }}
+      ],
+      "keyTerms": [
+        { "term": { "uz": "Pipelining", "en": "Pipelining" }, "definition": { "uz": "Ko'rsatma bajarish bosqichlarini konveyer kabi bir-biriga ustma-ust qo'yish orqali o'tkazish qobiliyatini oshirish usuli.", "en": "A technique that overlaps instruction execution stages like an assembly line to increase throughput." } },
+        { "term": { "uz": "Pipeline to'sig'i (hazard)", "en": "Pipeline hazard" }, "definition": { "uz": "Pipelining ning silliq ishlashiga xalaqit beruvchi struktura, ma'lumot yoki boshqaruv muammosi.", "en": "A structural, data, or control problem that disrupts smooth pipelining." } },
+        { "term": { "uz": "Shoxlanishni bashorat qilish (branch prediction)", "en": "Branch prediction" }, "definition": { "uz": "Protsessorning shartli sakrash natijasini oldindan taxmin qilib, pipeline ni to'ldirib turish strategiyasi.", "en": "A strategy where the processor guesses a branch's outcome ahead of time to keep the pipeline full." } },
+        { "term": { "uz": "Multicore protsessor", "en": "Multicore processor" }, "definition": { "uz": "Bitta chipda bir nechta mustaqil CPU yadrosi joylashgan protsessor.", "en": "A processor containing multiple independent CPU cores on a single chip." } },
+        { "term": { "uz": "Amdal qonuni (Amdahl's Law)", "en": "Amdahl's Law" }, "definition": { "uz": "Dasturning ketma-ket bajarilishi shart bo'lgan qismi umumiy parallellashtirish tezlashuvini qanday cheklashini ifodalovchi formula.", "en": "A formula describing how a program's inherently sequential portion limits the overall speedup from parallelization." } },
+        { "term": { "uz": "ILP / Superscalar", "en": "ILP / Superscalar" }, "definition": { "uz": "Bitta yadroning bir taktda bir nechta bog'liq bo'lmagan ko'rsatmani bir vaqtda boshlash qobiliyati.", "en": "A single core's ability to start several independent instructions in the same clock cycle." } }
+      ],
+      "exercises": [
+        { "prompt": { "uz": "Agar dasturning 50% qismi parallellashtirilishi mumkin bo'lsa (P=0.5) va N=8 yadro ishlatilsa, Amdal qonuni bo'yicha umumiy tezlashuvni hisoblang.", "en": "If 50% of a program can be parallelized (P=0.5) and N=8 cores are used, compute the overall speedup using Amdahl's Law." }, "hint": { "uz": "Speedup = 1 / ((1 - P) + P / N) formulasidan foydalaning.", "en": "Use the formula Speedup = 1 / ((1 - P) + P / N)." } },
+        { "prompt": { "uz": "Ma'lumot to'sig'i (data hazard) ga o'zingiz misol (ikkita ko'rsatma) o'ylab toping va nega u pipeline ni sekinlashtirishini tushuntiring.", "en": "Come up with your own example (two instructions) of a data hazard and explain why it slows down the pipeline." } }
+      ],
+      "quiz": [
+        {
+          "q": { "uz": "Pipelining ning asosiy g'oyasi nima?", "en": "What is the core idea behind pipelining?" },
+          "options": [
+            { "uz": "Bir nechta CPU yadrosini bir chipga joylashtirish", "en": "Placing multiple CPU cores on one chip" },
+            { "uz": "Ko'rsatma bajarish bosqichlarini bir-biriga ustma-ust qo'yib, parallel ishlash", "en": "Overlapping instruction execution stages so they run in parallel" },
+            { "uz": "Xotira hajmini kattalashtirish", "en": "Increasing memory capacity" },
+            { "uz": "Diskni tezroq aylantirish", "en": "Spinning the disk faster" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "Pipelining fetch/decode/execute bosqichlarini konveyer kabi ustma-ust qo'yadi, natijada bir vaqtda bir nechta ko'rsatma turli bosqichlarda ishlanadi.", "en": "Pipelining overlaps the fetch/decode/execute stages like an assembly line, so several instructions are processed at different stages simultaneously." }
+        },
+        {
+          "q": { "uz": "Keyingi ko'rsatma oldingi ko'rsatmaning hali tayyor bo'lmagan natijasiga muhtoj bo'lganda qanday to'siq yuzaga keladi?", "en": "What kind of hazard occurs when a following instruction needs a not-yet-ready result from a previous one?" },
+          "options": [
+            { "uz": "Struktura to'sig'i", "en": "Structural hazard" },
+            { "uz": "Ma'lumot to'sig'i", "en": "Data hazard" },
+            { "uz": "Boshqaruv to'sig'i", "en": "Control hazard" },
+            { "uz": "Xotira to'sig'i", "en": "Memory hazard" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "Bu aynan ma'lumot to'sig'i (data hazard) ta'rifi — keyingi ko'rsatma oldingi natijaga bog'liq bo'lib qoladi.", "en": "This is exactly the definition of a data hazard — the next instruction depends on a result the previous one hasn't produced yet." }
+        },
+        {
+          "q": { "uz": "Amdal qonuni (Amdahl's Law) nimani tushuntiradi?", "en": "What does Amdahl's Law explain?" },
+          "options": [
+            { "uz": "Kesh xotiraning ishlash tezligini", "en": "How fast cache memory operates" },
+            { "uz": "Dasturning ketma-ket qismi mavjud bo'lganda, ko'p yadro qo'shish umumiy tezlashuvni cheklashini", "en": "Why adding more cores has a limited effect on speedup when part of a program is inherently sequential" },
+            { "uz": "Diskning umr ko'rish davomiyligini", "en": "The lifespan of a hard disk" },
+            { "uz": "Ikkilik sonlarni o'nlikka aylantirish qoidasini", "en": "The rule for converting binary numbers to decimal" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "Amdal qonuni dasturning ketma-ket bajarilishi shart bo'lgan qismi qancha ko'p yadro qo'shilsa ham umumiy tezlashuvga qat'iy chegara qo'yishini ko'rsatadi.", "en": "Amdahl's Law shows that a program's inherently sequential portion places a hard ceiling on overall speedup, no matter how many cores are added." }
+        },
+        {
+          "q": { "uz": "P=0.8 (80% parallellashadi) va N=4 yadro bo'lganda, Amdal qonuni bo'yicha tezlashuv taxminan nechaga teng?", "en": "With P=0.8 (80% parallelizable) and N=4 cores, what speedup does Amdahl's Law give?" },
+          "options": [
+            { "uz": "4x", "en": "4x" },
+            { "uz": "2.5x", "en": "2.5x" },
+            { "uz": "1x", "en": "1x" },
+            { "uz": "10x", "en": "10x" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "Speedup = 1 / ((1-0.8) + 0.8/4) = 1 / (0.2 + 0.2) = 1 / 0.4 = 2.5x — darsdagi misolga mos keladi.", "en": "Speedup = 1 / ((1-0.8) + 0.8/4) = 1 / (0.2 + 0.2) = 1 / 0.4 = 2.5x — matching the worked example in the lesson." }
+        }
+      ]
+    }
+  ]
+}

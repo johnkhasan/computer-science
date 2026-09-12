@@ -1,0 +1,566 @@
+{
+  "id": "uml-design-patterns",
+  "order": 5.5,
+  "icon": "📐",
+  "title": { "uz": "UML diagrammalari va dizayn patternlari", "en": "UML Diagrams & Design Patterns" },
+  "description": {
+    "uz": "Dasturiy tizimlarni chizmalar orqali tasvirlash uchun UML diagrammalarini, hamda qayta-qayta uchraydigan dizayn muammolarini yechishga yordam beruvchi klassik GoF va arxitektura patternlarini o'rganamiz.",
+    "en": "Learn how to visualize software systems with UML diagrams, and explore the classic GoF and architectural design patterns that solve recurring design problems."
+  },
+  "lessons": [
+    {
+      "id": "uml-design-patterns-01-uml-diagram-types",
+      "title": { "uz": "UML diagramma turlariga umumiy nazar", "en": "UML Diagram Types Overview" },
+      "summary": {
+        "uz": "UML nima ekanini, va uning eng ko'p ishlatiladigan besh turini — klass, use case, faoliyat, holat mashinasi va ketma-ketlik diagrammalarini — qachon va nima uchun ishlatishni o'rganamiz.",
+        "en": "We learn what UML is, and when and why to use its five most common diagram types — class, use case, activity, state machine, and sequence diagrams."
+      },
+      "blocks": [
+        { "type": "p", "text": {
+          "uz": "**UML (Unified Modeling Language)** — bu dasturiy tizimning tuzilishi va xatti-harakatini kod yozishdan oldin yoki keyin vizual tarzda tasvirlash uchun ishlatiladigan standartlashtirilgan grafik til. UML kod emas — u dasturchilar, arxitektorlar va hatto biznes-tomonlar o'rtasida umumiy \"tushunish tili\" vazifasini bajaradi. UML o'nlab diagramma turini o'z ichiga oladi, lekin ular ikki katta guruhga bo'linadi: **strukturaviy diagrammalar** (tizim *nimadan* tashkil topganini ko'rsatadi, masalan klass diagrammasi) va **xatti-harakat diagrammalari** (tizim *qanday ishlashini* ko'rsatadi, masalan ketma-ketlik yoki holat mashinasi diagrammalari).",
+          "en": "**UML (Unified Modeling Language)** is a standardized graphical language for visually describing a software system's structure and behavior, before or after the code is written. UML isn't code — it acts as a shared \"language of understanding\" between developers, architects, and even business stakeholders. UML includes dozens of diagram types, but they split into two big groups: **structural diagrams** (showing what a system is made of, e.g. a class diagram) and **behavioral diagrams** (showing how a system behaves, e.g. sequence or state machine diagrams)."
+        }},
+        { "type": "callout", "variant": "tip", "title": { "uz": "Nega UML kerak?", "en": "Why bother with UML?" }, "text": {
+          "uz": "Katta tizimni to'g'ridan-to'g'ri kodda tushuntirish qiyin va sekin. Bitta chizma orqali besh daqiqada tushuntirib bo'ladigan narsani, kod o'qib tushunish uchun soatlab vaqt ketishi mumkin. UML — bu murakkablikni boshqarish uchun mo'ljallangan vosita, kodni almashtiruvchi emas.",
+          "en": "Explaining a large system directly through code is slow and hard to follow. What a single diagram can convey in five minutes might take hours to grasp by reading code. UML is a tool for managing complexity, not a replacement for code."
+        }},
+        { "type": "h3", "text": { "uz": "1. Klass diagrammasi (Class Diagram)", "en": "1. Class Diagram" } },
+        { "type": "p", "text": {
+          "uz": "**Klass diagrammasi** — eng ko'p ishlatiladigan strukturaviy diagramma. U tizimdagi klasslarni, ularning maydonlari (atributlari), metodlari va ular orasidagi munosabatlarni (meros, assotsiatsiya, kompozitsiya) ko'rsatadi. Klass diagrammasi kod yozishdan oldin arxitekturani rejalashtirish uchun, yoki mavjud katta kodni tushunish uchun ishlatiladi.",
+          "en": "The **class diagram** is the most widely used structural diagram. It shows a system's classes, their fields (attributes), methods, and the relationships between them (inheritance, association, composition). It's used to plan architecture before coding, or to make sense of an existing large codebase."
+        }},
+        { "type": "code", "code": "+---------------------+\n|       Animal        |\n+---------------------+\n| - name: String      |\n| - age: int          |\n+---------------------+\n| + makeSound(): void |\n| + describe(): void  |\n+---------------------+\n           ^\n           | (inheritance / \"is-a\")\n     +-----+-----+\n     |           |\n+----+----+  +---+-----+\n|   Dog   |  |   Cat   |\n+---------+  +---------+\n| +fetch()|  |+scratch()|\n+---------+  +---------+" },
+        { "type": "h3", "text": { "uz": "2. Use Case diagrammasi", "en": "2. Use Case Diagram" } },
+        { "type": "p", "text": {
+          "uz": "**Use Case diagrammasi** tizimning funksional talablarini foydalanuvchi nuqtai nazaridan ko'rsatadi: qaysi **aktyor** (foydalanuvchi yoki tashqi tizim) tizim bilan qanday o'zaro ta'sirlarga (use case) ega. Bu diagramma texnik bo'lmagan odamlar (masalan, mijoz yoki menejer) bilan talablarni muhokama qilishda ayniqsa foydali, chunki u ichki mantiqni emas, faqat \"kim nima qila oladi\"ni ko'rsatadi.",
+          "en": "A **use case diagram** shows a system's functional requirements from the user's point of view: which **actor** (a user or external system) can perform which interaction (use case) with the system. It's especially useful for discussing requirements with non-technical people (a client, a manager), since it shows only \"who can do what,\" not internal logic."
+        }},
+        { "type": "code", "code": "            Kutubxona tizimi (Library System)\n   ________________________________________________\n  |                                                  |\n  |   ( Kitob olish / Borrow Book )                  |\n  |   ( Kitob qaytarish / Return Book )              |\n  |   ( Katalogdan qidirish / Search Catalog )       |\n  |   ( Kitob qo'shish / Add Book )                  |\n  |__________________________________________________|\n      /        \\                              \\\n  O'quvchi   O'quvchi                     Kutubxonachi\n (Reader)   (Reader)                       (Librarian)\n    |            |                              |\n    +-- Borrow Book                              +-- Add Book\n    +-- Return Book                               +-- Search Catalog\n    +-- Search Catalog" },
+        { "type": "h3", "text": { "uz": "3. Faoliyat diagrammasi (Activity Diagram)", "en": "3. Activity Diagram" } },
+        { "type": "p", "text": {
+          "uz": "**Faoliyat diagrammasi** bir jarayonning qadam-baqadam oqimini, jumladan shartli tarmoqlanishlar (agar/aks holda) va parallel oqimlarni ko'rsatadi — u aslida oqim-chizmaga (flowchart) juda o'xshaydi. Bu diagramma biznes jarayonlarini yoki bitta metod ichidagi murakkab mantiqni tasvirlash uchun qulay.",
+          "en": "An **activity diagram** shows the step-by-step flow of a process, including conditional branches (if/else) and parallel flows — it closely resembles a flowchart. It's convenient for depicting business processes or complex logic inside a single method."
+        }},
+        { "type": "code", "code": "  (start)\n     |\n     v\n[ Ombordagi mahsulotni tekshirish / Check stock ]\n     |\n     v\n <Omborda bormi? / In stock?> --yo'q/no--> [ Buyurtmani navbatga qo'yish ] --> (end)\n     |\n    ha/yes\n     v\n[ To'lovni yechish / Charge payment ]\n     |\n     v\n[ Buyurtmani jo'natish / Ship order ]\n     |\n     v\n   (end)" },
+        { "type": "h3", "text": { "uz": "4. Holat mashinasi diagrammasi (State Machine Diagram)", "en": "4. State Machine Diagram" } },
+        { "type": "p", "text": {
+          "uz": "**Holat mashinasi diagrammasi** bitta ob'ektning umri davomida qaysi **holatlar (states)** orqali o'tishini va qaysi **hodisalar (events)** bir holatdan ikkinchisiga o'tishga sabab bo'lishini ko'rsatadi. Bu diagramma buyurtma statusi, tarmoq ulanishi yoki UI komponenti kabi \"aniq holatlari bor\" ob'ektlarni modellashtirish uchun juda mos keladi.",
+          "en": "A **state machine diagram** shows the **states** an object passes through during its lifetime, and which **events** trigger a transition from one state to another. It's a great fit for modeling objects with clearly defined states — like an order's status, a network connection, or a UI component."
+        }},
+        { "type": "code", "code": "[Bo'sh / Idle]\n     | tanga tashlandi / coin inserted\n     v\n[Tanlash / Selecting]\n     | mahsulot tanlandi / item selected\n     v\n[Berish / Dispensing]\n     | mahsulot chiqdi / item dispensed\n     v\n[Bo'sh / Idle]\n\n[Tanlash / Selecting] --bekor qilindi / cancel--> [Bo'sh / Idle]" },
+        { "type": "h3", "text": { "uz": "5. Ketma-ketlik diagrammasi (Sequence Diagram)", "en": "5. Sequence Diagram" } },
+        { "type": "p", "text": {
+          "uz": "**Ketma-ketlik diagrammasi** bir necha ob'ekt orasidagi xabar almashinuvini *vaqt bo'yicha* ko'rsatadi — qaysi ob'ekt qaysi metodni qachon chaqiradi. Bu diagramma murakkab so'rov-javob oqimlarini (masalan, mikroservislar orasidagi o'zaro aloqani) tushunish uchun juda foydali, chunki u aynan \"kim kimga, qanday tartibda murojaat qiladi\"ni ko'rsatadi.",
+          "en": "A **sequence diagram** shows the exchange of messages between several objects *over time* — which object calls which method, and when. It's very useful for understanding complex request/response flows (e.g., interaction between microservices), since it shows precisely \"who calls whom, in what order.\""
+        }},
+        { "type": "code", "code": "Mijoz         BuyurtmaXizmati    To'lovXizmati      OmborXizmati\n(Customer)   (OrderService)     (PaymentService)   (InventoryService)\n   |                |                   |                  |\n   |--placeOrder()->|                   |                  |\n   |                |--charge()-------->|                  |\n   |                |<--paymentOK-------|                  |\n   |                |--reserveStock()---------------------->|\n   |                |<--stockReserved------------------------|\n   |<--orderConfirmed-|                 |                  |" },
+        { "type": "callout", "variant": "note", "title": { "uz": "Qaysi diagrammani qachon tanlash kerak?", "en": "Which diagram, and when?" }, "text": {
+          "uz": "Agar savolingiz \"tizimda qanday klasslar bor va ular bir-biriga qanday bog'liq?\" bo'lsa — klass diagrammasi. \"Foydalanuvchi tizim bilan nima qila oladi?\" — use case. \"Jarayon qanday bosqichma-bosqich boradi?\" — faoliyat diagrammasi. \"Bitta ob'ekt vaqt o'tishi bilan qaysi holatlarda bo'ladi?\" — holat mashinasi. \"Ob'ektlar bir-biriga vaqt bo'yicha qanday xabar yuboradi?\" — ketma-ketlik diagrammasi.",
+          "en": "If your question is \"what classes exist and how do they relate?\" — use a class diagram. \"What can a user do with the system?\" — use case. \"What are the steps of a process?\" — activity diagram. \"What states can one object be in over time?\" — state machine. \"What messages do objects send each other over time?\" — sequence diagram."
+        }}
+      ],
+      "keyTerms": [
+        { "term": { "uz": "UML", "en": "UML" }, "definition": { "uz": "Dasturiy tizim tuzilishi va xatti-harakatini vizual tasvirlash uchun standartlashtirilgan grafik til.", "en": "A standardized graphical language for visually describing a software system's structure and behavior." } },
+        { "term": { "uz": "Klass diagrammasi", "en": "Class diagram" }, "definition": { "uz": "Tizimdagi klasslarni, ularning atribut/metodlarini va o'zaro munosabatlarini ko'rsatuvchi strukturaviy diagramma.", "en": "A structural diagram showing a system's classes, their attributes/methods, and their relationships." } },
+        { "term": { "uz": "Use Case diagrammasi", "en": "Use case diagram" }, "definition": { "uz": "Aktyorlar va ular tizim bilan bajara oladigan o'zaro ta'sirlarni ko'rsatuvchi talablar diagrammasi.", "en": "A requirements diagram showing actors and the interactions they can perform with a system." } },
+        { "term": { "uz": "Holat mashinasi (state machine)", "en": "State machine" }, "definition": { "uz": "Ob'ekt umri davomida bo'lishi mumkin bo'lgan holatlar va ular orasidagi o'tishlarni tasvirlovchi model.", "en": "A model describing the possible states an object can be in over its lifetime and the transitions between them." } },
+        { "term": { "uz": "Ketma-ketlik diagrammasi", "en": "Sequence diagram" }, "definition": { "uz": "Ob'ektlar orasidagi xabar almashinuvini vaqt tartibida ko'rsatuvchi xatti-harakat diagrammasi.", "en": "A behavioral diagram showing the exchange of messages between objects in time order." } },
+        { "term": { "uz": "Strukturaviy vs xatti-harakat diagrammalari", "en": "Structural vs behavioral diagrams" }, "definition": { "uz": "UML diagrammalarining ikki katta guruhi: biri tizim *nimadan* tashkil topganini, ikkinchisi *qanday ishlashini* ko'rsatadi.", "en": "UML diagrams' two major groups: one shows what a system is made of, the other shows how it behaves." } }
+      ],
+      "exercises": [
+        { "prompt": { "uz": "Onlayn pitsa buyurtma qilish tizimi uchun use case diagrammasini tasvirlab bering: kamida ikkita aktyor (masalan, Mijoz, Kuryer) va har biri uchun 2-3 ta use case yozing.", "en": "Sketch a use case diagram for an online pizza-ordering system: name at least two actors (e.g. Customer, Courier) and 2-3 use cases for each." }, "hint": { "uz": "Kutubxona misolidagi tuzilishga qarang: aktyorlar diagramma chetida, use case'lar oval ichida markazda.", "en": "Look at the library example's structure: actors on the edges, use cases as ovals in the middle." } },
+        { "prompt": { "uz": "\"Buyurtma\" (Order) ob'ekti uchun holat mashinasi diagrammasini chizing: kamida to'rtta holat (masalan, Yaratildi, To'landi, Jo'natildi, Bekor qilindi) va ular orasidagi o'tish hodisalarini ko'rsating.", "en": "Draw a state machine diagram for an \"Order\" object: at least four states (e.g. Created, Paid, Shipped, Cancelled) and the events that trigger transitions between them." } },
+        { "prompt": { "uz": "Foydalanuvchi login qilish jarayoni uchun ketma-ketlik diagrammasini yozing: kamida uchta ishtirokchi (masalan, Foydalanuvchi, WebServer, Database) bo'lsin.", "en": "Write a sequence diagram for a user login flow with at least three participants (e.g. User, WebServer, Database)." }, "hint": { "uz": "Har bir chaqiruvni strelka bilan, javobni esa qaytish strelkasi bilan belgilang, dars misolidagi kabi.", "en": "Mark each call with an arrow and each response with a return arrow, like in the lesson's example." } }
+      ],
+      "quiz": [
+        {
+          "q": { "uz": "Klass diagrammasi qaysi guruhga tegishli?", "en": "Which group does a class diagram belong to?" },
+          "options": [
+            { "uz": "Xatti-harakat diagrammalari", "en": "Behavioral diagrams" },
+            { "uz": "Strukturaviy diagrammalar", "en": "Structural diagrams" },
+            { "uz": "Faqat testlash diagrammalari", "en": "Testing diagrams only" },
+            { "uz": "U hech qaysi guruhga kirmaydi", "en": "It belongs to neither group" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "Klass diagrammasi tizim *nimadan* tashkil topganini (klasslar, ularning munosabatlari) ko'rsatadi, shuning uchun u strukturaviy diagrammalar guruhiga kiradi.", "en": "A class diagram shows what a system is made of (classes and their relationships), so it belongs to the structural diagrams group." }
+        },
+        {
+          "q": { "uz": "Foydalanuvchi tizim bilan qanday o'zaro ta'sirlarga ega ekanini ko'rsatish uchun qaysi diagramma eng mos keladi?", "en": "Which diagram is most appropriate for showing what interactions a user can have with a system?" },
+          "options": [
+            { "uz": "Klass diagrammasi", "en": "Class diagram" },
+            { "uz": "Holat mashinasi diagrammasi", "en": "State machine diagram" },
+            { "uz": "Use Case diagrammasi", "en": "Use case diagram" },
+            { "uz": "Ketma-ketlik diagrammasi", "en": "Sequence diagram" }
+          ],
+          "correct": 2,
+          "explanation": { "uz": "Use Case diagrammasi aynan aktyorlar (foydalanuvchilar) va ular bajara oladigan funksional imkoniyatlarni ko'rsatish uchun mo'ljallangan.", "en": "The use case diagram is specifically designed to show actors (users) and the functional capabilities they can perform." }
+        },
+        {
+          "q": { "uz": "Bitta ob'ektning \"Yaratildi\" holatidan \"To'landi\" holatiga o'tishini ko'rsatish uchun qaysi diagramma ishlatiladi?", "en": "Which diagram is used to show one object transitioning from a \"Created\" state to a \"Paid\" state?" },
+          "options": [
+            { "uz": "Faoliyat diagrammasi", "en": "Activity diagram" },
+            { "uz": "Holat mashinasi diagrammasi", "en": "State machine diagram" },
+            { "uz": "Klass diagrammasi", "en": "Class diagram" },
+            { "uz": "Use Case diagrammasi", "en": "Use case diagram" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "Holat mashinasi diagrammasi aynan bitta ob'ektning umri davomidagi holatlari va ular orasidagi o'tish hodisalarini modellashtiradi.", "en": "A state machine diagram specifically models one object's states over its lifetime and the events that trigger transitions between them." }
+        },
+        {
+          "q": { "uz": "Ketma-ketlik diagrammasi va faoliyat diagrammasi o'rtasidagi asosiy farq nima?", "en": "What is the key difference between a sequence diagram and an activity diagram?" },
+          "options": [
+            { "uz": "Ular aynan bir xil narsani ko'rsatadi", "en": "They show exactly the same thing" },
+            { "uz": "Ketma-ketlik diagrammasi bir nechta ob'ekt orasidagi xabar almashinuvini vaqt bo'yicha ko'rsatadi, faoliyat diagrammasi esa bitta jarayonning qadam-baqadam oqimini (shart va parallel yo'llar bilan) ko'rsatadi", "en": "A sequence diagram shows message exchange between several objects over time, while an activity diagram shows a process's step-by-step flow (with conditions and parallel paths)" },
+            { "uz": "Faoliyat diagrammasi faqat bitta klass uchun ishlatiladi", "en": "An activity diagram can only be used for a single class" },
+            { "uz": "Ketma-ketlik diagrammasi faqat ma'lumotlar bazasi uchun ishlatiladi", "en": "A sequence diagram is used only for databases" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "Ketma-ketlik diagrammasi \"kim kimga qachon murojaat qiladi\"ga, faoliyat diagrammasi esa \"jarayon qanday bosqichlardan iborat\"ga e'tibor qaratadi.", "en": "A sequence diagram focuses on \"who calls whom, and when,\" while an activity diagram focuses on \"what steps make up the process.\"" }
+        }
+      ]
+    },
+
+    {
+      "id": "uml-design-patterns-02-creational-structural-patterns",
+      "title": { "uz": "Yaratuvchi va strukturaviy GoF dizayn patternlari", "en": "Creational and Structural GoF Design Patterns" },
+      "summary": {
+        "uz": "\"Gang of Four\" kitobidagi olti klassik patternni — Singleton, Factory Method, Builder (yaratuvchi) va Adapter, Decorator, Facade (strukturaviy) — har biri qaysi muammoni yechishini va qanday ishlashini pseudokod orqali o'rganamiz.",
+        "en": "We study six classic patterns from the \"Gang of Four\" book — Singleton, Factory Method, Builder (creational) and Adapter, Decorator, Facade (structural) — what problem each solves and how it works, through pseudocode."
+      },
+      "blocks": [
+        { "type": "p", "text": {
+          "uz": "**Dizayn patternlari (design patterns)** — bu dasturlashda qayta-qayta uchraydigan muammolarga ishlab chiqilgan, sinalgan va nomlangan yechimlardir. Ular tayyor kod emas, balki \"qanday fikrlash kerak\" degan namuna. 1994-yilda to'rtta muallif (Gamma, Helm, Johnson, Vlissides — birgalikda **\"Gang of Four\" (GoF)** deb ataladi) 23 ta patternni uchta guruhga ajratib kitob nashr etishdi: **yaratuvchi (creational)** — ob'ekt yaratish jarayonini boshqaradi; **strukturaviy (structural)** — klasslar va ob'ektlarni katta tuzilmalarga birlashtiradi; **xatti-harakat (behavioral)** — ob'ektlar orasidagi aloqa va mas'uliyat taqsimotini boshqaradi. Bu darsda birinchi ikki guruhni ko'rib chiqamiz.",
+          "en": "**Design patterns** are proven, named solutions to problems that recur again and again in software design. They aren't ready-made code, but templates for \"how to think.\" In 1994, four authors (Gamma, Helm, Johnson, Vlissides — together called the **\"Gang of Four\" (GoF)**) published a catalog of 23 patterns split into three groups: **creational** — controlling how objects get created; **structural** — composing classes and objects into larger structures; **behavioral** — managing communication and responsibility between objects. This lesson covers the first two groups."
+        }},
+        { "type": "h3", "text": { "uz": "Yaratuvchi patternlar (Creational)", "en": "Creational Patterns" } },
+        { "type": "h4", "text": { "uz": "Singleton", "en": "Singleton" } },
+        { "type": "p", "text": {
+          "uz": "**Muammo:** ba'zi klasslardan tizim davomida faqat **bitta** nusxa mavjud bo'lishi kerak (masalan, log fayliga yozuvchi obyekt, yoki konfiguratsiya sozlamalarini saqlovchi obyekt) — bir nechta nusxa yaratilsa, resurslar bekorga sarflanadi yoki holatlar bir-biriga zid bo'lib qoladi. **Yechim:** klass o'zining konstruktorini yashiradi (private qiladi) va ob'ektni faqat bitta statik metod orqali berishga majbur qiladi — bu metod birinchi chaqiruvda ob'ekt yaratadi, keyingi barcha chaqiruvlarda esa xuddi shu ob'ektni qaytaradi.",
+          "en": "**Problem:** some classes should have only **one** instance throughout the system's lifetime (e.g. a logger writing to a log file, or an object holding configuration settings) — multiple instances would waste resources or cause conflicting state. **Solution:** the class hides its constructor (makes it private) and forces access to the instance through a single static method — that method creates the object on the first call, and returns that same object on every subsequent call."
+        }},
+        { "type": "code", "code": "class Logger:\n    private static instance = null\n\n    private constructor():\n        // heavy setup, e.g. opening a log file\n\n    static method getInstance():\n        if Logger.instance == null:\n            Logger.instance = new Logger()\n        return Logger.instance\n\nlog1 = Logger.getInstance()\nlog2 = Logger.getInstance()\n// log1 and log2 point to the exact same object" },
+        { "type": "h4", "text": { "uz": "Factory Method", "en": "Factory Method" } },
+        { "type": "p", "text": {
+          "uz": "**Muammo:** kod aniq qaysi klassdan ob'ekt yaratilishini oldindan bilmaydi — bu qaror ish vaqtida (runtime) yoki bola klassga bog'liq bo'ladi. Agar kod har joyda `new WindowsButton()` deb to'g'ridan-to'g'ri yozsa, keyinchalik yangi turdagi tugma qo'shish uchun kodning ko'p joyini o'zgartirishga to'g'ri keladi. **Yechim:** ob'ekt yaratish alohida metodga (\"factory method\"ga) chiqariladi, bola klasslar esa shu metodni qayta belgilab (override), qaysi konkret klass yaratilishini o'zlari hal qiladi.",
+          "en": "**Problem:** code doesn't know in advance exactly which class to instantiate — that decision depends on runtime conditions or a subclass. If code sprinkles `new WindowsButton()` everywhere, adding a new button type later means changing many places. **Solution:** object creation is moved into a separate method (a \"factory method\"), and subclasses override that method to decide which concrete class gets created."
+        }},
+        { "type": "code", "code": "abstract class Dialog:\n    abstract method createButton(): Button   // the factory method\n    method render():\n        button = this.createButton()\n        button.draw()\n\nclass WindowsDialog extends Dialog:\n    method createButton(): return new WindowsButton()\n\nclass WebDialog extends Dialog:\n    method createButton(): return new HtmlButton()\n\n// render() never needs to know which concrete Button class it gets" },
+        { "type": "h4", "text": { "uz": "Builder", "en": "Builder" } },
+        { "type": "p", "text": {
+          "uz": "**Muammo:** ba'zi ob'ektlar juda ko'p ixtiyoriy parametrga ega bo'ladi, va bitta uzun konstruktor (`new Pizza(true, false, true, \"large\", false, ...)`) o'qish qiyin va xatoga moyil bo'ladi. **Yechim:** ob'ektni bosqichma-bosqich, o'qilishi oson metod zanjiri (\"fluent interface\") orqali quradigan alohida **Builder** klassi yaratiladi — har bir metod builderning o'zini qaytarib, chaqiruvlarni zanjirlash imkonini beradi.",
+          "en": "**Problem:** some objects have many optional parameters, and one long constructor (`new Pizza(true, false, true, \"large\", false, ...)`) is hard to read and error-prone. **Solution:** a separate **Builder** class constructs the object step by step through an easy-to-read chain of method calls (a \"fluent interface\") — each method returns the builder itself, allowing calls to be chained."
+        }},
+        { "type": "code", "code": "class PizzaBuilder:\n    private pizza = new Pizza()\n\n    method addCheese():    this.pizza.cheese = true;    return this\n    method addPepperoni(): this.pizza.pepperoni = true; return this\n    method setSize(size):  this.pizza.size = size;      return this\n    method build():        return this.pizza\n\npizza = new PizzaBuilder()\n    .setSize(\"large\")\n    .addCheese()\n    .addPepperoni()\n    .build()" },
+        { "type": "h3", "text": { "uz": "Strukturaviy patternlar (Structural)", "en": "Structural Patterns" } },
+        { "type": "h4", "text": { "uz": "Adapter", "en": "Adapter" } },
+        { "type": "p", "text": {
+          "uz": "**Muammo:** mavjud (masalan, eski yoki uchinchi tomon) klass yangi kod kutayotgan interfeysga mos kelmaydi, lekin uni o'zgartirib bo'lmaydi (masalan, u tashqi kutubxonaga tegishli). **Yechim:** eski interfeysni yangi interfeysga \"tarjima qiluvchi\" oraliq **Adapter** klassi yaratiladi — u eski ob'ektni o'z ichiga oladi va yangi kod chaqirgan metodlarni eski metodlarga yo'naltiradi.",
+          "en": "**Problem:** an existing class (e.g. legacy or third-party) doesn't match the interface new code expects, but it can't be modified (it belongs to an external library, say). **Solution:** an intermediary **Adapter** class \"translates\" the old interface into the new one — it wraps the old object and forwards calls the new code makes into the old methods."
+        }},
+        { "type": "code", "code": "// Existing legacy class\nclass OldPrinter:\n    method printOld(text): print(\"[OLD] \" + text)\n\n// The interface new code expects\ninterface ModernPrinter:\n    method print(text)\n\nclass PrinterAdapter implements ModernPrinter:\n    private oldPrinter\n    constructor(oldPrinter): this.oldPrinter = oldPrinter\n    method print(text): this.oldPrinter.printOld(text)\n\nprinter = new PrinterAdapter(new OldPrinter())\nprinter.print(\"Hello\")   // new code calls print(), adapter forwards to printOld()" },
+        { "type": "h4", "text": { "uz": "Decorator", "en": "Decorator" } },
+        { "type": "p", "text": {
+          "uz": "**Muammo:** ob'ektga qo'shimcha xususiyat qo'shish kerak, lekin har bir kombinatsiya uchun alohida meros klassi yaratish (masalan, `CoffeeWithMilk`, `CoffeeWithMilkAndSugar`, ...) klasslar sonini portlatib yuboradi. **Yechim:** asosiy ob'ektni \"o'rab oladigan\" (wrap qiladigan), xuddi shu interfeysga ega bo'lgan **Decorator** ob'ektlar zanjiri quriladi — har biri asosiy xatti-harakatga o'zining kichik qo'shimchasini qo'shadi.",
+          "en": "**Problem:** an object needs extra features added, but creating a separate subclass for every combination (`CoffeeWithMilk`, `CoffeeWithMilkAndSugar`, ...) explodes the number of classes. **Solution:** a chain of **Decorator** objects, each sharing the same interface, \"wraps\" the base object — each one adds its own small extra behavior on top of the base."
+        }},
+        { "type": "code", "code": "interface Coffee:\n    method cost(): number\n    method description(): String\n\nclass SimpleCoffee implements Coffee:\n    method cost(): return 2\n    method description(): return \"Coffee\"\n\nclass MilkDecorator implements Coffee:\n    private wrapped\n    constructor(coffee): this.wrapped = coffee\n    method cost(): return this.wrapped.cost() + 0.5\n    method description(): return this.wrapped.description() + \" + Milk\"\n\ncoffee = new MilkDecorator(new SimpleCoffee())\nprint(coffee.description() + \": $\" + coffee.cost())   // Coffee + Milk: $2.5" },
+        { "type": "h4", "text": { "uz": "Facade", "en": "Facade" } },
+        { "type": "p", "text": {
+          "uz": "**Muammo:** murakkab quyi tizim (subsystem) o'nlab klass va metoddan iborat bo'lib, uni to'g'ridan-to'g'ri ishlatish kod chaqiruvchi tomonini o'sha ichki tafsilotlarga bog'lab qo'yadi. **Yechim:** quyi tizimning eng ko'p ishlatiladigan amallarini birlashtiruvchi soddalashtirilgan **Facade** (\"peshtaxta\") klassi yaratiladi — u ichki murakkablikni yashirib, bitta oddiy interfeys taqdim etadi.",
+          "en": "**Problem:** a complex subsystem made of dozens of classes and methods, and using it directly ties the calling code to all that internal detail. **Solution:** a simplified **Facade** class bundles the subsystem's most commonly used operations — it hides internal complexity behind one simple interface."
+        }},
+        { "type": "code", "code": "class CPU:    method start(): ...\nclass Memory: method load():  ...\nclass Disk:   method read():  ...\n\nclass ComputerFacade:\n    private cpu = new CPU()\n    private memory = new Memory()\n    private disk = new Disk()\n\n    method startComputer():\n        this.cpu.start()\n        this.memory.load()\n        this.disk.read()\n\ncomputer = new ComputerFacade()\ncomputer.startComputer()   // one simple call hides three subsystems" },
+        { "type": "callout", "variant": "warning", "title": { "uz": "Ehtiyot bo'ling", "en": "Watch out" }, "text": {
+          "uz": "Har bir patternni \"albatta ishlatish kerak\" deb o'ylamang. Pattern — muammoga javob, muammo esa avval mavjud bo'lishi kerak. Kichik, oddiy loyihaga Singleton yoki Builder qo'shish ko'pincha keraksiz murakkablik (\"over-engineering\") qo'shadi.",
+          "en": "Don't treat any pattern as something you \"must\" use. A pattern is an answer to a problem, and the problem needs to exist first. Adding a Singleton or Builder to a small, simple project often just adds unnecessary complexity (\"over-engineering\")."
+        }}
+      ],
+      "keyTerms": [
+        { "term": { "uz": "GoF (Gang of Four)", "en": "GoF (Gang of Four)" }, "definition": { "uz": "1994-yilda 23 ta klassik dizayn patternini nashr etgan to'rt muallif (Gamma, Helm, Johnson, Vlissides).", "en": "The four authors (Gamma, Helm, Johnson, Vlissides) who published the 23 classic design patterns in 1994." } },
+        { "term": { "uz": "Singleton", "en": "Singleton" }, "definition": { "uz": "Klassdan faqat bitta nusxa mavjud bo'lishini kafolatlovchi yaratuvchi pattern.", "en": "A creational pattern that guarantees only one instance of a class exists." } },
+        { "term": { "uz": "Factory Method", "en": "Factory Method" }, "definition": { "uz": "Ob'ekt yaratishni alohida metodga chiqarib, bola klasslarga qaysi konkret klass yaratilishini hal qilish imkonini beruvchi pattern.", "en": "A pattern that moves object creation into a dedicated method, letting subclasses decide which concrete class gets created." } },
+        { "term": { "uz": "Builder", "en": "Builder" }, "definition": { "uz": "Murakkab ob'ektni bosqichma-bosqich, o'qilishi oson metod zanjiri orqali quruvchi yaratuvchi pattern.", "en": "A creational pattern that constructs a complex object step by step through a readable chain of method calls." } },
+        { "term": { "uz": "Adapter", "en": "Adapter" }, "definition": { "uz": "Mos kelmaydigan ikki interfeysni bir-biriga \"tarjima qiluvchi\" strukturaviy pattern.", "en": "A structural pattern that \"translates\" between two incompatible interfaces." } },
+        { "term": { "uz": "Facade", "en": "Facade" }, "definition": { "uz": "Murakkab quyi tizimni soddalashtirilgan bitta interfeys ortiga yashiruvchi strukturaviy pattern.", "en": "A structural pattern that hides a complex subsystem behind one simplified interface." } }
+      ],
+      "exercises": [
+        { "prompt": { "uz": "`ConfigManager` nomli Singleton klass yozing: u konfiguratsiya sozlamalarini (masalan, `Map` ko'rinishida) saqlasin va `getInstance()` metodiga ega bo'lsin.", "en": "Write a `ConfigManager` Singleton class: it should hold configuration settings (e.g. as a `Map`) and expose a `getInstance()` method." }, "hint": { "uz": "Logger misolidagi tuzilishga qarang: private static instance, private constructor, static getInstance().", "en": "Follow the Logger example's structure: private static instance, private constructor, static getInstance()." } },
+        { "prompt": { "uz": "`Car` ob'ekti uchun Builder pattern yozing: `setColor()`, `setEngine()`, `addSunroof()` metodlari va `build()` bo'lsin, har biri zanjirlanadigan (`this` qaytaradigan) bo'lsin.", "en": "Write a Builder pattern for a `Car` object: `setColor()`, `setEngine()`, `addSunroof()` methods and `build()`, each chainable (returning `this`)." } },
+        { "prompt": { "uz": "Kofe misolidagi Decorator patternga `SugarDecorator` qo'shing, u narxga $0.2 qo'shsin va tavsifga \" + Sugar\" qo'shsin. Keyin uni Milk bilan birga zanjirlab ko'ring.", "en": "Add a `SugarDecorator` to the coffee Decorator example that adds $0.2 to cost and \" + Sugar\" to the description. Then chain it together with Milk." }, "hint": { "uz": "MilkDecorator qanday qurilganini aynan takrorlang, faqat qiymatlarni almashtiring.", "en": "Mirror exactly how MilkDecorator is built, just swap the values." } }
+      ],
+      "quiz": [
+        {
+          "q": { "uz": "Singleton pattern qaysi muammoni yechadi?", "en": "What problem does the Singleton pattern solve?" },
+          "options": [
+            { "uz": "Ko'p sonli ob'ektlarni tez yaratish", "en": "Creating many objects quickly" },
+            { "uz": "Klassdan faqat bitta nusxa mavjud bo'lishini kafolatlash", "en": "Guaranteeing that only one instance of a class exists" },
+            { "uz": "Ikki interfeysni bir-biriga moslashtirish", "en": "Adapting two interfaces to each other" },
+            { "uz": "Murakkab quyi tizimni soddalashtirish", "en": "Simplifying a complex subsystem" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "Singleton konstruktorni private qilib, ob'ektga faqat bitta statik metod orqali murojaat qildirib, tizimda shu klassdan faqat bitta nusxa bo'lishini ta'minlaydi.", "en": "Singleton makes the constructor private and only allows access through one static method, ensuring only one instance of that class exists in the system." }
+        },
+        {
+          "q": { "uz": "Factory Method pattern qaysi vaziyatda foydali?", "en": "In which situation is the Factory Method pattern useful?" },
+          "options": [
+            { "uz": "Kod aniq qaysi konkret klass yaratilishini oldindan bilmaganda, va bu qaror bola klassga bog'liq bo'lganda", "en": "When code doesn't know in advance which concrete class to instantiate, and that decision depends on a subclass" },
+            { "uz": "Klassdan faqat bitta nusxa kerak bo'lganda", "en": "When only one instance of a class is needed" },
+            { "uz": "Ob'ekt juda ko'p ixtiyoriy parametrga ega bo'lganda", "en": "When an object has many optional parameters" },
+            { "uz": "Ikki mos kelmaydigan interfeysni bog'lash kerak bo'lganda", "en": "When two incompatible interfaces need to be bridged" }
+          ],
+          "correct": 0,
+          "explanation": { "uz": "Factory Method ob'ekt yaratishni bola klasslarga topshiradi — masalan `WindowsDialog` `WindowsButton` yaratsa, `WebDialog` esa `HtmlButton` yaratadi, umumiy `render()` mantig'i esa o'zgarmaydi.", "en": "Factory Method delegates object creation to subclasses — e.g. `WindowsDialog` creates a `WindowsButton` while `WebDialog` creates an `HtmlButton`, while the shared `render()` logic stays unchanged." }
+        },
+        {
+          "q": { "uz": "Decorator va meros (inheritance) o'rtasidagi asosiy farq nima?", "en": "What is the key difference between Decorator and inheritance?" },
+          "options": [
+            { "uz": "Ular aynan bir xil natija beradi, farqi yo'q", "en": "They produce exactly the same result, with no difference" },
+            { "uz": "Decorator xususiyatlarni ish vaqtida (runtime) dinamik ravishda, ob'ektlarni bir-biriga o'rab qo'shadi, meros esa kompilyatsiya vaqtida statik ravishda belgilanadi", "en": "Decorator adds features dynamically at runtime by wrapping objects, while inheritance is fixed statically at compile time" },
+            { "uz": "Meros faqat interfeyslar uchun ishlaydi", "en": "Inheritance only works with interfaces" },
+            { "uz": "Decorator hech qachon interfeysga muhtoj emas", "en": "Decorator never needs an interface" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "Decorator ob'ektlarni ish vaqtida istalgan tartibda o'rab, xususiyatlar kombinatsiyasini moslashuvchan tarzda yig'ish imkonini beradi — bu meros orqali oldindan belgilangan klass ierarxiyasidan farqli.", "en": "Decorator wraps objects at runtime in any order, flexibly assembling feature combinations — unlike inheritance's fixed, predetermined class hierarchy." }
+        },
+        {
+          "q": { "uz": "Facade pattern nima uchun ishlatiladi?", "en": "What is the Facade pattern used for?" },
+          "options": [
+            { "uz": "Bir nechta klassdan bitta ob'ekt yaratish uchun", "en": "To create a single object out of several classes" },
+            { "uz": "Murakkab quyi tizimni soddalashtirilgan bitta interfeys orqali taqdim etish uchun", "en": "To present a complex subsystem through one simplified interface" },
+            { "uz": "Klassdan faqat bitta nusxa yaratishni kafolatlash uchun", "en": "To guarantee only one instance of a class is created" },
+            { "uz": "Ikki mos kelmaydigan interfeysni tarjima qilish uchun", "en": "To translate between two incompatible interfaces" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "Facade CPU, Memory, Disk kabi ko'plab quyi tizim klasslarini yashirib, chaqiruvchi kodga faqat `startComputer()` kabi bitta oddiy metodni taqdim etadi.", "en": "Facade hides many subsystem classes like CPU, Memory, and Disk, presenting calling code with just one simple method like `startComputer()`." }
+        }
+      ]
+    },
+
+    {
+      "id": "uml-design-patterns-03-behavioral-patterns",
+      "title": { "uz": "Xatti-harakat GoF dizayn patternlari", "en": "Behavioral GoF Design Patterns" },
+      "summary": {
+        "uz": "Ob'ektlar orasidagi aloqa va mas'uliyat taqsimotini boshqaruvchi beshta klassik patternni — Strategy, Observer, Command, Iterator va Template Method — pseudokod misollari orqali o'rganamiz.",
+        "en": "We study five classic patterns that manage communication and responsibility between objects — Strategy, Observer, Command, Iterator, and Template Method — through pseudocode examples."
+      },
+      "blocks": [
+        { "type": "p", "text": {
+          "uz": "**Xatti-harakat patternlari (behavioral patterns)** GoF katalogining uchinchi guruhi bo'lib, ular ob'ektlar bir-biri bilan qanday muloqot qilishi, mas'uliyatlar qanday taqsimlanishi va algoritmlar qanday almashtirilishi mumkinligiga e'tibor qaratadi. Yaratuvchi patternlar \"qanday yaratish\", strukturaviy patternlar \"qanday birlashtirish\" haqida bo'lsa, xatti-harakat patternlari \"kim kimga, qachon va nima uchun murojaat qiladi\" haqida.",
+          "en": "**Behavioral patterns** are the GoF catalog's third group, focused on how objects communicate with each other, how responsibilities are distributed, and how algorithms can be swapped. If creational patterns are about \"how to create\" and structural patterns about \"how to compose,\" behavioral patterns are about \"who talks to whom, when, and why.\""
+        }},
+        { "type": "h3", "text": { "uz": "Strategy", "en": "Strategy" } },
+        { "type": "p", "text": {
+          "uz": "**Muammo:** bir vazifani bajarishning bir nechta xil algoritmi (usuli) bor, va kod ish vaqtida qaysi biri ishlatilishini tanlay olishi kerak — buni katta `if/else` yoki `switch` bloklari orqali qilish kodni kengaytirishni qiyinlashtiradi. **Yechim:** har bir algoritm alohida, umumiy interfeysga ega klassga (\"strategiya\"ga) chiqariladi, asosiy klass esa qaysi strategiyani ishlatishini ish vaqtida almashtira oladi.",
+          "en": "**Problem:** a task can be performed with several different algorithms, and code needs to choose which one to use at runtime — doing this with large `if/else` or `switch` blocks makes the code hard to extend. **Solution:** each algorithm is extracted into its own class sharing a common interface (a \"strategy\"), and the main class can swap which strategy it uses at runtime."
+        }},
+        { "type": "code", "code": "interface SortStrategy:\n    method sort(list)\n\nclass QuickSort implements SortStrategy:\n    method sort(list): ...\n\nclass BubbleSort implements SortStrategy:\n    method sort(list): ...\n\nclass Sorter:\n    private strategy\n    constructor(strategy): this.strategy = strategy\n    method setStrategy(strategy): this.strategy = strategy\n    method sortList(list): this.strategy.sort(list)\n\nsorter = new Sorter(new QuickSort())\nsorter.sortList(data)\nsorter.setStrategy(new BubbleSort())   // algorithm swapped at runtime" },
+        { "type": "h3", "text": { "uz": "Observer", "en": "Observer" } },
+        { "type": "p", "text": {
+          "uz": "**Muammo:** bitta ob'ektning holati o'zgarganda, buni bilishi kerak bo'lgan ob'ektlar soni oldindan noma'lum yoki vaqt o'tishi bilan o'zgarib turadi (masalan, aksiya narxi o'zgarganda uni ko'plab \"obunachi\"lar kuzatib turishi kerak). **Yechim:** \"nashriyot\" (subject) obunachilar ro'yxatini saqlaydi va holat o'zgarganda barchasiga xabar (notification) yuboradi, obunachilar esa istalgan vaqtda qo'shilishi yoki chiqib ketishi mumkin.",
+          "en": "**Problem:** when one object's state changes, the number of objects that need to know about it is unknown in advance or keeps changing over time (e.g. many \"subscribers\" need to track a stock price change). **Solution:** a \"publisher\" (subject) keeps a list of subscribers and notifies all of them when its state changes; subscribers can join or leave at any time."
+        }},
+        { "type": "code", "code": "interface Observer:\n    method update(event)\n\nclass Subject:\n    private observers = []\n    method subscribe(observer): this.observers.add(observer)\n    method notifyAll(event):\n        for each observer in this.observers:\n            observer.update(event)\n\nclass EmailNotifier implements Observer:\n    method update(event): print(\"Email sent about: \" + event)\n\nstock = new Subject()\nstock.subscribe(new EmailNotifier())\nstock.notifyAll(\"Price changed\")   // every subscriber gets notified" },
+        { "type": "h3", "text": { "uz": "Command", "en": "Command" } },
+        { "type": "p", "text": {
+          "uz": "**Muammo:** amalni (masalan, \"matn qo'shish\" yoki \"faylni saqlash\") to'g'ridan-to'g'ri chaqirish o'rniga, uni kechiktirish, navbatga qo'yish, jurnalga yozish yoki bekor qilish (undo) imkoniga ega bo'lish kerak. **Yechim:** har bir amal `execute()` va `undo()` metodlariga ega alohida **Command** ob'ekti sifatida o'raladi — bu ob'ektlarni ro'yxatga saqlash, keyinga qoldirish yoki teskari bajarish oson bo'ladi.",
+          "en": "**Problem:** instead of calling an action (e.g. \"append text\" or \"save file\") directly, you need the ability to delay it, queue it, log it, or undo it. **Solution:** each action is wrapped as a separate **Command** object with `execute()` and `undo()` methods — these objects are easy to store in a list, defer, or reverse."
+        }},
+        { "type": "code", "code": "interface Command:\n    method execute()\n    method undo()\n\nclass AddTextCommand implements Command:\n    constructor(document, text): this.document = document; this.text = text\n    method execute(): this.document.append(this.text)\n    method undo(): this.document.removeLast(this.text)\n\nclass Editor:\n    private history = []\n    method runCommand(command):\n        command.execute()\n        this.history.push(command)\n    method undoLast():\n        command = this.history.pop()\n        command.undo()" },
+        { "type": "h3", "text": { "uz": "Iterator", "en": "Iterator" } },
+        { "type": "p", "text": {
+          "uz": "**Muammo:** turli tuzilmalar (ro'yxat, daraxt, grafik) ustida bir xil tarzda \"birma-bir yurish\" kerak, lekin ularning ichki saqlash usuli har xil bo'lishi mumkin — chaqiruvchi kodni har bir tuzilma ichki mexanizmiga bog'lab qo'yish yomon dizayn. **Yechim:** har bir tuzilma umumiy interfeysga ega (`hasNext()`, `next()`) **Iterator** ob'ektini taqdim etadi, chaqiruvchi kod esa ichki tuzilishni bilmasdan elementlar bo'ylab yura oladi.",
+          "en": "**Problem:** different structures (a list, a tree, a graph) all need to be \"walked through\" one item at a time in the same way, but their internal storage may differ — tying calling code to each structure's internal mechanics is bad design. **Solution:** each structure provides an **Iterator** object sharing a common interface (`hasNext()`, `next()`), letting calling code walk through elements without knowing the internal layout."
+        }},
+        { "type": "code", "code": "interface Iterator:\n    method hasNext(): boolean\n    method next(): item\n\nclass ListIterator implements Iterator:\n    constructor(list): this.list = list; this.index = 0\n    method hasNext(): return this.index < this.list.length\n    method next():\n        item = this.list[this.index]\n        this.index = this.index + 1\n        return item\n\nit = playlist.createIterator()\nwhile it.hasNext():\n    print(it.next())" },
+        { "type": "h3", "text": { "uz": "Template Method", "en": "Template Method" } },
+        { "type": "p", "text": {
+          "uz": "**Muammo:** bir nechta algoritm bir xil umumiy \"skelet\" (qadamlar tartibi)ga ega, lekin ba'zi qadamlarning aniq amalga oshirilishi turlicha bo'ladi (masalan, faylni o'qish + ma'lumotni ajratib olish + saqlash — lekin CSV va JSON uchun \"o'qish\" va \"ajratib olish\" boshqacha ishlaydi). **Yechim:** ota-klass umumiy qadamlar tartibini belgilaydigan **template method**ni yozadi, ayrim qadamlarni esa abstrakt qoldirib, bola klasslarga topshiradi.",
+          "en": "**Problem:** several algorithms share the same overall \"skeleton\" (sequence of steps), but some steps' concrete implementation differs (e.g. read file + extract data + save — but \"read\" and \"extract\" work differently for CSV versus JSON). **Solution:** the parent class writes a **template method** defining the shared step order, leaving certain steps abstract for subclasses to implement."
+        }},
+        { "type": "code", "code": "abstract class DataParser:\n    method parse(file):             // the template method\n        raw = this.readFile(file)\n        data = this.extractData(raw)\n        this.saveResult(data)\n\n    abstract method readFile(file)\n    abstract method extractData(raw)\n\n    method saveResult(data):        // shared step, same for everyone\n        print(\"Saved: \" + data)\n\nclass CsvParser extends DataParser:\n    method readFile(file): return readCsvLines(file)\n    method extractData(raw): return splitByComma(raw)\n\nclass JsonParser extends DataParser:\n    method readFile(file): return readJsonText(file)\n    method extractData(raw): return parseJson(raw)" },
+        { "type": "callout", "variant": "tip", "title": { "uz": "Strategy vs Template Method", "en": "Strategy vs Template Method" }, "text": {
+          "uz": "Ikkalasi ham algoritm variantlarini boshqaradi, lekin farqi shunda: Strategy butun algoritmni ish vaqtida to'liq almashtiradi (kompozitsiya orqali), Template Method esa algoritm skeletini bitta joyda saqlaydi va faqat ayrim qadamlarni meros orqali o'zgartirishga ruxsat beradi.",
+          "en": "Both manage algorithm variation, but differ: Strategy swaps the entire algorithm at runtime (via composition), while Template Method keeps the algorithm's skeleton fixed in one place and only lets specific steps vary through inheritance."
+        }}
+      ],
+      "keyTerms": [
+        { "term": { "uz": "Strategy", "en": "Strategy" }, "definition": { "uz": "Almashtirilishi mumkin bo'lgan algoritmlarni alohida, umumiy interfeysga ega klasslarga chiqaruvchi pattern.", "en": "A pattern that extracts interchangeable algorithms into separate classes sharing a common interface." } },
+        { "term": { "uz": "Observer", "en": "Observer" }, "definition": { "uz": "Bir ob'ekt holati o'zgarganda, unga obuna bo'lgan barcha ob'ektlarga avtomatik xabar beruvchi pattern.", "en": "A pattern where an object's state change automatically notifies every subscribed object." } },
+        { "term": { "uz": "Command", "en": "Command" }, "definition": { "uz": "Amalni execute() va undo() metodlariga ega alohida ob'ekt sifatida o'ruvchi pattern.", "en": "A pattern that wraps an action as a separate object with execute() and undo() methods." } },
+        { "term": { "uz": "Iterator", "en": "Iterator" }, "definition": { "uz": "Tuzilmaning ichki saqlash usulini yashirib, elementlar bo'ylab bir xil tarzda yurish imkonini beruvchi pattern.", "en": "A pattern that hides a structure's internal storage and provides a uniform way to walk through its elements." } },
+        { "term": { "uz": "Template Method", "en": "Template Method" }, "definition": { "uz": "Algoritm skeletini ota-klassda belgilab, ayrim qadamlarni bola klasslarga topshiruvchi pattern.", "en": "A pattern that fixes an algorithm's skeleton in a parent class while delegating certain steps to subclasses." } }
+      ],
+      "exercises": [
+        { "prompt": { "uz": "`DiscountStrategy` interfeysi asosida ikkita strategiya yozing: `PercentageDiscount` va `FixedAmountDiscount`. `ShoppingCart` klassi ulardan birini ishlatib narxni hisoblasin.", "en": "Write two strategies based on a `DiscountStrategy` interface: `PercentageDiscount` and `FixedAmountDiscount`. A `ShoppingCart` class should use one of them to compute the price." }, "hint": { "uz": "SortStrategy misolidagi tuzilishga qarang: interfeys, ikkita implementatsiya, ularni ishlatuvchi klass.", "en": "Follow the SortStrategy example's structure: interface, two implementations, a class that uses them." } },
+        { "prompt": { "uz": "Observer patterndan foydalanib, `WeatherStation` (Subject) va `PhoneDisplay`, `WebDisplay` (Observer) klasslarini yozing — harorat o'zgarganda ikkalasi ham xabar olsin.", "en": "Using the Observer pattern, write a `WeatherStation` (Subject) and `PhoneDisplay`, `WebDisplay` (Observer) classes — both should be notified when temperature changes." } },
+        { "prompt": { "uz": "Template Method yordamida `Beverage` abstrakt klassini yozing: `prepareRecipe()` template method bo'lib, `boilWater()`, `pour()` kabi umumiy qadamlarni bajarsin, `brew()` va `addCondiments()` esa `Tea` va `Coffee` bola klasslarida boshqacha amalga oshirilsin.", "en": "Using Template Method, write a `Beverage` abstract class: `prepareRecipe()` as the template method running shared steps like `boilWater()` and `pour()`, while `brew()` and `addCondiments()` are implemented differently in `Tea` and `Coffee` subclasses." }, "hint": { "uz": "DataParser misolidagi tuzilishni takrorlang: template method umumiy qadamlarni, abstrakt metodlar esa farqli qadamlarni belgilaydi.", "en": "Mirror the DataParser example's structure: the template method fixes shared steps, abstract methods mark the differing ones." } }
+      ],
+      "quiz": [
+        {
+          "q": { "uz": "Strategy pattern asosan qaysi muammoni yechadi?", "en": "What problem does the Strategy pattern primarily solve?" },
+          "options": [
+            { "uz": "Bir vazifani bajarishning bir nechta algoritmini ish vaqtida almashtirish imkonini berish", "en": "Allowing several algorithms for one task to be swapped at runtime" },
+            { "uz": "Klassdan faqat bitta nusxa yaratilishini kafolatlash", "en": "Guaranteeing only one instance of a class is created" },
+            { "uz": "Ikki mos kelmaydigan interfeysni bog'lash", "en": "Bridging two incompatible interfaces" },
+            { "uz": "Ob'ekt holatini kuzatib turuvchi obunachilarga xabar berish", "en": "Notifying subscribers watching an object's state" }
+          ],
+          "correct": 0,
+          "explanation": { "uz": "Strategy har bir algoritmni alohida klassga chiqarib, asosiy klassga ish vaqtida ulardan birini tanlash imkonini beradi — masalan `Sorter` `QuickSort` yoki `BubbleSort`ni almashtira oladi.", "en": "Strategy extracts each algorithm into its own class, letting the main class choose one at runtime — e.g. `Sorter` can swap between `QuickSort` and `BubbleSort`." }
+        },
+        {
+          "q": { "uz": "Observer patternda \"subject\" (nashriyot) nima qiladi?", "en": "In the Observer pattern, what does the \"subject\" (publisher) do?" },
+          "options": [
+            { "uz": "Faqat bitta obunachiga xabar beradi", "en": "It only notifies a single subscriber" },
+            { "uz": "Obunachilar ro'yxatini saqlaydi va holati o'zgarganda barchasiga xabar yuboradi", "en": "It keeps a list of subscribers and notifies all of them when its state changes" },
+            { "uz": "Algoritmni ish vaqtida almashtiradi", "en": "It swaps the algorithm at runtime" },
+            { "uz": "Amalni undo() orqali bekor qiladi", "en": "It reverses an action via undo()" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "Subject `subscribe()` orqali obunachilarni ro'yxatga qo'shadi, `notifyAll()` esa holat o'zgarganda ro'yxatdagi barchasining `update()` metodini chaqiradi.", "en": "The subject adds subscribers to a list via `subscribe()`, and `notifyAll()` calls every subscriber's `update()` method when its state changes." }
+        },
+        {
+          "q": { "uz": "Command pattern amalni undo() qilish imkonini qanday beradi?", "en": "How does the Command pattern make undoing an action possible?" },
+          "options": [
+            { "uz": "Har bir amal alohida Command ob'ektiga o'raladi, u execute() va undo() metodlariga ega bo'ladi va tarixga saqlanadi", "en": "Each action is wrapped in a separate Command object with execute() and undo() methods, and stored in a history list" },
+            { "uz": "Faqat bitta global funksiya chaqiriladi", "en": "Only a single global function is called" },
+            { "uz": "Amal umuman saqlanmaydi", "en": "The action is never stored at all" },
+            { "uz": "Undo faqat ma'lumotlar bazasida ishlaydi", "en": "Undo only works inside a database" }
+          ],
+          "correct": 0,
+          "explanation": { "uz": "Editor `runCommand()` chaqirganda buyruqni tarixga (`history`) qo'shadi, `undoLast()` esa oxirgi buyruqni olib, uning `undo()` metodini chaqiradi.", "en": "When Editor calls `runCommand()`, it pushes the command onto `history`; `undoLast()` pops the last command and calls its `undo()` method." }
+        },
+        {
+          "q": { "uz": "Template Method pattern qaysi qismni ota-klassda qat'iy belgilaydi?", "en": "What part does the Template Method pattern fix rigidly in the parent class?" },
+          "options": [
+            { "uz": "Algoritmning qadamlar tartibini (skeletni)", "en": "The algorithm's order of steps (the skeleton)" },
+            { "uz": "Har bir qadamning aniq amalga oshirilishini", "en": "Each step's exact implementation" },
+            { "uz": "Faqat foydalanuvchi interfeysini", "en": "Only the user interface" },
+            { "uz": "Ma'lumotlar bazasi ulanishini", "en": "The database connection" }
+          ],
+          "correct": 0,
+          "explanation": { "uz": "`parse()` metodi qadamlar ketma-ketligini (readFile → extractData → saveResult) belgilaydi, aniq qadamlar (readFile, extractData) esa bola klasslarga qoldiriladi.", "en": "The `parse()` method fixes the sequence of steps (readFile → extractData → saveResult), while the concrete steps (readFile, extractData) are left to subclasses." }
+        }
+      ]
+    },
+
+    {
+      "id": "uml-design-patterns-04-architectural-patterns",
+      "title": { "uz": "Arxitektura patternlari", "en": "Architectural Patterns" },
+      "summary": {
+        "uz": "Butun ilova darajasidagi patternlarni — MVC, MVVM, qatlamli (layered) arxitektura, monolit va mikroservislar, hamda hodisaga asoslangan (event-driven) arxitekturani — ularning afzallik va kamchiliklarini solishtirib o'rganamiz.",
+        "en": "We study whole-application-level patterns — MVC, MVVM, layered/N-tier architecture, monolith vs. microservices, and event-driven architecture — comparing their trade-offs."
+      },
+      "blocks": [
+        { "type": "p", "text": {
+          "uz": "GoF patternlari odatda bitta klass yoki bir nechta klass o'rtasidagi munosabatga tegishli bo'lsa, **arxitektura patternlari** butun ilovaning yuqori darajadagi tuzilishini belgilaydi: kod qanday qatlamlarga yoki xizmatlarga bo'linadi, ma'lumot qaysi yo'nalishda oqadi, va komponentlar bir-biri bilan qanday aloqa qiladi. To'g'ri arxitektura tanlash loyihaning kelajakdagi kengayishi, testlanishi va jamoa ishi qanchalik oson bo'lishini belgilaydi.",
+          "en": "While GoF patterns typically concern one class or the relationship between a few classes, **architectural patterns** define an entire application's high-level structure: how code splits into layers or services, which direction data flows, and how components talk to each other. Choosing the right architecture determines how easily a project can later grow, be tested, and be worked on by a team."
+        }},
+        { "type": "h3", "text": { "uz": "MVC (Model-View-Controller)", "en": "MVC (Model-View-Controller)" } },
+        { "type": "p", "text": {
+          "uz": "**MVC** ilovani uchta qismga bo'ladi: **Model** — ma'lumot va biznes mantiq; **View** — foydalanuvchiga ko'rinadigan taqdimot (UI); **Controller** — foydalanuvchi kirishini (input) qabul qilib, Model'ni yangilaydi va tegishli View'ni tanlaydi. Foydalanuvchi tugmani bosganda: Controller so'rovni qabul qiladi → Model'ni o'zgartiradi yoki so'raydi → yangilangan ma'lumot bilan View qayta chiziladi.",
+          "en": "**MVC** splits an application into three parts: the **Model** — data and business logic; the **View** — the user-facing presentation (UI); the **Controller** — receives user input, updates the Model, and selects the appropriate View. When a user clicks a button: the Controller receives the request → updates or queries the Model → the View is re-rendered with the updated data."
+        }},
+        { "type": "code", "code": "  Foydalanuvchi / User\n        |\n        v\n  +------------+       so'rov / request      +-------+\n  | Controller | ------------------------->   | Model |\n  +------------+                              +-------+\n        |                                          |\n        | tanlaydi / selects                        | ma'lumot / data\n        v                                          v\n  +------+\n  | View | <----------------------------------------\n  +------+" },
+        { "type": "h3", "text": { "uz": "MVVM (Model-View-ViewModel)", "en": "MVVM (Model-View-ViewModel)" } },
+        { "type": "p", "text": {
+          "uz": "**MVVM** MVC'ga o'xshaydi, lekin Controller o'rniga **ViewModel** ishlatiladi — u View uchun kerakli ma'lumotni tayyorlaydi va View bilan **ma'lumotlar bog'lanishi (data binding)** orqali avtomatik sinxronlashadi: ViewModel'dagi qiymat o'zgarsa, View o'zi avtomatik yangilanadi, alohida \"View'ni yangila\" chaqiruvisiz. Bu zamonaviy frontend freymvorklarida (masalan, Vue, Angular, va React'ning state boshqaruvida) keng tarqalgan.",
+          "en": "**MVVM** resembles MVC, but replaces the Controller with a **ViewModel** — it prepares data for the View and stays automatically synchronized with it via **data binding**: when a value in the ViewModel changes, the View updates itself automatically, with no separate \"refresh the view\" call needed. This is common in modern frontend frameworks (e.g. Vue, Angular, and React's state management)."
+        }},
+        { "type": "h3", "text": { "uz": "Qatlamli / N-tier arxitektura", "en": "Layered / N-tier architecture" } },
+        { "type": "p", "text": {
+          "uz": "**Qatlamli arxitektura** ilovani gorizontal qatlamlarga bo'ladi — odatda: **taqdimot qatlami** (presentation, UI), **biznes-mantiq qatlami** (business/service logic), va **ma'lumotlar qatlami** (data access, ma'lumotlar bazasi bilan ishlash). Har bir qatlam faqat o'zidan pastdagi qatlam bilan gaplashadi, bu esa mas'uliyatlarni aniq ajratib, har bir qatlamni alohida test qilish va almashtirishni osonlashtiradi.",
+          "en": "**Layered architecture** splits an application into horizontal layers — typically: the **presentation layer** (UI), the **business/service logic layer**, and the **data access layer** (talking to the database). Each layer only talks to the layer directly below it, which clearly separates responsibilities and makes each layer easy to test and replace independently."
+        }},
+        { "type": "h3", "text": { "uz": "Monolit va mikroservislar", "en": "Monolith vs. Microservices" } },
+        { "type": "p", "text": {
+          "uz": "**Monolit arxitektura** — butun ilovani bitta katta, birgalikda joylashtiriladigan (deploy qilinadigan) kod bazasi sifatida qurish. **Mikroservislar arxitektura** esa ilovani kichik, mustaqil joylashtiriladigan xizmatlarga bo'ladi, ular odatda tarmoq orqali (masalan, HTTP yoki xabar navbatlari orqali) muloqot qiladi. Har bir yondashuvning o'z narxi bor: monolit boshida sodda, lekin kattalashganda \"chigal to'p\"ga aylanishi mumkin; mikroservislar mustaqil masshtablashni beradi, lekin taqsimlangan tizim murakkabligini (tarmoq kechikishi, ma'lumotlar konsistensiyasi) qo'shadi.",
+          "en": "**Monolithic architecture** builds an entire application as one large, jointly deployed codebase. **Microservices architecture** splits an application into small, independently deployable services that typically communicate over the network (e.g. HTTP or message queues). Each approach has its cost: a monolith is simple at first but can become a \"big ball of mud\" as it grows; microservices give independent scalability but add distributed-system complexity (network latency, data consistency)."
+        }},
+        { "type": "h3", "text": { "uz": "Hodisaga asoslangan arxitektura (Event-Driven)", "en": "Event-Driven Architecture" } },
+        { "type": "p", "text": {
+          "uz": "**Hodisaga asoslangan arxitektura**da komponentlar bir-birini to'g'ridan-to'g'ri chaqirmaydi — ular **hodisalar (events)** ishlab chiqaradi (masalan, \"BuyurtmaYaratildi\") va boshqa komponentlar shu hodisalarga **obuna bo'lib**, ular sodir bo'lganda mustaqil ravishda reaksiya qildiradi. Bu Observer patternning butun tizim darajasidagi versiyasi deb hisoblash mumkin — komponentlar orasidagi bog'lanish (coupling) kamayadi, lekin butun oqimni kuzatib borish (debugging) qiyinlashishi mumkin.",
+          "en": "In **event-driven architecture**, components don't call each other directly — they emit **events** (e.g. \"OrderCreated\") and other components **subscribe** to those events, reacting independently when they occur. You can think of this as the Observer pattern applied at the whole-system level — coupling between components drops, but tracing the overall flow (debugging) can become harder."
+        }},
+        { "type": "table", "headers": { "uz": ["Pattern", "Asosiy afzalligi", "Asosiy kamchiligi"], "en": ["Pattern", "Main advantage", "Main drawback"] }, "rows": [
+          { "uz": ["MVC", "Mas'uliyatlarni aniq ajratadi, keng tarqalgan va tushunarli", "Katta ilovalarda Controller'lar \"shishib\" ketishi mumkin"], "en": ["MVC", "Clear separation of concerns, widely known and understood", "Controllers can become bloated in large apps"] },
+          { "uz": ["MVVM", "Data binding tufayli UI kodini kamaytiradi", "Ma'lumot oqimini kuzatish murakkablashishi mumkin (\"sehrli\" yangilanishlar)"], "en": ["MVVM", "Data binding reduces boilerplate UI code", "Data flow can become hard to trace (\"magic\" updates)"] },
+          { "uz": ["Qatlamli / N-tier", "Qatlamlarni mustaqil test qilish va almashtirish oson", "Har bir so'rov barcha qatlamlardan o'tishi kerak — bu ba'zan ortiqcha \"qog'ozbozlik\""], "en": ["Layered / N-tier", "Layers can be tested and replaced independently", "Every request must pass through all layers — sometimes excessive boilerplate"] },
+          { "uz": ["Monolit", "Ishga tushirish va joylashtirish sodda, boshida tez rivojlanadi", "Kattalashganda o'zgartirish va masshtablash qiyinlashadi"], "en": ["Monolith", "Simple to run and deploy, fast to develop early on", "Becomes hard to change and scale as it grows"] },
+          { "uz": ["Mikroservislar", "Har bir xizmatni mustaqil masshtablash va joylashtirish mumkin", "Taqsimlangan tizim murakkabligi: tarmoq, monitoring, ma'lumotlar konsistensiyasi"], "en": ["Microservices", "Each service can be scaled and deployed independently", "Distributed-system complexity: networking, monitoring, data consistency"] },
+          { "uz": ["Event-Driven", "Komponentlar orasidagi bog'lanishni kamaytiradi, moslashuvchan", "Butun oqimni kuzatib borish va debugging qilish qiyinlashadi"], "en": ["Event-Driven", "Reduces coupling between components, highly flexible", "Harder to trace overall flow and debug"] }
+        ]},
+        { "type": "callout", "variant": "note", "title": { "uz": "Yodda tuting", "en": "Keep in mind" }, "text": {
+          "uz": "Arxitektura patternlarini tanlashda \"eng yaxshisi\" yo'q — faqat loyihaning hajmi, jamoa kattaligi va o'sish tezligiga mos keladigani bor. Ko'p muvaffaqiyatli loyihalar monolit sifatida boshlanib, faqat haqiqiy zaruriyat tug'ilganda mikroservislarga bo'linadi.",
+          "en": "There's no single \"best\" architectural pattern — only the one that fits a project's size, team size, and growth rate. Many successful projects start as a monolith and only split into microservices once a real need arises."
+        }}
+      ],
+      "keyTerms": [
+        { "term": { "uz": "MVC", "en": "MVC" }, "definition": { "uz": "Ilovani Model, View va Controller uchta qismiga bo'luvchi arxitektura patterni.", "en": "An architectural pattern splitting an application into Model, View, and Controller." } },
+        { "term": { "uz": "MVVM", "en": "MVVM" }, "definition": { "uz": "Controller o'rniga ma'lumotlar bog'lanishi orqali View bilan sinxronlashuvchi ViewModel ishlatuvchi pattern.", "en": "A pattern using a ViewModel that stays synchronized with the View via data binding, instead of a Controller." } },
+        { "term": { "uz": "Qatlamli arxitektura (Layered/N-tier)", "en": "Layered / N-tier architecture" }, "definition": { "uz": "Ilovani taqdimot, biznes-mantiq va ma'lumot qatlamlariga bo'luvchi arxitektura.", "en": "An architecture splitting an application into presentation, business-logic, and data layers." } },
+        { "term": { "uz": "Monolit", "en": "Monolith" }, "definition": { "uz": "Butun ilova bitta katta, birgalikda joylashtiriladigan kod bazasi sifatida qurilgan arxitektura.", "en": "An architecture where the whole application is built as one large, jointly deployed codebase." } },
+        { "term": { "uz": "Mikroservislar", "en": "Microservices" }, "definition": { "uz": "Ilovani kichik, mustaqil joylashtiriladigan va tarmoq orqali muloqot qiluvchi xizmatlarga bo'luvchi arxitektura.", "en": "An architecture splitting an application into small, independently deployable services that communicate over the network." } },
+        { "term": { "uz": "Event-Driven arxitektura", "en": "Event-driven architecture" }, "definition": { "uz": "Komponentlar bir-birini to'g'ridan-to'g'ri chaqirmasdan, hodisalar ishlab chiqarish va ularga obuna bo'lish orqali muloqot qiladigan arxitektura.", "en": "An architecture where components communicate by emitting and subscribing to events instead of calling each other directly." } }
+      ],
+      "exercises": [
+        { "prompt": { "uz": "Oddiy \"vazifalar ro'yxati\" (to-do list) ilovasini MVC bo'yicha tarhlang: Model, View, Controller nima bo'lishini yozing.", "en": "Sketch a simple to-do list app using MVC: describe what the Model, View, and Controller would be." }, "hint": { "uz": "Model — vazifalar ro'yxati ma'lumoti, View — ekranda ko'rinadigan ro'yxat, Controller — \"vazifa qo'shish\" tugmasi bosilganda ishga tushadigan mantiq.", "en": "Model — the task list data, View — the list shown on screen, Controller — the logic triggered when the \"add task\" button is clicked." } },
+        { "prompt": { "uz": "E-commerce ilovasini monolit va mikroservislar sifatida qurishning ikkita afzalligi va ikkita kamchiligini solishtirib yozing.", "en": "Compare building an e-commerce app as a monolith vs. microservices: write two advantages and two disadvantages for each." } },
+        { "prompt": { "uz": "\"Buyurtma yaratildi\" hodisasiga kamida uchta turli komponent (masalan, Email xizmati, Ombor xizmati, Analitika xizmati) qanday reaksiya qilishi mumkinligini event-driven arxitektura nuqtai nazaridan tasvirlab bering.", "en": "Describe, from an event-driven architecture perspective, how at least three different components (e.g. Email service, Inventory service, Analytics service) might react to an \"OrderCreated\" event." } }
+      ],
+      "quiz": [
+        {
+          "q": { "uz": "MVC arxitekturasida foydalanuvchi kirishini kim qabul qiladi va Model'ni yangilaydi?", "en": "In MVC architecture, what receives user input and updates the Model?" },
+          "options": [
+            { "uz": "View", "en": "View" },
+            { "uz": "Controller", "en": "Controller" },
+            { "uz": "Database", "en": "Database" },
+            { "uz": "ViewModel", "en": "ViewModel" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "Controller foydalanuvchi so'rovini qabul qiladi, Model'ni tegishli tarzda o'zgartiradi yoki so'raydi, so'ngra tegishli View'ni tanlaydi.", "en": "The Controller receives the user's request, updates or queries the Model accordingly, and then selects the appropriate View." }
+        },
+        {
+          "q": { "uz": "MVVM'da MVC'dagi Controller o'rniga nima ishlatiladi va uning asosiy farqi nima?", "en": "What replaces the Controller in MVVM, and what is its key difference?" },
+          "options": [
+            { "uz": "Router — u faqat sahifalar orasida navigatsiya qiladi", "en": "A Router — it only navigates between pages" },
+            { "uz": "ViewModel — u View bilan ma'lumotlar bog'lanishi (data binding) orqali avtomatik sinxronlashadi", "en": "A ViewModel — it stays automatically synchronized with the View via data binding" },
+            { "uz": "Database — u to'g'ridan-to'g'ri View'ga ulanadi", "en": "A Database — it connects directly to the View" },
+            { "uz": "Hech narsa, MVVM va MVC bir xil", "en": "Nothing — MVVM and MVC are identical" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "ViewModel View uchun ma'lumotni tayyorlaydi va data binding orqali View bilan avtomatik sinxronlashadi — alohida \"View'ni yangilash\" chaqiruvisiz.", "en": "The ViewModel prepares data for the View and stays automatically synchronized with it via data binding, without a separate \"refresh the view\" call." }
+        },
+        {
+          "q": { "uz": "Monolit arxitekturaning asosiy kamchiligi nima?", "en": "What is the main drawback of a monolithic architecture?" },
+          "options": [
+            { "uz": "Uni ishga tushirish juda qiyin", "en": "It's very hard to run at all" },
+            { "uz": "Loyiha kattalashgani sari uni o'zgartirish va masshtablash qiyinlashadi", "en": "As the project grows, changing and scaling it becomes harder" },
+            { "uz": "Har doim tarmoq kechikishiga duch keladi", "en": "It always suffers from network latency" },
+            { "uz": "Faqat bitta dasturlash tilida yozilishi mumkin", "en": "It can only ever be written in one programming language" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "Monolit boshida sodda va tez rivojlanadi, lekin kod bazasi kattalashgani sari o'zgarishlarni kiritish va alohida qismlarni masshtablash tobora qiyinlashadi.", "en": "A monolith is simple and fast to develop early on, but as the codebase grows, introducing changes and scaling individual parts becomes increasingly difficult." }
+        },
+        {
+          "q": { "uz": "Event-driven arxitekturani qaysi GoF patterniga o'xshatish mumkin, faqat butun tizim darajasida?", "en": "Which GoF pattern can event-driven architecture be compared to, applied at the whole-system level?" },
+          "options": [
+            { "uz": "Singleton", "en": "Singleton" },
+            { "uz": "Observer", "en": "Observer" },
+            { "uz": "Adapter", "en": "Adapter" },
+            { "uz": "Builder", "en": "Builder" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "Ikkalasida ham komponentlar to'g'ridan-to'g'ri chaqirilmasdan, hodisalar/xabarlar orqali obunachilarga xabar beriladi — Observer buni bitta ilova ichida, event-driven arxitektura esa butun tizim darajasida amalga oshiradi.", "en": "In both, components are notified via events/messages instead of being called directly — Observer does this within a single application, event-driven architecture does it at the whole-system level." }
+        }
+      ]
+    },
+
+    {
+      "id": "uml-design-patterns-05-dependency-injection-idioms",
+      "title": { "uz": "Dependency Injection va boshqa dizayn idiomalari", "en": "Dependency Injection and Other Design Idioms" },
+      "summary": {
+        "uz": "Dependency Injection tamoyilini oldin/keyin kod misolida ko'ramiz, so'ngra Null Object va Type Object kabi kamroq mashhur, lekin amaliyotda foydali idiomalar bilan tanishamiz.",
+        "en": "We see the Dependency Injection principle through a before/after code contrast, then explore less famous but practically useful idioms — the Null Object and Type Object patterns."
+      },
+      "blocks": [
+        { "type": "p", "text": {
+          "uz": "GoF kitobidan tashqarida ham dasturchilar orasida keng tarqalgan, foydali dizayn g'oyalari (\"idiomalar\") mavjud. Bu darsda ulardan uchtasini ko'rib chiqamiz: **Dependency Injection** — klasslar orasidagi bog'lanishni (coupling) kamaytiruvchi fundamental tamoyil; **Null Object** — `null` tekshiruvlaridan qutulish usuli; **Type Object** — yangi \"turlar\"ni kod yozmasdan, faqat ma'lumot orqali qo'shish usuli.",
+          "en": "Beyond the GoF book, there are other widely used, practical design ideas (\"idioms\"). In this lesson we cover three: **Dependency Injection** — a fundamental principle for reducing coupling between classes; **Null Object** — a way to eliminate `null` checks; **Type Object** — a way to add new \"kinds\" of something through data rather than code."
+        }},
+        { "type": "h3", "text": { "uz": "Dependency Injection (DI)", "en": "Dependency Injection (DI)" } },
+        { "type": "p", "text": {
+          "uz": "**Muammo:** klass o'zi kerak bo'lgan boshqa ob'ektni (\"bog'liqligi\"ni, dependency) o'zi ichida `new` orqali yaratsa, u shu konkret klassga **qattiq bog'lanib** (tightly coupled) qoladi — buni test qilish yoki boshqa implementatsiyaga almashtirish qiyinlashadi. Quyidagi \"oldin\" misolida `OrderService` `StripePaymentGateway`ga qattiq bog'langan:",
+          "en": "**Problem:** if a class creates another object it needs (a \"dependency\") itself via `new`, it becomes **tightly coupled** to that concrete class — making it hard to test or swap in a different implementation. In the \"before\" example below, `OrderService` is tightly coupled to `StripePaymentGateway`:"
+        }},
+        { "type": "code", "code": "// OLDIN / BEFORE — hard-coded dependency\nclass OrderService:\n    constructor():\n        this.paymentGateway = new StripePaymentGateway()   // fixed inside!\n\n    method checkout(order):\n        this.paymentGateway.charge(order.total)\n\n// Muammo: OrderService'ni testda soxta (fake) to'lov tizimi bilan sinab\n// bo'lmaydi, va boshqa to'lov provayderiga o'tish uchun klass ichini\n// o'zgartirishga to'g'ri keladi." },
+        { "type": "p", "text": {
+          "uz": "**Yechim:** klass o'z bog'liqligini o'zi yaratmaydi — u tashqaridan, odatda konstruktor orqali, tayyor holda \"in'ektsiya qilinadi\" (uzatiladi). Klass endi faqat bog'liqlik qanday **interfeys**ga ega ekanini biladi, uning konkret qaysi klass ekanini bilishi shart emas:",
+          "en": "**Solution:** the class doesn't create its own dependency — it's \"injected\" (passed in) ready-made from outside, typically through the constructor. The class now only needs to know what **interface** the dependency exposes, not which concrete class it is:"
+        }},
+        { "type": "code", "code": "// KEYIN / AFTER — the dependency is injected\ninterface PaymentGateway:\n    method charge(amount)\n\nclass OrderService:\n    constructor(paymentGateway):        // dependency injected from outside\n        this.paymentGateway = paymentGateway\n\n    method checkout(order):\n        this.paymentGateway.charge(order.total)\n\n// Wiring happens outside the class, e.g. at app startup or in a test:\nrealService = new OrderService(new StripePaymentGateway())\ntestService = new OrderService(new FakePaymentGateway())   // easy to test!" },
+        { "type": "p", "text": {
+          "uz": "Endi `OrderService`ni test qilish uchun haqiqiy Stripe API bilan bog'lanish shart emas — oddiy `FakePaymentGateway` bilan almashtirsak bo'ldi. Kelajakda yangi to'lov provayderi (masalan, PayPal) qo'shish uchun ham `OrderService` klassining ichiga tegish shart emas — faqat yangi `PaymentGateway` implementatsiyasi yozib, uni in'ektsiya qilish kifoya.",
+          "en": "Now testing `OrderService` doesn't require connecting to the real Stripe API — swapping in a simple `FakePaymentGateway` is enough. Adding a new payment provider later (say, PayPal) also requires no changes inside `OrderService` — just write a new `PaymentGateway` implementation and inject it."
+        }},
+        { "type": "callout", "variant": "tip", "title": { "uz": "DI va DIP", "en": "DI and DIP" }, "text": {
+          "uz": "Dependency Injection — Dependency Inversion Principle (SOLID'dagi \"D\")ni amalda qo'llashning eng keng tarqalgan usulidir: yuqori darajadagi kod konkret klasslarga emas, balki abstraksiyalarga (interfeyslarga) bog'liq bo'lishi kerak.",
+          "en": "Dependency Injection is the most common practical way of applying the Dependency Inversion Principle (the \"D\" in SOLID): high-level code should depend on abstractions (interfaces), not concrete classes."
+        }},
+        { "type": "h3", "text": { "uz": "Null Object Pattern", "en": "Null Object Pattern" } },
+        { "type": "p", "text": {
+          "uz": "**Muammo:** kod ko'pincha ob'ekt mavjud yoki mavjud emasligini tekshirish uchun `if (obj != null)` kabi shartlarga to'la bo'ladi — bu shartlar kodni chalkashtiradi va birontasi unutilib qolsa, dastur ishdan chiqadi (\"null pointer exception\"). **Yechim:** `null` o'rniga, umumiy interfeysga mos keladigan, lekin hech qanday amaliy ta'sir ko'rsatmaydigan (\"hech narsa qilmaydigan\") maxsus **Null Object** yaratiladi — chaqiruvchi kod endi `null` tekshiruvisiz ishlay oladi.",
+          "en": "**Problem:** code often gets cluttered with checks like `if (obj != null)` to test whether an object exists — these checks clutter the code, and forgetting even one crashes the program (\"null pointer exception\"). **Solution:** instead of `null`, a special **Null Object** is created that matches the common interface but has no real effect (\"does nothing\") — calling code can now run without any `null` checks."
+        }},
+        { "type": "code", "code": "interface Logger:\n    method log(message)\n\nclass ConsoleLogger implements Logger:\n    method log(message): print(message)\n\nclass NullLogger implements Logger:\n    method log(message):\n        // intentionally does nothing\n\nclass Service:\n    constructor(logger = new NullLogger()):\n        this.logger = logger\n\n    method run():\n        this.logger.log(\"Service running\")   // never needs a null check\n\n// A logger-less Service still works safely:\nservice = new Service()\nservice.run()   // silently does nothing extra, no crash" },
+        { "type": "h3", "text": { "uz": "Type Object Pattern", "en": "Type Object Pattern" } },
+        { "type": "p", "text": {
+          "uz": "**Muammo:** ba'zan yangi \"tur\" (masalan, o'yin ichidagi yangi dushman turi) qo'shish uchun har safar yangi klass yozish kerak bo'ladi — lekin turlar soni juda ko'p bo'lsa yoki tez-tez o'zgarib tursa (masalan, o'yin dizayneri yangi dushman qo'shmoqchi bo'lsa), bu har doim dasturchini talab qiladi. **Yechim:** har bir \"tur\"ning xususiyatlari (nomi, kuchi, hayoti) alohida klass emas, balki **ma'lumot** (Type Object ob'ekti) sifatida saqlanadi; asosiy ob'ekt esa o'ziga tegishli Type Object'ga ishora qiladi. Shu tariqa yangi \"tur\" — bu shunchaki yangi ma'lumot yozuvi, yangi klass emas.",
+          "en": "**Problem:** sometimes adding a new \"kind\" of thing (say, a new enemy type in a game) requires writing a new class each time — but if there are many kinds, or they change often (a game designer wants to add a new enemy), this always requires a programmer. **Solution:** each \"kind\"'s properties (name, strength, health) are stored as **data** (a Type Object) rather than as a separate class; the main object simply points to its Type Object. Adding a new \"kind\" then becomes just a new data record, not a new class."
+        }},
+        { "type": "code", "code": "class MonsterType:\n    constructor(name, health, attack):\n        this.name = name\n        this.health = health\n        this.attack = attack\n\nclass Monster:\n    constructor(type):\n        this.type = type\n        this.currentHealth = type.health\n\n    method attackPower(): return this.type.attack\n    method typeName(): return this.type.name\n\ngoblinType = new MonsterType(\"Goblin\", 20, 5)\norcType    = new MonsterType(\"Orc\", 50, 12)\n\ng1 = new Monster(goblinType)\ng2 = new Monster(goblinType)\no1 = new Monster(orcType)\n\n// A new monster \"kind\" can be added by creating new MonsterType DATA,\n// with no new class written for it:\ndragonType = new MonsterType(\"Dragon\", 200, 40)\nd1 = new Monster(dragonType)" },
+        { "type": "callout", "variant": "note", "title": { "uz": "Bu qachon foydali?", "en": "When is this useful?" }, "text": {
+          "uz": "Type Object pattern ayniqsa o'yin dvijoklari, konfiguratsiya-boy tizimlar yoki turlar sonini dizayner/administrator kod yozmasdan boshqarishi kerak bo'lgan hollarda foydali — masalan, o'nlab turdagi mahsulot toifalarini ma'lumotlar bazasida saqlash, har biriga alohida klass yozish o'rniga.",
+          "en": "The Type Object pattern is especially useful in game engines, configuration-heavy systems, or anywhere a designer/admin needs to manage many \"kinds\" without writing code — e.g. storing dozens of product-category kinds in a database instead of writing a separate class for each."
+        }}
+      ],
+      "keyTerms": [
+        { "term": { "uz": "Dependency Injection (DI)", "en": "Dependency Injection (DI)" }, "definition": { "uz": "Klassning kerakli bog'liqligini o'zi yaratmasdan, tashqaridan (masalan, konstruktor orqali) qabul qilish tamoyili.", "en": "The principle where a class receives its needed dependencies from outside (e.g. via its constructor) instead of creating them itself." } },
+        { "term": { "uz": "Qattiq bog'lanish (tight coupling)", "en": "Tight coupling" }, "definition": { "uz": "Bir klassning boshqa konkret klassga chuqur, o'zgartirish qiyin bo'lgan tarzda bog'lanib qolishi.", "en": "A class being deeply and rigidly bound to another concrete class, making change difficult." } },
+        { "term": { "uz": "Dependency Inversion Principle (DIP)", "en": "Dependency Inversion Principle (DIP)" }, "definition": { "uz": "SOLID tamoyillaridan biri: yuqori darajadagi kod konkret klasslarga emas, abstraksiyalarga bog'liq bo'lishi kerak.", "en": "One of the SOLID principles: high-level code should depend on abstractions, not concrete classes." } },
+        { "term": { "uz": "Null Object", "en": "Null Object" }, "definition": { "uz": "`null` o'rniga ishlatiladigan, umumiy interfeysga mos keluvchi, lekin hech qanday amaliy ta'sir qilmaydigan ob'ekt.", "en": "An object used instead of `null` that matches the common interface but has no real effect." } },
+        { "term": { "uz": "Type Object", "en": "Type Object" }, "definition": { "uz": "Yangi klass yozmasdan, yangi \"tur\"ni ma'lumot sifatida qo'shish imkonini beruvchi pattern.", "en": "A pattern that lets a new \"kind\" be added as data, without writing a new class." } }
+      ],
+      "exercises": [
+        { "prompt": { "uz": "`EmailService`ni to'g'ridan-to'g'ri yaratadigan `NotificationManager` klassini toping (yoki o'zingiz yozing), so'ngra uni Dependency Injection yordamida qayta yozing — endi `NotificationSender` interfeysi konstruktorga in'ektsiya qilinsin.", "en": "Take (or write) a `NotificationManager` class that directly creates an `EmailService`, then rewrite it using Dependency Injection — a `NotificationSender` interface should now be injected via the constructor." }, "hint": { "uz": "OrderService misolidagi \"oldin/keyin\" o'zgarishini aynan takrorlang.", "en": "Mirror exactly the \"before/after\" change shown in the OrderService example." } },
+        { "prompt": { "uz": "`ShoppingCart` klassida `discount` maydoni ba'zan `null` bo'lishi mumkin edi, va har safar `if (discount != null)` tekshirilardi. Buni Null Object pattern yordamida qayta yozing (`NoDiscount` klassi bilan).", "en": "A `ShoppingCart` class has a `discount` field that's sometimes `null`, checked every time with `if (discount != null)`. Rewrite this using the Null Object pattern (a `NoDiscount` class)." } },
+        { "prompt": { "uz": "Type Object patterndan foydalanib, `WeaponType` (nomi, zarari, og'irligi) va `Weapon` klasslarini yozing, so'ngra kod yozmasdan uchinchi qurol turini (masalan, \"Bow\") ma'lumot sifatida qo'shing.", "en": "Using the Type Object pattern, write `WeaponType` (name, damage, weight) and `Weapon` classes, then add a third weapon kind (e.g. \"Bow\") purely as data, without writing new code." }, "hint": { "uz": "MonsterType misolidagi tuzilishga qarang: klass maydonlari ma'lumot, Weapon esa faqat WeaponType'ga ishora qiladi.", "en": "Follow the MonsterType example's structure: the class fields are data, and Weapon just points to a WeaponType." } }
+      ],
+      "quiz": [
+        {
+          "q": { "uz": "Dependency Injection asosan qaysi muammoni yechadi?", "en": "What problem does Dependency Injection primarily solve?" },
+          "options": [
+            { "uz": "Dasturni tezroq ishga tushirish", "en": "Making the program start up faster" },
+            { "uz": "Klassning boshqa konkret klassga qattiq bog'lanib qolishini kamaytirish, testlash va almashtirishni osonlashtirish", "en": "Reducing a class's rigid coupling to another concrete class, making testing and swapping easier" },
+            { "uz": "Xotira sarfini kamaytirish", "en": "Reducing memory usage" },
+            { "uz": "Klassdan faqat bitta nusxa yaratilishini kafolatlash", "en": "Guaranteeing only one instance of a class is created" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "DI klassga o'z bog'liqligini o'zi yaratish o'rniga, uni tashqaridan (masalan, konstruktor orqali) qabul qilish imkonini beradi — bu esa soxta (fake) implementatsiyalar bilan test qilishni va implementatsiyani almashtirishni osonlashtiradi.", "en": "DI lets a class receive its dependency from outside (e.g. via the constructor) instead of creating it itself — this makes testing with fake implementations, and swapping implementations, much easier." }
+        },
+        {
+          "q": { "uz": "\"Oldin\" misolida `OrderService` nima uchun muammoli edi?", "en": "Why was `OrderService` problematic in the \"before\" example?" },
+          "options": [
+            { "uz": "U hech qanday metodga ega emas edi", "en": "It had no methods at all" },
+            { "uz": "U `StripePaymentGateway`ni o'zi konstruktor ichida yaratgani uchun, uni testda soxta to'lov tizimi bilan almashtirib bo'lmasdi", "en": "It created `StripePaymentGateway` itself inside the constructor, so it couldn't be swapped for a fake payment system in tests" },
+            { "uz": "U hech qanday to'lovni amalga oshira olmasdi", "en": "It couldn't process any payments at all" },
+            { "uz": "U juda ko'p xotira sarflardi", "en": "It used too much memory" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "`new StripePaymentGateway()` konstruktor ichida qattiq yozilgani uchun, `OrderService` doim aynan shu klassga bog'liq bo'lib qoladi — bu uni test qilish yoki boshqa provayderga o'tishni qiyinlashtiradi.", "en": "Because `new StripePaymentGateway()` was hard-coded inside the constructor, `OrderService` was permanently bound to that one class — making it hard to test or switch to a different provider." }
+        },
+        {
+          "q": { "uz": "Null Object pattern nimani almashtiradi?", "en": "What does the Null Object pattern replace?" },
+          "options": [
+            { "uz": "Barcha konstruktorlarni", "en": "All constructors" },
+            { "uz": "`null` qiymatini, hech qanday amaliy ta'sir qilmaydigan, lekin interfeysga mos keluvchi ob'ekt bilan", "en": "The value `null`, with an object that has no real effect but matches the interface" },
+            { "uz": "Barcha interfeyslarni", "en": "All interfaces" },
+            { "uz": "Faqat statik metodlarni", "en": "Only static methods" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "`NullLogger` kabi Null Object `null` o'rnida ishlatiladi va `if (logger != null)` kabi tekshiruvlarni butunlay keraksiz qiladi, chunki u har doim xavfsiz \"hech narsa qilmaydigan\" metodga ega.", "en": "A Null Object like `NullLogger` is used in place of `null` and makes checks like `if (logger != null)` entirely unnecessary, since it always has a safe \"do nothing\" method." }
+        },
+        {
+          "q": { "uz": "Type Object pattern qanday qilib yangi klass yozishdan qochish imkonini beradi?", "en": "How does the Type Object pattern let you avoid writing new classes?" },
+          "options": [
+            { "uz": "Har bir \"tur\"ning xususiyatlarini alohida klass emas, balki ma'lumot (masalan, MonsterType ob'ekti) sifatida saqlab, asosiy ob'ekt shu ma'lumotga ishora qiladi", "en": "By storing each \"kind\"'s properties as data (e.g. a MonsterType object) rather than a separate class, with the main object pointing to that data" },
+            { "uz": "Barcha turlarni bitta katta `switch` blokida yozish orqali", "en": "By writing all kinds inside one large `switch` block" },
+            { "uz": "Klasslarni butunlay yo'q qilish orqali", "en": "By eliminating classes entirely" },
+            { "uz": "Faqat statik metodlar yozish orqali", "en": "By writing only static methods" }
+          ],
+          "correct": 0,
+          "explanation": { "uz": "Yangi \"tur\" qo'shish uchun faqat yangi `MonsterType` ma'lumot yozuvi yaratiladi (masalan, `dragonType`), yangi klass yozishning hojati yo'q.", "en": "Adding a new \"kind\" only requires creating a new `MonsterType` data record (e.g. `dragonType`) — no new class needs to be written." }
+        }
+      ]
+    }
+  ]
+}

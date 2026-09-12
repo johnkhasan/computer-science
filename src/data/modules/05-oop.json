@@ -1,0 +1,722 @@
+{
+  "id": "oop",
+  "order": 5,
+  "icon": "🏛️",
+  "title": { "uz": "Ob'ektga yo'naltirilgan dasturlash (OOP)", "en": "Object-Oriented Programming (OOP)" },
+  "description": {
+    "uz": "Klass, ob'ekt, inkapsulyatsiya, meros, polimorfizm va abstraksiya kabi OOP ustunlarini, shuningdek SOLID tamoyillarini bitta izchil Animal/Shape misoli orqali chuqur o'rganing.",
+    "en": "Learn the pillars of OOP — classes, objects, encapsulation, inheritance, polymorphism, and abstraction — plus an introduction to SOLID, through one consistent Animal/Shape running example."
+  },
+  "lessons": [
+    {
+      "id": "oop-01-classes-objects",
+      "title": { "uz": "Klass va ob'ekt tushunchasi", "en": "Classes and Objects" },
+      "summary": {
+        "uz": "Klass nima, ob'ekt nima va nega ularni birlashtirish kattalashib borayotgan dasturlarni boshqarishni osonlashtirishini o'rganamiz.",
+        "en": "We learn what a class is, what an object is, and why bundling them together makes growing programs easier to manage."
+      },
+      "blocks": [
+        { "type": "p", "text": {
+          "uz": "Dasturlarimiz kattalashgani sari faqat alohida o'zgaruvchilar va funksiyalar bilan ishlash tobora chalkash bo'lib boradi. **Ob'ektga yo'naltirilgan dasturlash (OOP)** — bu ma'lumot (state) va shu ma'lumot ustida ishlaydigan xatti-harakatlarni (behavior) bitta yaxlit birlikka — **ob'ekt**ga birlashtirish g'oyasiga asoslangan dasturlash uslubi. Bu modulda biz OOP ning to'rtta ustuni — inkapsulyatsiya, meros, polimorfizm va abstraksiya — bilan tanishamiz, va deyarli barcha misollarni bitta izchil mavzu: hayvonlar (`Animal`, `Dog`, `Cat`) va geometrik shakllar (`Shape`, `Circle`, `Square`) orqali ko'rib chiqamiz.",
+          "en": "As programs grow, juggling loose variables and standalone functions becomes increasingly messy. **Object-Oriented Programming (OOP)** is a programming style built around bundling data (state) and the behavior that operates on it into a single unit called an **object**. In this module we explore OOP's four pillars — encapsulation, inheritance, polymorphism, and abstraction — using one consistent running example throughout: animals (`Animal`, `Dog`, `Cat`) and geometric shapes (`Shape`, `Circle`, `Square`)."
+        }},
+        { "type": "h3", "text": { "uz": "Muammo: alohida o'zgaruvchilar bilan ishlash", "en": "The problem: working with loose variables" } },
+        { "type": "p", "text": {
+          "uz": "Klasslarsiz ikkita hayvonni tavsiflash uchun quyidagicha yozishga majbur bo'lardik: har bir hayvon uchun alohida o'zgaruvchilar, va ularni qayta ishlaydigan alohida funksiyalar. E'tibor bering, `describeAnimal` funksiyasi qaysi ismni qaysi yosh bilan mos qo'yish kerakligini *hech narsa kafolatlamaydi* — parametrlarni almashtirib yuborish oson.",
+          "en": "Without classes, describing two animals forces us into something like this: separate variables per animal, and separate functions to process them. Notice that nothing *guarantees* which name belongs with which age in `describeAnimal` — it's easy to accidentally swap the parameters."
+        }},
+        { "type": "code", "code": "// Muammo: har bir ob'ekt uchun mustaqil, bog'lanmagan o'zgaruvchilar\nrexName = \"Rex\"\nrexAge = 3\nmilkName = \"Milk\"\nmilkAge = 1\n\nfunction describeAnimal(name, age):\n    print(name + \", age: \" + age)\n\ndescribeAnimal(rexName, rexAge)\ndescribeAnimal(milkAge, milkName)   // BUG: parametrlar joyi almashtirilgan, lekin hech qanday xato bermaydi!" },
+        { "type": "p", "text": {
+          "uz": "Uchinchi hayvon qo'shilganda yana ikkita yangi o'zgaruvchi (`catName`, `catAge`) kerak bo'ladi, va bu o'sish chiziqli emas — loyihaning har bir yangi \"narsasi\" bilan chalkashlik geometrik ravishda ortib boradi. Bizga ismi va yoshini **birga**, bitta yaxlit birlik sifatida saqlaydigan vosita kerak.",
+          "en": "Adding a third animal requires two more variables (`catName`, `catAge`), and this doesn't scale linearly — the mess grows geometrically with every new \"thing\" in the project. We need a way to keep a name and an age **together**, as one cohesive unit."
+        }},
+        { "type": "h3", "text": { "uz": "Klass — bu chizma, ob'ekt — bu narsa", "en": "A class is a blueprint, an object is a thing" } },
+        { "type": "p", "text": {
+          "uz": "**Klass (class)** — bu qandaydir turdagi narsalarning umumiy tuzilishini tavsiflovchi \"chizma\" yoki \"andoza\" (blueprint). Klass o'zi hech narsa emas — u faqat qanday ma'lumot (maydonlar, *fields*) va qanday xatti-harakat (metodlar, *methods*) bo'lishi kerakligini belgilaydi. **Ob'ekt (object)** — bu klass asosida yaratilgan aniq, real \"nusxa\" (*instance*). Masalan, \"uy loyihasi\" — klass, sizning ko'changizdagi har bir aniq uy esa — shu loyiha asosida qurilgan ob'ekt.",
+          "en": "A **class** is a \"blueprint\" or \"template\" describing the common structure of a kind of thing. A class by itself is nothing concrete — it only defines what data (*fields*) and what behavior (*methods*) something of that kind should have. An **object** is a concrete, real \"instance\" created from a class. For example, a house blueprint is a class; every actual house on your street built from it is an object."
+        }},
+        { "type": "h3", "text": { "uz": "Birinchi klassimiz: Animal", "en": "Our first class: Animal" } },
+        { "type": "p", "text": {
+          "uz": "Har bir hayvonning ismi va yoshi bor (bu — maydonlar), va u ovoz chiqara oladi hamda o'zini tanishtira oladi (bular — metodlar):",
+          "en": "Every animal has a name and an age (these are fields), and it can make a sound and describe itself (these are methods):"
+        }},
+        { "type": "code", "code": "class Animal:\n    // fields — the object's state\n    name\n    age\n\n    // constructor — runs automatically when a new object is created\n    constructor(name, age):\n        this.name = name\n        this.age = age\n\n    // method — the object's behavior\n    method makeSound():\n        print(this.name + \" made a sound\")\n\n    method describe():\n        print(this.name + \", age: \" + this.age)" },
+        { "type": "p", "text": {
+          "uz": "`constructor` — maxsus metod bo'lib, u yangi ob'ekt yaratilgan paytda avtomatik chaqiriladi va boshlang'ich qiymatlarni o'rnatadi. `this` kalit so'zi esa \"aynan shu ob'ektning o'zi\" degan ma'noni bildiradi — u orqali metod o'zining maydonlariga murojaat qiladi (ba'zi tillarda buning o'rniga `self` ishlatiladi, masalan Python'da).",
+          "en": "`constructor` is a special method automatically invoked when a new object is created, setting up its initial values. The keyword `this` refers to \"the current object itself\" — through it, a method accesses its own fields (some languages use `self` instead, e.g. Python)."
+        }},
+        { "type": "h3", "text": { "uz": "Ob'ektlarni yaratish", "en": "Creating objects" } },
+        { "type": "code", "code": "a1 = new Animal(\"Rex\", 3)\na2 = new Animal(\"Milk\", 1)\n\na1.makeSound()   // Rex made a sound\na2.describe()    // Milk, age: 1" },
+        { "type": "p", "text": {
+          "uz": "`a1` va `a2` — ikkalasi ham `Animal` klassidan yaratilgan ob'ektlar, lekin ularning holati (state) — ismi va yoshi — bir-biridan mustaqil. Bu OOP ning eng muhim g'oyalaridan biri: **bitta klass — cheksiz ko'p, bir-biridan mustaqil ob'ektlar yaratish imkonini beradi**, va ular orasida chalkashib ketish endi shunchaki mumkin emas, chunki har bir ob'ektning maydonlari o'ziga tegishli.",
+          "en": "`a1` and `a2` are both objects created from the `Animal` class, but their state — name and age — is independent. This is one of OOP's most important ideas: **a single class lets you create endlessly many independent objects**, and mixing them up is no longer possible, since each object's fields belong only to it."
+        }},
+        { "type": "table", "headers": { "uz": ["Klass", "Ob'ekt"], "en": ["Class", "Object"] }, "rows": [
+          { "uz": ["Andoza, chizma, turni tavsiflaydi", "Chizma asosida yaratilgan aniq nusxa"], "en": ["A template describing a kind", "A concrete instance built from the template"] },
+          { "uz": ["Xotirada joy egallamaydi (faqat ta'rif)", "Xotirada haqiqiy joy egallaydi"], "en": ["Takes no memory by itself (just a definition)", "Occupies actual memory at runtime"] },
+          { "uz": ["Bitta: `Animal`", "Ko'p: `a1`, `a2`, `a3`..."], "en": ["One: `Animal`", "Many: `a1`, `a2`, `a3`..."] }
+        ]},
+        { "type": "callout", "variant": "tip", "title": { "uz": "Analogiya", "en": "Analogy" }, "text": {
+          "uz": "\"Pechene qolipi\" (cookie cutter) — bu klass. Uning yordamida qaymoqdan kesib olingan har bir pechene — ob'ekt. Qolip bitta, lekin undan cheksiz ko'p pechene tayyorlash mumkin, va har birining o'z holati bo'lishi mumkin (masalan, biri pishirilgan, biri hali xom).",
+          "en": "A cookie cutter is a class. Every cookie cut from dough using it is an object. There's one cutter, but you can make endless cookies from it, each with its own state (one might be baked, another still raw dough)."
+        }},
+        { "type": "h4", "text": { "uz": "Chuqurroq misol: ob'ektlar ro'yxati", "en": "A deeper example: a list of objects" } },
+        { "type": "p", "text": {
+          "uz": "Endi maqolaning boshidagi muammoga qaytamiz. Klasslar bilan uchinchi hayvon qo'shish — hech qanday yangi \"alohida o'zgaruvchi\" talab qilmaydi, faqat yangi ob'ekt yaratiladi va ro'yxatga qo'shiladi:",
+          "en": "Now let's revisit the problem from the start of this lesson. With classes, adding a third animal requires no new \"loose variable\" at all — we simply create a new object and add it to a list:"
+        }},
+        { "type": "code", "code": "animals = [new Animal(\"Rex\", 3), new Animal(\"Milk\", 1), new Animal(\"Tom\", 2)]\n\nfor each a in animals:\n    a.describe()\n\n// Output:\n// Rex, age: 3\n// Milk, age: 1\n// Tom, age: 2" },
+        { "type": "p", "text": {
+          "uz": "Har bir `Animal` o'zining ismi va yoshini o'zi bilan \"olib yuradi\", shuning uchun `describe()` ni chaqirishda hech qanday parametrni aralashtirib yuborish xavfi yo'q. Klass va ob'ekt tushunchasi bizga ma'lumot va uni boshqaruvchi mantiqni bitta joyda, tartibli holda saqlash imkonini beradi — bu keyingi darslarda ko'radigan barcha OOP ustunlarining fundamenti hisoblanadi.",
+          "en": "Each `Animal` carries its own name and age along with it, so there's no risk of mixing up parameters when calling `describe()`. Classes and objects let us keep data and the logic that manages it together, in one organized place — this is the foundation for every OOP pillar we'll cover in the coming lessons."
+        }}
+      ],
+      "keyTerms": [
+        { "term": { "uz": "Klass (class)", "en": "Class" }, "definition": { "uz": "Qandaydir turdagi narsalarning umumiy maydonlari va metodlarini belgilaydigan andoza (blueprint).", "en": "A blueprint that defines the common fields and methods of a kind of thing." } },
+        { "term": { "uz": "Ob'ekt (object)", "en": "Object" }, "definition": { "uz": "Klass asosida yaratilgan aniq, xotirada mavjud nusxa (instance).", "en": "A concrete instance created from a class, existing in memory at runtime." } },
+        { "term": { "uz": "Maydon (field)", "en": "Field" }, "definition": { "uz": "Ob'ektning holatini (state) saqlaydigan o'zgaruvchi.", "en": "A variable that holds part of an object's state." } },
+        { "term": { "uz": "Konstruktor (constructor)", "en": "Constructor" }, "definition": { "uz": "Yangi ob'ekt yaratilganda avtomatik chaqiriladigan, boshlang'ich qiymatlarni o'rnatuvchi maxsus metod.", "en": "A special method that runs automatically when a new object is created, setting up its initial values." } },
+        { "term": { "uz": "this (yoki self)", "en": "this (or self)" }, "definition": { "uz": "Metod ichidan \"aynan shu ob'ektning o'ziga\" murojaat qilish uchun ishlatiladigan kalit so'z.", "en": "A keyword used inside a method to refer to the current object itself." } }
+      ],
+      "exercises": [
+        { "prompt": { "uz": "`Book` nomli klass yozing: `title`, `author` va `pages` maydonlari, hamda ularni chop etadigan `describe()` metodi bo'lsin. Keyin shu klassdan ikkita kitob ob'ekti yarating.", "en": "Write a `Book` class with `title`, `author`, and `pages` fields, plus a `describe()` method that prints them. Then create two book objects from it." }, "hint": { "uz": "`Animal` klassidagi konstruktor va `describe()` metodi tuzilishiga qarang.", "en": "Look at the structure of the `Animal` class's constructor and `describe()` method." } },
+        { "prompt": { "uz": "Ushbu darsning boshidagi \"muammo\" kod bo'lagini eslang (`rexName`, `rexAge`, ...). Uni `Student` klassiga (`name`, `grade` maydonlari bilan) qanday qilib qayta yozgan bo'lardingiz? Ikki-uch qatorlik pseudokod yozing.", "en": "Recall the \"problem\" code snippet at the start of this lesson (`rexName`, `rexAge`, ...). How would you rewrite it as a `Student` class (with `name` and `grade` fields)? Write two or three lines of pseudocode." } },
+        { "prompt": { "uz": "O'z so'zlaringiz bilan tushuntiring: nega bitta klassdan bir nechta mustaqil ob'ekt yaratish mumkinligi foydali?", "en": "In your own words, explain why being able to create several independent objects from a single class is useful." }, "hint": { "uz": "Cookie cutter analogiyasini eslang.", "en": "Recall the cookie cutter analogy." } }
+      ],
+      "quiz": [
+        {
+          "q": { "uz": "Klass va ob'ekt o'rtasidagi asosiy farq nima?", "en": "What is the main difference between a class and an object?" },
+          "options": [
+            { "uz": "Klass — andoza (blueprint), ob'ekt — shu andoza asosida yaratilgan aniq nusxa", "en": "A class is a blueprint; an object is a concrete instance built from it" },
+            { "uz": "Ular bir xil narsa, faqat nomi boshqacha", "en": "They are the same thing, just named differently" },
+            { "uz": "Ob'ekt har doim klassdan oldin yaratiladi", "en": "An object is always created before its class" },
+            { "uz": "Klass faqat metodlardan iborat bo'ladi, maydonlarga ega bo'lmaydi", "en": "A class only contains methods and never has fields" }
+          ],
+          "correct": 0,
+          "explanation": { "uz": "Klass — faqat ta'rif (xotirada joy egallamaydi), ob'ekt esa shu ta'rif asosida yaratilgan, xotirada haqiqiy joy egallaydigan aniq nusxa.", "en": "A class is only a definition (it takes no memory by itself); an object is a concrete instance built from it that occupies real memory at runtime." }
+        },
+        {
+          "q": { "uz": "Konstruktor (constructor) nima uchun ishlatiladi?", "en": "What is a constructor used for?" },
+          "options": [
+            { "uz": "Klassni butunlay o'chirish uchun", "en": "To completely delete a class" },
+            { "uz": "Yangi ob'ekt yaratilganda uning boshlang'ich holatini (maydonlarini) o'rnatish uchun", "en": "To set up a new object's initial state (its fields) when it is created" },
+            { "uz": "Faqat konsolga matn chiqarish uchun", "en": "Only to print text to the console" },
+            { "uz": "Ikki klassni bir-biriga bog'lash uchun", "en": "To link two classes together" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "Konstruktor `new` bilan ob'ekt yaratilgan zahoti avtomatik chaqiriladi va odatda parametr sifatida kelgan qiymatlarni maydonlarga yozadi.", "en": "The constructor runs automatically the moment an object is created via `new`, typically writing incoming parameter values into the object's fields." }
+        },
+        {
+          "q": { "uz": "Bitta Animal klassidan nechta ob'ekt yaratish mumkin?", "en": "How many objects can be created from a single Animal class?" },
+          "options": [
+            { "uz": "Faqat bitta", "en": "Only one" },
+            { "uz": "Aniq ikkita", "en": "Exactly two" },
+            { "uz": "Cheksiz ko'p, har biri o'z holatiga ega bo'lgan holda", "en": "Endlessly many, each with its own independent state" },
+            { "uz": "Klassdan ob'ekt umuman yaratib bo'lmaydi", "en": "Objects can never be created from a class" }
+          ],
+          "correct": 2,
+          "explanation": { "uz": "Klass faqat andoza bo'lgani uchun, undan `new` orqali xohlagancha ob'ekt yaratish mumkin, va har birining maydonlari mustaqil bo'ladi.", "en": "Since a class is only a template, you can create as many objects from it as you like via `new`, and each one's fields are independent." }
+        },
+        {
+          "q": { "uz": "Darsning boshidagi \"muammo\" misolida (`rexName`, `rexAge`, `milkName`, `milkAge`) asosiy kamchilik nima edi?", "en": "In the lesson's opening \"problem\" example (`rexName`, `rexAge`, `milkName`, `milkAge`), what was the core weakness?" },
+          "options": [
+            { "uz": "Kod juda tez ishlar edi", "en": "The code would run too fast" },
+            { "uz": "Har bir hayvon uchun ma'lumotlar bog'lanmagan bo'lib, ularni aralashtirib yuborish (masalan, parametr tartibini xato yozish) oson edi", "en": "Data for each animal was disconnected, making it easy to mix things up (e.g. swap parameter order)" },
+            { "uz": "Funksiyalar umuman ishlamas edi", "en": "The functions wouldn't work at all" },
+            { "uz": "O'zgaruvchilar soni juda kam edi", "en": "There weren't enough variables" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "Ismi va yoshi alohida, bog'lanmagan o'zgaruvchilar sifatida saqlangani uchun, ularni to'g'ri juftlikda ishlatish faqat dasturchining ehtiyotkorligiga bog'liq edi — bu esa xatolarga ochiq eshik qoldiradi.", "en": "Because name and age were stored as separate, disconnected variables, using them in the right pairing depended entirely on the developer's care — leaving the door open to bugs." }
+        }
+      ]
+    },
+
+    {
+      "id": "oop-02-encapsulation",
+      "title": { "uz": "Inkapsulyatsiya", "en": "Encapsulation" },
+      "summary": {
+        "uz": "Ob'ektning ichki holatini qanday himoya qilish va tashqi kodni ichki o'zgarishlardan qanday izolyatsiya qilishni o'rganamiz.",
+        "en": "We learn how to protect an object's internal state and isolate outside code from internal changes."
+      },
+      "blocks": [
+        { "type": "p", "text": {
+          "uz": "**Inkapsulyatsiya (encapsulation)** — bu ob'ektning ichki holatini (maydonlarini) tashqi dunyodan yashirish va unga faqat nazorat qilingan metodlar orqali murojaat qilishga ruxsat berish tamoyili. So'z lotincha \"capsula\" — \"kichik quti\" so'zidan kelib chiqqan: ma'lumotni \"quti ichiga\" solib, uni tashqi, nazoratsiz o'zgartirishlardan himoya qilamiz.",
+          "en": "**Encapsulation** is the principle of hiding an object's internal state (its fields) from the outside world and allowing access to it only through controlled methods. The word comes from Latin \"capsula\" (\"small box\"): we put data \"inside a box\" to protect it from uncontrolled outside changes."
+        }},
+        { "type": "h3", "text": { "uz": "Muammo: inkapsulyatsiyasiz kod", "en": "The problem: code without encapsulation" } },
+        { "type": "p", "text": {
+          "uz": "Oldingi darsdagi `Animal` klassini eslang — `age` maydoni hech qanday himoyasiz, tashqaridan to'g'ridan-to'g'ri o'zgartirilishi mumkin edi:",
+          "en": "Recall the `Animal` class from the previous lesson — its `age` field had no protection and could be changed directly from outside:"
+        }},
+        { "type": "code", "code": "a1 = new Animal(\"Rex\", 3)\na1.age = -50          // no error at all, yet completely nonsensical!\na1.name = \"\"          // an empty name is allowed too" },
+        { "type": "p", "text": {
+          "uz": "Muammo shundaki, hech narsa `age` manfiy bo'lishining oldini olmaydi. Katta loyihada bunday \"himoyasiz\" maydonlar ko'plab mantiqsiz holatlarga va topish qiyin bo'lgan xatoliklarga olib keladi — bugun `a1.age = -50` yozgan dasturchi ertaga esa `a1.age = \"uch\"` (satr!) yozib qo'yishi ham mumkin.",
+          "en": "The problem is that nothing prevents `age` from becoming negative. In a large project, such \"unprotected\" fields lead to many invalid states and bugs that are hard to track down — today a developer writes `a1.age = -50`, tomorrow someone might write `a1.age = \"three\"` (a string!)."
+        }},
+        { "type": "h3", "text": { "uz": "Yechim: maydonlarni yashirish (private)", "en": "The solution: hiding fields (private)" } },
+        { "type": "p", "text": {
+          "uz": "Inkapsulyatsiya g'oyasi — maydonlarni **private** (shaxsiy) deb belgilash va ularga faqat maxsus **getter** (o'qish) va **setter** (yozish) metodlari orqali murojaat qilishga ruxsat berishdir. Setter ichida esa biz tekshiruv (validatsiya) mantig'ini joylashtiramiz:",
+          "en": "Encapsulation means marking fields as **private** and only allowing access through dedicated **getter** (read) and **setter** (write) methods. Inside the setter, we place validation logic:"
+        }},
+        { "type": "code", "code": "class Animal:\n    private name\n    private age\n\n    constructor(name, age):\n        this.setName(name)\n        this.setAge(age)\n\n    // getter — a safe way to read the value\n    method getAge():\n        return this.age\n\n    // setter — validates before writing the value\n    method setAge(newAge):\n        if newAge < 0:\n            print(\"Error: age cannot be negative\")\n            return\n        this.age = newAge\n\n    method setName(newName):\n        if newName is empty:\n            print(\"Error: name cannot be empty\")\n            return\n        this.name = newName" },
+        { "type": "p", "text": {
+          "uz": "Endi tashqaridan `a1.age = -50` deb to'g'ridan-to'g'ri yozish mumkin emas (chunki maydon `private`) — faqat `a1.setAge(-50)` chaqirish mumkin, va bu chaqiruv ichkarida tekshiriladi hamda rad etiladi. `age` maydoni endi hech qachon mantiqsiz qiymatga ega bo'la olmaydi — bu **invariant** (doim bajarilishi shart bo'lgan qoida) ni saqlab qolishning aynan o'zi.",
+          "en": "Now writing `a1.age = -50` directly from outside is not possible (since the field is `private`) — only `a1.setAge(-50)` can be called, and that call is validated and rejected internally. The `age` field can now never hold an invalid value — this is exactly how you preserve an **invariant** (a rule that must always hold)."
+        }},
+        { "type": "h3", "text": { "uz": "Kirish darajalari (access modifiers)", "en": "Access modifiers" } },
+        { "type": "table", "headers": { "uz": ["Modifikator", "Kim murojaat qila oladi"], "en": ["Modifier", "Who can access it"] }, "rows": [
+          { "uz": ["`public`", "Istalgan joydan — klassdan tashqarida ham"], "en": ["`public`", "Anyone — even from outside the class"] },
+          { "uz": ["`protected`", "Shu klass va undan meros olgan klasslardan"], "en": ["`protected`", "The class itself and classes that inherit from it"] },
+          { "uz": ["`private`", "Faqat aynan shu klass ichidan"], "en": ["`private`", "Only from within that exact class"] }
+        ]},
+        { "type": "callout", "variant": "tip", "title": { "uz": "Nega bu muhim?", "en": "Why does this matter?" }, "text": {
+          "uz": "Inkapsulyatsiya bizga ikkita katta foyda beradi: (1) *ma'lumotni himoya qilish* — noto'g'ri qiymatlar ob'ekt holatiga kira olmaydi; (2) *ichki tuzilishni yashirish* — klass ichidagi amalga oshirishni (implementation) keyinchalik o'zgartirsak ham, tashqi kod (getter/setter chaqiruvlari) buzilmaydi. Bu — \"black box\" (qora quti) tamoyili: foydalanuvchi nima ekanini biladi, lekin qanday ekanini bilishi shart emas.",
+          "en": "Encapsulation gives us two big benefits: (1) *data protection* — invalid values can never enter an object's state; and (2) *hiding internal structure* — we can later change how a class works internally without breaking outside code that only calls its getters/setters. This is the \"black box\" principle: a user knows what something does but doesn't need to know how it does it."
+        }},
+        { "type": "h4", "text": { "uz": "Chuqurroq misol: implementatsiyani almashtirish", "en": "A deeper example: swapping the implementation" } },
+        { "type": "p", "text": {
+          "uz": "Faraz qilaylik, loyiha talabi o'zgardi: endi biz yoshni emas, balki tug'ilgan yilni saqlashimiz kerak (masalan, yosh vaqt o'tishi bilan avtomatik yangilanib turishi uchun). Inkapsulyatsiya tufayli buni **faqat klass ichida** o'zgartiramiz — tashqi kod (`a1.getAge()` chaqiruvchilar) hech narsani sezmaydi:",
+          "en": "Suppose a requirement changes: instead of storing age directly, we now need to store the birth year (so age updates automatically as time passes). Thanks to encapsulation, we change this **only inside the class** — outside code (callers of `a1.getAge()`) notices nothing at all:"
+        }},
+        { "type": "code", "code": "class Animal:\n    private name\n    private birthYear     // internal representation changed!\n\n    constructor(name, birthYear):\n        this.setName(name)\n        this.birthYear = birthYear\n\n    // public contract stays exactly the same: getAge()\n    method getAge():\n        return currentYear() - this.birthYear\n\n    method setName(newName):\n        if newName is empty:\n            print(\"Error: name cannot be empty\")\n            return\n        this.name = newName\n\n// Outside code doesn't change at all:\na1 = new Animal(\"Rex\", 2022)\nprint(a1.getAge())   // still works, computed on the fly" },
+        { "type": "p", "text": {
+          "uz": "Agar `age` maydoni boshida `public` bo'lganida, uni `birthYear`ga almashtirish loyihadagi **har bir** `a1.age` ishlatilgan joyni topib tuzatishni talab qilardi. `getAge()` kabi metod ortidagi ichki mantiq yashiringani tufayli, biz implementatsiyani xavfsiz ravishda o'zgartira olamiz — bu inkapsulyatsiyaning eng amaliy foydasi.",
+          "en": "If `age` had been `public` from the start, swapping it for `birthYear` would have required finding and fixing **every** place in the project that used `a1.age`. Because the logic behind a method like `getAge()` is hidden, we can change the implementation safely — this is encapsulation's most practical payoff."
+        }},
+        { "type": "p", "text": {
+          "uz": "Real hayotdan misol: bank hisobingizni o'ylab ko'ring. Siz to'g'ridan-to'g'ri bankning ma'lumotlar bazasidagi balans yozuvini o'zgartira olmaysiz. Buning o'rniga siz faqat \"pul qo'yish\" yoki \"pul yechish\" kabi nazorat qilingan amallardan foydalanasiz — va bank bu amallar ichida tekshiruvlar (masalan, \"yetarli mablag' bormi?\") o'tkazadi. Bu — inkapsulyatsiyaning aynan o'zi.",
+          "en": "A real-world example: think of your bank account. You can't directly edit the balance field in the bank's database. Instead, you only use controlled operations like \"deposit\" or \"withdraw\" — and the bank runs checks inside those operations (e.g., \"is there enough balance?\"). That is encapsulation in action."
+        }}
+      ],
+      "keyTerms": [
+        { "term": { "uz": "Inkapsulyatsiya (encapsulation)", "en": "Encapsulation" }, "definition": { "uz": "Ob'ektning ichki holatini yashirib, unga faqat nazorat qilingan metodlar orqali murojaat qildirish tamoyili.", "en": "The principle of hiding an object's internal state and exposing access to it only through controlled methods." } },
+        { "term": { "uz": "private", "en": "private" }, "definition": { "uz": "Maydon yoki metodga faqat o'sha klass ichidan murojaat qilish mumkinligini bildiruvchi kirish darajasi.", "en": "An access level meaning a field or method can only be accessed from within its own class." } },
+        { "term": { "uz": "Getter", "en": "Getter" }, "definition": { "uz": "Private maydonning qiymatini xavfsiz tarzda qaytaruvchi metod.", "en": "A method that safely returns the value of a private field." } },
+        { "term": { "uz": "Setter", "en": "Setter" }, "definition": { "uz": "Yangi qiymatni maydonga yozishdan oldin uni tekshiruvchi (validatsiya qiluvchi) metod.", "en": "A method that validates a new value before writing it into a field." } },
+        { "term": { "uz": "Invariant", "en": "Invariant" }, "definition": { "uz": "Ob'ekt holatida har doim to'g'ri bo'lishi shart bo'lgan qoida (masalan, \"yosh manfiy bo'lmasligi kerak\").", "en": "A rule about an object's state that must always hold true (e.g. \"age can never be negative\")." } }
+      ],
+      "exercises": [
+        { "prompt": { "uz": "`setName` metodiga qo'shimcha tekshiruv qo'shing: ism tarkibida raqamlar bo'lishiga yo'l qo'ymang.", "en": "Add extra validation to `setName`: reject names that contain digits." }, "hint": { "uz": "`setAge` dagi kabi, shart bajarilmasa xato chiqarib, `return` qiling.", "en": "Like in `setAge`, print an error and `return` early when the check fails." } },
+        { "prompt": { "uz": "`BankAccount` klassini yozing: `private balance` maydoni, `deposit(amount)` va `withdraw(amount)` metodlari bo'lsin. `withdraw` balансdan ko'p summani yechishga urinishni rad etsin.", "en": "Write a `BankAccount` class with a `private balance` field, and `deposit(amount)` / `withdraw(amount)` methods. `withdraw` should reject attempts to take out more than the current balance." }, "hint": { "uz": "Setter mantig'iga o'xshab, `withdraw` ichida `if amount > this.balance` shartini tekshiring.", "en": "Similar to setter logic, check `if amount > this.balance` inside `withdraw`." } },
+        { "prompt": { "uz": "O'z so'zlaringiz bilan tushuntiring: agar barcha maydonlar `public` bo'lganida, jamoada 10 ta dasturchi bitta katta loyiha ustida ishlaganda qanday muammolar kelib chiqishi mumkin?", "en": "In your own words, explain what problems could arise if all fields were `public` while 10 developers worked together on one large project." } }
+      ],
+      "quiz": [
+        {
+          "q": { "uz": "Inkapsulyatsiyaning asosiy maqsadi nima?", "en": "What is the main purpose of encapsulation?" },
+          "options": [
+            { "uz": "Kodni tezroq ishlatish", "en": "To make code run faster" },
+            { "uz": "Ob'ektning ichki holatini yashirish va unga faqat nazorat qilingan metodlar orqali murojaat qildirish", "en": "To hide an object's internal state and allow access only through controlled methods" },
+            { "uz": "Klasslar sonini kamaytirish", "en": "To reduce the number of classes" },
+            { "uz": "Dasturni bir necha tilga tarjima qilish", "en": "To translate the program into multiple languages" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "Inkapsulyatsiya ma'lumotni himoya qilish va ichki tuzilishni tashqi kod tafsilotlaridan yashirish uchun ishlatiladi — bu \"black box\" tamoyili.", "en": "Encapsulation is used to protect data and hide internal structure from outside code's details — the \"black box\" principle." }
+        },
+        {
+          "q": { "uz": "Quyidagi modifikatorlardan qaysi biri maydonni faqat o'sha klass ichidan foydalanishga ruxsat beradi?", "en": "Which of the following modifiers allows a field to be accessed only from within its own class?" },
+          "options": [
+            { "uz": "public", "en": "public" },
+            { "uz": "protected", "en": "protected" },
+            { "uz": "private", "en": "private" },
+            { "uz": "static", "en": "static" }
+          ],
+          "correct": 2,
+          "explanation": { "uz": "`private` maydonga faqat o'sha klassning o'zi ichidan murojaat qilish mumkin; `protected` esa bola klasslarga ham ruxsat beradi.", "en": "A `private` field can only be accessed from within that exact class; `protected` additionally allows subclasses." }
+        },
+        {
+          "q": { "uz": "Setter metodining odatiy vazifasi nima?", "en": "What is the typical role of a setter method?" },
+          "options": [
+            { "uz": "Ob'ektni butunlay o'chirish", "en": "To completely delete the object" },
+            { "uz": "Yangi qiymatni yozishdan oldin uni tekshirish (validatsiya) va keyin maydonga yozish", "en": "To validate a new value before writing it into the field" },
+            { "uz": "Faqat konsolga chop etish", "en": "Only to print to the console" },
+            { "uz": "Klassni boshqa klassdan meros qildirish", "en": "To make a class inherit from another class" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "Setter maydonga yozishdan oldin qiymatni tekshiradi, va faqat u to'g'ri bo'lsa maydonni yangilaydi — shu tariqa invariantlar saqlanadi.", "en": "A setter validates a value before writing it into a field, updating it only when valid — this is how invariants are preserved." }
+        },
+        {
+          "q": { "uz": "`age` o'rniga ichkarida `birthYear` saqlashga o'tilgan misolda, tashqi kod (`a1.getAge()` chaqiruvchilar) nima uchun buzilmadi?", "en": "In the example where internal storage switched from `age` to `birthYear`, why didn't outside code (callers of `a1.getAge()`) break?" },
+          "options": [
+            { "uz": "Chunki `getAge()` ning ochiq (public) imzosi o'zgarmadi, faqat ichki hisoblash mantig'i o'zgardi", "en": "Because `getAge()`'s public signature didn't change, only its internal computation logic did" },
+            { "uz": "Chunki tashqi kod ham avtomatik yangilanadi", "en": "Because outside code updates itself automatically" },
+            { "uz": "Chunki `birthYear` va `age` aslida bir xil maydon nomi", "en": "Because `birthYear` and `age` are actually the same field name" },
+            { "uz": "Bunday holatda tashqi kod har doim buziladi", "en": "In such a case, outside code always breaks" }
+          ],
+          "correct": 0,
+          "explanation": { "uz": "Inkapsulyatsiya tufayli tashqi kod faqat `getAge()` metodining natijasiga tayanadi, uning ichida qanday hisoblanishiga emas — shuning uchun ichki implementatsiyani xavfsiz o'zgartirish mumkin.", "en": "Thanks to encapsulation, outside code relies only on `getAge()`'s result, not on how it's computed internally — so the internal implementation can be changed safely." }
+        }
+      ]
+    },
+
+    {
+      "id": "oop-03-inheritance",
+      "title": { "uz": "Meros (Inheritance)", "en": "Inheritance" },
+      "summary": {
+        "uz": "Klasslar orasida umumiy kodni qanday qilib takrorlamasdan ulashishni, hamda meros munosabatini to'g'ri qurishni o'rganamiz.",
+        "en": "We learn how classes can share common code without duplication, and how to build inheritance relationships correctly."
+      },
+      "blocks": [
+        { "type": "p", "text": {
+          "uz": "**Meros (inheritance)** — bu bir klass (bola, subclass) boshqa bir klassning (ota-klass, superclass) maydonlari va metodlarini \"meros qilib olishi\" va ularning ustiga o'zining qo'shimcha xususiyatlarini qo'shishi mumkin bo'lgan mexanizm. Bu OOP ning eng kuchli vositalaridan biri — u kodni takrorlamaslikka (**DRY** — \"Don't Repeat Yourself\") yordam beradi.",
+          "en": "**Inheritance** is a mechanism that lets one class (a child, or subclass) \"inherit\" the fields and methods of another class (a parent, or superclass) and add its own extra features on top. It's one of OOP's most powerful tools — it helps us avoid repeating code (**DRY** — \"Don't Repeat Yourself\")."
+        }},
+        { "type": "h3", "text": { "uz": "Muammo: takrorlanuvchi kod", "en": "The problem: duplicated code" } },
+        { "type": "p", "text": {
+          "uz": "Faraz qilaylik, bizga `Dog` va `Cat` klasslari kerak. Meros tushunchasisiz biz shunday yozgan bo'lardik:",
+          "en": "Suppose we need `Dog` and `Cat` classes. Without inheritance, we might write:"
+        }},
+        { "type": "code", "code": "class Dog:\n    private name\n    private age\n    method makeSound(): print(this.name + \": Woof!\")\n    method describe(): print(this.name + \", age: \" + this.age)\n    method fetch(): print(this.name + \" runs after the ball\")\n\nclass Cat:\n    private name\n    private age\n    method makeSound(): print(this.name + \": Meow!\")\n    method describe(): print(this.name + \", age: \" + this.age)\n    method scratch(): print(this.name + \" sharpens its claws\")" },
+        { "type": "p", "text": {
+          "uz": "`name`, `age` va `describe()` ikkala klassda ham aynan bir xil takrorlangan — bu kodni saqlashni qiyinlashtiradi: agar `describe()` mantig'ini o'zgartirish kerak bo'lsa, buni ikkala joyda ham qilishga to'g'ri keladi (va uchinchi hayvon qo'shilganda — uchinchi joyda ham).",
+          "en": "`name`, `age`, and `describe()` are duplicated identically in both classes — this makes maintenance hard: if we need to change the logic in `describe()`, we'd have to change it in both places (and a third place once a third animal is added)."
+        }},
+        { "type": "h3", "text": { "uz": "Yechim: umumiy ota-klass yaratish", "en": "The solution: a shared parent class" } },
+        { "type": "p", "text": {
+          "uz": "Bu takrorlanishning oldini olish uchun umumiy qismni `Animal` ota-klassiga chiqaramiz, `Dog` va `Cat` esa undan meros oladi. E'tibor bering, `name`/`age` endi `protected` — bu bola klasslarga ularga to'g'ridan-to'g'ri (`this.name` orqali) murojaat qilish imkonini beradi, `private` bo'lganida esa faqat `Animal`ning o'zi kira olardi:",
+          "en": "To avoid this duplication, we move the shared part into an `Animal` parent class, and `Dog` and `Cat` inherit from it. Notice `name`/`age` are now `protected` — this lets child classes access them directly (via `this.name`), whereas `private` would only allow `Animal` itself to reach them:"
+        }},
+        { "type": "code", "code": "class Animal:\n    protected name\n    protected age\n\n    constructor(name, age):\n        this.name = name\n        this.age = age\n\n    method makeSound():\n        print(this.name + \" made a sound\")\n\n    method describe():\n        print(this.name + \", age: \" + this.age)\n\nclass Dog extends Animal:\n    constructor(name, age):\n        super(name, age)     // calls the parent class's constructor\n\n    method fetch():\n        print(this.name + \" runs after the ball\")\n\nclass Cat extends Animal:\n    constructor(name, age):\n        super(name, age)\n\n    method scratch():\n        print(this.name + \" sharpens its claws\")" },
+        { "type": "p", "text": {
+          "uz": "`extends` kalit so'zi \"`Dog` klassi `Animal`dan meros oladi\" degan ma'noni bildiradi. `super(...)` chaqiruvi esa ota-klass konstruktorini ishga tushirib, `name` va `age` maydonlarini o'rnatadi. Endi `Dog` va `Cat` avtomatik ravishda `describe()` va `makeSound()` metodlariga ega — ularni qayta yozishning hojati yo'q!",
+          "en": "The keyword `extends` means \"the `Dog` class inherits from `Animal`.\" The call `super(...)` invokes the parent's constructor, setting up the `name` and `age` fields. Now `Dog` and `Cat` automatically have `describe()` and `makeSound()` — no need to rewrite them!"
+        }},
+        { "type": "code", "code": "d = new Dog(\"Rex\", 2)\nd.describe()   // Rex, age: 2   (inherited from Animal)\nd.fetch()      // Rex runs after the ball   (specific to Dog)" },
+        { "type": "h3", "text": { "uz": "\"is-a\" munosabati", "en": "The \"is-a\" relationship" } },
+        { "type": "p", "text": {
+          "uz": "Meros faqat kod ko'chirilishini emas, balki mantiqiy munosabatni ham ifodalaydi: \"**Dog — bu Animal**\" (\"is-a\" munosabati). Agar ikki klass orasida bunday mantiqiy munosabat bo'lmasa (masalan, \"Car\" klassi \"Animal\"dan meros olmasligi kerak), meros ishlatilmasligi kerak — bu OOP dizaynidagi keng tarqalgan xatolardan biri.",
+          "en": "Inheritance doesn't just copy code — it expresses a logical relationship: \"**a Dog is an Animal**\" (an \"is-a\" relationship). If there's no such logical relationship between two classes (for example, a \"Car\" class shouldn't inherit from \"Animal\"), inheritance shouldn't be used — misusing it this way is a common OOP design mistake."
+        }},
+        { "type": "callout", "variant": "note", "text": {
+          "uz": "Ko'p tillarda (Java, C# kabi) bitta klass faqat bitta ota-klassdan meros olishi mumkin (yagona meros — single inheritance), lekin bir nechta interfeysni amalga oshirishi mumkin. Ba'zi tillar (masalan, Python, C++) esa ko'p meros (multiple inheritance)ni qo'llab-quvvatlaydi, biroq bu ko'pincha murakkablikni oshiradi va ehtiyotkorlik talab qiladi.",
+          "en": "In many languages (like Java or C#), a class can only inherit from one parent class (single inheritance), though it can implement multiple interfaces. Some languages (like Python or C++) support multiple inheritance, but this often adds complexity and requires care."
+        }},
+        { "type": "h4", "text": { "uz": "Chuqurroq misol: ko'p bosqichli meros", "en": "A deeper example: multi-level inheritance" } },
+        { "type": "p", "text": {
+          "uz": "Meros zanjiri bir necha bosqichdan iborat bo'lishi mumkin. `Puppy` (kuchukcha) `Dog`dan meros olsin, `Dog` esa `Animal`dan meros oladi — natijada `Puppy` ikkala ota-bobosining ham xususiyatlariga ega bo'ladi:",
+          "en": "An inheritance chain can span several levels. Let `Puppy` inherit from `Dog`, which in turn inherits from `Animal` — as a result, `Puppy` gains the features of both its ancestors:"
+        }},
+        { "type": "code", "code": "class Puppy extends Dog:\n    constructor(name, age):\n        super(name, age)      // calls Dog's constructor, which calls Animal's\n\n    method makeSound():        // overrides Dog's version too\n        print(this.name + \": Yip!\")\n\np = new Puppy(\"Bella\", 0)\np.describe()    // Bella, age: 0        (from Animal)\np.fetch()       // Bella runs after the ball   (from Dog)\np.makeSound()   // Bella: Yip!          (Puppy's own version)" },
+        { "type": "h4", "text": { "uz": "Qachon meros ishlatmaslik kerak", "en": "When NOT to use inheritance" } },
+        { "type": "p", "text": {
+          "uz": "Faqat `describe()` metodini \"bepul\" olish uchun mantiqan bog'liq bo'lmagan klasslarni bir-biridan meros qildirish — keng tarqalgan xato. Masalan, `Robot` klassi harakatlanish va gapirish imkoniga ega bo'lgani uchun uni `Animal`dan meros qildirish vasvasasi tug'ilishi mumkin, lekin \"Robot — bu Animal\" degan tasdiq **mantiqan noto'g'ri**:",
+          "en": "Inheriting from a class purely to get a method like `describe()` \"for free,\" when there's no real logical relationship, is a common mistake. For example, since a `Robot` can move and speak, one might be tempted to make it inherit from `Animal` — but the claim \"a Robot is an Animal\" is **logically wrong**:"
+        }},
+        { "type": "code", "code": "// Bad: no real is-a relationship, just borrowing behavior\nclass Robot extends Animal:\n    method makeSound(): print(this.name + \": beep-boop\")\n\n// Better: give Robot its own class, and reuse behavior via composition\n// (a \"has-a\" relationship) instead of a false \"is-a\"\nclass Robot:\n    private speaker: SoundEmitter     // Robot HAS-A SoundEmitter, isn't an Animal\n    method makeSound(): this.speaker.emit(\"beep-boop\")" },
+        { "type": "p", "text": {
+          "uz": "Bunday holatlarda **composition** (\"has-a\" munosabati — masalan, \"Robot ovoz chiqaruvchi qismga ega\") ko'pincha to'g'riroq yechim bo'ladi, chunki u yolg'on \"is-a\" munosabatini yaratmaydi.",
+          "en": "In such cases, **composition** (a \"has-a\" relationship — e.g. \"a Robot has a sound-emitting part\") is often the correct fix, since it avoids creating a false \"is-a\" relationship."
+        }}
+      ],
+      "keyTerms": [
+        { "term": { "uz": "Meros (inheritance)", "en": "Inheritance" }, "definition": { "uz": "Bir klassning boshqa klassning maydon va metodlarini o'ziniki qilib olishi mexanizmi.", "en": "A mechanism where one class acquires the fields and methods of another." } },
+        { "term": { "uz": "Ota-klass / bola-klass", "en": "Parent class / child class" }, "definition": { "uz": "Ota-klass (superclass) — meros beruvchi klass; bola-klass (subclass) — meros oluvchi klass.", "en": "The parent (superclass) is the class being inherited from; the child (subclass) is the one inheriting." } },
+        { "term": { "uz": "extends", "en": "extends" }, "definition": { "uz": "Bir klassning boshqasidan meros olishini bildiruvchi kalit so'z.", "en": "The keyword declaring that one class inherits from another." } },
+        { "term": { "uz": "super", "en": "super" }, "definition": { "uz": "Bola klass ichidan ota-klassning konstruktori yoki metodiga murojaat qilish uchun ishlatiladigan kalit so'z.", "en": "A keyword used inside a child class to call the parent class's constructor or methods." } },
+        { "term": { "uz": "\"is-a\" munosabati", "en": "\"is-a\" relationship" }, "definition": { "uz": "Meros qo'llash uchun asos bo'ladigan mantiqiy munosabat, masalan \"Dog — bu Animal\".", "en": "The logical relationship justifying inheritance, e.g. \"a Dog is an Animal\"." } },
+        { "term": { "uz": "Composition (\"has-a\")", "en": "Composition (\"has-a\")" }, "definition": { "uz": "Meros o'rniga bir ob'ektni boshqasining ichiga qo'shish orqali xatti-harakatni qayta ishlatish usuli.", "en": "An alternative to inheritance where behavior is reused by holding another object inside, rather than inheriting from it." } }
+      ],
+      "exercises": [
+        { "prompt": { "uz": "`Animal`dan meros oluvchi `Bird` klassini yarating, unga `fly()` metodini qo'shing.", "en": "Create a `Bird` class that inherits from `Animal`, adding a `fly()` method." }, "hint": { "uz": "`Dog extends Animal` naqshiga qarang: konstruktorda `super(name, age)` chaqiring.", "en": "Follow the `Dog extends Animal` pattern: call `super(name, age)` in the constructor." } },
+        { "prompt": { "uz": "`Dog`dan meros oluvchi `Puppy` klassini yozing, unda `makeSound()` metodini \"Yip!\" chiqaradigan qilib qayta belgilang (override).", "en": "Write a `Puppy` class inheriting from `Dog`, overriding `makeSound()` to print \"Yip!\"." } },
+        { "prompt": { "uz": "Quyidagi juftliklar uchun \"is-a\" yoki \"has-a\" munosabati to'g'riroq ekanini aniqlang: (a) Car va Engine, (b) Car va Vehicle.", "en": "Determine whether \"is-a\" or \"has-a\" is the correct relationship for each pair: (a) Car and Engine, (b) Car and Vehicle." }, "hint": { "uz": "\"X — bu Y\" deb gapirib ko'ring: mantiqan to'g'ri chiqsa — is-a, aks holda has-a.", "en": "Try saying \"X is a Y\": if it sounds logically correct, it's is-a; otherwise it's has-a." } }
+      ],
+      "quiz": [
+        {
+          "q": { "uz": "Meros (inheritance) qanday muammoni hal qiladi?", "en": "What problem does inheritance solve?" },
+          "options": [
+            { "uz": "Dasturni tezroq ishga tushirish", "en": "Making the program start faster" },
+            { "uz": "O'xshash klasslar orasidagi kod takrorlanishini yo'qotish", "en": "Eliminating duplicated code between similar classes" },
+            { "uz": "Xotira sarfini butunlay yo'qotish", "en": "Completely eliminating memory usage" },
+            { "uz": "Klasslarni private qilish", "en": "Making classes private" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "Meros umumiy maydon va metodlarni bitta ota-klassga chiqarishga imkon berib, bola klasslarda ularni qayta yozish shart emasligini ta'minlaydi.", "en": "Inheritance lets shared fields and methods live in one parent class, so child classes don't need to rewrite them." }
+        },
+        {
+          "q": { "uz": "super(...) chaqiruvi odatda nima uchun ishlatiladi?", "en": "What is the super(...) call typically used for?" },
+          "options": [
+            { "uz": "Ota-klassning konstruktorini yoki metodini chaqirish uchun", "en": "To call the parent class's constructor or method" },
+            { "uz": "Klassni butunlay o'chirish uchun", "en": "To completely delete the class" },
+            { "uz": "Yangi interfeys yaratish uchun", "en": "To create a new interface" },
+            { "uz": "Faqat statik metodlarni chaqirish uchun", "en": "Only to call static methods" }
+          ],
+          "correct": 0,
+          "explanation": { "uz": "`super(...)` bola klass ichidan ota-klassning konstruktori yoki metodiga murojaat qilib, uning mantig'ini qayta ishlatish imkonini beradi.", "en": "`super(...)` lets a child class call its parent's constructor or method, reusing its logic." }
+        },
+        {
+          "q": { "uz": "\"Dog — bu Animal\" kabi munosabat qanday nomlanadi?", "en": "What is a relationship like \"a Dog is an Animal\" called?" },
+          "options": [
+            { "uz": "has-a munosabati", "en": "a has-a relationship" },
+            { "uz": "is-a munosabati", "en": "an is-a relationship" },
+            { "uz": "uses-a munosabati", "en": "a uses-a relationship" },
+            { "uz": "Bunday munosabat OOP da mavjud emas", "en": "Such a relationship doesn't exist in OOP" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "Meros mantiqan \"X — bu Y\" munosabatini ifodalaydi; agar bu jumla mantiqsiz bo'lsa, meros noto'g'ri ishlatilgan bo'ladi.", "en": "Inheritance logically expresses \"X is a Y\"; if that sentence doesn't make sense, inheritance is being misused." }
+        },
+        {
+          "q": { "uz": "`Puppy extends Dog extends Animal` kabi ko'p bosqichli meros zanjirida, `Puppy` ob'ekti nimalarga ega bo'ladi?", "en": "In a multi-level chain like `Puppy extends Dog extends Animal`, what does a `Puppy` object have access to?" },
+          "options": [
+            { "uz": "Faqat `Puppy`ning o'zida yozilgan narsalarga", "en": "Only what is written directly in `Puppy`" },
+            { "uz": "Faqat `Dog`dan meros bo'lganlarga, `Animal`dan emas", "en": "Only what's inherited from `Dog`, not from `Animal`" },
+            { "uz": "Ham `Dog`, ham `Animal`dan meros bo'lgan hamma narsaga, `Puppy`ning o'ziga xos qo'shimchalari bilan birga", "en": "Everything inherited from both `Dog` and `Animal`, plus whatever `Puppy` adds itself" },
+            { "uz": "Hech narsaga, chunki ko'p bosqichli meros mumkin emas", "en": "Nothing, since multi-level inheritance is not possible" }
+          ],
+          "correct": 2,
+          "explanation": { "uz": "Meros zanjiri bo'ylab har bir bosqich avvalgisining hammasini oladi, shuning uchun `Puppy` `Animal`ning `describe()` sini, `Dog`ning `fetch()` sini va o'zining qo'shimcha yoki qayta yozilgan metodlarini birga ega bo'ladi.", "en": "Each level of the chain inherits everything from the one before it, so `Puppy` has `Animal`'s `describe()`, `Dog`'s `fetch()`, and any methods it adds or overrides itself." }
+        }
+      ]
+    },
+
+    {
+      "id": "oop-04-polymorphism",
+      "title": { "uz": "Polimorfizm", "en": "Polymorphism" },
+      "summary": {
+        "uz": "Bir xil metod chaqiruvi turli ob'ektlarda turlicha ishlashi mumkinligini, va bu qanday qilib shart zanjirlarini yo'qotishini o'rganamiz.",
+        "en": "We learn how the same method call can behave differently across objects, and how this eliminates chains of conditionals."
+      },
+      "blocks": [
+        { "type": "p", "text": {
+          "uz": "**Polimorfizm** (yunoncha \"poly\" — ko'p, \"morphe\" — shakl) — bir xil nomdagi metod turli klasslarda turlicha xatti-harakat ko'rsatishi mumkinligini bildiruvchi tamoyil. Boshqacha aytganda, biz bir xil \"interfeys\" (metod chaqiruvi) orqali turli ob'ektlar bilan ishlashimiz mumkin, va har bir ob'ekt o'ziga xos tarzda javob beradi.",
+          "en": "**Polymorphism** (Greek \"poly\" — many, \"morphe\" — form) is the principle that a method with the same name can behave differently across different classes. In other words, we can work with different objects through the same \"interface\" (method call), and each object responds in its own way."
+        }},
+        { "type": "h3", "text": { "uz": "Metodni qayta yozish (method overriding)", "en": "Method overriding" } },
+        { "type": "p", "text": {
+          "uz": "Oldingi darsda ko'rgan `Animal`, `Dog`, `Cat` klasslarini eslang. `makeSound()` metodi `Animal`da mavjud edi, lekin har bir hayvon o'zicha ovoz chiqaradi — `Dog` \"Woof\", `Cat` \"Meow\" deydi. Bola klasslar ota-klass metodini o'zining versiyasi bilan **almashtirishi (override qilishi)** mumkin:",
+          "en": "Recall the `Animal`, `Dog`, and `Cat` classes from the previous lesson. The `makeSound()` method existed on `Animal`, but each animal makes its own sound — `Dog` says \"Woof,\" `Cat` says \"Meow.\" Child classes can **override** a parent's method with their own version:"
+        }},
+        { "type": "code", "code": "class Animal:\n    protected name\n    constructor(name): this.name = name\n    method makeSound():\n        print(this.name + \" made a sound\")\n\nclass Dog extends Animal:\n    method makeSound():             // overrides Animal's version\n        print(this.name + \": Woof!\")\n\nclass Cat extends Animal:\n    method makeSound():             // overrides Animal's version\n        print(this.name + \": Meow!\")" },
+        { "type": "h3", "text": { "uz": "Muammo: polimorfizmsiz kod", "en": "The problem: code without polymorphism" } },
+        { "type": "p", "text": {
+          "uz": "Agar bizda \"turlarni tekshirish\" (type-checking) orqali ovoz chiqaruvchi alohida funksiya bo'lganida, u har bir yangi hayvon turi uchun o'sib boruvchi `if/elif` zanjiriga aylanardi:",
+          "en": "If instead we had a separate function that made sounds by \"type-checking\" the animal, it would grow into an ever-expanding `if/elif` chain for every new animal type:"
+        }},
+        { "type": "code", "code": "// Bad: fragile, grows with every new animal type\nfunction makeSoundFor(animal):\n    if animal.type == \"Dog\":\n        print(animal.name + \": Woof!\")\n    elif animal.type == \"Cat\":\n        print(animal.name + \": Meow!\")\n    // adding Bird means editing THIS function again\n    elif animal.type == \"Bird\":\n        print(animal.name + \": Tweet!\")\n    else:\n        print(\"Unknown animal type!\")" },
+        { "type": "p", "text": {
+          "uz": "Bu yerdagi muammo — yangi hayvon turi qo'shilganda (masalan, `Fish`), biz mavjud, sinovdan o'tgan `makeSoundFor` funksiyasini **majburan o'zgartirishimiz** kerak bo'ladi, va `else` shoxobchasini unutib qo'yish oson (bu esa jim xatolikka olib keladi). Bu funksiyani ishlatuvchi har bir joy ham potensial buzilish xavfiga ega.",
+          "en": "The problem here: when a new animal type is added (say, `Fish`), we're **forced to modify** the existing, already-tested `makeSoundFor` function, and it's easy to forget an `else` branch (leading to a silent bug). Every place that calls this function is now at risk of breaking too."
+        }},
+        { "type": "h3", "text": { "uz": "Yechim: polimorfizm bilan bitta ro'yxat", "en": "The solution: one list with polymorphism" } },
+        { "type": "p", "text": {
+          "uz": "Endi eng muhim qismi — biz turli xil ob'ektlarni **bitta umumiy tur** (`Animal`) sifatida bir ro'yxatda saqlab, ularning barchasiga bir xil `makeSound()` chaqiruvini yuborishimiz mumkin, va har biri o'zicha javob beradi:",
+          "en": "Now for the most important part — we can store different objects in one list under a **single common type** (`Animal`) and send the same `makeSound()` call to all of them, and each one responds in its own way:"
+        }},
+        { "type": "code", "code": "animals = [new Dog(\"Rex\", 2), new Cat(\"Pinky\", 1), new Dog(\"Rio\", 4)]\n\nfor each a in animals:\n    a.makeSound()\n\n// Output:\n// Rex: Woof!\n// Pinky: Meow!\n// Rio: Woof!" },
+        { "type": "p", "text": {
+          "uz": "Diqqat qiling: kod `a` ning aniq `Dog` yoki `Cat` ekanligini bilishi shart emas — u faqat \"bu `Animal`\" deb biladi (bu — **upcasting**: bola turini ota tur sifatida ko'rish) va `makeSound()` ni chaqiradi. Qaysi kod bajarilishini dastur ishga tushgan paytda (runtime da) hal qiladi — bu **dinamik dispetcherlik (dynamic dispatch)** deb ataladi.",
+          "en": "Notice: the code doesn't need to know whether `a` is specifically a `Dog` or `Cat` — it only knows \"this is an `Animal`\" (this is **upcasting**: treating a subtype as its parent type) and calls `makeSound()`. Which exact code runs is decided while the program is running — this is called **dynamic dispatch**."
+        }},
+        { "type": "h3", "text": { "uz": "Overriding va overloading farqi", "en": "Overriding vs. overloading" } },
+        { "type": "p", "text": { "uz": "Ko'pincha ikkita atama chalkashtiriladi:", "en": "These two terms are often confused:" } },
+        { "type": "table", "headers": { "uz": ["Tushuncha", "Ta'rifi"], "en": ["Concept", "Definition"] }, "rows": [
+          { "uz": ["**Overriding (qayta yozish)**", "Bola klass ota-klassning metodini *xuddi shu imzo* (nom + parametrlar) bilan qayta belgilaydi — ishlash vaqtida (runtime) hal qilinadi."], "en": ["**Overriding**", "A child class redefines a parent's method with the *same signature* (name + parameters) — resolved at runtime."] },
+          { "uz": ["**Overloading (ortiqcha yuklash)**", "Bitta klass ichida *bir xil nomli*, lekin *turli parametrli* bir nechta metod yozish — kompilyatsiya vaqtida (compile-time) hal qilinadi."], "en": ["**Overloading**", "Writing several methods with the *same name* but *different parameters* within one class — resolved at compile-time."] }
+        ]},
+        { "type": "code", "code": "class Calculator:\n    method add(a, b): return a + b\n    method add(a, b, c): return a + b + c   // overloading: a different number of parameters" },
+        { "type": "callout", "variant": "tip", "title": { "uz": "Nega bu muhim?", "en": "Why does this matter?" }, "text": {
+          "uz": "Polimorfizm bo'lmasa, `makeSoundFor` kabi funksiyalar yozish uchun har bir hayvon turi uchun alohida `if` shartlarini tekshirishga to'g'ri kelardi. Polimorfizm bunday shart zanjirlarini yo'q qiladi va yangi hayvon turi qo'shilganda (masalan, `Bird`) mavjud kodni o'zgartirmasdan, faqat yangi klass qo'shish kifoya qiladi.",
+          "en": "Without polymorphism, writing a function like `makeSoundFor` would require checking a separate condition for every animal type. Polymorphism eliminates such chains of conditionals, and when a new animal type is added (say, `Bird`), you only need to add a new class — the existing code doesn't need to change at all."
+        }},
+        { "type": "h4", "text": { "uz": "Chuqurroq misol: yangi tur qo'shish, eski kodni o'zgartirmasdan", "en": "A deeper example: adding a new type without touching old code" } },
+        { "type": "code", "code": "// New animal type — no changes needed anywhere else!\nclass Bird extends Animal:\n    method makeSound():\n        print(this.name + \": Tweet!\")\n\nanimals = [new Dog(\"Rex\", 2), new Cat(\"Pinky\", 1), new Bird(\"Tiki\", 1)]\nfor each a in animals:\n    a.makeSound()     // the exact same loop from before still works, unmodified\n\n// Output:\n// Rex: Woof!\n// Pinky: Meow!\n// Tiki: Tweet!" },
+        { "type": "p", "text": {
+          "uz": "Diqqat qiling: yuqoridagi `for` tsikli oldingi kod bilan **so'zma-so'z bir xil** — biz uni `Bird` uchun bironta ham qator o'zgartirmadik. Bu xususiyat keyingi darsda ko'radigan **Open/Closed** tamoyilining amaliy namunasidir.",
+          "en": "Notice: the `for` loop above is **word-for-word identical** to the earlier one — we didn't change a single line to accommodate `Bird`. This is a concrete demonstration of the **Open/Closed** principle we'll study in the next lesson."
+        }}
+      ],
+      "keyTerms": [
+        { "term": { "uz": "Polimorfizm", "en": "Polymorphism" }, "definition": { "uz": "Bir xil metod chaqiruvining turli klasslarda turlicha xatti-harakat ko'rsatishi.", "en": "The same method call behaving differently across different classes." } },
+        { "term": { "uz": "Method overriding", "en": "Method overriding" }, "definition": { "uz": "Bola klassning ota-klass metodini xuddi shu imzo bilan qayta belgilashi.", "en": "A child class redefining a parent's method with the same signature." } },
+        { "term": { "uz": "Method overloading", "en": "Method overloading" }, "definition": { "uz": "Bitta klass ichida bir xil nomli, lekin turli parametrli bir nechta metod yaratish.", "en": "Creating several methods with the same name but different parameters within one class." } },
+        { "term": { "uz": "Dynamic dispatch", "en": "Dynamic dispatch" }, "definition": { "uz": "Qaysi metod versiyasi chaqirilishini dastur ishga tushganda (runtime da) hal qilish mexanizmi.", "en": "The mechanism that decides which method version runs while the program is executing." } },
+        { "term": { "uz": "Upcasting", "en": "Upcasting" }, "definition": { "uz": "Bola turdagi ob'ektni uning ota turi sifatida ko'rish/ishlatish (masalan, Dog ni Animal sifatida).", "en": "Treating or referring to a subtype object as its parent type (e.g. a Dog as an Animal)." } }
+      ],
+      "exercises": [
+        { "prompt": { "uz": "`Bird` klassini yozing (`Animal`dan meros oluvchi, `makeSound()` ni \"Tweet!\" chiqaradigan qilib override qiluvchi) va uni mavjud `animals` ro'yxatiga qo'shing — `for` tsiklini o'zgartirmang.", "en": "Write a `Bird` class (inheriting from `Animal`, overriding `makeSound()` to print \"Tweet!\") and add it to the existing `animals` list — don't change the `for` loop." }, "hint": { "uz": "Yuqoridagi \"chuqurroq misol\" bo'limidagi kodga qarang.", "en": "Look at the code in the \"deeper example\" section above." } },
+        { "prompt": { "uz": "O'zingiz overloading namunasini yozing: masalan, `Printer` klassida `print(text)` va `print(text, copies)` metodlari.", "en": "Write your own overloading example: e.g. a `Printer` class with `print(text)` and `print(text, copies)` methods." } },
+        { "prompt": { "uz": "O'z so'zlaringiz bilan tushuntiring: nega polimorfizm `if/elif` zanjirlarini kamaytiradi?", "en": "In your own words, explain why polymorphism reduces `if/elif` chains." }, "hint": { "uz": "\"Muammo: polimorfizmsiz kod\" bo'limini qayta o'qing.", "en": "Re-read the \"The problem: code without polymorphism\" section." } }
+      ],
+      "quiz": [
+        {
+          "q": { "uz": "Polimorfizm nimaga imkon beradi?", "en": "What does polymorphism enable?" },
+          "options": [
+            { "uz": "Bir xil metod chaqiruvi turli ob'ektlarda turlicha xatti-harakat ko'rsatishiga", "en": "The same method call to behave differently across different objects" },
+            { "uz": "Barcha klasslarni bitta klassga birlashtirishga", "en": "Merging all classes into a single class" },
+            { "uz": "Maydonlarni to'liq yashirishga", "en": "Fully hiding fields" },
+            { "uz": "Dasturni tezroq kompilyatsiya qilishga", "en": "Compiling the program faster" }
+          ],
+          "correct": 0,
+          "explanation": { "uz": "Polimorfizm bir xil metod nomi orqali turli ob'ektlarga murojaat qilib, har birining o'ziga xos javobini olish imkonini beradi.", "en": "Polymorphism lets you call the same method name on different objects and get each one's own specific response." }
+        },
+        {
+          "q": { "uz": "Method overriding qachon hal qilinadi (qaysi versiya chaqirilishi)?", "en": "When is method overriding resolved (which version gets called)?" },
+          "options": [
+            { "uz": "Kod yozilayotgan paytda (dasturchi tomonidan qo'lda)", "en": "While the code is being written (manually by the developer)" },
+            { "uz": "Dastur ishga tushgan vaqtda (runtime da)", "en": "While the program is running (at runtime)" },
+            { "uz": "Faqat kompilyatsiya bosqichida", "en": "Only during compilation" },
+            { "uz": "Hech qachon hal qilinmaydi", "en": "It is never resolved" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "Dynamic dispatch tufayli, qaysi klassning `makeSound()` versiyasi chaqirilishi ob'ektning haqiqiy turiga qarab runtime da aniqlanadi.", "en": "Thanks to dynamic dispatch, which class's `makeSound()` version runs is determined at runtime based on the object's actual type." }
+        },
+        {
+          "q": { "uz": "Overloading (ortiqcha yuklash) nima?", "en": "What is overloading?" },
+          "options": [
+            { "uz": "Bir xil nomli, lekin turli parametrli bir nechta metodni bitta klassda yozish", "en": "Writing several methods with the same name but different parameters in one class" },
+            { "uz": "Ota-klass metodini bola klassda almashtirish", "en": "Replacing a parent class's method in a child class" },
+            { "uz": "Klassni butunlay o'chirish", "en": "Completely deleting a class" },
+            { "uz": "Faqat private maydonlar yaratish", "en": "Only creating private fields" }
+          ],
+          "correct": 0,
+          "explanation": { "uz": "Overloading — bitta klass ichida bir xil nomli, ammo parametrlari (soni yoki turi) farq qiladigan metodlarni yozish, va bu kompilyatsiya vaqtida hal qilinadi.", "en": "Overloading means writing methods with the same name but differing parameters (in count or type) within one class, resolved at compile-time." }
+        },
+        {
+          "q": { "uz": "`makeSoundFor(animal)` funksiyasi ichida hayvon turini `if/elif` bilan tekshirishning asosiy kamchiligi nima?", "en": "What is the core weakness of checking an animal's type with `if/elif` inside a `makeSoundFor(animal)` function?" },
+          "options": [
+            { "uz": "U hech qachon ishlamaydi", "en": "It never works at all" },
+            { "uz": "Yangi hayvon turi qo'shilganda, mavjud va sinovdan o'tgan funksiyani majburan o'zgartirish kerak bo'ladi", "en": "Adding a new animal type forces you to modify the existing, already-tested function" },
+            { "uz": "U faqat bitta hayvon turi bilan ishlay oladi", "en": "It can only work with a single animal type" },
+            { "uz": "U `Animal` klassini butunlay yo'q qiladi", "en": "It completely deletes the Animal class" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "Har bir yangi tur uchun ushbu funksiyaga yangi shoxobcha qo'shish kerak bo'ladi, bu esa uni o'zgartirish xavfini va shoxobchani unutib qo'yish ehtimolini oshiradi — polimorfizm esa bu funksiyani butunlay keraksiz qiladi.", "en": "Every new type requires adding a branch to this function, raising the risk of modification errors and forgotten branches — polymorphism makes this function unnecessary altogether." }
+        }
+      ]
+    },
+
+    {
+      "id": "oop-05-abstraction-interfaces",
+      "title": { "uz": "Abstraksiya va interfeyslar", "en": "Abstraction and Interfaces" },
+      "summary": {
+        "uz": "Murakkab tafsilotlarni yashirib, faqat muhim bo'lgan \"nima qila oladi\" imkoniyatiga e'tibor qaratishni geometrik shakllar misolida o'rganamiz.",
+        "en": "Using geometric shapes, we learn to hide complex details and focus only on the essential \"what it can do\" capability."
+      },
+      "blocks": [
+        { "type": "p", "text": {
+          "uz": "**Abstraksiya (abstraction)** — bu murakkab tafsilotlarni yashirib, faqat foydalanuvchi uchun muhim bo'lgan yuqori darajadagi xatti-harakatni ko'rsatish tamoyili. Agar inkapsulyatsiya \"qanday\" (implementatsiya)ni yashirsa, abstraksiya \"nima\" (interfeys, imkoniyat)ga e'tiborni qaratadi. Bu darsda mavzuni geometrik shakllar misolida ko'ramiz.",
+          "en": "**Abstraction** is the principle of hiding complex details and exposing only the high-level behavior that matters to the user. If encapsulation hides the \"how\" (implementation), abstraction focuses attention on the \"what\" (interface, capability). In this lesson, we'll explore this using geometric shapes."
+        }},
+        { "type": "h3", "text": { "uz": "Abstrakt klass: umumiy shaklni belgilash, lekin amalga oshirmaslik", "en": "Abstract classes: defining a shared shape without implementing it" } },
+        { "type": "p", "text": {
+          "uz": "Faraz qilaylik, bizga turli geometrik shakllar (doira, kvadrat) kerak, va har biri o'zining yuzasini (`area`) hisoblay olishi kerak. Ammo \"shaklning yuzasi\" tushunchasi umumiy — biz \"Shape\" degan mavhum narsaning aniq yuzasini hisoblay olmaymiz, faqat \"har qanday Shape yuzasini hisoblay olishi kerak\" degan *talab*ni belgilashimiz mumkin:",
+          "en": "Suppose we need several kinds of shapes (circle, square), and each must be able to compute its area. But \"a shape's area\" is a general concept — we can't compute the area of an abstract \"Shape\" itself, only state the *requirement* that \"any Shape must be able to compute its area\":"
+        }},
+        { "type": "code", "code": "abstract class Shape:\n    // abstract method — no body (implementation), only a signature\n    abstract method area()\n\n    // a regular (concrete) method can exist too\n    method describe():\n        print(\"This shape's area is: \" + this.area())\n\nclass Circle extends Shape:\n    radius\n    constructor(radius): this.radius = radius\n    method area():                   // the abstract method must be implemented\n        return 3.14159 * this.radius * this.radius\n\nclass Square extends Shape:\n    side\n    constructor(side): this.side = side\n    method area():\n        return this.side * this.side" },
+        { "type": "p", "text": {
+          "uz": "`Shape` klassidan to'g'ridan-to'g'ri ob'ekt yaratib bo'lmaydi (`new Shape()` xato beradi) — u faqat `Circle` yoki `Square` kabi \"to'liq\" bolalar uchun umumiy shartnoma (kontrakt) vazifasini o'taydi. Ammo `describe()` kabi umumiy metod bir marta yozilib, barcha bolalar tomonidan meros olinadi va ishlatiladi (bu — polimorfizm bilan birga ishlaydi).",
+          "en": "You cannot directly create an object from `Shape` (`new Shape()` would be an error) — it only serves as a shared contract for \"complete\" children like `Circle` or `Square`. But a shared method like `describe()` is written once and inherited and used by all children (this works together with polymorphism)."
+        }},
+        { "type": "h3", "text": { "uz": "Interfeys: faqat \"shartnoma\", hech qanday amalga oshirish yo'q", "en": "Interfaces: a pure \"contract,\" no implementation at all" } },
+        { "type": "p", "text": {
+          "uz": "**Interfeys (interface)** — abstrakt klassdan ham \"qattiqroq\" mavhum tushuncha: u faqat metodlarning imzolarini (nom + parametrlar) belgilaydi, hech qanday amalga oshirish (implementatsiya) bermaydi. Klass bir nechta interfeysni \"amalga oshirishi\" (implement qilishi) mumkin:",
+          "en": "An **interface** is an even \"stricter\" abstract concept than an abstract class: it only defines method signatures (name + parameters), with no implementation whatsoever. A class can \"implement\" multiple interfaces:"
+        }},
+        { "type": "code", "code": "interface Movable:\n    method move(dx, dy)\n\ninterface Drawable:\n    method draw()\n\nclass Circle extends Shape implements Movable, Drawable:\n    x, y, radius\n    method move(dx, dy):\n        this.x = this.x + dx\n        this.y = this.y + dy\n    method draw():\n        print(\"Circle drawn at: (\" + this.x + \", \" + this.y + \")\")" },
+        { "type": "p", "text": {
+          "uz": "Bu yerda `Circle` bir vaqtning o'zida ham `Shape`dan meros oladi (is-a Shape), ham `Movable` va `Drawable` \"qobiliyatlarini\" amalga oshiradi (can-move, can-draw). Interfeyslar sinflarga \"nima qila olishi kerakligi\"ni belgilaydi, lekin \"qanday\" ekanini har bir klass o'zi hal qiladi.",
+          "en": "Here `Circle` both inherits from `Shape` (is-a Shape) and implements the `Movable` and `Drawable` \"capabilities\" (can-move, can-draw). Interfaces define what classes must be able to do, while each class decides for itself how."
+        }},
+        { "type": "table", "headers": { "uz": ["Abstrakt klass", "Interfeys"], "en": ["Abstract class", "Interface"] }, "rows": [
+          { "uz": ["Umumiy maydonlar va tayyor (konkret) metodlarni ham berishi mumkin", "Odatda hech qanday maydon yoki tayyor amalga oshirish bermaydi"], "en": ["Can provide shared fields and ready-made (concrete) methods too", "Usually provides no fields or ready-made implementation"] },
+          { "uz": ["Bitta klass faqat bitta abstrakt klassdan meros oladi", "Bitta klass bir nechta interfeysni amalga oshirishi mumkin"], "en": ["A class can inherit from only one abstract class", "A class can implement multiple interfaces"] },
+          { "uz": ["\"is-a\" munosabati uchun mos (\"Dog is-a Animal\")", "\"can-do\" qobiliyati uchun mos (\"Circle can-draw\")"], "en": ["Fits an \"is-a\" relationship (\"Dog is-a Animal\")", "Fits a \"can-do\" capability (\"Circle can-draw\")"] }
+        ]},
+        { "type": "callout", "variant": "tip", "title": { "uz": "Analogiya", "en": "Analogy" }, "text": {
+          "uz": "\"Elektr rozetkasi\" — bu interfeys. U faqat \"shu shakldagi vilkani qabul qilaman\" degan shartnomani belgilaydi. Rozetkaga ulanadigan qurilma — televizor bo'ladimi, zaryadlagich bo'ladimi — rozetka uchun ahamiyatsiz, muhimi — shartnomaga mos kelishi. Abstraksiya aynan shu — \"qanday ishlashi\" emas, balki \"nima qila olishi\"ga e'tibor qaratish.",
+          "en": "An electrical outlet is an interface. It only defines the contract \"I accept a plug of this shape.\" Whatever device connects to it — a TV, a phone charger — doesn't matter to the outlet, as long as it matches the contract. That's exactly what abstraction is about: focusing on \"what it can do,\" not \"how it works internally.\""
+        }},
+        { "type": "h4", "text": { "uz": "Muammo: abstraksiyasiz kod", "en": "The problem: code without abstraction" } },
+        { "type": "p", "text": {
+          "uz": "Xuddi oldingi darsdagi polimorfizm muammosi kabi, agar bizda umumiy `Shape` shartnomasi bo'lmasa, yuza hisoblash mantig'i alohida funksiyada turlarni tekshirish orqali yozilardi:",
+          "en": "Just like the polymorphism problem from the previous lesson, without a shared `Shape` contract, area calculation would end up as a separate function checking types:"
+        }},
+        { "type": "code", "code": "// Bad: no shared contract, fragile type-checking\nfunction calculateArea(shape):\n    if shape.kind == \"circle\":\n        return 3.14159 * shape.radius * shape.radius\n    elif shape.kind == \"square\":\n        return shape.side * shape.side\n    // adding Triangle means editing THIS function again\n    else:\n        throw Error(\"Unknown shape!\")" },
+        { "type": "h4", "text": { "uz": "Chuqurroq misol: abstraksiya va polimorfizmni birlashtirish", "en": "A deeper example: combining abstraction with polymorphism" } },
+        { "type": "p", "text": {
+          "uz": "`abstract method area()` shartnomasi tufayli, biz istalgan turdagi shakllar ro'yxatining umumiy yuzasini, ularning aniq turini bilmasdan ham hisoblay olamiz:",
+          "en": "Thanks to the `abstract method area()` contract, we can compute the total area of a list of any shapes without ever needing to know their concrete type:"
+        }},
+        { "type": "code", "code": "function totalArea(shapes: list of Shape):\n    total = 0\n    for each s in shapes:\n        total = total + s.area()   // works for ANY Shape subtype\n    return total\n\nshapes = [new Circle(2), new Square(3), new Circle(1)]\nprint(totalArea(shapes))   // works without a single if/elif\n\n// Adding Triangle later needs no change to totalArea at all:\nclass Triangle extends Shape:\n    base, height\n    constructor(base, height): this.base = base; this.height = height\n    method area(): return 0.5 * this.base * this.height" },
+        { "type": "p", "text": {
+          "uz": "Bu — abstraksiya (umumiy shartnoma `area()`) va polimorfizm (har bir tur o'z `area()` ini bajaradi) birgalikda qanday ishlashini ko'rsatadi: `totalArea` funksiyasi hech qachon o'zgarmaydi, qanchalik ko'p yangi shakl turi qo'shilmasin.",
+          "en": "This shows abstraction (the shared `area()` contract) and polymorphism (each type executes its own `area()`) working together: the `totalArea` function never needs to change, no matter how many new shape types get added."
+        }}
+      ],
+      "keyTerms": [
+        { "term": { "uz": "Abstraksiya (abstraction)", "en": "Abstraction" }, "definition": { "uz": "Murakkab tafsilotlarni yashirib, faqat muhim yuqori darajadagi xatti-harakatga e'tibor qaratish tamoyili.", "en": "The principle of hiding complex details and exposing only essential high-level behavior." } },
+        { "term": { "uz": "Abstrakt klass", "en": "Abstract class" }, "definition": { "uz": "To'g'ridan-to'g'ri ob'ekt yaratib bo'lmaydigan, faqat meros olish uchun mo'ljallangan klass.", "en": "A class you cannot instantiate directly, meant only to be inherited from." } },
+        { "term": { "uz": "Abstrakt metod", "en": "Abstract method" }, "definition": { "uz": "Tanasi (bajarilishi) yo'q, faqat imzosi bo'lgan, bola klasslar amalga oshirishi shart bo'lgan metod.", "en": "A method with no body, only a signature, that child classes must implement." } },
+        { "term": { "uz": "Interfeys (interface)", "en": "Interface" }, "definition": { "uz": "Faqat metod imzolarini belgilaydigan, hech qanday amalga oshirishga ega bo'lmagan mavhum shartnoma.", "en": "A pure contract that defines only method signatures, with no implementation." } },
+        { "term": { "uz": "Kontrakt (contract)", "en": "Contract" }, "definition": { "uz": "Bir klass yoki interfeys va uni ishlatuvchi kod o'rtasidagi \"nima taqdim etilishi kerak\" haqidagi kelishuv.", "en": "The agreement between a class or interface and its callers about what capabilities must be provided." } },
+        { "term": { "uz": "implements", "en": "implements" }, "definition": { "uz": "Klassning bir yoki bir nechta interfeysni amalga oshirishini bildiruvchi kalit so'z.", "en": "The keyword declaring that a class implements one or more interfaces." } }
+      ],
+      "exercises": [
+        { "prompt": { "uz": "`Shape`dan meros oluvchi `Triangle` klassini yozing, `area()` metodini `0.5 * asos * balandlik` formulasi bilan amalga oshiring.", "en": "Write a `Triangle` class inheriting from `Shape`, implementing `area()` with the formula `0.5 * base * height`." }, "hint": { "uz": "\"Chuqurroq misol\"dagi `Triangle` kodiga qarang.", "en": "Look at the `Triangle` code in the \"deeper example\" section." } },
+        { "prompt": { "uz": "`Resizable` nomli interfeys yarating (`resize(factor)` metodi bilan) va uni `Circle` da amalga oshiring — u radiusni `factor` ga ko'paytirsin.", "en": "Create a `Resizable` interface (with a `resize(factor)` method) and implement it in `Circle` — it should multiply the radius by `factor`." } },
+        { "prompt": { "uz": "O'z so'zlaringiz bilan tushuntiring: inkapsulyatsiya va abstraksiya bir-biriga o'xshab ketadi, lekin ular qanday farq qiladi?", "en": "In your own words, explain how encapsulation and abstraction differ, even though they seem similar." }, "hint": { "uz": "Inkapsulyatsiya \"qanday\"ni yashiradi (private/getter-setter), abstraksiya \"nima\"ga e'tibor beradi (shartnoma/interfeys).", "en": "Encapsulation hides \"how\" (private/getter-setter), abstraction focuses on \"what\" (contract/interface)." } }
+      ],
+      "quiz": [
+        {
+          "q": { "uz": "Abstrakt metod nima?", "en": "What is an abstract method?" },
+          "options": [
+            { "uz": "Tanasi (bajarilishi) bo'lmagan, faqat imzosi belgilangan metod, uni bola klasslar amalga oshirishi shart", "en": "A method with no body (implementation), only a signature, that child classes must implement" },
+            { "uz": "Hech qachon chaqirilmaydigan metod", "en": "A method that is never called" },
+            { "uz": "Faqat private maydonlarni qaytaradigan metod", "en": "A method that only returns private fields" },
+            { "uz": "Statik metodning boshqa nomi", "en": "Another name for a static method" }
+          ],
+          "correct": 0,
+          "explanation": { "uz": "Abstrakt metod faqat imzoni (nomi va parametrlarini) belgilaydi; har bir konkret bola klass uni o'zicha amalga oshirishi shart.", "en": "An abstract method only defines a signature (name and parameters); every concrete child class must implement it in its own way." }
+        },
+        {
+          "q": { "uz": "Interfeys va abstrakt klass o'rtasidagi asosiy farqlardan biri nima?", "en": "What is one of the key differences between an interface and an abstract class?" },
+          "options": [
+            { "uz": "Interfeys hech qanday farq qilmaydi, ular bir xil", "en": "There is no difference at all, they are identical" },
+            { "uz": "Bitta klass faqat bitta abstrakt klassdan meros olishi mumkin, lekin bir nechta interfeysni amalga oshirishi mumkin", "en": "A class can inherit from only one abstract class, but can implement multiple interfaces" },
+            { "uz": "Interfeys faqat maydonlardan iborat bo'ladi", "en": "An interface consists only of fields" },
+            { "uz": "Abstrakt klassdan ob'ekt yaratish har doim majburiy", "en": "Creating an object from an abstract class is always mandatory" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "Ko'p tillarda yagona merosdan farqli o'laroq, bitta klass istalgancha interfeysni amalga oshirishi mumkin — bu ko'proq moslashuvchanlik beradi.", "en": "Unlike single inheritance in many languages, a class can implement as many interfaces as needed — offering more flexibility." }
+        },
+        {
+          "q": { "uz": "Abstraksiya asosan nimaga e'tibor qaratadi?", "en": "What does abstraction primarily focus on?" },
+          "options": [
+            { "uz": "Ob'ekt \"nima qila olishi\"ga (yuqori darajadagi imkoniyat), \"qanday\" ekaniga emas", "en": "What an object \"can do\" (high-level capability), not \"how\" it does it" },
+            { "uz": "Kodni tezroq bajarilishiga", "en": "Making code execute faster" },
+            { "uz": "Barcha maydonlarni public qilishga", "en": "Making all fields public" },
+            { "uz": "Klasslar sonini ko'paytirishga", "en": "Increasing the number of classes" }
+          ],
+          "correct": 0,
+          "explanation": { "uz": "Abstraksiya yuqori darajadagi shartnomaga (masalan, \"har qanday Shape `area()` ga ega\") e'tibor qaratadi, ichki tafsilotlarni esa yashiradi.", "en": "Abstraction focuses on a high-level contract (e.g. \"any Shape has an `area()`\"), while hiding internal details." }
+        },
+        {
+          "q": { "uz": "`totalArea(shapes: list of Shape)` funksiyasi nimani ko'rsatadi?", "en": "What does the `totalArea(shapes: list of Shape)` function demonstrate?" },
+          "options": [
+            { "uz": "Faqat `Circle` turidagi shakllar bilan ishlashini", "en": "That it only works with `Circle`-type shapes" },
+            { "uz": "Abstrakt `area()` shartnomasi tufayli, funksiya har qanday `Shape` bola turi bilan, uni bilmasdan ham ishlay olishini", "en": "That thanks to the abstract `area()` contract, the function can work with any `Shape` subtype without knowing which one" },
+            { "uz": "Har bir shakl turi uchun alohida `if` sharti yozish kerakligini", "en": "That a separate `if` condition is needed for every shape type" },
+            { "uz": "Meros umuman kerak emasligini", "en": "That inheritance isn't needed at all" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "`totalArea` faqat `Shape` shartnomasiga (`area()` metodi mavjudligiga) tayanadi, shuning uchun `Triangle` kabi yangi tur qo'shilganda ham bu funksiya o'zgarishsiz qoladi — abstraksiya va polimorfizm birgalikda ishlaydi.", "en": "`totalArea` relies only on the `Shape` contract (the existence of an `area()` method), so it stays unchanged even when a new type like `Triangle` is added — abstraction and polymorphism working together." }
+        }
+      ]
+    },
+
+    {
+      "id": "oop-06-solid",
+      "title": { "uz": "SOLID tamoyillariga kirish", "en": "Introduction to SOLID Principles" },
+      "summary": {
+        "uz": "OOP ustunlarini bilish yetarli emasligini, va besh SOLID tamoyili qanday tuzilma muammolarini oldini olishga yordam berishini o'rganamiz.",
+        "en": "We learn that knowing OOP's pillars isn't enough on its own, and how the five SOLID principles help prevent specific design problems."
+      },
+      "blocks": [
+        { "type": "p", "text": {
+          "uz": "OOP ustunlarini (inkapsulyatsiya, meros, polimorfizm, abstraksiya) bilgan holda ham, klasslarni yomon loyihalash mumkin. **SOLID** — Robert C. Martin tomonidan tizimlashtirilgan, moslashuvchan, tushunarli va oson qo'llab-quvvatlanadigan OOP kodi yozishga yordam beruvchi beshta tamoyilning qisqartmasi. Har bir tamoyil ma'lum bir \"kod hidi\" (code smell) — takrorlanuvchi muammo naqshini — oldini olish uchun mo'ljallangan.",
+          "en": "Even knowing the pillars of OOP (encapsulation, inheritance, polymorphism, abstraction), it's still possible to design classes poorly. **SOLID** is an acronym for five principles, systematized by Robert C. Martin, that help you write flexible, understandable, and maintainable OOP code. Each principle targets a specific \"code smell\" — a recurring pattern of trouble."
+        }},
+        { "type": "h3", "text": { "uz": "S — Single Responsibility Principle (Yagona mas'uliyat tamoyili)", "en": "S — Single Responsibility Principle" } },
+        { "type": "p", "text": {
+          "uz": "\"Har bir klass faqat bitta o'zgarish sababiga ega bo'lishi kerak.\" Bu tamoyil qaysi \"hid\"ni tuzatadi? Agar klass bir nechta, o'zaro bog'liq bo'lmagan sabablarga ko'ra o'zgarishi kerak bo'lsa (masalan, biznes-mantiq o'zgarganda HAM, ma'lumotlar bazasi formati o'zgarganda HAM), bu klass haddan tashqari \"shishgan\" va sinovdan o'tkazish qiyin bo'ladi — bitta o'zgarish boshqa, aloqasi yo'q funksionallikni buzib qo'yishi mumkin.",
+          "en": "\"Every class should have only one reason to change.\" What smell does this fix? If a class must change for several unrelated reasons (say, both when business logic changes AND when the database format changes), the class has become bloated and hard to test — a change made for one reason risks breaking unrelated functionality."
+        }},
+        { "type": "code", "code": "// Bad: one class carries two unrelated responsibilities\nclass Animal:\n    method describe(): ...\n    method saveToDatabase(): ...     // a completely different responsibility!\n\n// Good: responsibilities are separated\nclass Animal:\n    method describe(): ...\n\nclass AnimalRepository:\n    method save(animal): ..." },
+        { "type": "h3", "text": { "uz": "O — Open/Closed Principle (Ochiq/Yopiq tamoyili)", "en": "O — Open/Closed Principle" } },
+        { "type": "p", "text": {
+          "uz": "\"Klasslar kengaytirish uchun ochiq, lekin o'zgartirish uchun yopiq bo'lishi kerak.\" Bu tamoyil qaysi \"hid\"ni tuzatadi? Har safar yangi funksionallik qo'shish uchun mavjud, sinovdan o'tgan kodni o'zgartirishga majbur bo'lish — bu regressiya (yangi xatolik) xavfini oshiradi: siz eski, ishlayotgan mantiqqa tegasiz, va bu boshqa joyni buzishi mumkin. Oldingi darslarda ko'rgan `Shape` va `Animal` misollarini eslang: yangi shakl (`Triangle`) yoki hayvon (`Bird`) qo'shish uchun `Shape` yoki polimorfik `for` tsiklining o'zini o'zgartirish shart emas edi — shunchaki yangi bola klass qo'shildi.",
+          "en": "\"Classes should be open for extension but closed for modification.\" What smell does this fix? Being forced to modify existing, tested code every time you add new functionality raises the risk of regressions — you're touching old, working logic, and that can break something else. Recall the `Shape` and `Animal` examples from earlier lessons: adding a new shape (`Triangle`) or animal (`Bird`) never required modifying `Shape` itself or the polymorphic `for` loop — we simply added a new child class."
+        }},
+        { "type": "h3", "text": { "uz": "L — Liskov Substitution Principle (Liskov almashtirish tamoyili)", "en": "L — Liskov Substitution Principle" } },
+        { "type": "p", "text": {
+          "uz": "\"Agar `Dog` — `Animal`ning bola klassi bo'lsa, dasturning istalgan joyida `Animal` o'rniga `Dog`ni qo'yish dasturni buzmasligi kerak.\" Bu tamoyil qaysi \"hid\"ni tuzatadi? Meros noto'g'ri qurilganda, bola klass ota-klassning \"va'dalarini\" bajarmay qo'yadi — bu esa uni chaqiruvchi kodda kutilmagan xatoliklarga yoki himoyaviy `if` tekshiruvlariga (\"agar bu aslida Penguin bo'lsa...\") olib keladi, bu esa polimorfizmning butun ma'nosini yo'qqa chiqaradi. Klassik xato:",
+          "en": "\"If `Dog` is a child class of `Animal`, substituting a `Dog` anywhere an `Animal` is expected should not break the program.\" What smell does this fix? When inheritance is built incorrectly, a child class fails to honor its parent's \"promises\" — leading to unexpected errors in calling code, or defensive `if` checks (\"if this is actually a Penguin...\") that defeat the entire point of polymorphism. A classic mistake:"
+        }},
+        { "type": "code", "code": "class Bird:\n    method fly(): print(\"Flying\")\n\nclass Penguin extends Bird:\n    method fly(): throw Error(\"Penguins can't fly!\")   // LSP violation!" },
+        { "type": "p", "text": {
+          "uz": "Bu yerda `Penguin` — `Bird`ning bola klassi, lekin uni `Bird` o'rniga ishlatish dasturni buzadi. Buni tuzatishning bir yo'li — `fly()` ni umuman `Bird`ga qo'ymaslik, o'rniga faqat uchadigan qushlar uchun alohida `FlyingBird` (yoki `Flyable` interfeysi) yaratish, shunda `Penguin` undan meros olmaydi va soxta va'da bermaydi.",
+          "en": "Here `Penguin` is a child of `Bird`, but using it in place of a `Bird` breaks the program. One way to fix this: don't put `fly()` on `Bird` at all — instead, create a separate `FlyingBird` (or a `Flyable` interface) just for birds that actually fly, so `Penguin` never inherits it and never makes a false promise."
+        }},
+        { "type": "h3", "text": { "uz": "I — Interface Segregation Principle (Interfeysni ajratish tamoyili)", "en": "I — Interface Segregation Principle" } },
+        { "type": "p", "text": {
+          "uz": "\"Klasslar ular foydalanmaydigan metodlarga bog'liq bo'lishga majbur qilinmasligi kerak.\" Bu tamoyil qaysi \"hid\"ni tuzatadi? Bitta katta, \"hammasi birga\" interfeys klasslarni kerak bo'lmagan metodlarni amalga oshirishga (masalan, bo'sh tanasi bilan yoki xatolik chiqarib) majbur qiladi — bu esa LSP buzilishiga o'xshash muammolarni keltirib chiqaradi va kodni tushunishni qiyinlashtiradi:",
+          "en": "\"Classes shouldn't be forced to depend on methods they don't use.\" What smell does this fix? One huge, \"do-everything\" interface forces classes to implement methods they don't need (with an empty body, or by throwing an error) — which causes LSP-like problems and makes code harder to understand:"
+        }},
+        { "type": "code", "code": "// Bad: an overly large interface\ninterface Animal:\n    method fly()\n    method swim()\n    method walk()\n\n// Good: small, focused interfaces\ninterface Flyable: method fly()\ninterface Swimmable: method swim()\ninterface Walkable: method walk()\n\nclass Dog implements Walkable: ...      // only takes on the capability it needs\nclass Duck implements Flyable, Swimmable, Walkable: ..." },
+        { "type": "h3", "text": { "uz": "D — Dependency Inversion Principle (Bog'liqlikni teskarilash tamoyili)", "en": "D — Dependency Inversion Principle" } },
+        { "type": "p", "text": {
+          "uz": "\"Yuqori darajadagi modullar quyi darajadagi modullarga emas, balki abstraksiyalarga (interfeyslarga) bog'liq bo'lishi kerak.\" Bu tamoyil qaysi \"hid\"ni tuzatadi? Agar `Zoo` klassi hayvonni to'g'ridan-to'g'ri konkret `Dog` klassiga bog'liq qilib yozilsa, bu ikkita muammo keltirib chiqaradi: (1) kelajakda `Cat` qo'shish uchun `Zoo`ni o'zgartirishga to'g'ri keladi, va (2) `Zoo`ni sinovdan o'tkazishda haqiqiy `Dog` o'rniga soxta (mock) ob'ekt qo'yish qiyinlashadi. Buning o'rniga `Zoo` mavhum `Animal` turiga bog'liq bo'lishi kerak:",
+          "en": "\"High-level modules should depend on abstractions (interfaces), not on low-level modules.\" What smell does this fix? If a `Zoo` class is written to depend directly on the concrete `Dog` class, it creates two problems: (1) adding `Cat` later requires modifying `Zoo`, and (2) testing `Zoo` becomes hard, since you can't easily swap in a mock object instead of a real `Dog`. Instead, `Zoo` should depend on the abstract `Animal` type:"
+        }},
+        { "type": "code", "code": "// Bad: a direct, concrete dependency\nclass Zoo:\n    dog: Dog\n    method makeAllSounds(): this.dog.makeSound()\n\n// Good: a dependency on an abstract type\nclass Zoo:\n    animals: list of Animal\n    method makeAllSounds():\n        for each a in animals: a.makeSound()" },
+        { "type": "callout", "variant": "note", "title": { "uz": "Xulosa", "en": "Takeaway" }, "text": {
+          "uz": "SOLID — bu qat'iy qonunlar emas, balki tajribali muhandislar to'plagan dizayn ko'rsatmalari. Ularni har doim, har qanday holatda mexanik tarzda qo'llash shart emas — lekin ular sizga \"bu klass tuzilishi kelajakda muammo keltirib chiqarishi mumkinmi?\" degan savolni berishga yordam beradi. Bu tamoyillar dasturiy injiniring va dizayn andozalari (design patterns) mavzularida yanada chuqur o'rganiladi.",
+          "en": "SOLID isn't a set of strict laws but a collection of design guidelines gathered from experienced engineers. You don't need to apply them mechanically in every single situation — but they help you ask, \"could this class's structure cause problems down the line?\" You'll explore these principles in much greater depth in software engineering and design patterns topics."
+        }},
+        { "type": "h4", "text": { "uz": "SOLID va OOP ustunlari orasidagi bog'liqlik", "en": "How SOLID relates to the OOP pillars" } },
+        { "type": "p", "text": {
+          "uz": "E'tibor bering, SOLID tamoyillari oldingi darslarda ko'rgan pillarlarga bevosita tayanadi: OCP va LSP polimorfizm va merosdan to'g'ri foydalanishga qaratilgan, ISP va DIP esa abstraksiya (interfeyslar) atrofida quriladi, SRP esa inkapsulyatsiyaning mantiqiy davomi hisoblanadi — har bir klass o'z \"quti ichida\" faqat bitta narsaga mas'ul bo'lishi kerak. SOLID — bu to'rt pillarni *qanday to'g'ri uyg'unlashtirish* haqidagi qo'shimcha qatlam.",
+          "en": "Notice that the SOLID principles build directly on the pillars from earlier lessons: OCP and LSP are about using polymorphism and inheritance correctly, ISP and DIP are built around abstraction (interfaces), and SRP is a logical extension of encapsulation — each class's \"box\" should be responsible for exactly one thing. SOLID is an extra layer about *how to combine the four pillars correctly*."
+        }}
+      ],
+      "keyTerms": [
+        { "term": { "uz": "SOLID", "en": "SOLID" }, "definition": { "uz": "Moslashuvchan va qo'llab-quvvatlanadigan OOP kodi yozishga yordam beruvchi beshta dizayn tamoyilining qisqartmasi.", "en": "An acronym for five design principles that help you write flexible, maintainable OOP code." } },
+        { "term": { "uz": "Single Responsibility Principle (SRP)", "en": "Single Responsibility Principle (SRP)" }, "definition": { "uz": "Har bir klass faqat bitta o'zgarish sababiga ega bo'lishi kerak degan tamoyil.", "en": "The principle that every class should have only one reason to change." } },
+        { "term": { "uz": "Open/Closed Principle (OCP)", "en": "Open/Closed Principle (OCP)" }, "definition": { "uz": "Klasslar kengaytirish uchun ochiq, lekin mavjud kodni o'zgartirish uchun yopiq bo'lishi kerak degan tamoyil.", "en": "The principle that classes should be open for extension but closed for modifying existing code." } },
+        { "term": { "uz": "Liskov Substitution Principle (LSP)", "en": "Liskov Substitution Principle (LSP)" }, "definition": { "uz": "Bola klass ota-klass o'rniga qo'yilganda dastur to'g'riligini buzmasligi kerak degan tamoyil.", "en": "The principle that a child class, substituted for its parent, must not break program correctness." } },
+        { "term": { "uz": "Interface Segregation Principle (ISP)", "en": "Interface Segregation Principle (ISP)" }, "definition": { "uz": "Klasslar ular foydalanmaydigan metodlarga bog'liq bo'lishga majbur qilinmasligi kerak degan tamoyil.", "en": "The principle that classes shouldn't be forced to depend on methods they don't use." } },
+        { "term": { "uz": "Dependency Inversion Principle (DIP)", "en": "Dependency Inversion Principle (DIP)" }, "definition": { "uz": "Yuqori darajadagi kod konkret klasslarga emas, balki abstraksiyalarga bog'liq bo'lishi kerak degan tamoyil.", "en": "The principle that high-level code should depend on abstractions, not on concrete classes." } }
+      ],
+      "exercises": [
+        { "prompt": { "uz": "Bitta klass ichida ham hisoblash mantig'ini, ham konsolga chiqarish (rendering) mantig'ini, ham faylga saqlash mantig'ini bajaradigan `Report` klassi tasvirlangan. Uni SRP asosida qanday bo'laklarga ajratgan bo'lardingiz?", "en": "A `Report` class is described that does calculation logic, console rendering logic, and file-saving logic all in one. How would you split it apart following SRP?" }, "hint": { "uz": "Har bir mas'uliyat uchun alohida klass o'ylab ko'ring: masalan, `ReportCalculator`, `ReportPrinter`, `ReportSaver`.", "en": "Think of a separate class per responsibility: e.g. `ReportCalculator`, `ReportPrinter`, `ReportSaver`." } },
+        { "prompt": { "uz": "`Bird`/`Penguin` LSP muammosini tuzating: yangi klass iyerarxiyasini (masalan, `Flyable` interfeysidan foydalanib) taklif qiling.", "en": "Fix the `Bird`/`Penguin` LSP problem: propose a new class hierarchy (e.g. using a `Flyable` interface)." }, "hint": { "uz": "`fly()` ni `Bird`dan olib tashlab, faqat uchadigan qushlar uchun `Flyable` interfeysini yarating.", "en": "Remove `fly()` from `Bird` and create a `Flyable` interface only for birds that actually fly." } },
+        { "prompt": { "uz": "Hayvonlardan tashqari o'z misolingizni yozing: `NotificationService` klassi konkret `EmailClient`ga emas, balki mavhum `MessageSender` interfeysiga bog'liq bo'lishi DIPni qanday qo'llab-quvvatlaydi?", "en": "Write your own example outside of animals: how does a `NotificationService` class depending on an abstract `MessageSender` interface, rather than a concrete `EmailClient`, support DIP?" } }
+      ],
+      "quiz": [
+        {
+          "q": { "uz": "Single Responsibility Principle nimani bildiradi?", "en": "What does the Single Responsibility Principle mean?" },
+          "options": [
+            { "uz": "Har bir klass faqat bitta aniq vazifa/mas'uliyatga ega bo'lishi kerak", "en": "Every class should have only one clear job or responsibility" },
+            { "uz": "Dasturda faqat bitta klass bo'lishi kerak", "en": "A program should have only one class" },
+            { "uz": "Har bir metod bitta parametr qabul qilishi kerak", "en": "Every method must take exactly one parameter" },
+            { "uz": "Klasslar hech qachon meros olmasligi kerak", "en": "Classes should never use inheritance" }
+          ],
+          "correct": 0,
+          "explanation": { "uz": "SRP klassni faqat bitta o'zgarish sababiga ega qilishni talab qiladi — bu klassni kichik, tushunarli va sinovdan o'tkazish oson qiladi.", "en": "SRP requires a class to have only one reason to change — keeping it small, understandable, and easy to test." }
+        },
+        {
+          "q": { "uz": "Open/Closed Principle qanday tamoyilni ifodalaydi?", "en": "What principle does the Open/Closed Principle express?" },
+          "options": [
+            { "uz": "Klasslar kengaytirish uchun ochiq, lekin mavjud kodni o'zgartirish uchun yopiq bo'lishi kerak", "en": "Classes should be open for extension but closed for modifying existing code" },
+            { "uz": "Barcha klasslar public bo'lishi kerak", "en": "All classes must be public" },
+            { "uz": "Klasslarni hech qachon kengaytirib bo'lmaydi", "en": "Classes can never be extended" },
+            { "uz": "Har bir klass faylni ochib-yopishi kerak", "en": "Every class must open and close a file" }
+          ],
+          "correct": 0,
+          "explanation": { "uz": "OCP yangi funksionallikni mavjud, sinovdan o'tgan kodni o'zgartirmasdan, meros yoki interfeys orqali qo'shishni tavsiya qiladi — regressiya xavfini kamaytiradi.", "en": "OCP recommends adding new functionality via inheritance or interfaces, without touching existing, tested code — reducing regression risk." }
+        },
+        {
+          "q": { "uz": "Liskov almashtirish tamoyili (LSP) nimani ta'kidlaydi?", "en": "What does the Liskov Substitution Principle (LSP) emphasize?" },
+          "options": [
+            { "uz": "Bola klass ota-klass o'rniga qo'yilganda dastur mantig'ini buzmasligi kerak", "en": "A child class, when substituted for its parent, should not break the program's correctness" },
+            { "uz": "Har bir klass kamida bitta interfeysni amalga oshirishi shart", "en": "Every class must implement at least one interface" },
+            { "uz": "Klasslar hech qanday metodga ega bo'lmasligi kerak", "en": "Classes should have no methods at all" },
+            { "uz": "Faqat statik metodlar ishlatilishi kerak", "en": "Only static methods should be used" }
+          ],
+          "correct": 0,
+          "explanation": { "uz": "`Penguin extends Bird` misolidagi kabi, bola klass ota-klassning \"va'dalarini\" bajarmasa, uni chaqiruvchi kod kutilmagan tarzda buziladi — bu LSP buzilishi hisoblanadi.", "en": "As in the `Penguin extends Bird` example, when a child class fails to honor its parent's \"promises,\" calling code breaks unexpectedly — this is an LSP violation." }
+        },
+        {
+          "q": { "uz": "Interface Segregation Principle (ISP) qaysi muammoni oldini oladi?", "en": "What problem does the Interface Segregation Principle (ISP) prevent?" },
+          "options": [
+            { "uz": "Klasslarni ular hech qachon ishlatmaydigan metodlarni (masalan, `Dog`ga `fly()` ni) amalga oshirishga majburlashni", "en": "Forcing classes to implement methods they will never use (e.g. forcing `Dog` to implement `fly()`)" },
+            { "uz": "Klasslarning umuman metodga ega bo'lishini", "en": "Classes having any methods at all" },
+            { "uz": "Dasturning tezligini pasayishini", "en": "The program running slower" },
+            { "uz": "Konstruktorlarning ishlamasligini", "en": "Constructors not working" }
+          ],
+          "correct": 0,
+          "explanation": { "uz": "Bitta katta \"hammasi birga\" interfeys (masalan, `fly()`, `swim()`, `walk()` birga) klasslarni kerak bo'lmagan qobiliyatlarni soxta amalga oshirishga majbur qiladi; ISP buning o'rniga kichik, aniq interfeyslarni tavsiya qiladi.", "en": "One huge \"do-everything\" interface (e.g. bundling `fly()`, `swim()`, `walk()`) forces classes to fake-implement capabilities they don't need; ISP recommends small, focused interfaces instead." }
+        }
+      ]
+    }
+  ]
+}

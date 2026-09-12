@@ -1,0 +1,489 @@
+{
+  "id": "security",
+  "order": 8.5,
+  "icon": "🔐",
+  "title": { "uz": "Kiberxavfsizlik asoslari", "en": "Security Fundamentals" },
+  "description": {
+    "uz": "Ochiq kalitli kriptografiya, xeshlash algoritmlari va veb-ilovalarda uchraydigan eng keng tarqalgan zaifliklar (OWASP Top 10) bilan tanishib, ma'lumotlarni himoya qilishning asosiy tamoyillarini o'rganamiz.",
+    "en": "An introduction to public key cryptography, hashing algorithms, and the most common web application vulnerability categories (the OWASP Top 10), covering the core principles behind protecting data and systems."
+  },
+  "lessons": [
+    {
+      "id": "security-01-public-key-cryptography",
+      "title": { "uz": "Ochiq kalitli kriptografiya", "en": "Public Key Cryptography" },
+      "summary": {
+        "uz": "Simmetrik va asimmetrik shifrlash o'rtasidagi farqni, ochiq/yopiq kalit juftligi qanday ishlashini, raqamli imzolarni va bularning barchasi HTTPS ichida qanday birlashishini o'rganamiz.",
+        "en": "We learn the difference between symmetric and asymmetric encryption, how public/private key pairs conceptually work, digital signatures, and how all of this comes together inside HTTPS."
+      },
+      "blocks": [
+        { "type": "p", "text": {
+          "uz": "Kriptografiya — ma'lumotni begona ko'zlardan yashirish va uning yaxlitligini ta'minlash fani. Zamonaviy kriptografiya ikkita katta yondashuvga bo'linadi: **simmetrik shifrlash** va **asimmetrik (ochiq kalitli) shifrlash**. Ikkalasi ham keng qo'llaniladi, lekin ular butunlay boshqacha muammoni yechadi va ko'pincha birgalikda ishlatiladi.",
+          "en": "Cryptography is the science of hiding data from prying eyes and guaranteeing its integrity. Modern cryptography splits into two big approaches: **symmetric encryption** and **asymmetric (public key) encryption**. Both are widely used, but they solve different problems and are usually combined in practice."
+        }},
+        { "type": "h3", "text": { "uz": "Simmetrik shifrlash", "en": "Symmetric encryption" } },
+        { "type": "p", "text": {
+          "uz": "Simmetrik shifrlashda ma'lumotni shifrlash uchun ham, uni qayta ochish (deshifrlash) uchun ham **bitta xuddi shu kalit** ishlatiladi. Bu kalitni ikki tomon (masalan, siz va do'stingiz) oldindan qandaydir xavfsiz yo'l bilan bo'lishib olishi kerak. **AES (Advanced Encryption Standard)** — bugungi kunda eng ko'p ishlatiladigan simmetrik algoritm bo'lib, u juda tez ishlaydi va katta hajmdagi ma'lumotni (fayllar, video oqim, tarmoq trafigi) shifrlash uchun juda mos.",
+          "en": "In symmetric encryption, the **same key** is used both to encrypt data and to decrypt it back. Both parties (say, you and a friend) need to have securely shared that key beforehand. **AES (Advanced Encryption Standard)** is the most widely used symmetric algorithm today — it's extremely fast and well-suited to encrypting large volumes of data such as files, video streams, or network traffic."
+        }},
+        { "type": "p", "text": {
+          "uz": "Muammo shundaki: agar siz hech qachon uchrashmagan odam bilan xavfsiz muloqot qilmoqchi bo'lsangiz (masalan, internet orqali onlayn-do'kon bilan), umumiy kalitni qanday xavfsiz uzatasiz? Aynan shu muammoni **asimmetrik kriptografiya** hal qiladi.",
+          "en": "The problem is: if you want to communicate securely with someone you've never met (say, an online store over the internet), how do you safely share that common key in the first place? This is exactly the problem **asymmetric cryptography** solves."
+        }},
+        { "type": "h3", "text": { "uz": "Asimmetrik (ochiq kalitli) shifrlash", "en": "Asymmetric (public key) encryption" } },
+        { "type": "p", "text": {
+          "uz": "Asimmetrik kriptografiyada bitta kalit o'rniga matematik jihatdan bir-biriga bog'liq **kalitlar jufti** ishlatiladi: **ochiq kalit (public key)** va **yopiq kalit (private key)**. Ochiq kalitni istagan kishiga, hatto ochiq internet orqali ham, xavfsiz yubora olasiz — u sirni saqlash uchun mo'ljallanmagan. Yopiq kalit esa faqat egasida qoladi va hech qachon hech kim bilan bo'lishilmaydi.",
+          "en": "Instead of one shared key, asymmetric cryptography uses a **mathematically linked pair of keys**: a **public key** and a **private key**. The public key can be freely sent to anyone, even over the open internet — it isn't meant to be kept secret. The private key stays with its owner and is never shared with anyone."
+        }},
+        { "type": "ul", "items": [
+          { "uz": "**Ochiq kalit bilan shifrlangan ma'lumotni faqat mos yopiq kalit ocha oladi.** Shuning uchun kimdir sizga maxfiy xabar yubormoqchi bo'lsa, u sizning ochiq kalitingiz bilan shifrlaydi — faqat sizning yopiq kalitingiz uni ocha oladi.", "en": "**Data encrypted with a public key can only be decrypted with the matching private key.** So if someone wants to send you a secret message, they encrypt it with your public key — only your private key can open it." },
+          { "uz": "Bu kalitlar oddiy arifmetik bilan emas, balki **bir tomonlama funksiyalar (one-way / trapdoor functions)**ga asoslanadi: ularni bir yo'nalishda hisoblash oson, lekin teskarisini (yopiq kalitni bilmasdan) hisoblash amalda imkonsiz darajada qiyin.", "en": "These keys rely on **one-way (trapdoor) functions**: easy to compute in one direction, but computationally infeasible to reverse without knowing the private key." },
+          { "uz": "Ochiq kalitni oshkora tarqatish mumkin, lekin yopiq kalit sizib chiqsa — undan foydalangan har qanday shifrlangan xabarni o'qish yoki sizning nomingizdan imzo qo'yish mumkin bo'lib qoladi.", "en": "A public key can be distributed freely, but if a private key ever leaks, an attacker can read anything encrypted for it, or forge signatures in its owner's name." }
+        ]},
+        { "type": "h4", "text": { "uz": "RSA: konseptual darajada", "en": "RSA at a conceptual level" } },
+        { "type": "p", "text": {
+          "uz": "**RSA** — eng mashhur ochiq kalitli algoritmlardan biri. Uning matematik asosi juda katta tub sonlarni ko'paytirish oson, lekin natijaviy katta sonni qayta tub ko'paytuvchilarga ajratish (faktorlash) amalda amalga oshirib bo'lmaydigan darajada qiyinligiga tayanadi. Kalitlar jufti aynan shu ikki katta tub sondan hosil qilinadi: ularning ko'paytmasi ochiq kalitning bir qismiga aylanadi, o'zlari esa (faqat egasida qolib) yopiq kalitni tashkil qiladi.",
+          "en": "**RSA** is one of the most famous public key algorithms. Its mathematical foundation relies on the fact that multiplying two very large prime numbers is easy, but factoring the resulting large number back into its prime factors is practically infeasible. The key pair is derived from exactly those two large primes: their product becomes part of the public key, while the primes themselves (kept only by the owner) form the private key."
+        }},
+        { "type": "code", "code": "RSA KALIT JUFTINI YARATISH (soddalashtirilgan g'oya, real algoritm emas)\n\n1. Ikkita katta tub son tanlanadi: p va q\n2. n = p * q  hisoblanadi (bu son ochiq kalitning bir qismi bo'ladi)\n3. Ochiq kalit: (n, e)   -- hammaga tarqatiladi\n4. Yopiq kalit: (n, d)   -- faqat egasida qoladi, p va q dan hisoblanadi\n\nn ni bilib, uni p va q ga ajratish -- agar son yetarlicha katta bo'lsa --\namalda hozirgi kompyuterlar uchun imkonsiz darajada uzoq vaqt talab qiladi." },
+        { "type": "h3", "text": { "uz": "Raqamli imzolar (digital signatures)", "en": "Digital signatures" } },
+        { "type": "p", "text": {
+          "uz": "Ochiq kalitli kriptografiya faqat maxfiylik uchun emas, balki **haqiqiylik (authenticity)** va **yaxlitlik (integrity)**ni tasdiqlash uchun ham ishlatiladi. Bu safar rollar teskari: xabar yuboruvchi o'z **yopiq kaliti** bilan xabarning \"imzosi\"ni yaratadi (odatda xabarning xeshini shifrlash orqali), qabul qiluvchi esa yuboruvchining **ochiq kaliti** yordamida bu imzoni tekshiradi. Agar imzo to'g'ri chiqsa, bu ikki narsani isbotlaydi: xabar aynan shu yopiq kalit egasidan kelgan (haqiqiylik) va yo'lda o'zgartirilmagan (yaxlitlik).",
+          "en": "Public key cryptography isn't only used for confidentiality — it's also used to prove **authenticity** and **integrity**. Here the roles are reversed: the sender creates a \"signature\" over the message using their **private key** (typically by encrypting a hash of the message), and the recipient verifies that signature using the sender's **public key**. If the signature checks out, it proves two things: the message really came from the holder of that private key (authenticity), and it wasn't altered in transit (integrity)."
+        }},
+        { "type": "h3", "text": { "uz": "HTTPS/TLS bularni qanday ishlatadi", "en": "How HTTPS/TLS uses all of this" } },
+        { "type": "p", "text": {
+          "uz": "Tarmoqlar moduli TLS/HTTPS ni umumiy tarzda ko'rib chiqqan edi; endi uning ostida qaysi kriptografik g'oyalar yotishini yaqinroqdan ko'ramiz. Brauzer server bilan bog'lanishni boshlaganda (**TLS handshake**), server o'z ochiq kalitini (sertifikat orqali) taqdim etadi. Brauzer va server aynan shu ochiq kalitli kriptografiyadan foydalanib, ikkalasi ham biladigan, lekin hech kim ushlab qololmaydigan vaqtinchalik **simmetrik sessiya kaliti**ni birgalikda kelishib oladi. Keyin esa — barcha haqiqiy sahifa ma'lumotlari, so'rovlar va javoblar — tezligi tufayli aynan **simmetrik shifrlash (AES)** bilan himoyalanadi.",
+          "en": "The networking module already covered TLS/HTTPS at a high level; here we look closer at the cryptographic ideas underneath it. When a browser starts connecting to a server (the **TLS handshake**), the server presents its public key via a certificate. The browser and server then use that public key cryptography to jointly agree on a temporary **symmetric session key** that both know but no eavesdropper can obtain. After that, all the actual page data, requests, and responses are protected using fast **symmetric encryption (AES)**."
+        }},
+        { "type": "table", "headers": { "uz": ["Xususiyat", "Simmetrik", "Asimmetrik"], "en": ["Property", "Symmetric", "Asymmetric"] }, "rows": [
+          { "uz": ["Kalitlar soni", "Bitta umumiy kalit", "Ochiq + yopiq kalit jufti"], "en": ["Number of keys", "One shared key", "Public + private key pair"] },
+          { "uz": ["Tezlik", "Juda tez", "Ancha sekinroq"], "en": ["Speed", "Very fast", "Considerably slower"] },
+          { "uz": ["Kalit almashish muammosi", "Bor (kalitni xavfsiz uzatish kerak)", "Yo'q (ochiq kalitni erkin tarqatish mumkin)"], "en": ["Key exchange problem", "Yes (must securely share the key)", "No (public key can be freely distributed)"] },
+          { "uz": ["Odatiy ishlatilishi", "Katta hajmdagi ma'lumotni shifrlash", "Kalit almashish, raqamli imzo"], "en": ["Typical use", "Encrypting bulk data", "Key exchange, digital signatures"] },
+          { "uz": ["Misol algoritm", "AES", "RSA, ECC"], "en": ["Example algorithm", "AES", "RSA, ECC"] }
+        ]},
+        { "type": "callout", "variant": "tip", "title": { "uz": "Nega gibrid yondashuv?", "en": "Why the hybrid approach?" }, "text": {
+          "uz": "Asimmetrik shifrlash matematik jihatdan ancha \"og'ir\" bo'lgani uchun katta hajmdagi ma'lumotni to'g'ridan-to'g'ri shifrlash uchun juda sekin bo'lardi. Shuning uchun TLS uni faqat qisqa, bir martalik sessiya kalitini xavfsiz almashish uchun ishlatadi, keyin esa butun aloqa tezkor simmetrik shifrlashga o'tadi. Bu — **gibrid shifrlash** deb ataladi va deyarli barcha zamonaviy xavfsiz protokollarning yuragidir.",
+          "en": "Asymmetric encryption is mathematically much \"heavier,\" so it would be far too slow to encrypt large amounts of data directly. That's why TLS only uses it to securely exchange a short, one-time session key, after which the whole connection switches to fast symmetric encryption. This is called **hybrid encryption**, and it sits at the heart of nearly every modern secure protocol."
+        }}
+      ],
+      "keyTerms": [
+        { "term": { "uz": "Simmetrik shifrlash", "en": "Symmetric encryption" }, "definition": { "uz": "Shifrlash va deshifrlash uchun bitta xuddi shu kalit ishlatiladigan shifrlash turi.", "en": "An encryption scheme where the same key is used for both encryption and decryption." } },
+        { "term": { "uz": "Asimmetrik shifrlash", "en": "Asymmetric encryption" }, "definition": { "uz": "Matematik bog'liq ochiq va yopiq kalitlar juftidan foydalanadigan shifrlash turi.", "en": "An encryption scheme that uses a mathematically linked pair of public and private keys." } },
+        { "term": { "uz": "Ochiq kalit / Yopiq kalit", "en": "Public key / Private key" }, "definition": { "uz": "Ochiq kalit erkin tarqatiladi; yopiq kalit faqat egasida maxfiy saqlanadi.", "en": "The public key is freely distributed; the private key is kept secret by its owner alone." } },
+        { "term": { "uz": "Raqamli imzo", "en": "Digital signature" }, "definition": { "uz": "Yopiq kalit bilan yaratilib, ochiq kalit bilan tekshiriladigan, xabarning haqiqiyligi va yaxlitligini tasdiqlovchi kriptografik mexanizm.", "en": "A cryptographic mechanism created with a private key and verified with the public key, proving a message's authenticity and integrity." } },
+        { "term": { "uz": "TLS handshake", "en": "TLS handshake" }, "definition": { "uz": "Brauzer va server o'rtasida xavfsiz simmetrik sessiya kalitini kelishib olish jarayoni.", "en": "The process by which a browser and server agree on a secure symmetric session key." } },
+        { "term": { "uz": "Gibrid shifrlash", "en": "Hybrid encryption" }, "definition": { "uz": "Kalit almashish uchun asimmetrik, ma'lumot uzatish uchun simmetrik shifrlashni birlashtirgan yondashuv.", "en": "An approach that combines asymmetric encryption for key exchange with symmetric encryption for data transfer." } }
+      ],
+      "exercises": [
+        { "prompt": { "uz": "Nega HTTPS to'liq aloqa davomida faqat asimmetrik shifrlashdan foydalanmaydi, balki gibrid yondashuvni tanlaydi? Tushuntiring.", "en": "Why doesn't HTTPS use asymmetric encryption for the entire connection instead of a hybrid approach? Explain." }, "hint": { "uz": "Ikki shifrlash turining tezligini solishtiring.", "en": "Compare the speed of the two encryption types." } },
+        { "prompt": { "uz": "Agar veb-saytning yopiq kaliti (private key) sizib chiqsa, bu qanday oqibatlarga olib kelishi mumkin? Kamida ikkita stsenariyni yozing.", "en": "If a website's private key were to leak, what consequences could follow? Write down at least two scenarios." } },
+        { "prompt": { "uz": "Raqamli imzoda nima uchun yuboruvchi o'z ochiq kaliti bilan emas, balki yopiq kaliti bilan imzo yaratadi? Sababini o'z so'zlaringiz bilan tushuntiring.", "en": "In a digital signature, why does the sender create the signature with their private key rather than their public key? Explain the reasoning in your own words." } }
+      ],
+      "quiz": [
+        {
+          "q": { "uz": "Asimmetrik shifrlashning asosiy xususiyati nima?", "en": "What is the defining property of asymmetric encryption?" },
+          "options": [
+            { "uz": "Shifrlash va deshifrlash uchun bitta umumiy kalit ishlatiladi", "en": "A single shared key is used for both encryption and decryption" },
+            { "uz": "Matematik bog'liq ochiq va yopiq kalitlar jufti ishlatiladi", "en": "A mathematically linked pair of public and private keys is used" },
+            { "uz": "Kalit umuman ishlatilmaydi", "en": "No key is used at all" },
+            { "uz": "Ma'lumot faqat kodlashtiriladi, shifrlanmaydi", "en": "Data is only encoded, never encrypted" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "Asimmetrik shifrlash ochiq kalit bilan shifrlangan ma'lumotni faqat mos yopiq kalit ochishi mumkin bo'lgan kalitlar juftiga asoslanadi.", "en": "Asymmetric encryption relies on a key pair where data encrypted with the public key can only be decrypted by the matching private key." }
+        },
+        {
+          "q": { "uz": "HTTPS nega asimmetrik va simmetrik shifrlashni birgalikda (gibrid) ishlatadi?", "en": "Why does HTTPS combine asymmetric and symmetric encryption (hybrid approach)?" },
+          "options": [
+            { "uz": "Chunki asimmetrik shifrlash umuman ishonchli emas", "en": "Because asymmetric encryption isn't trustworthy at all" },
+            { "uz": "Simmetrik shifrlash tezroq bo'lgani uchun asosiy ma'lumot uzatishda ishlatiladi, asimmetrik esa faqat sessiya kalitini xavfsiz kelishish uchun", "en": "Symmetric encryption is faster and used for bulk data transfer, while asymmetric is used only to securely agree on a session key" },
+            { "uz": "Chunki simmetrik shifrlash HTTP protokolida ishlamaydi", "en": "Because symmetric encryption doesn't work with the HTTP protocol" },
+            { "uz": "Ikkalasi ham tasodifiy tanlanadi", "en": "Both are chosen at random" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "Asimmetrik shifrlash matematik jihatdan og'ir va sekin bo'lgani uchun faqat qisqa sessiya kalitini xavfsiz almashishga ishlatiladi; qolgan barcha trafik tezkor simmetrik shifrlash bilan himoyalanadi.", "en": "Asymmetric encryption is computationally heavy and slow, so it's used only to safely exchange a short session key; the rest of the traffic is protected with fast symmetric encryption." }
+        },
+        {
+          "q": { "uz": "Raqamli imzo nimani ta'minlaydi?", "en": "What does a digital signature guarantee?" },
+          "options": [
+            { "uz": "Xabarning maxfiyligini (uni hech kim o'qiy olmasligini)", "en": "The message's confidentiality (that no one can read it)" },
+            { "uz": "Xabarning haqiqiyligi (kim yuborganini) va yaxlitligini (o'zgartirilmaganini)", "en": "The message's authenticity (who sent it) and integrity (that it wasn't altered)" },
+            { "uz": "Xabarning tezroq yetib borishini", "en": "That the message arrives faster" },
+            { "uz": "Xabarning fayl hajmini kamayishini", "en": "That the message's file size is reduced" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "Raqamli imzo yopiq kalit egasi tomonidan yaratilgani va ochiq kalit bilan tasdiqlanishi mumkinligi sababli xabarning kim tomonidan yuborilganini va yo'lda o'zgartirilmaganini isbotlaydi.", "en": "Because a digital signature is created by the private key holder and verifiable with the public key, it proves who sent the message and that it wasn't tampered with in transit." }
+        },
+        {
+          "q": { "uz": "Agar biror kompaniyaning yopiq (private) kaliti sizib chiqsa, nima yuz beradi?", "en": "What happens if a company's private key leaks?" },
+          "options": [
+            { "uz": "Hech narsa, chunki ochiq kalit muhimroq", "en": "Nothing, because the public key matters more" },
+            { "uz": "Hujumkor unga mo'ljallangan shifrlangan ma'lumotni ocha oladi va kompaniya nomidan soxta imzo qo'ya oladi", "en": "An attacker could decrypt data meant for it and forge signatures in the company's name" },
+            { "uz": "Faqat sayt ishlashdan to'xtaydi", "en": "The site simply stops working" },
+            { "uz": "Simmetrik shifrlash avtomatik ravishda kuchayadi", "en": "Symmetric encryption automatically becomes stronger" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "Yopiq kalit shaxsning yoki serverning \"raqamli o'zligi\"ni tashkil qiladi — u sizib chiqsa, undan foydalanib shifrlangan xabarlarni o'qish va soxta imzolar yaratish mumkin bo'ladi.", "en": "A private key represents an entity's \"digital identity\" — if it leaks, an attacker can read messages encrypted for it and create forged signatures with it." }
+        }
+      ]
+    },
+
+    {
+      "id": "security-02-hashing-vs-encryption-vs-encoding",
+      "title": { "uz": "Xeshlash, shifrlash va kodlashtirish farqi", "en": "Hashing vs Encryption vs Encoding" },
+      "summary": {
+        "uz": "Ko'p chalkashtiriladigan uchta tushuncha — kodlashtirish, shifrlash va xeshlash — o'rtasidagi tub farqni aniq misollar bilan tushunib olamiz.",
+        "en": "We untangle three frequently confused concepts — encoding, encryption, and hashing — with concrete examples showing exactly how they differ."
+      },
+      "blocks": [
+        { "type": "p", "text": {
+          "uz": "Boshlang'ich dasturchilar ko'pincha **kodlashtirish (encoding)**, **shifrlash (encryption)** va **xeshlash (hashing)**ni bir-biriga chalkashtirib yuboradi, chunki ularning barchasi ma'lumotni \"o'zgartirib\" chiqaradi. Ammo bu uchtasining maqsadi va matematik xususiyatlari tubdan farq qiladi. Bu farqni tushunmaslik jiddiy xavfsizlik xatolariga olib kelishi mumkin — masalan, parolni \"shifrlash\" o'rniga shunchaki Base64 bilan kodlashtirib qo'yish.",
+          "en": "Beginner developers often lump together **encoding**, **encryption**, and **hashing**, since all three transform data. But their purposes and mathematical properties are fundamentally different. Misunderstanding this distinction leads to serious security mistakes — like merely Base64-\"encoding\" a password instead of actually protecting it."
+        }},
+        { "type": "h3", "text": { "uz": "Kodlashtirish (Encoding)", "en": "Encoding" } },
+        { "type": "p", "text": {
+          "uz": "Kodlashtirish ma'lumotni bir formatdan boshqasiga, **hech qanday kalitsiz** va **hech qanday maxfiylik maqsadisiz** o'tkazadi. Uning yagona vazifasi — ma'lumotni boshqa tizim yoki format tushunadigan ko'rinishga keltirish (masalan, ikkilik ma'lumotni matn ko'rinishida uzatish). Kodlashtirish har doim **teskari qaytariladi (reversible)** va buning uchun hech qanday sir talab qilinmaydi — algoritm o'zi ochiq va hammaga ma'lum.",
+          "en": "Encoding converts data from one format to another, with **no key involved** and **no secrecy intent**. Its only job is to represent data in a form some other system or format expects (for example, sending binary data as text). Encoding is always **reversible**, and reversing it requires no secret — the algorithm itself is public and well known."
+        }},
+        { "type": "code", "code": "Kodlashtirish misoli: Base64\n\nMatn:    \"Hello\"\nBase64:  \"SGVsbG8=\"\n\nBu jarayonni hech qanday kalitsiz teskari aylantirish mumkin:\nBase64:  \"SGVsbG8=\"  ->  Matn: \"Hello\"" },
+        { "type": "h3", "text": { "uz": "Shifrlash (Encryption)", "en": "Encryption" } },
+        { "type": "p", "text": {
+          "uz": "Shifrlash ham teskari qaytariladigan jarayon, lekin uni faqat mos **kalitni** bilgan kishi qayta ocha oladi. Shifrlashning maqsadi — **maxfiylik (confidentiality)**: ma'lumotni faqat vakolatli tomonlar o'qiy olishini ta'minlash. Masalan, **AES** algoritmi bilan biror matnni shifrlasangiz, natija tashqi ko'rinishda tasodifiy baytlar to'plamiga o'xshaydi, va uni faqat to'g'ri kalit bilan qayta o'qish mumkin.",
+          "en": "Encryption is also reversible, but only by someone who knows the correct **key**. Its purpose is **confidentiality**: ensuring only authorized parties can read the data. For example, if you encrypt some text with **AES**, the result looks like a meaningless block of bytes on the outside, and it can only be turned back into readable text with the correct key."
+        }},
+        { "type": "h3", "text": { "uz": "Xeshlash (Hashing)", "en": "Hashing" } },
+        { "type": "p", "text": {
+          "uz": "Xeshlash butunlay boshqa toifaga kiradi: u **bir tomonlama (one-way)** funksiya, ya'ni uni \"teskari o'tkazib\" asl ma'lumotni qayta tiklab bo'lmaydi. Xeshlash funksiyasi istalgan hajmdagi kirishni qabul qilib, doim **belgilangan uzunlikdagi** chiqish (xesh) beradi. Masalan, **SHA-256** har qanday matnni — bir so'zdan tortib butun kitobgacha — aynan 256 bitlik xeshga aylantiradi. Xeshlashning maqsadi maxfiylik emas, balki **yaxlitlikni tekshirish** (ma'lumot o'zgartirilmaganini tasdiqlash) yoki parollarni xavfsiz saqlashdir.",
+          "en": "Hashing belongs to a completely different category: it's a **one-way** function, meaning it cannot be reversed to recover the original input. A hash function takes input of any size and always produces a **fixed-length** output (the hash). For example, **SHA-256** turns any text — from a single word to an entire book — into exactly a 256-bit hash. The goal of hashing isn't confidentiality but **integrity verification** (proving data wasn't altered) or safely storing passwords."
+        }},
+        { "type": "table", "headers": { "uz": ["Xususiyat", "Kodlashtirish", "Shifrlash", "Xeshlash"], "en": ["Property", "Encoding", "Encryption", "Hashing"] }, "rows": [
+          { "uz": ["Teskari qaytariladimi?", "Ha, kalitsiz", "Ha, kalit bilan", "Yo'q, bir tomonlama"], "en": ["Reversible?", "Yes, no key needed", "Yes, with a key", "No, one-way"] },
+          { "uz": ["Kalit talab qiladimi?", "Yo'q", "Ha", "Yo'q"], "en": ["Requires a key?", "No", "Yes", "No"] },
+          { "uz": ["Asosiy maqsad", "Format mosligi", "Maxfiylik", "Yaxlitlik / parol saqlash"], "en": ["Main purpose", "Format compatibility", "Confidentiality", "Integrity / password storage"] },
+          { "uz": ["Chiqish uzunligi", "O'zgaruvchan", "Kirish hajmiga yaqin", "Har doim belgilangan (masalan, 256 bit)"], "en": ["Output length", "Variable", "Close to input size", "Always fixed (e.g., 256 bits)"] },
+          { "uz": ["Misol", "Base64, URL encoding", "AES, RSA", "SHA-256, bcrypt"], "en": ["Example", "Base64, URL encoding", "AES, RSA", "SHA-256, bcrypt"] }
+        ]},
+        { "type": "callout", "variant": "warning", "title": { "uz": "Keng tarqalgan xato", "en": "A common mistake" }, "text": {
+          "uz": "\"Men parolni Base64 bilan kodlashtirdim, demak u xavfsiz\" — bu **noto'g'ri va xavfli** fikr. Base64 hech qanday sirni talab qilmaydi, uni har qanday kishi bir soniyada ochib o'qiy oladi. Kodlashtirish xavfsizlik vositasi emas — u faqat ma'lumot formatini almashtiradi.",
+          "en": "\"I Base64-encoded the password, so it's secure\" is a **wrong and dangerous** assumption. Base64 requires no secret at all — anyone can decode it instantly. Encoding is not a security mechanism; it only changes a data's format."
+        }},
+        { "type": "h3", "text": { "uz": "Amalda qachon nimadan foydalanish kerak", "en": "When to use which, in practice" } },
+        { "type": "ul", "items": [
+          { "uz": "Ikkilik ma'lumotni matn kanali orqali (masalan, JSON yoki emailda) uzatish kerakmi? — **Kodlashtirish** (Base64) yetarli.", "en": "Need to send binary data through a text channel (e.g., JSON or email)? — **Encoding** (Base64) is enough." },
+          { "uz": "Ma'lumotni faqat vakolatli tomon o'qiy olishi kerakmi (masalan, maxfiy xabar yoki fayl)? — **Shifrlash** kerak.", "en": "Data should be readable only by an authorized party (e.g., a confidential message or file)? — Use **encryption**." },
+          { "uz": "Parolni saqlash yoki faylning o'zgartirilmaganini tekshirish kerakmi? — **Xeshlash** kerak (parollar uchun esa maxsus, sekin xeshlash — keyingi darsda ko'ramiz).", "en": "Need to store a password or verify a file hasn't been altered? — Use **hashing** (for passwords specifically, a deliberately slow hash — covered in the next lesson)." }
+        ]}
+      ],
+      "keyTerms": [
+        { "term": { "uz": "Kodlashtirish (encoding)", "en": "Encoding" }, "definition": { "uz": "Ma'lumotni kalitsiz, ochiq algoritm bilan boshqa formatga o'tkazish; xavfsizlik vositasi emas.", "en": "Converting data to another format using a public algorithm with no key; not a security mechanism." } },
+        { "term": { "uz": "Shifrlash (encryption)", "en": "Encryption" }, "definition": { "uz": "Ma'lumotni kalit yordamida teskari qaytariladigan tarzda yashirish, maxfiylikni ta'minlash uchun.", "en": "Reversibly hiding data using a key, to guarantee confidentiality." } },
+        { "term": { "uz": "Xeshlash (hashing)", "en": "Hashing" }, "definition": { "uz": "Istalgan hajmdagi kirishni belgilangan uzunlikdagi, teskari qaytarib bo'lmaydigan chiqishga aylantiruvchi bir tomonlama funksiya.", "en": "A one-way function that turns input of any size into a fixed-length, irreversible output." } },
+        { "term": { "uz": "Base64", "en": "Base64" }, "definition": { "uz": "Ikkilik ma'lumotni matn ko'rinishida ifodalash uchun ishlatiladigan keng tarqalgan kodlashtirish sxemasi.", "en": "A widely used encoding scheme for representing binary data as text." } },
+        { "term": { "uz": "Yaxlitlik (integrity)", "en": "Integrity" }, "definition": { "uz": "Ma'lumotning yo'lda yoki saqlashda o'zgartirilmaganiga ishonch — ko'pincha xesh solishtirish orqali tekshiriladi.", "en": "Assurance that data hasn't been altered in transit or storage — often verified by comparing hashes." } }
+      ],
+      "exercises": [
+        { "prompt": { "uz": "Nega Base64 bilan \"kodlangan\" parolni hech qachon xavfsiz deb hisoblash mumkin emas? Tushuntiring.", "en": "Why can a password that's merely \"Base64-encoded\" never be considered secure? Explain." }, "hint": { "uz": "Kodlashtirish uchun kalit kerakmi yoki yo'qmi, shuni eslang.", "en": "Recall whether encoding requires a key at all." } },
+        { "prompt": { "uz": "Quyidagi uchta stsenariy uchun qaysi vosita (kodlashtirish, shifrlash yoki xeshlash) mos kelishini tanlang va sababini yozing: 1) rasm faylini JSON ichida yuborish, 2) foydalanuvchi parolini bazada saqlash, 3) shifrlangan email yuborish.", "en": "For each of the following three scenarios, choose which tool (encoding, encryption, or hashing) fits and explain why: 1) sending an image file inside JSON, 2) storing a user's password in a database, 3) sending a confidential email." } },
+        { "prompt": { "uz": "Bir xil matnni ikki marta SHA-256 bilan xeshlasangiz, natija bir xil bo'ladimi? Nega bu xususiyat foydali?", "en": "If you hash the same text twice with SHA-256, will the result be identical? Why is this property useful?" } }
+      ],
+      "quiz": [
+        {
+          "q": { "uz": "Quyidagilardan qaysi biri hech qanday kalitsiz teskari qaytariladi?", "en": "Which of the following is reversible without any key?" },
+          "options": [
+            { "uz": "Xeshlash", "en": "Hashing" },
+            { "uz": "Shifrlash", "en": "Encryption" },
+            { "uz": "Kodlashtirish", "en": "Encoding" },
+            { "uz": "Hech biri", "en": "None of them" }
+          ],
+          "correct": 2,
+          "explanation": { "uz": "Kodlashtirish ochiq, hammaga ma'lum algoritmdan foydalanadi, shuning uchun uni kalitsiz teskari o'girish mumkin.", "en": "Encoding uses a public, universally known algorithm, so it can be reversed without any key." }
+        },
+        {
+          "q": { "uz": "Bir xil kirish ma'lumotini bir xil xeshlash funksiyasi bilan ikki marta xeshlasangiz, natija qanday bo'ladi?", "en": "If you hash the same input twice with the same hash function, what happens to the result?" },
+          "options": [
+            { "uz": "Har safar boshqacha chiqadi", "en": "It's different each time" },
+            { "uz": "Har doim bir xil chiqadi", "en": "It's always identical" },
+            { "uz": "Faqat birinchi marta ishlaydi", "en": "It only works the first time" },
+            { "uz": "Xatolik chiqadi", "en": "It throws an error" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "Xeshlash funksiyasi deterministik — bir xil kirish har doim bir xil chiqish (xesh) beradi. Aynan shu xususiyat yaxlitlikni tekshirish uchun ishlatiladi.", "en": "A hash function is deterministic — the same input always produces the same output (hash). This property is exactly what makes integrity checks possible." }
+        },
+        {
+          "q": { "uz": "Xeshni nega \"deshifrlab\" asl matnni qayta olib bo'lmaydi?", "en": "Why can't a hash be \"decrypted\" back into the original text?" },
+          "options": [
+            { "uz": "Chunki xeshlash kalit talab qiladi va kalit yo'qolgan bo'ladi", "en": "Because hashing requires a key, and the key has been lost" },
+            { "uz": "Chunki xeshlash bir tomonlama funksiya bo'lib, umuman teskari yo'nalishga ega emas", "en": "Because hashing is a one-way function with no reverse direction at all" },
+            { "uz": "Chunki xeshlash faqat raqamlar uchun ishlaydi", "en": "Because hashing only works on numbers" },
+            { "uz": "Aslida uni deshifrlab bo'ladi, faqat uzoq vaqt ketadi", "en": "It actually can be decrypted, it just takes a long time" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "Xeshlash shifrlashdan farqli o'laroq umuman kalit ishlatmaydi va matematik jihatdan teskari funksiyaga ega emas — bu uning asosiy dizayn maqsadi.", "en": "Unlike encryption, hashing uses no key at all and has no mathematical inverse function — that's its core design goal." }
+        },
+        {
+          "q": { "uz": "Base64 bilan \"kodlangan\" maxfiy ma'lumot xavfsizmi?", "en": "Is data that's merely Base64-\"encoded\" secure?" },
+          "options": [
+            { "uz": "Ha, chunki Base64 shifrlashning bir turi", "en": "Yes, because Base64 is a form of encryption" },
+            { "uz": "Yo'q, chunki Base64 hech qanday kalit yoki maxfiylikni ta'minlamaydi, uni istalgan kishi ochib o'qiy oladi", "en": "No, because Base64 provides no key or secrecy — anyone can decode it" },
+            { "uz": "Ha, agar xesh bilan birga ishlatilsa", "en": "Yes, if combined with a hash" },
+            { "uz": "Bu savolga aniq javob yo'q", "en": "There's no clear answer to this" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "Base64 — kodlashtirish usuli, xavfsizlik vositasi emas; uni ochish uchun hech qanday sirni bilish shart emas.", "en": "Base64 is an encoding scheme, not a security mechanism; decoding it requires no secret knowledge whatsoever." }
+        }
+      ]
+    },
+
+    {
+      "id": "security-03-common-hashing-algorithms",
+      "title": { "uz": "Keng tarqalgan xeshlash algoritmlari", "en": "Common Hashing Algorithms" },
+      "summary": {
+        "uz": "MD5, SHA-1, SHA-256 kabi umumiy xeshlash algoritmlarini, ular nega parollarni saqlash uchun yaramasligini va bcrypt/Argon2 kabi parolga maxsus algoritmlar nima uchun kerakligini ko'ramiz.",
+        "en": "We survey general-purpose hash algorithms like MD5, SHA-1, and SHA-256, why they're unsuitable for storing passwords, and why password-specific algorithms like bcrypt and Argon2 exist."
+      },
+      "blocks": [
+        { "type": "p", "text": {
+          "uz": "Xeshlash algoritmlari yillar davomida rivojlanib kelgan — ba'zilari zaif tomonlari topilgani uchun \"buzilgan\" deb e'lon qilingan, ba'zilari esa hozirgacha ishonchli hisoblanadi. Bundan tashqari, **umumiy maqsadli** xeshlash (fayl yaxlitligini tekshirish uchun) va **parollarga maxsus** xeshlash o'rtasida katta farq bor — bu farqni tushunmaslik ko'plab haqiqiy ma'lumotlar sizib chiqishi (data breach)ga sabab bo'lgan.",
+          "en": "Hashing algorithms have evolved over the years — some have been declared \"broken\" once weaknesses were found, while others remain trusted today. There's also a major difference between **general-purpose** hashing (for checking file integrity) and **password-specific** hashing — failing to understand this distinction has caused many real-world data breaches."
+        }},
+        { "type": "h3", "text": { "uz": "MD5", "en": "MD5" } },
+        { "type": "p", "text": {
+          "uz": "**MD5** 128 bitlik xesh chiqaradi va bir vaqtlar juda mashhur bo'lgan, chunki u tez ishlaydi. Biroq tadqiqotchilar **kollizyalar (collisions)** — ya'ni ikkita turli kirish bir xil MD5 xesh berishi mumkinligini isbotladilar. Bu MD5 ni yaxlitlikni himoya qilish yoki xavfsizlik maqsadlari uchun ishonchsiz qildi. U hozir faqat tasodifiy xatoларни aniqlash kabi xavfsizlikka aloqasi bo'lmagan vazifalarda uchraydi.",
+          "en": "**MD5** produces a 128-bit hash and was once extremely popular because it's fast. However, researchers proved that **collisions** are practical — two different inputs can produce the same MD5 hash. This makes MD5 untrustworthy for integrity protection or any security purpose. Today it survives only in non-security contexts like detecting accidental data corruption."
+        }},
+        { "type": "h3", "text": { "uz": "SHA-1", "en": "SHA-1" } },
+        { "type": "p", "text": {
+          "uz": "**SHA-1** 160 bitlik xesh beradi va MD5 dan keyingi avlod sifatida ancha vaqt ishonchli hisoblangan. Ammo 2017-yilda tadqiqotchilar amaliy kollizyani namoyish qildilar (\"SHAttered\" tadqiqoti) — ikkita turli PDF fayl bir xil SHA-1 xeshga ega bo'lishi mumkinligini isbotlashdi. Shundan beri SHA-1 ham xavfsizlik maqsadlari (raqamli sertifikatlar, imzolar) uchun rasman rad etilgan.",
+          "en": "**SHA-1** produces a 160-bit hash and, as MD5's successor, was trusted for a long time. But in 2017 researchers demonstrated a practical collision (the \"SHAttered\" research) — proving two different PDF files could share the same SHA-1 hash. Since then SHA-1 has also been formally deprecated for security purposes (digital certificates, signatures)."
+        }},
+        { "type": "h3", "text": { "uz": "SHA-256 (SHA-2 oilasi)", "en": "SHA-256 (the SHA-2 family)" } },
+        { "type": "p", "text": {
+          "uz": "**SHA-256** — **SHA-2** oilasining a'zosi bo'lib, 256 bitlik xesh chiqaradi. Hozirgacha unga qarshi amaliy kollizya topilmagan va u fayl yaxlitligini tekshirish, raqamli imzolar, blokcheyn (masalan, Bitcoin) kabi ko'plab zamonaviy tizimlarda umumiy maqsadli xeshlash uchun ishonchli hisoblanadi.",
+          "en": "**SHA-256** is a member of the **SHA-2** family and produces a 256-bit hash. No practical collision has been found against it to date, and it's considered trustworthy for general-purpose hashing in many modern systems — file integrity checks, digital signatures, blockchain systems (e.g., Bitcoin), and more."
+        }},
+        { "type": "h3", "text": { "uz": "Nega parollarni SHA-256 bilan xeshlash yetarli emas", "en": "Why hashing passwords with SHA-256 alone isn't enough" } },
+        { "type": "p", "text": {
+          "uz": "Bu yerda muhim, ammo ko'p e'tibordan chetda qoladigan nuqta bor: SHA-256 fayl yaxlitligi uchun ajoyib, lekin **parollarni saqlash uchun yomon tanlov**, chunki u atayin **juda tez** ishlashga mo'ljallangan. Zamonaviy GPU va maxsus ASIC qurilmalari sekundiga milliardlab SHA-256 xeshni hisoblay oladi. Bu shuni anglatadiki, agar parollar bazasi sizib chiqsa, hujumkor mumkin bo'lgan parollarni (lug'at yoki \"brute-force\" usuli bilan) juda tez sinab ko'rib, ularning xeshini haqiqiy xesh bilan solishtirishi mumkin.",
+          "en": "Here's an important point that's often overlooked: SHA-256 is great for file integrity, but a **poor choice for storing passwords**, precisely because it's deliberately designed to be **very fast**. Modern GPUs and specialized ASIC hardware can compute billions of SHA-256 hashes per second. This means that if a password database leaks, an attacker can very quickly try candidate passwords (via dictionaries or brute force) and compare their hashes against the stolen ones."
+        }},
+        { "type": "p", "text": {
+          "uz": "Parol xeshlash uchun ikkita qo'shimcha talab bor: **tuz (salt)** va **atayin sekinlik**.",
+          "en": "Password hashing has two additional requirements: a **salt**, and deliberate slowness."
+        }},
+        { "type": "ul", "items": [
+          { "uz": "**Tuz (salt)** — har bir foydalanuvchi uchun tasodifiy generatsiya qilinadigan qo'shimcha qiymat bo'lib, u parolga xeshlashdan oldin qo'shiladi. Bu ikkita foydalanuvchi bir xil parolni tanlagan taqdirda ham ularning xeshlari boshqacha chiqishini ta'minlaydi va oldindan hisoblab qo'yilgan **rainbow table** hujumlarini samarasiz qiladi.", "en": "A **salt** is a random value generated per user and added to the password before hashing. It ensures that even if two users pick the same password, their stored hashes differ — and it neutralizes precomputed **rainbow table** attacks." },
+          { "uz": "**Atayin sekinlik** — parol xeshlash algoritmi ataylab har bir hisoblashga ko'proq vaqt va/yoki xotira sarflaydigan qilib loyihalanadi. Bitta foydalanuvchi login qilganda bu sekinlik sezilmaydi (millisekundlar), ammo hujumkor milliardlab variantni sinamoqchi bo'lganda bu sekinlik jarayonni amalda imkonsiz darajaga cho'zadi.", "en": "**Deliberate slowness** means the password hashing algorithm is designed to intentionally cost extra time and/or memory per computation. A single legitimate login isn't noticeably affected (milliseconds), but an attacker trying billions of guesses finds the process stretched to an impractical length." }
+        ]},
+        { "type": "h3", "text": { "uz": "bcrypt, scrypt va Argon2", "en": "bcrypt, scrypt, and Argon2" } },
+        { "type": "p", "text": {
+          "uz": "Aynan shu maqsadlar uchun maxsus **kalit hosil qilish funksiyalari (KDF — key derivation functions)** yaratilgan: **bcrypt**, **scrypt** va **Argon2**. Ularning barchasida tuz ichki tarzda avtomatik qo'shiladi, hisoblash \"ish faktori\" (work factor) sozlanadigan bo'lib, apparat tezlashishi bilan uni oshirib borish mumkin. **scrypt** va **Argon2** bundan tashqari **xotira-talabchan (memory-hard)** — ular ko'p operativ xotira talab qilib, GPU/ASIC orqali parallel hisoblashni ancha qimmatlashtiradi. Argon2 — 2015-yilgi Password Hashing Competition g'olibi bo'lib, hozirda ko'pchilik tomonidan tavsiya etiladigan standart hisoblanadi.",
+          "en": "This is exactly the purpose of specialized **key derivation functions (KDFs)**: **bcrypt**, **scrypt**, and **Argon2**. All of them automatically incorporate a salt internally, and their computational \"work factor\" is tunable, so it can be increased as hardware gets faster. **scrypt** and **Argon2** are also **memory-hard** — they require significant RAM, which makes massively parallel cracking on GPUs/ASICs far more expensive. Argon2, the winner of the 2015 Password Hashing Competition, is now the widely recommended standard."
+        }},
+        { "type": "table", "headers": { "uz": ["Algoritm", "Chiqish/xususiyati", "Holati"], "en": ["Algorithm", "Output / property", "Status"] }, "rows": [
+          { "uz": ["MD5", "128 bit, tez", "Buzilgan — xavfsizlik uchun ishlatilmaydi"], "en": ["MD5", "128-bit, fast", "Broken — not for security use"] },
+          { "uz": ["SHA-1", "160 bit, tez", "Buzilgan — rasman rad etilgan"], "en": ["SHA-1", "160-bit, fast", "Broken — formally deprecated"] },
+          { "uz": ["SHA-256", "256 bit, tez", "Umumiy maqsadlar uchun ishonchli (yaxlitlik, imzo)"], "en": ["SHA-256", "256-bit, fast", "Trusted for general purposes (integrity, signatures)"] },
+          { "uz": ["bcrypt", "Sozlanadigan ish faktori", "Parollar uchun tavsiya etiladi"], "en": ["bcrypt", "Tunable work factor", "Recommended for passwords"] },
+          { "uz": ["Argon2", "Sozlanadigan, xotira-talabchan", "Parollar uchun zamonaviy standart"], "en": ["Argon2", "Tunable, memory-hard", "Modern standard for passwords"] }
+        ]},
+        { "type": "callout", "variant": "warning", "title": { "uz": "Muhim ogohlantirish", "en": "Important warning" }, "text": {
+          "uz": "Hech qachon parolni oddiy MD5 yoki hatto SHA-256 bilan (tuzsiz, bitta o'tishda) xeshlab bazaga saqlamang. Bu real hayotda ko'plab kompaniyalarning millionlab foydalanuvchi parollari sizib chiqishiga sabab bo'lgan xato. Har doim bcrypt yoki Argon2 kabi parolga maxsus algoritmlardan foydalaning.",
+          "en": "Never hash a password with plain MD5 or even plain SHA-256 (no salt, single pass) and store that in a database. This exact mistake has caused real-world breaches exposing millions of user passwords at numerous companies. Always use a password-specific algorithm such as bcrypt or Argon2."
+        }},
+        { "type": "callout", "variant": "note", "title": { "uz": "Tuz nima uchun kerak?", "en": "Why is a salt needed?" }, "text": {
+          "uz": "Tuz bo'lmasa, hujumkor keng tarqalgan parollarning oldindan hisoblangan xeshlar jadvalini (rainbow table) tayyorlab qo'yishi va uni to'g'ridan-to'g'ri bazadagi xeshlar bilan solishtirishi mumkin. Har bir foydalanuvchiga tasodifiy, noyob tuz qo'shilsa, bunday jadval endi ishlamaydi — hujumkor har bir foydalanuvchi uchun alohida hisoblash qilishga majbur bo'ladi.",
+          "en": "Without a salt, an attacker can precompute a rainbow table of hashes for common passwords and compare it directly against the leaked hashes. Adding a unique, random salt per user makes such a table useless — the attacker is forced to redo the computation separately for every single user."
+        }}
+      ],
+      "keyTerms": [
+        { "term": { "uz": "MD5", "en": "MD5" }, "definition": { "uz": "128 bitlik, kollizyalarga qarshi buzilgan deb topilgan eski xeshlash algoritmi.", "en": "An older 128-bit hashing algorithm proven vulnerable to collisions." } },
+        { "term": { "uz": "Kollizya (collision)", "en": "Collision" }, "definition": { "uz": "Ikki xil kirish ma'lumoti bir xil xesh natijasini berishi holati.", "en": "The case where two different inputs produce the same hash output." } },
+        { "term": { "uz": "SHA-256", "en": "SHA-256" }, "definition": { "uz": "256 bitlik chiqish beruvchi, hozircha ishonchli hisoblangan umumiy maqsadli xeshlash algoritmi.", "en": "A general-purpose hashing algorithm producing a 256-bit output, currently considered trustworthy." } },
+        { "term": { "uz": "Tuz (salt)", "en": "Salt" }, "definition": { "uz": "Parolga xeshlashdan oldin qo'shiladigan, har bir foydalanuvchi uchun tasodifiy noyob qiymat.", "en": "A random, unique-per-user value added to a password before hashing." } },
+        { "term": { "uz": "Kalit hosil qilish funksiyasi (KDF)", "en": "Key derivation function (KDF)" }, "definition": { "uz": "bcrypt yoki Argon2 kabi, atayin sekin va/yoki xotira-talabchan qilib loyihalangan parolga maxsus xeshlash algoritmi.", "en": "A password-specific hashing algorithm, like bcrypt or Argon2, deliberately designed to be slow and/or memory-hard." } }
+      ],
+      "exercises": [
+        { "prompt": { "uz": "Nega tez ishlaydigan xeshlash algoritmi (masalan, oddiy SHA-256) parollarni saqlash uchun yomon tanlov ekanini tushuntiring.", "en": "Explain why a fast hashing algorithm (like plain SHA-256) is a poor choice for storing passwords." }, "hint": { "uz": "Hujumkor sekundiga qancha variant sinab ko'ra olishini o'ylab ko'ring.", "en": "Think about how many guesses per second an attacker could try." } },
+        { "prompt": { "uz": "Xeshlashda \"kollizya\" nimani anglatishini o'z so'zlaringiz bilan tushuntiring va nega u xavfsizlik uchun muammo ekanini yozing.", "en": "Explain in your own words what a \"collision\" means in hashing, and why it's a security problem." } },
+        { "prompt": { "uz": "Hozirgi kunda parollarni xeshlash uchun eng ko'p tavsiya etiladigan algoritmni (masalan, Argon2) internetdan qidirib toping va uning asosiy afzalliklarini 2-3 gapda yozing.", "en": "Research the currently most recommended password hashing algorithm (e.g., Argon2) and write 2-3 sentences on its main advantages." } }
+      ],
+      "quiz": [
+        {
+          "q": { "uz": "Nega MD5 endi xavfsizlik maqsadlari uchun tavsiya etilmaydi?", "en": "Why is MD5 no longer recommended for security purposes?" },
+          "options": [
+            { "uz": "Chunki u juda sekin ishlaydi", "en": "Because it runs too slowly" },
+            { "uz": "Chunki unda amaliy kollizyalar topilgan — ikki xil ma'lumot bir xil xesh berishi mumkin", "en": "Because practical collisions have been found — two different inputs can produce the same hash" },
+            { "uz": "Chunki u faqat matn uchun ishlaydi", "en": "Because it only works on text" },
+            { "uz": "Chunki u 512 bitlik chiqish beradi", "en": "Because it produces a 512-bit output" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "MD5 da isbotlangan kollizyalar mavjudligi uni yaxlitlik yoki xavfsizlik uchun ishonchsiz qiladi — hujumkor bir xil xeshga ega ikki xil ma'lumot yaratishi mumkin.", "en": "Proven collisions in MD5 make it unreliable for integrity or security purposes — an attacker can craft two different pieces of data with the same hash." }
+        },
+        {
+          "q": { "uz": "Parol xeshlashda tuz (salt) ishlatishning asosiy sababi nima?", "en": "What is the main reason for using a salt in password hashing?" },
+          "options": [
+            { "uz": "Xeshni qisqartirish uchun", "en": "To shorten the hash" },
+            { "uz": "Oldindan hisoblangan rainbow table hujumlarining oldini olish va bir xil parollarning xeshini har xil qilish uchun", "en": "To prevent precomputed rainbow table attacks and make identical passwords hash differently" },
+            { "uz": "Xeshlashni tezlashtirish uchun", "en": "To speed up hashing" },
+            { "uz": "Parolni internetga yuborish uchun", "en": "To send the password over the internet" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "Tuz har bir foydalanuvchi uchun noyob bo'lgani sababli, hatto bir xil parol tanlangan taqdirda ham xeshlar farq qiladi va oldindan tayyorlangan jadvallar ishlamay qoladi.", "en": "Because the salt is unique per user, even identical passwords produce different hashes, and precomputed tables become useless." }
+        },
+        {
+          "q": { "uz": "Nega bcrypt yoki Argon2 parollar uchun SHA-256 dan afzalroq?", "en": "Why is bcrypt or Argon2 preferred over SHA-256 for passwords?" },
+          "options": [
+            { "uz": "Ular tezroq ishlaydi", "en": "They run faster" },
+            { "uz": "Ular atayin sekin va/yoki xotira-talabchan bo'lib, brute-force hujumlarni qimmatlashtiradi", "en": "They are deliberately slow and/or memory-hard, making brute-force attacks expensive" },
+            { "uz": "Ular xeshni qisqartiradi", "en": "They shorten the hash" },
+            { "uz": "Ular tuz talab qilmaydi", "en": "They require no salt" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "bcrypt va Argon2 kabi algoritmlar atayin sekin va xotira-talabchan qilib loyihalangan, bu esa GPU/ASIC yordamida ommaviy taxminlash urinishlarini amalda foydasiz qiladi.", "en": "Algorithms like bcrypt and Argon2 are deliberately designed to be slow and memory-hard, making mass guessing attempts with GPUs/ASICs impractically expensive." }
+        },
+        {
+          "q": { "uz": "Xeshlashda \"kollizya\" so'zi nimani bildiradi?", "en": "What does \"collision\" mean in the context of hashing?" },
+          "options": [
+            { "uz": "Xeshlash jarayoni tugab qolishi", "en": "The hashing process crashing" },
+            { "uz": "Ikki xil kirish ma'lumoti bir xil xesh natijasini berishi", "en": "Two different inputs producing the same hash output" },
+            { "uz": "Xesh uzunligining o'zgarib turishi", "en": "The hash length varying" },
+            { "uz": "Kalitning yo'qolishi", "en": "The key being lost" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "Kollizya — ikki xil kirish bir xil xesh chiqarishi holati bo'lib, bu xeshlash algoritmining ishonchliligiga putur yetkazadi.", "en": "A collision is when two distinct inputs produce the same hash value, which undermines the reliability of a hashing algorithm." }
+        }
+      ]
+    },
+
+    {
+      "id": "security-04-owasp-top-10",
+      "title": { "uz": "OWASP Top 10 zaifliklari", "en": "The OWASP Top 10" },
+      "summary": {
+        "uz": "Veb-ilovalarda eng ko'p uchraydigan zaiflik toifalari — SQL Injection, XSS, buzilgan autentifikatsiya va boshqalar — bilan har birining nima ekani va undan qanday himoyalanish nuqtai nazaridan tanishamiz.",
+        "en": "We tour the most common web application vulnerability categories — SQL Injection, XSS, broken authentication, and more — framed around what each one is and how to defend against it."
+      },
+      "blocks": [
+        { "type": "p", "text": {
+          "uz": "**OWASP (Open Web Application Security Project)** — veb-ilovalar xavfsizligi bo'yicha notijorat tashkilot bo'lib, u muntazam ravishda **OWASP Top 10** deb ataluvchi ro'yxatni chop etadi — bu eng keng tarqalgan va eng xavfli veb-ilova zaifliklari toifalarining qisqacha ro'yxati. Bu ro'yxat aniq \"qanday hujum qilish\" bo'yicha qo'llanma emas, balki dasturchilar va arxitektorlar uchun **qaysi zaiflik toifalaridan qochish kerakligi** haqidagi bilim bazasidir. Quyida eng muhim toifalar har birining mohiyati va asosiy himoya usuli bilan tavsiflangan.",
+          "en": "**OWASP (Open Web Application Security Project)** is a non-profit focused on web application security, and it periodically publishes the **OWASP Top 10** — a concise list of the most common and dangerous web application vulnerability categories. This list isn't a \"how to attack\" guide; it's a knowledge base for developers and architects on **which vulnerability categories to avoid**. Below, the most important categories are described by what they are and how to defend against them."
+        }},
+        { "type": "h3", "text": { "uz": "SQL Injection (SQL in'yeksiyasi)", "en": "SQL Injection" } },
+        { "type": "p", "text": {
+          "uz": "**Nima u:** Foydalanuvchidan kelgan ishonchsiz ma'lumot to'g'ridan-to'g'ri SQL so'roviga qo'shib yuborilganda, hujumkor ushbu so'rovning mantig'ini o'zgartirib, bazadan ruxsatsiz ma'lumot olishi, o'zgartirishi yoki o'chirishi mumkin bo'lgan zaiflik.\n\n**Qanday himoyalanish:** So'rovlarni hech qachon foydalanuvchi kiritgan matnni to'g'ridan-to'g'ri birlashtirib (string concatenation) qurmang. Buning o'rniga har doim **parametrlashtirilgan so'rovlar (prepared statements)** yoki ishonchli ORM vositalaridan foydalaning — bu holatda kiritilgan ma'lumot hech qachon so'rovning bir qismi sifatida \"bajariladigan kod\" deb talqin qilinmaydi. Bundan tashqari, bazaga ulanuvchi hisobga **eng kam huquq (least privilege)** tamoyili bo'yicha faqat zarur ruxsatlarni bering.",
+          "en": "**What it is:** A vulnerability where untrusted user input is inserted directly into a SQL query, letting an attacker alter the query's logic to read, modify, or delete data without authorization.\n\n**How to defend:** Never build queries by directly concatenating user input into a string. Always use **parameterized queries (prepared statements)** or a trusted ORM — this way, user input is never interpreted as executable part of the query. Also apply the **principle of least privilege** to the database account your app connects with, granting only the permissions it actually needs."
+        }},
+        { "type": "h3", "text": { "uz": "Cross-Site Scripting (XSS)", "en": "Cross-Site Scripting (XSS)" } },
+        { "type": "p", "text": {
+          "uz": "**Nima u:** Ishonchsiz foydalanuvchi ma'lumoti sahifada tozalanmasdan (sanitize qilinmasdan) ko'rsatilganda, u boshqa foydalanuvchilarning brauzerida **bajariladigan skript** sifatida ishga tushishi mumkin bo'lgan zaiflik. Bu orqali sessiya cookie'larini o'g'irlash, sahifani buzish yoki foydalanuvchi nomidan amallar bajarish mumkin bo'lib qoladi.\n\n**Qanday himoyalanish:** Foydalanuvchidan kelgan har qanday ma'lumotni sahifaga chiqarishdan oldin to'g'ri **kontekstga mos kodlashtirish (output encoding)** orqali qayta ishlang, zamonaviy frontend freymvorklarning (React, Vue va h.k.) o'rnatilgan ekranlash mexanizmlariga tayaning va **Content Security Policy (CSP)** sarlavhasini sozlab, brauzerga faqat ishonchli manbalardan skript bajarishga ruxsat bering.",
+          "en": "**What it is:** A vulnerability where untrusted user data is rendered on a page without sanitization, letting it run as an **executable script** in other users' browsers. This can be used to steal session cookies, deface a page, or act on a victim's behalf.\n\n**How to defend:** Run any user-supplied data through proper **context-aware output encoding** before rendering it, rely on the built-in escaping mechanisms of modern frontend frameworks (React, Vue, etc.), and configure a **Content Security Policy (CSP)** header to restrict the browser to executing scripts only from trusted sources."
+        }},
+        { "type": "h3", "text": { "uz": "Buzilgan autentifikatsiya (Broken Authentication)", "en": "Broken Authentication" } },
+        { "type": "p", "text": {
+          "uz": "**Nima u:** Foydalanuvchi identifikatsiyasi va sessiyasini boshqarishdagi zaifliklar — masalan, zaif parol siyosati, xavfsiz bo'lmagan sessiya tokenlari yoki cheksiz login urinishlariga ruxsat berish. Bu hujumkorga boshqa birovning hisobiga kirish imkonini beradi.\n\n**Qanday himoyalanish:** Ko'p faktorli autentifikatsiya (**MFA**)ni joriy qiling, parollarni oldingi darsda ko'rilgan bcrypt/Argon2 kabi algoritmlar bilan xeshlang, sessiya tokenlarini xavfsiz (tasodifiy, yetarlicha uzun, muddati cheklangan) qiling va login urinishlariga **tezlikni cheklash (rate limiting)** qo'llang.",
+          "en": "**What it is:** Weaknesses in how user identity and sessions are managed — for example, weak password policies, insecure session tokens, or allowing unlimited login attempts. This can let an attacker take over someone else's account.\n\n**How to defend:** Implement multi-factor authentication (**MFA**), hash passwords with an algorithm like bcrypt/Argon2 as covered in the previous lesson, make session tokens secure (random, sufficiently long, time-limited), and apply **rate limiting** to login attempts."
+        }},
+        { "type": "h3", "text": { "uz": "Kriptografik nosozliklar (Cryptographic Failures)", "en": "Cryptographic Failures" } },
+        { "type": "p", "text": {
+          "uz": "**Nima u:** Nozik ma'lumotlar (parollar, to'lov ma'lumotlari, shaxsiy ma'lumotlar) uzatilayotganda yoki saqlanayotganda umuman shifrlanmasligi, yoki eskirgan/zaif algoritmlar (masalan, oldingi darsda ko'rilgan MD5) bilan \"himoyalanishi\".\n\n**Qanday himoyalanish:** Barcha aloqalar uchun HTTPS/TLS ni majburiy qiling, nozik ma'lumotlarni saqlashda zamonaviy shifrlash algoritmlaridan (masalan, AES) foydalaning va kriptografik kalitlarni ushbu modulning birinchi darsida ko'rilgan tamoyillarga mos ravishda xavfsiz boshqaring.",
+          "en": "**What it is:** Sensitive data (passwords, payment details, personal information) not being encrypted at all in transit or at rest, or being \"protected\" with outdated or weak algorithms (like MD5, covered in the previous lesson).\n\n**How to defend:** Enforce HTTPS/TLS for all communication, use modern encryption algorithms (like AES) for storing sensitive data, and manage cryptographic keys securely following the principles covered in this module's first lesson."
+        }},
+        { "type": "h3", "text": { "uz": "Buzilgan kirish nazorati (Broken Access Control)", "en": "Broken Access Control" } },
+        { "type": "p", "text": {
+          "uz": "**Nima u:** Foydalanuvchi o'ziga ruxsat berilmagan resurs yoki amalga kirish imkoniga ega bo'lishi — masalan, URL manzildagi ID raqamini o'zgartirib, boshqa foydalanuvchining ma'lumotlarini ko'rish.\n\n**Qanday himoyalanish:** Har bir so'rovda **serverda** (mijoz tomonida emas) ruxsatlarni tekshiring, \"standart bo'yicha rad etish (deny by default)\" tamoyilini qo'llang — ya'ni aniq ruxsat berilmagan har qanday amal avtomatik rad etilishi kerak.",
+          "en": "**What it is:** A user being able to access a resource or perform an action they aren't authorized for — for example, changing an ID in a URL to view another user's data.\n\n**How to defend:** Check authorization on the **server side** on every request (never trust the client), and apply a \"deny by default\" principle — any action not explicitly permitted should be automatically denied."
+        }},
+        { "type": "h3", "text": { "uz": "Xavfsizlik noto'g'ri sozlanishi (Security Misconfiguration)", "en": "Security Misconfiguration" } },
+        { "type": "p", "text": {
+          "uz": "**Nima u:** Tizimning standart (default) sozlamalari bilan qoldirilishi, keraksiz xizmatlarning yoqilgan holatda qolishi yoki xatoliklar haqida haddan tashqari batafsil ma'lumot (masalan, to'liq stack trace) foydalanuvchiga ko'rsatilishi.\n\n**Qanday himoyalanish:** Serverlarni va freymvorklarni \"qattiqlashtirish (hardening)\" — foydalanilmaydigan xizmatlar va portlarni o'chirish, standart parollarni almashtirish, ishlab chiqarish (production) muhitida batafsil xatolik xabarlarini ko'rsatmaslik va tizimni muntazam yangilab turish.",
+          "en": "**What it is:** Leaving a system at default settings, keeping unnecessary services enabled, or exposing overly detailed error information (like a full stack trace) to end users.\n\n**How to defend:** Harden servers and frameworks — disable unused services and ports, change default credentials, avoid showing detailed error messages in production, and keep the system patched and up to date."
+        }},
+        { "type": "h3", "text": { "uz": "Zaif va eskirgan komponentlar (Vulnerable and Outdated Components)", "en": "Vulnerable and Outdated Components" } },
+        { "type": "p", "text": {
+          "uz": "**Nima u:** Ilova tarkibida ma'lum zaifliklarga ega bo'lgan kutubxonalar, freymvorklar yoki boshqa uchinchi tomon komponentlaridan foydalanish — hatto o'zingizning kodingiz mukammal xavfsiz bo'lsa ham.\n\n**Qanday himoyalanish:** Bog'liqliklarni (dependencies) muntazam skanerlash vositalari bilan tekshiring, yangi zaiflik e'lon qilinganda komponentlarni tezda yangilang va faqat faol qo'llab-quvvatlanadigan kutubxonalardan foydalaning.",
+          "en": "**What it is:** Using libraries, frameworks, or other third-party components with known vulnerabilities in your application — even if your own code is otherwise perfectly secure.\n\n**How to defend:** Regularly scan dependencies with automated tools, update components promptly when a new vulnerability is disclosed, and rely only on actively maintained libraries."
+        }},
+        { "type": "h3", "text": { "uz": "Boshqa muhim toifalar qisqacha", "en": "Other notable categories, briefly" } },
+        { "type": "p", "text": {
+          "uz": "OWASP Top 10 ro'yxati muntazam yangilanib boradi va yuqoridagilardan tashqari yana bir qancha toifalarni o'z ichiga oladi: **Insecure Design** (xavfsizlik arxitektura bosqichida hisobga olinmagani), **Software and Data Integrity Failures** (ishonchsiz manbalardan kelgan yangilanish yoki paketlarga ishonish), **Server-Side Request Forgery — SSRF** (serverni o'zi nomidan ichki tarmoqqa so'rov yuborishga majburlash) va **Security Logging and Monitoring Failures** (hujum urinishlarining o'z vaqtida aniqlanmasligi). Har biri o'z chuqur mavzusi bo'lib, bu yerda faqat umumiy tasavvur berildi.",
+          "en": "The OWASP Top 10 list is periodically updated and includes several more categories beyond those above: **Insecure Design** (security not being considered at the architecture stage), **Software and Data Integrity Failures** (trusting updates or packages from unverified sources), **Server-Side Request Forgery (SSRF)** (tricking a server into making requests to internal resources on the attacker's behalf), and **Security Logging and Monitoring Failures** (attacks going undetected for too long). Each is a deep topic on its own; only a general overview is given here."
+        }},
+        { "type": "table", "headers": { "uz": ["Toifa", "Qisqacha mohiyati", "Asosiy himoya"], "en": ["Category", "Brief essence", "Primary defense"] }, "rows": [
+          { "uz": ["SQL Injection", "Ishonchsiz kirish SQL mantig'ini o'zgartiradi", "Parametrlashtirilgan so'rovlar"], "en": ["SQL Injection", "Untrusted input alters SQL query logic", "Parameterized queries"] },
+          { "uz": ["XSS", "Ishonchsiz kirish brauzerda skript sifatida bajariladi", "Output encoding + CSP"], "en": ["XSS", "Untrusted input executes as script in the browser", "Output encoding + CSP"] },
+          { "uz": ["Buzilgan autentifikatsiya", "Sessiya/hisob boshqaruvidagi zaifliklar", "MFA, xavfsiz sessiya, rate limiting"], "en": ["Broken Authentication", "Weaknesses in session/account management", "MFA, secure sessions, rate limiting"] },
+          { "uz": ["Kriptografik nosozliklar", "Nozik ma'lumot shifrlanmagan yoki zaif shifrlangan", "TLS hamma joyda, zamonaviy shifrlash"], "en": ["Cryptographic Failures", "Sensitive data unencrypted or weakly encrypted", "TLS everywhere, modern encryption"] },
+          { "uz": ["Buzilgan kirish nazorati", "Ruxsatsiz resursga kirish mumkin bo'lishi", "Server tomonida tekshirish, deny-by-default"], "en": ["Broken Access Control", "Access to unauthorized resources is possible", "Server-side checks, deny-by-default"] },
+          { "uz": ["Xavfsizlik noto'g'ri sozlanishi", "Standart sozlamalar, ortiqcha ma'lumot chiqishi", "Hardening, muntazam yangilash"], "en": ["Security Misconfiguration", "Default settings, excessive information disclosure", "Hardening, regular updates"] },
+          { "uz": ["Eskirgan komponentlar", "Ma'lum zaifliklarga ega kutubxonalar", "Bog'liqlik skaneri, tezkor yangilash"], "en": ["Outdated Components", "Libraries with known vulnerabilities", "Dependency scanning, prompt updates"] }
+        ]},
+        { "type": "callout", "variant": "note", "title": { "uz": "Ro'yxat haqida", "en": "About the list" }, "text": {
+          "uz": "OWASP Top 10 — bu barcha zaifliklarni qamrab oluvchi to'liq ro'yxat emas, balki eng ko'p tarqalgan va eng jiddiy toifalarning \"eng dolzarb 10 tasi\" bo'lib, odatda har bir necha yilda (masalan, 2021-yilgi versiyada) yangilanadi.",
+          "en": "The OWASP Top 10 isn't an exhaustive catalog of every vulnerability — it's a snapshot of the \"top 10\" most common and severe categories, typically refreshed every few years (e.g., the 2021 edition)."
+        }},
+        { "type": "callout", "variant": "warning", "title": { "uz": "Ushbu darsning maqsadi", "en": "The purpose of this lesson" }, "text": {
+          "uz": "Bu dars zaifliklarni **qanday ekspluatatsiya qilish** haqida emas, balki ularni **qanday tanish va oldini olish** haqida. Xavfsizlik bilimi himoya qurish uchun ishlatiladi — bu yerda keltirilgan hech qanday tushuncha ishlaydigan hujum kodi yoki qadam-baqadam yo'riqnoma emas.",
+          "en": "This lesson is about **recognizing and preventing** vulnerabilities, not about **how to exploit** them. Security knowledge here is meant for building defenses — nothing in it is working attack code or a step-by-step attack guide."
+        }}
+      ],
+      "keyTerms": [
+        { "term": { "uz": "OWASP", "en": "OWASP" }, "definition": { "uz": "Veb-ilovalar xavfsizligiga bag'ishlangan notijorat tashkilot, Top 10 zaiflik ro'yxatining muallifi.", "en": "A non-profit organization focused on web application security, author of the Top 10 vulnerability list." } },
+        { "term": { "uz": "SQL Injection", "en": "SQL Injection" }, "definition": { "uz": "Ishonchsiz kirish ma'lumoti SQL so'rovi mantig'ini o'zgartirishi mumkin bo'lgan zaiflik toifasi.", "en": "A vulnerability category where untrusted input can alter the logic of a SQL query." } },
+        { "term": { "uz": "XSS (Cross-Site Scripting)", "en": "XSS (Cross-Site Scripting)" }, "definition": { "uz": "Ishonchsiz ma'lumot brauzerda bajariladigan skript sifatida ishga tushishi mumkin bo'lgan zaiflik toifasi.", "en": "A vulnerability category where untrusted data can run as an executable script in the browser." } },
+        { "term": { "uz": "Kirish nazorati (Access control)", "en": "Access control" }, "definition": { "uz": "Foydalanuvchining faqat unga ruxsat berilgan resurs va amallarga kirishini ta'minlash mexanizmi.", "en": "The mechanism ensuring a user can only access resources and actions they're authorized for." } },
+        { "term": { "uz": "Content Security Policy (CSP)", "en": "Content Security Policy (CSP)" }, "definition": { "uz": "Brauzerga qaysi manbalardan skript/resurs yuklashga ruxsat borligini bildiruvchi HTTP sarlavhasi.", "en": "An HTTP header telling the browser which sources scripts/resources are allowed to load from." } },
+        { "term": { "uz": "Eng kam huquq tamoyili (Least privilege)", "en": "Principle of least privilege" }, "definition": { "uz": "Har bir hisob yoki komponentga faqat vazifasini bajarish uchun zarur bo'lgan minimal huquqni berish tamoyili.", "en": "The principle of granting each account or component only the minimum permissions needed to do its job." } }
+      ],
+      "exercises": [
+        { "prompt": { "uz": "SQL Injection va XSS o'rtasidagi farqni o'z so'zlaringiz bilan tushuntiring: har biri qayerda (server tomonida yoki brauzerda) ta'sir qiladi?", "en": "Explain in your own words the difference between SQL Injection and XSS: where does each one take effect (server side or browser)?" }, "hint": { "uz": "Zaiflik qaysi tizimning \"mantig'ini\" buzayotganiga e'tibor bering.", "en": "Focus on whose \"logic\" — server or browser — each vulnerability corrupts." } },
+        { "prompt": { "uz": "Parametrlashtirilgan so'rovlar (prepared statements) nega SQL in'yeksiyasining oldini oladi? Kontseptual jihatdan tushuntiring (kod yozish shart emas).", "en": "Why do parameterized queries prevent SQL injection? Explain conceptually (no need to write code)." } },
+        { "prompt": { "uz": "Yuqoridagi OWASP toifalaridan birini tanlang va uni real loyihada qanday oldini olish mumkinligini 3-4 gapda, o'z so'zlaringiz bilan yozing.", "en": "Pick one of the OWASP categories above and, in your own words, write 3-4 sentences on how you'd prevent it in a real project." } }
+      ],
+      "quiz": [
+        {
+          "q": { "uz": "SQL Injection ga qarshi asosiy himoya vositasi nima?", "en": "What is the primary defense against SQL injection?" },
+          "options": [
+            { "uz": "Parolni Base64 bilan kodlashtirish", "en": "Base64-encoding the password" },
+            { "uz": "Parametrlashtirilgan so'rovlar (prepared statements) yoki ishonchli ORM ishlatish", "en": "Using parameterized queries (prepared statements) or a trusted ORM" },
+            { "uz": "Foydalanuvchi parolini uzunroq qilish", "en": "Making the user's password longer" },
+            { "uz": "Bazani internetdan butunlay uzib qo'yish", "en": "Disconnecting the database from the internet entirely" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "Parametrlashtirilgan so'rovlarda foydalanuvchi kiritgan ma'lumot hech qachon SQL kodi sifatida talqin qilinmaydi, u faqat qiymat sifatida qabul qilinadi.", "en": "With parameterized queries, user input is never interpreted as SQL code — it's always treated purely as a value." }
+        },
+        {
+          "q": { "uz": "XSS (Cross-Site Scripting) hujumi asosan nimaga qaratilgan?", "en": "What does an XSS (Cross-Site Scripting) vulnerability primarily target?" },
+          "options": [
+            { "uz": "Serverning bazasiga to'g'ridan-to'g'ri kirish", "en": "Directly accessing the server's database" },
+            { "uz": "Boshqa foydalanuvchining brauzerida ishonchsiz skriptni bajarish", "en": "Executing untrusted script in another user's browser" },
+            { "uz": "Serverning operatsion tizimini o'chirish", "en": "Shutting down the server's operating system" },
+            { "uz": "Tarmoq kabelini uzish", "en": "Cutting the network cable" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "XSS ishonchsiz ma'lumot sahifada tozalanmasdan ko'rsatilganda, u boshqa foydalanuvchilarning brauzerida bajariladigan skript sifatida ishga tushishiga asoslanadi.", "en": "XSS is based on untrusted data being rendered without sanitization, letting it run as executable script in other users' browsers." }
+        },
+        {
+          "q": { "uz": "Buzilgan kirish nazoratining (broken access control) oldini olishda qaysi tamoyil eng muhim?", "en": "Which principle is most important for preventing broken access control?" },
+          "options": [
+            { "uz": "Ruxsatni faqat mijoz (frontend) kodida tekshirish", "en": "Checking authorization only in client-side (frontend) code" },
+            { "uz": "Har bir so'rovda serverda ruxsatni tekshirish va standart bo'yicha rad etish", "en": "Checking authorization on the server for every request, and denying by default" },
+            { "uz": "Barcha foydalanuvchilarga bir xil huquq berish", "en": "Giving every user the same permissions" },
+            { "uz": "URL manzillarini uzunroq qilish", "en": "Making URLs longer" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "Mijoz tomonidagi tekshiruvlarni chetlab o'tish oson, shuning uchun ruxsat har doim serverda, har bir so'rov uchun alohida tekshirilishi va standart holatda rad etilishi kerak.", "en": "Client-side checks can be bypassed easily, so authorization must always be verified server-side on every request, with denial as the default." }
+        },
+        {
+          "q": { "uz": "Nega loyihadagi kutubxona va freymvorklarni yangilab turish muhim?", "en": "Why does keeping a project's libraries and frameworks updated matter?" },
+          "options": [
+            { "uz": "Chunki yangi versiyalar har doim tezroq ishlaydi", "en": "Because newer versions always run faster" },
+            { "uz": "Chunki eskirgan komponentlarda ma'lum zaifliklar bo'lishi va ulardan foydalanish mumkinligi", "en": "Because outdated components may contain known vulnerabilities that can be exploited" },
+            { "uz": "Chunki eski versiyalar litsenziyasiz hisoblanadi", "en": "Because old versions are considered unlicensed" },
+            { "uz": "Bu shart emas, faqat ixtiyoriy tavsiya", "en": "It's not necessary, only an optional suggestion" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "Eskirgan, ma'lum zaifliklarga ega komponentlar hujumkorlar uchun oson nishonga aylanadi, hatto ilovaning o'z kodi mustahkam bo'lsa ham.", "en": "Outdated components with known vulnerabilities become easy targets for attackers, even if the application's own code is otherwise solid." }
+        }
+      ]
+    }
+  ]
+}

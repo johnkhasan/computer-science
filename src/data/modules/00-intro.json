@@ -1,0 +1,408 @@
+{
+  "id": "intro",
+  "order": 0,
+  "icon": "🧭",
+  "title": { "uz": "Kompyuter fanlariga kirish", "en": "Introduction to Computer Science" },
+  "description": {
+    "uz": "Computer Science nima, kompyuterlar qanday ishlaydi, ma'lumotlar qanday kodlanadi va sohaning asosiy yo'nalishlari bilan tanishing.",
+    "en": "What computer science is, how computers work under the hood, how data is encoded, and an overview of the field's major branches."
+  },
+  "lessons": [
+    {
+      "id": "intro-01-what-is-cs",
+      "title": { "uz": "Computer Science nima?", "en": "What is Computer Science?" },
+      "summary": {
+        "uz": "CS nima ekanini, dasturlashdan qanday farq qilishini va nima uchun uni o'rganish kerakligini tushunib olamiz.",
+        "en": "We unpack what CS actually is, how it differs from programming, and why it's worth learning."
+      },
+      "blocks": [
+        { "type": "p", "text": {
+          "uz": "Computer Science (kompyuter fanlari, qisqacha **CS**) — bu kompyuterlar, hisoblash jarayonlari va ular yordamida muammolarni yechish haqidagi fandir. Ko'p odamlar CS ni \"dasturlashni o'rganish\" deb tushunishadi, lekin bu noto'g'ri — dasturlash CS ning faqat bitta vositasi, xolos. CS ning markazida *hisoblash* (computation) tushunchasi yotadi: qanday qilib ma'lumotni qabul qilib, uni qayta ishlab, foydali natija olish mumkin.",
+          "en": "Computer Science (**CS**) is the study of computers, computational processes, and how they can be used to solve problems. Many people equate CS with \"learning to program,\" but that's a misconception — programming is just one tool CS uses. At the heart of CS lies the idea of *computation*: how to take input data, transform it, and produce a useful result."
+        }},
+        { "type": "h3", "text": { "uz": "CS nimalarni o'rganadi?", "en": "What does CS actually study?" } },
+        { "type": "p", "text": { "uz": "Computer Science bir nechta katta savollarga javob izlaydi:", "en": "Computer Science tries to answer a few big questions:" } },
+        { "type": "ul", "items": [
+          { "uz": "**Nimani hisoblash mumkin?** — hisoblash nazariyasi (theory of computation) qaysi masalalar umuman algoritm bilan yechilishi mumkinligini o'rganadi.", "en": "**What can be computed at all?** — the theory of computation studies which problems can be solved by an algorithm in principle." },
+          { "uz": "**Qanday tezroq hisoblash mumkin?** — algoritmlar va murakkablik nazariyasi resurslarni (vaqt, xotira) tejab masalani yechish yo'llarini qidiradi.", "en": "**How can we compute things faster?** — algorithms and complexity theory look for ways to solve problems while saving time and memory." },
+          { "uz": "**Ma'lumotni qanday saqlash va tashkil qilish kerak?** — ma'lumotlar tuzilmalari va ma'lumotlar bazalari shu bilan shug'ullanadi.", "en": "**How should we store and organize data?** — this is the domain of data structures and databases." },
+          { "uz": "**Kompyuter fizik jihatdan qanday ishlaydi?** — kompyuter arxitekturasi va operatsion tizimlar shu savolga javob beradi.", "en": "**How does a computer work physically?** — answered by computer architecture and operating systems." },
+          { "uz": "**Odamlar va kompyuterlar bir-biri bilan qanday muloqot qiladi?** — inson-kompyuter interfeysi (HCI), tarmoqlar va dasturiy injiniring.", "en": "**How do humans and computers interact?** — human-computer interaction, networks, and software engineering." }
+        ]},
+        { "type": "callout", "variant": "tip", "title": { "uz": "Muhim farq", "en": "Key distinction" }, "text": {
+          "uz": "Dasturlash (programming) — bu kompyuterga ko'rsatmalar yozish jarayoni. Computer Science esa — bu ko'rsatmalar ortidagi *g'oyalar, tuzilmalar va nazariyalar*ning fani. Yaxshi dasturchi bo'lish uchun CS ni bilish shart emas, lekin zo'r muhandis va tizim arxitektori bo'lish uchun CS fundamentallari juda kerak.",
+          "en": "Programming is the act of writing instructions for a computer. Computer Science is the study of the *ideas, structures, and theories* behind those instructions. You don't need to know CS to be a decent programmer, but you do need solid CS fundamentals to become a great engineer or system architect."
+        }},
+        { "type": "h3", "text": { "uz": "Nima uchun CS o'rganish kerak?", "en": "Why learn Computer Science?" } },
+        { "type": "p", "text": {
+          "uz": "Bugungi dunyoda deyarli har bir soha — tibbiyot, moliya, transport, ta'lim, san'at — hisoblash texnologiyalariga tayanadi. CS fundamentallarini bilish sizga quyidagilarni beradi:",
+          "en": "Almost every field today — medicine, finance, transportation, education, art — relies on computing technology. Solid CS fundamentals give you:"
+        }},
+        { "type": "ol", "items": [
+          { "uz": "Murakkab muammolarni kichik, boshqariladigan qismlarga bo'lib yechish qobiliyati (*computational thinking*).", "en": "The ability to break complex problems into small, manageable pieces (*computational thinking*)." },
+          { "uz": "Har qanday dasturlash tilini tezroq o'rganish imkonini beruvchi mustahkam fundament.", "en": "A strong foundation that lets you pick up any new programming language faster." },
+          { "uz": "Tizimlarning nima uchun sekin ishlashi yoki nosozlik berishini tushunish.", "en": "An understanding of why systems slow down or fail." },
+          { "uz": "Yangi texnologiyalar (AI, blokcheyn, bulutli hisoblash) ortidagi asosiy g'oyalarni tushunish qobiliyati.", "en": "The ability to grasp the core ideas behind new technologies (AI, blockchain, cloud computing)." }
+        ]},
+        { "type": "h3", "text": { "uz": "Hisoblash tarixidan qisqacha", "en": "A brief history of computation" } },
+        { "type": "p", "text": {
+          "uz": "Zamonaviy CS ildizlari matematika va mantiqqa borib taqaladi. 1936-yilda **Alan Turing** \"Turing mashinasi\" deb ataluvchi mavhum hisoblash modelini taklif qildi — bu model bugungi kunda ham \"algoritm bilan nima hisoblash mumkin\" degan savolga javob berishning asosiy vositasi hisoblanadi.",
+          "en": "Modern CS traces back to mathematics and logic. In 1936, **Alan Turing** proposed the abstract \"Turing machine\" model — a model still used today to reason about what can and cannot be computed by an algorithm."
+        }},
+        { "type": "table", "headers": { "uz": ["Yil", "Voqea"], "en": ["Year", "Event"] }, "rows": [
+          { "uz": ["1936", "Alan Turing \"Turing mashinasi\" nazariy modelini taklif qiladi"], "en": ["1936", "Alan Turing proposes the theoretical Turing machine model"] },
+          { "uz": ["1945", "Fon Neyman zamonaviy kompyuter arxitekturasi tamoyillarini shakllantiradi"], "en": ["1945", "Von Neumann formulates the principles of modern computer architecture"] },
+          { "uz": ["1947", "Birinchi elektron kompyuterlar (ENIAC) ishga tushiriladi"], "en": ["1947", "First electronic computers (ENIAC) become operational"] },
+          { "uz": ["1970-yillar", "Yuqori darajali tillar (C, Pascal) va shaxsiy kompyuterlar paydo bo'ladi"], "en": ["1970s", "High-level languages (C, Pascal) and personal computers emerge"] },
+          { "uz": ["1990-yillar", "Internet va World Wide Web ommalashadi"], "en": ["1990s", "The Internet and World Wide Web go mainstream"] },
+          { "uz": ["2010-yillardan buyon", "Sun'iy intellekt, bulutli hisoblash va katta ma'lumotlar davri"], "en": ["2010s–present", "The era of AI, cloud computing, and big data"] }
+        ]}
+      ],
+      "keyTerms": [
+        { "term": { "uz": "Hisoblash (computation)", "en": "Computation" }, "definition": { "uz": "Kirish ma'lumotini aniq qadamlar orqali natijaga aylantirish jarayoni.", "en": "The process of transforming input data into a result through well-defined steps." } },
+        { "term": { "uz": "Algoritm", "en": "Algorithm" }, "definition": { "uz": "Biror masalani yechish uchun aniq belgilangan, chekli qadamlar ketma-ketligi.", "en": "A precise, finite sequence of steps for solving a problem." } },
+        { "term": { "uz": "Turing mashinasi", "en": "Turing machine" }, "definition": { "uz": "Alan Turing taklif qilgan, nazariy jihatdan har qanday algoritmni bajara oladigan mavhum hisoblash modeli.", "en": "An abstract computational model proposed by Alan Turing that can, in theory, execute any algorithm." } },
+        { "term": { "uz": "Computational thinking", "en": "Computational thinking" }, "definition": { "uz": "Muammolarni bo'laklarga bo'lish, naqshlarni topish va algoritmik yechim qurish qobiliyati.", "en": "The ability to decompose problems, spot patterns, and construct algorithmic solutions." } }
+      ],
+      "exercises": [
+        { "prompt": { "uz": "O'zingiz biladigan uchta CS sohasini yozing (masalan, sun'iy intellekt, kiberxavfsizlik) va har biri qaysi kundalik muammoni yechishga yordam berishini tushuntiring.", "en": "Write down three CS fields you already know of (e.g. AI, cybersecurity) and explain what everyday problem each one helps solve." } },
+        { "prompt": { "uz": "\"Dasturlash bilish CS bilishga tengmi?\" degan savolga o'z so'zlaringiz bilan javob bering.", "en": "In your own words, answer: \"Is knowing how to program the same as knowing computer science?\"" }, "hint": { "uz": "Ushbu darsdagi \"Muhim farq\" bo'limiga qayting.", "en": "Revisit the \"Key distinction\" callout in this lesson." } }
+      ],
+      "quiz": [
+        {
+          "q": { "uz": "Dasturlash va Computer Science o'rtasidagi asosiy farq nimada?", "en": "What is the key difference between programming and computer science?" },
+          "options": [
+            { "uz": "Ular bir xil narsa", "en": "They are the same thing" },
+            { "uz": "Dasturlash — ko'rsatmalar yozish, CS — bu ko'rsatmalar ortidagi g'oya va nazariyalar fani", "en": "Programming is writing instructions; CS is the study of the ideas and theories behind them" },
+            { "uz": "CS faqat matematikadan iborat", "en": "CS consists only of mathematics" },
+            { "uz": "Dasturlash CS dan kengroq tushuncha", "en": "Programming is a broader concept than CS" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "Dasturlash — amaliy vosita, CS esa shu vosita ortidagi nazariy fundament: algoritmlar, tuzilmalar va hisoblash nazariyasi.", "en": "Programming is the practical tool; CS is the theoretical foundation behind it — algorithms, structures, and computation theory." }
+        },
+        {
+          "q": { "uz": "Turing mashinasi qaysi savolga javob berishga yordam beradi?", "en": "Which question does the Turing machine help answer?" },
+          "options": [
+            { "uz": "Kompyuter qancha elektr energiya sarflaydi?", "en": "How much electricity does a computer use?" },
+            { "uz": "Algoritm bilan nimani hisoblash mumkin?", "en": "What can be computed by an algorithm?" },
+            { "uz": "Dasturlash tilini qanday o'rganish kerak?", "en": "How should one learn a programming language?" },
+            { "uz": "Internetni kim yaratgan?", "en": "Who invented the internet?" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "Turing mashinasi 1936-yilda taklif qilingan mavhum model bo'lib, u \"algoritm bilan umuman nimani hisoblash mumkin\" degan nazariy savolga javob berish uchun ishlatiladi.", "en": "The Turing machine is an abstract 1936 model used to reason about the theoretical question of what can be computed by an algorithm at all." }
+        },
+        {
+          "q": { "uz": "Quyidagilardan qaysi biri computational thinking (hisoblash tafakkuri)ning bir qismi emas?", "en": "Which of the following is NOT part of computational thinking?" },
+          "options": [
+            { "uz": "Muammoni kichik qismlarga bo'lish (decomposition)", "en": "Breaking a problem into smaller pieces (decomposition)" },
+            { "uz": "Naqshlarni aniqlash (pattern recognition)", "en": "Recognizing patterns (pattern recognition)" },
+            { "uz": "Faqat bitta dasturlash tilini yodlab olish", "en": "Memorizing only one programming language" },
+            { "uz": "Muhim bo'lmagan detallardan mavhumlashish (abstraction)", "en": "Ignoring irrelevant details (abstraction)" }
+          ],
+          "correct": 2,
+          "explanation": { "uz": "Computational thinking til bilishga emas, balki muammoni qanday tahlil qilish va yechishga qaratilgan ko'nikmalar to'plamidir.", "en": "Computational thinking is a set of problem-analysis and problem-solving skills, not knowledge of any specific language." }
+        }
+      ]
+    },
+
+    {
+      "id": "intro-02-how-computers-work",
+      "title": { "uz": "Kompyuter qanday ishlaydi", "en": "How Computers Work" },
+      "summary": {
+        "uz": "CPU, xotira va dasturiy ta'minot qatlamlari qanday birga ishlab, sizning buyruqlaringizni bajarishini ko'ramiz.",
+        "en": "See how the CPU, memory, and layers of software work together to carry out your instructions."
+      },
+      "blocks": [
+        { "type": "p", "text": {
+          "uz": "Kompyuter — bu ma'lumotni qabul qiladigan, uni oldindan belgilangan ko'rsatmalar (dastur) asosida qayta ishlaydigan va natija chiqaradigan qurilma. Bu jarayonni tushunish uchun kompyuterni ikkita katta qismga bo'lib ko'rish qulay: **apparat ta'minot (hardware)** va **dasturiy ta'minot (software)**.",
+          "en": "A computer is a device that takes in data, processes it according to a predefined set of instructions (a program), and produces a result. To understand this, it helps to split a computer into two big parts: **hardware** and **software**."
+        }},
+        { "type": "h3", "text": { "uz": "Asosiy apparat komponentlari", "en": "Core hardware components" } },
+        { "type": "ul", "items": [
+          { "uz": "**CPU (Markaziy protsessor)** — kompyuterning \"miyasi\". U ko'rsatmalarni birma-bir o'qiydi va bajaradi: qo'shish, taqqoslash, ma'lumotni ko'chirish kabi oddiy amallarni juda tez (sekundiga milliardlab marta) bajaradi.", "en": "**CPU (Central Processing Unit)** — the \"brain\" of the computer. It reads and executes instructions one at a time: simple operations like addition, comparison, and moving data, performed billions of times per second." },
+          { "uz": "**Operativ xotira (RAM)** — dastur ishlayotgan vaqtda kerakli ma'lumotlar va ko'rsatmalar vaqtincha saqlanadigan tez, lekin \"uchuvchan\" (o'chirilganda tozalanadigan) xotira.", "en": "**RAM (main memory)** — fast but \"volatile\" memory that temporarily holds the data and instructions a running program needs; it clears when powered off." },
+          { "uz": "**Doimiy xotira (Disk/SSD)** — fayllar, dasturlar va operatsion tizim doimiy saqlanadigan, o'chirilganda ham ma'lumot yo'qolmaydigan xotira.", "en": "**Persistent storage (disk/SSD)** — where files, programs, and the operating system are stored permanently, surviving power-off." },
+          { "uz": "**Kiritish/chiqarish qurilmalari (I/O)** — klaviatura, sichqoncha, monitor, tarmoq kartasi — kompyuterning tashqi dunyo bilan aloqa vositalari.", "en": "**I/O devices** — keyboard, mouse, monitor, network card — the computer's means of communicating with the outside world." }
+        ]},
+        { "type": "h3", "text": { "uz": "Fon Neyman arxitekturasi", "en": "The von Neumann architecture" } },
+        { "type": "p", "text": {
+          "uz": "Zamonaviy kompyuterlarning aksariyati **Fon Neyman arxitekturasi** deb ataluvchi modelga asoslanadi: dastur ham, ma'lumot ham bir xil xotirada saqlanadi, va CPU ularni ketma-ket quyidagi tsikl bo'yicha bajaradi:",
+          "en": "Most modern computers are based on the **von Neumann architecture**: both the program and the data live in the same memory, and the CPU executes them in a repeating cycle:"
+        }},
+        { "type": "ol", "items": [
+          { "uz": "**Fetch (olish)** — xotiradan navbatdagi ko'rsatma olinadi.", "en": "**Fetch** — the next instruction is read from memory." },
+          { "uz": "**Decode (dekodlash)** — ko'rsatma qanday amal ekanligi aniqlanadi.", "en": "**Decode** — the CPU figures out what operation the instruction represents." },
+          { "uz": "**Execute (bajarish)** — amal bajariladi (masalan, ikki son qo'shiladi).", "en": "**Execute** — the operation is performed (e.g., adding two numbers)." }
+        ]},
+        { "type": "p", "text": {
+          "uz": "Bu \"fetch-decode-execute\" tsikli sekundiga milliardlab marta takrorlanadi — bu esa CPU chastotasi (masalan, 3 GHz) bilan o'lchanadi.",
+          "en": "This \"fetch-decode-execute\" cycle repeats billions of times per second — measured by the CPU's clock speed (e.g., 3 GHz)."
+        }},
+        { "type": "code", "code": "FETCH-DECODE-EXECUTE TSIKLI (soddalashtirilgan)\n\nwhile CPU quvvatlangan:\n    instruction = memory[program_counter]   # 1. FETCH\n    operation   = decode(instruction)         # 2. DECODE\n    execute(operation)                        # 3. EXECUTE\n    program_counter = program_counter + 1" },
+        { "type": "h3", "text": { "uz": "Dasturiy ta'minot qatlamlari", "en": "Layers of software" } },
+        { "type": "ul", "items": [
+          { "uz": "**Operatsion tizim (OS)** — Windows, macOS, Linux kabi tizimlar apparat resurslarini boshqaradi va dasturlarga ulardan foydalanish imkonini beradi.", "en": "**Operating system (OS)** — systems like Windows, macOS, or Linux manage hardware resources and let programs use them." },
+          { "uz": "**Dasturlash tili va kompilyator/interpretator** — biz yozgan (Python, Java, C++ kabi) yuqori darajali kodni protsessor tushunadigan mashina kodiga aylantiradi.", "en": "**Programming language + compiler/interpreter** — translates high-level code we write (Python, Java, C++) into machine code the processor understands." },
+          { "uz": "**Ilova dasturlari** — brauzer, matn muharriri, o'yinlar — foydalanuvchi bevosita ishlatadigan dasturlar.", "en": "**Applications** — browsers, text editors, games — the programs users directly interact with." }
+        ]},
+        { "type": "callout", "variant": "note", "title": { "uz": "Analogiya", "en": "Analogy" }, "text": {
+          "uz": "CPU-ni oshxonadagi oshpaz deb tasavvur qiling. RAM — bu oshpazning ish stoli (tez, lekin cheklangan joy), disk esa — omborxona (katta, lekin unga borib-kelish sekinroq). Retsept (dastur) bosqichma-bosqich o'qiladi va bajariladi.",
+          "en": "Think of the CPU as a chef in a kitchen. RAM is the chef's countertop (fast, but limited space), while disk is the pantry (large, but slower to access). The recipe (program) is read and followed step by step."
+        }}
+      ],
+      "keyTerms": [
+        { "term": { "uz": "CPU", "en": "CPU" }, "definition": { "uz": "Ko'rsatmalarni bajaruvchi markaziy protsessor — kompyuterning hisoblash yadrosi.", "en": "The central processing unit that executes instructions — the computer's computational core." } },
+        { "term": { "uz": "RAM", "en": "RAM" }, "definition": { "uz": "Dastur ishlayotganda ma'lumotlarni vaqtincha saqlaydigan tez, uchuvchan xotira.", "en": "Fast, volatile memory that temporarily holds data while a program runs." } },
+        { "term": { "uz": "Fon Neyman arxitekturasi", "en": "Von Neumann architecture" }, "definition": { "uz": "Dastur va ma'lumot bir xil xotirada saqlanadigan klassik kompyuter dizayni.", "en": "The classic computer design where program and data share the same memory." } },
+        { "term": { "uz": "Fetch-decode-execute tsikli", "en": "Fetch-decode-execute cycle" }, "definition": { "uz": "CPU har bir ko'rsatmani bajarish uchun takrorlaydigan uch bosqichli jarayon.", "en": "The three-step process the CPU repeats to execute each instruction." } }
+      ],
+      "exercises": [
+        { "prompt": { "uz": "Kompyuteringizning texnik xususiyatlarini (masalan, \"About This Mac\" yoki Windows \"Settings\" orqali) toping va u qancha RAM hamda qanday protsessor (CPU)ga ega ekanini yozing.", "en": "Look up your own computer's specs (via \"About This Mac\" or Windows Settings) and write down how much RAM it has and what CPU it uses." } },
+        { "prompt": { "uz": "Nega RAM disklikdan tezroq, lekin o'chirilganda ma'lumotni yo'qotadi? O'z so'zlaringiz bilan tushuntiring.", "en": "Why is RAM faster than disk, yet loses its data when powered off? Explain in your own words." }, "hint": { "uz": "Oshxona analogiyasini eslang: stol vs omborxona.", "en": "Recall the kitchen analogy: countertop vs. pantry." } }
+      ],
+      "quiz": [
+        {
+          "q": { "uz": "Fetch-decode-execute tsiklida birinchi qadam nima?", "en": "What is the first step in the fetch-decode-execute cycle?" },
+          "options": [
+            { "uz": "Amalni bajarish", "en": "Executing the operation" },
+            { "uz": "Xotiradan ko'rsatmani olish", "en": "Fetching the instruction from memory" },
+            { "uz": "Ko'rsatmani dekodlash", "en": "Decoding the instruction" },
+            { "uz": "Diskka yozish", "en": "Writing to disk" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "Tsikl har doim navbatdagi ko'rsatmani xotiradan \"olish\" (fetch) bilan boshlanadi, so'ng u dekodlanadi va bajariladi.", "en": "The cycle always begins by fetching the next instruction from memory, then decoding it, then executing it." }
+        },
+        {
+          "q": { "uz": "RAM va disk o'rtasidagi asosiy farq nima?", "en": "What's the main difference between RAM and disk storage?" },
+          "options": [
+            { "uz": "RAM tezroq, lekin o'chirilganda ma'lumot yo'qoladi; disk sekinroq, lekin doimiy", "en": "RAM is faster but loses data on power-off; disk is slower but persistent" },
+            { "uz": "Disk har doim RAM dan tezroq", "en": "Disk is always faster than RAM" },
+            { "uz": "Ular bir xil vazifani bajaradi", "en": "They serve the exact same purpose" },
+            { "uz": "RAM faqat rasm saqlash uchun ishlatiladi", "en": "RAM is only used to store images" }
+          ],
+          "correct": 0,
+          "explanation": { "uz": "RAM \"uchuvchan\" xotira turi bo'lgani uchun tezkor, ammo quvvat uzilganda tozalanadi; disk esa sekinroq, ammo ma'lumotni doimiy saqlaydi.", "en": "RAM is volatile memory — fast, but cleared when power is lost; disk is slower but retains data permanently." }
+        },
+        {
+          "q": { "uz": "Operatsion tizimning asosiy vazifasi qaysi variantda to'g'ri tavsiflangan?", "en": "Which option correctly describes the operating system's core role?" },
+          "options": [
+            { "uz": "Faqat internet sahifalarini ko'rsatish", "en": "Only displaying web pages" },
+            { "uz": "Apparat resurslarini boshqarish va dasturlarga ulardan foydalanish imkonini berish", "en": "Managing hardware resources and letting programs use them" },
+            { "uz": "Faqat fayllarni saqlash", "en": "Only storing files" },
+            { "uz": "Elektr energiyasini ishlab chiqarish", "en": "Generating electricity" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "OT — apparat va ilova dasturlari o'rtasidagi vositachi bo'lib, resurslarni (CPU vaqti, xotira, qurilmalar) boshqaradi.", "en": "The OS is the mediator between hardware and applications, managing resources like CPU time, memory, and devices." }
+        }
+      ]
+    },
+
+    {
+      "id": "intro-03-number-systems",
+      "title": { "uz": "Sonlar sistemalari: ikkilik va o'n oltilik", "en": "Number Systems: Binary and Hexadecimal" },
+      "summary": {
+        "uz": "Kompyuterlar nima uchun faqat 0 va 1 bilan ishlashini, ikkilik-o'nlik-o'n oltilik o'zgartirishlarni va matn qanday kodlanishini o'rganamiz.",
+        "en": "Learn why computers work with just 0s and 1s, how to convert between binary/decimal/hex, and how text gets encoded."
+      },
+      "blocks": [
+        { "type": "p", "text": {
+          "uz": "Biz kundalik hayotda **o'nlik (decimal, 10 asosli)** sanoq sistemasidan foydalanamiz — 0 dan 9 gacha 10 ta raqam bor. Kompyuterlar esa ichida faqat ikkita holatni (\"kuchlanish bor / yo'q\") ajrata oladi, shuning uchun ular **ikkilik (binary, 2 asosli)** sanoq sistemasidan foydalanadi — faqat 0 va 1.",
+          "en": "In everyday life we use the **decimal (base-10)** number system — ten digits, 0 through 9. Computers, however, can only distinguish two internal states (\"voltage present / absent\"), so they use the **binary (base-2)** system — only 0 and 1."
+        }},
+        { "type": "h3", "text": { "uz": "Ikkilik sanoq sistemasi (Binary)", "en": "The binary number system" } },
+        { "type": "p", "text": {
+          "uz": "Ikkilik sondagi har bir raqam **bit** (binary digit) deb ataladi. 8 ta bit — **bayt (byte)** deb ataladi. Har bir bit pozitsiyasi 2 ning darajasiga mos keladi (o'ngdan chapga: 2⁰, 2¹, 2², ...).",
+          "en": "Each digit in a binary number is called a **bit** (binary digit). Eight bits make a **byte**. Each bit position corresponds to a power of 2 (from right to left: 2⁰, 2¹, 2², ...)."
+        }},
+        { "type": "code", "code": "Ikkilik:  1  0  1  1\nDarajasi: 2^3 2^2 2^1 2^0  =  8  4  2  1\n\n1011 (ikkilik) = 1x8 + 0x4 + 1x2 + 1x1 = 11 (o'nlik)" },
+        { "type": "h3", "text": { "uz": "O'nlikdan ikkilikka o'tkazish", "en": "Converting decimal to binary" } },
+        { "type": "p", "text": { "uz": "Sonni ketma-ket 2 ga bo'lib, qoldiqlarni pastdan yuqoriga o'qish orqali o'nlik sonni ikkilikka o'tkazish mumkin:", "en": "You can convert a decimal number to binary by repeatedly dividing by 2 and reading the remainders from bottom to top:" } },
+        { "type": "code", "code": "13 / 2 = 6, qoldiq 1\n 6 / 2 = 3, qoldiq 0\n 3 / 2 = 1, qoldiq 1\n 1 / 2 = 0, qoldiq 1\n\nQoldiqlarni pastdan yuqoriga o'qisak: 1101\nDemak, 13 (o'nlik) = 1101 (ikkilik)" },
+        { "type": "h3", "text": { "uz": "O'n oltilik sanoq sistemasi (Hexadecimal)", "en": "The hexadecimal number system" } },
+        { "type": "p", "text": {
+          "uz": "Ikkilik sonlar uzun va o'qish qiyin bo'lgani uchun (masalan, bir bayt 8 ta raqamdan iborat), dasturchilar ko'pincha **o'n oltilik (hex, 16 asosli)** sistemasidan foydalanadilar. Bu sistemada 0-9 dan tashqari A, B, C, D, E, F harflari 10 dan 15 gacha qiymatlarni bildiradi. Har bir hex raqami aynan 4 bitga mos keladi, shuning uchun bir bayt aynan 2 ta hex raqam bilan ifodalanadi (masalan, `0xFF` = 255 = 11111111).",
+          "en": "Because binary numbers get long and hard to read (a single byte has 8 digits), programmers often use **hexadecimal (base-16)** instead. Besides 0-9, it uses the letters A-F to represent values 10 through 15. Each hex digit corresponds to exactly 4 bits, so a byte is represented by exactly 2 hex digits (e.g., `0xFF` = 255 = 11111111)."
+        }},
+        { "type": "table", "headers": { "uz": ["O'nlik", "Ikkilik", "Hex"], "en": ["Decimal", "Binary", "Hex"] }, "rows": [
+          { "uz": ["0", "0000", "0"], "en": ["0", "0000", "0"] },
+          { "uz": ["9", "1001", "9"], "en": ["9", "1001", "9"] },
+          { "uz": ["10", "1010", "A"], "en": ["10", "1010", "A"] },
+          { "uz": ["15", "1111", "F"], "en": ["15", "1111", "F"] },
+          { "uz": ["255", "11111111", "FF"], "en": ["255", "11111111", "FF"] }
+        ]},
+        { "type": "h3", "text": { "uz": "Matn qanday kodlanadi: ASCII va Unicode", "en": "How text is encoded: ASCII and Unicode" } },
+        { "type": "p", "text": {
+          "uz": "Kompyuter faqat sonlarni tushunadi, shuning uchun harflar ham sonlar bilan kodlanadi. **ASCII** standartida har bir belgi 0-127 oralig'idagi songa mos keladi (masalan, `'A'` = 65, `'a'` = 97). Zamonaviy dunyoda barcha tillar (jumladan, o'zbek kirill, arab, xitoy belgilari) uchun **Unicode** standarti ishlatiladi — u minglab belgilarni raqamlarga mos qo'yadi va odatda **UTF-8** formatida saqlanadi.",
+          "en": "Computers only understand numbers, so letters are encoded as numbers too. The **ASCII** standard maps each character to a number from 0-127 (e.g., `'A'` = 65, `'a'` = 97). Today's world uses **Unicode** to represent every language's characters — thousands of symbols mapped to numbers, usually stored in the **UTF-8** format."
+        }},
+        { "type": "callout", "variant": "note", "text": {
+          "uz": "Rasmlar, video, ovoz — bularning barchasi, oxir-oqibat, faqat 0 va 1 lar ketma-ketligi sifatida saqlanadi. Farq shundaki, ularni *qanday talqin qilish* (interpretatsiya qilish) kerakligi formatga bog'liq.",
+          "en": "Images, video, and audio are ultimately all stored as sequences of 0s and 1s too. What differs is *how they're interpreted*, which depends on the file format."
+        }}
+      ],
+      "keyTerms": [
+        { "term": { "uz": "Bit", "en": "Bit" }, "definition": { "uz": "Ikkilik sondagi bitta raqam — 0 yoki 1.", "en": "A single binary digit — 0 or 1." } },
+        { "term": { "uz": "Bayt", "en": "Byte" }, "definition": { "uz": "8 ta bitdan tashkil topgan xotira birligi.", "en": "A unit of memory made up of 8 bits." } },
+        { "term": { "uz": "ASCII", "en": "ASCII" }, "definition": { "uz": "Belgilarni 0-127 oralig'idagi sonlarga mos qo'yuvchi eski matn kodlash standarti.", "en": "An older text-encoding standard mapping characters to numbers 0-127." } },
+        { "term": { "uz": "Unicode / UTF-8", "en": "Unicode / UTF-8" }, "definition": { "uz": "Dunyoning barcha tillari belgilarini kodlash uchun ishlatiladigan zamonaviy standart.", "en": "The modern standard used to encode characters from every world language." } }
+      ],
+      "exercises": [
+        { "prompt": { "uz": "37 (o'nlik) sonini ikkilik sanoq sistemasiga o'tkazing, darsda ko'rsatilgan bo'lish usulidan foydalaning.", "en": "Convert the decimal number 37 into binary, using the division method shown in this lesson." }, "hint": { "uz": "37 ni 2 ga ketma-ket bo'ling va qoldiqlarni pastdan yuqoriga o'qing.", "en": "Repeatedly divide 37 by 2 and read the remainders bottom to top." } },
+        { "prompt": { "uz": "0x2A hex sonini o'nlik sanoqqa o'tkazing.", "en": "Convert the hex number 0x2A to decimal." } }
+      ],
+      "quiz": [
+        {
+          "q": { "uz": "Ikkilik sondagi 1101 soni o'nlik sanoqda nechaga teng?", "en": "What is the binary number 1101 in decimal?" },
+          "options": [ { "uz": "11", "en": "11" }, { "uz": "13", "en": "13" }, { "uz": "15", "en": "15" }, { "uz": "9", "en": "9" } ],
+          "correct": 1,
+          "explanation": { "uz": "1101 = 1x8 + 1x4 + 0x2 + 1x1 = 8+4+0+1 = 13.", "en": "1101 = 1x8 + 1x4 + 0x2 + 1x1 = 8+4+0+1 = 13." }
+        },
+        {
+          "q": { "uz": "Bir bayt nechta bitdan iborat?", "en": "How many bits are in one byte?" },
+          "options": [ { "uz": "4", "en": "4" }, { "uz": "16", "en": "16" }, { "uz": "8", "en": "8" }, { "uz": "2", "en": "2" } ],
+          "correct": 2,
+          "explanation": { "uz": "Standart bo'yicha 1 bayt = 8 bit.", "en": "By standard convention, 1 byte = 8 bits." }
+        },
+        {
+          "q": { "uz": "0xFF hex soni o'nlik sanoqda nechaga teng?", "en": "What is the hex number 0xFF in decimal?" },
+          "options": [ { "uz": "16", "en": "16" }, { "uz": "255", "en": "255" }, { "uz": "100", "en": "100" }, { "uz": "128", "en": "128" } ],
+          "correct": 1,
+          "explanation": { "uz": "F = 15, shuning uchun 0xFF = 15x16 + 15 = 240+15 = 255.", "en": "F = 15, so 0xFF = 15*16 + 15 = 240+15 = 255." }
+        }
+      ]
+    },
+
+    {
+      "id": "intro-04-algorithms-intro",
+      "title": { "uz": "Algoritm va murakkablikka kirish", "en": "Introduction to Algorithms and Complexity" },
+      "summary": {
+        "uz": "Algoritm degani nima, yaxshi algoritm qanday xususiyatlarga ega bo'lishi va nima uchun ba'zi algoritmlar boshqalaridan tezroq ekanini ko'ramiz.",
+        "en": "What an algorithm is, what makes a good one, and why some algorithms are faster than others."
+      },
+      "blocks": [
+        { "type": "p", "text": {
+          "uz": "**Algoritm** — bu biror masalani yechish uchun aniq belgilangan, chekli sondagi qadamlar ketma-ketligi. Algoritm tushunchasi oshxona retseptiga o'xshaydi: aniq boshlanish nuqtasi, aniq qadamlar va aniq tugash sharti bor.",
+          "en": "An **algorithm** is a precise, finite sequence of steps for solving a problem. Think of it like a cooking recipe: a clear starting point, well-defined steps, and a clear stopping condition."
+        }},
+        { "type": "h3", "text": { "uz": "Yaxshi algoritmning xususiyatlari", "en": "Properties of a good algorithm" } },
+        { "type": "ul", "items": [
+          { "uz": "**Aniqlik (definiteness)** — har bir qadam aniq va tushunarli bo'lishi kerak.", "en": "**Definiteness** — every step must be precise and unambiguous." },
+          { "uz": "**Chekliligi (finiteness)** — algoritm cheksiz ishlamasligi, chekli qadamdan so'ng tugashi kerak.", "en": "**Finiteness** — the algorithm must terminate after a finite number of steps, not run forever." },
+          { "uz": "**Kirish va chiqish (input/output)** — algoritm nol yoki undan ortiq ma'lumotni qabul qiladi va kamida bitta natija qaytaradi.", "en": "**Input/output** — an algorithm takes zero or more inputs and produces at least one output." },
+          { "uz": "**Samaradorlik (effectiveness)** — har bir qadam amalga oshirilishi mumkin bo'lgan, real bajarish mumkin bo'lgan amal bo'lishi kerak.", "en": "**Effectiveness** — each step must be something that can actually be carried out." }
+        ]},
+        { "type": "h4", "text": { "uz": "Misol: eng katta sonni topish algoritmi", "en": "Example: finding the largest number" } },
+        { "type": "code", "code": "Kirish: sonlar ro'yxati [7, 2, 9, 4]\n1. eng_katta ni ro'yxatning birinchi elementiga teng qil\n2. ro'yxatdagi har bir keyingi son uchun:\n     agar son > eng_katta bo'lsa, eng_katta ni shu songa teng qil\n3. eng_katta ni natija sifatida qaytar\n\nNatija: 9" },
+        { "type": "h3", "text": { "uz": "Nega bir necha algoritm bir xil masalani yechadi, lekin biri tezroq?", "en": "Why can several algorithms solve the same problem at different speeds?" } },
+        { "type": "p", "text": {
+          "uz": "Bir xil masalani turli algoritmlar turlicha \"tezlikda\" yechishi mumkin. Buni o'lchash uchun CS da **murakkablik (complexity)** tushunchasi ishlatiladi — bu algoritm kirish hajmi (odatda *n* deb belgilanadi) o'sishi bilan qancha ko'proq \"amal\" bajarishini ko'rsatadi. Bu keyinroq \"Algoritmlar\" modulida **Big-O notatsiyasi** orqali batafsil o'rganiladi, lekin asosiy g'oyani hozir tushunib olish muhim:",
+          "en": "Different algorithms can solve the same problem at very different \"speeds.\" CS measures this using **complexity** — how the number of operations an algorithm performs grows as the input size (usually called *n*) grows. You'll study this in depth later using **Big-O notation** in the Algorithms module, but the core idea matters now:"
+        }},
+        { "type": "ul", "items": [
+          { "uz": "Agar ro'yxat 10 ta elementdan iborat bo'lsa, sekin algoritm ham tez ishlaydi.", "en": "If a list has 10 elements, even a slow algorithm runs quickly." },
+          { "uz": "Agar ro'yxat 10 million elementdan iborat bo'lsa, algoritmning \"o'sish tezligi\" hal qiluvchi ahamiyat kasb etadi — sekin algoritm soatlab ishlashi mumkin, tez algoritm esa sekundlar ichida tugaydi.", "en": "If a list has 10 million elements, an algorithm's growth rate becomes decisive — a slow algorithm might take hours, while a fast one finishes in seconds." }
+        ]},
+        { "type": "callout", "variant": "tip", "title": { "uz": "Computational thinking", "en": "Computational thinking" }, "text": {
+          "uz": "Bu — istalgan muammoni (nafaqat dasturlash muammosini) algoritmik tarzda yechish qobiliyati: muammoni bo'laklarga bo'lish (decomposition), naqshlarni topish (pattern recognition), muhim bo'lmagan detallardan mavhumlashish (abstraction) va qadamlarni aniq belgilash (algorithm design). Bu ko'nikma CS ning eng qimmatli \"yon mahsuli\" hisoblanadi.",
+          "en": "This is the ability to solve any problem (not just a programming one) algorithmically: breaking it into pieces (decomposition), spotting patterns (pattern recognition), ignoring irrelevant details (abstraction), and precisely defining the steps (algorithm design). It's arguably CS's most valuable \"side effect\" as a skill."
+        }}
+      ],
+      "keyTerms": [
+        { "term": { "uz": "Algoritm", "en": "Algorithm" }, "definition": { "uz": "Masalani yechish uchun aniq, chekli qadamlar ketma-ketligi.", "en": "A precise, finite sequence of steps for solving a problem." } },
+        { "term": { "uz": "Murakkablik (complexity)", "en": "Complexity" }, "definition": { "uz": "Algoritm bajaradigan amallar sonining kirish hajmiga bog'liq o'sish tezligi.", "en": "How the number of operations an algorithm performs grows relative to input size." } },
+        { "term": { "uz": "Big-O notatsiyasi", "en": "Big-O notation" }, "definition": { "uz": "Algoritm murakkabligini ifodalash uchun ishlatiladigan matematik yozuv.", "en": "The mathematical notation used to express an algorithm's complexity." } }
+      ],
+      "exercises": [
+        { "prompt": { "uz": "Kunlik hayotdan bitta jarayonni (masalan, kir yuvish yoki choy damlash) algoritm sifatida, aniq qadamlarga bo'lib yozing.", "en": "Write down an everyday process (e.g. doing laundry or brewing tea) as an algorithm, broken into precise steps." } },
+        { "prompt": { "uz": "Ro'yxatdagi eng kichik sonni topish algoritmini (eng katta sonni topish misoliga o'xshab) qadamlar bilan yozing.", "en": "Write, step by step, an algorithm for finding the smallest number in a list (similar to the largest-number example)." } }
+      ],
+      "quiz": [
+        {
+          "q": { "uz": "Algoritmning \"chekliligi\" xususiyati nimani anglatadi?", "en": "What does the \"finiteness\" property of an algorithm mean?" },
+          "options": [
+            { "uz": "Algoritm cheksiz ishlashi mumkin", "en": "The algorithm can run forever" },
+            { "uz": "Algoritm chekli sondagi qadamdan so'ng tugashi kerak", "en": "The algorithm must terminate after a finite number of steps" },
+            { "uz": "Algoritm faqat kichik sonlar bilan ishlaydi", "en": "The algorithm only works with small numbers" },
+            { "uz": "Algoritm hech qanday kirish qabul qilmaydi", "en": "The algorithm accepts no input" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "Chekliligi — algoritm chekli vaqt/qadam ichida albatta tugashi kerakligini bildiradi, aks holda u algoritm emas.", "en": "Finiteness means the algorithm must always terminate within a finite number of steps — otherwise it isn't considered an algorithm." }
+        },
+        {
+          "q": { "uz": "Nima uchun kirish hajmi katta bo'lganda algoritmning murakkabligi muhim bo'ladi?", "en": "Why does an algorithm's complexity matter more when input size is large?" },
+          "options": [
+            { "uz": "Chunki kichik ro'yxatlar bilan ishlashning iloji yo'q", "en": "Because small lists cannot be processed" },
+            { "uz": "Chunki sekin va tez algoritmlar orasidagi farq katta hajmlarda sezilarli bo'ladi", "en": "Because the gap between slow and fast algorithms becomes significant at large scale" },
+            { "uz": "Chunki kompyuterlar katta sonlarni tushunmaydi", "en": "Because computers cannot understand large numbers" },
+            { "uz": "Murakkablik faqat kichik hajmlarda muhim", "en": "Complexity only matters for small inputs" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "Kichik kirishda deyarli har qanday algoritm tez ishlaydi; farq faqat n katta bo'lganda seziladi.", "en": "For small inputs almost any algorithm is fast; the difference only becomes visible as n grows large." }
+        }
+      ]
+    },
+
+    {
+      "id": "intro-05-fields-careers",
+      "title": { "uz": "CS sohalari va kasblar", "en": "Fields and Careers in CS" },
+      "summary": {
+        "uz": "CS ning tor yo'nalishlari, ular bilan bog'liq kasblar va ushbu saytdagi o'quv yo'lini ko'rib chiqamiz.",
+        "en": "A tour of CS's specialized branches, the careers tied to them, and the learning path this site follows."
+      },
+      "blocks": [
+        { "type": "p", "text": {
+          "uz": "Computer Science juda keng soha bo'lib, o'nlab tor yo'nalishlarga bo'linadi. Quyida eng mashhur yo'nalishlar va ular bilan bog'liq kasblar keltirilgan.",
+          "en": "Computer Science is a very broad field, split into dozens of specialized areas. Below are the most well-known branches and the careers tied to them."
+        }},
+        { "type": "h3", "text": { "uz": "Asosiy yo'nalishlar", "en": "Major branches" } },
+        { "type": "table", "headers": { "uz": ["Yo'nalish", "Nima bilan shug'ullanadi", "Bog'liq kasblar"], "en": ["Branch", "What it focuses on", "Related careers"] }, "rows": [
+          { "uz": ["Dasturiy ta'minot muhandisligi", "Katta va ishonchli dasturiy tizimlarni loyihalash va qurish", "Backend/frontend muhandis, mobil dasturchi"], "en": ["Software Engineering", "Designing and building large, reliable software systems", "Backend/frontend engineer, mobile developer"] },
+          { "uz": ["Ma'lumotlar fani va SI", "Katta hajmdagi ma'lumotlardan naqsh topish, ML modellari", "Data scientist, ML muhandis, AI tadqiqotchi"], "en": ["Data Science & AI", "Finding patterns in large datasets, building ML models", "Data scientist, ML engineer, AI researcher"] },
+          { "uz": ["Tizimlar va tarmoqlar", "OT, taqsimlangan tizimlar, bulutli infratuzilma", "DevOps muhandis, SRE, tarmoq muhandisi"], "en": ["Systems & Networks", "OS, distributed systems, cloud infrastructure", "DevOps engineer, SRE, network engineer"] },
+          { "uz": ["Kiberxavfsizlik", "Tizimlarni himoya qilish, zaifliklarni topish", "Xavfsizlik tahlilchisi, penetration tester"], "en": ["Cybersecurity", "Protecting systems, finding vulnerabilities", "Security analyst, penetration tester"] },
+          { "uz": ["Ma'lumotlar bazalari", "Ma'lumotlarni samarali saqlash va so'rash", "DB muhandis, data engineer"], "en": ["Databases & Big Data", "Storing data efficiently and querying it", "Database engineer, data engineer"] },
+          { "uz": ["Nazariy CS", "Algoritmlar, murakkablik, kriptografiya asoslari", "Ko'proq akademik tadqiqot"], "en": ["Theoretical CS", "Algorithms, complexity, foundations of cryptography", "Mostly academic research"] },
+          { "uz": ["HCI/UX", "Foydalanuvchi uchun qulay interfeyslar yaratish", "UX dizayner, mahsulot dizayneri"], "en": ["HCI/UX", "Building usable, understandable interfaces", "UX designer, product designer"] }
+        ]},
+        { "type": "h3", "text": { "uz": "Bu saytdagi o'quv yo'li", "en": "The learning path on this site" } },
+        { "type": "p", "text": {
+          "uz": "Ushbu platforma sizga CS ning **fundamental poydevorini** beradi — bu poydevor yuqorida sanab o'tilgan istalgan yo'nalishga o'tish uchun zarur bo'ladi:",
+          "en": "This platform gives you the **fundamental foundation** of CS — the base you need before moving into any of the branches above:"
+        }},
+        { "type": "ol", "items": [
+          { "uz": "Dasturlash asoslari — har qanday tilni tushunish uchun mantiq.", "en": "Programming fundamentals — the logic needed to understand any language." },
+          { "uz": "Diskret matematika — algoritmlar va mantiqning matematik tili.", "en": "Discrete mathematics — the mathematical language of algorithms and logic." },
+          { "uz": "Ma'lumotlar tuzilmalari va algoritmlar — samarali yechimlar qurish san'ati.", "en": "Data structures and algorithms — the art of building efficient solutions." },
+          { "uz": "OOP — katta dasturlarni tashkil qilish usuli.", "en": "OOP — a way of organizing large programs." },
+          { "uz": "Kompyuter arxitekturasi va OT — \"quti ichida\" nima bo'layotganini tushunish.", "en": "Computer architecture and OS — understanding what happens \"inside the box.\"" },
+          { "uz": "Tarmoqlar va ma'lumotlar bazalari — zamonaviy ilovalarning tayanch texnologiyalari.", "en": "Networks and databases — the backbone technologies of modern applications." },
+          { "uz": "Git — jamoaviy dasturiy ishlab chiqish vositasi.", "en": "Git — the standard tool for collaborative software development." }
+        ]},
+        { "type": "callout", "variant": "tip", "title": { "uz": "Maslahat", "en": "Tip" }, "text": {
+          "uz": "Modullarni tartib bilan, oldingi bilimga tayangan holda o'rganish tavsiya etiladi — ayniqsa Dasturlash → Diskret matematika → Ma'lumotlar tuzilmalari → Algoritmlar ketma-ketligi bir-biriga bog'liq.",
+          "en": "It's recommended to go through modules in order, since each builds on the previous — especially Programming → Discrete Math → Data Structures → Algorithms, which form a tightly connected chain."
+        }}
+      ],
+      "keyTerms": [
+        { "term": { "uz": "SRE", "en": "SRE" }, "definition": { "uz": "Site Reliability Engineer — ishlab chiqarish tizimlarining ishonchliligi va uzluksizligi uchun javobgar muhandis.", "en": "Site Reliability Engineer — an engineer responsible for the reliability and uptime of production systems." } },
+        { "term": { "uz": "HCI", "en": "HCI" }, "definition": { "uz": "Human-Computer Interaction — inson va kompyuter o'rtasidagi o'zaro ta'sirni o'rganuvchi soha.", "en": "Human-Computer Interaction — the field studying interaction between humans and computers." } }
+      ],
+      "exercises": [
+        { "prompt": { "uz": "Yuqoridagi yo'nalishlardan qaysi biri sizni eng ko'p qiziqtiradi? Nima uchun ekanini 2-3 gapda yozing.", "en": "Which of the branches above interests you the most? Write 2-3 sentences on why." } }
+      ],
+      "quiz": [
+        {
+          "q": { "uz": "Mashina o'rganish modellari yaratish qaysi CS yo'nalishiga tegishli?", "en": "Building machine learning models belongs to which CS branch?" },
+          "options": [
+            { "uz": "Kiberxavfsizlik", "en": "Cybersecurity" },
+            { "uz": "Ma'lumotlar fani va sun'iy intellekt", "en": "Data Science & AI" },
+            { "uz": "HCI/UX", "en": "HCI/UX" },
+            { "uz": "Tarmoqlar", "en": "Networks" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "ML modellari yaratish katta ma'lumotlardan naqsh topishga asoslangani uchun Data Science & AI yo'nalishiga kiradi.", "en": "Building ML models is centered on finding patterns in data, placing it squarely in the Data Science & AI branch." }
+        }
+      ]
+    }
+  ]
+}
