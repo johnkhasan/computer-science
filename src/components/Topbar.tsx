@@ -1,9 +1,9 @@
 import { useLocation } from 'react-router-dom'
-import { useApp } from '../context/AppContext.jsx'
-import { t } from '../data/ui.js'
+import { useApp } from '../context/AppContext'
+import { t } from '../data/ui'
 
-export default function Topbar({ onMenuClick }) {
-  const { lang, setLang, getModule, getLesson, overallProgress } = useApp()
+export default function Topbar({ onMenuClick }: { onMenuClick: () => void }) {
+  const { lang, setLang, getModule, getLessonRef, overallProgress } = useApp()
   const location = useLocation()
 
   let title = t(lang, 'siteName')
@@ -12,7 +12,7 @@ export default function Topbar({ onMenuClick }) {
     const m = getModule(decodeURIComponent(parts[1]))
     if (m) title = m.title[lang] || m.title.uz
   } else if (parts[0] === 'lesson' && parts[1] && parts[2]) {
-    const found = getLesson(decodeURIComponent(parts[1]), decodeURIComponent(parts[2]))
+    const found = getLessonRef(decodeURIComponent(parts[1]), decodeURIComponent(parts[2]))
     if (found) title = found.lesson.title[lang] || found.lesson.title.uz
   }
 

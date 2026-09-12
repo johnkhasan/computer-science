@@ -1,16 +1,15 @@
 import { useEffect, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { useApp } from '../context/AppContext.jsx'
+import { useApp } from '../context/AppContext'
 
-export default function Sidebar({ open, onNavigate }) {
+export default function Sidebar({ open, onNavigate }: { open: boolean; onNavigate?: () => void }) {
   const { lang, modules, isDone, moduleProgress } = useApp()
   const location = useLocation()
   const navigate = useNavigate()
-  const [openModules, setOpenModules] = useState({})
+  const [openModules, setOpenModules] = useState<Record<string, boolean>>({})
 
-  const activeModuleId = location.pathname.startsWith('/module/')
-    ? decodeURIComponent(location.pathname.split('/')[2] || '')
-    : location.pathname.startsWith('/lesson/')
+  const activeModuleId =
+    location.pathname.startsWith('/module/') || location.pathname.startsWith('/lesson/')
       ? decodeURIComponent(location.pathname.split('/')[2] || '')
       : null
 
@@ -24,11 +23,11 @@ export default function Sidebar({ open, onNavigate }) {
     }
   }, [activeModuleId])
 
-  const toggle = (id) => {
+  const toggle = (id: string) => {
     setOpenModules((prev) => ({ ...prev, [id]: !prev[id] }))
   }
 
-  const go = (path) => {
+  const go = (path: string) => {
     navigate(path)
     onNavigate?.()
   }
@@ -52,7 +51,7 @@ export default function Sidebar({ open, onNavigate }) {
                 <span className="chev">&#9656;</span>
               </button>
               <div className="nav-lessons">
-                {(m.lessons || []).map((l) => {
+                {m.lessons.map((l) => {
                   const active = activeModuleId === m.id && activeLessonId === l.id
                   const done = isDone(l.id)
                   return (

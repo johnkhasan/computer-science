@@ -1,12 +1,12 @@
 import { useNavigate } from 'react-router-dom'
-import { useApp } from '../context/AppContext.jsx'
-import { t } from '../data/ui.js'
+import { useApp } from '../context/AppContext'
+import { t } from '../data/ui'
 
 export default function HomePage() {
-  const { lang, modules, last, getLesson, moduleProgress } = useApp()
+  const { lang, modules, last, getLessonRef, moduleProgress } = useApp()
   const navigate = useNavigate()
 
-  const lastFound = last ? getLesson(last.m, last.l) : null
+  const lastFound = last ? getLessonRef(last.m, last.l) : null
 
   return (
     <div>
@@ -19,10 +19,11 @@ export default function HomePage() {
               <strong>{t(lang, 'continueTitle')}</strong>
               <br />
               <span style={{ color: 'var(--text-dim)', fontSize: '.85rem' }}>
-                {lastFound.module.title[lang] || lastFound.module.title.uz} &middot; {lastFound.lesson.title[lang] || lastFound.lesson.title.uz}
+                {lastFound.module.title[lang] || lastFound.module.title.uz} &middot;{' '}
+                {lastFound.lesson.title[lang] || lastFound.lesson.title.uz}
               </span>
             </div>
-            <button className="go-btn" onClick={() => navigate(`/lesson/${last.m}/${last.l}`)}>
+            <button className="go-btn" onClick={() => navigate(`/lesson/${last!.m}/${last!.l}`)}>
               {t(lang, 'continueBtn')}
             </button>
           </div>
@@ -32,7 +33,7 @@ export default function HomePage() {
       <div className="module-grid">
         {modules.map((m) => {
           const pct = moduleProgress(m)
-          const count = (m.lessons || []).length
+          const count = m.lessons.length
           return (
             <div className="module-card" key={m.id} onClick={() => navigate(`/module/${m.id}`)}>
               <div className="top">

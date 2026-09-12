@@ -1,8 +1,9 @@
-import { useApp } from '../context/AppContext.jsx'
-import { t } from '../data/ui.js'
-import { renderInline } from '../utils/inlineText.jsx'
+import { useApp } from '../context/AppContext'
+import { t } from '../data/ui'
+import { renderInline } from '../utils/inlineText'
+import type { KeyTerm } from '../types'
 
-export default function KeyTerms({ terms }) {
+export default function KeyTerms({ terms }: { terms?: KeyTerm[] }) {
   const { lang } = useApp()
   if (!terms || !terms.length) return null
   return (

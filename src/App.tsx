@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react'
 import { Route, Routes, useLocation } from 'react-router-dom'
-import Sidebar from './components/Sidebar.jsx'
-import Topbar from './components/Topbar.jsx'
-import HomePage from './pages/HomePage.jsx'
-import ModulePage from './pages/ModulePage.jsx'
-import LessonPage from './pages/LessonPage.jsx'
-import NotFoundPage from './pages/NotFoundPage.jsx'
+import Sidebar from './components/Sidebar'
+import Topbar from './components/Topbar'
+import HomePage from './pages/HomePage'
+import ModulePage from './pages/ModulePage'
+import LessonPage from './pages/LessonPage'
+import NotFoundPage from './pages/NotFoundPage'
 
 export default function App() {
   const [sidebarOpen, setSidebarOpen] = useState(false)

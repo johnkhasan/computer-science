@@ -1,9 +1,10 @@
 import { useState } from 'react'
-import { useApp } from '../context/AppContext.jsx'
-import { t } from '../data/ui.js'
-import { renderInline } from '../utils/inlineText.jsx'
+import { useApp } from '../context/AppContext'
+import { t } from '../data/ui'
+import { renderInline } from '../utils/inlineText'
+import type { Exercise, Lang } from '../types'
 
-function ExerciseItem({ ex, lang }) {
+function ExerciseItem({ ex, lang }: { ex: Exercise; lang: Lang }) {
   const [showHint, setShowHint] = useState(false)
   return (
     <li className="exercise-item">
@@ -20,7 +21,7 @@ function ExerciseItem({ ex, lang }) {
   )
 }
 
-export default function Exercises({ exercises }) {
+export default function Exercises({ exercises }: { exercises?: Exercise[] }) {
   const { lang } = useApp()
   if (!exercises || !exercises.length) return null
   return (

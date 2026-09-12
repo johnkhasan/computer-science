@@ -1,21 +1,23 @@
 import { useState } from 'react'
-import { useApp } from '../context/AppContext.jsx'
-import { t } from '../data/ui.js'
-import { renderInline } from '../utils/inlineText.jsx'
+import { useApp } from '../context/AppContext'
+import { t } from '../data/ui'
+import { renderInline } from '../utils/inlineText'
+import type { Lesson } from '../types'
 
-export default function Quiz({ lesson }) {
+export default function Quiz({ lesson }: { lesson: Lesson }) {
   const { lang, setDone } = useApp()
-  const [selected, setSelected] = useState({})
+  const [selected, setSelected] = useState<Record<number, number>>({})
   const [checked, setChecked] = useState(false)
 
   if (!lesson.quiz || !lesson.quiz.length) return null
+  const quiz = lesson.quiz
 
-  const select = (qi, oi) => {
+  const select = (qi: number, oi: number) => {
     setSelected((prev) => ({ ...prev, [qi]: oi }))
     if (checked) setChecked(false)
   }
 
-  const allCorrect = lesson.quiz.every((q, qi) => selected[qi] === q.correct)
+  const allCorrect = quiz.every((q, qi) => selected[qi] === q.correct)
 
   const check = () => {
     setChecked(true)
@@ -25,7 +27,7 @@ export default function Quiz({ lesson }) {
   return (
     <div className="quiz">
       <h3>{t(lang, 'quizHeading')}</h3>
-      {lesson.quiz.map((q, qi) => (
+      {quiz.map((q, qi) => (
         <div className="quiz-q" key={qi}>
           <div className="q-text">
             {qi + 1}. {renderInline(q.q[lang] || q.q.uz)}

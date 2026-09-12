@@ -1,0 +1,1014 @@
+[
+  {
+    "id": "intro",
+    "order": 0,
+    "icon": "🧭",
+    "title": {
+      "uz": "Kompyuter fanlariga kirish",
+      "en": "Introduction to Computer Science"
+    },
+    "description": {
+      "uz": "Computer Science nima, kompyuterlar qanday ishlaydi, ma'lumotlar qanday kodlanadi va sohaning asosiy yo'nalishlari bilan tanishing.",
+      "en": "What computer science is, how computers work under the hood, how data is encoded, and an overview of the field's major branches."
+    },
+    "file": "./modules/00-intro.json",
+    "lessons": [
+      {
+        "id": "intro-01-what-is-cs",
+        "title": {
+          "uz": "Computer Science nima?",
+          "en": "What is Computer Science?"
+        }
+      },
+      {
+        "id": "intro-02-how-computers-work",
+        "title": {
+          "uz": "Kompyuter qanday ishlaydi",
+          "en": "How Computers Work"
+        }
+      },
+      {
+        "id": "intro-03-number-systems",
+        "title": {
+          "uz": "Sonlar sistemalari: ikkilik va o'n oltilik",
+          "en": "Number Systems: Binary and Hexadecimal"
+        }
+      },
+      {
+        "id": "intro-04-algorithms-intro",
+        "title": {
+          "uz": "Algoritm va murakkablikka kirish",
+          "en": "Introduction to Algorithms and Complexity"
+        }
+      },
+      {
+        "id": "intro-05-fields-careers",
+        "title": {
+          "uz": "CS sohalari va kasblar",
+          "en": "Fields and Careers in CS"
+        }
+      }
+    ]
+  },
+  {
+    "id": "programming",
+    "order": 1,
+    "icon": "💻",
+    "title": {
+      "uz": "Dasturlash asoslari",
+      "en": "Programming Fundamentals"
+    },
+    "description": {
+      "uz": "Dasturlarning qanday bajarilishidan tortib o'zgaruvchilar, shartlar, tsikllar, funksiyalar, massivlar va rekursiyagacha — istalgan dasturlash tilini o'rganishdan oldin zarur bo'lgan asosiy tushunchalar.",
+      "en": "From how programs actually run to variables, conditionals, loops, functions, arrays, and recursion — the core building blocks you need before learning any specific programming language."
+    },
+    "file": "./modules/01-programming.json",
+    "lessons": [
+      {
+        "id": "programming-01-compilation-interpretation",
+        "title": {
+          "uz": "Dastur qanday bajariladi: kompilyatsiya va interpretatsiya",
+          "en": "How Programs Run: Compilation and Interpretation"
+        }
+      },
+      {
+        "id": "programming-02-variables-types-operators",
+        "title": {
+          "uz": "O'zgaruvchilar, ma'lumot turlari va operatorlar",
+          "en": "Variables, Data Types, and Operators"
+        }
+      },
+      {
+        "id": "programming-03-conditionals",
+        "title": {
+          "uz": "Shart operatorlari: if / else / else if",
+          "en": "Conditionals: if / else / else if"
+        }
+      },
+      {
+        "id": "programming-04-loops",
+        "title": {
+          "uz": "Tsikllar: for va while",
+          "en": "Loops: for and while"
+        }
+      },
+      {
+        "id": "programming-05-functions-scope",
+        "title": {
+          "uz": "Funksiyalar va o'zgaruvchilar sohasi",
+          "en": "Functions and Variable Scope"
+        }
+      },
+      {
+        "id": "programming-06-arrays-strings",
+        "title": {
+          "uz": "Massivlar/ro'yxatlar va satrlar bilan ishlash",
+          "en": "Working with Arrays/Lists and Strings"
+        }
+      },
+      {
+        "id": "programming-07-recursion",
+        "title": {
+          "uz": "Rekursiya",
+          "en": "Recursion"
+        }
+      }
+    ]
+  },
+  {
+    "id": "bits-encoding",
+    "order": 1.5,
+    "icon": "🔡",
+    "title": {
+      "uz": "Bitlar, sonlar va kodlash",
+      "en": "Bits, Numbers & Encoding"
+    },
+    "description": {
+      "uz": "roadmap.sh CS o'quv rejasidagi past darajali (low-level) mavzularni chuqur o'rganamiz: sonlar qanday bit darajasida saqlanadi (IEEE 754 suzuvchi nuqta formati, baytlar tartibi/endianness), bitlar ustida amallar (bitwise operatorlar) va matnning bayt darajasida kodlanishi (UTF-8).",
+      "en": "A deep dive into the low-level number-representation and encoding topics from the roadmap.sh CS curriculum: how numbers are actually stored at the bit level (IEEE 754 floating point, byte ordering/endianness), bitwise operators, and how text is encoded at the byte level (UTF-8)."
+    },
+    "file": "./modules/11-bits-and-encoding.json",
+    "lessons": [
+      {
+        "id": "bits-encoding-01-floating-point",
+        "title": {
+          "uz": "Suzuvchi nuqta sonlari (IEEE 754)",
+          "en": "Floating-Point Representation (IEEE 754)"
+        }
+      },
+      {
+        "id": "bits-encoding-02-endianness",
+        "title": {
+          "uz": "Endianness: Big-Endian va Little-Endian",
+          "en": "Endianness: Big-Endian vs Little-Endian"
+        }
+      },
+      {
+        "id": "bits-encoding-03-bitwise-operators",
+        "title": {
+          "uz": "Bitwise operatorlar",
+          "en": "Bitwise Operators"
+        }
+      },
+      {
+        "id": "bits-encoding-04-character-encoding",
+        "title": {
+          "uz": "Belgilarni kodlash: ASCII, Unicode va UTF-8 chuqur tahlili",
+          "en": "Character Encoding Deep Dive: ASCII, Unicode, and UTF-8"
+        }
+      }
+    ]
+  },
+  {
+    "id": "discrete-math",
+    "order": 2,
+    "icon": "🔢",
+    "title": {
+      "uz": "Diskret matematika",
+      "en": "Discrete Mathematics"
+    },
+    "description": {
+      "uz": "Mantiq, to'plamlar, funksiyalar, kombinatorika, graflar va matematik induksiya — algoritmlar va dasturlashning matematik tili bilan chuqur tanishing.",
+      "en": "Logic, sets, functions, combinatorics, graphs, and mathematical induction — a deep dive into the mathematical language behind algorithms and programming."
+    },
+    "file": "./modules/02-discrete-math.json",
+    "lessons": [
+      {
+        "id": "discrete-math-01-propositional-logic",
+        "title": {
+          "uz": "Mantiq va mulohazalar algebrasi",
+          "en": "Propositional Logic"
+        }
+      },
+      {
+        "id": "discrete-math-02-set-theory",
+        "title": {
+          "uz": "To'plamlar nazariyasi",
+          "en": "Set Theory"
+        }
+      },
+      {
+        "id": "discrete-math-03-functions-relations",
+        "title": {
+          "uz": "Funksiyalar va munosabatlar",
+          "en": "Functions and Relations"
+        }
+      },
+      {
+        "id": "discrete-math-04-combinatorics",
+        "title": {
+          "uz": "Kombinatorika: sanash qoidalari",
+          "en": "Combinatorics: Counting Rules"
+        }
+      },
+      {
+        "id": "discrete-math-05-graph-theory",
+        "title": {
+          "uz": "Graflar nazariyasiga kirish",
+          "en": "Introduction to Graph Theory"
+        }
+      },
+      {
+        "id": "discrete-math-06-mathematical-induction",
+        "title": {
+          "uz": "Matematik induksiya usuli bilan isbotlash",
+          "en": "Proof by Mathematical Induction"
+        }
+      },
+      {
+        "id": "discrete-math-07-probability",
+        "title": {
+          "uz": "Ehtimollar nazariyasi asoslari",
+          "en": "Probability Basics for Computer Science"
+        }
+      }
+    ]
+  },
+  {
+    "id": "data-structures",
+    "order": 3,
+    "icon": "🧱",
+    "title": {
+      "uz": "Ma'lumotlar tuzilmalari",
+      "en": "Data Structures"
+    },
+    "description": {
+      "uz": "Massivlar, bog'langan ro'yxatlar, steklar, navbatlar, xesh-jadvallar, daraxtlar va graflar — ma'lumotlarni xotirada tashkil qilishning asosiy usullari, ularning vaqt-xotira murakkabligi va real loyihalarda qo'llanilishi.",
+      "en": "Arrays, linked lists, stacks, queues, hash tables, trees, and graphs — the fundamental ways to organize data in memory, how to reason about their time/space complexity, and where each shows up in real systems."
+    },
+    "file": "./modules/03-data-structures.json",
+    "lessons": [
+      {
+        "id": "data-structures-01-arrays",
+        "title": {
+          "uz": "Massivlar (Arrays)",
+          "en": "Arrays"
+        }
+      },
+      {
+        "id": "data-structures-02-linked-lists",
+        "title": {
+          "uz": "Bog'langan ro'yxatlar (Linked Lists)",
+          "en": "Linked Lists"
+        }
+      },
+      {
+        "id": "data-structures-03-stacks-queues",
+        "title": {
+          "uz": "Steklar va navbatlar (Stacks & Queues)",
+          "en": "Stacks and Queues"
+        }
+      },
+      {
+        "id": "data-structures-04-hash-tables",
+        "title": {
+          "uz": "Xesh-jadvallar (Hash Tables)",
+          "en": "Hash Tables"
+        }
+      },
+      {
+        "id": "data-structures-05-trees-bst",
+        "title": {
+          "uz": "Daraxtlar va ikkilik qidiruv daraxti (Trees & BST)",
+          "en": "Trees and Binary Search Trees"
+        }
+      },
+      {
+        "id": "data-structures-06-graphs",
+        "title": {
+          "uz": "Graflar va ularning tasvirlanishi",
+          "en": "Graphs and Their Representation"
+        }
+      },
+      {
+        "id": "data-structures-07-heaps",
+        "title": {
+          "uz": "Uyumlar va ustuvor navbatlar (Heaps & Priority Queues)",
+          "en": "Heaps and Priority Queues"
+        }
+      },
+      {
+        "id": "data-structures-08-balanced-trees",
+        "title": {
+          "uz": "Muvozanatli qidiruv daraxtlari: AVL, Qizil-qora va B-daraxtlar",
+          "en": "Balanced Search Trees: AVL, Red-Black, and B-Trees"
+        }
+      },
+      {
+        "id": "data-structures-09-tries-skiplists-kdtrees",
+        "title": {
+          "uz": "Trie, Skip List va K-D daraxtlar",
+          "en": "Tries, Skip Lists, and K-D Trees"
+        }
+      },
+      {
+        "id": "data-structures-10-graph-types-deep",
+        "title": {
+          "uz": "Graf turlari va tasvirlash usullari: chuqurroq tahlil",
+          "en": "Graph Types and Representations in Depth"
+        }
+      }
+    ]
+  },
+  {
+    "id": "algorithms",
+    "order": 4,
+    "icon": "⚙️",
+    "title": {
+      "uz": "Algoritmlar",
+      "en": "Algorithms"
+    },
+    "description": {
+      "uz": "Algoritmik murakkablik, qidiruv va saralash algoritmlari, ochko'z strategiyalar, dinamik dasturlash va graf algoritmlarini chuqur o'rganamiz.",
+      "en": "A deep dive into algorithmic complexity, search and sort algorithms, greedy strategies, dynamic programming, and graph algorithms."
+    },
+    "file": "./modules/04-algorithms.json",
+    "lessons": [
+      {
+        "id": "algorithms-01-big-o",
+        "title": {
+          "uz": "Algoritmik murakkablik va Big-O notatsiyasi",
+          "en": "Algorithmic Complexity and Big-O Notation"
+        }
+      },
+      {
+        "id": "algorithms-02-search",
+        "title": {
+          "uz": "Qidiruv algoritmlari: chiziqli va binar qidiruv",
+          "en": "Search Algorithms: Linear and Binary Search"
+        }
+      },
+      {
+        "id": "algorithms-03-sorting",
+        "title": {
+          "uz": "Saralash algoritmlari: bubble, merge va quick sort",
+          "en": "Sorting Algorithms: Bubble, Merge, and Quick Sort"
+        }
+      },
+      {
+        "id": "algorithms-04-greedy",
+        "title": {
+          "uz": "Ochko'z algoritmlar (Greedy)",
+          "en": "Greedy Algorithms"
+        }
+      },
+      {
+        "id": "algorithms-05-dynamic-programming",
+        "title": {
+          "uz": "Dinamik dasturlash (Dynamic Programming)",
+          "en": "Dynamic Programming"
+        }
+      },
+      {
+        "id": "algorithms-06-graph-bfs-dfs",
+        "title": {
+          "uz": "Graf algoritmlari: BFS va DFS",
+          "en": "Graph Algorithms: BFS and DFS"
+        }
+      },
+      {
+        "id": "algorithms-07-tree-traversal",
+        "title": {
+          "uz": "Daraxtni aylanib chiqish algoritmlari: pre-order, in-order, post-order",
+          "en": "Tree Traversal Algorithms: Pre-order, In-order, Post-order"
+        }
+      },
+      {
+        "id": "algorithms-08-shortest-paths",
+        "title": {
+          "uz": "Eng qisqa yo'l algoritmlari: Dijkstra, Bellman-Ford va A*",
+          "en": "Shortest-Path Algorithms: Dijkstra, Bellman-Ford, and A*"
+        }
+      },
+      {
+        "id": "algorithms-09-backtracking",
+        "title": {
+          "uz": "Orqaga qaytish algoritmlari (Backtracking)",
+          "en": "Backtracking Algorithms"
+        }
+      },
+      {
+        "id": "algorithms-10-string-matching",
+        "title": {
+          "uz": "Satrlarni moslashtirish algoritmlari (String Matching)",
+          "en": "String Matching Algorithms"
+        }
+      },
+      {
+        "id": "algorithms-11-caching-strategies",
+        "title": {
+          "uz": "Keshlash strategiyalari: LRU, LFU va MFU",
+          "en": "Caching Strategies: LRU, LFU, and MFU"
+        }
+      }
+    ]
+  },
+  {
+    "id": "complexity-theory",
+    "order": 4.5,
+    "icon": "🧮",
+    "title": {
+      "uz": "Hisoblash murakkabligi nazariyasi",
+      "en": "Computational Complexity Theory"
+    },
+    "description": {
+      "uz": "Big-O ning intuitiv tushunchasidan chuqurroqqa o'tib, asimptotik notatsiyaning rasmiy matematik ta'riflarini va P, NP, NP-to'liq kabi hisoblash murakkabligi sinflarini o'rganamiz.",
+      "en": "We go beyond the intuitive idea of Big-O into the formal mathematical definitions of asymptotic notation, and explore computational complexity classes like P, NP, and NP-complete."
+    },
+    "file": "./modules/12-complexity-theory.json",
+    "lessons": [
+      {
+        "id": "complexity-theory-01-asymptotic-notation",
+        "title": {
+          "uz": "Asimptotik notatsiya: rasmiy ta'riflar",
+          "en": "Asymptotic Notation, Formally"
+        }
+      },
+      {
+        "id": "complexity-theory-02-p-vs-np",
+        "title": {
+          "uz": "P va NP muammosi",
+          "en": "The P vs NP Problem"
+        }
+      },
+      {
+        "id": "complexity-theory-03-np-complete-np-hard-conp",
+        "title": {
+          "uz": "NP-to'liq, NP-qiyin va Co-NP sinflari",
+          "en": "NP-Complete, NP-Hard, and Co-NP"
+        }
+      },
+      {
+        "id": "complexity-theory-04-classic-hard-problems",
+        "title": {
+          "uz": "Klassik qiyin masalalar: Sayohatchi sotuvchi, Ryukzak va Eng uzun yo'l",
+          "en": "Classic Hard Problems: TSP, Knapsack, and Longest Path"
+        }
+      }
+    ]
+  },
+  {
+    "id": "oop",
+    "order": 5,
+    "icon": "🏛️",
+    "title": {
+      "uz": "Ob'ektga yo'naltirilgan dasturlash (OOP)",
+      "en": "Object-Oriented Programming (OOP)"
+    },
+    "description": {
+      "uz": "Klass, ob'ekt, inkapsulyatsiya, meros, polimorfizm va abstraksiya kabi OOP ustunlarini, shuningdek SOLID tamoyillarini bitta izchil Animal/Shape misoli orqali chuqur o'rganing.",
+      "en": "Learn the pillars of OOP — classes, objects, encapsulation, inheritance, polymorphism, and abstraction — plus an introduction to SOLID, through one consistent Animal/Shape running example."
+    },
+    "file": "./modules/05-oop.json",
+    "lessons": [
+      {
+        "id": "oop-01-classes-objects",
+        "title": {
+          "uz": "Klass va ob'ekt tushunchasi",
+          "en": "Classes and Objects"
+        }
+      },
+      {
+        "id": "oop-02-encapsulation",
+        "title": {
+          "uz": "Inkapsulyatsiya",
+          "en": "Encapsulation"
+        }
+      },
+      {
+        "id": "oop-03-inheritance",
+        "title": {
+          "uz": "Meros (Inheritance)",
+          "en": "Inheritance"
+        }
+      },
+      {
+        "id": "oop-04-polymorphism",
+        "title": {
+          "uz": "Polimorfizm",
+          "en": "Polymorphism"
+        }
+      },
+      {
+        "id": "oop-05-abstraction-interfaces",
+        "title": {
+          "uz": "Abstraksiya va interfeyslar",
+          "en": "Abstraction and Interfaces"
+        }
+      },
+      {
+        "id": "oop-06-solid",
+        "title": {
+          "uz": "SOLID tamoyillariga kirish",
+          "en": "Introduction to SOLID Principles"
+        }
+      }
+    ]
+  },
+  {
+    "id": "uml-design-patterns",
+    "order": 5.5,
+    "icon": "📐",
+    "title": {
+      "uz": "UML diagrammalari va dizayn patternlari",
+      "en": "UML Diagrams & Design Patterns"
+    },
+    "description": {
+      "uz": "Dasturiy tizimlarni chizmalar orqali tasvirlash uchun UML diagrammalarini, hamda qayta-qayta uchraydigan dizayn muammolarini yechishga yordam beruvchi klassik GoF va arxitektura patternlarini o'rganamiz.",
+      "en": "Learn how to visualize software systems with UML diagrams, and explore the classic GoF and architectural design patterns that solve recurring design problems."
+    },
+    "file": "./modules/13-uml-design-patterns.json",
+    "lessons": [
+      {
+        "id": "uml-design-patterns-01-uml-diagram-types",
+        "title": {
+          "uz": "UML diagramma turlariga umumiy nazar",
+          "en": "UML Diagram Types Overview"
+        }
+      },
+      {
+        "id": "uml-design-patterns-02-creational-structural-patterns",
+        "title": {
+          "uz": "Yaratuvchi va strukturaviy GoF dizayn patternlari",
+          "en": "Creational and Structural GoF Design Patterns"
+        }
+      },
+      {
+        "id": "uml-design-patterns-03-behavioral-patterns",
+        "title": {
+          "uz": "Xatti-harakat GoF dizayn patternlari",
+          "en": "Behavioral GoF Design Patterns"
+        }
+      },
+      {
+        "id": "uml-design-patterns-04-architectural-patterns",
+        "title": {
+          "uz": "Arxitektura patternlari",
+          "en": "Architectural Patterns"
+        }
+      },
+      {
+        "id": "uml-design-patterns-05-dependency-injection-idioms",
+        "title": {
+          "uz": "Dependency Injection va boshqa dizayn idiomalari",
+          "en": "Dependency Injection and Other Design Idioms"
+        }
+      }
+    ]
+  },
+  {
+    "id": "architecture",
+    "order": 6,
+    "icon": "🖥️",
+    "title": {
+      "uz": "Kompyuter arxitekturasi",
+      "en": "Computer Architecture"
+    },
+    "description": {
+      "uz": "CPU ning ichki tuzilishi, xotira ierarxiyasi, mashina ko'rsatmalari, arxitektura turlari, kesh xotira va zamonaviy protsessorlardagi parallellik mexanizmlarini chuqur o'rganamiz.",
+      "en": "A deep dive into CPU internals, the memory hierarchy, machine instructions, architecture styles, cache memory, and the parallelism mechanisms behind modern processors."
+    },
+    "file": "./modules/06-architecture.json",
+    "lessons": [
+      {
+        "id": "architecture-01-cpu-structure",
+        "title": {
+          "uz": "CPU tuzilishi: registrlar, ALU va boshqaruv bloki",
+          "en": "CPU Structure: Registers, ALU, and Control Unit"
+        }
+      },
+      {
+        "id": "architecture-02-memory-hierarchy",
+        "title": {
+          "uz": "Xotira ierarxiyasi: registr, kesh, RAM, disk",
+          "en": "Memory Hierarchy: Registers, Cache, RAM, Disk"
+        }
+      },
+      {
+        "id": "architecture-03-machine-instructions",
+        "title": {
+          "uz": "Mashina ko'rsatmalari va assembler asoslari",
+          "en": "Machine Instructions and Assembly Basics"
+        }
+      },
+      {
+        "id": "architecture-04-von-neumann-harvard",
+        "title": {
+          "uz": "Fon Neyman va Garvard arxitekturalari",
+          "en": "Von Neumann vs. Harvard Architecture"
+        }
+      },
+      {
+        "id": "architecture-05-cache-locality",
+        "title": {
+          "uz": "Kesh xotira va lokallik prinsipi",
+          "en": "Cache Memory and the Principle of Locality"
+        }
+      },
+      {
+        "id": "architecture-06-parallelism-pipelining",
+        "title": {
+          "uz": "Parallellik: pipelining va ko'p yadroli protsessorlar",
+          "en": "Parallelism: Pipelining and Multicore Processors"
+        }
+      }
+    ]
+  },
+  {
+    "id": "os",
+    "order": 7,
+    "icon": "🗂️",
+    "title": {
+      "uz": "Operatsion tizimlar",
+      "en": "Operating Systems"
+    },
+    "description": {
+      "uz": "Operatsion tizimning vazifalari, jarayonlar va iplar, CPU rejalashtirish, xotirani boshqarish, fayl tizimlari hamda deadlock va sinxronizatsiya masalalari bilan chuqur tanishing.",
+      "en": "A deep dive into what an operating system does under the hood: process and thread management, CPU scheduling, memory management, file systems, and deadlock and synchronization."
+    },
+    "file": "./modules/07-os.json",
+    "lessons": [
+      {
+        "id": "os-01-roles-and-types",
+        "title": {
+          "uz": "Operatsion tizim vazifalari va turlari",
+          "en": "Roles and Types of Operating Systems"
+        }
+      },
+      {
+        "id": "os-02-processes-and-threads",
+        "title": {
+          "uz": "Jarayonlar va iplar (Processes & Threads)",
+          "en": "Processes and Threads"
+        }
+      },
+      {
+        "id": "os-03-cpu-scheduling",
+        "title": {
+          "uz": "CPU rejalashtirish algoritmlari",
+          "en": "CPU Scheduling Algorithms"
+        }
+      },
+      {
+        "id": "os-04-memory-management",
+        "title": {
+          "uz": "Xotirani boshqarish va virtual xotira",
+          "en": "Memory Management and Virtual Memory"
+        }
+      },
+      {
+        "id": "os-05-file-systems",
+        "title": {
+          "uz": "Fayl tizimlari",
+          "en": "File Systems"
+        }
+      },
+      {
+        "id": "os-06-deadlock-and-synchronization",
+        "title": {
+          "uz": "Deadlock va sinxronizatsiya",
+          "en": "Deadlock and Synchronization"
+        }
+      },
+      {
+        "id": "os-07-process-forking",
+        "title": {
+          "uz": "Jarayonni ikkiga bo'lish: fork()",
+          "en": "Process Forking"
+        }
+      },
+      {
+        "id": "os-08-locks-mutexes-semaphores",
+        "title": {
+          "uz": "Qulflar, mutexlar va semaforlar chuqur",
+          "en": "Locks, Mutexes, and Semaphores in Depth"
+        }
+      },
+      {
+        "id": "os-09-concurrency-multiple-cores",
+        "title": {
+          "uz": "Ko'p yadroli protsessorlarda parallellik",
+          "en": "Concurrency on Multiple Cores"
+        }
+      },
+      {
+        "id": "os-10-cpu-interrupts",
+        "title": {
+          "uz": "CPU uzilishlari (interrupts)",
+          "en": "CPU Interrupts"
+        }
+      }
+    ]
+  },
+  {
+    "id": "networks",
+    "order": 8,
+    "icon": "🌐",
+    "title": {
+      "uz": "Kompyuter tarmoqlari",
+      "en": "Computer Networks"
+    },
+    "description": {
+      "uz": "Qurilmalar internet orqali qanday muloqot qilishi — OSI/TCP-IP modellaridan tortib IP manzillash va subnetting, TCP/UDP, HTTP(S), DNS va tarmoq xavfsizligi asoslarigacha.",
+      "en": "How devices communicate across the internet — from the OSI/TCP-IP layering models to IP addressing and subnetting, TCP/UDP, HTTP(S), DNS, and the fundamentals of network security."
+    },
+    "file": "./modules/08-networks.json",
+    "lessons": [
+      {
+        "id": "networks-01-osi-tcp-ip",
+        "title": {
+          "uz": "Tarmoq asoslari: OSI va TCP/IP modeli",
+          "en": "Networking Basics: The OSI and TCP/IP Models"
+        }
+      },
+      {
+        "id": "networks-02-ip-addressing-subnetting",
+        "title": {
+          "uz": "IP manzillar va subnetting",
+          "en": "IP Addressing and Subnetting"
+        }
+      },
+      {
+        "id": "networks-03-tcp-udp",
+        "title": {
+          "uz": "TCP va UDP protokollari",
+          "en": "The TCP and UDP Protocols"
+        }
+      },
+      {
+        "id": "networks-04-http-https",
+        "title": {
+          "uz": "HTTP/HTTPS: veb qanday ishlaydi",
+          "en": "HTTP/HTTPS: How the Web Works"
+        }
+      },
+      {
+        "id": "networks-05-dns",
+        "title": {
+          "uz": "DNS tizimi",
+          "en": "The DNS System"
+        }
+      },
+      {
+        "id": "networks-06-security-basics",
+        "title": {
+          "uz": "Tarmoq xavfsizligi asoslari",
+          "en": "Network Security Basics"
+        }
+      },
+      {
+        "id": "networks-07-sockets",
+        "title": {
+          "uz": "Soketlar va soket dasturlash asoslari",
+          "en": "Sockets and Socket Programming Basics"
+        }
+      }
+    ]
+  },
+  {
+    "id": "security",
+    "order": 8.5,
+    "icon": "🔐",
+    "title": {
+      "uz": "Kiberxavfsizlik asoslari",
+      "en": "Security Fundamentals"
+    },
+    "description": {
+      "uz": "Ochiq kalitli kriptografiya, xeshlash algoritmlari va veb-ilovalarda uchraydigan eng keng tarqalgan zaifliklar (OWASP Top 10) bilan tanishib, ma'lumotlarni himoya qilishning asosiy tamoyillarini o'rganamiz.",
+      "en": "An introduction to public key cryptography, hashing algorithms, and the most common web application vulnerability categories (the OWASP Top 10), covering the core principles behind protecting data and systems."
+    },
+    "file": "./modules/14-security.json",
+    "lessons": [
+      {
+        "id": "security-01-public-key-cryptography",
+        "title": {
+          "uz": "Ochiq kalitli kriptografiya",
+          "en": "Public Key Cryptography"
+        }
+      },
+      {
+        "id": "security-02-hashing-vs-encryption-vs-encoding",
+        "title": {
+          "uz": "Xeshlash, shifrlash va kodlashtirish farqi",
+          "en": "Hashing vs Encryption vs Encoding"
+        }
+      },
+      {
+        "id": "security-03-common-hashing-algorithms",
+        "title": {
+          "uz": "Keng tarqalgan xeshlash algoritmlari",
+          "en": "Common Hashing Algorithms"
+        }
+      },
+      {
+        "id": "security-04-owasp-top-10",
+        "title": {
+          "uz": "OWASP Top 10 zaifliklari",
+          "en": "The OWASP Top 10"
+        }
+      }
+    ]
+  },
+  {
+    "id": "databases",
+    "order": 9,
+    "icon": "🗄️",
+    "title": {
+      "uz": "Ma'lumotlar bazalari",
+      "en": "Databases"
+    },
+    "description": {
+      "uz": "Relyatsion model, SQL, normalizatsiya, indekslar, tranzaksiyalar va NoSQL bazalari — zamonaviy ilovalar ma'lumotni qanday saqlashi va so'rov berishini chuqur o'rganing.",
+      "en": "The relational model, SQL, normalization, indexes, transactions, and NoSQL — a deep look at how modern applications store and query data."
+    },
+    "file": "./modules/09-databases.json",
+    "lessons": [
+      {
+        "id": "databases-01-relational-model",
+        "title": {
+          "uz": "Relyatsion model: jadvallar, kalitlar va sxema",
+          "en": "The Relational Model: Tables, Keys, and Schema"
+        }
+      },
+      {
+        "id": "databases-02-sql-basics",
+        "title": {
+          "uz": "SQL asoslari: SELECT, JOIN va filtrlash",
+          "en": "SQL Basics: SELECT, JOIN, and Filtering"
+        }
+      },
+      {
+        "id": "databases-03-normalization",
+        "title": {
+          "uz": "Normalizatsiya",
+          "en": "Normalization"
+        }
+      },
+      {
+        "id": "databases-04-indexes-optimization",
+        "title": {
+          "uz": "Indekslar va so'rovlarni optimallashtirish",
+          "en": "Indexes and Query Optimization"
+        }
+      },
+      {
+        "id": "databases-05-transactions-acid",
+        "title": {
+          "uz": "Tranzaksiyalar va ACID xususiyatlari",
+          "en": "Transactions and the ACID Properties"
+        }
+      },
+      {
+        "id": "databases-06-nosql-intro",
+        "title": {
+          "uz": "NoSQL ma'lumotlar bazalariga kirish",
+          "en": "Introduction to NoSQL Databases"
+        }
+      },
+      {
+        "id": "databases-07-sql-nosql-er-commands",
+        "title": {
+          "uz": "SQL vs NoSQL qarori, ER-model va SQL buyruq toifalari",
+          "en": "SQL vs NoSQL Decisions, the ER Model, and SQL Command Categories"
+        }
+      },
+      {
+        "id": "databases-08-cap-base-pacelc",
+        "title": {
+          "uz": "CAP teoremasi, BASE va PACELC",
+          "en": "The CAP Theorem, BASE, and PACELC"
+        }
+      },
+      {
+        "id": "databases-09-views-procedures-locking",
+        "title": {
+          "uz": "Ko'rinishlar, saqlangan protseduralar va bloklash",
+          "en": "Views, Stored Procedures, and Locking"
+        }
+      },
+      {
+        "id": "databases-10-replication-sharding-federation",
+        "title": {
+          "uz": "Replikatsiya, sharding va federatsiya",
+          "en": "Replication, Sharding, and Database Federation"
+        }
+      }
+    ]
+  },
+  {
+    "id": "system-design",
+    "order": 9.5,
+    "icon": "🏗️",
+    "title": {
+      "uz": "Tizim dizayni",
+      "en": "System Design"
+    },
+    "description": {
+      "uz": "Millionlab foydalanuvchiga xizmat ko'rsatadigan tizimlarni qanday loyihalash mumkinligini — masshtablash, keshlash, xabar navbatlari, API arxitekturalari va bulut dizayn naqshlarini — o'rganamiz.",
+      "en": "Learn how to design systems that serve millions of users — scaling, caching, message queues, API architectures, and cloud design patterns that make distributed systems reliable."
+    },
+    "file": "./modules/15-system-design.json",
+    "lessons": [
+      {
+        "id": "system-design-01-scaling-load-balancing",
+        "title": {
+          "uz": "Masshtablash, yuklamani muvozanatlash va klasterlash",
+          "en": "Scaling, Load Balancing, and Clustering"
+        }
+      },
+      {
+        "id": "system-design-02-caching-cdn-proxies",
+        "title": {
+          "uz": "Keshlash, CDN va proksi serverlar",
+          "en": "Caching, CDNs, and Proxies"
+        }
+      },
+      {
+        "id": "system-design-03-message-queues",
+        "title": {
+          "uz": "Xabar navbatlari",
+          "en": "Message Queues"
+        }
+      },
+      {
+        "id": "system-design-04-rest-graphql-grpc",
+        "title": {
+          "uz": "API arxitektura uslublari: REST, GraphQL va gRPC",
+          "en": "API Architectural Styles: REST, GraphQL, and gRPC"
+        }
+      },
+      {
+        "id": "system-design-05-cloud-design-patterns",
+        "title": {
+          "uz": "Bulut dizayn naqshlari",
+          "en": "Cloud Design Patterns"
+        }
+      },
+      {
+        "id": "system-design-06-realtime-communication",
+        "title": {
+          "uz": "Real vaqtda aloqa: Long Polling, Short Polling, WebSocket va SSE",
+          "en": "Real-Time Communication: Long Polling, Short Polling, WebSockets, and SSE"
+        }
+      }
+    ]
+  },
+  {
+    "id": "git",
+    "order": 10,
+    "icon": "🔧",
+    "title": {
+      "uz": "Versiyalarni boshqarish (Git)",
+      "en": "Version Control (Git)"
+    },
+    "description": {
+      "uz": "Git nima, u qanday ishlaydi va jamoaviy dasturiy loyihalarda kod tarixini, branchlarni va GitHub orqali hamkorlikni qanday boshqarish mumkinligini chuqur o'rganing.",
+      "en": "Learn what Git is, how it works under the hood, and how to manage code history, branches, and team collaboration through GitHub in depth."
+    },
+    "file": "./modules/10-git.json",
+    "lessons": [
+      {
+        "id": "git-01-what-is-version-control",
+        "title": {
+          "uz": "Versiyalarni boshqarish nima va nega kerak",
+          "en": "What Is Version Control and Why It Matters"
+        }
+      },
+      {
+        "id": "git-02-core-commands",
+        "title": {
+          "uz": "Git asosiy buyruqlari: init, add, commit",
+          "en": "Core Git Commands: init, add, commit"
+        }
+      },
+      {
+        "id": "git-03-branches-and-merging",
+        "title": {
+          "uz": "Branchlar va merge",
+          "en": "Branches and Merging"
+        }
+      },
+      {
+        "id": "git-04-github-remote-push-pull-pr",
+        "title": {
+          "uz": "GitHub bilan ishlash: remote, push, pull, Pull Request",
+          "en": "Working with GitHub: remote, push, pull, Pull Requests"
+        }
+      },
+      {
+        "id": "git-05-resolving-merge-conflicts",
+        "title": {
+          "uz": "Konfliktlarni hal qilish",
+          "en": "Resolving Merge Conflicts"
+        }
+      },
+      {
+        "id": "git-06-best-practices-workflow",
+        "title": {
+          "uz": "Git best practices va ish jarayoni (workflow)",
+          "en": "Git Best Practices and Workflow"
+        }
+      }
+    ]
+  }
+]

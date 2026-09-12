@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
-import { useApp } from '../context/AppContext.jsx'
-import { t } from '../data/ui.js'
+import { useApp } from '../context/AppContext'
+import { t } from '../data/ui'
 
 export default function NotFoundPage() {
   const { lang } = useApp()

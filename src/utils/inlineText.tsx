@@ -1,8 +1,10 @@
+import type { ReactNode } from 'react'
+
 // Renders a plain string that may contain a small, JSON-friendly inline markup
 // so lesson content never has to embed raw HTML: **bold**, *italic*, `code`.
 const TOKEN_RE = /(\*\*[^*]+\*\*|`[^`]+`|\*[^*]+\*)/g
 
-export function renderInline(text) {
+export function renderInline(text?: string | null): ReactNode {
   if (!text) return null
   const parts = String(text).split(TOKEN_RE).filter((p) => p !== '')
   return parts.map((part, i) => {

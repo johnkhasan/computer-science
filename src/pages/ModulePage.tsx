@@ -1,13 +1,13 @@
-import { Link, useNavigate, useParams } from 'react-router-dom'
-import { useApp } from '../context/AppContext.jsx'
-import { t } from '../data/ui.js'
-import NotFoundPage from './NotFoundPage.jsx'
+import { useNavigate, useParams, Link } from 'react-router-dom'
+import { useApp } from '../context/AppContext'
+import { t } from '../data/ui'
+import NotFoundPage from './NotFoundPage'
 
 export default function ModulePage() {
-  const { moduleId } = useParams()
+  const { moduleId } = useParams<{ moduleId: string }>()
   const { lang, getModule, isDone, moduleProgress } = useApp()
   const navigate = useNavigate()
-  const m = getModule(moduleId)
+  const m = moduleId ? getModule(moduleId) : undefined
 
   if (!m) return <NotFoundPage />
 
@@ -28,7 +28,7 @@ export default function ModulePage() {
         <span style={{ width: `${pct}%` }}></span>
       </div>
       <h3 style={{ marginTop: 22 }}>{t(lang, 'lessonsInModule')}</h3>
-      {(m.lessons || []).map((l, idx) => {
+      {m.lessons.map((l, idx) => {
         const done = isDone(l.id)
         return (
           <div

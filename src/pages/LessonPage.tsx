@@ -1,36 +1,70 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { useApp } from '../context/AppContext.jsx'
-import { t } from '../data/ui.js'
-import Blocks from '../components/blocks/Blocks.jsx'
-import KeyTerms from '../components/KeyTerms.jsx'
-import Exercises from '../components/Exercises.jsx'
-import Quiz from '../components/Quiz.jsx'
-import NotFoundPage from './NotFoundPage.jsx'
+import { useApp } from '../context/AppContext'
+import { t } from '../data/ui'
+import { getCachedModuleById, loadModuleById } from '../data/modules'
+import Blocks from '../components/blocks/Blocks'
+import KeyTerms from '../components/KeyTerms'
+import Exercises from '../components/Exercises'
+import Quiz from '../components/Quiz'
+import NotFoundPage from './NotFoundPage'
+import type { Module } from '../types'
 
 export default function LessonPage() {
-  const { moduleId, lessonId } = useParams()
-  const { lang, getLesson, isDone, setDone, setLast } = useApp()
+  const { moduleId, lessonId } = useParams<{ moduleId: string; lessonId: string }>()
+  const { lang, getModule, isDone, setDone, setLast } = useApp()
   const navigate = useNavigate()
-  const found = getLesson(moduleId, lessonId)
+
+  const [loadedModule, setLoadedModule] = useState<Module | undefined>(() =>
+    moduleId ? getCachedModuleById(moduleId) : undefined,
+  )
+  const [notFound, setNotFound] = useState(false)
 
   useEffect(() => {
-    if (found) setLast(moduleId, lessonId)
+    if (!moduleId) return
+    const cached = getCachedModuleById(moduleId)
+    if (cached) {
+      setLoadedModule(cached)
+      return
+    }
+    let cancelled = false
+    setLoadedModule(undefined)
+    setNotFound(false)
+    loadModuleById(moduleId).then((m) => {
+      if (cancelled) return
+      if (!m) setNotFound(true)
+      else setLoadedModule(m)
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [moduleId])
+
+  useEffect(() => {
+    if (moduleId && lessonId && loadedModule) setLast(moduleId, lessonId)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [moduleId, lessonId])
+  }, [moduleId, lessonId, loadedModule])
 
   useEffect(() => {
     window.scrollTo({ top: 0 })
   }, [lessonId])
 
-  if (!found) return <NotFoundPage />
+  if (notFound || (moduleId && !getModule(moduleId))) return <NotFoundPage />
 
-  const { module: m, lesson: l } = found
-  const ids = (m.lessons || []).map((x) => x.id)
-  const idx = ids.indexOf(lessonId)
+  if (!loadedModule) {
+    return (
+      <div style={{ padding: '40px 0', color: 'var(--text-dim)' }}>{t(lang, 'loading')}</div>
+    )
+  }
+
+  const m = loadedModule
+  const l = m.lessons.find((x) => x.id === lessonId)
+  if (!l) return <NotFoundPage />
+
+  const idx = m.lessons.findIndex((x) => x.id === lessonId)
   const prevLesson = idx > 0 ? m.lessons[idx - 1] : null
   const nextLesson = idx < m.lessons.length - 1 ? m.lessons[idx + 1] : null
-  const done = isDone(lessonId)
+  const done = isDone(l.id)
 
   return (
     <div>
@@ -57,12 +91,12 @@ export default function LessonPage() {
         {done ? (
           <>
             <span className="ok">&#10003; {t(lang, 'completed')}</span>
-            <button className="undo" onClick={() => setDone(lessonId, false)}>
+            <button className="undo" onClick={() => setDone(l.id, false)}>
               {t(lang, 'undo')}
             </button>
           </>
         ) : (
-          <button onClick={() => setDone(lessonId, true)}>{t(lang, 'markComplete')}</button>
+          <button onClick={() => setDone(l.id, true)}>{t(lang, 'markComplete')}</button>
         )}
       </div>
 

@@ -1,4 +1,5 @@
-import { renderInline } from '../../utils/inlineText.jsx'
+import { renderInline } from '../../utils/inlineText'
+import type { Block, CalloutBlock, CodeBlock, Lang, ListBlock, ParagraphBlock, TableBlock } from '../../types'
 
 /*
  * Lesson content block schema (see src/data/modules/00-intro.json for a full
@@ -16,15 +17,15 @@ import { renderInline } from '../../utils/inlineText.jsx'
  * Text fields support a tiny inline markup: **bold**, *italic*, `code`.
  */
 
-function Paragraph({ block, lang }) {
+function Paragraph({ block, lang }: { block: ParagraphBlock; lang: Lang }) {
   return <p>{renderInline(block.text[lang] || block.text.uz)}</p>
 }
 
-function Heading({ block, lang, Tag }) {
+function Heading({ block, lang, Tag }: { block: ParagraphBlock; lang: Lang; Tag: 'h3' | 'h4' }) {
   return <Tag>{renderInline(block.text[lang] || block.text.uz)}</Tag>
 }
 
-function ListBlock({ block, lang, ordered }) {
+function ListBlockView({ block, lang, ordered }: { block: ListBlock; lang: Lang; ordered: boolean }) {
   const Tag = ordered ? 'ol' : 'ul'
   return (
     <Tag>
@@ -35,7 +36,7 @@ function ListBlock({ block, lang, ordered }) {
   )
 }
 
-function CodeBlock({ block }) {
+function CodeBlockView({ block }: { block: CodeBlock }) {
   return (
     <pre>
       <code>{block.code}</code>
@@ -43,7 +44,7 @@ function CodeBlock({ block }) {
   )
 }
 
-function TableBlock({ block, lang }) {
+function TableBlockView({ block, lang }: { block: TableBlock; lang: Lang }) {
   const headers = block.headers[lang] || block.headers.uz
   const rows = block.rows
   return (
@@ -71,15 +72,15 @@ function TableBlock({ block, lang }) {
   )
 }
 
-const CALLOUT_LABEL = {
+const CALLOUT_LABEL: Record<NonNullable<CalloutBlock['variant']>, Record<Lang, string>> = {
   tip: { uz: 'Maslahat', en: 'Tip' },
   warning: { uz: "E'tibor bering", en: 'Warning' },
   note: { uz: 'Eslatma', en: 'Note' },
 }
 
-function Callout({ block, lang }) {
+function Callout({ block, lang }: { block: CalloutBlock; lang: Lang }) {
   const variant = block.variant || 'note'
-  const label = block.title ? block.title[lang] || block.title.uz : (CALLOUT_LABEL[variant] || CALLOUT_LABEL.note)[lang]
+  const label = block.title ? block.title[lang] || block.title.uz : CALLOUT_LABEL[variant][lang]
   return (
     <div className={`callout callout-${variant}`}>
       <strong>{label}:</strong> {renderInline(block.text[lang] || block.text.uz)}
@@ -87,7 +88,7 @@ function Callout({ block, lang }) {
   )
 }
 
-export default function Blocks({ blocks, lang }) {
+export default function Blocks({ blocks, lang }: { blocks?: Block[]; lang: Lang }) {
   if (!blocks) return null
   return (
     <>
@@ -100,13 +101,13 @@ export default function Blocks({ blocks, lang }) {
           case 'h4':
             return <Heading key={i} block={block} lang={lang} Tag="h4" />
           case 'ul':
-            return <ListBlock key={i} block={block} lang={lang} ordered={false} />
+            return <ListBlockView key={i} block={block} lang={lang} ordered={false} />
           case 'ol':
-            return <ListBlock key={i} block={block} lang={lang} ordered />
+            return <ListBlockView key={i} block={block} lang={lang} ordered />
           case 'code':
-            return <CodeBlock key={i} block={block} />
+            return <CodeBlockView key={i} block={block} />
           case 'table':
-            return <TableBlock key={i} block={block} lang={lang} />
+            return <TableBlockView key={i} block={block} lang={lang} />
           case 'callout':
             return <Callout key={i} block={block} lang={lang} />
           default:

@@ -1,4 +1,6 @@
-export const UI = {
+import type { Lang } from '../types'
+
+const strings = {
   uz: {
     home: 'Bosh sahifa',
     siteName: 'CS Akademiya',
@@ -24,6 +26,7 @@ export const UI = {
     notFound: 'Sahifa topilmadi.',
     goHome: 'Bosh sahifaga qaytish',
     lessonOf: 'dan',
+    loading: 'Yuklanmoqda...',
   },
   en: {
     home: 'Home',
@@ -50,9 +53,14 @@ export const UI = {
     notFound: 'Page not found.',
     goHome: 'Back to home',
     lessonOf: 'of',
+    loading: 'Loading...',
   },
-}
+} as const
 
-export function t(lang, key) {
-  return (UI[lang] && UI[lang][key]) || UI.uz[key] || key
+export const UI = strings
+
+export type UIKey = keyof typeof strings.uz
+
+export function t(lang: Lang, key: UIKey): string {
+  return strings[lang]?.[key] ?? strings.uz[key] ?? key
 }
