@@ -306,6 +306,20 @@ a:hover{text-decoration:underline;}
 .callout-warning{border-left-color:var(--danger);background:var(--danger-soft);}
 .callout-note{border-left-color:var(--text-dim);background:var(--code-bg);}
 
+.diagram-figure{
+  margin:0 0 18px;padding:18px 16px;
+  border:1px solid var(--border);border-radius:var(--radius);
+  background:var(--bg-elevated);overflow-x:auto;
+}
+.diagram-svg{display:flex;justify-content:center;}
+.diagram-svg svg{display:block;max-width:100%;height:auto;}
+.diagram-caption{
+  margin:10px 0 0;text-align:center;font-size:.82rem;color:var(--text-dim);
+}
+@media (prefers-reduced-motion:reduce){
+  .diagram-svg svg *{animation:none !important;transition:none !important;}
+}
+
 .lesson-summary{
   color:var(--text-dim);font-size:1rem;font-style:italic;
   margin:0 0 6px;padding-bottom:14px;border-bottom:1px solid var(--border);

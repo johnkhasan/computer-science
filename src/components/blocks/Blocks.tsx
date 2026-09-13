@@ -1,5 +1,14 @@
 import { renderInline } from '../../utils/inlineText'
-import type { Block, CalloutBlock, CodeBlock, Lang, ListBlock, ParagraphBlock, TableBlock } from '../../types'
+import type {
+  Block,
+  CalloutBlock,
+  CodeBlock,
+  DiagramBlock,
+  Lang,
+  ListBlock,
+  ParagraphBlock,
+  TableBlock,
+} from '../../types'
 
 /*
  * Lesson content block schema (see src/data/modules/00-intro.json for a full
@@ -13,6 +22,7 @@ import type { Block, CalloutBlock, CodeBlock, Lang, ListBlock, ParagraphBlock, T
  *   { type: "code", lang: "python", code: "plain text, not localized" }
  *   { type: "table", headers: {uz:[...], en:[...]}, rows: [{uz:[...], en:[...]}] }
  *   { type: "callout", variant: "tip"|"warning"|"note", title: {uz,en}?, text: {uz,en} }
+ *   { type: "diagram", caption: {uz,en}?, svg: {uz,en} }  // raw inline SVG markup
  *
  * Text fields support a tiny inline markup: **bold**, *italic*, `code`.
  */
@@ -88,6 +98,18 @@ function Callout({ block, lang }: { block: CalloutBlock; lang: Lang }) {
   )
 }
 
+function DiagramBlockView({ block, lang }: { block: DiagramBlock; lang: Lang }) {
+  const svg = block.svg[lang] || block.svg.uz
+  return (
+    <figure className="diagram-figure">
+      <div className="diagram-svg" dangerouslySetInnerHTML={{ __html: svg }} />
+      {block.caption && (
+        <figcaption className="diagram-caption">{renderInline(block.caption[lang] || block.caption.uz)}</figcaption>
+      )}
+    </figure>
+  )
+}
+
 export default function Blocks({ blocks, lang }: { blocks?: Block[]; lang: Lang }) {
   if (!blocks) return null
   return (
@@ -110,6 +132,8 @@ export default function Blocks({ blocks, lang }: { blocks?: Block[]; lang: Lang 
             return <TableBlockView key={i} block={block} lang={lang} />
           case 'callout':
             return <Callout key={i} block={block} lang={lang} />
+          case 'diagram':
+            return <DiagramBlockView key={i} block={block} lang={lang} />
           default:
             return null
         }

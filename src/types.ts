@@ -35,7 +35,17 @@ export interface CalloutBlock {
   text: LocalizedText
 }
 
-export type Block = ParagraphBlock | ListBlock | CodeBlock | TableBlock | CalloutBlock
+/** Inline SVG diagram. `svg` is raw, self-contained SVG markup (viewBox-based,
+ * no external refs) authored to use var(--text)/var(--accent)/etc. via style=
+ * attributes so it re-colors automatically with the site's light/dark theme.
+ * Provide the same markup for uz/en unless labels need translating. */
+export interface DiagramBlock {
+  type: 'diagram'
+  caption?: LocalizedText
+  svg: LocalizedText
+}
+
+export type Block = ParagraphBlock | ListBlock | CodeBlock | TableBlock | CalloutBlock | DiagramBlock
 
 export interface KeyTerm {
   term: LocalizedText
