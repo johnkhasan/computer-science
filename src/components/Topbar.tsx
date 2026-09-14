@@ -1,13 +1,15 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import { useApp } from '../context/AppContext'
 import { useRoadmap } from '../context/RoadmapContext'
 import { getRoadmapMonth, getRoadmapWeek, getWeekNumber } from '../data/roadmap'
 import { t } from '../data/ui'
 import type { UIKey } from '../data/ui'
-import type { Theme } from '../types'
+import type { Lang, Theme } from '../types'
 
 const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.userAgent)
+const MOD = isMac ? '⌘' : 'Ctrl+'
+const SHIFT = isMac ? '⇧' : 'Shift+'
 
 const THEME_ICON: Record<Theme, string> = {
   system: '🖥️',
@@ -25,14 +27,14 @@ function useFullscreen() {
     return () => document.removeEventListener('fullscreenchange', onChange)
   }, [])
 
-  const toggle = () => {
+  const toggle = useCallback(() => {
     if (!supported) return
     if (document.fullscreenElement) {
       document.exitFullscreen().catch(() => {})
     } else {
       document.documentElement.requestFullscreen().catch(() => {})
     }
-  }
+  }, [supported])
 
   return { isFullscreen, supported, toggle }
 }
@@ -88,13 +90,30 @@ export default function Topbar({ onMenuClick }: { onMenuClick: () => void }) {
     document.title = title === t(lang, 'siteName') ? title : `${title} — ${t(lang, 'siteName')}`
   }, [title, lang])
 
+  const toggleFullscreen = fullscreen.toggle
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (!(e.metaKey || e.ctrlKey) || !e.shiftKey || e.altKey) return
+      const key = e.key.toLowerCase()
+      if (key === 's') {
+        e.preventDefault()
+        setLang(lang === 'uz' ? 'en' : 'uz')
+      } else if (key === 'f') {
+        e.preventDefault()
+        toggleFullscreen()
+      }
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [lang, setLang, toggleFullscreen])
+
   return (
     <div className="topbar">
       <button
         className="menu-btn"
         onClick={onMenuClick}
         aria-label="Sidebar"
-        title={`Sidebar (${isMac ? '⌘' : 'Ctrl+'}B)`}
+        title={`Sidebar (${MOD}B)`}
       >
         &#9776;
       </button>
@@ -107,14 +126,16 @@ export default function Topbar({ onMenuClick }: { onMenuClick: () => void }) {
           <span style={{ width: `${pct}%` }}></span>
         </span>
       </div>
-      <div className="lang-toggle">
-        <button className={lang === 'uz' ? 'active' : ''} onClick={() => setLang('uz')}>
-          UZ
-        </button>
-        <button className={lang === 'en' ? 'active' : ''} onClick={() => setLang('en')}>
-          EN
-        </button>
-      </div>
+      <select
+        className="lang-select"
+        value={lang}
+        onChange={(e) => setLang(e.target.value as Lang)}
+        aria-label={t(lang, 'languageLabel')}
+        title={`${t(lang, 'languageLabel')} (${MOD}${SHIFT}S)`}
+      >
+        <option value="uz">UZ</option>
+        <option value="en">EN</option>
+      </select>
       <div className="theme-toggle">
         {themeOrder.map((th) => (
           <button
@@ -132,8 +153,8 @@ export default function Topbar({ onMenuClick }: { onMenuClick: () => void }) {
         <button
           className={`fullscreen-btn${fullscreen.isFullscreen ? ' active' : ''}`}
           onClick={fullscreen.toggle}
-          aria-label="Fullscreen"
-          title={fullscreen.isFullscreen ? "To'liq ekrandan chiqish" : "To'liq ekran"}
+          aria-label={t(lang, fullscreen.isFullscreen ? 'fullscreenExit' : 'fullscreenEnter')}
+          title={`${t(lang, fullscreen.isFullscreen ? 'fullscreenExit' : 'fullscreenEnter')} (${MOD}${SHIFT}F)`}
         >
           {'⛶'}
         </button>

@@ -174,15 +174,22 @@ a:hover{text-decoration:underline;}
 .progress-pill .bar{width:80px;height:6px;border-radius:99px;background:var(--border);overflow:hidden;}
 .progress-pill .bar > span{display:block;height:100%;background:var(--success);}
 
-.lang-toggle, .theme-toggle{
+.theme-toggle{
   display:flex;border:1px solid var(--border);border-radius:8px;overflow:hidden;
 }
-.lang-toggle button, .theme-toggle button{
+.theme-toggle button{
   border:none;background:var(--bg-elevated);color:var(--text-dim);
-  padding:6px 12px;font-size:.8rem;font-weight:700;cursor:pointer;
+  padding:6px 10px;font-size:.92rem;line-height:1;cursor:pointer;
 }
-.theme-toggle button{padding:6px 10px;font-size:.92rem;line-height:1;}
-.lang-toggle button.active, .theme-toggle button.active{background:var(--accent);color:#fff;}
+.theme-toggle button.active{background:var(--accent);color:#fff;}
+/* Native appearance is kept so the dropdown follows the page's color-scheme. */
+.lang-select{
+  border:1px solid var(--border);border-radius:8px;
+  background:var(--bg-elevated);color:var(--text);
+  height:36px;padding:0 4px 0 8px;font:inherit;font-size:.8rem;font-weight:700;
+  cursor:pointer;flex:0 0 auto;
+}
+.lang-select:hover{border-color:var(--accent);}
 .menu-btn, .fullscreen-btn{
   display:inline-flex;align-items:center;justify-content:center;
   background:none;border:1px solid var(--border);border-radius:8px;
