@@ -6,16 +6,32 @@ import type { Exercise, Lang } from '../types'
 
 function ExerciseItem({ ex, lang }: { ex: Exercise; lang: Lang }) {
   const [showHint, setShowHint] = useState(false)
+  const [showSolution, setShowSolution] = useState(false)
   return (
     <li className="exercise-item">
       <div className="exercise-prompt">{renderInline(ex.prompt[lang] || ex.prompt.uz)}</div>
-      {ex.hint && (
-        <>
+      <div className="exercise-actions">
+        {ex.hint && (
           <button type="button" className="hint-toggle" onClick={() => setShowHint((s) => !s)}>
-            {showHint ? (lang === 'en' ? 'Hide hint' : 'Maslahatni yashirish') : lang === 'en' ? 'Show hint' : "Maslahat ko'rsatish"}
+            {t(lang, showHint ? 'hideHint' : 'showHint')}
           </button>
-          {showHint && <div className="exercise-hint">{renderInline(ex.hint[lang] || ex.hint.uz)}</div>}
-        </>
+        )}
+        {(ex.solution || ex.solutionCode) && (
+          <button type="button" className="hint-toggle" onClick={() => setShowSolution((s) => !s)}>
+            {t(lang, showSolution ? 'hideSolution' : 'showSolution')}
+          </button>
+        )}
+      </div>
+      {showHint && ex.hint && <div className="exercise-hint">{renderInline(ex.hint[lang] || ex.hint.uz)}</div>}
+      {showSolution && (
+        <div className="exercise-solution">
+          {ex.solution && <div>{renderInline(ex.solution[lang] || ex.solution.uz)}</div>}
+          {ex.solutionCode && (
+            <pre>
+              <code>{ex.solutionCode}</code>
+            </pre>
+          )}
+        </div>
       )}
     </li>
   )

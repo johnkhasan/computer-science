@@ -55,6 +55,10 @@ export interface KeyTerm {
 export interface Exercise {
   prompt: LocalizedText
   hint?: LocalizedText
+  /** Worked answer, revealed only when the learner asks for it. */
+  solution?: LocalizedText
+  /** Optional reference implementation shown under the solution text. */
+  solutionCode?: string
 }
 
 export interface QuizQuestion {
