@@ -7,6 +7,8 @@ import { t } from '../data/ui'
 import type { UIKey } from '../data/ui'
 import type { Theme } from '../types'
 
+const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.userAgent)
+
 const THEME_ICON: Record<Theme, string> = {
   system: '🖥️',
   light: '☀️',
@@ -88,7 +90,12 @@ export default function Topbar({ onMenuClick }: { onMenuClick: () => void }) {
 
   return (
     <div className="topbar">
-      <button className="menu-btn" onClick={onMenuClick} aria-label="Sidebar">
+      <button
+        className="menu-btn"
+        onClick={onMenuClick}
+        aria-label="Sidebar"
+        title={`Sidebar (${isMac ? '⌘' : 'Ctrl+'}B)`}
+      >
         &#9776;
       </button>
       <div className="topbar-title">{title}</div>

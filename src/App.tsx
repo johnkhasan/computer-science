@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { Route, Routes, useLocation } from 'react-router-dom'
 import MobileNav from './components/MobileNav'
 import Sidebar from './components/Sidebar'
@@ -28,10 +28,22 @@ export default function App() {
     setMobileOpen(false)
   }, [location.pathname])
 
-  const handleMenuClick = () => {
+  const handleMenuClick = useCallback(() => {
     if (window.innerWidth <= MOBILE_BREAKPOINT) setMobileOpen((s) => !s)
     else toggleSidebarCollapsed()
-  }
+  }, [toggleSidebarCollapsed])
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      // Shift is excluded so Ctrl/Cmd+Shift+B stays with the browser.
+      if ((e.metaKey || e.ctrlKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === 'b') {
+        e.preventDefault()
+        handleMenuClick()
+      }
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [handleMenuClick])
 
   return (
     <div className="app-shell">
