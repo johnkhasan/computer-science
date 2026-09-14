@@ -1046,6 +1046,499 @@
           "explanation": { "uz": "`this` \"aynan shu ob'ektga\" ishora qiladi, lekin static metod chaqirilganda hech qanday aniq ob'ekt bilan bog'lanmaydi — shuning uchun ishlatib bo'lmaydi.", "en": "`this` refers to \"this specific object,\" but a static method call isn't tied to any particular object — so there's nothing for `this` to refer to." }
         }
       ]
+    },
+    {
+      "id": "oop-09-srp-ocp-deep",
+      "title": {"uz": "SOLID chuqur, 1-qism: SRP va OCP", "en": "SOLID in Depth, Part 1: SRP and OCP"},
+      "summary": {
+        "uz": "SRP ni \"bitta o'zgarish sababi\" sifatida aniq ta'riflaymiz, klassik Employee misolini bosqichma-bosqich refaktor qilamiz, OCP ning yashirin narxini va `switch` aslida to'g'ri javob bo'ladigan holatlarni ko'ramiz.",
+        "en": "We define SRP precisely as \"one reason to change,\" refactor the classic Employee example step by step, and examine OCP's hidden cost — including the cases where a `switch` really is the right answer."
+      },
+      "blocks": [
+        {
+          "type": "p",
+          "text": {
+            "uz": "Oldingi darsda SOLID bilan yuzaki tanishdik. Endi har bir tamoyilni **mexanizm darajasida** ko'rib chiqamiz: tamoyil aslida nima deyapti, uni buzadigan kod qanday ko'rinadi, uni bosqichma-bosqich qanday tuzatish mumkin va — eng muhimi — qaysi vaziyatlarda tamoyilni qo'llash **zarar keltiradi**. Bu darsda SRP va OCP, keyingi darsda LSP, ISP va DIP.",
+            "en": "In the earlier lesson we met SOLID at a glance. Now we examine each principle at the **mechanism level**: what the principle actually claims, what code that violates it looks like, how to repair it step by step, and — most importantly — when applying the principle actively *hurts*. This lesson covers SRP and OCP; the next covers LSP, ISP, and DIP."
+          }
+        },
+        {
+          "type": "h3",
+          "text": {"uz": "SRP: \"bitta ish\" emas, \"bitta o'zgarish sababi\"", "en": "SRP: not \"one job\" but \"one reason to change\""}
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "Single Responsibility Principle ko'pincha noto'g'ri o'qiladi: \"klass faqat bitta ish qilishi kerak\". Bu ta'rif foydasiz, chunki \"bitta ish\" cheksiz mayda bo'lakchalarga bo'linishi mumkin. Robert Martin keyinchalik aniqroq shakl berdi: **modul faqat bitta manfaatdor tomon (actor) oldida javobgar bo'lishi kerak**. Ya'ni: agar ikki xil odam (yoki bo'lim) bir xil faylni turli sabablarga ko'ra o'zgartirishni so'rasa — bu fayl SRP ni buzayapti.",
+            "en": "The Single Responsibility Principle is usually misread as \"a class should do only one thing.\" That reading is useless, because \"one thing\" can be subdivided forever. Robert Martin later sharpened it: **a module should be responsible to one, and only one, actor**. In other words: if two different people (or departments) would ask you to edit the same file for different reasons, that file violates SRP."
+          }
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "Klassik misol. `Employee` klassi uchta metodga ega va ular uchta **butunlay boshqa** manfaatdor tomonga xizmat qiladi: `calculatePay()` — moliya bo'limiga (CFO), `reportHours()` — operatsion bo'limga (COO), `save()` — ma'lumotlar bazasi jamoasiga (CTO). Uchala tomon bir-biridan mustaqil ravishda talab o'zgartiradi, lekin ularning hammasi bitta faylga tegadi.",
+            "en": "The classic example. An `Employee` class has three methods serving three **completely different** actors: `calculatePay()` serves finance (the CFO), `reportHours()` serves operations (the COO), and `save()` serves the database team (the CTO). All three change their requirements independently, yet all three changes land in the same file."
+          }
+        },
+        {
+          "type": "code",
+          "lang": "java",
+          "code": "class Employee {\n    private final String id;\n    private final List<TimeCard> cards;\n\n    // CFO's rules\n    public Money calculatePay() {\n        return HOURLY_RATE.times(regularHours()) ... ;\n    }\n\n    // COO's rules\n    public HoursReport reportHours() {\n        return new HoursReport(regularHours(), overtimeHours());\n    }\n\n    // CTO's concern\n    public void save(Connection db) { /* SQL INSERT ... */ }\n\n    // shared by calculatePay() AND reportHours()\n    private double regularHours() { ... }\n}"
+        },
+        {
+          "type": "diagram",
+          "caption": {
+            "uz": "Bitta klass uchta manfaatdor tomonga javob beradi. Har biri o'zgarish so'raganida bir xil faylga tegiladi — va `regularHours()` orqali bir-birining kodini sindiradi.",
+            "en": "One class answers to three actors. Each of them triggers edits to the same file — and through the shared `regularHours()` they break each other's code."
+          },
+          "svg": {
+            "uz": "<svg viewBox=\"0 0 660 300\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Single Responsibility: three actors pulling on one class\"><defs><marker id=\"srp-act-arr\" viewBox=\"0 0 11 11\" refX=\"10\" refY=\"5.5\" markerWidth=\"11\" markerHeight=\"11\" markerUnits=\"userSpaceOnUse\" orient=\"auto-start-reverse\"><path d=\"M1,1 L10,5.5 L1,10\" fill=\"none\" stroke-width=\"1.5\" style=\"stroke:var(--text-dim)\"/></marker></defs><rect x=\"240\" y=\"10\" width=\"180\" height=\"106\" rx=\"6\" stroke-width=\"1.5\" style=\"fill:var(--accent-soft);stroke:var(--accent)\"/><text x=\"330\" y=\"29\" font-size=\"12\" text-anchor=\"middle\" font-weight=\"600\" style=\"fill:var(--text)\">Employee</text><line x1=\"240\" y1=\"38\" x2=\"420\" y2=\"38\" stroke-width=\"1.5\" style=\"stroke:var(--border)\"/><text x=\"250\" y=\"55\" font-size=\"11\" text-anchor=\"start\" style=\"fill:var(--text-dim)\">+ calculatePay()</text><text x=\"250\" y=\"72\" font-size=\"11\" text-anchor=\"start\" style=\"fill:var(--text-dim)\">+ reportHours()</text><text x=\"250\" y=\"89\" font-size=\"11\" text-anchor=\"start\" style=\"fill:var(--text-dim)\">+ save()</text><text x=\"250\" y=\"106\" font-size=\"11\" text-anchor=\"start\" style=\"fill:var(--text-dim)\">- regularHours()</text><rect x=\"20\" y=\"200\" width=\"170\" height=\"55\" rx=\"6\" stroke-width=\"1.5\" style=\"fill:var(--bg-elevated);stroke:var(--border)\"/><text x=\"105\" y=\"219\" font-size=\"12\" text-anchor=\"middle\" font-weight=\"600\" style=\"fill:var(--text)\">CFO / Finance</text><line x1=\"20\" y1=\"228\" x2=\"190\" y2=\"228\" stroke-width=\"1.5\" style=\"stroke:var(--border)\"/><text x=\"30\" y=\"245\" font-size=\"11\" text-anchor=\"start\" style=\"fill:var(--text-dim)\">pay rules</text><rect x=\"240\" y=\"200\" width=\"180\" height=\"55\" rx=\"6\" stroke-width=\"1.5\" style=\"fill:var(--bg-elevated);stroke:var(--border)\"/><text x=\"330\" y=\"219\" font-size=\"12\" text-anchor=\"middle\" font-weight=\"600\" style=\"fill:var(--text)\">COO / Operations</text><line x1=\"240\" y1=\"228\" x2=\"420\" y2=\"228\" stroke-width=\"1.5\" style=\"stroke:var(--border)\"/><text x=\"250\" y=\"245\" font-size=\"11\" text-anchor=\"start\" style=\"fill:var(--text-dim)\">hour reports</text><rect x=\"470\" y=\"200\" width=\"170\" height=\"55\" rx=\"6\" stroke-width=\"1.5\" style=\"fill:var(--bg-elevated);stroke:var(--border)\"/><text x=\"555\" y=\"219\" font-size=\"12\" text-anchor=\"middle\" font-weight=\"600\" style=\"fill:var(--text)\">CTO / Database</text><line x1=\"470\" y1=\"228\" x2=\"640\" y2=\"228\" stroke-width=\"1.5\" style=\"stroke:var(--border)\"/><text x=\"480\" y=\"245\" font-size=\"11\" text-anchor=\"start\" style=\"fill:var(--text-dim)\">storage schema</text><path d=\"M105,196 V150 H240 L318,116\" fill=\"none\" stroke-width=\"2\" marker-end=\"url(#srp-act-arr)\" style=\"stroke:var(--text-dim)\"/><path d=\"M330,196 V116\" fill=\"none\" stroke-width=\"2\" marker-end=\"url(#srp-act-arr)\" style=\"stroke:var(--text-dim)\"/><path d=\"M555,196 V150 H420 L342,116\" fill=\"none\" stroke-width=\"2\" marker-end=\"url(#srp-act-arr)\" style=\"stroke:var(--text-dim)\"/><text x=\"330\" y=\"175\" font-size=\"11\" text-anchor=\"middle\" style=\"fill:var(--danger)\">three reasons to change, one class</text></svg>",
+            "en": "<svg viewBox=\"0 0 660 300\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Single Responsibility: three actors pulling on one class\"><defs><marker id=\"srp-act-arr\" viewBox=\"0 0 11 11\" refX=\"10\" refY=\"5.5\" markerWidth=\"11\" markerHeight=\"11\" markerUnits=\"userSpaceOnUse\" orient=\"auto-start-reverse\"><path d=\"M1,1 L10,5.5 L1,10\" fill=\"none\" stroke-width=\"1.5\" style=\"stroke:var(--text-dim)\"/></marker></defs><rect x=\"240\" y=\"10\" width=\"180\" height=\"106\" rx=\"6\" stroke-width=\"1.5\" style=\"fill:var(--accent-soft);stroke:var(--accent)\"/><text x=\"330\" y=\"29\" font-size=\"12\" text-anchor=\"middle\" font-weight=\"600\" style=\"fill:var(--text)\">Employee</text><line x1=\"240\" y1=\"38\" x2=\"420\" y2=\"38\" stroke-width=\"1.5\" style=\"stroke:var(--border)\"/><text x=\"250\" y=\"55\" font-size=\"11\" text-anchor=\"start\" style=\"fill:var(--text-dim)\">+ calculatePay()</text><text x=\"250\" y=\"72\" font-size=\"11\" text-anchor=\"start\" style=\"fill:var(--text-dim)\">+ reportHours()</text><text x=\"250\" y=\"89\" font-size=\"11\" text-anchor=\"start\" style=\"fill:var(--text-dim)\">+ save()</text><text x=\"250\" y=\"106\" font-size=\"11\" text-anchor=\"start\" style=\"fill:var(--text-dim)\">- regularHours()</text><rect x=\"20\" y=\"200\" width=\"170\" height=\"55\" rx=\"6\" stroke-width=\"1.5\" style=\"fill:var(--bg-elevated);stroke:var(--border)\"/><text x=\"105\" y=\"219\" font-size=\"12\" text-anchor=\"middle\" font-weight=\"600\" style=\"fill:var(--text)\">CFO / Finance</text><line x1=\"20\" y1=\"228\" x2=\"190\" y2=\"228\" stroke-width=\"1.5\" style=\"stroke:var(--border)\"/><text x=\"30\" y=\"245\" font-size=\"11\" text-anchor=\"start\" style=\"fill:var(--text-dim)\">pay rules</text><rect x=\"240\" y=\"200\" width=\"180\" height=\"55\" rx=\"6\" stroke-width=\"1.5\" style=\"fill:var(--bg-elevated);stroke:var(--border)\"/><text x=\"330\" y=\"219\" font-size=\"12\" text-anchor=\"middle\" font-weight=\"600\" style=\"fill:var(--text)\">COO / Operations</text><line x1=\"240\" y1=\"228\" x2=\"420\" y2=\"228\" stroke-width=\"1.5\" style=\"stroke:var(--border)\"/><text x=\"250\" y=\"245\" font-size=\"11\" text-anchor=\"start\" style=\"fill:var(--text-dim)\">hour reports</text><rect x=\"470\" y=\"200\" width=\"170\" height=\"55\" rx=\"6\" stroke-width=\"1.5\" style=\"fill:var(--bg-elevated);stroke:var(--border)\"/><text x=\"555\" y=\"219\" font-size=\"12\" text-anchor=\"middle\" font-weight=\"600\" style=\"fill:var(--text)\">CTO / Database</text><line x1=\"470\" y1=\"228\" x2=\"640\" y2=\"228\" stroke-width=\"1.5\" style=\"stroke:var(--border)\"/><text x=\"480\" y=\"245\" font-size=\"11\" text-anchor=\"start\" style=\"fill:var(--text-dim)\">storage schema</text><path d=\"M105,196 V150 H240 L318,116\" fill=\"none\" stroke-width=\"2\" marker-end=\"url(#srp-act-arr)\" style=\"stroke:var(--text-dim)\"/><path d=\"M330,196 V116\" fill=\"none\" stroke-width=\"2\" marker-end=\"url(#srp-act-arr)\" style=\"stroke:var(--text-dim)\"/><path d=\"M555,196 V150 H420 L342,116\" fill=\"none\" stroke-width=\"2\" marker-end=\"url(#srp-act-arr)\" style=\"stroke:var(--text-dim)\"/><text x=\"330\" y=\"175\" font-size=\"11\" text-anchor=\"middle\" style=\"fill:var(--danger)\">three reasons to change, one class</text></svg>"
+          }
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "Bu yerdagi haqiqiy xavf \"chiroyli dizayn\" emas, balki **tasodifiy bog'lanish (accidental coupling)**. `calculatePay()` va `reportHours()` ikkalasi ham `regularHours()` ni chaqiradi. CFO \"endi 8 soatdan ortiq ish vaqti boshqacha hisoblansin\" deb so'raydi; dasturchi `regularHours()` ni o'zgartiradi; natijada COO ning oylik hisoboti jimgina noto'g'ri raqam chiqara boshlaydi. Hech kim hech narsani sinamagan, chunki hech kim bu ikki funksiya bog'liq ekanini bilmasdi. SRP aynan shu holatni oldini olish uchun mavjud.",
+            "en": "The real danger here is not \"ugly design\" but **accidental coupling**. Both `calculatePay()` and `reportHours()` call `regularHours()`. The CFO asks for \"hours beyond 8 counted differently\"; a developer edits `regularHours()`; and the COO's monthly report silently starts producing wrong numbers. Nobody tested it, because nobody knew the two were connected. Preventing exactly this is what SRP is for."
+          }
+        },
+        {"type": "h4", "text": {"uz": "Bosqichma-bosqich refaktoring", "en": "The refactoring, step by step"}},
+        {
+          "type": "p",
+          "text": {
+            "uz": "**1-qadam.** Ma'lumotni xatti-harakatdan ajratamiz: `EmployeeData` faqat maydonlarni saqlaydi. **2-qadam.** Har bir manfaatdor tomonga o'z klassini beramiz. **3-qadam.** Umumiy `regularHours()` ni nusxalaymiz — ha, *ataylab nusxalaymiz*, chunki bu ikki formula bir xil ko'rinsa ham, bir xil sabab bilan o'zgarmaydi. Bu **tasodifiy dublikat (accidental duplication)** deb ataladi va uni birlashtirish xato bo'ladi.",
+            "en": "**Step 1.** Separate data from behavior: `EmployeeData` holds only the fields. **Step 2.** Give each actor its own class. **Step 3.** Duplicate the shared `regularHours()` — yes, *deliberately duplicate it*, because although the two formulas look identical today, they do not change for the same reason. This is called **accidental duplication**, and merging it is the mistake."
+          }
+        },
+        {
+          "type": "code",
+          "lang": "java",
+          "code": "// A dumb data holder — no policy decisions live here.\nrecord EmployeeData(String id, List<TimeCard> cards) {}\n\n// CFO's module\nclass PayCalculator {\n    Money calculatePay(EmployeeData e) { ... uses its own regularHours(e) ... }\n    private double regularHours(EmployeeData e) { ... }   // finance's definition\n}\n\n// COO's module\nclass HourReporter {\n    HoursReport report(EmployeeData e) { ... uses its own regularHours(e) ... }\n    private double regularHours(EmployeeData e) { ... }   // operations' definition\n}\n\n// CTO's module\ninterface EmployeeRepository { void save(EmployeeData e); }\nclass SqlEmployeeRepository implements EmployeeRepository { ... }"
+        },
+        {
+          "type": "callout",
+          "variant": "warning",
+          "title": {"uz": "Haqiqiy va tasodifiy dublikat", "en": "Real vs. accidental duplication"},
+          "text": {
+            "uz": "DRY tamoyili \"bir xil ko'rinadigan kodni birlashtir\" demaydi — u \"bir xil **bilim**ni bir joyda sakla\" deydi. Ikkita formula bugun bir xil, lekin turli qoidalardan kelib chiqsa, ularni birlashtirish kelajakdagi xatolik uchun mina qo'yish bilan teng. Sinov savoli: *\"Agar A o'zgarsa, B ham har doim o'zgarishi kerakmi?\"* Javob \"yo'q\" bo'lsa — dublikat qoldiring.",
+            "en": "DRY does not say \"merge code that looks the same\" — it says \"keep one piece of **knowledge** in one place.\" Two formulas that are identical today but derive from different rules should not be merged; merging plants a landmine. The test question is: *\"If A changes, must B always change too?\"* If the answer is no, keep the duplicate."
+          }
+        },
+        {"type": "h4", "text": {"uz": "SRP qachon noto'g'ri qo'llaniladi", "en": "When SRP is applied wrongly"}},
+        {
+          "type": "p",
+          "text": {
+            "uz": "SRP ni mexanik ravishda qo'llash eng keng tarqalgan zarar manbalaridan biri. Belgilar:",
+            "en": "Mechanically applying SRP is one of the most common sources of harm. The warning signs:"
+          }
+        },
+        {
+          "type": "ul",
+          "items": [
+            {
+              "uz": "**Klass portlashi (class explosion)** — har bir metod o'z klassiga ko'chiriladi va loyihada `UserNameValidator`, `UserEmailValidator`, `UserAgeValidator` kabi 40 ta bir metodli klass paydo bo'ladi. Ularning hech biri mustaqil ma'noga ega emas.",
+              "en": "**Class explosion** — every method gets its own class, and the project grows 40 one-method classes like `UserNameValidator`, `UserEmailValidator`, `UserAgeValidator`, none of which means anything on its own."
+            },
+            {
+              "uz": "**Shotgun surgery** — bitta oddiy o'zgarish endi 9 ta faylga tegishni talab qiladi. Bu SRP muvaffaqiyati emas, **muvaffaqiyatsizligi**: siz noto'g'ri o'q bo'ylab bo'lgansiz.",
+              "en": "**Shotgun surgery** — one simple change now requires touching nine files. That is not SRP succeeding, it is SRP **failing**: you split along the wrong axis."
+            },
+            {
+              "uz": "**Anemik model** — barcha xatti-harakat klassdan chiqarib yuboriladi va faqat getter/setter'lar qoladi. Bu alohida anti-pattern (keyingi darslarda ko'ramiz).",
+              "en": "**Anemic model** — all behavior is pushed out of the class, leaving only getters and setters. This is its own anti-pattern (covered in a later lesson)."
+            }
+          ]
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "Amaliy qoida: **kuzatilgan o'zgarish o'qlari bo'yicha bo'ling, taxmin qilingan o'qlar bo'yicha emas.** Agar oxirgi olti oyda hech kim to'lov qoidalarini va hisobot formatini alohida so'ramagan bo'lsa, ularni ajratish uchun hozircha dalil yo'q. Ikkinchi marta bir joyni ikki xil sabab bilan o'zgartirganingizda — mana o'shanda bo'ling.",
+            "en": "A practical rule: **split along axes of change you have actually observed, not axes you imagine.** If in the last six months nobody has separately requested a change to pay rules and to report format, you have no evidence yet that they should be split. Split the second time you edit one place for two different reasons."
+          }
+        },
+        {
+          "type": "h3",
+          "text": {
+            "uz": "OCP: kengaytirish uchun ochiq, o'zgartirish uchun yopiq",
+            "en": "OCP: open for extension, closed for modification"
+          }
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "Bertrand Meyer ta'rifi: modul **kengaytirish uchun ochiq** (yangi xatti-harakat qo'shish mumkin) va **o'zgartirish uchun yopiq** (buning uchun mavjud, sinovdan o'tgan kodni tahrirlash shart emas) bo'lishi kerak. Buning sababi amaliy: ishlab turgan kodni tahrirlamaslik — regressiya xatolarini keltirib chiqarmaslikning eng ishonchli usuli.",
+            "en": "Bertrand Meyer's formulation: a module should be **open for extension** (new behavior can be added) and **closed for modification** (adding it should not require editing existing, tested code). The reason is practical: not editing working code is the most reliable way to avoid regression bugs."
+          }
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "Buzilgan kod — turga qarab tarmoqlanuvchi `switch`:",
+            "en": "The violating code — a `switch` that branches on a type tag:"
+          }
+        },
+        {
+          "type": "code",
+          "lang": "java",
+          "code": "class AreaReport {\n    double totalArea(List<Shape> shapes) {\n        double sum = 0;\n        for (Shape s : shapes) {\n            switch (s.kind) {                      // <-- edited for every new shape\n                case CIRCLE: sum += Math.PI * s.r * s.r; break;\n                case SQUARE: sum += s.side * s.side; break;\n            }\n        }\n        return sum;\n    }\n}"
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "Har bir yangi shakl uchun bu metodni ochib tahrirlash kerak. Yomoni shundaki, odatda bu `switch` yolg'iz emas: `perimeter()`, `draw()`, `serialize()` — har birida xuddi shu tarmoqlanish takrorlanadi, va yangi shakl qo'shganda ulardan birini unutish juda oson (kompilyator sizga aytmaydi).",
+            "en": "Every new shape means opening and editing this method. Worse, such a `switch` is rarely alone: `perimeter()`, `draw()`, `serialize()` each repeat the same branching, and when adding a shape it is very easy to forget one (the compiler will not tell you)."
+          }
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "Polimorfizm bilan yechim: hisoblashni shaklning o'ziga ko'chiramiz.",
+            "en": "The polymorphic fix: move the computation into the shape itself."
+          }
+        },
+        {
+          "type": "code",
+          "lang": "java",
+          "code": "interface Shape { double area(); }\n\nrecord Circle(double r)   implements Shape { public double area() { return Math.PI*r*r; } }\nrecord Square(double side) implements Shape { public double area() { return side*side; } }\n\nclass AreaReport {                                  // never edited again\n    double totalArea(List<Shape> shapes) {\n        return shapes.stream().mapToDouble(Shape::area).sum();\n    }\n}\n\n// Adding a hexagon = ONE new file. AreaReport is not recompiled logically at all.\nrecord Hexagon(double side) implements Shape {\n    public double area() { return 1.5 * Math.sqrt(3) * side * side; }\n}"
+        },
+        {
+          "type": "diagram",
+          "caption": {
+            "uz": "OCP: `AreaReport` faqat `Shape` interfeysiga bog'langan. Uchi to'ldirilmagan uchburchak bilan tugaydigan **uzuq chiziq** — realizatsiya (interfeys amalga oshirilishi); uzuq **ochiq strelka** — bog'liqlik (dependency).",
+            "en": "OCP: `AreaReport` depends only on the `Shape` interface. The **dashed line with a hollow triangle** is realization (implementing an interface); the **dashed open arrow** is a dependency."
+          },
+          "svg": {
+            "uz": "<svg viewBox=\"0 0 660 270\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Open/Closed: a stable core with pluggable extensions\"><defs><marker id=\"ocp-ext-gen\" viewBox=\"0 0 13 13\" refX=\"12\" refY=\"6.5\" markerWidth=\"13\" markerHeight=\"13\" markerUnits=\"userSpaceOnUse\" orient=\"auto-start-reverse\"><path d=\"M1,1 L12,6.5 L1,12 z\" stroke-width=\"1.5\" style=\"fill:var(--bg-elevated);stroke:var(--text-dim)\"/></marker><marker id=\"ocp-ext-arr\" viewBox=\"0 0 11 11\" refX=\"10\" refY=\"5.5\" markerWidth=\"11\" markerHeight=\"11\" markerUnits=\"userSpaceOnUse\" orient=\"auto-start-reverse\"><path d=\"M1,1 L10,5.5 L1,10\" fill=\"none\" stroke-width=\"1.5\" style=\"stroke:var(--text-dim)\"/></marker></defs><rect x=\"20\" y=\"100\" width=\"190\" height=\"55\" rx=\"6\" stroke-width=\"1.5\" style=\"fill:var(--accent-soft);stroke:var(--accent)\"/><text x=\"115\" y=\"119\" font-size=\"12\" text-anchor=\"middle\" font-weight=\"600\" style=\"fill:var(--text)\">AreaReport</text><line x1=\"20\" y1=\"128\" x2=\"210\" y2=\"128\" stroke-width=\"1.5\" style=\"stroke:var(--border)\"/><text x=\"30\" y=\"145\" font-size=\"11\" text-anchor=\"start\" style=\"fill:var(--text-dim)\">+ totalArea(shapes)</text><rect x=\"270\" y=\"100\" width=\"170\" height=\"70\" rx=\"6\" stroke-width=\"1.5\" style=\"fill:var(--bg-elevated);stroke:var(--border)\"/><text x=\"355\" y=\"116\" font-size=\"10\" text-anchor=\"middle\" style=\"fill:var(--text-dim)\">«interface»</text><text x=\"355\" y=\"134\" font-size=\"12\" text-anchor=\"middle\" font-weight=\"600\" style=\"fill:var(--text)\">Shape</text><line x1=\"270\" y1=\"143\" x2=\"440\" y2=\"143\" stroke-width=\"1.5\" style=\"stroke:var(--border)\"/><text x=\"280\" y=\"160\" font-size=\"11\" text-anchor=\"start\" style=\"fill:var(--text-dim)\">+ area(): double</text><rect x=\"490\" y=\"20\" width=\"150\" height=\"55\" rx=\"6\" stroke-width=\"1.5\" style=\"fill:var(--bg-elevated);stroke:var(--border)\"/><text x=\"565\" y=\"39\" font-size=\"12\" text-anchor=\"middle\" font-weight=\"600\" style=\"fill:var(--text)\">Circle</text><line x1=\"490\" y1=\"48\" x2=\"640\" y2=\"48\" stroke-width=\"1.5\" style=\"stroke:var(--border)\"/><text x=\"500\" y=\"65\" font-size=\"11\" text-anchor=\"start\" style=\"fill:var(--text-dim)\">+ area()</text><rect x=\"490\" y=\"110\" width=\"150\" height=\"55\" rx=\"6\" stroke-width=\"1.5\" style=\"fill:var(--bg-elevated);stroke:var(--border)\"/><text x=\"565\" y=\"129\" font-size=\"12\" text-anchor=\"middle\" font-weight=\"600\" style=\"fill:var(--text)\">Square</text><line x1=\"490\" y1=\"138\" x2=\"640\" y2=\"138\" stroke-width=\"1.5\" style=\"stroke:var(--border)\"/><text x=\"500\" y=\"155\" font-size=\"11\" text-anchor=\"start\" style=\"fill:var(--text-dim)\">+ area()</text><rect x=\"490\" y=\"200\" width=\"150\" height=\"55\" rx=\"6\" stroke-width=\"1.5\" style=\"fill:var(--bg-elevated);stroke:var(--border)\"/><text x=\"565\" y=\"219\" font-size=\"12\" text-anchor=\"middle\" font-weight=\"600\" style=\"fill:var(--text)\">Hexagon</text><line x1=\"490\" y1=\"228\" x2=\"640\" y2=\"228\" stroke-width=\"1.5\" style=\"stroke:var(--border)\"/><text x=\"500\" y=\"245\" font-size=\"11\" text-anchor=\"start\" style=\"fill:var(--text-dim)\">+ area()</text><path d=\"M212,124 H266\" fill=\"none\" stroke-width=\"2\" stroke-dasharray=\"6 4\" marker-end=\"url(#ocp-ext-arr)\" style=\"stroke:var(--text-dim)\"/><path d=\"M486,46 H460 V124 H444\" fill=\"none\" stroke-width=\"2\" stroke-dasharray=\"6 4\" marker-end=\"url(#ocp-ext-gen)\" style=\"stroke:var(--text-dim)\"/><path d=\"M486,136 H444\" fill=\"none\" stroke-width=\"2\" stroke-dasharray=\"6 4\" marker-end=\"url(#ocp-ext-gen)\" style=\"stroke:var(--text-dim)\"/><path d=\"M486,226 H460 V136 H444\" fill=\"none\" stroke-width=\"2\" stroke-dasharray=\"6 4\" marker-end=\"url(#ocp-ext-gen)\" style=\"stroke:var(--text-dim)\"/><text x=\"116\" y=\"165\" font-size=\"11\" text-anchor=\"middle\" style=\"fill:var(--success)\">closed: never edited again</text><text x=\"565\" y=\"258\" font-size=\"11\" text-anchor=\"middle\" style=\"fill:var(--success)\">open: new files only</text></svg>",
+            "en": "<svg viewBox=\"0 0 660 270\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Open/Closed: a stable core with pluggable extensions\"><defs><marker id=\"ocp-ext-gen\" viewBox=\"0 0 13 13\" refX=\"12\" refY=\"6.5\" markerWidth=\"13\" markerHeight=\"13\" markerUnits=\"userSpaceOnUse\" orient=\"auto-start-reverse\"><path d=\"M1,1 L12,6.5 L1,12 z\" stroke-width=\"1.5\" style=\"fill:var(--bg-elevated);stroke:var(--text-dim)\"/></marker><marker id=\"ocp-ext-arr\" viewBox=\"0 0 11 11\" refX=\"10\" refY=\"5.5\" markerWidth=\"11\" markerHeight=\"11\" markerUnits=\"userSpaceOnUse\" orient=\"auto-start-reverse\"><path d=\"M1,1 L10,5.5 L1,10\" fill=\"none\" stroke-width=\"1.5\" style=\"stroke:var(--text-dim)\"/></marker></defs><rect x=\"20\" y=\"100\" width=\"190\" height=\"55\" rx=\"6\" stroke-width=\"1.5\" style=\"fill:var(--accent-soft);stroke:var(--accent)\"/><text x=\"115\" y=\"119\" font-size=\"12\" text-anchor=\"middle\" font-weight=\"600\" style=\"fill:var(--text)\">AreaReport</text><line x1=\"20\" y1=\"128\" x2=\"210\" y2=\"128\" stroke-width=\"1.5\" style=\"stroke:var(--border)\"/><text x=\"30\" y=\"145\" font-size=\"11\" text-anchor=\"start\" style=\"fill:var(--text-dim)\">+ totalArea(shapes)</text><rect x=\"270\" y=\"100\" width=\"170\" height=\"70\" rx=\"6\" stroke-width=\"1.5\" style=\"fill:var(--bg-elevated);stroke:var(--border)\"/><text x=\"355\" y=\"116\" font-size=\"10\" text-anchor=\"middle\" style=\"fill:var(--text-dim)\">«interface»</text><text x=\"355\" y=\"134\" font-size=\"12\" text-anchor=\"middle\" font-weight=\"600\" style=\"fill:var(--text)\">Shape</text><line x1=\"270\" y1=\"143\" x2=\"440\" y2=\"143\" stroke-width=\"1.5\" style=\"stroke:var(--border)\"/><text x=\"280\" y=\"160\" font-size=\"11\" text-anchor=\"start\" style=\"fill:var(--text-dim)\">+ area(): double</text><rect x=\"490\" y=\"20\" width=\"150\" height=\"55\" rx=\"6\" stroke-width=\"1.5\" style=\"fill:var(--bg-elevated);stroke:var(--border)\"/><text x=\"565\" y=\"39\" font-size=\"12\" text-anchor=\"middle\" font-weight=\"600\" style=\"fill:var(--text)\">Circle</text><line x1=\"490\" y1=\"48\" x2=\"640\" y2=\"48\" stroke-width=\"1.5\" style=\"stroke:var(--border)\"/><text x=\"500\" y=\"65\" font-size=\"11\" text-anchor=\"start\" style=\"fill:var(--text-dim)\">+ area()</text><rect x=\"490\" y=\"110\" width=\"150\" height=\"55\" rx=\"6\" stroke-width=\"1.5\" style=\"fill:var(--bg-elevated);stroke:var(--border)\"/><text x=\"565\" y=\"129\" font-size=\"12\" text-anchor=\"middle\" font-weight=\"600\" style=\"fill:var(--text)\">Square</text><line x1=\"490\" y1=\"138\" x2=\"640\" y2=\"138\" stroke-width=\"1.5\" style=\"stroke:var(--border)\"/><text x=\"500\" y=\"155\" font-size=\"11\" text-anchor=\"start\" style=\"fill:var(--text-dim)\">+ area()</text><rect x=\"490\" y=\"200\" width=\"150\" height=\"55\" rx=\"6\" stroke-width=\"1.5\" style=\"fill:var(--bg-elevated);stroke:var(--border)\"/><text x=\"565\" y=\"219\" font-size=\"12\" text-anchor=\"middle\" font-weight=\"600\" style=\"fill:var(--text)\">Hexagon</text><line x1=\"490\" y1=\"228\" x2=\"640\" y2=\"228\" stroke-width=\"1.5\" style=\"stroke:var(--border)\"/><text x=\"500\" y=\"245\" font-size=\"11\" text-anchor=\"start\" style=\"fill:var(--text-dim)\">+ area()</text><path d=\"M212,124 H266\" fill=\"none\" stroke-width=\"2\" stroke-dasharray=\"6 4\" marker-end=\"url(#ocp-ext-arr)\" style=\"stroke:var(--text-dim)\"/><path d=\"M486,46 H460 V124 H444\" fill=\"none\" stroke-width=\"2\" stroke-dasharray=\"6 4\" marker-end=\"url(#ocp-ext-gen)\" style=\"stroke:var(--text-dim)\"/><path d=\"M486,136 H444\" fill=\"none\" stroke-width=\"2\" stroke-dasharray=\"6 4\" marker-end=\"url(#ocp-ext-gen)\" style=\"stroke:var(--text-dim)\"/><path d=\"M486,226 H460 V136 H444\" fill=\"none\" stroke-width=\"2\" stroke-dasharray=\"6 4\" marker-end=\"url(#ocp-ext-gen)\" style=\"stroke:var(--text-dim)\"/><text x=\"116\" y=\"165\" font-size=\"11\" text-anchor=\"middle\" style=\"fill:var(--success)\">closed: never edited again</text><text x=\"565\" y=\"258\" font-size=\"11\" text-anchor=\"middle\" style=\"fill:var(--success)\">open: new files only</text></svg>"
+          }
+        },
+        {"type": "h4", "text": {"uz": "OCP ning yashirin narxi", "en": "The hidden cost of OCP"}},
+        {
+          "type": "p",
+          "text": {
+            "uz": "OCP bepul emas. Har bir kengaytirish nuqtasi — bu **kelajak haqidagi taxmin**. \"Shakl turlari ko'payadi\" degan taxmin to'g'ri chiqdi. Ammo \"to'lov provayderlari ko'payadi\" deb `PaymentProvider` interfeysi yaratib, uch yil davomida bitta implementatsiya bilan yashash — bu sof yo'qotish: qo'shimcha fayl, qo'shimcha sakrash, hech qanday foyda. Kodni **hamma narsaga** ochiq qilib bo'lmaydi; siz faqat bitta-ikkita o'q bo'ylab ochasiz va boshqa o'qlar bo'ylab yopiq qolasiz.",
+            "en": "OCP is not free. Every extension point is a **bet about the future**. The bet \"there will be more shape types\" paid off. But creating a `PaymentProvider` interface because \"there will be more payment providers\" and then living for three years with exactly one implementation is a pure loss: an extra file, an extra indirection, no benefit. You cannot make code open to **everything**; you open it along one or two axes and stay closed along all the others."
+          }
+        },
+        {
+          "type": "callout",
+          "variant": "tip",
+          "title": {"uz": "Amaliy strategiya", "en": "A practical strategy"},
+          "text": {
+            "uz": "Birinchi marta — oddiy kod yozing (hatto `if` bilan). Ikkinchi marta — nusxalang va o'zingizni noqulay his qiling. **Uchinchi marta** — abstraksiya joriy qiling: endi sizda uchta real misol bor va abstraksiyaning to'g'ri shakli ma'lum. Bu \"uch zarba qoidasi\" (Rule of Three) deb ataladi va u kelajakni taxmin qilishdan ancha ishonchli.",
+            "en": "The first time, write the simple code (an `if` is fine). The second time, duplicate it and feel uncomfortable. The **third time**, introduce the abstraction: you now have three real examples and know the abstraction's correct shape. This is the \"Rule of Three,\" and it beats guessing at the future."
+          }
+        },
+        {
+          "type": "h4",
+          "text": {"uz": "Qachon `switch` aslida to'g'ri javob", "en": "When a `switch` is actually the right answer"}
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "Bu OOP kurslarida kamdan-kam aytiladi: polimorfizm har doim ham yaxshiroq emas. Bu **ifoda muammosi (expression problem)** deb ataladigan fundamental kelishuv:",
+            "en": "This is rarely said in OOP courses: polymorphism is not always better. It is a fundamental trade-off known as the **expression problem**:"
+          }
+        },
+        {
+          "type": "table",
+          "headers": {
+            "uz": ["Nima qo'shiladi", "Polimorfizm (interfeys + klasslar)", "`switch` / pattern matching"],
+            "en": ["What you add", "Polymorphism (interface + classes)", "`switch` / pattern matching"]
+          },
+          "rows": [
+            {
+              "uz": [
+                "Yangi **tur** (masalan `Hexagon`)",
+                "Oson: bitta yangi fayl, mavjud kod tegilmaydi",
+                "Og'riqli: har bir `switch` ni topib tahrirlash kerak"
+              ],
+              "en": [
+                "A new **type** (e.g. `Hexagon`)",
+                "Easy: one new file, existing code untouched",
+                "Painful: every `switch` must be found and edited"
+              ]
+            },
+            {
+              "uz": [
+                "Yangi **amal** (masalan `serialize()`)",
+                "Og'riqli: har bir klassga metod qo'shish kerak",
+                "Oson: bitta yangi funksiya, turlar tegilmaydi"
+              ],
+              "en": [
+                "A new **operation** (e.g. `serialize()`)",
+                "Painful: a method must be added to every class",
+                "Easy: one new function, types untouched"
+              ]
+            },
+            {
+              "uz": ["Turlar to'plami qat'iy va yopiq", "Ortiqcha ceremoniya", "Tabiiy va o'qilishi oson"],
+              "en": ["The set of types is fixed and closed", "Unnecessary ceremony", "Natural and easy to read"]
+            }
+          ]
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "Shu sababli Rust'da `enum` + `match`, TypeScript'da diskriminatsiyalangan birlashmalar (discriminated unions), Scala'da `sealed trait` mavjud: ular turlar to'plamini **yopiq** deb e'lon qiladi, va shunda kompilyator yangi variant qo'shilganda har bir to'liq bo'lmagan `match` ni xato sifatida ko'rsatadi. Bu holda \"tahrirlash kerak\" kamchilik emas — bu xavfsizlik kafolati. Java 21 dagi `sealed interface` + `switch` pattern matching xuddi shu imkoniyatni beradi.",
+            "en": "This is why Rust has `enum` + `match`, TypeScript has discriminated unions, and Scala has `sealed trait`: they declare the set of types **closed**, so the compiler flags every non-exhaustive `match` as an error when a new variant is added. In that world \"you must edit the branches\" is not a drawback — it is a safety guarantee. Java 21's `sealed interface` plus pattern-matching `switch` gives you the same thing."
+          }
+        },
+        {
+          "type": "code",
+          "lang": "typescript",
+          "code": "// TypeScript: closed set of variants, exhaustiveness checked by the compiler.\ntype Shape =\n  | { kind: \"circle\"; r: number }\n  | { kind: \"square\"; side: number };\n\nfunction area(s: Shape): number {\n  switch (s.kind) {\n    case \"circle\": return Math.PI * s.r ** 2;\n    case \"square\": return s.side ** 2;\n    default: {\n      const _exhaustive: never = s;   // adding a variant => compile error here\n      return _exhaustive;\n    }\n  }\n}"
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "Qoida: **turlar to'plami ochiq va o'sishi kutilayotgan bo'lsa — polimorfizm. Turlar to'plami yopiq, amallar esa o'sishi kutilayotgan bo'lsa — pattern matching yoki Visitor patterni.**",
+            "en": "The rule: **if the set of types is open and expected to grow, use polymorphism. If the set of types is closed and the set of operations is expected to grow, use pattern matching or the Visitor pattern.**"
+          }
+        },
+        {"type": "h4", "text": {"uz": "Standart kutubxonalardagi OCP", "en": "OCP in standard libraries"}},
+        {
+          "type": "ul",
+          "items": [
+            {
+              "uz": "`java.util.Comparator` — `Collections.sort` hech qachon o'zgarmaydi, lekin siz istalgan tartiblash mezonini qo'sha olasiz. Python'dagi `sorted(xs, key=...)` — xuddi shu g'oya funksiya orqali.",
+              "en": "`java.util.Comparator` — `Collections.sort` is never modified, yet you can supply any ordering criterion. Python's `sorted(xs, key=...)` is the same idea expressed as a function."
+            },
+            {
+              "uz": "HTTP middleware (Express, Koa, ASP.NET Core, Django) — freymvork yadrosi yopiq, lekin siz zanjirga yangi bosqich qo'shasiz.",
+              "en": "HTTP middleware (Express, Koa, ASP.NET Core, Django) — the framework core is closed, but you add new stages to the chain."
+            },
+            {
+              "uz": "`java.io` oqimlari — `BufferedInputStream`, `GZIPInputStream` va boshqalar `InputStream` ni o'zgartirmasdan kengaytiradi (bu Decorator patterni).",
+              "en": "`java.io` streams — `BufferedInputStream`, `GZIPInputStream` and friends extend `InputStream` without modifying it (this is the Decorator pattern)."
+            }
+          ]
+        }
+      ],
+      "keyTerms": [
+        {
+          "term": {"uz": "SRP (Single Responsibility Principle)", "en": "SRP (Single Responsibility Principle)"},
+          "definition": {
+            "uz": "Modul faqat bitta manfaatdor tomon (actor) oldida javobgar bo'lishi, ya'ni faqat bitta o'zgarish sababiga ega bo'lishi kerak.",
+            "en": "A module should be responsible to one and only one actor — that is, it should have only one reason to change."
+          }
+        },
+        {
+          "term": {"uz": "Actor (manfaatdor tomon)", "en": "Actor"},
+          "definition": {
+            "uz": "Modulning o'zgarishini talab qila oladigan odamlar guruhi yoki biznes roli (CFO, COO, ma'lumotlar bazasi jamoasi).",
+            "en": "The group of people or business role that can demand a change to a module (the CFO, the COO, the DBA team)."
+          }
+        },
+        {
+          "term": {"uz": "Tasodifiy dublikat (accidental duplication)", "en": "Accidental duplication"},
+          "definition": {
+            "uz": "Bugun bir xil ko'rinadigan, lekin turli sabablarga ko'ra mustaqil o'zgaradigan ikki kod bo'lagi. Ularni birlashtirish xato.",
+            "en": "Two pieces of code that look identical today but change independently for different reasons. Merging them is a mistake."
+          }
+        },
+        {
+          "term": {"uz": "Shotgun surgery", "en": "Shotgun surgery"},
+          "definition": {
+            "uz": "Bitta mantiqiy o'zgarishni amalga oshirish uchun ko'p sonli faylga tegishga majbur qiladigan kod hidi — odatda noto'g'ri o'q bo'ylab bo'lishning natijasi.",
+            "en": "A code smell where one logical change forces edits across many files — usually the result of splitting along the wrong axis."
+          }
+        },
+        {
+          "term": {"uz": "OCP (Open/Closed Principle)", "en": "OCP (Open/Closed Principle)"},
+          "definition": {
+            "uz": "Modul yangi xatti-harakat qo'shish uchun ochiq, lekin buning uchun mavjud kodni tahrirlash talab qilinmaydigan darajada yopiq bo'lishi kerak.",
+            "en": "A module should be open to gaining new behavior but closed in the sense that gaining it requires no edits to existing code."
+          }
+        },
+        {
+          "term": {"uz": "Ifoda muammosi (expression problem)", "en": "Expression problem"},
+          "definition": {
+            "uz": "Yangi turlar qo'shishni ham, yangi amallar qo'shishni ham bir vaqtda oson qiladigan yagona tuzilma yo'qligi haqidagi fundamental kelishuv.",
+            "en": "The fundamental trade-off that no single structure makes both adding new types and adding new operations easy at the same time."
+          }
+        },
+        {
+          "term": {"uz": "Uch zarba qoidasi (Rule of Three)", "en": "Rule of Three"},
+          "definition": {
+            "uz": "Abstraksiyani birinchi yoki ikkinchi emas, uchinchi takrorlanishdan keyin joriy qilish tavsiyasi — shunda uning to'g'ri shakli ma'lum bo'ladi.",
+            "en": "The guideline to introduce an abstraction on the third repetition rather than the first or second, when its correct shape is finally known."
+          }
+        }
+      ],
+      "exercises": [
+        {
+          "prompt": {
+            "uz": "Quyidagi `Invoice` klassi SRP ni buzadi: `calculateTotal()`, `renderHtml()` va `emailToCustomer()` metodlariga ega. Har bir metod uchun **qaysi manfaatdor tomon** uni o'zgartirishni so'rashi mumkinligini aniqlang va klassni bo'ling.",
+            "en": "The following `Invoice` class violates SRP: it has `calculateTotal()`, `renderHtml()`, and `emailToCustomer()`. For each method, identify **which actor** would request a change to it, and split the class accordingly."
+          },
+          "hint": {
+            "uz": "Har bir metodni o'qib, \"buni o'zgartirishni kim so'raydi?\" deb so'rang. Uchta turli javob — uchta modul.",
+            "en": "Read each method and ask \"who would ask me to change this?\" Three different answers mean three modules."
+          },
+          "solution": {
+            "uz": "Uchta manfaatdor tomon: **buxgalteriya** (soliq va chegirma qoidalari), **marketing/dizayn** (hisob-faktura ko'rinishi), va **infratuzilma jamoasi** (pochta provayderi, qayta urinish siyosati). Shunga mos ravishda `InvoiceTotals` (sof hisob-kitob), `InvoiceRenderer` (formatlash) va `InvoiceNotifier` (yuborish) ajratiladi; `Invoice` esa faqat ma'lumotni saqlaydi. Nega bu afzal: soliq stavkasi o'zgarganda pochta yuborish kodi qayta sinovdan o'tkazilmaydi va HTML shablonini dizayner o'zgartirganda hisob-kitob mantiqiga tegilmaydi. Qo'shimcha foyda — `InvoiceTotals` hech qanday I/O ga bog'liq emas, shuning uchun uni sekin integratsiya testisiz, oddiy unit test bilan sinash mumkin.",
+            "en": "Three actors: **accounting** (tax and discount rules), **marketing/design** (how the invoice looks), and the **infrastructure team** (mail provider, retry policy). So split into `InvoiceTotals` (pure calculation), `InvoiceRenderer` (formatting), and `InvoiceNotifier` (delivery), leaving `Invoice` as data. Why this is better: when a tax rate changes, the mail-sending code is not re-tested, and when a designer edits the HTML template, the calculation logic is not touched. A bonus: `InvoiceTotals` depends on no I/O at all, so it can be tested with a fast unit test instead of a slow integration test."
+          },
+          "solutionCode": "record Invoice(String customerEmail, List<Line> lines, TaxRegion region) {}\n\n// Accounting owns this. Pure function, no I/O, trivially unit-testable.\nfinal class InvoiceTotals {\n    Money total(Invoice inv) {\n        Money net = inv.lines().stream().map(Line::amount).reduce(Money.ZERO, Money::plus);\n        return net.plus(TaxTable.forRegion(inv.region()).on(net));\n    }\n}\n\n// Design owns this.\nfinal class InvoiceRenderer {\n    String toHtml(Invoice inv, Money total) { ... }\n}\n\n// Infrastructure owns this.\nfinal class InvoiceNotifier {\n    private final Mailer mailer;\n    InvoiceNotifier(Mailer mailer) { this.mailer = mailer; }\n    void send(Invoice inv, String html) { mailer.send(inv.customerEmail(), \"Invoice\", html); }\n}"
+        },
+        {
+          "prompt": {
+            "uz": "Quyidagi kod yangi bildirishnoma turi qo'shilganda har safar tahrirlanadi. Uni OCP ga mos qilib qayta yozing, so'ng **o'zingizga savol bering**: bu holatda abstraksiya haqiqatan ham foydami, yoki ortiqchami?",
+            "en": "The code below must be edited every time a new notification type is added. Rewrite it to satisfy OCP, then **ask yourself**: is the abstraction genuinely worth it here, or is it overkill?"
+          },
+          "hint": {
+            "uz": "`if/else` zanjirini interfeys va uni amalga oshiruvchi klasslar bilan almashtiring; keyin \"bu tizimda yangi kanal necha marta qo'shilgan?\" deb so'rang.",
+            "en": "Replace the `if/else` chain with an interface plus implementations; then ask \"how many times has a new channel actually been added to this system?\""
+          },
+          "solution": {
+            "uz": "Refaktoring: `Notifier` interfeysi (`send(User, String)`), uni amalga oshiruvchi `EmailNotifier`, `SmsNotifier`, `PushNotifier`, va ularni `Map<Channel, Notifier>` da saqlovchi dispetcher. Yangi kanal = yangi fayl + ro'yxatga bitta qator. **Lekin muhim savol:** agar tizimda ikki yil davomida faqat email bo'lgan bo'lsa, bu refaktoring hozircha sof yo'qotish — siz bitta `if` ni uchta fayl va bitta map bilan almashtirdingiz. Abstraksiyani ikkinchi real kanal paydo bo'lganda joriy qiling; uchinchisida esa u aniq o'zini oqlaydi. OCP — bu holat emas, yo'nalish: kod \"qaysi o'q bo'ylab\" ochiq ekanini ongli tanlang.",
+            "en": "The refactoring: a `Notifier` interface (`send(User, String)`), implementations `EmailNotifier`, `SmsNotifier`, `PushNotifier`, and a dispatcher holding them in a `Map<Channel, Notifier>`. A new channel = one new file plus one registration line. **But the important question:** if the system has had only email for two years, this refactoring is currently a pure loss — you replaced one `if` with three files and a map. Introduce the abstraction when the second real channel appears; by the third it clearly pays for itself. OCP is a direction, not a state: choose consciously *which axis* your code is open along."
+          },
+          "solutionCode": "public interface Notifier { void send(User u, String message); }\n\nfinal class EmailNotifier implements Notifier {\n    private final Mailer mailer;\n    EmailNotifier(Mailer mailer) { this.mailer = mailer; }\n    public void send(User u, String m) { mailer.send(u.email(), m); }\n}\n\nfinal class SmsNotifier implements Notifier {\n    private final SmsGateway gw;\n    SmsNotifier(SmsGateway gw) { this.gw = gw; }\n    public void send(User u, String m) { gw.text(u.phone(), m); }\n}\n\nfinal class NotificationService {\n    private final Map<Channel, Notifier> notifiers;      // registered at startup\n    NotificationService(Map<Channel, Notifier> notifiers) { this.notifiers = notifiers; }\n\n    void notify(User u, Channel c, String m) {\n        Notifier n = notifiers.get(c);\n        if (n == null) throw new IllegalArgumentException(\"no notifier for \" + c);\n        n.send(u, m);                                     // never edited again\n    }\n}"
+        },
+        {
+          "prompt": {
+            "uz": "Siz kompilyator yozayapsiz. Til ifodalari (`Literal`, `Add`, `Multiply`) — bu turlar; ular ustidagi amallar esa `evaluate()`, `prettyPrint()`, `typeCheck()`, `optimize()`. Kelasi yilda yangi amallar qo'shilishi kutilmoqda, lekin ifoda turlari deyarli o'zgarmaydi. Polimorfizmni tanlaysizmi yoki `switch`/pattern matching'ni? Javobingizni asoslang.",
+            "en": "You are writing a compiler. The language's expressions (`Literal`, `Add`, `Multiply`) are the types; the operations over them are `evaluate()`, `prettyPrint()`, `typeCheck()`, `optimize()`. Next year more operations are expected, but the set of expression types is essentially fixed. Do you choose polymorphism or `switch`/pattern matching? Justify your answer."
+          },
+          "hint": {
+            "uz": "Ifoda muammosi jadvaliga qarang: nima o'sadi — turlarmi yoki amallarmi?",
+            "en": "Look back at the expression-problem table: which side is growing — the types or the operations?"
+          },
+          "solution": {
+            "uz": "`switch` / pattern matching (yoki Visitor patterni) tanlanadi. Sabab: o'sish o'qi — **amallar**, turlar emas. Polimorfizm bilan har bir yangi amal (`optimize()`) uchta klassning har biriga metod qo'shishni talab qiladi, ya'ni uchta faylni tahrirlash; bundan tashqari `prettyPrint()` va `typeCheck()` kabi amallar ifoda turlarining ichki ishiga tegishli emas — ularni tur klassiga tiqish kohezyani buzadi. Yopiq turlar to'plami bilan (`sealed interface Expr` Java'da, `enum` Rust'da, diskriminatsiyalangan birlashma TypeScript'da) har bir yangi amal — bu bitta yangi fayldagi bitta funksiya, va kompilyator to'liqlikni tekshiradi. Aynan shu sababdan real kompilyatorlar (masalan Rust va Scala kompilyatorlari) AST ustida pattern matching ishlatadi.",
+            "en": "Choose `switch` / pattern matching (or the Visitor pattern). Reason: the axis of growth is **operations**, not types. With polymorphism every new operation (`optimize()`) requires adding a method to all three classes — three files edited — and operations like `prettyPrint()` and `typeCheck()` are not really the expression's own business; stuffing them into the type hurts cohesion. With a closed set of types (`sealed interface Expr` in Java, an `enum` in Rust, a discriminated union in TypeScript) each new operation is one function in one new file, and the compiler checks exhaustiveness. This is exactly why real compilers (the Rust and Scala compilers, for instance) pattern-match over the AST."
+          },
+          "solutionCode": "// Java 21: a closed type hierarchy + exhaustive switch.\nsealed interface Expr permits Literal, Add, Multiply {}\nrecord Literal(double v)            implements Expr {}\nrecord Add(Expr l, Expr r)          implements Expr {}\nrecord Multiply(Expr l, Expr r)     implements Expr {}\n\n// Each operation is one self-contained function; Expr is never edited.\nstatic double evaluate(Expr e) {\n    return switch (e) {\n        case Literal l  -> l.v();\n        case Add a      -> evaluate(a.l()) + evaluate(a.r());\n        case Multiply m -> evaluate(m.l()) * evaluate(m.r());\n    };   // no default: adding a permitted subtype makes this a compile error\n}\n\nstatic String prettyPrint(Expr e) {\n    return switch (e) {\n        case Literal l  -> String.valueOf(l.v());\n        case Add a      -> \"(\" + prettyPrint(a.l()) + \" + \" + prettyPrint(a.r()) + \")\";\n        case Multiply m -> \"(\" + prettyPrint(m.l()) + \" * \" + prettyPrint(m.r()) + \")\";\n    };\n}"
+        },
+        {
+          "prompt": {
+            "uz": "`calculatePay()` va `reportHours()` misolida ikkala metod ham `regularHours()` ni chaqirardi. Biz uni **ataylab nusxaladik**. Bu DRY tamoyilini buzadimi? Ikki xil holatni tasvirlab bering: (a) nusxalash to'g'ri bo'lgan holat, (b) nusxalash xato bo'lgan holat.",
+            "en": "In the `calculatePay()` / `reportHours()` example both methods called `regularHours()`, and we **deliberately duplicated** it. Does that violate DRY? Describe two situations: (a) one where duplicating is right, (b) one where duplicating is wrong."
+          },
+          "hint": {
+            "uz": "DRY bilim haqida, matn haqida emas. \"Agar biri o'zgarsa, ikkinchisi ham har doim o'zgarishi shartmi?\"",
+            "en": "DRY is about knowledge, not text. \"If one changes, must the other always change too?\""
+          },
+          "solution": {
+            "uz": "(a) **Nusxalash to'g'ri:** moliya bo'limi \"muntazam soat\" ni soliq qonuni bo'yicha (haftasiga 40 soat) belgilaydi, operatsion bo'lim esa smena rejalashtirish uchun (kuniga 8 soat) belgilaydi. Formulalar bugun tasodifan bir xil, lekin ular **turli qoidalarga** tayanadi — birlashtirilsa, CFO so'ragan o'zgarish COO ning hisobotini jimgina sindiradi. (b) **Nusxalash xato:** ikkala joyda ham aynan bitta qonuniy ta'rif ishlatilsa (bitta HR siyosati hujjatidagi bitta band). Bunda bilim bitta, shuning uchun uni bitta joyda — masalan `WorkPolicy` domen klassida — saqlash kerak; aks holda siyosat o'zgarganda bir joyni yangilab, ikkinchisini unutish real xavf. Sinov: ta'rifni kim egallaydi? Ikki xil egasi bo'lsa — ikki nusxa; bitta egasi bo'lsa — bitta nusxa.",
+            "en": "(a) **Duplicating is right:** finance defines \"regular hours\" by tax law (40 per week) while operations defines it for shift planning (8 per day). The formulas coincide today but rest on **different rules** — merged, a change requested by the CFO silently breaks the COO's report. (b) **Duplicating is wrong:** if both places implement literally the same legal definition (one clause in one HR policy document). There the knowledge is single, so it belongs in one place — say a `WorkPolicy` domain class — otherwise when the policy changes you will update one site and forget the other. The test: who owns the definition? Two owners means two copies; one owner means one copy."
+          }
+        }
+      ],
+      "quiz": [
+        {
+          "q": {
+            "uz": "Robert Martin ning aniqlashtirilgan ta'rifiga ko'ra, SRP nima deydi?",
+            "en": "According to Robert Martin's sharpened definition, what does SRP say?"
+          },
+          "options": [
+            {"uz": "Klass faqat bitta metodga ega bo'lishi kerak", "en": "A class should have only one method"},
+            {
+              "uz": "Modul faqat bitta manfaatdor tomon (actor) oldida javobgar bo'lishi, ya'ni bitta o'zgarish sababiga ega bo'lishi kerak",
+              "en": "A module should be responsible to one and only one actor — it should have one reason to change"
+            },
+            {"uz": "Klass 100 qatordan oshmasligi kerak", "en": "A class should not exceed 100 lines"},
+            {"uz": "Har bir klass o'z faylida bo'lishi kerak", "en": "Every class should live in its own file"}
+          ],
+          "correct": 1,
+          "explanation": {
+            "uz": "\"Bitta ish\" ta'rifi o'lchovsiz. \"Bitta o'zgarish sababi / bitta actor\" esa amaliy mezon beradi: agar ikki xil bo'lim bir faylni turli sabab bilan o'zgartirsa — SRP buzilgan.",
+            "en": "\"One job\" is unmeasurable. \"One reason to change / one actor\" gives a practical test: if two different departments edit one file for different reasons, SRP is violated."
+          }
+        },
+        {
+          "q": {
+            "uz": "`calculatePay()` va `reportHours()` bitta `regularHours()` ni baham ko'rgani nega xavfli edi?",
+            "en": "Why was it dangerous that `calculatePay()` and `reportHours()` shared one `regularHours()`?"
+          },
+          "options": [
+            {
+              "uz": "Ikkita metod bir xil nomdan foydalangani uchun kompilyator xato beradi",
+              "en": "The compiler errors because two methods use the same name"
+            },
+            {"uz": "Bu kodni sekinlashtiradi", "en": "It makes the code slower"},
+            {
+              "uz": "Bir actor uchun kiritilgan o'zgarish boshqa actor ning natijasini jimgina buzadi",
+              "en": "A change made for one actor silently corrupts the other actor's results"
+            },
+            {
+              "uz": "Private metodlarni baham ko'rish tilda taqiqlangan",
+              "en": "Sharing private methods is forbidden by the language"
+            }
+          ],
+          "correct": 2,
+          "explanation": {
+            "uz": "Bu tasodifiy bog'lanish: CFO so'ragan formulani o'zgartirish COO ning hisobotini sindiradi, va hech qanday kompilyator yoki test bu haqda ogohlantirmaydi.",
+            "en": "This is accidental coupling: changing the formula at the CFO's request breaks the COO's report, and no compiler or test warns you."
+          }
+        },
+        {
+          "q": {
+            "uz": "Qaysi vaziyatda `switch` polimorfizmdan afzalroq?",
+            "en": "In which situation is a `switch` preferable to polymorphism?"
+          },
+          "options": [
+            {"uz": "Har doim, chunki u tezroq ishlaydi", "en": "Always, because it runs faster"},
+            {
+              "uz": "Turlar to'plami yopiq va barqaror, amallar to'plami esa o'sib borayotgan bo'lsa",
+              "en": "When the set of types is closed and stable, while the set of operations keeps growing"
+            },
+            {"uz": "Hech qachon — `switch` har doim kod hidi", "en": "Never — a `switch` is always a code smell"},
+            {"uz": "Faqat turlar soni ikkitadan kam bo'lsa", "en": "Only when there are fewer than two types"}
+          ],
+          "correct": 1,
+          "explanation": {
+            "uz": "Bu ifoda muammosining ikkinchi tomoni. Yopiq turlar (`sealed`, `enum`, diskriminatsiyalangan birlashma) bilan kompilyator to'liqlikni tekshiradi va yangi amal qo'shish bitta faylga to'g'ri keladi.",
+            "en": "This is the other side of the expression problem. With closed types (`sealed`, `enum`, a discriminated union) the compiler checks exhaustiveness, and adding an operation touches exactly one file."
+          }
+        },
+        {
+          "q": {
+            "uz": "Loyihada bitta oddiy o'zgarish uchun 9 ta faylni tahrirlashga to'g'ri kelyapti. Bu nimadan dalolat beradi?",
+            "en": "One simple change in your project requires editing nine files. What does that indicate?"
+          },
+          "options": [
+            {"uz": "SRP mukammal qo'llanilgan", "en": "SRP has been applied perfectly"},
+            {"uz": "Kod juda tez ishlaydi", "en": "The code is very fast"},
+            {
+              "uz": "Shotgun surgery — modullar noto'g'ri o'q bo'ylab bo'lingan",
+              "en": "Shotgun surgery — the modules were split along the wrong axis"
+            },
+            {"uz": "Bu OCP ning kutilgan natijasi", "en": "This is the expected outcome of OCP"}
+          ],
+          "correct": 2,
+          "explanation": {
+            "uz": "SRP maqsadi — bir sababdan kelib chiqadigan o'zgarishlarni **bir joyga** to'plash. Agar bitta sabab 9 ta faylga tarqalgan bo'lsa, bo'linish noto'g'ri o'q bo'ylab qilingan.",
+            "en": "The point of SRP is to gather changes that come from one reason **into one place**. If one reason is scattered over nine files, the split was made along the wrong axis."
+          }
+        },
+        {
+          "q": {
+            "uz": "\"Uch zarba qoidasi\" (Rule of Three) nimani tavsiya qiladi?",
+            "en": "What does the \"Rule of Three\" recommend?"
+          },
+          "options": [
+            {
+              "uz": "Har bir funksiya uchta parametrdan oshmasligi kerak",
+              "en": "No function should take more than three parameters"
+            },
+            {
+              "uz": "Abstraksiyani uchinchi takrorlanishdan keyin joriy qilish — shunda uning to'g'ri shakli ma'lum bo'ladi",
+              "en": "Introduce an abstraction on the third repetition, when its correct shape is finally known"
+            },
+            {"uz": "Har bir klass uchta metodga ega bo'lishi kerak", "en": "Every class should have exactly three methods"},
+            {"uz": "Kodni uch marta qayta yozish kerak", "en": "You should rewrite your code three times"}
+          ],
+          "correct": 1,
+          "explanation": {
+            "uz": "Birinchi takrorlanishda abstraksiyaning shakli haqida yetarli ma'lumot yo'q va noto'g'ri abstraksiya dublikatdan qimmatroq turadi.",
+            "en": "At the first repetition you do not have enough information about the abstraction's shape, and a wrong abstraction costs more than a duplicate."
+          }
+        }
+      ]
     }
   ]
 }

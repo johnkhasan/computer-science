@@ -328,6 +328,69 @@
           "uz": "Ajratilgan to'plamlar tuzilmasi (Disjoint Set / Union-Find)",
           "en": "Disjoint Set (Union-Find)"
         }
+      },
+      {
+        "id": "data-structures-12-dynamic-arrays",
+        "title": {
+          "uz": "Dinamik massivlar chuqurroq: o'sish, amortizatsiya, sig'im",
+          "en": "Dynamic Arrays in Depth: Growth, Amortization, Capacity"
+        }
+      },
+      {
+        "id": "data-structures-13-open-addressing",
+        "title": {
+          "uz": "Xesh-jadvallar II: ochiq addreslash",
+          "en": "Hash Tables II: Open Addressing"
+        }
+      },
+      {
+        "id": "data-structures-14-btrees",
+        "title": {
+          "uz": "B-daraxt va B+ daraxt: sahifaga moslangan tuzilmalar",
+          "en": "B-Trees and B+ Trees: Page-Oriented Structures"
+        }
+      },
+      {
+        "id": "data-structures-15-segment-fenwick",
+        "title": {
+          "uz": "Segment daraxti va Fenwick daraxti (BIT)",
+          "en": "Segment Trees and Fenwick Trees (BIT)"
+        }
+      },
+      {
+        "id": "data-structures-16-lru-cache",
+        "title": {
+          "uz": "LRU kesh: ikkita tuzilmadan bitta tuzilma",
+          "en": "The LRU Cache: One Structure Built from Two"
+        }
+      },
+      {
+        "id": "data-structures-17-bloom-filters",
+        "title": {
+          "uz": "Bloom filtri: aniqlikni xotiraga almashtirish",
+          "en": "Bloom Filters: Trading Certainty for Memory"
+        }
+      },
+      {
+        "id": "data-structures-18-strings",
+        "title": {
+          "uz": "Satrlar uchun tuzilmalar: aylanma xesh va suffiks massivi",
+          "en": "String Structures: Rolling Hashes and Suffix Arrays"
+        }
+      },
+      {
+        "id": "data-structures-19-persistent",
+        "title": {
+          "uz": "Persistent (o'zgarmas) tuzilmalar va tuzilmaviy ulashish",
+          "en": "Persistent (Immutable) Structures and Structural Sharing"
+        }
+      },
+      {
+        "id": "data-structures-20-choosing",
+        "title": {
+          "uz": "Yakuniy dars: to'g'ri tuzilmani tanlash",
+          "en": "Capstone: Choosing the Right Data Structure"
+        }
       }
     ]
   },
@@ -427,6 +490,13 @@
         "title": {
           "uz": "Minimal yoyilma daraxt: Kruskal va Prim algoritmlari",
           "en": "Minimum Spanning Trees: Kruskal's and Prim's Algorithms"
+        }
+      },
+      {
+        "id": "algorithms-13-divide-and-conquer",
+        "title": {
+          "uz": "Bo'l va hukmronlik qil (divide and conquer)",
+          "en": "Divide and Conquer"
         }
       }
     ]
@@ -557,6 +627,13 @@
         "title": {
           "uz": "Konstruktor turlari, destruktor va static a'zolar",
           "en": "Constructor Types, Destructors, and Static Members"
+        }
+      },
+      {
+        "id": "oop-09-srp-ocp-deep",
+        "title": {
+          "uz": "SOLID chuqur, 1-qism: SRP va OCP",
+          "en": "SOLID in Depth, Part 1: SRP and OCP"
         }
       }
     ]
@@ -773,6 +850,20 @@
         "title": {
           "uz": "Disk rejalashtirish algoritmlari",
           "en": "Disk Scheduling Algorithms"
+        }
+      },
+      {
+        "id": "os-12-memory-allocation",
+        "title": {
+          "uz": "Xotira ajratish: malloc ichida nima bor",
+          "en": "Memory Allocation: What Is Inside malloc"
+        }
+      },
+      {
+        "id": "os-13-page-replacement",
+        "title": {
+          "uz": "Sahifa almashtirish algoritmlari taqqoslanadi",
+          "en": "Page Replacement Algorithms Compared"
         }
       }
     ]
