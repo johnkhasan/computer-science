@@ -120,9 +120,27 @@
         { "term": { "uz": "Gibrid shifrlash", "en": "Hybrid encryption" }, "definition": { "uz": "Kalit almashish uchun asimmetrik, ma'lumot uzatish uchun simmetrik shifrlashni birlashtirgan yondashuv.", "en": "An approach that combines asymmetric encryption for key exchange with symmetric encryption for data transfer." } }
       ],
       "exercises": [
-        { "prompt": { "uz": "Nega HTTPS to'liq aloqa davomida faqat asimmetrik shifrlashdan foydalanmaydi, balki gibrid yondashuvni tanlaydi? Tushuntiring.", "en": "Why doesn't HTTPS use asymmetric encryption for the entire connection instead of a hybrid approach? Explain." }, "hint": { "uz": "Ikki shifrlash turining tezligini solishtiring.", "en": "Compare the speed of the two encryption types." } },
-        { "prompt": { "uz": "Agar veb-saytning yopiq kaliti (private key) sizib chiqsa, bu qanday oqibatlarga olib kelishi mumkin? Kamida ikkita stsenariyni yozing.", "en": "If a website's private key were to leak, what consequences could follow? Write down at least two scenarios." } },
-        { "prompt": { "uz": "Raqamli imzoda nima uchun yuboruvchi o'z ochiq kaliti bilan emas, balki yopiq kaliti bilan imzo yaratadi? Sababini o'z so'zlaringiz bilan tushuntiring.", "en": "In a digital signature, why does the sender create the signature with their private key rather than their public key? Explain the reasoning in your own words." } }
+        {
+          "prompt": { "uz": "Nega HTTPS to'liq aloqa davomida faqat asimmetrik shifrlashdan foydalanmaydi, balki gibrid yondashuvni tanlaydi? Tushuntiring.", "en": "Why doesn't HTTPS use asymmetric encryption for the entire connection instead of a hybrid approach? Explain." }, "hint": { "uz": "Ikki shifrlash turining tezligini solishtiring.", "en": "Compare the speed of the two encryption types." },
+          "solution": {
+            "uz": "Chunki asimmetrik shifrlash simmetrikdan yuzlab-minglab marta sekin: RSA yoki elliptik egri chiziqlar ustidagi amallar katta sonlar arifmetikasiga tayanadi, AES esa protsessorda apparat ko'rsatmalari (AES-NI) bilan bajariladi va sekundiga gigabaytlab ma'lumotni shifrlaydi. Agar butun HTTP trafik RSA bilan shifrlansa, har bir rasm yoki video uzatish amalda imkonsiz sekinlikda kechardi. Shuning uchun TLS **gibrid** sxemani tanlaydi: asimmetrik kriptografiya faqat bir marta — sessiya kalitini xavfsiz kelishish va serverni autentifikatsiya qilish uchun ishlatiladi, undan keyin barcha ma'lumot simmetrik AES-GCM yoki ChaCha20-Poly1305 bilan uzatiladi. Tuzoq: bu \"asimmetrik zaifroq\" degani emas. Ikkalasi ham xavfsiz, lekin ular turli muammoni yechadi — asimmetrik *kalitni almashish va kimligini isbotlash* muammosini, simmetrik esa *katta hajmni tez shifrlash* muammosini.",
+            "en": "Because asymmetric encryption is hundreds to thousands of times slower than symmetric: RSA and elliptic-curve operations rest on big-number arithmetic, while AES runs on dedicated CPU instructions (AES-NI) and encrypts gigabytes per second. If all HTTP traffic went through RSA, transferring a single image or video would be impractically slow. So TLS picks a **hybrid** design: asymmetric cryptography is used once — to authenticate the server and agree on a session key — and everything after that travels under symmetric AES-GCM or ChaCha20-Poly1305. The trap: this does not mean asymmetric crypto is \"weaker\". Both are secure; they solve different problems — asymmetric solves *key agreement and proving identity*, symmetric solves *encrypting bulk data fast*."
+          }
+        },
+        {
+          "prompt": { "uz": "Agar veb-saytning yopiq kaliti (private key) sizib chiqsa, bu qanday oqibatlarga olib kelishi mumkin? Kamida ikkita stsenariyni yozing.", "en": "If a website's private key were to leak, what consequences could follow? Write down at least two scenarios." },
+          "solution": {
+            "uz": "Kamida uchta oqibat bor. (1) **Shaxsini o'g'irlash:** kalitga ega har kim o'sha domen uchun haqiqiy TLS sertifikatidan foydalanib, brauzerda yashil qulf ko'rsatadigan soxta server qura oladi — foydalanuvchi hech qanday ogohlantirish ko'rmaydi. (2) **Imzolarni soxtalashtirish:** agar o'sha kalit token yoki dastur paketlarini imzolash uchun ham ishlatilgan bo'lsa, buzg'unchi haqiqiy deb qabul qilinadigan imzo yarata oladi. (3) **Eski trafikni ochish:** agar kalit almashish RSA-ga asoslangan bo'lsa, oldin yozib olingan shifrlangan trafikni ham ochish mumkin. Aynan shuning uchun zamonaviy TLS **forward secrecy** beruvchi ECDHE kalit almashishini talab qiladi: har bir sessiya uchun vaqtinchalik kalit yaratiladi, shuning uchun server kaliti sizsa ham o'tmishdagi sessiyalar himoyalangan qoladi. To'g'ri javob: kalitni darhol bekor qilish (revoke), yangi kalit juftligi bilan yangi sertifikat olish va nima sizib chiqqanini aniqlash. Tuzoq — \"parolni almashtiramiz\" deb o'ylash: parol emas, kalit sizgan.",
+            "en": "There are at least three consequences. (1) **Impersonation:** anyone holding the key can stand up a fake server presenting a genuine TLS certificate for that domain — the browser shows the padlock and the user sees no warning at all. (2) **Forged signatures:** if the same key also signs tokens or software packages, the attacker can produce signatures that verify as authentic. (3) **Decrypting past traffic:** if key exchange was RSA-based, previously captured ciphertext can now be read. This is exactly why modern TLS mandates ECDHE key exchange, which provides **forward secrecy**: an ephemeral key is generated per session, so past sessions stay protected even if the long-term server key leaks. The correct response is to revoke the certificate immediately, issue a new one with a freshly generated key pair, and investigate what else the key protected. The trap is thinking \"we'll change the password\" — it is not a password that leaked, it is a key."
+          }
+        },
+        {
+          "prompt": { "uz": "Raqamli imzoda nima uchun yuboruvchi o'z ochiq kaliti bilan emas, balki yopiq kaliti bilan imzo yaratadi? Sababini o'z so'zlaringiz bilan tushuntiring.", "en": "In a digital signature, why does the sender create the signature with their private key rather than their public key? Explain the reasoning in your own words." },
+          "solution": {
+            "uz": "Chunki imzoning maqsadi — *faqat men bunday qila olaman* degan dalilni yaratish. Yopiq kalitni faqat egasi biladi, ochiq kalitni esa hamma biladi; agar imzo ochiq kalit bilan yaratilsa, uni istalgan odam yarata olardi va imzo hech narsani isbotlamasdi. Mexanizm quyidagicha: yuboruvchi xabarning xeshini hisoblaydi va o'sha xeshni *yopiq* kalit bilan qayta ishlaydi; qabul qiluvchi esa *ochiq* kalit bilan tekshiradi va olingan natijani o'zi hisoblagan xesh bilan solishtiradi. Shifrlashda yo'nalish teskari: ochiq kalit bilan shifrlanadi, yopiq kalit bilan ochiladi. Shuning uchun \"kalit juftligi\" ikki xil vazifani bajaradi: maxfiylik (ochiq bilan shifrla) va autentiklik (yopiq bilan imzola). Tuzoq: imzo maxfiylik bermaydi — imzolangan xabar hamon ochiq matn bo'lib qoladi. Amalda imzo va shifrlash uchun alohida kalit juftliklaridan foydalanish tavsiya qilinadi.",
+            "en": "Because the point of a signature is to produce evidence that *only I could have produced it*. Only the owner knows the private key, while the public key is known to everyone; if a signature were made with the public key, anyone could make it and it would prove nothing. The mechanism: the sender hashes the message and processes that hash with the *private* key; the receiver verifies with the *public* key and compares the result against the hash it computes itself. For encryption the direction is reversed: encrypt with the public key, decrypt with the private key. So the key pair serves two distinct jobs: confidentiality (encrypt with public) and authenticity (sign with private). The trap: a signature gives no confidentiality — a signed message is still plaintext. In practice it is recommended to use separate key pairs for signing and for encryption."
+          }
+        }
       ],
       "quiz": [
         {
@@ -237,9 +255,27 @@
         { "term": { "uz": "Yaxlitlik (integrity)", "en": "Integrity" }, "definition": { "uz": "Ma'lumotning yo'lda yoki saqlashda o'zgartirilmaganiga ishonch — ko'pincha xesh solishtirish orqali tekshiriladi.", "en": "Assurance that data hasn't been altered in transit or storage — often verified by comparing hashes." } }
       ],
       "exercises": [
-        { "prompt": { "uz": "Nega Base64 bilan \"kodlangan\" parolni hech qachon xavfsiz deb hisoblash mumkin emas? Tushuntiring.", "en": "Why can a password that's merely \"Base64-encoded\" never be considered secure? Explain." }, "hint": { "uz": "Kodlashtirish uchun kalit kerakmi yoki yo'qmi, shuni eslang.", "en": "Recall whether encoding requires a key at all." } },
-        { "prompt": { "uz": "Quyidagi uchta stsenariy uchun qaysi vosita (kodlashtirish, shifrlash yoki xeshlash) mos kelishini tanlang va sababini yozing: 1) rasm faylini JSON ichida yuborish, 2) foydalanuvchi parolini bazada saqlash, 3) shifrlangan email yuborish.", "en": "For each of the following three scenarios, choose which tool (encoding, encryption, or hashing) fits and explain why: 1) sending an image file inside JSON, 2) storing a user's password in a database, 3) sending a confidential email." } },
-        { "prompt": { "uz": "Bir xil matnni ikki marta SHA-256 bilan xeshlasangiz, natija bir xil bo'ladimi? Nega bu xususiyat foydali?", "en": "If you hash the same text twice with SHA-256, will the result be identical? Why is this property useful?" } }
+        {
+          "prompt": { "uz": "Nega Base64 bilan \"kodlangan\" parolni hech qachon xavfsiz deb hisoblash mumkin emas? Tushuntiring.", "en": "Why can a password that's merely \"Base64-encoded\" never be considered secure? Explain." }, "hint": { "uz": "Kodlashtirish uchun kalit kerakmi yoki yo'qmi, shuni eslang.", "en": "Recall whether encoding requires a key at all." },
+          "solution": {
+            "uz": "Chunki kodlashtirish (encoding) hech qanday kalit ishlatmaydi va hech qanday sirni nazarda tutmaydi. Base64 — bu shunchaki baytlarni 64 ta bosma belgidan iborat alifboga o'tkazadigan *formatlash* usuli; uni ochish uchun bitta buyruq yetarli va hech kimdan ruxsat so'ralmaydi. Kodlashtirishning maqsadi — maxfiylik emas, **tashish mosligi**: ikkilik ma'lumotni JSON, URL yoki elektron pochta kabi faqat matn qabul qiladigan kanallar orqali uzatish. Maxfiylik uchun kalitga tayanadigan **shifrlash**, parol saqlash uchun esa qaytarib bo'lmaydigan **parol xeshlash** (argon2id, bcrypt, scrypt) kerak. Tuzoq: `atob`/`btoa` yoki `base64` natijasi \"tushunarsiz\" ko'rinadi va shuning uchun xavfsizdek tuyuladi — bu *obskurantizm orqali xavfsizlik* xatosining klassik ko'rinishi. Bazada Base64 parol ko'rsangiz, uni ochiq matndagi parol deb hisoblang.",
+            "en": "Because encoding uses no key and assumes no secret. Base64 is merely a *formatting* scheme that maps bytes onto an alphabet of 64 printable characters; decoding it takes one command and asks nobody for permission. The purpose of encoding is not confidentiality but **transport compatibility**: moving binary data through channels that only accept text, such as JSON, URLs, or email. For confidentiality you need **encryption**, which depends on a key; for password storage you need an irreversible **password hash** (argon2id, bcrypt, scrypt). The trap: the output of `btoa` or `base64` looks unreadable and therefore feels safe — this is the classic *security through obscurity* mistake. If you see a Base64 password in a database, treat it as a plaintext password."
+          }
+        },
+        {
+          "prompt": { "uz": "Quyidagi uchta stsenariy uchun qaysi vosita (kodlashtirish, shifrlash yoki xeshlash) mos kelishini tanlang va sababini yozing: 1) rasm faylini JSON ichida yuborish, 2) foydalanuvchi parolini bazada saqlash, 3) shifrlangan email yuborish.", "en": "For each of the following three scenarios, choose which tool (encoding, encryption, or hashing) fits and explain why: 1) sending an image file inside JSON, 2) storing a user's password in a database, 3) sending a confidential email." },
+          "solution": {
+            "uz": "(1) Rasmni JSON ichida yuborish — **kodlashtirish**, Base64. Sabab: JSON matnli format, ikkilik baytlar esa unda to'g'ridan-to'g'ri yashay olmaydi; bu yerda hech qanday sir yo'q, faqat format muammosi. (2) Parolni saqlash — **parol xeshlash**, ya'ni argon2id yoki bcrypt (oddiy SHA-256 emas). Sabab: parolni hech qachon qaytarib olish kerak emas — tekshirishda faqat *bir xilligini* bilish yetarli; baza sizsa ham hujumchi ochiq parollarni olmasligi kerak. (3) Foydalanuvchining kredit karta raqami — **shifrlash**, chunki uni keyinchalik to'lovni amalga oshirish uchun *qaytarib olish* kerak bo'ladi; bu yerda AES-GCM kabi autentifikatsiyali shifrlash va kalitni KMS/HSM da saqlash to'g'ri yechim. Umumiy qoida: *qaytarib olish kerakmi?* — ha bo'lsa shifrlash, yo'q bo'lsa xeshlash, umuman sir yo'q bo'lsa kodlashtirish. Tuzoq: kartani \"xeshlab qo'yish\" — keyin to'lov qilib bo'lmaydi; parolni \"shifrlash\" — kalit sizsa barcha parollar ochiladi.",
+            "en": "(1) Sending an image inside JSON — **encoding**, i.e. Base64. Reason: JSON is a text format and raw binary bytes cannot live in it directly; there is no secret here, only a format problem. (2) Storing a password — **password hashing** with argon2id or bcrypt (not plain SHA-256). Reason: you never need the password back — at login you only need to know whether it *matches*; if the database leaks, the attacker must not obtain usable passwords. (3) A user's credit card number — **encryption**, because you will need to *recover* it later to take a payment; authenticated encryption such as AES-GCM with the key held in a KMS or HSM is the right answer. The general rule: *do I need it back?* If yes, encrypt; if no, hash; if there is no secret at all, encode. The trap: hashing the card number leaves you unable to charge it, while \"encrypting\" passwords means one leaked key exposes every password at once."
+          }
+        },
+        {
+          "prompt": { "uz": "Bir xil matnni ikki marta SHA-256 bilan xeshlasangiz, natija bir xil bo'ladimi? Nega bu xususiyat foydali?", "en": "If you hash the same text twice with SHA-256, will the result be identical? Why is this property useful?" },
+          "solution": {
+            "uz": "Ha — bir xil kirish har doim bir xil chiqish beradi, chunki xesh funksiyasi **deterministik**: unda tasodifiylik ham, holat ham yo'q. Bu xususiyat ikki joyda asosiy: **yaxlitlikni tekshirish** (yuklab olingan fayl xeshi e'lon qilingan xesh bilan mos kelsa, fayl o'zgarmagan) va **parolni tekshirish** (kiritilgan parolni o'sha salt bilan qayta xeshlab, saqlangan qiymat bilan solishtirish). Muhim nuans: aynan determinizm sababli bir xil parolga ega ikki foydalanuvchi bir xil xesh oladi — shuning uchun har bir parolga noyob **salt** qo'shiladi, ya'ni saqlanadigan qiymat `H(salt || parol)` bo'ladi va determinizm faqat o'sha salt doirasida saqlanadi. Tuzoq: determinizmni \"xesh xavfsiz\" degani deb tushunish. SHA-256 tez ishlaydi, shuning uchun parol uchun yaroqsiz; parol uchun ataylab sekinlashtirilgan argon2id/bcrypt kerak, ular ichida salt allaqachon bor.",
+            "en": "Yes — the same input always produces the same output, because a hash function is **deterministic**: it has no randomness and no state. That property is essential in two places: **integrity checking** (if a downloaded file's hash matches the published hash, the file was not altered) and **password verification** (re-hash the submitted password with the stored salt and compare against the stored value). An important nuance: precisely because it is deterministic, two users with the same password get the same hash — which is why each password gets a unique **salt**, so the stored value is `H(salt || password)` and determinism only holds within that salt. The trap is reading determinism as \"hashing is secure\". SHA-256 is fast, which makes it wrong for passwords; passwords need a deliberately slow argon2id or bcrypt, which already handle salting internally."
+          }
+        }
       ],
       "quiz": [
         {
@@ -369,9 +405,27 @@
         { "term": { "uz": "Kalit hosil qilish funksiyasi (KDF)", "en": "Key derivation function (KDF)" }, "definition": { "uz": "bcrypt yoki Argon2 kabi, atayin sekin va/yoki xotira-talabchan qilib loyihalangan parolga maxsus xeshlash algoritmi.", "en": "A password-specific hashing algorithm, like bcrypt or Argon2, deliberately designed to be slow and/or memory-hard." } }
       ],
       "exercises": [
-        { "prompt": { "uz": "Nega tez ishlaydigan xeshlash algoritmi (masalan, oddiy SHA-256) parollarni saqlash uchun yomon tanlov ekanini tushuntiring.", "en": "Explain why a fast hashing algorithm (like plain SHA-256) is a poor choice for storing passwords." }, "hint": { "uz": "Hujumkor sekundiga qancha variant sinab ko'ra olishini o'ylab ko'ring.", "en": "Think about how many guesses per second an attacker could try." } },
-        { "prompt": { "uz": "Xeshlashda \"kollizya\" nimani anglatishini o'z so'zlaringiz bilan tushuntiring va nega u xavfsizlik uchun muammo ekanini yozing.", "en": "Explain in your own words what a \"collision\" means in hashing, and why it's a security problem." } },
-        { "prompt": { "uz": "Hozirgi kunda parollarni xeshlash uchun eng ko'p tavsiya etiladigan algoritmni (masalan, Argon2) internetdan qidirib toping va uning asosiy afzalliklarini 2-3 gapda yozing.", "en": "Research the currently most recommended password hashing algorithm (e.g., Argon2) and write 2-3 sentences on its main advantages." } }
+        {
+          "prompt": { "uz": "Nega tez ishlaydigan xeshlash algoritmi (masalan, oddiy SHA-256) parollarni saqlash uchun yomon tanlov ekanini tushuntiring.", "en": "Explain why a fast hashing algorithm (like plain SHA-256) is a poor choice for storing passwords." }, "hint": { "uz": "Hujumkor sekundiga qancha variant sinab ko'ra olishini o'ylab ko'ring.", "en": "Think about how many guesses per second an attacker could try." },
+          "solution": {
+            "uz": "Chunki tezlik bu yerda hujumchining foydasiga ishlaydi. SHA-256 bitta qiymatni mikrosoniyaning kichik ulushida hisoblaydi va u apparatda ajoyib parallellashadi: zamonaviy GPU yoki maxsus qurilma sekundiga juda ko'p nomzod parolni sinab ko'ra oladi, shuning uchun sizib chiqqan xeshlar ro'yxatidan ko'pchilik oddiy parollar lug'at va qoidalarga asoslangan hujum bilan tiklanadi. Parol xeshlash funksiyasining vazifasi teskari: u **ataylab qimmat** bo'lishi kerak. `bcrypt`, `scrypt` va `argon2id` ish hajmini (iteratsiyalar, xotira, parallellik) sozlash imkonini beradi, shuning uchun bitta tekshiruv serverda o'nlab yoki yuzlab millisekund oladi — foydalanuvchi buni sezmaydi, lekin hujumchining tezligi shuncha marta pasayadi. `scrypt` va `argon2id` bundan tashqari ko'p **xotira** talab qiladi, bu GPU va ASIC ustunligini kamaytiradi. Tuzoq: \"SHA-256 ni 1000 marta takrorlayman\" deb o'z sxemangizni yozish — salt, xotira narxi va parametrlarni saqlash kabi detallarni noto'g'ri qilish juda oson; tayyor kutubxonadan foydalaning.",
+            "en": "Because speed works for the attacker here. SHA-256 computes a value in a tiny fraction of a microsecond and parallelizes beautifully in hardware: a modern GPU or purpose-built device can try an enormous number of candidate passwords per second, so from a leaked list of hashes most ordinary passwords fall to a dictionary-and-rules attack. A password hashing function has the opposite job: it must be **deliberately expensive**. `bcrypt`, `scrypt` and `argon2id` expose a tunable work factor (iterations, memory, parallelism), so a single verification costs tens or hundreds of milliseconds on your server — invisible to the user, but it divides the attacker's throughput by the same factor. `scrypt` and `argon2id` additionally demand a lot of **memory**, which erodes the advantage of GPUs and ASICs. The trap is rolling your own \"SHA-256 repeated 1000 times\": it is very easy to get salting, memory cost and parameter storage wrong — use the vetted library."
+          }
+        },
+        {
+          "prompt": { "uz": "Xeshlashda \"kollizya\" nimani anglatishini o'z so'zlaringiz bilan tushuntiring va nega u xavfsizlik uchun muammo ekanini yozing.", "en": "Explain in your own words what a \"collision\" means in hashing, and why it's a security problem." },
+          "solution": {
+            "uz": "**To'qnashuv (collision)** — ikki xil kirish uchun bir xil xesh qiymati chiqishi. Xesh chiqishi cheklangan (masalan, 256 bit), kirishlar soni esa cheksiz bo'lgani uchun to'qnashuvlar matematik jihatdan muqarrar; muhim savol — ularni *ataylab topish qanchalik qiyin*. Xavfsiz xeshda bu amalda imkonsiz bo'lishi kerak. Agar topish oson bo'lsa, xesh bergan barcha kafolat yiqiladi: buzg'unchi zararsiz hujjat va zararli hujjatni bir xil xeshga ega qilib tayyorlashi mumkin, shunda imzo yoki nazorat summasi ikkalasiga ham to'g'ri keladi — chunki imzo hujjatning o'zini emas, uning xeshini imzolaydi. Aynan shu sababli MD5 va SHA-1 raqamli imzo va sertifikatlarda ishlatilmaydi: ularda amaliy to'qnashuv hujumlari ko'rsatilgan. Bugungi to'g'ri tanlov — SHA-256 yoki SHA-3 oilasi. Tuzoq: to'qnashuvni \"parolni topish\" bilan chalkashtirish — bu boshqa xususiyat (preimage resistance); to'qnashuv esa imzo va yaxlitlik tekshiruviga zarba beradi.",
+            "en": "A **collision** is two different inputs producing the same hash value. Because the output is finite (say 256 bits) and the space of inputs is unbounded, collisions are mathematically inevitable; the question that matters is *how hard they are to find on purpose*. In a secure hash that must be computationally infeasible. If it is easy, every guarantee the hash provided collapses: an attacker can craft a harmless document and a malicious one sharing a hash, so a signature or checksum computed over one also validates the other — because a signature signs the hash, not the document. This is exactly why MD5 and SHA-1 are no longer used for digital signatures or certificates: practical collision attacks against them have been demonstrated. The right choice today is SHA-256 or the SHA-3 family. The trap is confusing a collision with \"recovering the password\" — that is a different property (preimage resistance); collisions specifically break signatures and integrity checks."
+          }
+        },
+        {
+          "prompt": { "uz": "Hozirgi kunda parollarni xeshlash uchun eng ko'p tavsiya etiladigan algoritmni (masalan, Argon2) internetdan qidirib toping va uning asosiy afzalliklarini 2-3 gapda yozing.", "en": "Research the currently most recommended password hashing algorithm (e.g., Argon2) and write 2-3 sentences on its main advantages." },
+          "solution": {
+            "uz": "Bugungi keng qabul qilingan tavsiya — **argon2id**, ya'ni Argon2 ning Argon2i va Argon2d xossalarini birlashtirgan varianti. Uning uchta asosiy ustunligi bor. Birinchisi — **xotira narxi (memory cost)**: u har bir hisob uchun katta hajmdagi xotirani band qiladi, shuning uchun minglab yadroga ega, lekin har bir yadroga xotirasi kam bo'lgan GPU va ASIC qurilmalarida parallel hujum keskin qimmatlashadi — bu yerda `bcrypt` dan asosiy farqi shu. Ikkinchisi — **mustaqil sozlanadigan uchta parametr**: vaqt (iteratsiyalar), xotira va parallellik, shuning uchun ish hajmini o'z serveringiz imkoniyatiga qarab aniq moslash mumkin. Uchinchisi — argon2id xotiraga *ma'lumotga bog'liq* va *bog'liq bo'lmagan* murojaatlarni aralashtirgani uchun yon kanal (side-channel) hujumiga ham, GPU hujumiga ham bir vaqtda qarshilik ko'rsatadi. Agar argon2id mavjud bo'lmasa, `scrypt`, undan keyin `bcrypt` ham hamon maqbul; mutlaqo noto'g'ri variant — oddiy MD5/SHA-1/SHA-256. Tuzoq: parametrlarni \"ko'proq — yaxshiroq\" deb cheksiz oshirish; ularni login kechikishi va parallel login soni bilan muvozanatlash kerak.",
+            "en": "The broadly accepted recommendation today is **argon2id**, the Argon2 variant that combines the properties of Argon2i and Argon2d. It has three main advantages. First, **memory cost**: each computation claims a large block of memory, so parallel attack on GPUs and ASICs — which have thousands of cores but little memory per core — becomes dramatically more expensive; this is its key advantage over `bcrypt`. Second, **three independently tunable parameters** — time (iterations), memory and parallelism — so you can fit the work factor precisely to your server. Third, because argon2id mixes data-dependent and data-independent memory access, it resists both side-channel attacks and GPU cracking at once. If argon2id is unavailable, `scrypt` and then `bcrypt` remain acceptable; the definitively wrong options are plain MD5, SHA-1 or SHA-256. The trap: cranking the parameters up on a \"more is better\" instinct — they must be balanced against login latency and the number of concurrent logins you must serve."
+          }
+        }
       ],
       "quiz": [
         {
@@ -583,12 +637,48 @@
         { "term": { "uz": "CSRF (Cross-Site Request Forgery)", "en": "CSRF (Cross-Site Request Forgery)" }, "definition": { "uz": "Foydalanuvchining faol sessiyasidan foydalanib, uning nomidan so'ralmagan so'rov yubortiradigan zaiflik toifasi.", "en": "A vulnerability category that exploits a user's active session to trigger an unwanted request on their behalf." } }
       ],
       "exercises": [
-        { "prompt": { "uz": "SQL Injection va XSS o'rtasidagi farqni o'z so'zlaringiz bilan tushuntiring: har biri qayerda (server tomonida yoki brauzerda) ta'sir qiladi?", "en": "Explain in your own words the difference between SQL Injection and XSS: where does each one take effect (server side or browser)?" }, "hint": { "uz": "Zaiflik qaysi tizimning \"mantig'ini\" buzayotganiga e'tibor bering.", "en": "Focus on whose \"logic\" — server or browser — each vulnerability corrupts." } },
-        { "prompt": { "uz": "Parametrlashtirilgan so'rovlar (prepared statements) nega SQL in'yeksiyasining oldini oladi? Kontseptual jihatdan tushuntiring (kod yozish shart emas).", "en": "Why do parameterized queries prevent SQL injection? Explain conceptually (no need to write code)." } },
-        { "prompt": { "uz": "Yuqoridagi OWASP toifalaridan birini tanlang va uni real loyihada qanday oldini olish mumkinligini 3-4 gapda, o'z so'zlaringiz bilan yozing.", "en": "Pick one of the OWASP categories above and, in your own words, write 3-4 sentences on how you'd prevent it in a real project." } },
-        { "prompt": { "uz": "Autentifikatsiya va avtorizatsiya o'rtasidagi farqni HTTP 401 va 403 status kodlari misolida tushuntiring.", "en": "Explain the difference between authentication and authorization using the HTTP 401 and 403 status codes as an example." } },
-        { "prompt": { "uz": "CSRF hujumi nima uchun foydalanuvchi tizimga kirgan (login qilgan) bo'lishini talab qiladi? Tushuntiring.", "en": "Why does a CSRF attack require the victim to already be logged in? Explain." }, "hint": { "uz": "Hujumkor qaysi narsadan (sessiya cookie) foydalanishini eslang.", "en": "Recall what the attacker relies on (the session cookie)." } },
-        { "prompt": { "uz": "O'zingiz ishlatadigan bitta xizmatda (email, bank ilovasi va h.k.) MFA yoqilganmi, tekshiring va u qaysi faktor turini (bilim/egalik/biometrik) ishlatishini yozing.", "en": "Check whether MFA is enabled on a service you personally use (email, banking app, etc.) and note which factor type (knowledge/possession/biometric) it relies on." } }
+        {
+          "prompt": { "uz": "SQL Injection va XSS o'rtasidagi farqni o'z so'zlaringiz bilan tushuntiring: har biri qayerda (server tomonida yoki brauzerda) ta'sir qiladi?", "en": "Explain in your own words the difference between SQL Injection and XSS: where does each one take effect (server side or browser)?" }, "hint": { "uz": "Zaiflik qaysi tizimning \"mantig'ini\" buzayotganiga e'tibor bering.", "en": "Focus on whose \"logic\" — server or browser — each vulnerability corrupts." },
+          "solution": {
+            "uz": "Ikkalasi ham bitta ildiz sababning ko'rinishi — ishonchsiz ma'lumot *kod* sifatida talqin qilinadigan joyga o'tib ketadi — lekin ular turli parserni buzadi. **SQL injection** serverda ishlaydi: kirish qatori SQL so'rovi matniga qo'shilib ketadi va baza uni buyruq deb o'qiydi; natijada begona ma'lumotni o'qish, o'zgartirish yoki o'chirish mumkin bo'ladi. **XSS** esa qurbonning brauzerida ishlaydi: kirish qatori HTML javobga qo'shilib, brauzer uni JavaScript deb bajaradi; natijada sahifadagi cookie, DOM va foydalanuvchi nomidan yuboriladigan so'rovlar hujumchi ixtiyoriga o'tadi. Shunga mos ravishda himoya ham turli qatlamda: SQL uchun **parametrlangan so'rov**, chunki so'rov tuzilishi ma'lumotdan ajratiladi; XSS uchun **chiqishda kontekstga mos kodlash** (HTML tanasi, atribut, JS, URL uchun turlicha) va qo'shimcha qatlam sifatida CSP. Tuzoq: bitta universal \"sanitize()\" funksiyasi bilan ikkalasini ham yechishga urinish — HTML uchun mos ekranlash SQL uchun mutlaqo befoyda va aksincha.",
+            "en": "Both are faces of one root cause — untrusted data crossing into a place where it is interpreted as *code* — but they subvert different parsers. **SQL injection** acts on the server: the input string is concatenated into the text of a SQL query and the database reads it as commands, letting the attacker read, modify or delete data they should never touch. **XSS** acts in the victim's browser: the input is embedded into the HTML response and the browser executes it as JavaScript, handing the attacker the page's cookies, its DOM, and the ability to issue requests as the user. The defences therefore live in different layers: **parameterized queries** for SQL, because query structure is separated from data; **context-correct output encoding** for XSS (HTML body, attribute, JS and URL each need different treatment), with CSP as defence in depth. The trap is trying to solve both with one universal `sanitize()` function — escaping that is correct for HTML is useless for SQL and vice versa."
+          }
+        },
+        {
+          "prompt": { "uz": "Parametrlashtirilgan so'rovlar (prepared statements) nega SQL in'yeksiyasining oldini oladi? Kontseptual jihatdan tushuntiring (kod yozish shart emas).", "en": "Why do parameterized queries prevent SQL injection? Explain conceptually (no need to write code)." },
+          "solution": {
+            "uz": "Chunki parametrlangan so'rovda ma'lumot *hech qachon* so'rov matniga qo'shilmaydi. Drayver serverga avval faqat so'rov qolipini yuboradi (`SELECT * FROM users WHERE email = ?`), baza uni o'sha payt **tahlil qilib, bajarish rejasini tuzadi** — ya'ni so'rovning tuzilishi shu yerda qotib qoladi. Keyin qiymatlar alohida yuboriladi va ular tayyor rejaga shunchaki *qiymat* sifatida ulanadi; ular ichida nechta apostrof, `OR 1=1` yoki `--` bo'lishidan qat'i nazar, parser bu bosqichda umuman ishlamaydi, shuning uchun ular buyruqqa aylana olmaydi. Mana shu — ekranlashdan tubdan farqli yondashuv: ekranlash \"xavfli belgilarni topib tuzatishga\" urinadi va kodlash, tip yoki maxsus holat ustida doim xato qilish mumkin, parametrlash esa muammoni butunlay yo'q qiladi. Tuzoq: ORM ishlatgani uchun himoyalanganman deb o'ylash — ORM ichiga satr birlashtirish bilan shart yozilsa (`where(\"email = '\" + input + \"'\")`), injection o'sha-o'sha ishlaydi. Yana bir tuzoq: jadval yoki ustun nomini parametr qilib bo'lmaydi — u yerda faqat oq ro'yxat (allowlist) yordam beradi.",
+            "en": "Because in a parameterized query the data *never* enters the text of the query. The driver first sends only the template (`SELECT * FROM users WHERE email = ?`), and the database **parses it and builds an execution plan** right there — the structure of the query is frozen at that moment. The values are then sent separately and bound into the finished plan purely as *values*; however many apostrophes, `OR 1=1` or `--` they contain, the parser is no longer running at that stage, so they cannot become commands. That is fundamentally different from escaping: escaping tries to find and fix dangerous characters, and can always be defeated by an encoding, a type or a corner case, whereas parameterization removes the problem entirely. The trap: assuming an ORM protects you — string concatenation inside an ORM (`where(\"email = '\" + input + \"'\")`) injects just as happily. A second trap: table and column names cannot be parameterized, and only an allowlist helps there."
+          }
+        },
+        {
+          "prompt": { "uz": "Yuqoridagi OWASP toifalaridan birini tanlang va uni real loyihada qanday oldini olish mumkinligini 3-4 gapda, o'z so'zlaringiz bilan yozing.", "en": "Pick one of the OWASP categories above and, in your own words, write 3-4 sentences on how you'd prevent it in a real project." },
+          "solution": {
+            "uz": "Yaxshi javob bitta toifani tanlab, uni *loyihadagi aniq qaror* darajasiga tushiradi. Masalan **Broken Access Control** uchun: (1) har bir resursga murojaatda faqat autentifikatsiyani emas, **egalik yoki rolni** ham server tomonida tekshiraman — `GET /orders/123` da buyurtma joriy foydalanuvchiga tegishli ekanini so'rovning o'zida `WHERE user_id = :me` bilan cheklayman; (2) tekshiruvni har bir kontrollerda qo'lda takrorlamayman, balki **standart rad etish** (deny by default) beruvchi umumiy middleware yoki policy qatlamiga chiqaraman, shunda yangi endpoint qo'shilganda uni himoyasiz qoldirish qiyinlashadi; (3) UI da tugmani yashirish himoya emasligini yodda tutaman — frontend faqat qulaylik; (4) IDOR ni aniqlash uchun boshqa foydalanuvchi id si bilan so'rov yuboradigan avtomatik test yozaman. Muhim nuqta: javobda \"kuchli parol qo'yaman\" kabi umumiy gaplar emas, **tekshiruv qayerda turadi** va **standart holat nima** degan savollarga aniq javob bo'lishi kerak. Tuzoq: toifani \"vosita o'rnatib qo'yaman\" deb yopish — skaner faqat ba'zi naqshlarni topadi, avtorizatsiya mantig'idagi xatoni esa deyarli hech qachon.",
+            "en": "A good answer picks one category and brings it down to *concrete decisions in your project*. For **Broken Access Control**, for example: (1) on every resource access check not just authentication but **ownership or role**, server-side — for `GET /orders/123` constrain the query itself with `WHERE user_id = :me`; (2) don't repeat the check by hand in every controller, lift it into shared middleware or a policy layer that is **deny by default**, so a newly added endpoint is hard to leave unprotected; (3) remember that hiding a button in the UI is not protection — the frontend is only convenience; (4) write an automated test that issues requests with another user's id to catch IDOR. The key point is that the answer should say **where the check lives** and **what the default is**, rather than offering generalities like \"use strong passwords\". The trap is closing out a category by \"installing a tool\" — a scanner finds some patterns, but almost never a flaw in authorization logic."
+          }
+        },
+        {
+          "prompt": { "uz": "Autentifikatsiya va avtorizatsiya o'rtasidagi farqni HTTP 401 va 403 status kodlari misolida tushuntiring.", "en": "Explain the difference between authentication and authorization using the HTTP 401 and 403 status codes as an example." },
+          "solution": {
+            "uz": "**Autentifikatsiya (authentication)** — *sen kimsan?* degan savolga javob; **avtorizatsiya (authorization)** — *senga bunga ruxsat bormi?* degan savolga javob. HTTP shu ikkisini ikkita alohida kod bilan ajratadi. `401 Unauthorized` aslida \"autentifikatsiya qilinmagan\" degani: server kimligingizni umuman bilmaydi yoki taqdim etilgan hisob ma'lumoti yaroqsiz — to'g'ri javob tizimga kirish yoki yaroqli token yuborish. `403 Forbidden` esa \"kimligingni bilaman, lekin bu amalga huquqing yo'q\" degani — qayta kirish hech narsani o'zgartirmaydi, chunki muammo huquqda. Tartib ham shu: avval autentifikatsiya, keyin avtorizatsiya; kimligi noma'lum foydalanuvchining huquqini tekshirish mantiqsiz. Amaliy nuans: ba'zan mavjudlikni oshkor qilmaslik uchun `403` o'rniga ataylab `404` qaytariladi — boshqa foydalanuvchining resursi bor-yo'qligini bilib olishning oldini olish uchun. Tuzoq: kod nomlaridagi chalkashlik (`401` nomi \"Unauthorized\" bo'lsa ham u autentifikatsiyaga tegishli) va \"kirgan foydalanuvchi = ruxsat berilgan foydalanuvchi\" degan xato taxmin.",
+            "en": "**Authentication** answers *who are you?*; **authorization** answers *are you allowed to do this?* HTTP separates the two with distinct codes. `401 Unauthorized` actually means \"not authenticated\": the server does not know who you are, or the credentials presented are invalid — the right response is to log in or send a valid token. `403 Forbidden` means \"I know who you are, and you do not have the right to do this\" — logging in again changes nothing, because the problem is permission. The order follows the same logic: authenticate first, authorize second; checking the permissions of an unknown user is meaningless. A practical nuance: sometimes `404` is returned deliberately instead of `403` so that the existence of another user's resource is not revealed. The trap is the naming itself (`401` is called \"Unauthorized\" yet concerns authentication) and the bad assumption that \"logged in\" equals \"allowed\"."
+          }
+        },
+        {
+          "prompt": { "uz": "CSRF hujumi nima uchun foydalanuvchi tizimga kirgan (login qilgan) bo'lishini talab qiladi? Tushuntiring.", "en": "Why does a CSRF attack require the victim to already be logged in? Explain." }, "hint": { "uz": "Hujumkor qaysi narsadan (sessiya cookie) foydalanishini eslang.", "en": "Recall what the attacker relies on (the session cookie)." },
+          "solution": {
+            "uz": "Chunki CSRF hujumchiga hech qanday sir bermaydi — u shunchaki brauzerning bir odatidan foydalanadi: brauzer ma'lum domenga so'rov yuborilganda, so'rovni kim boshlaganidan qat'i nazar, o'sha domenning cookie'larini **avtomatik** biriktiradi. Hujumchining sahifasidagi yashirin forma yoki rasm `bank.uz/transfer` ga so'rov yuborsa, brauzer qurbonning sessiya cookie'sini ham qo'shadi va server so'rovni haqiqiy foydalanuvchidan kelgan deb qabul qiladi. Agar qurbon kirmagan bo'lsa, biriktiriladigan sessiya yo'q va server so'rovni `401` bilan rad etadi — demak hujumning butun kuchi mavjud sessiyaga tayanadi. Shuni ham ko'ring: hujumchi javobni **o'qiy olmaydi** (buni same-origin policy to'sadi), u faqat *harakat bajartira oladi* — shuning uchun CSRF o'zgartiruvchi amallarga qarshi xavf. Himoya shu odatni buzadi: sessiya cookie'siga `SameSite=Lax` yoki `Strict` qo'yish va o'zgartiruvchi so'rovlarda cookie'dan kelmaydigan anti-CSRF token talab qilish. Tuzoq: `POST` ishlatish o'zi himoya deb o'ylash — forma avtomatik yuborilishi mumkin.",
+            "en": "Because CSRF hands the attacker no secret — it exploits one browser habit: when a request goes to a given domain, the browser **automatically** attaches that domain's cookies, regardless of who initiated the request. If a hidden form or image on the attacker's page fires a request at `bank.uz/transfer`, the browser adds the victim's session cookie and the server accepts the request as genuinely the user's. If the victim is not logged in, there is no session to attach and the server rejects the request with `401` — so the whole attack rests on an existing session. Note also that the attacker **cannot read** the response (the same-origin policy blocks that); they can only *cause an action* — which is why CSRF threatens state-changing operations. The defence breaks that habit: set `SameSite=Lax` or `Strict` on the session cookie, and require an anti-CSRF token that does not travel in a cookie on state-changing requests. The trap: believing that using `POST` is itself a defence — a form can be submitted automatically."
+          }
+        },
+        {
+          "prompt": { "uz": "O'zingiz ishlatadigan bitta xizmatda (email, bank ilovasi va h.k.) MFA yoqilganmi, tekshiring va u qaysi faktor turini (bilim/egalik/biometrik) ishlatishini yozing.", "en": "Check whether MFA is enabled on a service you personally use (email, banking app, etc.) and note which factor type (knowledge/possession/biometric) it relies on." },
+          "solution": {
+            "uz": "Bu amaliy mashq, lekin uning o'quv maqsadi aniq: omillarni **turi** bo'yicha ajratishni o'rganish. Uch tur bor — *bilim* (parol, PIN, \"xavfsizlik savoli\"), *egalik* (telefondagi TOTP ilovasi, SMS kod, apparat kaliti) va *biometrika* (barmoq izi, yuz). Haqiqiy ko'p omilli autentifikatsiya **turli** turdagi ikki omilni talab qiladi; parol + xavfsizlik savoli MFA emas, chunki ikkalasi ham bilim. Tekshiruvingizda deyarli har doim quyidagilardan birini ko'rasiz: SMS kod (egalik, lekin eng zaifi — SIM-swap va yo'naltirish xavfi bor), TOTP ilovasi (egalik, ancha kuchli, chunki kod qurilmadan chiqmaydi), yoki passkey/WebAuthn (egalik + qurilma biometrikasi, eng kuchli, chunki kalit domenga bog'langani uchun fishing sahifasi undan foydalana olmaydi). Xulosa sifatida yozib qo'ying: qaysi omil, qaysi tur, va uni yo'qotsangiz qanday tiklaysiz. Tuzoq: tiklash yo'li (masalan, faqat email orqali) asosiy omildan zaifroq bo'lsa, MFA amalda o'sha zaif yo'l darajasida himoya qiladi.",
+            "en": "This is a practical exercise, but its learning goal is precise: sorting factors by **type**. There are three — *knowledge* (password, PIN, \"security question\"), *possession* (a TOTP app on your phone, an SMS code, a hardware key) and *inherence/biometrics* (fingerprint, face). Genuine multi-factor authentication requires two factors of **different** types; password plus security question is not MFA, because both are knowledge. In your check you will almost always find one of: an SMS code (possession, but the weakest — SIM swap and interception), a TOTP app (possession, considerably stronger because the code never leaves the device), or a passkey/WebAuthn credential (possession plus device biometrics, the strongest, because the key is bound to the domain so a phishing page cannot use it). Write down the conclusion: which factor, which type, and how you would recover if you lost it. The trap: if the recovery path (email only, say) is weaker than the primary factor, your MFA effectively protects you only as well as that weak path."
+          }
+        }
       ],
       "quiz": [
         {
@@ -747,9 +837,27 @@
         { "term": { "uz": "Tahdidlarni modellashtirish (Threat modeling)", "en": "Threat modeling" }, "definition": { "uz": "Kod yozilmasdan oldin tizimga qarshi qanday hujumlar mumkinligini tahlil qilish jarayoni.", "en": "The process of analyzing what attacks a system might face before any code is written." } }
       ],
       "exercises": [
-        { "prompt": { "uz": "Nega mijoz tomonidagi (frontend) tekshiruv yetarli emas va server tomonidagi tekshiruv har doim shart? Misol bilan tushuntiring.", "en": "Why isn't client-side (frontend) validation enough, and why is server-side validation always required? Explain with an example." } },
-        { "prompt": { "uz": "\"Fail closed\" va \"fail open\" tushunchalari orasidagi farqni, avtorizatsiya tekshiruvi misolida tushuntiring.", "en": "Explain the difference between \"fail closed\" and \"fail open\" using an authorization check as an example." }, "hint": { "uz": "Xato yuz berganda tizim qaysi tomonga \"yiqilishi\" xavfsizroq ekanini o'ylab ko'ring.", "en": "Think about which direction is safer for a system to \"fail\" toward when an error occurs." } },
-        { "prompt": { "uz": "Nega tajribali dasturchi ham o'zining shifrlash algoritmini ixtiro qilishga urinmasligi kerak? Sababini yozing.", "en": "Why shouldn't even an experienced developer try to invent their own encryption algorithm? Write down the reasoning." } }
+        {
+          "prompt": { "uz": "Nega mijoz tomonidagi (frontend) tekshiruv yetarli emas va server tomonidagi tekshiruv har doim shart? Misol bilan tushuntiring.", "en": "Why isn't client-side (frontend) validation enough, and why is server-side validation always required? Explain with an example." },
+          "solution": {
+            "uz": "Chunki frontend kodi foydalanuvchi qurilmasida ishlaydi va shuning uchun butunlay uning nazoratida: brauzer konsolidan `disabled` atributini olib tashlash, JS tekshiruvini chetlab o'tish yoki umuman brauzersiz `curl` bilan to'g'ridan-to'g'ri HTTP so'rov yuborish mumkin. Aniq misol: ro'yxatdan o'tish formasida `maxlength=\"20\"` va `type=\"email\"` bo'lsa ham, `curl -d \"email=<script>...&role=admin\" ...` so'rovi serverga xohlagan qiymatni yetkazadi. Demak klient tekshiruvi — bu **foydalanuvchi qulayligi** (tez xato ko'rsatish, ortiqcha so'rovni kamaytirish), xavfsizlik chegarasi emas. Xavfsizlik chegarasi ishonchsiz kirish tarmoq orqali serverga kirgan joyda turadi va server har bir maydonni o'zi tekshirishi kerak: tur, uzunlik, diapazon, ruxsat etilgan qiymatlar ro'yxati va — eng muhimi — `role` kabi mijoz umuman yubormasligi kerak bo'lgan maydonlarni ataylab tashlab yuborish. Tuzoq: klient tekshiruvini serverda takrorlashni \"kod dublikati\" deb hisoblab olib tashlash; bu ikki tekshiruv turli maqsadga xizmat qiladi.",
+            "en": "Because frontend code runs on the user's device and is therefore entirely under their control: they can strip a `disabled` attribute from the console, step past a JS check, or skip the browser altogether and send the HTTP request directly with `curl`. Concretely: however carefully a signup form declares `maxlength=\"20\"` and `type=\"email\"`, a request like `curl -d \"email=<script>...&role=admin\" ...` delivers whatever values the attacker likes. So client-side validation is **user convenience** — fast feedback, fewer pointless round trips — not a security boundary. The security boundary sits where untrusted input arrives at the server over the network, and the server must validate every field itself: type, length, range, allowed-value list, and above all deliberately discard fields such as `role` that a client should never be able to set. The trap: removing the server-side check as \"duplicated code\" — the two checks serve different purposes."
+          }
+        },
+        {
+          "prompt": { "uz": "\"Fail closed\" va \"fail open\" tushunchalari orasidagi farqni, avtorizatsiya tekshiruvi misolida tushuntiring.", "en": "Explain the difference between \"fail closed\" and \"fail open\" using an authorization check as an example." }, "hint": { "uz": "Xato yuz berganda tizim qaysi tomonga \"yiqilishi\" xavfsizroq ekanini o'ylab ko'ring.", "en": "Think about which direction is safer for a system to \"fail\" toward when an error occurs." },
+          "solution": {
+            "uz": "**Fail closed (xavfsiz yiqilish)** — xato yoki noaniqlik yuz berganda tizim *rad etish* tomoniga yiqiladi; **fail open** — u *ruxsat berish* tomoniga yiqiladi. Avtorizatsiya misolida buni kodning tuzilishi hal qiladi. Noto'g'ri variant: `try { allowed = policyService.check(user, res) } catch (e) { allowed = true }` yoki `if (user.role === 'banned') return deny(); return allow();` — bu yerda rol xizmatidan kelmasa yoki kutilmagan qiymat bo'lsa, natija ruxsat bo'lib qoladi. To'g'ri variant: `allowed` ni boshidan `false` qilib e'lon qilish, faqat tekshiruv muvaffaqiyatli o'tgandagina `true` qilish, va istisno yuz berganda `deny()` qaytarish — ya'ni **deny by default** va ruxsatni faqat ma'lum, aniq holatlar ro'yxati beradi. Muhim savdo-sotiq: fail closed ba'zan mavjudlikka zarar beradi — avtorizatsiya xizmati ishlamay qolsa, haqiqiy foydalanuvchilar ham kira olmaydi. Bu ongli tanlov: pul o'tkazish uchun to'g'ri tanlov — to'xtatish; statik sahifani ko'rsatish uchun esa ba'zida kengroq javob maqbul. Tuzoq: `catch` blokini bo'sh qoldirish — bu jimgina fail open demakdir.",
+            "en": "**Failing closed** means that on an error or an unclear state the system falls toward *denying*; **failing open** means it falls toward *allowing*. In an authorization check this is decided by the shape of the code. The wrong version: `try { allowed = policyService.check(user, res) } catch (e) { allowed = true }`, or `if (user.role === 'banned') return deny(); return allow();` — if the role service is unreachable or returns something unexpected, the outcome is access granted. The right version declares `allowed` as `false` up front, sets it to `true` only when the check has positively succeeded, and returns `deny()` from the exception handler — that is **deny by default**, with permission granted only by an explicit, enumerated list of cases. The important trade-off: failing closed sometimes costs availability — if the authorization service is down, legitimate users are locked out too. That is a deliberate choice: for a money transfer, stopping is right; for serving a static page a more permissive fallback is sometimes acceptable. The trap: an empty `catch` block, which is failing open silently."
+          }
+        },
+        {
+          "prompt": { "uz": "Nega tajribali dasturchi ham o'zining shifrlash algoritmini ixtiro qilishga urinmasligi kerak? Sababini yozing.", "en": "Why shouldn't even an experienced developer try to invent their own encryption algorithm? Write down the reasoning." },
+          "solution": {
+            "uz": "Chunki kriptografiyada \"ishlayapti\" degani \"xavfsiz\" degani emas. O'zingiz yozgan shifr matnni o'qib bo'lmaydigan holga keltirishi mumkin, lekin xavfsizlik uni *sindirishning iloji yo'qligi* bilan o'lchanadi, bu esa faqat ko'p yillik ochiq tahlil bilan aniqlanadi: AES va boshqa standartlar ochiq tanlovlarda o'nlab kriptoanalitiklar tomonidan hujum qilingan va omon qolgan. Shaxsiy algoritm hech qachon bunday sinovdan o'tmagan, shuning uchun undagi zaiflik yo'q emas — u shunchaki hali topilmagan. Ikkinchi sabab: hatto to'g'ri algoritm ham **noto'g'ri qo'llanishi** mumkin — ECB rejimi, qayta ishlatilgan IV, integrity'siz shifrlash, taqqoslashda `==`, `random()` dan kalit yasash. Xatolarning aksariyati primitivda emas, aynan shu yig'ish bosqichida. Shu sababli to'g'ri qoida ikki qavatli: (1) o'z primitivingizni yozmang; (2) tayyor primitivlarni ham o'zingiz yig'mang — `libsodium` yoki tilingizning yuqori darajali AEAD API'sidan foydalaning, ular rejim, IV va autentifikatsiya tegini siz uchun to'g'ri tanlaydi. Tuzoq: \"algoritmni sir tutsak kuchliroq bo'ladi\" — Kerckhoffs tamoyili aynan buning aksini aytadi: tizim faqat kalit sir bo'lganda xavfsiz bo'lishi kerak.",
+            "en": "Because in cryptography \"it works\" is not \"it is secure\". A cipher you wrote yourself may well render text unreadable, but security is measured by the *infeasibility of breaking it*, and that can only be established by years of open analysis: AES and the other standards were attacked by dozens of cryptanalysts in public competitions and survived. A homemade algorithm has never faced that, so it is not that it lacks a weakness — the weakness simply has not been found yet. A second reason: even a correct algorithm can be **used incorrectly** — ECB mode, a reused IV, encryption without integrity, `==` for comparing secrets, deriving a key from `random()`. Most real failures happen at that assembly stage rather than in the primitive. So the rule has two layers: (1) do not write your own primitive; (2) do not assemble vetted primitives yourself either — use `libsodium` or your language's high-level AEAD API, which choose the mode, the IV and the authentication tag correctly for you. The trap: \"keeping the algorithm secret makes it stronger\" — Kerckhoffs's principle says the opposite, that a system must be secure when only the key is secret."
+          }
+        }
       ],
       "quiz": [
         {
@@ -795,6 +903,905 @@
           ],
           "correct": 1,
           "explanation": { "uz": "Keng qo'llaniladigan, ochiq va ko'p yillik tekshiruvdan o'tgan algoritmlar hujumlarga chidamli ekani isbotlangan; shaxsiy \"maxfiy\" algoritmlarda esa bunday sinovdan o'tish imkoni bo'lmagan.", "en": "Widely used, open algorithms that have survived years of scrutiny are proven resistant to attack; homemade \"secret\" algorithms have never had that chance." }
+        }
+      ]
+    },
+    {
+      "id": "security-08-authentication",
+      "title": {
+        "uz": "Autentifikatsiya: parollar, xeshlash va ko'p omillilik",
+        "en": "Authentication: Passwords, Hashing and Multi-Factor"
+      },
+      "summary": {
+        "uz": "Identifikatsiya, autentifikatsiya va avtorizatsiya farqi; parolni to'g'ri saqlash (salt, pepper, ish omili, argon2id); doimiy vaqtli taqqoslash va vaqt bo'yicha yon kanallar; akkaunt oshkorligi, rate limiting, MFA (TOTP, passkey) va parolni tiklash oqimining klassik zaifliklari.",
+        "en": "Identity, authentication and authorization; storing passwords correctly (salt, pepper, work factor, argon2id); constant-time comparison and timing side channels; account enumeration, rate limiting, MFA (TOTP, passkeys) and the classic weaknesses of password-reset flows."
+      },
+      "blocks": [
+        {
+          "type": "p",
+          "text": {
+            "uz": "Autentifikatsiya — ko'pchilik ilovada birinchi bo'lib yoziladigan va eng oxirida to'g'ri qilinadigan qism. Uning ustida turgan savol juda oddiy ko'rinadi: *bu foydalanuvchi o'zi aytgan odammi?* Lekin javobni to'g'ri berish uchun kamida beshta alohida qaror kerak: parolni qanday saqlash, taqqoslashni qanday qilish, xato xabarida nima aytish, urinishlarni qanday cheklash va ikkinchi omilni qayerdan olish. Bu darsda har bir qarorni mexanizm darajasida ko'rib chiqamiz va har birida \"aniq ko'rinadigan, lekin noto'g'ri\" yechimni ham nomlab o'tamiz.",
+            "en": "Authentication is the part of most applications that gets written first and made correct last. The question behind it looks simple: *is this user who they claim to be?* But answering it properly takes at least five separate decisions: how to store the password, how to compare it, what to say in the error message, how to limit attempts, and where the second factor comes from. In this lesson we work through each decision at the mechanism level, and in each case also name the answer that looks obvious but is wrong."
+          }
+        },
+        {
+          "type": "h3",
+          "text": {
+            "uz": "Uchta tushuncha: identifikatsiya, autentifikatsiya, avtorizatsiya",
+            "en": "Three concepts: identification, authentication, authorization"
+          }
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "Bu uchta so'z ko'pincha chalkashtiriladi, holbuki ular ketma-ket keladigan uch bosqich. **Identifikatsiya (identification)** — foydalanuvchi o'zi kimligini *e'lon qiladi* (login, email, foydalanuvchi ID). Bu hali hech qanday isbot emas. **Autentifikatsiya (authentication)** — o'sha da'voni *isbotlash*: parol, TOTP kodi, passkey imzosi. **Avtorizatsiya (authorization)** — isbotlangan shaxsga aniq bir amal uchun ruxsat borligini tekshirish. Tartib qat'iy: isbotlanmagan da'voga huquq berish mantiqsiz, huquqsiz isbot esa foydasiz.",
+            "en": "These three words are often blurred together, yet they are three sequential stages. **Identification** is the user *claiming* an identity (a login, an email, a user id) — no proof yet. **Authentication** is *proving* that claim: a password, a TOTP code, a passkey signature. **Authorization** is checking whether the proven identity is permitted to perform a specific action. The order is strict: granting rights on an unproven claim is meaningless, and proof without rights accomplishes nothing."
+          }
+        },
+        {
+          "type": "table",
+          "headers": {
+            "uz": ["Bosqich", "Savol", "Tipik mexanizm", "Xato holidagi HTTP kodi"],
+            "en": ["Stage", "Question", "Typical mechanism", "HTTP code on failure"]
+          },
+          "rows": [
+            {
+              "uz": ["Identifikatsiya", "Sen kim deb da'vo qilyapsan?", "email, username, user ID", "—"],
+              "en": ["Identification", "Who do you claim to be?", "email, username, user id", "—"]
+            },
+            {
+              "uz": ["Autentifikatsiya", "Buni isbotlay olasanmi?", "parol, TOTP, passkey, sertifikat", "401"],
+              "en": ["Authentication", "Can you prove it?", "password, TOTP, passkey, certificate", "401"]
+            },
+            {
+              "uz": ["Avtorizatsiya", "Senga bunga ruxsat bormi?", "rol, egalik tekshiruvi, policy", "403"],
+              "en": ["Authorization", "Are you allowed to do this?", "role, ownership check, policy", "403"]
+            },
+            {
+              "uz": ["Audit", "Kim, qachon, nima qildi?", "strukturali log", "—"],
+              "en": ["Audit", "Who did what, when?", "structured log", "—"]
+            }
+          ]
+        },
+        {
+          "type": "h3",
+          "text": { "uz": "Parolni saqlash: nima qilib bo'lmaydi", "en": "Storing passwords: what you must not do" }
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "Parol saqlash bo'yicha to'rtta keng tarqalgan yondashuv bor va ulardan uchtasi noto'g'ri. **Ochiq matnda saqlash** — baza sizib chiqsa barcha akkauntlar darhol yo'qoladi va, undan ham yomoni, odamlar parolni qayta ishlatgani uchun boshqa xizmatlardagi akkauntlari ham yo'qoladi. **Shifrlab saqlash** — vasvasali, lekin noto'g'ri: shifrlash *qaytariladigan* amal, demak kalit qayerdadir turadi va u ham baza bilan birga (ko'pincha o'sha serverda) sizib chiqadi; qolaversa, sizga parolni qaytarib olish hech qachon kerak emas. **Tez xesh bilan saqlash** (`md5`, `sha1`, `sha256`) — allaqachon yaxshiroq, lekin hujumchi sekundiga juda ko'p nomzodni sinab ko'ra olgani uchun zaif parollar tezda tiklanadi. Yagona to'g'ri yondashuv — **parol xeshlash funksiyasi** (`argon2id`, `scrypt`, `bcrypt`): ataylab sekin, ataylab xotira talab qiladigan va ichida salt bo'lgan funksiya.",
+            "en": "There are four common approaches to storing passwords, and three of them are wrong. **Plaintext** means that a database leak loses every account immediately and, worse, loses the users' accounts on other services too, because people reuse passwords. **Encrypted** is tempting but wrong: encryption is a *reversible* operation, so a key exists somewhere and tends to leak alongside the database (often from the same server); besides, you never need the password back. **A fast hash** (`md5`, `sha1`, `sha256`) is already better, but an attacker can test an enormous number of candidates per second, so weak passwords fall quickly. The only correct approach is a **password hashing function** (`argon2id`, `scrypt`, `bcrypt`): deliberately slow, deliberately memory-hungry, and salted internally."
+          }
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "code": "# WRONG --- four ways to lose every account at once\nuser.password = form[\"password\"]                          # plaintext\nuser.password = aes_encrypt(form[\"password\"], KEY)        # reversible; the key leaks too\nuser.password = hashlib.md5(form[\"password\"].encode()).hexdigest()   # broken + fast\nuser.password = hashlib.sha256(form[\"password\"].encode()).hexdigest()# strong hash, wrong job\n\n# RIGHT --- a password hashing function with a tuned work factor\nfrom argon2 import PasswordHasher          # argon2-cffi\n\nph = PasswordHasher(time_cost=3, memory_cost=64 * 1024, parallelism=4)\n\ndef register(password: str) -> str:\n    # The returned string already embeds algorithm, parameters and a random salt:\n    # $argon2id$v=19$m=65536,t=3,p=4$<base64 salt>$<base64 hash>\n    return ph.hash(password)\n\ndef login(stored: str, password: str) -> bool:\n    try:\n        ph.verify(stored, password)        # constant-time comparison inside\n    except Exception:\n        return False                       # fail closed: any error means \"no\"\n    if ph.check_needs_rehash(stored):      # parameters were raised since signup\n        save_new_hash(ph.hash(password))\n    return True"
+        },
+        {
+          "type": "callout",
+          "variant": "warning",
+          "title": {
+            "uz": "\"Biz parolni shifrlaymiz\" — ogohlantiruvchi belgi",
+            "en": "\"We encrypt passwords\" is a warning sign"
+          },
+          "text": {
+            "uz": "Agar xizmat parolingizni unutganingizda uni **email orqali qaytarib yubora olsa**, demak u parolni ochiq matnda yoki qaytariladigan shifrda saqlaydi. To'g'ri qurilgan tizim parolni qaytarib bera olmaydi — u faqat yangisini o'rnatish uchun havola yubora oladi. Bu foydalanuvchi sifatida ham, arxitektor sifatida ham eslab qolishga arziydigan test.",
+            "en": "If a service can **email you your password back** when you forget it, it is storing that password in plaintext or under reversible encryption. A correctly built system cannot give the password back — it can only send a link to set a new one. That is a test worth remembering both as a user and as an architect."
+          }
+        },
+        { "type": "h3", "text": { "uz": "Salt: nima uchun va qanday", "en": "Salt: why and how" } },
+        {
+          "type": "p",
+          "text": {
+            "uz": "**Salt** — har bir parol uchun alohida yaratiladigan tasodifiy qiymat, u xeshlashdan oldin parolga qo'shiladi va xesh bilan birga **ochiq saqlanadi**. Salt sirni yashirmaydi — uning vazifasi boshqa: u *oldindan hisoblangan* hujumlarni butunlay yo'q qiladi. Saltsiz xeshda bir xil parolga ega barcha foydalanuvchilar bir xil qiymat oladi, shuning uchun hujumchi bitta mashhur parolni bir marta xeshlab, butun baza bo'ylab qidirib chiqa oladi; bundan tashqari oldindan tayyorlangan jadvallar (rainbow table) ishlatiladi. Har bir qatorga noyob salt qo'shilsa, hujumchi har bir foydalanuvchini **alohida** hujum qilishga majbur bo'ladi va tayyor jadvallar foydasiz bo'lib qoladi.",
+            "en": "A **salt** is a random value generated separately for every password, mixed into the password before hashing and stored **in the clear** alongside the hash. A salt hides no secret — its job is different: it eliminates *precomputed* attacks entirely. Without a salt, every user with the same password gets the same stored value, so an attacker can hash one popular password once and sweep the whole database for matches; precomputed tables (rainbow tables) work the same way. Give each row a unique salt and the attacker is forced to attack every user **separately**, and precomputed tables become worthless."
+          }
+        },
+        {
+          "type": "ul",
+          "items": [
+            {
+              "uz": "Salt **kriptografik tasodifiy generator** bilan yaratiladi (`secrets`, `crypto/rand`), oddiy `random()` bilan emas.",
+              "en": "A salt is generated with a **cryptographic random generator** (`secrets`, `crypto/rand`), never with plain `random()`."
+            },
+            {
+              "uz": "Salt **noyob** bo'lishi kerak — har bir foydalanuvchi uchun yangi, 16 bayt yetarli.",
+              "en": "A salt must be **unique** — a fresh one per user; 16 bytes is plenty."
+            },
+            {
+              "uz": "Salt **sir emas**: u xesh bilan bir qatorda saqlanadi va bu normal holat.",
+              "en": "A salt is **not a secret**: it is stored in the same row as the hash, and that is normal."
+            },
+            {
+              "uz": "`bcrypt`, `scrypt` va `argon2id` saltni o'zlari yaratadi va natija satri ichiga joylaydi — qo'lda qo'shish shart emas.",
+              "en": "`bcrypt`, `scrypt` and `argon2id` generate the salt themselves and embed it in the output string — you do not add one by hand."
+            },
+            {
+              "uz": "Foydalanuvchi nomi yoki ID ni salt sifatida ishlatish — xato: ular noyob bo'lsa-da, oldindan ma'lum va o'zgarishi mumkin.",
+              "en": "Using the username or id as the salt is a mistake: unique though they are, they are known in advance and can change."
+            }
+          ]
+        },
+        {
+          "type": "diagram",
+          "caption": {
+            "uz": "Ro'yxatdan o'tish va kirishda parol yo'li. Bazada hech qachon parolning o'zi yotmaydi — faqat algoritm, parametrlar, salt va xesh birlashtirilgan satr.",
+            "en": "The path a password takes at signup and at login. The database never holds the password itself — only one string combining algorithm, parameters, salt and hash."
+          },
+          "svg": {
+            "uz": "<svg viewBox=\"0 0 700 260\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Password storage pipeline\"><defs><marker id=\"sec08-arrow\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\"><path d=\"M0,0 L10,5 L0,10 z\" style=\"fill:var(--text-dim)\"/></marker></defs><text x=\"12\" y=\"20\" font-size=\"13\" style=\"fill:var(--text-dim)\">1. Ro'yxatdan o'tish / signup</text><rect x=\"12\" y=\"32\" width=\"120\" height=\"40\" rx=\"6\" stroke-width=\"1.5\" style=\"fill:var(--bg-elevated);stroke:var(--border)\"/><text x=\"72\" y=\"57\" font-size=\"12\" text-anchor=\"middle\" style=\"fill:var(--text)\">password</text><line x1=\"132\" y1=\"52\" x2=\"186\" y2=\"52\" stroke-width=\"1.5\" marker-end=\"url(#sec08-arrow)\" style=\"stroke:var(--text-dim)\"/><rect x=\"188\" y=\"22\" width=\"150\" height=\"60\" rx=\"6\" stroke-width=\"1.5\" style=\"fill:var(--accent-soft);stroke:var(--accent)\"/><text x=\"263\" y=\"44\" font-size=\"12\" text-anchor=\"middle\" style=\"fill:var(--text)\">argon2id</text><text x=\"263\" y=\"62\" font-size=\"11\" text-anchor=\"middle\" style=\"fill:var(--text-dim)\">+ random salt</text><line x1=\"338\" y1=\"52\" x2=\"392\" y2=\"52\" stroke-width=\"1.5\" marker-end=\"url(#sec08-arrow)\" style=\"stroke:var(--text-dim)\"/><rect x=\"394\" y=\"22\" width=\"292\" height=\"60\" rx=\"6\" stroke-width=\"1.5\" style=\"fill:var(--bg-elevated);stroke:var(--border)\"/><text x=\"540\" y=\"44\" font-size=\"11\" text-anchor=\"middle\" style=\"fill:var(--text)\">$argon2id$v=19$m=65536,t=3,p=4$</text><text x=\"540\" y=\"62\" font-size=\"11\" text-anchor=\"middle\" style=\"fill:var(--text-dim)\">salt$hash &#8594; users.password_hash</text><text x=\"12\" y=\"130\" font-size=\"13\" style=\"fill:var(--text-dim)\">2. Kirish / login</text><rect x=\"12\" y=\"142\" width=\"120\" height=\"40\" rx=\"6\" stroke-width=\"1.5\" style=\"fill:var(--bg-elevated);stroke:var(--border)\"/><text x=\"72\" y=\"167\" font-size=\"12\" text-anchor=\"middle\" style=\"fill:var(--text)\">password</text><line x1=\"132\" y1=\"162\" x2=\"186\" y2=\"162\" stroke-width=\"1.5\" marker-end=\"url(#sec08-arrow)\" style=\"stroke:var(--text-dim)\"/><rect x=\"188\" y=\"132\" width=\"150\" height=\"60\" rx=\"6\" stroke-width=\"1.5\" style=\"fill:var(--accent-soft);stroke:var(--accent)\"/><text x=\"263\" y=\"154\" font-size=\"12\" text-anchor=\"middle\" style=\"fill:var(--text)\">argon2id</text><text x=\"263\" y=\"172\" font-size=\"11\" text-anchor=\"middle\" style=\"fill:var(--text-dim)\">salt from stored row</text><line x1=\"338\" y1=\"162\" x2=\"392\" y2=\"162\" stroke-width=\"1.5\" marker-end=\"url(#sec08-arrow)\" style=\"stroke:var(--text-dim)\"/><rect x=\"394\" y=\"132\" width=\"292\" height=\"60\" rx=\"6\" stroke-width=\"1.5\" style=\"fill:var(--bg-elevated);stroke:var(--border)\"/><text x=\"540\" y=\"156\" font-size=\"12\" text-anchor=\"middle\" style=\"fill:var(--text)\">constant-time compare</text><text x=\"540\" y=\"174\" font-size=\"11\" text-anchor=\"middle\" style=\"fill:var(--text-dim)\">equal &#8594; session; else 401</text><rect x=\"12\" y=\"210\" width=\"674\" height=\"38\" rx=\"6\" stroke-width=\"1.5\" stroke-dasharray=\"4 3\" style=\"fill:none;stroke:var(--danger)\"/><text x=\"349\" y=\"234\" font-size=\"12\" text-anchor=\"middle\" style=\"fill:var(--danger)\">The plaintext password exists only in memory, for the duration of one request &#8212; never logged, never stored.</text></svg>",
+            "en": "<svg viewBox=\"0 0 700 260\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Password storage pipeline\"><defs><marker id=\"sec08-arrow-en\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\"><path d=\"M0,0 L10,5 L0,10 z\" style=\"fill:var(--text-dim)\"/></marker></defs><text x=\"12\" y=\"20\" font-size=\"13\" style=\"fill:var(--text-dim)\">1. Signup</text><rect x=\"12\" y=\"32\" width=\"120\" height=\"40\" rx=\"6\" stroke-width=\"1.5\" style=\"fill:var(--bg-elevated);stroke:var(--border)\"/><text x=\"72\" y=\"57\" font-size=\"12\" text-anchor=\"middle\" style=\"fill:var(--text)\">password</text><line x1=\"132\" y1=\"52\" x2=\"186\" y2=\"52\" stroke-width=\"1.5\" marker-end=\"url(#sec08-arrow-en)\" style=\"stroke:var(--text-dim)\"/><rect x=\"188\" y=\"22\" width=\"150\" height=\"60\" rx=\"6\" stroke-width=\"1.5\" style=\"fill:var(--accent-soft);stroke:var(--accent)\"/><text x=\"263\" y=\"44\" font-size=\"12\" text-anchor=\"middle\" style=\"fill:var(--text)\">argon2id</text><text x=\"263\" y=\"62\" font-size=\"11\" text-anchor=\"middle\" style=\"fill:var(--text-dim)\">+ random salt</text><line x1=\"338\" y1=\"52\" x2=\"392\" y2=\"52\" stroke-width=\"1.5\" marker-end=\"url(#sec08-arrow-en)\" style=\"stroke:var(--text-dim)\"/><rect x=\"394\" y=\"22\" width=\"292\" height=\"60\" rx=\"6\" stroke-width=\"1.5\" style=\"fill:var(--bg-elevated);stroke:var(--border)\"/><text x=\"540\" y=\"44\" font-size=\"11\" text-anchor=\"middle\" style=\"fill:var(--text)\">$argon2id$v=19$m=65536,t=3,p=4$</text><text x=\"540\" y=\"62\" font-size=\"11\" text-anchor=\"middle\" style=\"fill:var(--text-dim)\">salt$hash &#8594; users.password_hash</text><text x=\"12\" y=\"130\" font-size=\"13\" style=\"fill:var(--text-dim)\">2. Login</text><rect x=\"12\" y=\"142\" width=\"120\" height=\"40\" rx=\"6\" stroke-width=\"1.5\" style=\"fill:var(--bg-elevated);stroke:var(--border)\"/><text x=\"72\" y=\"167\" font-size=\"12\" text-anchor=\"middle\" style=\"fill:var(--text)\">password</text><line x1=\"132\" y1=\"162\" x2=\"186\" y2=\"162\" stroke-width=\"1.5\" marker-end=\"url(#sec08-arrow-en)\" style=\"stroke:var(--text-dim)\"/><rect x=\"188\" y=\"132\" width=\"150\" height=\"60\" rx=\"6\" stroke-width=\"1.5\" style=\"fill:var(--accent-soft);stroke:var(--accent)\"/><text x=\"263\" y=\"154\" font-size=\"12\" text-anchor=\"middle\" style=\"fill:var(--text)\">argon2id</text><text x=\"263\" y=\"172\" font-size=\"11\" text-anchor=\"middle\" style=\"fill:var(--text-dim)\">salt from stored row</text><line x1=\"338\" y1=\"162\" x2=\"392\" y2=\"162\" stroke-width=\"1.5\" marker-end=\"url(#sec08-arrow-en)\" style=\"stroke:var(--text-dim)\"/><rect x=\"394\" y=\"132\" width=\"292\" height=\"60\" rx=\"6\" stroke-width=\"1.5\" style=\"fill:var(--bg-elevated);stroke:var(--border)\"/><text x=\"540\" y=\"156\" font-size=\"12\" text-anchor=\"middle\" style=\"fill:var(--text)\">constant-time compare</text><text x=\"540\" y=\"174\" font-size=\"11\" text-anchor=\"middle\" style=\"fill:var(--text-dim)\">equal &#8594; session; else 401</text><rect x=\"12\" y=\"210\" width=\"674\" height=\"38\" rx=\"6\" stroke-width=\"1.5\" stroke-dasharray=\"4 3\" style=\"fill:none;stroke:var(--danger)\"/><text x=\"349\" y=\"234\" font-size=\"12\" text-anchor=\"middle\" style=\"fill:var(--danger)\">The plaintext password exists only in memory, for the duration of one request &#8212; never logged, never stored.</text></svg>"
+          }
+        },
+        {
+          "type": "h3",
+          "text": {
+            "uz": "Pepper: saltga o'xshaydi, lekin boshqa vazifada",
+            "en": "Pepper: looks like a salt, does a different job"
+          }
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "**Pepper** — barcha parollar uchun umumiy bo'lgan maxfiy qiymat; u bazada emas, **ilova konfiguratsiyasida yoki kalit boshqaruv xizmatida** saqlanadi va xeshlashdan oldin (yoki HMAC orqali) parolga aralashtiriladi. Mantiq quyidagicha: agar hujumchi faqat **bazani** o'g'irlasa (masalan, SQL injection yoki zaxira nusxasi orqali), pepper unda yo'q, shuning uchun u hech qanday parolni sinab ko'ra olmaydi. Salt esa buni bermaydi, chunki salt baza bilan birga ketadi. Narxi bor: pepper aylantirilishi (rotation) murakkab, chunki eski xeshlar eski pepper bilan hisoblangan — shuning uchun odatda pepper versiyasi ham saqlanadi. Pepper — *qo'shimcha* qatlam, u sekin xeshni almashtirmaydi.",
+            "en": "A **pepper** is a secret value shared by all passwords; it lives not in the database but in **application configuration or a key management service**, and is mixed into the password before hashing (often via HMAC). The logic: if an attacker steals only the **database** — through SQL injection or a backup, say — the pepper is not in it, so they cannot test a single candidate password. A salt does not give you that, because the salt travels with the database. There is a cost: rotating a pepper is awkward, since old hashes were computed under the old one, so a pepper version is usually stored too. A pepper is an *additional* layer; it does not replace a slow hash."
+          }
+        },
+        {
+          "type": "table",
+          "headers": { "uz": ["", "Salt", "Pepper"], "en": ["", "Salt", "Pepper"] },
+          "rows": [
+            {
+              "uz": ["Sirmi?", "Yo'q — ochiq saqlanadi", "Ha — bazadan tashqarida"],
+              "en": ["Secret?", "No — stored in the clear", "Yes — kept outside the database"]
+            },
+            {
+              "uz": ["Har parol uchun noyobmi?", "Ha", "Yo'q — umumiy"],
+              "en": ["Unique per password?", "Yes", "No — shared"]
+            },
+            {
+              "uz": ["Qayerda saqlanadi?", "Xesh bilan bir qatorda", "Env / KMS / HSM"],
+              "en": ["Stored where?", "In the same row as the hash", "Env / KMS / HSM"]
+            },
+            {
+              "uz": ["Nimadan himoya qiladi?", "Oldindan hisoblangan jadvallar, ommaviy hujum", "Faqat baza sizib chiqishi"],
+              "en": ["Protects against", "Precomputed tables and bulk cracking", "A database-only leak"]
+            },
+            {
+              "uz": ["Majburiymi?", "Ha (kutubxona o'zi qiladi)", "Yo'q — ixtiyoriy qo'shimcha qatlam"],
+              "en": ["Required?", "Yes (the library handles it)", "No — an optional extra layer"]
+            }
+          ]
+        },
+        {
+          "type": "h3",
+          "text": { "uz": "Ish omili (work factor) va uch algoritm", "en": "The work factor and three algorithms" }
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "Parol xeshlash funksiyasining kuchi — sozlanadigan **ish omili**da. Har bir parametr aniq bir hujum turini qimmatlashtirish uchun mavjud. *Vaqt narxi* (iteratsiyalar soni) umumiy hisoblash miqdorini oshiradi va bu hujumchining sekundiga sinovlar sonini to'g'ridan-to'g'ri pasaytiradi. *Xotira narxi* — muhimrog'i: GPU va ASIC qurilmalarida minglab yadro bor, lekin har biriga tegadigan tez xotira kam, shuning uchun har bir hisob 64 MB talab qilsa, parallellik darhol cheklanadi. *Parallellik* parametri esa bitta tekshiruvni bir necha oqimda bajarishga imkon beradi, ya'ni foydalanuvchi kutish vaqtini oshirmasdan umumiy narxni ko'tarish uchun.",
+            "en": "The strength of a password hashing function lies in its tunable **work factor**. Each parameter exists to make one specific class of attack more expensive. *Time cost* (number of iterations) raises the total amount of computation, which directly divides the attacker's guesses per second. *Memory cost* matters more: GPUs and ASICs have thousands of cores but little fast memory per core, so requiring 64 MB per computation immediately caps their parallelism. The *parallelism* parameter lets one verification use several threads, which is how you raise the total cost without raising the user's wait."
+          }
+        },
+        {
+          "type": "table",
+          "headers": {
+            "uz": ["Algoritm", "Sozlanadigan parametrlar", "Xotiraga qattiqmi?", "Qachon tanlanadi"],
+            "en": ["Algorithm", "Tunable parameters", "Memory-hard?", "When to choose it"]
+          },
+          "rows": [
+            {
+              "uz": [
+                "`bcrypt`",
+                "cost (log2 iteratsiya)",
+                "Deyarli yo'q (~4 KB)",
+                "Eski tizim, keng kutubxona qo'llab-quvvatlashi kerak bo'lganda; parol 72 baytdan uzun bo'lsa kesiladi"
+              ],
+              "en": [
+                "`bcrypt`",
+                "cost (log2 iterations)",
+                "Barely (~4 KB)",
+                "Legacy systems or where library support must be universal; note it truncates passwords past 72 bytes"
+              ]
+            },
+            {
+              "uz": ["`scrypt`", "N (CPU/xotira), r (blok), p (parallellik)", "Ha", "argon2 mavjud bo'lmaganda yaxshi tanlov"],
+              "en": [
+                "`scrypt`",
+                "N (CPU/memory), r (block), p (parallelism)",
+                "Yes",
+                "A good choice where argon2 is unavailable"
+              ]
+            },
+            {
+              "uz": [
+                "`argon2id`",
+                "time_cost, memory_cost, parallelism",
+                "Ha, aniq sozlanadi",
+                "Yangi loyihalar uchun standart tavsiya"
+              ],
+              "en": [
+                "`argon2id`",
+                "time_cost, memory_cost, parallelism",
+                "Yes, explicitly tunable",
+                "The default recommendation for new projects"
+              ]
+            },
+            {
+              "uz": [
+                "`PBKDF2`",
+                "iteratsiyalar, PRF (HMAC-SHA256)",
+                "Yo'q",
+                "Faqat sertifikatlangan (FIPS) muhit talab qilganda"
+              ],
+              "en": [
+                "`PBKDF2`",
+                "iterations, PRF (HMAC-SHA256)",
+                "No",
+                "Only where a certified (FIPS) environment requires it"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "callout",
+          "variant": "tip",
+          "title": { "uz": "Parametrni qanday tanlash kerak", "en": "How to choose the parameters" },
+          "text": {
+            "uz": "Aniq raqamlarni yodlab olmang — ular apparat bilan birga o'zgaradi. To'g'ri usul: **maqsadli kechikishni tanlang** (odatda bitta tekshiruv uchun 100–500 ms), so'ng o'z production serveringizda parametrlarni shu qiymatga yetguncha oshiring. Keyin buni bir vaqtda kelishi mumkin bo'lgan login soniga ko'paytiring: agar bitta tekshiruv 64 MB olsa va sizda bir vaqtda 50 ta login bo'lsa, bu 3,2 GB. Ish omili — *xavfsizlik va sig'im* orasidagi savdo-sotiq, va uni bir marta qo'yib unutib bo'lmaydi: kutubxonaning `needs_rehash` funksiyasi keyingi muvaffaqiyatli loginda eski xeshni yangi parametrlar bilan qayta hisoblash imkonini beradi.",
+            "en": "Do not memorize specific numbers — they move with hardware. The correct method: **pick a target latency** (typically 100–500 ms per verification) and raise the parameters on your own production hardware until you hit it. Then multiply by your concurrency: if one verification takes 64 MB and you may have 50 simultaneous logins, that is 3.2 GB. The work factor is a trade-off between *security and capacity*, and it is not set-and-forget: the library's `needs_rehash` lets you recompute an old hash with the new parameters on the user's next successful login."
+          }
+        },
+        {
+          "type": "h3",
+          "text": {
+            "uz": "Doimiy vaqtli taqqoslash va vaqt bo'yicha yon kanallar",
+            "en": "Constant-time comparison and timing side channels"
+          }
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "Odatiy satr taqqoslash (`==`) **birinchi farq topilgan joyda to'xtaydi** — bu tezlik uchun to'g'ri, xavfsizlik uchun esa halokatli. Agar server tokenni shunday taqqoslasa, `a...` bilan boshlanadigan token `z...` bilan boshlanadiganidan bir necha nanosekund uzoqroq ishlanadi. Shu farqni ko'p marta o'lchab, hujumchi tokenni belgima-belgi **tiklab** olishi mumkin — bu *vaqt bo'yicha yon kanal (timing side channel)*. Yechim — **doimiy vaqtli taqqoslash**: ikkala qatorning barcha baytlari har doim ko'rib chiqiladi va natija oxirida qaytariladi. Deyarli har bir tilda tayyor funksiya bor: Python'da `hmac.compare_digest`, Go'da `subtle.ConstantTimeCompare`, Node'da `crypto.timingSafeEqual`.",
+            "en": "Ordinary string comparison (`==`) **stops at the first differing byte** — right for speed, disastrous for security. If a server compares a token that way, a token starting with `a...` takes a few nanoseconds longer to reject than one starting with `z...`. Measured enough times, that difference lets an attacker **reconstruct** the token byte by byte — a *timing side channel*. The fix is a **constant-time comparison**: every byte of both strings is always examined and the verdict is returned at the end. Nearly every language ships one: `hmac.compare_digest` in Python, `subtle.ConstantTimeCompare` in Go, `crypto.timingSafeEqual` in Node."
+          }
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "code": "import hmac, secrets\n\n# WRONG --- leaks how many leading bytes matched\ndef check_api_key(given: str, expected: str) -> bool:\n    return given == expected\n\n# RIGHT --- examines every byte regardless of where the mismatch is\ndef check_api_key(given: str, expected: str) -> bool:\n    return hmac.compare_digest(given.encode(), expected.encode())\n\n# Login: also remove the *other* timing signal --- \"unknown user\" must not\n# be measurably faster than \"known user, wrong password\".\nDUMMY_HASH = ph.hash(secrets.token_hex(32))   # computed once at startup\n\ndef login(email: str, password: str) -> bool:\n    user = db.find_user(email)\n    if user is None:\n        ph.verify_safe(DUMMY_HASH, password)  # burn the same work, ignore result\n        return False                          # identical message, identical cost\n    return ph.verify_safe(user.password_hash, password)"
+        },
+        { "type": "h3", "text": { "uz": "Akkaunt oshkorligi (account enumeration)", "en": "Account enumeration" } },
+        {
+          "type": "p",
+          "text": {
+            "uz": "**Akkaunt oshkorligi** — tizim, bilmagan holda, *bu email ro'yxatdan o'tganmi yoki yo'qmi* degan savolga javob berib qo'yishi. Bu to'g'ridan-to'g'ri kirishga olib bormaydi, lekin hujumchiga qimmatli ro'yxat beradi: endi u faqat mavjud akkauntlarga parol sinash yoki fishing yuborish bilan shug'ullanadi. Oshkorlik uchta kanal orqali sizadi va uchalasini ham yopish kerak: **xabar matni** (\"Bunday foydalanuvchi topilmadi\" va \"Parol noto'g'ri\" — ikki xil javob), **javob vaqti** (mavjud bo'lmagan foydalanuvchi uchun parol xeshlanmaydi, shuning uchun javob sezilarli tez keladi) va **yon oqimlar** (ro'yxatdan o'tish formasi \"bu email band\", parol tiklash \"bunday email yo'q\" deydi).",
+            "en": "**Account enumeration** is the system unintentionally answering the question *is this email registered?* It grants no access by itself, but hands the attacker a valuable list: they can now spend their effort only on accounts that exist, guessing passwords or sending phishing. Enumeration leaks through three channels and all three must be closed: the **message text** (\"no such user\" versus \"wrong password\" are two different answers), the **response time** (for a non-existent user no password hash is computed, so the answer comes back noticeably faster), and **side flows** (the signup form saying \"this email is taken\", or password reset saying \"no such email\")."
+          }
+        },
+        {
+          "type": "ul",
+          "items": [
+            {
+              "uz": "Loginda **bitta umumiy xabar**: \"Email yoki parol noto'g'ri\" — qaysi biri ekani aytilmaydi.",
+              "en": "On login use **one generic message**: \"Email or password is incorrect\" — never which of the two."
+            },
+            {
+              "uz": "Foydalanuvchi topilmasa ham **soxta xesh ustida bir xil ish** bajaring, shunda javob vaqti farq qilmaydi.",
+              "en": "When the user is not found, still **do the same work against a dummy hash**, so response times do not differ."
+            },
+            {
+              "uz": "Parolni tiklashda har doim bir xil javob: \"Agar bunday akkaunt bo'lsa, xat yubordik\" — email yuborilgan-yuborilmaganidan qat'i nazar.",
+              "en": "Password reset always answers identically: \"If such an account exists, we have sent an email\" — regardless of whether one went out."
+            },
+            {
+              "uz": "Ro'yxatdan o'tishda oshkorlikni to'liq yopish qiyin (bir xil email ikki marta bo'lmasligi kerak); amaliy yechim — tasdiqlash xatini email egasiga yuborish va formada natijani ko'rsatmaslik.",
+              "en": "Signup is genuinely hard to make non-enumerable (one email cannot be registered twice); the practical answer is to send a confirmation email to the address and reveal nothing in the form itself."
+            },
+            {
+              "uz": "Savdo-sotiq borligini tan oling: \"Bu email band\" xabari foydalanuvchiga qulay, lekin oshkorlik beradi. Bank uchun yopish, forum uchun ochiq qoldirish oqilona bo'lishi mumkin.",
+              "en": "Acknowledge the trade-off: \"that email is taken\" is genuinely helpful to users but reveals membership. Closing it may be right for a bank and unnecessary for a hobby forum."
+            }
+          ]
+        },
+        {
+          "type": "h3",
+          "text": {
+            "uz": "Urinishlarni cheklash: rate limiting va lockout",
+            "en": "Limiting attempts: rate limiting and lockout"
+          }
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "Sekin xesh hujumchining *sizib chiqqan bazani* sindirish tezligini pasaytiradi; lekin u hali ham sizning login endpointingizga to'g'ridan-to'g'ri urinishlar yuborishi mumkin. Bu yerda ikki xil hujumni ajratish kerak. **Brute force** — bitta akkauntga ko'p parol sinash. **Credential stuffing** — boshqa xizmatdan sizib chiqqan email/parol juftliklarini *ko'p akkauntga bittadan* sinash; bu ancha xavfliroq, chunki har bir akkauntga bir urinish tushadi va akkaunt bo'yicha hisoblagich hech qachon ishga tushmaydi.",
+            "en": "A slow hash lowers the rate at which an attacker can crack a *leaked database*; it does not stop them sending guesses straight at your login endpoint. Two different attacks matter here. **Brute force** is many passwords against one account. **Credential stuffing** is email/password pairs leaked from another service tried *one each against many accounts*; it is the more dangerous of the two, because each account sees a single attempt and a per-account counter never fires."
+          }
+        },
+        {
+          "type": "table",
+          "headers": {
+            "uz": ["Chora", "Nimaga qarshi", "Narxi / kamchiligi"],
+            "en": ["Measure", "Works against", "Cost / downside"]
+          },
+          "rows": [
+            {
+              "uz": [
+                "Akkaunt bo'yicha cheklov (N urinishdan keyin sekinlashtirish)",
+                "Brute force",
+                "Hujumchi ataylab akkauntni bloklashi mumkin — DoS"
+              ],
+              "en": [
+                "Per-account throttling (slow down after N attempts)",
+                "Brute force",
+                "An attacker can lock a victim out deliberately — a DoS"
+              ]
+            },
+            {
+              "uz": [
+                "IP bo'yicha cheklov",
+                "Oddiy skript",
+                "NAT ortidagi haqiqiy foydalanuvchilarga zarar; botnet bunga befarq"
+              ],
+              "en": ["Per-IP throttling", "Naive scripts", "Hurts real users behind NAT; a botnet ignores it"]
+            },
+            {
+              "uz": [
+                "Eksponensial kechikish (1s, 2s, 4s...)",
+                "Brute force",
+                "Bloklashsiz, lekin sabrli hujumchiga qarshi sust"
+              ],
+              "en": [
+                "Exponential backoff (1s, 2s, 4s…)",
+                "Brute force",
+                "Avoids lockout, but weak against a patient attacker"
+              ]
+            },
+            {
+              "uz": [
+                "Global anomaliya kuzatuvi (bir vaqtda ko'p akkauntga bitta urinish)",
+                "Credential stuffing",
+                "Monitoring va tahlil kerak"
+              ],
+              "en": [
+                "Global anomaly detection (one attempt against many accounts at once)",
+                "Credential stuffing",
+                "Requires monitoring and analysis"
+              ]
+            },
+            {
+              "uz": [
+                "Sizib chiqqan parollar ro'yxatiga qarshi tekshirish",
+                "Credential stuffing",
+                "Tashqi xizmat yoki katta ro'yxatni saqlash"
+              ],
+              "en": [
+                "Checking against known-breached password lists",
+                "Credential stuffing",
+                "Needs an external service or storing a large list"
+              ]
+            },
+            {
+              "uz": ["MFA", "Ikkalasi ham", "Foydalanuvchi uchun qo'shimcha qadam; tiklash yo'lini o'ylash kerak"],
+              "en": ["MFA", "Both", "An extra step for the user; the recovery path must be designed"]
+            }
+          ]
+        },
+        {
+          "type": "callout",
+          "variant": "note",
+          "title": {
+            "uz": "Qattiq lockout — ba'zan hujumchining qo'lidagi qurol",
+            "en": "A hard lockout can be the attacker's weapon"
+          },
+          "text": {
+            "uz": "\"5 ta xato urinishdan keyin akkauntni 24 soatga blokla\" qoidasi intuitiv, lekin uni hujumchi **xizmatni rad etish** uchun ishlatadi: u sizning mijozlaringiz email ro'yxatini olib, har biriga 5 tadan noto'g'ri parol yuboradi va butun foydalanuvchi bazasini bloklaydi. Shuning uchun zamonaviy tavsiya — qattiq blok emas, **kechikishni oshirish** (eksponensial backoff), CAPTCHA yoki qo'shimcha omil so'rash, hamda hodisani log qilish. Blok kerak bo'lsa ham, uni o'z-o'zidan ochiladigan va foydalanuvchi email orqali tiklay oladigan qilib qo'ying.",
+            "en": "\"Lock the account for 24 hours after 5 failed attempts\" is intuitive, but an attacker turns it into a **denial of service**: take your customers' email list, send five wrong passwords to each, and the whole user base is locked out. Hence the modern recommendation is not a hard lock but **increasing delay** (exponential backoff), a CAPTCHA or a step-up factor, plus logging the event. If you do lock, make the lock self-expiring and recoverable by the user over email."
+          }
+        },
+        {
+          "type": "h3",
+          "text": { "uz": "Ko'p omilli autentifikatsiya (MFA)", "en": "Multi-factor authentication (MFA)" }
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "MFA g'oyasi: bitta sir sizib chiqsa ham kirish ochilmasin. Buning uchun **turli tabiatdagi** omillar qo'shiladi — *bilim* (parol, PIN), *egalik* (telefondagi ilova, apparat kalit) va *biometrika* (barmoq izi, yuz). Ikki bilim omili (parol + \"onangizning qizlik familiyasi\") MFA emas, chunki ikkalasi ham bir xil yo'l bilan — fishing yoki sizib chiqish orqali — qo'lga kiradi.",
+            "en": "The idea of MFA is that one leaked secret should not be enough to get in. That requires factors of **different natures** — *knowledge* (password, PIN), *possession* (an app on a phone, a hardware key) and *inherence* (fingerprint, face). Two knowledge factors (password plus \"your mother's maiden name\") are not MFA, because both fall to the same attack — phishing or a leak."
+          }
+        },
+        { "type": "h4", "text": { "uz": "TOTP qanday ishlaydi", "en": "How TOTP works" } },
+        {
+          "type": "p",
+          "text": {
+            "uz": "**TOTP (Time-based One-Time Password)** — autentifikator ilovalaridagi olti xonali kod. Mexanizm hayratlanarli darajada oddiy: ro'yxatdan o'tishda server tasodifiy **umumiy sir** yaratadi va uni QR-kod orqali ilovaga uzatadi. Keyin ikkala tomon ham mustaqil ravishda bitta qiymatni hisoblaydi: joriy vaqtni 30 soniyalik oynalarga bo'lib, `HMAC-SHA1(sir, oyna_raqami)` ni hisoblaydi va natijadan olti xonali son ajratib oladi. Tarmoq orqali hech narsa yuborilmaydi — shuning uchun TOTP internetsiz ham ishlaydi. Server tekshirganda soat farqini hisobga olib, qo'shni oynalarni ham (odatda ±1) qabul qiladi.",
+            "en": "**TOTP (Time-based One-Time Password)** is the six-digit code in authenticator apps. The mechanism is remarkably simple: at enrolment the server generates a random **shared secret** and hands it to the app through a QR code. After that both sides independently compute the same value: split current time into 30-second windows, compute `HMAC-SHA1(secret, window_number)` and derive six digits from the result. Nothing travels over the network — which is why TOTP works offline. When verifying, the server allows for clock skew by accepting neighbouring windows too (usually ±1)."
+          }
+        },
+        {
+          "type": "ul",
+          "items": [
+            {
+              "uz": "Umumiy sir server tomonida **shifrlangan holda** saqlanishi kerak — u parol emas, demak xeshlab bo'lmaydi (server uni hisoblash uchun ochiq holda bilishi shart).",
+              "en": "The shared secret must be stored **encrypted** server-side — it is not a password, so it cannot be hashed (the server needs it in the clear to compute the code)."
+            },
+            {
+              "uz": "Ishlatilgan kodni qayta qabul qilmang: kod 30 soniya amal qiladi va shu oyna ichida takror ishlatilishi mumkin (replay).",
+              "en": "Do not accept a code twice: it is valid for 30 seconds and could otherwise be replayed within that window."
+            },
+            {
+              "uz": "TOTP **fishingga chidamli emas**: soxta sahifa foydalanuvchidan kodni so'rab, uni bir zumda haqiqiy saytga uzatishi mumkin.",
+              "en": "TOTP is **not phishing-resistant**: a fake page can ask for the code and relay it to the real site within seconds."
+            },
+            {
+              "uz": "Tiklash kodlarini (recovery codes) bir marta ko'rsating va ularni parol kabi — sekin xesh bilan — saqlang.",
+              "en": "Show recovery codes once and store them like passwords — under a slow hash."
+            },
+            {
+              "uz": "SMS orqali kod TOTP'dan zaifroq: SIM-swap va tarmoq darajasidagi to'siqlar mavjud. Ishlatilsa ham, u faqat \"hech narsadan yaxshiroq\" darajada.",
+              "en": "An SMS code is weaker than TOTP: SIM swap and network-level interception apply. If used at all, treat it as \"better than nothing\"."
+            }
+          ]
+        },
+        {
+          "type": "h4",
+          "text": {
+            "uz": "WebAuthn va passkey: fishingga chidamli omil",
+            "en": "WebAuthn and passkeys: a phishing-resistant factor"
+          }
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "**WebAuthn** (va uning foydalanuvchiga qulay ko'rinishi — **passkey**) parol yoki umumiy sir o'rniga ochiq kalitli kriptografiyadan foydalanadi. Ro'yxatdan o'tishda qurilma kalit juftligini yaratadi: **yopiq kalit qurilmadan hech qachon chiqmaydi**, ochiq kalit esa serverga yuboriladi. Kirishda server tasodifiy *challenge* yuboradi, qurilma uni imzolaydi, server ochiq kalit bilan tekshiradi. Eng muhim xususiyati: imzo **origin (domen) bilan bog'langan** — brauzer qaysi saytda ekanini imzoga kiritadi. Shuning uchun `bank-secure-login.com` nomli fishing sahifasi olgan imzo `bank.uz` da hech qachon ishlamaydi. Bu TOTP va SMS bera olmaydigan kafolat.",
+            "en": "**WebAuthn** — and its user-facing form, the **passkey** — replaces passwords and shared secrets with public-key cryptography. At registration the device creates a key pair: the **private key never leaves the device**, while the public key is sent to the server. At login the server sends a random *challenge*, the device signs it, and the server verifies with the public key. The crucial property: the signature is **bound to the origin** — the browser includes the site it is on in what gets signed. So a signature obtained by a phishing page at `bank-secure-login.com` is worthless at `bank.uz`. That is a guarantee TOTP and SMS cannot offer."
+          }
+        },
+        {
+          "type": "h3",
+          "text": {
+            "uz": "Parolni tiklash oqimi va uning klassik zaifliklari",
+            "en": "The password reset flow and its classic weaknesses"
+          }
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "Parolni tiklash — ko'pincha butun autentifikatsiya tizimidagi **eng zaif nuqta**, chunki u ta'rifiga ko'ra parolni chetlab o'tish yo'li. Qoida oddiy: tiklash oqimi asosiy autentifikatsiyadan zaifroq bo'lmasligi kerak, aks holda hujumchi shunchaki oson yo'ldan kiradi. To'g'ri oqim quyidagicha ko'rinadi.",
+            "en": "Password reset is very often the **weakest point** of the whole authentication system, because by definition it is a way around the password. The rule is simple: the reset flow must not be weaker than primary authentication, or the attacker will just take the easy door. A correct flow looks like this."
+          }
+        },
+        {
+          "type": "ol",
+          "items": [
+            {
+              "uz": "Foydalanuvchi emailini kiritadi. Javob **har doim bir xil**: \"Agar bunday akkaunt bo'lsa, havola yubordik\".",
+              "en": "The user enters an email. The response is **always the same**: \"If such an account exists, we have sent a link\"."
+            },
+            {
+              "uz": "Server `secrets.token_urlsafe(32)` kabi **kriptografik tasodifiy** token yaratadi — hech qachon `random()`, vaqt belgisi yoki foydalanuvchi ID asosida emas.",
+              "en": "The server generates a **cryptographically random** token such as `secrets.token_urlsafe(32)` — never from `random()`, a timestamp or the user id."
+            },
+            {
+              "uz": "Tokenning **xeshi** bazada saqlanadi (tokenning o'zi emas): agar baza sizsa, hujumchi tayyor tiklash havolalarini olmasligi kerak.",
+              "en": "The **hash** of the token is stored in the database, not the token itself: a database leak must not hand the attacker working reset links."
+            },
+            {
+              "uz": "Token **qisqa muddatli** (15–60 daqiqa), **bir martalik** va parol o'zgargach darhol o'chiriladi.",
+              "en": "The token is **short-lived** (15–60 minutes), **single-use**, and deleted the moment the password changes."
+            },
+            {
+              "uz": "Havola emailda **to'liq domen bilan** yuboriladi; domen `Host` sarlavhasidan olinmaydi — aks holda uni soxtalashtirish mumkin.",
+              "en": "The link in the email uses a **fully qualified, configured domain**; it is not built from the `Host` header, which can be spoofed."
+            },
+            {
+              "uz": "Parol muvaffaqiyatli o'zgargach: barcha **faol sessiyalar bekor qilinadi** va foydalanuvchiga xabar yuboriladi (\"parolingiz o'zgartirildi\").",
+              "en": "After a successful change: **all active sessions are invalidated** and the user is notified (\"your password was changed\")."
+            }
+          ]
+        },
+        {
+          "type": "ul",
+          "items": [
+            {
+              "uz": "**Taxmin qilinadigan token** — `md5(email + time())` yoki ketma-ket raqam: hujumchi tokenni o'zi hisoblab chiqaradi.",
+              "en": "**A guessable token** — `md5(email + time())` or a sequential number: the attacker simply computes it."
+            },
+            {
+              "uz": "**Muddatsiz token** — bir yil oldin yuborilgan xat hamon ishlaydi.",
+              "en": "**A token that never expires** — an email sent a year ago still works."
+            },
+            {
+              "uz": "**Qayta ishlatiladigan token** — bir marta ishlatilgach bekor qilinmaydi.",
+              "en": "**A reusable token** — not invalidated after it is used once."
+            },
+            {
+              "uz": "**Host sarlavhasidan qurilgan havola** — hujumchi so'rovga o'z domenini qo'yib, tokenni o'z serveriga yo'naltira oladi.",
+              "en": "**A link built from the `Host` header** — the attacker sets their own domain on the request and redirects the token to their server."
+            },
+            {
+              "uz": "**Sessiyalarni bekor qilmaslik** — hujumchi allaqachon kirgan bo'lsa, parol almashtirish uni chiqarib yubormaydi.",
+              "en": "**Not invalidating sessions** — if the attacker is already logged in, changing the password does not evict them."
+            },
+            {
+              "uz": "**\"Xavfsizlik savollari\"** — javoblar ko'pincha ommaviy ma'lumot (maktab nomi, uy hayvoni ismi) va ular parolni tiklashning butun kuchini shu darajaga tushiradi.",
+              "en": "**\"Security questions\"** — answers are often public information (school name, pet's name), and they drag the strength of reset down to that level."
+            }
+          ]
+        },
+        {
+          "type": "h3",
+          "text": { "uz": "Parol siyosati: maslahat nima uchun o'zgardi", "en": "Password policy: why the advice changed" }
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "Uzoq vaqt davomida standart maslahat quyidagicha edi: parol kamida 8 belgi, katta va kichik harf, raqam va maxsus belgi bo'lsin, va har 90 kunda almashtirilsin. Bu maslahat amalda **teskari natija** berdi, chunki u insonning haqiqiy xatti-harakatini hisobga olmadi: majburiy murakkablik odamlarni `Parol1!` kabi taxmin qilinadigan naqshlarga olib keldi, majburiy aylantirish esa `Parol1!` → `Parol2!` → `Parol3!` zanjirini tug'dirdi va parollarni qog'ozga yozishga majbur qildi. Shuning uchun zamonaviy tavsiya (jumladan NIST raqamli identifikatsiya ko'rsatmalari) yo'nalishni o'zgartirdi.",
+            "en": "For a long time the standard advice was: at least 8 characters, upper and lower case, a digit and a special character, changed every 90 days. In practice that advice **backfired**, because it ignored how people actually behave: forced complexity pushed users toward guessable patterns like `Password1!`, and forced rotation produced the chain `Password1!` → `Password2!` → `Password3!` and drove passwords onto sticky notes. So modern guidance — including the NIST digital identity guidelines — changed direction."
+          }
+        },
+        {
+          "type": "table",
+          "headers": {
+            "uz": ["Eski qoida", "Bugungi tavsiya", "Nega o'zgardi"],
+            "en": ["Old rule", "Current recommendation", "Why it changed"]
+          },
+          "rows": [
+            {
+              "uz": [
+                "Murakkablik qoidalari majburiy",
+                "Uzunlikka e'tibor (min ~8, imkon qadar uzunroq)",
+                "Uzunlik entropiyaga murakkablik naqshlaridan ko'ra ko'proq hissa qo'shadi"
+              ],
+              "en": [
+                "Mandatory complexity rules",
+                "Emphasise length (min ~8, longer is better)",
+                "Length contributes more entropy than complexity patterns do"
+              ]
+            },
+            {
+              "uz": [
+                "Har 90 kunda majburiy almashtirish",
+                "Faqat buzilish shubhasi bo'lganda almashtirish",
+                "Majburiy aylantirish zaifroq, oldindan aytsa bo'ladigan parollarni keltirib chiqardi"
+              ],
+              "en": [
+                "Mandatory change every 90 days",
+                "Change only on suspicion of compromise",
+                "Forced rotation produced weaker, more predictable passwords"
+              ]
+            },
+            {
+              "uz": [
+                "Maksimal uzunlikni cheklash",
+                "Kamida 64 belgigacha ruxsat berish",
+                "Parol iboralari (passphrase) va parol menejerlari uzun qiymat ishlatadi"
+              ],
+              "en": [
+                "Capping maximum length",
+                "Allow at least 64 characters",
+                "Passphrases and password managers use long values"
+              ]
+            },
+            {
+              "uz": [
+                "Maxsus belgilarni taqiqlash / filtrlash",
+                "Bo'shliq va Unicode'ga ruxsat berish",
+                "Cheklov foydalanuvchini kambag'allashtiradi; server baribir xeshlaydi"
+              ],
+              "en": [
+                "Banning or stripping special characters",
+                "Allow spaces and Unicode",
+                "Restrictions only impoverish the space; the server hashes it anyway"
+              ]
+            },
+            {
+              "uz": ["Xavfsizlik savollari", "Ulardan voz kechish", "Javoblar ko'pincha ommaviy yoki taxmin qilinadi"],
+              "en": ["Security questions", "Drop them", "Answers are often public or guessable"]
+            },
+            {
+              "uz": [
+                "—",
+                "Sizib chiqqan parollar ro'yxatiga qarshi tekshirish",
+                "Eng samarali yagona filtr: allaqachon ma'lum parollarni to'sadi"
+              ],
+              "en": [
+                "—",
+                "Check against known-breached password lists",
+                "The single most effective filter: it blocks passwords already known to attackers"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "callout",
+          "variant": "tip",
+          "title": { "uz": "Amaliy minimal to'plam", "en": "A practical minimum set" },
+          "text": {
+            "uz": "Yangi ilovada shu beshtasi bo'lsa, autentifikatsiyangiz ko'pchilik loyihadan yaxshiroq bo'ladi: (1) `argon2id` sozlangan ish omili bilan; (2) login, tiklash va MFA tekshiruvida doimiy vaqtli taqqoslash hamda bitta umumiy xato xabari; (3) eksponensial backoff va global stuffing kuzatuvi; (4) kriptografik tasodifiy, bir martalik, qisqa muddatli tiklash tokeni va parol o'zgargach sessiyalarni bekor qilish; (5) hech bo'lmaganda TOTP, imkon bo'lsa passkey. Barchasini o'zingiz yozmang — tilingizning tekshirilgan autentifikatsiya kutubxonasidan foydalaning.",
+            "en": "If a new application has these five, its authentication is already better than most projects': (1) `argon2id` with a tuned work factor; (2) constant-time comparison and a single generic error message across login, reset and MFA checks; (3) exponential backoff plus global stuffing detection; (4) cryptographically random, single-use, short-lived reset tokens and session invalidation on password change; (5) TOTP at minimum, passkeys where you can. Do not write all of it yourself — use your language's vetted authentication library."
+          }
+        }
+      ],
+      "keyTerms": [
+        {
+          "term": { "uz": "Autentifikatsiya (authentication)", "en": "Authentication" },
+          "definition": {
+            "uz": "Foydalanuvchining kimligi haqidagi da'vosini isbotlash jarayoni — parol, TOTP kodi yoki passkey imzosi orqali.",
+            "en": "The process of proving a user's claimed identity — through a password, a TOTP code or a passkey signature."
+          }
+        },
+        {
+          "term": { "uz": "Salt", "en": "Salt" },
+          "definition": {
+            "uz": "Har bir parol uchun alohida yaratiladigan tasodifiy qiymat; xesh bilan birga ochiq saqlanadi va oldindan hisoblangan hujumlarni yo'qqa chiqaradi.",
+            "en": "A random value generated per password, stored in the clear alongside the hash, which defeats precomputed attacks."
+          }
+        },
+        {
+          "term": { "uz": "Pepper", "en": "Pepper" },
+          "definition": {
+            "uz": "Barcha parollar uchun umumiy, bazadan tashqarida (env yoki KMS'da) saqlanadigan maxfiy qiymat; faqat baza sizib chiqqanda qo'shimcha himoya beradi.",
+            "en": "A secret shared by all passwords, kept outside the database (in env or a KMS); it adds protection specifically against a database-only leak."
+          }
+        },
+        {
+          "term": { "uz": "Ish omili (work factor)", "en": "Work factor" },
+          "definition": {
+            "uz": "Parol xeshlash funksiyasining sozlanadigan narxi — vaqt, xotira va parallellik; u hujumchining sekundiga sinovlar sonini pasaytiradi.",
+            "en": "The tunable cost of a password hashing function — time, memory and parallelism — which reduces the attacker's guesses per second."
+          }
+        },
+        {
+          "term": { "uz": "argon2id", "en": "argon2id" },
+          "definition": {
+            "uz": "Bugungi tavsiya etiladigan parol xeshlash funksiyasi; xotiraga qattiq (memory-hard) bo'lgani uchun GPU va ASIC hujumlarini qimmatlashtiradi.",
+            "en": "The currently recommended password hashing function; being memory-hard, it makes GPU and ASIC attacks expensive."
+          }
+        },
+        {
+          "term": { "uz": "Doimiy vaqtli taqqoslash (constant-time comparison)", "en": "Constant-time comparison" },
+          "definition": {
+            "uz": "Ikki sirni bir xil vaqtda, birinchi farqda to'xtamasdan solishtiradigan amal; vaqt bo'yicha yon kanalni yopadi.",
+            "en": "A comparison that examines both secrets fully instead of stopping at the first difference, closing the timing side channel."
+          }
+        },
+        {
+          "term": { "uz": "Akkaunt oshkorligi (account enumeration)", "en": "Account enumeration" },
+          "definition": {
+            "uz": "Tizimning xato xabari, javob vaqti yoki yon oqimlar orqali email ro'yxatdan o'tgan-o'tmaganini oshkor qilishi.",
+            "en": "A system revealing whether an email is registered, through its error message, response time or side flows."
+          }
+        },
+        {
+          "term": { "uz": "Credential stuffing", "en": "Credential stuffing" },
+          "definition": {
+            "uz": "Boshqa xizmatdan sizib chiqqan email/parol juftliklarini ko'p akkauntga bittadan sinash hujumi; akkaunt bo'yicha hisoblagichni ishga tushirmaydi.",
+            "en": "Trying email/password pairs leaked elsewhere, one attempt per account across many accounts, which never trips a per-account counter."
+          }
+        },
+        {
+          "term": { "uz": "TOTP", "en": "TOTP" },
+          "definition": {
+            "uz": "Umumiy sir va joriy vaqt oynasidan HMAC orqali hisoblanadigan bir martalik kod; tarmoqsiz ishlaydi, lekin fishingga chidamli emas.",
+            "en": "A one-time code computed by HMAC over a shared secret and the current time window; works offline, but is not phishing-resistant."
+          }
+        },
+        {
+          "term": { "uz": "WebAuthn / passkey", "en": "WebAuthn / passkey" },
+          "definition": {
+            "uz": "Ochiq kalitli autentifikatsiya: yopiq kalit qurilmadan chiqmaydi va imzo origin bilan bog'langani uchun fishing sahifasida foydasiz bo'ladi.",
+            "en": "Public-key authentication where the private key never leaves the device and the signature is origin-bound, making it useless to a phishing page."
+          }
+        },
+        {
+          "term": { "uz": "Rate limiting", "en": "Rate limiting" },
+          "definition": {
+            "uz": "Ma'lum vaqt ichidagi urinishlar sonini cheklash; qattiq bloklash o'rniga eksponensial kechikish afzal, chunki blok DoS vositasiga aylanishi mumkin.",
+            "en": "Capping attempts within a time window; exponential delay is preferred over a hard lock, because a lock can itself become a DoS tool."
+          }
+        },
+        {
+          "term": { "uz": "Parolni tiklash tokeni (reset token)", "en": "Password reset token" },
+          "definition": {
+            "uz": "Kriptografik tasodifiy, qisqa muddatli va bir martalik qiymat; bazada uning faqat xeshi saqlanadi.",
+            "en": "A cryptographically random, short-lived, single-use value; only its hash is stored in the database."
+          }
+        }
+      ],
+      "exercises": [
+        {
+          "prompt": {
+            "uz": "Quyidagi `login` funksiyasida kamida uchta xavfsizlik nuqsoni bor. Ularni toping, har birining qanday hujumga yo'l ochishini yozing va tuzatilgan versiyani taklif qiling:\n\n`user = db.find(email)`\n`if not user: return error(\"Bunday foydalanuvchi yo'q\")`\n`if sha256(password) == user.password_hash: return make_session(user)`\n`return error(\"Parol noto'g'ri\")`",
+            "en": "The `login` function below has at least three security flaws. Find them, say what attack each enables, and propose a fixed version:\n\n`user = db.find(email)`\n`if not user: return error(\"No such user\")`\n`if sha256(password) == user.password_hash: return make_session(user)`\n`return error(\"Wrong password\")`"
+          },
+          "hint": {
+            "uz": "Uchta narsaga qarang: qanday xesh ishlatilgan, qanday taqqoslash qilingan va xato xabarlari nechta xil.",
+            "en": "Look at three things: which hash is used, how the comparison is done, and how many distinct error messages there are."
+          },
+          "solution": {
+            "uz": "Birinchi nuqson — **tez xesh**: `sha256` sekundiga juda ko'p nomzodni sinashga imkon beradi va saltsiz ishlatilgani uchun bir xil parollar bir xil xesh beradi; baza sizsa, ommaviy tiklash osonlashadi. To'g'ri yechim — `argon2id` (yoki `bcrypt`/`scrypt`) sozlangan ish omili bilan. Ikkinchi nuqson — **`==` bilan taqqoslash**: u birinchi farqda to'xtaydi va vaqt bo'yicha yon kanal ochadi; `hmac.compare_digest` yoki kutubxonaning `verify` funksiyasi kerak. Uchinchi nuqson — **ikki xil xato xabari**: \"Bunday foydalanuvchi yo'q\" va \"Parol noto'g'ri\" hujumchiga qaysi email ro'yxatdan o'tganini aytib beradi. Bundan tashqari, foydalanuvchi topilmaganda xesh umuman hisoblanmaydi, shuning uchun javob sezilarli tez qaytadi — bu xabarlarni birlashtirsangiz ham qoladigan **vaqt orqali oshkorlik**; uni yopish uchun soxta xesh ustida bir xil ish bajarish kerak. To'rtinchi, ko'pincha unutiladigan nuqta: urinishlar soni cheklanmagan, ya'ni brute force hech narsaga duch kelmaydi. Tuzoq: faqat xabarlarni bir xil qilib qo'yib \"tuzatdim\" deb hisoblash — vaqt farqi qolsa, oshkorlik ham qoladi.",
+            "en": "The first flaw is a **fast hash**: `sha256` lets an attacker test an enormous number of candidates per second, and being unsalted, identical passwords produce identical hashes, so a database leak cracks in bulk. The fix is `argon2id` (or `bcrypt`/`scrypt`) with a tuned work factor. The second flaw is **comparison with `==`**, which stops at the first differing byte and opens a timing side channel; use `hmac.compare_digest` or the library's own `verify`. The third is **two distinct error messages**: \"no such user\" versus \"wrong password\" tells the attacker which emails are registered. On top of that, when the user is not found no hash is computed at all, so the response returns measurably faster — **timing-based enumeration** that survives unifying the messages; closing it means doing the same work against a dummy hash. A fourth, commonly forgotten point: there is no limit on attempts, so brute force meets no resistance. The trap is unifying the messages and declaring it fixed — while the timing difference remains, so does the leak."
+          },
+          "solutionCode": "import hmac, secrets\nfrom argon2 import PasswordHasher\nfrom argon2.exceptions import VerifyMismatchError\n\nph = PasswordHasher(time_cost=3, memory_cost=64 * 1024, parallelism=4)\nDUMMY_HASH = ph.hash(secrets.token_hex(32))   # computed once at startup\nGENERIC = \"Email or password is incorrect\"\n\ndef login(email: str, password: str):\n    if not rate_limiter.allow(email, client_ip):     # exponential backoff, not a hard lock\n        return error(GENERIC, status=429)\n\n    user = db.find(email)\n    stored = user.password_hash if user else DUMMY_HASH\n\n    try:\n        ph.verify(stored, password)      # constant-time inside; same cost either way\n    except VerifyMismatchError:\n        rate_limiter.record_failure(email, client_ip)\n        return error(GENERIC, status=401)          # one message for both cases\n    except Exception:\n        return error(GENERIC, status=401)          # fail closed on any other error\n\n    if user is None:                     # dummy hash verified? impossible, but be explicit\n        return error(GENERIC, status=401)\n\n    if ph.check_needs_rehash(stored):\n        db.update_hash(user.id, ph.hash(password))\n\n    rate_limiter.reset(email)\n    return make_session(user)"
+        },
+        {
+          "prompt": {
+            "uz": "Sizning jamoangiz `bcrypt`dan `argon2id`ga o'tmoqchi, lekin bazada 200 000 ta mavjud `bcrypt` xesh bor va foydalanuvchilarning ochiq parollari yo'q. Migratsiyani qanday o'tkazasiz? Ikki mumkin bo'lgan strategiyani taqqoslang.",
+            "en": "Your team wants to move from `bcrypt` to `argon2id`, but the database holds 200,000 existing `bcrypt` hashes and you do not have anyone's plaintext password. How do you migrate? Compare two possible strategies."
+          },
+          "hint": {
+            "uz": "Ochiq parol faqat bitta paytda — foydalanuvchi kirganda — mavjud bo'ladi.",
+            "en": "The plaintext password exists at exactly one moment: when the user logs in."
+          },
+          "solution": {
+            "uz": "Xeshni to'g'ridan-to'g'ri o'girib bo'lmaydi, chunki `bcrypt` qaytarilmaydi — demak migratsiya faqat parol ochiq holda mavjud bo'lgan paytdan foydalanishi mumkin. **Birinchi strategiya — dangasa migratsiya (lazy rehash):** saqlangan satrning prefiksiga qarab algoritmni aniqlaysiz; agar u `bcrypt` bo'lsa, eski usul bilan tekshirasiz va tekshiruv muvaffaqiyatli bo'lgan zahoti *o'sha so'rov ichida* parolni `argon2id` bilan qayta xeshlab, qatorni yangilaysiz. Afzalligi — foydalanuvchi uchun butunlay ko'rinmas; kamchiligi — hech qachon kirmaydigan akkauntlar eski xeshda qolib ketadi, shuning uchun ma'lum muddatdan keyin qolganlarini majburiy parol tiklashga yuborish kerak. **Ikkinchi strategiya — qatlamli xesh (wrapping):** mavjud `bcrypt` xeshni kirish sifatida olib, uning ustidan `argon2id` qo'llaysiz (`argon2id(bcrypt_hash)`) va buni bir martalik ommaviy skript bilan qilasiz. Afzalligi — barcha qatorlar darhol yangi funksiya himoyasiga o'tadi, loginni kutish shart emas; kamchiligi — endi ikki bosqichli maxsus format paydo bo'ladi, uni kod bilan qo'llab-quvvatlash kerak va kelajakdagi migratsiya yanada chigallashadi. Amalda ko'pchilik jamoa ikkalasini birlashtiradi: darhol ommaviy wrapping, so'ng loginlarda toza `argon2id` ga o'tish. Tuzoq: migratsiya paytida algoritmni qattiq kodlab qo'yish — saqlanadigan satr har doim algoritm va parametrlarni o'zida olib yurishi kerak, aks holda keyingi o'tish imkonsiz bo'ladi.",
+            "en": "You cannot convert the hashes directly, because `bcrypt` is irreversible — so migration can only exploit the one moment when the plaintext exists. **Strategy one, lazy rehash:** detect the algorithm from the prefix of the stored string; if it is `bcrypt`, verify the old way, and the instant verification succeeds re-hash the password with `argon2id` *inside that same request* and update the row. Upside: completely invisible to users. Downside: accounts that never log in stay on the old hash, so after a set period you must force the remainder through a password reset. **Strategy two, wrapping:** take the existing `bcrypt` hash as input and apply `argon2id` over it (`argon2id(bcrypt_hash)`) in a one-off bulk script. Upside: every row gains the new function's protection immediately, with no need to wait for logins. Downside: you now have a bespoke two-stage format that the code must support, and the next migration gets more tangled. In practice many teams combine the two: bulk-wrap immediately, then move to clean `argon2id` as users log in. The trap: hard-coding the algorithm during migration — the stored string must always carry its own algorithm and parameters, or the next migration becomes impossible."
+          },
+          "solutionCode": "# Lazy rehash: the stored string tells you which scheme produced it.\ndef verify_and_upgrade(user, password: str) -> bool:\n    stored = user.password_hash\n\n    if stored.startswith(\"$argon2\"):\n        ok = argon2_verify(stored, password)\n        if ok and ph.check_needs_rehash(stored):      # parameters were raised\n            db.update_hash(user.id, ph.hash(password))\n        return ok\n\n    if stored.startswith((\"$2a$\", \"$2b$\", \"$2y$\")):    # legacy bcrypt\n        ok = bcrypt.checkpw(password.encode(), stored.encode())\n        if ok:\n            db.update_hash(user.id, ph.hash(password))  # upgrade in place, now\n        return ok\n\n    return False        # unknown scheme -> fail closed, force a reset"
+        },
+        {
+          "prompt": {
+            "uz": "Parolni tiklash oqimini loyihalashtiring: token qanday yaratiladi, nima saqlanadi, qancha yashaydi, qanday bekor qilinadi va parol o'zgargandan keyin yana nima qilinadi? Har bir qarorni bitta jumla bilan asoslang.",
+            "en": "Design a password reset flow: how is the token generated, what is stored, how long does it live, how is it invalidated, and what else happens after the password changes? Justify each decision in one sentence."
+          },
+          "hint": {
+            "uz": "Tokenga sessiya identifikatori kabi qarang — u vaqtinchalik va to'liq huquq beradi.",
+            "en": "Treat the token like a session identifier: temporary, and fully privileged while it lives."
+          },
+          "solution": {
+            "uz": "Token **kriptografik tasodifiy generator** bilan yaratiladi (`secrets.token_urlsafe(32)`), chunki taxmin qilinadigan token — masalan `md5(email + vaqt)` — hujumchiga uni mustaqil hisoblash imkonini beradi. Bazada tokenning o'zi emas, uning **xeshi** saqlanadi, chunki baza sizib chiqqanda saqlangan qiymat tayyor ishlaydigan havolaga aylanmasligi kerak — bu xuddi parol bilan bir xil mantiq. Token **qisqa yashaydi** (15–60 daqiqa), chunki foydalanuvchining pochta qutisi yoki jurnali keyinchalik boshqa qo'lga tushishi mumkin, va uzoq yashovchi token uzoq muddatli orqa eshik bo'lib qoladi. Token **bir martalik**: ishlatilgach darhol o'chiriladi, aks holda o'sha havola qayta ishlatilishi mumkin. Yangi tiklash so'ralganda eski tokenlar bekor qilinadi, shunda bir vaqtda bir nechta amal qiluvchi havola qolmaydi. Parol muvaffaqiyatli o'zgargandan keyin ikki narsa majburiy: **barcha faol sessiyalarni bekor qilish** (hujumchi allaqachon kirgan bo'lsa, uni chiqarib yuborish uchun) va foydalanuvchiga **xabar yuborish** (o'zgarish u tomonidan qilinmagan bo'lsa, darhol bilishi uchun). Va oqimning boshida javob har doim bir xil bo'lishi kerak — \"Agar bunday akkaunt bo'lsa, xat yubordik\" — aks holda tiklash formasi akkaunt oshkorligi vositasiga aylanadi. Tuzoq: havolani `Host` sarlavhasidan qurish; hujumchi so'rovga o'z domenini qo'yib tokenni o'z serveriga yo'naltirishi mumkin, shuning uchun domen konfiguratsiyadan olinadi.",
+            "en": "The token is produced by a **cryptographic random generator** (`secrets.token_urlsafe(32)`), because a guessable token such as `md5(email + time)` lets the attacker compute it independently. The database stores the token's **hash**, not the token, because a leaked database must not become a set of working reset links — the same logic as for passwords. The token is **short-lived** (15–60 minutes), because the user's mailbox or logs may later fall into other hands, and a long-lived token is a long-lived backdoor. It is **single-use**: deleted the moment it is redeemed, or the same link could be replayed. Requesting a new reset invalidates the previous tokens, so several valid links never coexist. After a successful change two things are mandatory: **invalidate all active sessions** (to evict an attacker who is already logged in) and **notify the user** (so that a change they did not make is noticed immediately). And at the start of the flow the response must always be identical — \"If such an account exists, we have sent an email\" — or the reset form becomes an enumeration oracle. The trap: building the link from the `Host` header, which lets an attacker point the token at their own server; take the domain from configuration instead."
+          },
+          "solutionCode": "import secrets, hashlib\nfrom datetime import datetime, timedelta, timezone\n\nRESET_TTL = timedelta(minutes=30)\n\ndef request_reset(email: str):\n    user = db.find(email)\n    if user:                                   # silently do nothing if not found\n        db.delete_reset_tokens(user.id)        # only one valid link at a time\n        token = secrets.token_urlsafe(32)      # 256 bits of CSPRNG output\n        db.insert_reset_token(\n            user_id    = user.id,\n            token_hash = hashlib.sha256(token.encode()).hexdigest(),  # store the hash\n            expires_at = datetime.now(timezone.utc) + RESET_TTL,\n        )\n        send_mail(user.email, f\"{settings.PUBLIC_BASE_URL}/reset?token={token}\")\n    # Identical answer either way -> no account enumeration.\n    return ok(\"If such an account exists, we have sent an email.\")\n\ndef complete_reset(token: str, new_password: str):\n    row = db.find_reset_token(hashlib.sha256(token.encode()).hexdigest())\n    if row is None or row.expires_at < datetime.now(timezone.utc):\n        return error(\"This link is invalid or has expired.\")   # one message for both\n    db.delete_reset_token(row.id)                    # single use\n    db.update_hash(row.user_id, ph.hash(new_password))\n    db.revoke_all_sessions(row.user_id)              # evict anyone already inside\n    send_mail_password_changed(row.user_id)          # tell the owner\n    return ok()"
+        },
+        {
+          "prompt": {
+            "uz": "Sizdan \"xavfsizlikni oshirish uchun\" har 30 kunda parolni majburan almashtirish talabini qo'shish so'ralmoqda. Bu taklifga qanday javob berasiz? O'z pozitsiyangizni dalillar bilan yozing va o'rniga nimani taklif qilasiz.",
+            "en": "You are asked to add a mandatory password change every 30 days \"to improve security\". How do you respond? Argue your position and say what you would propose instead."
+          },
+          "hint": {
+            "uz": "Majburiy aylantirish qaysi aniq hujumdan himoya qiladi deb o'ylangan edi, va odamlar unga qanday javob qaytardi?",
+            "en": "Which specific attack was forced rotation supposed to stop, and how did people actually respond to it?"
+          },
+          "solution": {
+            "uz": "Majburiy aylantirish g'oyasi o'zi mantiqli edi: agar parol sezilmagan holda sizib chiqqan bo'lsa, davriy almashtirish hujumchining kirish oynasini qisqartiradi. Lekin amaliyot ko'rsatdiki, foydalanuvchilar bunga **oldindan aytsa bo'ladigan naqsh** bilan javob beradi — `Bahor2024!` → `Yoz2024!` → `Kuz2024!` — yoki parolni yozib qo'yadi. Natijada har bir yangi parol eskisidan zaifroq bo'ladi va hujumchi bitta eski parolni bilsa, keyingisini taxmin qilish ancha oson bo'lib qoladi; qolaversa, hujumchi odatda kirgach darhol foydalanadi, 30 kun kutmaydi — ya'ni himoya qilmoqchi bo'lgan ssenariy kamdan-kam uchraydi. Shuning uchun zamonaviy ko'rsatmalar (NIST) majburiy davriy almashtirishni **tavsiya qilmaydi** va parolni faqat **buzilish alomati bo'lganda** almashtirishni aytadi. Muhim nuans: bu \"parol almashtirish yomon\" degani emas — *majburiy jadval bo'yicha* almashtirish yomon. O'rniga taklif qilinadigan narsalar aniq: sizib chiqqan parollar ro'yxatiga qarshi tekshirish, uzunlikka e'tibor va uzun parollarga ruxsat, MFA (imkon bo'lsa passkey), g'ayrioddiy kirishlarni kuzatish va shubha tug'ilganda maqsadli majburiy tiklash, hamda parol o'zgarganda sessiyalarni bekor qilish. Agar talab tashqi standart yoki audit tufayli bo'lsa, buni ochiq aytish kerak: bu xavfsizlik emas, **muvofiqlik (compliance)** talabi, va uni shunday hujjatlashtirish to'g'riroq. Tuzoq: bu bahsni \"eski maslahat noto'g'ri\" deb yopish — to'g'ri argument *nima uchun* o'zgarganini, ya'ni insonning haqiqiy xatti-harakatini ko'rsatishda.",
+            "en": "The idea behind forced rotation was reasonable: if a password leaked unnoticed, changing it periodically shortens the attacker's window. But in practice users answer it with a **predictable pattern** — `Spring2024!` → `Summer2024!` → `Autumn2024!` — or by writing the password down. Each new password ends up weaker than the last, and an attacker who knows one old password guesses the next far more easily; besides, an attacker who gets in usually uses the access immediately rather than waiting 30 days, so the scenario being defended is rare. Modern guidance (NIST) therefore **does not recommend** scheduled rotation and says to change a password only on **evidence of compromise**. An important nuance: this is not \"changing passwords is bad\" — it is *changing them on a mandatory schedule* that is bad. The alternatives are concrete: screen against known-breached password lists, emphasise length and allow long passphrases, deploy MFA (passkeys where possible), monitor for anomalous logins and force a targeted reset on suspicion, and invalidate sessions when a password changes. If the requirement comes from an external standard or audit, say so plainly: that is a **compliance** requirement rather than a security one, and documenting it as such is more honest. The trap is closing the argument with \"the old advice was wrong\" — the persuasive case is *why* it changed, namely how people actually behave."
+          }
+        }
+      ],
+      "quiz": [
+        {
+          "q": {
+            "uz": "Nega parolni AES bilan shifrlab saqlash noto'g'ri yondashuv?",
+            "en": "Why is storing passwords encrypted with AES the wrong approach?"
+          },
+          "options": [
+            { "uz": "Chunki AES yetarlicha kuchli emas", "en": "Because AES is not strong enough" },
+            {
+              "uz": "Chunki shifrlash qaytariladigan amal — kalit bazadan tashqarida emas, ko'pincha o'sha muhitda turadi va u bilan birga sizib chiqadi; qolaversa parolni qaytarib olish hech qachon kerak emas",
+              "en": "Because encryption is reversible — the key usually lives in the same environment and leaks with the database; besides, you never need the password back"
+            },
+            { "uz": "Chunki AES faqat fayllarni shifrlay oladi", "en": "Because AES can only encrypt files" },
+            {
+              "uz": "Chunki shifrlangan parol juda ko'p joy egallaydi",
+              "en": "Because an encrypted password takes up too much space"
+            }
+          ],
+          "correct": 1,
+          "explanation": {
+            "uz": "Parolni tekshirish uchun uni qaytarib olish shart emas — faqat mosligini bilish kerak. Shuning uchun qaytarilmaydigan sekin xesh (`argon2id`) to'g'ri vosita; shifrlash esa kalitni himoya qilish muammosini paydo qiladi.",
+            "en": "Verifying a password never requires recovering it — only knowing whether it matches. So an irreversible slow hash (`argon2id`) is the right tool; encryption merely creates a key-protection problem."
+          }
+        },
+        {
+          "q": { "uz": "Salt nimadan himoya qiladi?", "en": "What does a salt protect against?" },
+          "options": [
+            {
+              "uz": "Parolni o'qib olishdan — u parolni shifrlaydi",
+              "en": "Reading the password — it encrypts the password"
+            },
+            {
+              "uz": "Oldindan hisoblangan jadvallar va bir xil parollarni ommaviy tiklashdan: har bir qator alohida hujum qilinishga majbur bo'ladi",
+              "en": "Precomputed tables and bulk cracking of identical passwords: every row must be attacked separately"
+            },
+            { "uz": "Tarmoqda parolni ushlab qolishdan", "en": "Interception of the password on the network" },
+            { "uz": "Hech nimadan — salt faqat an'ana", "en": "Nothing — a salt is just a tradition" }
+          ],
+          "correct": 1,
+          "explanation": {
+            "uz": "Salt sir emas va ochiq saqlanadi. Uning vazifasi — bir xil parollarni turli xeshga aylantirish, shunda rainbow table va bitta hisobni butun bazaga qo'llash ishlamay qoladi.",
+            "en": "A salt is not a secret and is stored in the clear. Its job is to make identical passwords hash differently, so rainbow tables and one-computation-sweeps-the-database stop working."
+          }
+        },
+        {
+          "q": {
+            "uz": "Loginda `==` o'rniga `hmac.compare_digest` ishlatish nimani oldini oladi?",
+            "en": "What does using `hmac.compare_digest` instead of `==` prevent at login?"
+          },
+          "options": [
+            { "uz": "SQL injection", "en": "SQL injection" },
+            {
+              "uz": "Vaqt bo'yicha yon kanalni: oddiy taqqoslash birinchi farqda to'xtaydi va necha bayt mos kelganini javob vaqti orqali oshkor qiladi",
+              "en": "A timing side channel: ordinary comparison stops at the first difference and leaks how many bytes matched through response time"
+            },
+            { "uz": "Parolning bazada ko'rinishini", "en": "The password from being visible in the database" },
+            { "uz": "CSRF hujumini", "en": "A CSRF attack" }
+          ],
+          "correct": 1,
+          "explanation": {
+            "uz": "Doimiy vaqtli taqqoslash ikkala qatorning barcha baytlarini ko'rib chiqadi, shuning uchun bajarilish vaqti sirning mazmuniga bog'liq bo'lmaydi.",
+            "en": "A constant-time comparison examines every byte of both strings, so execution time does not depend on the content of the secret."
+          }
+        },
+        {
+          "q": {
+            "uz": "Nega \"Bunday foydalanuvchi topilmadi\" va \"Parol noto'g'ri\" xabarlarini birlashtirish yetarli emas?",
+            "en": "Why is merging \"no such user\" and \"wrong password\" into one message not enough?"
+          },
+          "options": [
+            {
+              "uz": "Chunki foydalanuvchilar umumiy xabarni yoqtirmaydi",
+              "en": "Because users dislike generic messages"
+            },
+            {
+              "uz": "Chunki foydalanuvchi topilmaganda xesh hisoblanmaydi va javob sezilarli tez qaytadi — oshkorlik vaqt orqali saqlanib qoladi",
+              "en": "Because when no user is found no hash is computed, so the response is measurably faster — the leak survives in the timing"
+            },
+            { "uz": "Chunki HTTP kodi baribir farq qiladi", "en": "Because the HTTP status code differs anyway" },
+            { "uz": "Yetarli — boshqa hech narsa kerak emas", "en": "It is enough — nothing else is needed" }
+          ],
+          "correct": 1,
+          "explanation": {
+            "uz": "Akkaunt oshkorligi uchta kanal orqali sizadi: xabar matni, javob vaqti va yon oqimlar. Xabarni birlashtirish faqat birinchisini yopadi; vaqtni tenglashtirish uchun soxta xesh ustida bir xil ish bajarish kerak.",
+            "en": "Enumeration leaks through three channels: the message, the timing and the side flows. Unifying the message closes only the first; equalising the timing means doing the same work against a dummy hash."
+          }
+        },
+        {
+          "q": {
+            "uz": "Passkey (WebAuthn) ni TOTP dan ustun qiladigan asosiy xususiyat qaysi?",
+            "en": "What is the key property that makes a passkey (WebAuthn) stronger than TOTP?"
+          },
+          "options": [
+            { "uz": "Kod olti xona emas, sakkiz xonali", "en": "The code has eight digits instead of six" },
+            {
+              "uz": "Imzo origin (domen) bilan bog'langan, shuning uchun fishing sahifasi olgan imzo haqiqiy saytda ishlamaydi; yopiq kalit esa qurilmadan chiqmaydi",
+              "en": "The signature is bound to the origin, so one obtained by a phishing page is useless on the real site; and the private key never leaves the device"
+            },
+            { "uz": "U internetsiz ishlaydi, TOTP esa ishlamaydi", "en": "It works offline whereas TOTP does not" },
+            { "uz": "U parolni shifrlab saqlaydi", "en": "It stores the password encrypted" }
+          ],
+          "correct": 1,
+          "explanation": {
+            "uz": "TOTP ham internetsiz ishlaydi, lekin uni fishing sahifasiga kiritib yuborish mumkin. WebAuthn'da brauzer origin'ni imzoga kiritadi, shuning uchun boshqa domendagi imzo qabul qilinmaydi.",
+            "en": "TOTP also works offline, but it can be typed into a phishing page. In WebAuthn the browser folds the origin into what is signed, so a signature from another domain is rejected."
+          }
+        },
+        {
+          "q": {
+            "uz": "\"Har 30 kunda parolni majburan almashtirish\" qoidasi bo'yicha bugungi tavsiya qanday?",
+            "en": "What is the current recommendation on \"force a password change every 30 days\"?"
+          },
+          "options": [
+            { "uz": "U hamon eng yaxshi amaliyot hisoblanadi", "en": "It is still considered best practice" },
+            {
+              "uz": "Tavsiya qilinmaydi: majburiy aylantirish oldindan aytsa bo'ladigan, zaifroq parollarni keltirib chiqaradi; parol faqat buzilish alomati bo'lganda almashtiriladi",
+              "en": "It is not recommended: forced rotation produces predictable, weaker passwords; change a password only on evidence of compromise"
+            },
+            { "uz": "Muddatni 7 kunga qisqartirish kerak", "en": "The period should be shortened to 7 days" },
+            {
+              "uz": "Faqat administratorlar uchun qo'llaniladi, boshqalarga umuman parol kerak emas",
+              "en": "It applies only to administrators; everyone else needs no password at all"
+            }
+          ],
+          "correct": 1,
+          "explanation": {
+            "uz": "Maslahat aynan insonning javobi tufayli o'zgardi: `Bahor2024!` → `Yoz2024!` zanjiri har safar bashoratliroq bo'ladi. O'rniga sizib chiqqan parollar ro'yxatiga qarshi tekshirish va MFA tavsiya qilinadi.",
+            "en": "The advice changed precisely because of how people respond: the `Spring2024!` → `Summer2024!` chain gets more predictable each time. Screening against breached-password lists and deploying MFA are recommended instead."
+          }
         }
       ]
     }

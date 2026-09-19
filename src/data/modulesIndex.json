@@ -163,6 +163,20 @@
           "uz": "Butun sonlarni ifodalash: ishorali sonlar, Two's Complement va Overflow",
           "en": "Integer Representation: Signed Numbers, Two's Complement, and Overflow"
         }
+      },
+      {
+        "id": "bits-encoding-06-bit-manipulation-patterns",
+        "title": {
+          "uz": "Bit manipulyatsiya naqshlari: bayroqlar, niqoblar va idiomalar",
+          "en": "Bit Manipulation Patterns: Flags, Masks and Idioms"
+        }
+      },
+      {
+        "id": "bits-encoding-07-memory-layout-alignment",
+        "title": {
+          "uz": "Xotirada joylashuv: tekislash (alignment) va struct to'ldirish",
+          "en": "Memory Layout: Alignment and Struct Padding"
+        }
       }
     ]
   },
@@ -1107,6 +1121,13 @@
           "uz": "Xavfsiz kodlash tamoyillari",
           "en": "Secure Coding Principles"
         }
+      },
+      {
+        "id": "security-08-authentication",
+        "title": {
+          "uz": "Autentifikatsiya: parollar, xeshlash va ko'p omillilik",
+          "en": "Authentication: Passwords, Hashing and Multi-Factor"
+        }
       }
     ]
   },
@@ -1234,6 +1255,20 @@
         "title": {
           "uz": "NoSQL oilalari chuqurroq: kalit-qiymat, hujjat, wide-column, graf, vaqt qatori",
           "en": "The NoSQL Families in Depth: Key-Value, Document, Wide-Column, Graph, Time-Series"
+        }
+      },
+      {
+        "id": "databases-17-data-modelling",
+        "title": {
+          "uz": "Ma'lumotni modellashtirish: talabdan sxemagacha",
+          "en": "Data Modelling: From Requirements to a Schema"
+        }
+      },
+      {
+        "id": "databases-18-operations",
+        "title": {
+          "uz": "Ekspluatatsiya: ulanishlar, monitoring, zaxira va ishlab chiqarishga tayyorlik",
+          "en": "Operations: Connections, Monitoring, Backups and Production Readiness"
         }
       }
     ]
