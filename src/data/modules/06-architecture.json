@@ -4,8 +4,8 @@
   "icon": "🖥️",
   "title": { "uz": "Kompyuter arxitekturasi", "en": "Computer Architecture" },
   "description": {
-    "uz": "CPU ning ichki tuzilishi, xotira ierarxiyasi, mashina ko'rsatmalari, arxitektura turlari, kesh xotira va zamonaviy protsessorlardagi parallellik mexanizmlarini chuqur o'rganamiz.",
-    "en": "A deep dive into CPU internals, the memory hierarchy, machine instructions, architecture styles, cache memory, and the parallelism mechanisms behind modern processors."
+    "uz": "Datapath dan tortib zamonaviy protsessorlargacha: CPU ning ichki tuzilishi va ko'rsatma tsikli, ISA va assembler, xotira ierarxiyasi va kesh mexanikasi, pipelining va xavflar, branch prediction va spekulyativ bajarish, ko'p yadrolilik va xotira modeli, hamda unumdorlik haqida to'g'ri o'ylash.",
+    "en": "From the datapath to modern processors: CPU internals and the instruction cycle, the ISA and assembly, the memory hierarchy and cache mechanics, pipelining and hazards, branch prediction and speculation, multicore and the memory model, and how to reason correctly about performance."
   },
   "lessons": [
     {
@@ -178,8 +178,7 @@
           "hint": { "uz": "ALU natijadan tashqari yana nimani chiqaradi?", "en": "Besides a result, what else does the ALU produce?" },
           "solution": {
             "uz": "`CMP` aslida `R1 − R2` ni hisoblaydi, lekin natijani hech qayerga yozmaydi — uning yagona maqsadi **flaglarni qo'yish**. ALU natija bilan birga bir nechta bitni chiqaradi: Zero (natija 0 mi?), Sign (natija manfiymi?), Carry va Overflow. Bu bitlar status registrida saqlanadi, `JE` esa faqat Zero flag ni o'qiydi: agar u 1 bo'lsa, `R1 − R2 == 0`, ya'ni `R1 == R2`. Ikkinchi savolga javob shundan kelib chiqadi: flaglar registrda **turib qoladi**, ular keyingi flag-o'zgartiruvchi ko'rsatmagacha yo'qolmaydi. Shuning uchun bitta `CMP` dan keyin `JE`, `JL`, `JG` ni ketma-ket qo'yish mumkin — hammasi bir xil taqqoslash natijasidan foydalanadi. Bu yerda amaliy tuzoq bor: `CMP` va sakrash orasiga qo'yilgan istalgan arifmetik ko'rsatma flaglarni buzishi mumkin, shuning uchun assemblerda ular orasiga kod qo'shish xavfli. Aynan shu sabab ba'zi ISA lar (masalan, ARM) flaglarni faqat maxsus qo'shimchali ko'rsatmalar o'zgartiradigan qilib loyihalangan.",
-            "en": "`CMP` actually computes `R1 − R2` but writes the result nowhere — its sole purpose is to **set the flags**. Along with a result, the ALU produces several bits: Zero (is the result 0?), Sign (is it negative?), Carry and Overflow. Those bits live in the status register, and `JE` reads only the Zero flag: if it is 1 then `R1 − R2 == 0`, that is, `R1 == R2`. The answer to the second question follows: the flags **persist** in the register until the next flag-setting instruction. So `JE`, `JL` and `JG` can all follow one `CMP`, each using the same comparison. There is a practical trap here: any arithmetic instruction placed between the `CMP` and the branch may clobber the flags, so inserting code there in assembly is risky. That is exactly why some ISAs (ARM, for instance) are designed so that only instructions with a special suffix update the flags.",
-            "": ""
+            "en": "`CMP` actually computes `R1 − R2` but writes the result nowhere — its sole purpose is to **set the flags**. Along with a result, the ALU produces several bits: Zero (is the result 0?), Sign (is it negative?), Carry and Overflow. Those bits live in the status register, and `JE` reads only the Zero flag: if it is 1 then `R1 − R2 == 0`, that is, `R1 == R2`. The answer to the second question follows: the flags **persist** in the register until the next flag-setting instruction. So `JE`, `JL` and `JG` can all follow one `CMP`, each using the same comparison. There is a practical trap here: any arithmetic instruction placed between the `CMP` and the branch may clobber the flags, so inserting code there in assembly is risky. That is exactly why some ISAs (ARM, for instance) are designed so that only instructions with a special suffix update the flags."
           },
           "solutionCode": "CMP  R1, R2        ; R1 - R2 ni hisoblaydi, natijani TASHLAB YUBORADI\n                   ; computes R1 - R2 and DISCARDS the result\n                   ; faqat flaglarni qo'yadi / it only sets the flags\n\n  R1 = 5, R2 = 5  ->  5 - 5 = 0   -> Z=1, N=0  -> teng\n  R1 = 3, R2 = 7  ->  3 - 7 = -4  -> Z=0, N=1  -> kichik\n  R1 = 9, R2 = 2  ->  9 - 2 =  7  -> Z=0, N=0  -> katta\n\nBitta CMP, uchta sakrash / one CMP, three branches:\n    CMP  R1, R2\n    JE   .equal        ; Z == 1\n    JL   .less         ; N != V  (belgili)\n    JG   .greater      ; Z == 0 va N == V\n\nTUZOQ / the trap:\n    CMP  R1, R2\n    ADD  R3, R3, 1     ; <-- FLAGLARNI BUZADI!\n    JE   .equal        ; endi ADD ning natijasini tekshiradi\n\nShuning uchun ARM da flaglarni faqat 's' qo'shimchali ko'rsatmalar\no'zgartiradi: ADD flaglarga tegmaydi, ADDS esa o'zgartiradi."
         }
@@ -394,8 +393,7 @@
           "hint": { "uz": "Kesh liniyasi, DRAM qatori va prefetcher — uchalasi ham ketma-ket kirishni yoqtiradi.", "en": "The cache line, the DRAM row and the prefetcher all like sequential access." },
           "solution": {
             "uz": "Kamida uchta mexanizm birdaniga ishdan chiqadi. Birinchidan, **kesh liniyasi**: kesh xotiradan har doim 64 bayt tortadi; ketma-ket yurganda bitta miss keyingi 15 murojaatni bepul qiladi (4 baytli elementlar uchun), tasodifiy yurganda esa har bir murojaat yangi liniya talab qiladi — ya'ni taxminan 16 baravar ko'p xotira trafigi. Ikkinchidan, **DRAM qatori**: ketma-ket kirish bir xil ochiq qatordan o'qiydi (row hit, arzon), tasodifiy kirish esa deyarli har safar precharge + activate talab qiladi (row miss, taxminan ikki baravar qimmat). Uchinchidan, **prefetcher**: apparat ketma-ket naqshni aniqlab, keyingi liniyalarni oldindan tortib keladi va kechikishni to'liq yashiradi; tasodifiy naqshda u bashorat qila olmaydi va butunlay foydasiz bo'ladi. To'rtinchi, ko'pincha unutiladigan mexanizm — **TLB**: tasodifiy kirish ko'p turli sahifalarga tegadi va TLB miss lari ham qo'shiladi. Umumiy xulosa juda amaliy: \"amallar soni bir xil\" degan argument zamonaviy mashinada hech narsani isbotlamaydi — unumdorlikni *kirish naqshi* belgilaydi.",
-            "en": "At least three mechanisms fail at once. First, the **cache line**: the cache always fetches 64 bytes; walking sequentially, one miss makes the next 15 accesses free (for 4-byte elements), while walking randomly every access needs a fresh line — roughly sixteen times the memory traffic. Second, the **DRAM row**: sequential access reads from the same open row (a row hit, cheap), while random access nearly always requires a precharge plus activate (a row miss, about twice as expensive). Third, the **prefetcher**: the hardware detects a sequential pattern and pulls in upcoming lines ahead of time, hiding the latency entirely; with a random pattern it cannot predict anything and is useless. A fourth, often-forgotten mechanism is the **TLB**: random access touches many different pages and adds TLB misses too. The general conclusion is very practical: \"the same number of operations\" proves nothing on a modern machine — performance is determined by the *access pattern*.",
-            "": ""
+            "en": "At least three mechanisms fail at once. First, the **cache line**: the cache always fetches 64 bytes; walking sequentially, one miss makes the next 15 accesses free (for 4-byte elements), while walking randomly every access needs a fresh line — roughly sixteen times the memory traffic. Second, the **DRAM row**: sequential access reads from the same open row (a row hit, cheap), while random access nearly always requires a precharge plus activate (a row miss, about twice as expensive). Third, the **prefetcher**: the hardware detects a sequential pattern and pulls in upcoming lines ahead of time, hiding the latency entirely; with a random pattern it cannot predict anything and is useless. A fourth, often-forgotten mechanism is the **TLB**: random access touches many different pages and adds TLB misses too. The general conclusion is very practical: \"the same number of operations\" proves nothing on a modern machine — performance is determined by the *access pattern*."
           },
           "solutionCode": "int a[10,000,000];   /* 40 MB -- L3 dan ancha katta */\n\n(a) KETMA-KET / sequential:  for (i=0;i<N;i++) s += a[i];\n(b) TASODIFIY  / random:     for (i=0;i<N;i++) s += a[idx[i]];\n\nNima buziladi / what breaks:\n\n1) KESH LINIYASI (64 bayt = 16 x int32)\n     ketma-ket : 1 miss / 16 murojaat  -> 40 MB trafik\n     tasodifiy : 1 miss / 1 murojaat   -> 640 MB trafik  (16x)\n\n2) DRAM QATORI (row buffer)\n     ketma-ket : ko'p row hit   -> ~arzon column read\n     tasodifiy : ko'p row miss  -> precharge + activate + read (~2x)\n\n3) PREFETCHER\n     ketma-ket : naqsh aniqlanadi -> keyingi liniyalar oldindan keladi\n                 -> kechikish deyarli to'liq yashiriladi\n     tasodifiy : bashorat imkonsiz -> prefetcher foydasiz\n\n4) TLB (sahifa jadvali keshi)\n     ketma-ket : 4 KB sahifada 1024 ta int -> kam TLB miss\n     tasodifiy : deyarli har murojaatda boshqa sahifa -> TLB miss\n\nXulosa: bir xil algoritm, bir xil amallar soni, butunlay boshqa vaqt."
         }
@@ -595,9 +593,7 @@
         { "term": { "uz": "Uch manzilli ko'rsatma", "en": "Three-address instruction" }, "definition": { "uz": "Ikkita manba va bitta alohida maqsad registrini ko'rsatuvchi format; RISC uslubi.", "en": "A format naming two sources and a separate destination register; the RISC style." } },
         { "term": { "uz": "Akkumulyator", "en": "Accumulator" }, "definition": { "uz": "Bir manzilli mashinada ikkinchi operand va natija uchun majburiy ishlatiladigan maxsus registr.", "en": "The dedicated register used implicitly for the second operand and the result on a one-address machine." } },
         { "term": { "uz": "Stek mashinasi", "en": "Stack machine" }, "definition": { "uz": "Operandlarni stekdan oladigan nol manzilli arxitektura; virtual mashinalarda keng tarqalgan.", "en": "A zero-address architecture taking operands from a stack; common in virtual machines." } },
-        { "term": { "uz": "Pseudo-ko'rsatma", "en": "Pseudo-instruction" }, "definition": { "uz": "ISA da mavjud bo'lmagan, assembler tomonidan haqiqiy ko'rsatmalarga yoyiladigan qulay yozuv.", "en": "A convenience notation absent from the ISA that the assembler expands into real instructions." } },
-        { "term": { "uz": "Assembler direktivasi", "en": "Assembler directive" }, "definition": { "uz": "Ko'rsatma emas, balki natijaviy faylning tuzilishini boshqaruvchi buyruq (`.data`, `.align`).", "en": "Not an instruction but a command controlling the layout of the output file (`.data`, `.align`)." } },
-        { "term": { "uz": "Relokatsiya", "en": "Relocation" }, "definition": { "uz": "Faqat bog'lash vaqtida ma'lum bo'ladigan manzilni keyinroq to'ldirish uchun qoldirilgan yozuv.", "en": "A record marking an address to be filled in later, once linking determines it." } }
+        { "term": { "uz": "Pseudo-ko'rsatma", "en": "Pseudo-instruction" }, "definition": { "uz": "ISA da mavjud bo'lmagan, assembler tomonidan haqiqiy ko'rsatmalarga yoyiladigan qulay yozuv.", "en": "A convenience notation absent from the ISA that the assembler expands into real instructions." } }
       ],
       "exercises": [
         { "prompt": { "uz": "Ushbu darsdagi uslubda, \"ikki sonni ayirish va natijani 1003-manzilga yozish\" masalasini assembler-uslubidagi pseudokodda yozing.", "en": "In the style shown in this lesson, write pseudo-assembly for \"subtract two numbers and store the result at address 1003.\"" }, "hint": { "uz": "LOAD, SUB va STORE buyruqlaridan foydalaning, darsdagi qo'shish misoliga qarang.", "en": "Use LOAD, SUB, and STORE, following the pattern of the addition example in this lesson." },
@@ -688,17 +684,6 @@
           ],
           "correct": 1,
           "explanation": { "uz": "Birinchi o'tishda barcha yorliqlarning manzillari yig'iladi, ikkinchisida esa sakrashlarga qo'yiladi. Orqaga sakrash uchun bir o'tish yetarli bo'lardi, oldinga sakrash uchun esa yo'q — `JMP end` ga duch kelganda `end` hali ko'rilmagan.", "en": "The first pass collects every label's address and the second fills them into the branches. One pass would suffice for backward branches but not forward ones — when `JMP end` is reached, `end` has not been seen yet." }
-        },
-        {
-          "q": { "uz": "Stek mashinasi (nol manzilli) ko'rsatmalari nima uchun eng qisqa kodlanishga ega?", "en": "Why does a stack machine (zero-address) have the shortest instruction encodings?" },
-          "options": [
-            { "uz": "Chunki u kamroq amal bajaradi", "en": "Because it performs fewer operations" },
-            { "uz": "Chunki operandlar stek cho'qqisida nazarda tutiladi va kodlashda operand maydoni kerak emas", "en": "Because the operands are implicit at the top of the stack, so no operand fields are needed" },
-            { "uz": "Chunki u faqat 8 bitli sonlar bilan ishlaydi", "en": "Because it only works with 8-bit numbers" },
-            { "uz": "Chunki uning registrlari ko'p", "en": "Because it has many registers" }
-          ],
-          "correct": 1,
-          "explanation": { "uz": "`ADD` ko'rsatmasi stek mashinasida hech qanday operand ko'rsatmaydi — u har doim ikkita yuqori elementni oladi. Shuning uchun ko'rsatma faqat opcode dan iborat bo'lishi mumkin. Buning narxi — ko'proq ko'rsatma va ko'proq stek trafigi.", "en": "On a stack machine an `ADD` names no operands — it always takes the top two elements. The instruction can therefore be just an opcode. The price is more instructions and more stack traffic." }
         }
       ]
     },
@@ -798,6 +783,45 @@
         { "type": "callout", "variant": "tip", "title": { "uz": "Xulosa", "en": "Takeaway" }, "text": {
           "uz": "Fon Neyman — moslashuvchan, lekin xotira tirbandligiga moyil; Garvard — tezroq va parallel, lekin qattiqroq va murakkabroq. Zamonaviy CPU lar ikkalasining eng yaxshi tomonlarini birlashtirgan gibrid yechimlardan foydalanadi.",
           "en": "Von Neumann is flexible but prone to a memory bottleneck; Harvard is faster and parallel, but stricter and more complex. Modern CPUs use hybrid designs that combine the best of both."
+        }},
+        { "type": "h3", "text": { "uz": "Yagona manzil fazosining kuchli oqibatlari", "en": "The powerful consequences of one address space" } },
+        { "type": "p", "text": {
+          "uz": "\"Kod ham ma'lumot\" degan fon Neyman g'oyasi shunchaki qulaylik emas — u zamonaviy dasturiy ta'minotning katta qismini mumkin qilgan. Bir nechta misol:",
+          "en": "Von Neumann's idea that \"code is data too\" is not merely a convenience — it made a large share of modern software possible. A few examples:"
+        }},
+        { "type": "ul", "items": [
+          { "uz": "**Dasturni diskdan yuklash.** Yuklovchi (loader) fayl baytlarini xotiraga *ma'lumot sifatida* yozadi, keyin ularga *kod sifatida* sakraydi. Ajratilgan xotirali mashinada bu mumkin emas — kod xotirasiga yozish uchun alohida mexanizm kerak bo'lardi.", "en": "**Loading a program from disk.** The loader writes the file's bytes into memory *as data* and then jumps into them *as code*. On a machine with separated memories that is impossible — writing to instruction memory would need a separate mechanism." },
+          { "uz": "**JIT kompilyatsiya.** JavaScript, Java va C# ish vaqtida mashina kodi hosil qiladi va uni darhol bajaradi. Bu to'g'ridan-to'g'ri yagona manzil fazosiga tayanadi.", "en": "**JIT compilation.** JavaScript, Java and C# generate machine code at run time and execute it immediately. This rests directly on a unified address space." },
+          { "uz": "**Dinamik kutubxonalar va plaginlar.** Kod ishlash vaqtida yuklanadi, manzillari tuzatiladi (relokatsiya) va chaqiriladi.", "en": "**Dynamic libraries and plugins.** Code is loaded at run time, its addresses are patched (relocation) and it is then called." },
+          { "uz": "**Debugger va profiler.** Nuqta qo'yish (breakpoint) aslida kod baytini vaqtincha maxsus ko'rsatmaga almashtirishdir — ya'ni kodni ma'lumot sifatida o'zgartirish.", "en": "**Debuggers and profilers.** Setting a breakpoint really means temporarily replacing a code byte with a trap instruction — modifying code as data." }
+        ]},
+        { "type": "p", "text": {
+          "uz": "Ammo aynan shu kuch eng jiddiy xavfsizlik zaifliklarining ham manbai. Agar hujumchi ma'lumot sifatida qabul qilinadigan joyga (masalan, stekdagi buferga) o'z baytlarini yozib, keyin CPU ni o'sha yerga sakratishga majbur qilsa, u ixtiyoriy kod bajara oladi. Shuning uchun zamonaviy tizimlar **W^X (write xor execute)** qoidasini joriy qildi: xotira sahifasi bir vaqtda ham yoziladigan, ham bajariladigan bo'lishi mumkin emas. Bu qoida virtual xotira mexanizmi orqali amalga oshiriladi va u operatsion tizimlar modulida batafsil ko'rib chiqilgan; bu yerda muhimi shuki, **fon Neyman modelining kamchiligi apparat emas, siyosat darajasida to'g'rilanadi**.",
+          "en": "But that same power is also the source of the most serious security vulnerabilities. If an attacker writes their own bytes into a region treated as data — a stack buffer, say — and then persuades the CPU to jump there, they can execute arbitrary code. That is why modern systems adopted the **W^X (write xor execute)** rule: a memory page may not be writable and executable at the same time. The rule is implemented through the virtual-memory mechanism and is covered in detail in the operating-systems module; what matters here is that **the von Neumann model's weakness is fixed at the policy level, not in the hardware**."
+        }},
+        { "type": "h3", "text": { "uz": "Modifikatsiyalangan Garvard amalda: JIT va instruction cache", "en": "Modified Harvard in practice: JIT and the instruction cache" } },
+        { "type": "p", "text": {
+          "uz": "Ichkarida L1 ni instruction va data keshiga ajratish tezlik beradi, lekin nozik muammo tug'diradi. Tasavvur qiling, JIT kompilyator yangi funksiya kodini xotiraga yozdi. Bu yozish **data cache** ga tushdi. Endi CPU shu funksiyani bajarmoqchi bo'lsa, u **instruction cache** dan o'qiydi — va u yerda eski, eskirgan baytlar bo'lishi mumkin.",
+          "en": "Splitting L1 into instruction and data caches buys speed but creates a subtle problem. Imagine a JIT compiler has just written the code of a new function into memory. That write landed in the **data cache**. Now, when the CPU goes to execute the function, it reads from the **instruction cache** — where stale bytes may still be sitting."
+        }},
+        { "type": "code", "code": "JIT kompilyator xavfsiz kod yozish ketma-ketligi\nthe sequence a JIT compiler must follow\n\n  1. yangi mashina kodini buferga yoz     -> D-cache ga tushadi\n     write the new machine code to a buffer -> lands in D-cache\n\n  2. D-cache ni xotiraga tushir (clean / flush)\n     force the D-cache line out to memory\n\n  3. I-cache dagi tegishli diapazonni yaroqsiz qil (invalidate)\n     invalidate the corresponding range in the I-cache\n\n  4. pipeline dagi oldindan olingan ko'rsatmalarni tozala\n     flush any prefetched instructions in the pipeline\n\n  5. endi yangi kodga sakrash xavfsiz\n     only now is jumping into the new code safe\n\nAmalda bu maxsus ko'rsatmalar yoki OS chaqiruvlari bilan qilinadi:\nin practice this is done through special instructions or OS calls:\n     POSIX : __builtin___clear_cache(start, end)\n     ARM   : dc cvau / ic ivau / dsb / isb ketma-ketligi\n\nAgar shu qadamlar tashlab yuborilsa, dastur ba'zan to'g'ri ishlaydi\n(kesh tasodifan bo'sh bo'lsa) va ba'zan butunlay tushunarsiz tarzda\nquladi -- eng qiyin debug qilinadigan xatolardan biri.\nSkipping these steps makes the program work sometimes (if the cache\nhappens to be empty) and crash inexplicably otherwise -- one of the\nhardest classes of bug to debug." },
+        { "type": "p", "text": {
+          "uz": "Bu misol modifikatsiyalangan Garvard arxitekturasining mohiyatini aniq ko'rsatadi: **tashqarida fon Neyman, ichkarida Garvard**, va ikkalasining orasidagi nomuvofiqlikni dasturiy ta'minot aniq buyruqlar bilan hal qilishi kerak. Oddiy ilova yozayotganda buni o'ylash shart emas — bu ish kompilyator va ish vaqti muhitining zimmasida.",
+          "en": "The example captures exactly what modified Harvard means: **von Neumann on the outside, Harvard on the inside**, with software required to reconcile the mismatch through explicit instructions. Writing an ordinary application you never think about this — it is the compiler's and the runtime's job."
+        }},
+        { "type": "h3", "text": { "uz": "Shinalardan nuqta-nuqta bog'lanishlarga", "en": "From buses to point-to-point links" } },
+        { "type": "p", "text": {
+          "uz": "Klassik \"tizim shinasi\" tasviri — barcha qurilmalar ulanadigan umumiy simlar to'plami — bugungi mashinalarda ancha eskirgan. Sababi fizik: shina qanchalik uzun bo'lsa va unga qancha ko'p qurilma ulansa, sig'im shunchalik katta va signal shunchalik sekin bo'ladi.",
+          "en": "The classic picture of a \"system bus\" — one set of wires every device hangs off — is largely obsolete on today's machines. The reason is physical: the longer a bus is and the more devices hang off it, the higher its capacitance and the slower its signalling."
+        }},
+        { "type": "table", "headers": { "uz": ["Yondashuv", "Tuzilishi", "Afzalligi", "Kamchiligi"], "en": ["Approach", "Structure", "Advantage", "Drawback"] }, "rows": [
+          { "uz": ["Umumiy shina (shared bus)", "Bitta parallel simlar to'plami", "Sodda, arzon, arbitraj yagona", "Bitta vaqtda bitta uzatuvchi; chastota past"], "en": ["Shared bus", "One set of parallel wires", "Simple, cheap, one arbiter", "One transmitter at a time; low clock rate"] },
+          { "uz": ["Nuqta-nuqta (point-to-point)", "Har bir juftlik uchun alohida seriyali liniya", "Yuqori chastota, parallel uzatishlar", "Ko'proq kontakt va murakkabroq marshrutlash"], "en": ["Point-to-point", "A dedicated serial link per pair", "High clock rates, parallel transfers", "More pins and more complex routing"] },
+          { "uz": ["Kommutator / mesh", "Yadrolar va keshlar orasidagi tarmoq", "Ko'p yadroga masshtablanadi", "Kechikish topologiyaga bog'liq"], "en": ["Crossbar / mesh", "A network between cores and caches", "Scales to many cores", "Latency depends on topology"] }
+        ]},
+        { "type": "p", "text": {
+          "uz": "Shu bilan birga, **mantiqiy model o'zgarmadi**: dastur uchun baribir manzil, ma'lumot va boshqaruv tushunchalari mavjud, faqat ular endi paketlar sifatida seriyali liniyalar orqali uzatiladi. Bu abstraksiyaning yaxshi namunasi — ichki amalga oshirish butunlay o'zgardi, interfeys esa saqlanib qoldi.",
+          "en": "At the same time the **logical model has not changed**: from a program's point of view there are still addresses, data and control, only now they travel as packets over serial links. It is a good illustration of abstraction — the implementation changed completely while the interface survived."
         }}
       ],
       "keyTerms": [
@@ -807,7 +831,12 @@
         { "term": { "uz": "Fon Neyman tirbandligi", "en": "Von Neumann bottleneck" }, "definition": { "uz": "CPU tezligi va bitta shinaning o'tkazish qobiliyati orasidagi nomutanosiblikdan kelib chiquvchi cheklov.", "en": "The performance limit arising from the mismatch between CPU speed and a single bus's bandwidth." } },
         { "term": { "uz": "Modifikatsiyalangan Garvard arxitekturasi", "en": "Modified Harvard architecture" }, "definition": { "uz": "Tashqi ko'rinishda Fon Neyman (bitta RAM), ichkarida Garvard (alohida I-cache/D-cache) bo'lgan gibrid dizayn.", "en": "A hybrid design that is von Neumann on the outside (one RAM) but Harvard on the inside (separate I-cache/D-cache)." } },
         { "term": { "uz": "Manzil shinasi (address bus)", "en": "Address bus" }, "definition": { "uz": "CPU murojaat qilmoqchi bo'lgan xotira yoki I/O manzilini tashuvchi bir yo'nalishli shina.", "en": "The unidirectional bus carrying the memory or I/O address the CPU wants to access." } },
-        { "term": { "uz": "Shina arbitrajlash (bus arbitration)", "en": "Bus arbitration" }, "definition": { "uz": "Bir nechta qurilma bir xil shinaga ulanganda, qaysi biri navbatda undan foydalanishini belgilovchi jarayon.", "en": "The process of deciding which of several devices sharing a bus gets to use it next." } }
+        { "term": { "uz": "Shina arbitrajlash (bus arbitration)", "en": "Bus arbitration" }, "definition": { "uz": "Bir nechta qurilma bir xil shinaga ulanganda, qaysi biri navbatda undan foydalanishini belgilovchi jarayon.", "en": "The process of deciding which of several devices sharing a bus gets to use it next." } },
+        { "term": { "uz": "O'zini o'zgartiruvchi kod", "en": "Self-modifying code" }, "definition": { "uz": "Ish vaqtida o'z mashina kodini yozadigan yoki o'zgartiradigan dastur; yagona manzil fazosi tufayli mumkin.", "en": "A program that writes or alters its own machine code at run time, made possible by a unified address space." } },
+        { "term": { "uz": "W^X (write xor execute)", "en": "W^X (write xor execute)" }, "definition": { "uz": "Xotira sahifasi bir vaqtda yoziladigan va bajariladigan bo'la olmasligi qoidasi.", "en": "The rule that a memory page may not be writable and executable at the same time." } },
+        { "term": { "uz": "JIT kompilyatsiya", "en": "JIT compilation" }, "definition": { "uz": "Dastur ishlab turganda mashina kodi hosil qilib, uni darhol bajarish usuli.", "en": "Generating machine code while a program runs and executing it immediately." } },
+        { "term": { "uz": "Instruction cache invalidation", "en": "Instruction cache invalidation" }, "definition": { "uz": "Yangi yozilgan kod bajarilishidan oldin I-cache dagi eski nusxalarni yaroqsiz qilish.", "en": "Discarding stale copies from the I-cache before newly written code is executed." } },
+        { "term": { "uz": "Nuqta-nuqta bog'lanish", "en": "Point-to-point link" }, "definition": { "uz": "Umumiy shina o'rniga har bir juftlik uchun alohida yuqori tezlikdagi seriyali liniya.", "en": "A dedicated high-speed serial link per pair of endpoints, replacing a shared bus." } }
       ],
       "exercises": [
         { "prompt": { "uz": "Nega mikrokontrollerlar (masalan, Arduino) sof Garvard arxitekturasidan, kompyuteringiz esa modifikatsiyalangan Garvarddan foydalanadi? Ikkalasining talablari qanday farq qilishini tushuntiring.", "en": "Why do microcontrollers (like Arduino) use a pure Harvard architecture while your computer uses a modified Harvard design? Explain how their requirements differ." },
@@ -884,6 +913,17 @@
           ],
           "correct": 1,
           "explanation": { "uz": "Manzil shinasi bir yo'nalishli bo'lib, CPU dan qaysi xotira yoki I/O manziliga murojaat qilinayotganini bildiruvchi signalni tashiydi.", "en": "The address bus is unidirectional and carries the signal indicating which memory or I/O address the CPU is accessing." }
+        },
+        {
+          "q": { "uz": "JIT kompilyator yangi kod yozgandan keyin nima qilishi shart?", "en": "After a JIT compiler writes new code, what must it do?" },
+          "options": [
+            { "uz": "Hech narsa — apparat hammasini o'zi hal qiladi", "en": "Nothing — the hardware handles it" },
+            { "uz": "Data cache ni tushirish va instruction cache dagi tegishli diapazonni yaroqsiz qilish", "en": "Flush the data cache and invalidate the corresponding range in the instruction cache" },
+            { "uz": "Protsessorni qayta ishga tushirish", "en": "Restart the processor" },
+            { "uz": "Kodni diskka yozish", "en": "Write the code to disk" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "Yozish data cache ga tushadi, bajarish esa instruction cache dan o'qiydi — bu ikkisi avtomatik ravishda sinxronlanmaydi. Modifikatsiyalangan Garvard arxitekturasining bevosita oqibati; buni bajarmaslik tushunarsiz va takrorlanmaydigan qulashlarga olib keladi.", "en": "The write lands in the data cache while execution reads from the instruction cache, and the two are not synchronised automatically. It is a direct consequence of the modified Harvard design; skipping it causes inexplicable, non-reproducible crashes." }
         }
       ]
     },
@@ -952,7 +992,7 @@
           "en": "Since the cache is much smaller than RAM, we need a rule for *where* a given RAM block is allowed to sit inside the cache. This rule is called **mapping**, and there are three main kinds:"
         }},
         { "type": "ul", "items": [
-          { "uz": "**To'g'ridan-to'g'ri xaritalash (direct-mapped)** — har bir RAM bloki keshda faqat *bitta* qat'iy belgilangan o'ringa tushishi mumkin (odatda manzilning bir qismi bo'yicha hisoblanadi, masalan `bloк_raqami mod kesh_o'rinlari_soni`). Bu eng sodda va tez, lekin ikkita tez-tez ishlatiladigan blok tasodifan bir xil o'ringa \"talashib\" tushib qolsa, ular navbat bilan bir-birini keshdan chiqarib yuborishi mumkin — bu **conflict miss** deb ataladi.", "en": "**Direct-mapped** — each RAM block can only go into exactly *one* fixed slot in the cache (typically computed as `block_number mod number_of_cache_slots`). This is the simplest and fastest scheme, but if two frequently used blocks happen to map to the same slot, they keep evicting each other — this is called a **conflict miss**." },
+          { "uz": "**To'g'ridan-to'g'ri xaritalash (direct-mapped)** — har bir RAM bloki keshda faqat *bitta* qat'iy belgilangan o'ringa tushishi mumkin (odatda manzilning bir qismi bo'yicha hisoblanadi, masalan `blok_raqami mod kesh_o'rinlari_soni`). Bu eng sodda va tez, lekin ikkita tez-tez ishlatiladigan blok tasodifan bir xil o'ringa \"talashib\" tushib qolsa, ular navbat bilan bir-birini keshdan chiqarib yuborishi mumkin — bu **conflict miss** deb ataladi.", "en": "**Direct-mapped** — each RAM block can only go into exactly *one* fixed slot in the cache (typically computed as `block_number mod number_of_cache_slots`). This is the simplest and fastest scheme, but if two frequently used blocks happen to map to the same slot, they keep evicting each other — this is called a **conflict miss**." },
           { "uz": "**To'liq assotsiativ xaritalash (fully associative)** — har qanday RAM bloki keshning istalgan o'rniga joylashishi mumkin. Bu conflict miss muammosini butunlay yo'q qiladi, lekin har bir so'rovda keshning *barcha* o'rinlarini tekshirish kerak bo'lgani uchun apparat jihatdan qimmat va sekinroq.", "en": "**Fully associative** — any RAM block can go into any cache slot. This eliminates conflict misses entirely, but every lookup must check *all* cache slots, making it expensive and slower in hardware." },
           { "uz": "**To'plam-assotsiativ xaritalash (set-associative)** — bu ikkisining o'rtasidagi murosa: kesh bir nechta \"to'plam (set)\"larga bo'linadi, har bir blok faqat bitta to'plamga tushadi, lekin o'sha to'plam ichida bir nechta (masalan, 4 yoki 8 ta) o'rindan biriga erkin joylashishi mumkin. Zamonaviy protsessorlarning aksariyati **4-yo'lli yoki 8-yo'lli (4-way/8-way) set-associative** keshdan foydalanadi — bu tezlik va moslashuvchanlik o'rtasidagi amaliy muvozanat.", "en": "**Set-associative** — a middle ground: the cache is divided into several \"sets,\" a block maps to exactly one set, but within that set it can go into any of several (e.g., 4 or 8) available slots. Most modern processors use **4-way or 8-way set-associative** caches — a practical balance between speed and flexibility." }
         ]},
@@ -968,6 +1008,48 @@
         { "type": "callout", "variant": "warning", "title": { "uz": "Amaliy xulosa", "en": "Practical takeaway" }, "text": {
           "uz": "Kesh xotira \"sehr\" emas — u faqat dasturlarning odatiy xulq-atvoriga (yaqin xotirani qayta-qayta ishlatish) tayanadi. Shu sababli zamonaviy dasturchilar ma'lumotlar tuzilmalarini tanlashda va tsikllarni yozishda xotira lokalligini hisobga olishga harakat qilishadi — bu \"kesh-do'stona (cache-friendly)\" kod deb ataladi.",
           "en": "Caching isn't \"magic\" — it relies entirely on programs' typical behavior of reusing nearby memory repeatedly. That's why modern programmers try to account for memory locality when choosing data structures and writing loops — this is called writing \"cache-friendly\" code."
+        }},
+        { "type": "h3", "text": { "uz": "Ishchi to'plam: lokallikni o'lchash usuli", "en": "The working set: a way to measure locality" } },
+        { "type": "p", "text": {
+          "uz": "\"Lokallik bor\" degan gap noaniq. Uni aniq qiladigan tushuncha — **ishchi to'plam (working set)**: dastur qisqa vaqt oralig'ida faol ishlatadigan xotira hajmi. Qoida juda oddiy:",
+          "en": "Saying \"there is locality\" is vague. The concept that makes it precise is the **working set**: the amount of memory a program actively uses over a short interval. The rule is simple:"
+        }},
+        { "type": "ul", "items": [
+          { "uz": "Ishchi to'plam **L1 ga sig'sa** — deyarli barcha murojaatlar bir necha tsiklda bajariladi.", "en": "If the working set **fits in L1**, almost every access completes in a few cycles." },
+          { "uz": "**L2 yoki L3 ga sig'sa** — sekinroq, lekin baribir DRAM dan o'nlab baravar tez.", "en": "If it **fits in L2 or L3**, slower, but still tens of times faster than DRAM." },
+          { "uz": "**Hech qayerga sig'masa** — har bir murojaat DRAM kechikishini to'laydi va kesh amalda o'chirilgan bo'ladi.", "en": "If it **fits nowhere**, every access pays DRAM latency and the cache is effectively switched off." }
+        ]},
+        { "type": "p", "text": {
+          "uz": "Amaliy natija kutilmagan bo'lishi mumkin: **algoritmni sekinlashtirib, dasturni tezlashtirish mumkin**. Agar ma'lumotni kichik bo'laklarga bo'lib ishlov bersangiz, ko'proq amal bajarasiz (bo'laklarni boshqarish xarajati), lekin har bir bo'lak keshga sig'adi va umumiy vaqt tushadi. Aynan shu g'oya keyingi bo'limdagi bloklash usulining asosi.",
+          "en": "The practical consequence can be counter-intuitive: **you can speed a program up by making the algorithm do more work**. Processing the data in small chunks costs extra operations (managing the chunks), but each chunk fits in cache and the total time falls. That idea is the basis of the blocking technique in the next section."
+        }},
+        { "type": "h3", "text": { "uz": "Bloklash (tiling): ishchi to'plamni keshga sig'dirish", "en": "Blocking (tiling): making the working set fit" } },
+        { "type": "p", "text": {
+          "uz": "Matritsalarni ko'paytirish — bu usulning klassik namunasi. Oddiy uch tsiklli amalga oshirishda muammo shundaki, `B` matritsasi ustun bo'yicha o'qiladi va har bir ichki tsikl butun `B` ni keshdan chiqarib yuboradi:",
+          "en": "Matrix multiplication is the textbook demonstration. In the naive triple loop the problem is that `B` is read column-wise, and each inner loop evicts the whole of `B` from the cache:"
+        }},
+        { "type": "code", "lang": "c", "code": "/* Oddiy versiya / the naive version */\nfor (i = 0; i < N; i++)\n    for (j = 0; j < N; j++) {\n        double s = 0;\n        for (k = 0; k < N; k++)\n            s += A[i][k] * B[k][j];   /* B ustun bo'yicha -> N*4 qadam */\n        C[i][j] = s;\n    }\n\n/* N = 1024, double = 8 bayt:\n   bitta matritsa = 1024*1024*8 = 8 MB -> L2 ga sig'maydi\n   B ning bitta ustuni bo'ylab yurish 1024 ta ALOHIDA liniyaga tegadi\n   -> j oshganda B ning kerakli liniyalari allaqachon chiqarib\n      yuborilgan bo'ladi -> qayta ishlatish YO'Q */\n\n/* Bloklangan versiya / the blocked version */\nfor (ii = 0; ii < N; ii += Bs)\n  for (jj = 0; jj < N; jj += Bs)\n    for (kk = 0; kk < N; kk += Bs)\n      for (i = ii; i < ii+Bs; i++)\n        for (j = jj; j < jj+Bs; j++) {\n          double s = C[i][j];\n          for (k = kk; k < kk+Bs; k++)\n              s += A[i][k] * B[k][j];\n          C[i][j] = s;\n        }\n\n/* Endi bir vaqtda faqat uchta Bs x Bs blok faol:\n   3 * Bs * Bs * 8 bayt keshga sig'ishi kerak.\n   L2 = 512 KB bo'lsa:  3*Bs^2*8 <= 524288 -> Bs <= 147\n   -> Bs = 64 yoki 128 xavfsiz tanlov\n   -> har bir A va B elementi keshdan chiqmasdan Bs marta ishlatiladi */" },
+        { "type": "p", "text": {
+          "uz": "Muhim jihat: **amallar soni umuman o'zgarmadi** — ikkala versiya ham aniq N³ ta ko'paytirish va qo'shish bajaradi. O'zgargan narsa — har bir yuklangan kesh liniyasi necha marta ishlatilishi. Oddiy versiyada liniya bir marta ishlatilib chiqarib yuboriladi; bloklangan versiyada u `Bs` marta ishlatiladi, ya'ni xotira trafigi taxminan `Bs` baravar kamayadi. Bu kesh optimallashtirishining eng sof namunasi: algoritm o'zgarmadi, faqat **amallarning tartibi** o'zgardi.",
+          "en": "The important point: **the operation count did not change at all** — both versions perform exactly N³ multiplies and adds. What changed is how many times each loaded cache line is used. In the naive version a line is used once and evicted; in the blocked version it is used `Bs` times, so memory traffic falls by roughly a factor of `Bs`. This is the purest example of cache optimisation: the algorithm is the same, only the **order of operations** changed."
+        }},
+        { "type": "h3", "text": { "uz": "Prefetcher: apparat sizning naqshingizni o'rganadi", "en": "The prefetcher: the hardware learns your pattern" } },
+        { "type": "p", "text": {
+          "uz": "Zamonaviy protsessorlarda kesh miss ni kutishning oldini oladigan alohida blok bor — **apparat prefetcher i**. U xotira murojaatlari ketma-ketligini kuzatib, naqshni aniqlashga harakat qiladi va keyingi liniyalarni *siz so'rashdan oldin* tortib keladi.",
+          "en": "Modern processors contain a dedicated block that avoids waiting for cache misses — the **hardware prefetcher**. It watches the sequence of memory accesses, tries to detect a pattern, and pulls in upcoming lines *before you ask for them*."
+        }},
+        { "type": "ul", "items": [
+          { "uz": "**Ketma-ket (next-line) prefetcher** — siz N-liniyani o'qisangiz, u N+1 ni tortadi. Eng oddiy va eng samarali.", "en": "**Next-line prefetcher** — you read line N, it fetches N+1. The simplest and most effective." },
+          { "uz": "**Qadamli (stride) prefetcher** — murojaatlar orasidagi doimiy masofani aniqlaydi (masalan, har 128 bayt) va shu qadam bilan davom etadi. `a[i].field` naqshi uchun ideal.", "en": "**Stride prefetcher** — detects a constant distance between accesses (every 128 bytes, say) and continues with that stride. Ideal for an `a[i].field` pattern." },
+          { "uz": "**Dasturiy prefetch** — kompilyator yoki dasturchi aniq ko'rsatma qo'yadi. Kamdan-kam foydali: apparat odatda o'zi yaxshiroq hal qiladi va noto'g'ri qo'yilgan prefetch keshni ifloslantiradi.", "en": "**Software prefetch** — the compiler or the programmer issues an explicit instruction. Rarely useful: the hardware usually does better on its own, and a badly placed prefetch pollutes the cache." }
+        ]},
+        { "type": "p", "text": {
+          "uz": "Prefetcher ni **chalg'itadigan** naqshlarni bilish foydali: tasodifiy indeksatsiya (`a[idx[i]]`), ko'rsatkichlar bo'ylab yurish, sahifa chegarasidan o'tish (ko'p prefetcher lar 4 KB chegarasidan o'tmaydi) va juda katta yoki o'zgaruvchan qadam. Shuning uchun \"bog'langan ro'yxat massivdan sekin\" degan qoidaning yarmi kesh liniyasidan, yarmi esa prefetch qilib bo'lmasligidan kelib chiqadi.",
+          "en": "It is worth knowing what **defeats** a prefetcher: random indexing (`a[idx[i]]`), pointer chasing, crossing a page boundary (many prefetchers stop at 4 KB), and very large or varying strides. So half of the rule \"a linked list is slower than an array\" comes from the cache line, and the other half from being impossible to prefetch."
+        }},
+        { "type": "callout", "variant": "tip", "title": { "uz": "Kesh-do'st kodning uchta qoidasi", "en": "Three rules for cache-friendly code" }, "text": {
+          "uz": "**1. Ketma-ket yuring** — kesh liniyasi va prefetcher ikkalasi ham shuni mukofotlaydi. **2. Ishchi to'plamni kichraytiring** — bloklash, kichikroq turlar, keraksiz maydonlarni ajratish. **3. Ma'lumotni ishlatilish tartibida joylashtiring** — birga ishlatiladigan narsalar xotirada ham birga tursin. Bu uchtasi bu modulning eng ko'p qaytariladigan amaliy maslahati.",
+          "en": "**1. Walk sequentially** — both the cache line and the prefetcher reward it. **2. Shrink the working set** — blocking, smaller types, splitting out unused fields. **3. Lay data out in the order it is used** — things used together should sit together. These three are the most frequently repeated practical advice in this module."
         }}
       ],
       "keyTerms": [
@@ -978,7 +1060,11 @@
         { "term": { "uz": "Hit rate", "en": "Hit rate" }, "definition": { "uz": "So'rovlarning necha foizi keshda topilganini ko'rsatuvchi ko'rsatkich.", "en": "The percentage of memory requests found in the cache." } },
         { "term": { "uz": "Kesh-do'stona kod (cache-friendly code)", "en": "Cache-friendly code" }, "definition": { "uz": "Xotira lokalligini hisobga olib, kesh miss sonini kamaytiradigan tarzda yozilgan kod.", "en": "Code written to minimize cache misses by respecting memory locality." } },
         { "term": { "uz": "To'plam-assotsiativ kesh (set-associative cache)", "en": "Set-associative cache" }, "definition": { "uz": "Har bir bloka bitta to'plamga, lekin to'plam ichida bir nechta o'rindan biriga joylashishi mumkin bo'lgan xaritalash usuli.", "en": "A mapping scheme where each block maps to one set but can occupy any of several slots within that set." } },
-        { "term": { "uz": "Write-back", "en": "Write-back" }, "definition": { "uz": "Yozishlar faqat keshga amalga oshirilib, RAM ga yozish blok keshdan chiqarilganda kechiktiriladigan yozish siyosati.", "en": "A write policy where writes go only to the cache and reach RAM only when the block is later evicted." } }
+        { "term": { "uz": "Write-back", "en": "Write-back" }, "definition": { "uz": "Yozishlar faqat keshga amalga oshirilib, RAM ga yozish blok keshdan chiqarilganda kechiktiriladigan yozish siyosati.", "en": "A write policy where writes go only to the cache and reach RAM only when the block is later evicted." } },
+        { "term": { "uz": "Ishchi to'plam (working set)", "en": "Working set" }, "definition": { "uz": "Dastur qisqa vaqt oralig'ida faol ishlatadigan xotira hajmi; u qaysi kesh darajasiga sig'ishi unumdorlikni belgilaydi.", "en": "The memory a program actively uses over a short interval; which cache level it fits in determines performance." } },
+        { "term": { "uz": "Bloklash (tiling)", "en": "Blocking (tiling)" }, "definition": { "uz": "Ma'lumotni keshga sig'adigan bo'laklarga bo'lib ishlov berish; amallar soni o'zgarmaydi, qayta ishlatish oshadi.", "en": "Processing data in cache-sized chunks; the operation count is unchanged while reuse rises." } },
+        { "term": { "uz": "Apparat prefetcher", "en": "Hardware prefetcher" }, "definition": { "uz": "Murojaat naqshini aniqlab, keyingi kesh liniyalarini oldindan tortadigan blok.", "en": "A unit that detects an access pattern and fetches upcoming cache lines in advance." } },
+        { "term": { "uz": "Qadam (stride)", "en": "Stride" }, "definition": { "uz": "Ketma-ket murojaatlar manzillari orasidagi masofa; prefetcher aynan shuni aniqlashga harakat qiladi.", "en": "The distance between the addresses of successive accesses; exactly what a prefetcher tries to detect." } }
       ],
       "exercises": [
         { "prompt": { "uz": "Hit rate = 80%, kesh vaqti = 2ns, RAM vaqti = 100ns bo'lganda o'rtacha xotiraga murojaat vaqtini hisoblang.", "en": "Compute the average memory access time when hit rate = 80%, cache time = 2ns, and RAM time = 100ns." }, "hint": { "uz": "Darsdagi formuladan foydalaning: O'rtacha vaqt = (Hit rate x Kesh vaqti) + (Miss rate x (Kesh vaqti + RAM vaqti)).", "en": "Use the formula from the lesson: Average time = (Hit rate x Cache time) + (Miss rate x (Cache time + RAM time))." },
@@ -1058,6 +1144,17 @@
           ],
           "correct": 1,
           "explanation": { "uz": "Write-back da yozishlar faqat keshga tushadi va RAM ga yozish blok chiqarib yuborilganda kechiktiriladi, shuning uchun bir xil manzilga ko'p marta yozish RAM tezligi bilan cheklanmaydi.", "en": "In write-back, writes only hit the cache, and the RAM write is deferred until eviction, so repeated writes to the same address aren't bottlenecked by RAM speed." }
+        },
+        {
+          "q": { "uz": "Bloklangan (tiled) matritsa ko'paytirish oddiy versiyadan nimasi bilan farq qiladi?", "en": "How does blocked (tiled) matrix multiplication differ from the naive version?" },
+          "options": [
+            { "uz": "U kamroq ko'paytirish bajaradi", "en": "It performs fewer multiplications" },
+            { "uz": "Amallar soni bir xil, lekin har bir kesh liniyasi chiqarib yuborilgunga qadar ko'p marta ishlatiladi", "en": "The operation count is identical, but each cache line is reused many times before eviction" },
+            { "uz": "U kichikroq ma'lumot turlarini ishlatadi", "en": "It uses smaller data types" },
+            { "uz": "U ko'p oqimli", "en": "It is multithreaded" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "Ikkala versiya ham aniq N³ ta ko'paytirish va qo'shish bajaradi. Farq faqat amallar *tartibida*: bloklash ishchi to'plamni keshga sig'diradi, shuning uchun har bir yuklangan liniya bir marta emas, blok o'lchamiga teng marta ishlatiladi.", "en": "Both versions perform exactly N³ multiplies and adds. The difference is only in the *order* of operations: blocking makes the working set fit in cache, so each loaded line is used as many times as the block size rather than once." }
         }
       ]
     },
@@ -1154,6 +1251,45 @@
         { "type": "callout", "variant": "tip", "title": { "uz": "Xulosa", "en": "Takeaway" }, "text": {
           "uz": "Zamonaviy tezlik uch xil parallellik darajasining kombinatsiyasidan kelib chiqadi: **pipelining** (bir ko'rsatma bosqichlarini ustma-ust qo'yish), **superscalar/ILP** (bir yadroda bir necha ko'rsatmani bir vaqtda boshlash) va **multicore** (bir necha mustaqil yadroda turli oqimlarni parallel bajarish). Dasturchi sifatida bu arxitekturani tushunish — nega ba'zi kodlar tezroq ishlashini, nega ba'zi vazifalarni \"ko'p oqimli (multithreaded)\" qilish kerakligini tushunishga yordam beradi.",
           "en": "Modern speed comes from a combination of three levels of parallelism: **pipelining** (overlapping stages of a single instruction stream), **superscalar/ILP** (starting several instructions at once within one core), and **multicore** (running separate threads in parallel across independent cores). Understanding this as a programmer helps explain why some code runs faster than expected, and why certain tasks benefit from being made \"multithreaded.\""
+        }},
+        { "type": "h3", "text": { "uz": "Parallellikning to'rt darajasi", "en": "Four levels of parallelism" } },
+        { "type": "p", "text": {
+          "uz": "\"Parallellik\" bitta so'z, lekin u kamida to'rtta butunlay boshqa mexanizmni anglatadi. Ularni ajratib olish muhim, chunki har biri boshqa joyda boshqariladi:",
+          "en": "\"Parallelism\" is one word for at least four quite different mechanisms. Separating them matters, because each is controlled somewhere else:"
+        }},
+        { "type": "table", "headers": { "uz": ["Daraja", "Nima parallel bajariladi", "Kim boshqaradi", "Dasturchi nima qila oladi"], "en": ["Level", "What runs in parallel", "Who manages it", "What the programmer can do"] }, "rows": [
+          { "uz": ["**ILP** (ko'rsatma darajasi)", "Bitta oqimdagi mustaqil ko'rsatmalar", "Apparat: superskalyar, out-of-order", "Bog'liqlik zanjirlarini qisqartirish"], "en": ["**ILP** (instruction level)", "Independent instructions in one stream", "Hardware: superscalar, out-of-order", "Shorten dependency chains"] },
+          { "uz": ["**DLP** (ma'lumot darajasi)", "Bir xil amal ko'p elementga", "Kompilyator (vektorlash) yoki qo'lda", "Sodda tsikl, ketma-ket joylashuv, SoA"], "en": ["**DLP** (data level)", "The same operation over many elements", "Compiler (vectorisation) or by hand", "Simple loops, contiguous layout, SoA"] },
+          { "uz": ["**TLP** (thread darajasi)", "Mustaqil bajarilish oqimlari", "OS va dasturchi", "Ishni bo'lish, bo'lishishni kamaytirish"], "en": ["**TLP** (thread level)", "Independent streams of execution", "The OS and the programmer", "Partition the work, reduce sharing"] },
+          { "uz": ["**So'rov darajasi**", "Mustaqil foydalanuvchi so'rovlari", "Ilova arxitekturasi", "Holatsiz xizmatlar, gorizontal masshtablash"], "en": ["**Request level**", "Independent user requests", "Application architecture", "Stateless services, horizontal scaling"] }
+        ]},
+        { "type": "p", "text": {
+          "uz": "Diqqat qiling: ILP **bepul** — u siz hech narsa qilmasangiz ham ishlaydi, chunki uni apparat o'zi topadi. DLP yarim bepul: kompilyator ko'p hollarda o'zi vektorlaydi, lekin siz unga to'sqinlik qilmasligingiz kerak. TLP esa **butunlay sizning zimmangizda** — va aynan shuning uchun ko'p yadroli protsessorga o'tish dasturchilar uchun shunchalik og'ir bo'ldi.",
+          "en": "Note that ILP is **free** — it works even if you do nothing, because the hardware finds it. DLP is half free: the compiler often vectorises on its own, provided you do not get in its way. TLP, by contrast, is **entirely your responsibility** — which is exactly why the move to multicore was so hard on programmers."
+        }},
+        { "type": "h3", "text": { "uz": "Superskalyar bajarish: portlar va ularning cheklovi", "en": "Superscalar execution: ports and their limits" } },
+        { "type": "p", "text": {
+          "uz": "Superskalyar protsessor bir tsiklda bir nechta ko'rsatmani boshlay oladi, lekin bu \"istalgan bir nechta\" degani emas. Bajarish bloklari **portlarga** ulangan va har bir port ma'lum turdagi amallarni bajaradi:",
+          "en": "A superscalar processor can start several instructions per cycle, but that does not mean any several. The execution units hang off **ports**, and each port performs certain kinds of operation:"
+        }},
+        { "type": "code", "code": "Soddalashtirilgan port modeli / a simplified port model\n\n   Port 0 : butun son ALU, ko'paytirish, vektor ALU\n   Port 1 : butun son ALU, vektor ALU\n   Port 2 : yuklash (load) + manzil hisoblash\n   Port 3 : yuklash (load) + manzil hisoblash\n   Port 4 : saqlash (store) ma'lumoti\n   Port 5 : butun son ALU, sakrash (branch)\n\nNatija / the consequences:\n\n  a) tsiklda 2 ta load mumkin (port 2 va 3), lekin 3 ta emas\n     two loads per cycle are possible, three are not\n\n  b) tsiklda 1 ta store mumkin (faqat port 4)\n     one store per cycle (only port 4)\n\n  c) tsiklda 3 tagacha oddiy ALU amali (port 0, 1, 5)\n     up to three simple ALU ops per cycle\n\n  d) ko'paytirish faqat port 0 da -> ketma-ket ko'paytirishlar\n     bir-birini kutadi, garchi mustaqil bo'lsa ham\n     multiplies only on port 0 -> consecutive multiplies queue up\n     even when they are independent\n\nMISOL / example -- tsikl tanasi:\n    load a[i]      -> port 2\n    load b[i]      -> port 3\n    mul            -> port 0\n    add            -> port 1\n    store c[i]     -> port 4\n    i++, cmp, jmp  -> port 5 va 0/1\n\n  -> yaxshi muvozanatlangan: barcha portlar band, IPC yuqori\n\nAgar tsiklda uchta store bo'lsa, ular port 4 uchun navbatga turadi\nva IPC 1 dan oshmaydi -- ko'rsatmalar mustaqil bo'lsa ham.\nWith three stores in the loop they queue for port 4 and IPC cannot\nexceed 1, however independent the instructions are." },
+        { "type": "p", "text": {
+          "uz": "Bu model bitta muhim savolga javob beradi: **nega ba'zi tsikllar IPC = 3 beradi, boshqalari esa IPC = 1 da qotib qoladi?** Javob ko'pincha ko'rsatmalar turlarining muvozanatida. Shuning uchun \"kamroq ko'rsatma\" har doim ham yaxshi emas — uch xil portga tarqalgan olti ko'rsatma bitta portga yig'ilgan to'rttadan tezroq bajariladi.",
+          "en": "This model answers one important question: **why do some loops reach IPC = 3 while others are stuck at IPC = 1?** The answer is often the balance of instruction types. So \"fewer instructions\" is not always better — six instructions spread across three ports finish faster than four instructions crowded onto one."
+        }},
+        { "type": "h3", "text": { "uz": "Konkurentlik va parallellik — bir xil narsa emas", "en": "Concurrency and parallelism are not the same thing" } },
+        { "type": "p", "text": {
+          "uz": "Bu ikki tushuncha doimiy chalkashtiriladi, garchi ular butunlay boshqa savolga javob bersa ham:",
+          "en": "These two are constantly confused, although they answer quite different questions:"
+        }},
+        { "type": "ul", "items": [
+          { "uz": "**Konkurentlik (concurrency)** — bu *tuzilish* haqida: dastur bir vaqtda bir necha ishni boshqara oladimi? Bitta yadroli mashinada ham konkurent dastur yozish mumkin — OS ularni navbatma-navbat bajaradi.", "en": "**Concurrency** is about *structure*: can the program manage several tasks at once? You can write a concurrent program even on a single-core machine — the OS interleaves the tasks." },
+          { "uz": "**Parallellik (parallelism)** — bu *bajarilish* haqida: ishlar haqiqatan ham bir vaqtda, turli apparat birliklarida bajarilyaptimi? Bu faqat bir nechta yadro (yoki SIMD, yoki GPU) bo'lganda mumkin.", "en": "**Parallelism** is about *execution*: are the tasks genuinely running at the same instant, on different hardware units? That requires several cores (or SIMD, or a GPU)." },
+          { "uz": "Konkurentlik parallellikni **imkonini beradi**, lekin kafolatlamaydi; parallellik esa konkurentlikni **talab qiladi**.", "en": "Concurrency **enables** parallelism without guaranteeing it; parallelism **requires** concurrency." }
+        ]},
+        { "type": "p", "text": {
+          "uz": "Amaliy farq: I/O ni kutayotgan yuzlab ulanishni boshqarish uchun sizga **konkurentlik** kerak (bitta yadro ham yetarli, chunki thread lar baribir kutib turadi); katta massivni tez qayta ishlash uchun esa **parallellik** kerak (yadrolar haqiqatan band bo'ladi). Bu ikkisini chalkashtirish keng tarqalgan loyihaviy xatoga olib keladi — hisoblash-og'ir ish uchun asinxron I/O modelidan foydalanish yoki aksincha.",
+          "en": "The practical difference: handling hundreds of connections that are waiting on I/O needs **concurrency** (one core suffices, since the threads are waiting anyway), while crunching a large array quickly needs **parallelism** (the cores really are busy). Confusing the two leads to a common design mistake — using an async I/O model for compute-bound work, or the reverse."
         }}
       ],
       "keyTerms": [
@@ -1164,7 +1300,11 @@
         { "term": { "uz": "Amdal qonuni (Amdahl's Law)", "en": "Amdahl's Law" }, "definition": { "uz": "Dasturning ketma-ket bajarilishi shart bo'lgan qismi umumiy parallellashtirish tezlashuvini qanday cheklashini ifodalovchi formula.", "en": "A formula describing how a program's inherently sequential portion limits the overall speedup from parallelization." } },
         { "term": { "uz": "ILP / Superscalar", "en": "ILP / Superscalar" }, "definition": { "uz": "Bitta yadroning bir taktda bir nechta bog'liq bo'lmagan ko'rsatmani bir vaqtda boshlash qobiliyati.", "en": "A single core's ability to start several independent instructions in the same clock cycle." } },
         { "term": { "uz": "Flynn taksonomiyasi", "en": "Flynn's taxonomy" }, "definition": { "uz": "Arxitekturalarni ko'rsatma va ma'lumot oqimlari soniga qarab SISD, SIMD, MISD, MIMD toifalariga bo'luvchi tasnif.", "en": "A classification of architectures into SISD, SIMD, MISD, and MIMD based on the number of instruction and data streams." } },
-        { "term": { "uz": "SIMD", "en": "SIMD" }, "definition": { "uz": "Bitta ko'rsatma bir vaqtda ko'plab ma'lumot elementlariga qo'llaniladigan parallellik turi (masalan, GPU larda).", "en": "A form of parallelism where a single instruction is applied to many data elements at once (e.g., in GPUs)." } }
+        { "term": { "uz": "DLP (ma'lumot darajasidagi parallellik)", "en": "DLP (data-level parallelism)" }, "definition": { "uz": "Bir xil amalni ko'p ma'lumot elementiga bir vaqtda qo'llash; SIMD va GPU shunga asoslanadi.", "en": "Applying the same operation to many data elements at once; the basis of SIMD and GPUs." } },
+        { "term": { "uz": "TLP (thread darajasidagi parallellik)", "en": "TLP (thread-level parallelism)" }, "definition": { "uz": "Mustaqil bajarilish oqimlarini turli yadrolarda bir vaqtda ishlatish.", "en": "Running independent streams of execution on different cores simultaneously." } },
+        { "term": { "uz": "Bajarish porti (execution port)", "en": "Execution port" }, "definition": { "uz": "Superskalyar yadroda ma'lum turdagi amallarni qabul qiladigan kirish nuqtasi; tsikldagi amallar aralashmasini cheklaydi.", "en": "An entry point in a superscalar core accepting certain operation types; it limits the mix of operations per cycle." } },
+        { "term": { "uz": "Konkurentlik", "en": "Concurrency" }, "definition": { "uz": "Dasturning bir vaqtda bir necha ishni boshqara olishi; bitta yadroda ham mumkin.", "en": "A program's ability to manage several tasks at once; possible even on one core." } },
+        { "term": { "uz": "Parallellik", "en": "Parallelism" }, "definition": { "uz": "Ishlarning haqiqatan ham bir lahzada turli apparat birliklarida bajarilishi.", "en": "Tasks genuinely executing at the same instant on different hardware units." } }
       ],
       "exercises": [
         { "prompt": { "uz": "Agar dasturning 50% qismi parallellashtirilishi mumkin bo'lsa (P=0.5) va N=8 yadro ishlatilsa, Amdal qonuni bo'yicha umumiy tezlashuvni hisoblang.", "en": "If 50% of a program can be parallelized (P=0.5) and N=8 cores are used, compute the overall speedup using Amdahl's Law." }, "hint": { "uz": "Speedup = 1 / ((1 - P) + P / N) formulasidan foydalaning.", "en": "Use the formula Speedup = 1 / ((1 - P) + P / N)." },
@@ -1244,6 +1384,17 @@
           ],
           "correct": 1,
           "explanation": { "uz": "Bitta ko'rsatma ko'plab ma'lumot elementlariga bir vaqtda qo'llanganda, bu SIMD (Single Instruction, Multiple Data) toifasiga kiradi.", "en": "When a single instruction is applied to many data elements at once, this falls under SIMD (Single Instruction, Multiple Data)." }
+        },
+        {
+          "q": { "uz": "Konkurentlik va parallellik orasidagi farq nima?", "en": "What is the difference between concurrency and parallelism?" },
+          "options": [
+            { "uz": "Ular bir xil narsaning ikki nomi", "en": "They are two names for the same thing" },
+            { "uz": "Konkurentlik — dastur tuzilishi haqida va bitta yadroda ham mumkin; parallellik — haqiqiy bir vaqtda bajarilish va ko'p yadro talab qiladi", "en": "Concurrency is about program structure and works on one core; parallelism is genuine simultaneous execution and needs several cores" },
+            { "uz": "Parallellik faqat GPU larda bo'ladi", "en": "Parallelism only happens on GPUs" },
+            { "uz": "Konkurentlik faqat operatsion tizim darajasida bo'ladi", "en": "Concurrency exists only at the OS level" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "Konkurent dastur bir vaqtda bir necha ishni *boshqaradi*, parallel dastur esa ularni bir lahzada *bajaradi*. Bitta yadroli mashinada minglab ulanishni konkurent boshqarish mumkin, lekin hisoblashni parallellashtirib bo'lmaydi.", "en": "A concurrent program *manages* several tasks at once; a parallel one *executes* them at the same instant. A single-core machine can concurrently handle thousands of connections but cannot parallelise computation." }
         }
       ]
     },
@@ -1327,14 +1478,75 @@
         { "type": "p", "text": {
           "uz": "Amaliy misol: zamonaviy operatsion tizimda diskdan katta faylni o'qish deyarli har doim DMA orqali amalga oshiriladi — aks holda, masalan, 1 GB li faylni bayt-bayt uzilish orqali o'qish CPU ni soatlab band qilib qo'yardi.",
           "en": "A practical example: in a modern OS, reading a large file from disk is almost always done via DMA — otherwise, reading a 1 GB file byte-by-byte through interrupts would tie up the CPU for hours."
-        }}
+        }},
+        { "type": "h3", "text": { "uz": "Uzilish kontrolleri: kim birinchi navbatda eshitiladi", "en": "The interrupt controller: who gets heard first" } },
+        { "type": "p", "text": {
+          "uz": "CPU da uzilish uchun bir nechta emas, odatda bitta kirish chizig'i bor. Ammo qurilmalar o'nlab. Kim kimga ulanadi va ikkita qurilma bir vaqtda signal bersa nima bo'ladi? Bu savollarni **uzilish kontrolleri** hal qiladi:",
+          "en": "A CPU normally has one interrupt input line, not many. Yet there are dozens of devices. Who connects to whom, and what happens when two devices signal at once? Those questions are resolved by the **interrupt controller**:"
+        }},
+        { "type": "ol", "items": [
+          { "uz": "**Yig'ish.** Barcha qurilma liniyalari kontrollerga keladi; u ulardan bittasini tanlab, CPU ga yagona signal beradi.", "en": "**Aggregation.** All device lines arrive at the controller, which selects one and raises a single signal to the CPU." },
+          { "uz": "**Prioritet.** Har bir liniyaga daraja beriladi. Taymer yoki disk kabi vaqtga sezgir qurilmalar klaviaturadan yuqori turadi.", "en": "**Priority.** Each line is assigned a level. Time-sensitive devices such as a timer or a disk rank above the keyboard." },
+          { "uz": "**Vektorlash.** Kontroller CPU ga nafaqat \"uzilish bor\" deydi, balki **raqamni** ham beradi; CPU shu raqam bo'yicha vektor jadvalidan ISR manzilini oladi. Bu \"qaysi qurilma?\" degan so'rovni yo'q qiladi.", "en": "**Vectoring.** The controller tells the CPU not just \"an interrupt occurred\" but also a **number**; the CPU uses it to look up the ISR address in the vector table. This removes the need to poll \"which device was it?\"" },
+          { "uz": "**Niqoblash (masking).** Ayrim liniyalarni vaqtincha o'chirib qo'yish mumkin. CPU da global `IF` (interrupt flag) bayrog'i ham bor — u kritik bo'limlarda uzilishlarni to'liq bloklaydi.", "en": "**Masking.** Individual lines can be disabled temporarily. The CPU also has a global interrupt flag that blocks interrupts entirely inside critical sections." },
+          { "uz": "**Ichma-ich (nested) uzilishlar.** Yuqoriroq prioritetli uzilish pastroq prioritetlining ISR ini bo'lishi mumkin — shuning uchun ISR lar qisqa va qayta kirishga bardoshli bo'lishi kerak.", "en": "**Nesting.** A higher-priority interrupt can interrupt a lower-priority ISR — which is why ISRs must be short and re-entrant." }
+        ]},
+        { "type": "callout", "variant": "warning", "title": { "uz": "Uzilish maskasi — xavfli vosita", "en": "Interrupt masking is a dangerous tool" }, "text": {
+          "uz": "Uzilishlarni o'chirish tizim dasturlashda ba'zan zarur (masalan, umumiy ma'lumot tuzilmasini ISR dan himoya qilish uchun), lekin u butun mashinani \"kar\" qiladi: shu paytda kelgan signallar kechikadi yoki yo'qoladi. Shuning uchun qoida qattiq — **uzilishlar iloji boricha qisqa muddatga o'chiriladi**, va bu vaqtda hech qachon kutish, ajratish yoki I/O qilinmaydi. Operatsion tizimlar bu muammoni ISR ni ikkiga bo'lib hal qiladi: tez \"yuqori yarim\" va keyinroq bajariladigan \"pastki yarim\".",
+          "en": "Disabling interrupts is sometimes necessary in systems programming — to protect a shared structure from an ISR, say — but it makes the whole machine \"deaf\": signals arriving meanwhile are delayed or lost. The rule is therefore strict: **interrupts are disabled for as short a time as possible**, and never around waiting, allocation or I/O. Operating systems address this by splitting an ISR into a fast \"top half\" and a deferred \"bottom half.\""
+        }},
+        { "type": "h3", "text": { "uz": "DMA turlari va uning yashirin narxi", "en": "Kinds of DMA and its hidden cost" } },
+        { "type": "p", "text": {
+          "uz": "DMA \"CPU ni bo'shatadi\" degan gap to'g'ri, lekin to'liq emas. Uzatish qanday tashkil etilishiga qarab uch xil rejim mavjud:",
+          "en": "Saying that DMA \"offloads the CPU\" is true but incomplete. Depending on how the transfer is organised there are three modes:"
+        }},
+        { "type": "table", "headers": { "uz": ["Rejim", "Shinani qanday egallaydi", "CPU ga ta'siri", "Qachon mos"], "en": ["Mode", "How it takes the bus", "Effect on the CPU", "When it fits"] }, "rows": [
+          { "uz": ["**Burst**", "Butun blok uzatilgunga qadar shinani ushlab turadi", "CPU shu vaqt davomida xotiraga kira olmaydi", "Tez, katta uzatishlar"], "en": ["**Burst**", "Holds the bus until the whole block is transferred", "The CPU cannot reach memory meanwhile", "Fast, large transfers"] },
+          { "uz": ["**Cycle stealing**", "Bitta so'zdan keyin shinani qaytaradi", "CPU sekinlashadi, lekin to'xtamaydi", "Umumiy maqsadli tizimlar"], "en": ["**Cycle stealing**", "Returns the bus after each word", "The CPU slows but never stalls completely", "General-purpose systems"] },
+          { "uz": ["**Scatter-gather**", "Bir nechta ajratilgan bufer ro'yxatini birdaniga uzatadi", "Bitta sozlash, bitta uzilish", "Tarmoq paketlari, virtual xotira sahifalari"], "en": ["**Scatter-gather**", "Transfers a list of scattered buffers in one go", "One setup, one interrupt", "Network packets, virtual-memory pages"] }
+        ]},
+        { "type": "p", "text": {
+          "uz": "DMA ning ikkinchi, kamroq ko'rinadigan narxi — **kesh koherentligi**. DMA kontrolleri ma'lumotni to'g'ridan-to'g'ri DRAM ga yozadi va CPU keshidan o'tmaydi. Agar CPU keshida o'sha manzilning eski nusxasi qolgan bo'lsa, u yangilangan ma'lumotni ko'rmaydi. Va aksincha: agar CPU write-back keshda o'zgartirilgan ma'lumot ushlab tursa, DMA uni o'qiganda eski qiymatni oladi. Yechim ikki xil: apparat koherent DMA (kontroller koherentlik protokolida ishtirok etadi) yoki drayver tomonidan aniq kesh tozalash/yaroqsizlantirish chaqiruvlari.",
+          "en": "DMA's second, less visible cost is **cache coherence**. The DMA controller writes straight into DRAM, bypassing the CPU's caches. If a stale copy of that address is still in the cache, the CPU will not see the updated data. And conversely: if the CPU holds modified data in a write-back cache, a DMA read picks up the old value. There are two remedies: hardware-coherent DMA (the controller participates in the coherence protocol) or explicit cache flush/invalidate calls in the driver."
+        }},
+        { "type": "h3", "text": { "uz": "I/O kechikishlarining masshtabi", "en": "The scale of I/O latencies" } },
+        { "type": "p", "text": {
+          "uz": "I/O haqida to'g'ri o'ylash uchun tartiblar masshtabini ko'rish kerak. Quyidagi jadval taxminiy, lekin **nisbatlar** ishonchli — va aynan nisbatlar qaror qabul qilishda muhim:",
+          "en": "Thinking correctly about I/O requires seeing the scale of the orders of magnitude. The table below is approximate, but the **ratios** are reliable — and it is the ratios that drive decisions:"
+        }},
+        { "type": "table", "headers": { "uz": ["Amal", "Taxminiy vaqt", "3 GHz CPU tsikllarida", "Insoniy masshtabda"], "en": ["Operation", "Approximate time", "In cycles at 3 GHz", "On a human scale"] }, "rows": [
+          { "uz": ["L1 kesh hit", "~1 ns", "~4", "1 soniya"], "en": ["L1 cache hit", "~1 ns", "~4", "1 second"] },
+          { "uz": ["DRAM murojaati", "~80 ns", "~250", "~1 daqiqa"], "en": ["DRAM access", "~80 ns", "~250", "~1 minute"] },
+          { "uz": ["NVMe SSD o'qish", "~50 µs", "~150 000", "~10 soat"], "en": ["NVMe SSD read", "~50 µs", "~150,000", "~10 hours"] },
+          { "uz": ["Mahalliy tarmoqda so'rov", "~0.5 ms", "~1 500 000", "~4 kun"], "en": ["Round trip on a local network", "~0.5 ms", "~1,500,000", "~4 days"] },
+          { "uz": ["Aylanuvchi disk (HDD) izlash", "~8 ms", "~24 000 000", "~2 oy"], "en": ["Spinning disk (HDD) seek", "~8 ms", "~24,000,000", "~2 months"] },
+          { "uz": ["Qit'alararo tarmoq so'rovi", "~150 ms", "~450 000 000", "~4 yil"], "en": ["Intercontinental network round trip", "~150 ms", "~450,000,000", "~4 years"] }
+        ]},
+        { "type": "p", "text": {
+          "uz": "Oxirgi ustun ehtimol eng foydalisi. U shuni ko'rsatadiki, **diskka yoki tarmoqqa bitta ortiqcha murojaat minglab ortiqcha hisoblashdan qimmatroq**. Shuning uchun optimallashtirishda birinchi savol hech qachon \"algoritmni tezlashtirsam bo'ladimi?\" emas, balki \"bu I/O ni umuman bajarmasam bo'ladimi, yoki ularni birlashtirsam bo'ladimi?\" bo'lishi kerak.",
+          "en": "The last column is probably the most useful. It shows that **one extra trip to disk or to the network costs more than thousands of extra computations**. So the first question in optimisation should never be \"can I make the algorithm faster?\" but \"can I avoid this I/O altogether, or batch it?\""
+        }},
+        { "type": "h3", "text": { "uz": "Dasturchi uchun xulosa", "en": "So what for a programmer" } },
+        { "type": "ul", "items": [
+          { "uz": "**I/O ni birlashtiring (batch).** Ming marta 1 KB o'qish o'rniga bir marta 1 MB o'qish deyarli har doim tezroq — sozlash va uzilish xarajati bir marta to'lanadi.", "en": "**Batch your I/O.** Reading 1 MB once is almost always faster than reading 1 KB a thousand times — the setup and interrupt cost is paid once." },
+          { "uz": "**Bufering bepul emas, lekin arzon.** Tilning bufer qatlami (masalan, `BufferedReader`) aslida shu qoidani avtomatlashtiradi.", "en": "**Buffering is not free but it is cheap.** A language's buffering layer (`BufferedReader` and friends) simply automates this rule." },
+          { "uz": "**Asinxron I/O — bu parallellik emas, konkurentlik.** U CPU ni tezlashtirmaydi, faqat kutish vaqtini foydali ishga almashtiradi.", "en": "**Async I/O is concurrency, not parallelism.** It does not speed the CPU up; it merely trades waiting for useful work." },
+          { "uz": "**Memory-mapped I/O tufayli qurilma registriga yozish oddiy ko'rsatkichga yozishdek ko'rinadi** — lekin u kesh orqali o'tmasligi va qat'iy tartibda bajarilishi kerak. Shuning uchun drayver kodida `volatile` va to'siqlar haqiqatan ham zarur.", "en": "**Because of memory-mapped I/O, writing a device register looks like writing through an ordinary pointer** — but it must bypass the cache and happen in strict order. That is why `volatile` and barriers really are necessary in driver code." }
+        ]}
       ],
       "keyTerms": [
         { "term": { "uz": "Dasturli I/O (polling)", "en": "Programmed I/O (polling)" }, "definition": { "uz": "CPU qurilma holatini tsiklda doimiy tekshirib, tayyor bo'lishini faol kutadigan I/O usuli.", "en": "An I/O method where the CPU actively waits by repeatedly checking a device's status in a loop." } },
         { "term": { "uz": "Uzilish (interrupt)", "en": "Interrupt" }, "definition": { "uz": "Qurilma yoki dastur CPU ga joriy ishni to'xtatib, maxsus ishlovchi funksiyaga o'tishni so'rab yuboradigan signal.", "en": "A signal from a device or program asking the CPU to pause its current work and jump to a special handler." } },
         { "term": { "uz": "Uzilishni qayta ishlash funksiyasi (ISR)", "en": "Interrupt Service Routine (ISR)" }, "definition": { "uz": "Uzilish yuz berganda bajariladigan maxsus dastur qismi.", "en": "The special piece of code that runs when an interrupt occurs." } },
         { "term": { "uz": "DMA (Direct Memory Access)", "en": "DMA (Direct Memory Access)" }, "definition": { "uz": "CPU ishtirokisiz qurilma va RAM o'rtasida to'g'ridan-to'g'ri katta hajmdagi ma'lumot ko'chiradigan apparat mexanizmi.", "en": "A hardware mechanism that moves large amounts of data directly between a device and RAM without CPU involvement." } },
-        { "term": { "uz": "Xotiraga proyeksiyalangan I/O (memory-mapped I/O)", "en": "Memory-mapped I/O" }, "definition": { "uz": "Qurilma registrlarining xotira manzil fazosining bir qismi sifatida ko'rinishi, oddiy LOAD/STORE bilan boshqarilishi.", "en": "Treating device registers as part of the memory address space, controllable via ordinary LOAD/STORE instructions." } }
+        { "term": { "uz": "Xotiraga proyeksiyalangan I/O (memory-mapped I/O)", "en": "Memory-mapped I/O" }, "definition": { "uz": "Qurilma registrlarining xotira manzil fazosining bir qismi sifatida ko'rinishi, oddiy LOAD/STORE bilan boshqarilishi.", "en": "Treating device registers as part of the memory address space, controllable via ordinary LOAD/STORE instructions." } },
+        { "term": { "uz": "Uzilish kontrolleri", "en": "Interrupt controller" }, "definition": { "uz": "Qurilma uzilish liniyalarini yig'ib, prioritet bo'yicha tartiblab, CPU ga raqam bilan uzatuvchi qurilma.", "en": "A device that aggregates device interrupt lines, prioritises them and delivers a numbered request to the CPU." } },
+        { "term": { "uz": "Uzilish vektori", "en": "Interrupt vector" }, "definition": { "uz": "Uzilish raqamiga mos ISR manzili; CPU uni jadvaldan to'g'ridan-to'g'ri oladi.", "en": "The ISR address corresponding to an interrupt number, which the CPU looks up directly in a table." } },
+        { "term": { "uz": "Uzilish niqobi (masking)", "en": "Interrupt masking" }, "definition": { "uz": "Ayrim yoki barcha uzilishlarni vaqtincha o'chirib qo'yish; qisqa muddatga ishlatilishi shart.", "en": "Temporarily disabling some or all interrupts; must be kept very brief." } },
+        { "term": { "uz": "Cycle stealing", "en": "Cycle stealing" }, "definition": { "uz": "DMA ning shinani bitta so'zdan keyin qaytaradigan rejimi; CPU ni sekinlashtiradi, lekin to'xtatmaydi.", "en": "A DMA mode that releases the bus after each word, slowing the CPU without stalling it." } },
+        { "term": { "uz": "Scatter-gather DMA", "en": "Scatter-gather DMA" }, "definition": { "uz": "Xotirada tarqoq joylashgan buferlar ro'yxatini bitta operatsiyada uzatish usuli.", "en": "Transferring a list of buffers scattered across memory in a single operation." } },
+        { "term": { "uz": "Qurilma kontrolleri", "en": "Device controller" }, "definition": { "uz": "Qurilma bilan CPU orasidagi apparat vositachi; holat, boshqaruv va ma'lumot registrlariga ega.", "en": "The hardware intermediary between a device and the CPU, exposing status, control and data registers." } },
+        { "term": { "uz": "Izolyatsiyalangan I/O", "en": "Isolated (port-mapped) I/O" }, "definition": { "uz": "Qurilma registrlari alohida manzil fazosida bo'lib, maxsus ko'rsatmalar bilan murojaat qilinadi.", "en": "Device registers living in a separate address space, reached by dedicated instructions." } }
       ],
       "exercises": [
         { "prompt": { "uz": "Nega klaviaturadan bitta belgi o'qishda uzilishga asoslangan I/O qulayroq, lekin diskdan butun faylni o'qishda DMA afzalroq ekanini tushuntiring.", "en": "Explain why interrupt-driven I/O is preferable for reading a single keystroke, but DMA is preferable for reading an entire file from disk." }, "hint": { "uz": "Ma'lumot hajmi va uzilish narxi orasidagi bog'liqlikni o'ylab ko'ring.", "en": "Think about the relationship between data size and the cost of each interrupt." },
@@ -1349,6 +1561,18 @@
             "uz": "Dasturli I/O da CPU qurilmaning holat registrini tinmay o'qiydi: \"tayyormisan? tayyormisan? tayyormisan?\" — va har bir savol to'liq ko'rsatma tsiklini, ya'ni real tsikllarni sarflaydi. Qurilma odatda CPU dan minglab yoki millionlab baravar sekin bo'lgani uchun, bu savollarning deyarli barchasiga javob \"yo'q\" bo'ladi. Analogiya: siz pochta kutyapsiz va har o'ttiz soniyada eshikni ochib, pochta qutisiga qarash uchun turib chiqasiz. Pochtachi kuniga bir marta keladi, siz esa butun kun davomida yuz marta turdingiz — natijada hech qanday foydali ish qilmadingiz, faqat \"tekshirish\" bilan band bo'ldingiz. Uzilish esa qo'ng'iroqqa o'xshaydi: siz o'z ishingizni qilasiz, pochtachi kelganda qo'ng'iroqni bosadi, siz bir daqiqaga uzilib, xatni olasiz va ishga qaytasiz. Muhim nozik joy: polling har doim yomon emas — agar qurilma juda tez javob bersa (masalan, yuqori tezlikdagi tarmoq kartasi yoki NVMe), uzilishning kontekst saqlash/tiklash narxi kutish vaqtidan katta bo'lib qolishi mumkin, shuning uchun yuqori unumdorlikli drayverlar ataylab polling ga o'tadi. Qoida vaqt masshtabida: kutish uzoq bo'lsa — uzilish, juda qisqa bo'lsa — polling.",
             "en": "In programmed I/O the CPU reads the device's status register over and over: \"ready? ready? ready?\" — and each question costs a full instruction cycle, that is, real cycles. Since a device is typically thousands or millions of times slower than the CPU, the answer to nearly all of those questions is \"no.\" The analogy: you are expecting mail and you get up every thirty seconds to open the door and check the mailbox. The postman comes once a day, but you have got up a hundred times — so you did no useful work at all, you were simply busy \"checking.\" An interrupt is like a doorbell: you get on with your work, the postman rings when he arrives, you break off for a moment, take the letter and go back. The subtlety: polling is not always bad — if a device responds very quickly (a high-speed network card or an NVMe drive, say), the cost of saving and restoring context for an interrupt can exceed the waiting time, which is why high-performance drivers deliberately switch to polling. The rule is about time scale: long waits call for interrupts, very short waits for polling."
           }
+        },
+        {
+          "prompt": {
+            "uz": "Drayver DMA orqali tarmoq kartasidan bufer o'qidi va uzilish keldi. Kod buferni o'qiydi, lekin ba'zan eski ma'lumotni ko'radi. Sabab nima va qanday tuzatiladi?",
+            "en": "A driver reads a buffer from a network card via DMA and receives the completion interrupt. The code then reads the buffer but sometimes sees stale data. What is the cause and how is it fixed?"
+          },
+          "hint": { "uz": "DMA kontrolleri ma'lumotni qayerga yozdi, CPU esa qayerdan o'qiydi?", "en": "Where did the DMA controller write the data, and where does the CPU read it from?" },
+          "solution": {
+            "uz": "Bu **kesh koherentligi** muammosi. DMA kontrolleri ma'lumotni to'g'ridan-to'g'ri DRAM ga yozdi va CPU keshidan o'tmadi. Agar shu bufer manzillari avvalroq o'qilgan bo'lsa, ularning eski nusxasi hali ham CPU ning L1 yoki L2 keshida turishi mumkin — va CPU o'qiganda aynan shu eski nusxa qaytadi. Teskari yo'nalishda ham xuddi shunday muammo bor: agar drayver buferga yozgan bo'lsa va u write-back keshda \"dirty\" holatda qolsa, DMA o'sha buferni o'qiganda DRAM dagi eski qiymatni oladi. Yechim ikki xil. Birinchisi apparat darajasida — **koherent DMA**: kontroller koherentlik protokolida ishtirok etadi va yozishda CPU keshidagi nusxalarni yaroqsiz qiladi; zamonaviy tizimlarda bu ko'pincha standart. Ikkinchisi dasturiy — drayver DMA dan **oldin** buferni keshdan tushiradi (clean) va DMA **dan keyin** yaroqsiz qiladi (invalidate); POSIX va yadro API larida buning uchun maxsus funksiyalar bor. Umumiy saboq: kesh shaffof abstraksiya, lekin **xotiraga CPU dan boshqa qatnashchi tegsa, shaffoflik buziladi** — DMA, GPU va boshqa yadrolar shunday qatnashchilardir.",
+            "en": "This is a **cache coherence** problem. The DMA controller wrote the data straight into DRAM, bypassing the CPU's caches. If those buffer addresses had been read earlier, a stale copy may still sit in the CPU's L1 or L2 — and that stale copy is what the read returns. The reverse direction has the same problem: if the driver wrote to the buffer and the line is still dirty in a write-back cache, a DMA read of that buffer picks up the old value from DRAM. There are two remedies. The first is in hardware — **coherent DMA**: the controller participates in the coherence protocol and invalidates the CPU's copies on write; on modern systems this is often the default. The second is in software — the driver cleans the buffer from the cache **before** the DMA and invalidates it **after**; POSIX and kernel APIs provide dedicated functions for this. The general lesson: the cache is a transparent abstraction, but **transparency breaks as soon as something other than the CPU touches memory** — DMA, GPUs and other cores are all such participants."
+          },
+          "solutionCode": "Muammo / the problem\n\n  CPU:   buf[0..n] ni o'qidi  -> nusxa L1/L2 keshda qoldi\n  DMA:   qurilmadan DRAM ga yozdi -> kesh XABARDOR EMAS\n  CPU:   buf[0] ni o'qidi     -> KESHDAN eski qiymat qaytdi\n\nTeskari yo'nalish / the reverse direction\n\n  CPU:   buf ga yozdi   -> write-back keshda dirty holatda\n  DMA:   buf ni o'qidi  -> DRAM dan ESKI qiymatni oldi\n\nYechim 1 -- apparat / hardware: coherent DMA\n  kontroller koherentlik protokolida ishtirok etadi\n  -> drayver hech narsa qilmaydi\n\nYechim 2 -- dasturiy / software: aniq kesh boshqaruvi\n\n  /* qurilmaga yuborishdan oldin / before sending to the device */\n  dma_sync_for_device(buf, len);   /* clean: keshni DRAM ga tushir */\n  start_dma(buf, len);\n\n  /* qurilmadan kelgandan keyin / after receiving from the device */\n  wait_for_interrupt();\n  dma_sync_for_cpu(buf, len);      /* invalidate: eski nusxani tashla */\n  process(buf);\n\nUmumiy qoida: xotiraga CPU dan boshqa qatnashchi tegsa,\nkeshning shaffofligi buziladi."
         }
       ],
       "quiz": [
@@ -1395,6 +1619,28 @@
           ],
           "correct": 0,
           "explanation": { "uz": "Memory-mapped I/O da qurilma registrlari oddiy xotira manzillari kabi ko'rinadi, shuning uchun ularga murojaat uchun alohida maxsus ko'rsatma shart emas.", "en": "In memory-mapped I/O, device registers appear as ordinary memory addresses, so no special dedicated instruction is needed to access them." }
+        },
+        {
+          "q": { "uz": "Uzilish kontrollerining \"vektorlash\" vazifasi nimani anglatadi?", "en": "What does the interrupt controller's \"vectoring\" function mean?" },
+          "options": [
+            { "uz": "U uzilishlarni vektor registrlariga yozadi", "en": "It writes interrupts into vector registers" },
+            { "uz": "U CPU ga uzilish raqamini beradi, CPU esa shu raqam bo'yicha ISR manzilini jadvaldan oladi", "en": "It supplies the CPU with an interrupt number, which the CPU uses to look up the ISR address in a table" },
+            { "uz": "U bir nechta uzilishni birlashtiradi", "en": "It merges several interrupts into one" },
+            { "uz": "U uzilishlarni o'chirib qo'yadi", "en": "It disables interrupts" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "Vektorlashsiz CPU \"kim signal berdi?\" degan savolga javob izlab, barcha qurilmalarni navbatma-navbat so'rashga majbur bo'lardi. Raqam bilan birga kelgan uzilish esa to'g'ridan-to'g'ri kerakli ISR ga olib boradi.", "en": "Without vectoring the CPU would have to poll every device to answer \"who signalled?\". An interrupt that arrives with a number leads straight to the right ISR." }
+        },
+        {
+          "q": { "uz": "DMA orqali yozilgan buferni CPU o'qiganda eski ma'lumot chiqishi mumkin. Nega?", "en": "Reading a DMA-written buffer on the CPU can return stale data. Why?" },
+          "options": [
+            { "uz": "DMA kontrolleri sekin ishlaydi", "en": "The DMA controller is slow" },
+            { "uz": "DMA to'g'ridan-to'g'ri DRAM ga yozadi va CPU keshidagi eski nusxa yaroqsiz qilinmagan bo'lishi mumkin", "en": "DMA writes straight to DRAM and the stale copy in the CPU cache may not have been invalidated" },
+            { "uz": "Uzilish juda kech keladi", "en": "The interrupt arrives too late" },
+            { "uz": "Bufer noto'g'ri tekislangan", "en": "The buffer is misaligned" }
+          ],
+          "correct": 1,
+          "explanation": { "uz": "Kesh CPU ning murojaatlari uchun shaffof, lekin DMA kontrolleri u orqali o'tmaydi. Shuning uchun koherent DMA apparati yoki drayverning aniq clean/invalidate chaqiruvlari kerak bo'ladi.", "en": "The cache is transparent to the CPU's own accesses, but a DMA controller does not go through it. That is why either coherent DMA hardware or explicit clean/invalidate calls in the driver are required." }
         }
       ]
     },
@@ -1905,7 +2151,7 @@
       },
       "blocks": [
         { "type": "p", "text": {
-          "uz": "Oldingi darsda keshni *nima uchun* kerakligini ko'rdik: lokallik tufayli yaqinda ishlatilgan ma'lumot yana ishlatiladi. Endi *qanday* ishlashini ko'ramiz. Kesh — sehrli qutича emas, u juda aniq apparat tuzilmasi: SRAM massivi, taqqoslagichlar va bir nechta bit flag. Bu darsdan so'ng siz istalgan kesh geometriyasi uchun \"bu manzil qaysi to'plamga tushadi?\" degan savolga qog'ozda javob bera olasiz.",
+          "uz": "Oldingi darsda keshni *nima uchun* kerakligini ko'rdik: lokallik tufayli yaqinda ishlatilgan ma'lumot yana ishlatiladi. Endi *qanday* ishlashini ko'ramiz. Kesh — sehrli quticha emas, u juda aniq apparat tuzilmasi: SRAM massivi, taqqoslagichlar va bir nechta bit flag. Bu darsdan so'ng siz istalgan kesh geometriyasi uchun \"bu manzil qaysi to'plamga tushadi?\" degan savolga qog'ozda javob bera olasiz.",
           "en": "In the earlier lesson we saw *why* a cache is needed: thanks to locality, recently used data gets used again. Now we look at *how* it works. A cache is not a magic box, it is a very specific piece of hardware: an SRAM array, a set of comparators, and a handful of flag bits. After this lesson you will be able to answer, on paper, \"which set does this address land in?\" for any cache geometry."
         }},
         { "type": "callout", "variant": "note", "title": { "uz": "Kesh manzilga ega emas", "en": "A cache has no address" }, "text": {

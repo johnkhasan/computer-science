@@ -831,8 +831,8 @@
       "en": "Computer Architecture"
     },
     "description": {
-      "uz": "CPU ning ichki tuzilishi, xotira ierarxiyasi, mashina ko'rsatmalari, arxitektura turlari, kesh xotira va zamonaviy protsessorlardagi parallellik mexanizmlarini chuqur o'rganamiz.",
-      "en": "A deep dive into CPU internals, the memory hierarchy, machine instructions, architecture styles, cache memory, and the parallelism mechanisms behind modern processors."
+      "uz": "Datapath dan tortib zamonaviy protsessorlargacha: CPU ning ichki tuzilishi va ko'rsatma tsikli, ISA va assembler, xotira ierarxiyasi va kesh mexanikasi, pipelining va xavflar, branch prediction va spekulyativ bajarish, ko'p yadrolilik va xotira modeli, hamda unumdorlik haqida to'g'ri o'ylash.",
+      "en": "From the datapath to modern processors: CPU internals and the instruction cycle, the ISA and assembly, the memory hierarchy and cache mechanics, pipelining and hazards, branch prediction and speculation, multicore and the memory model, and how to reason correctly about performance."
     },
     "file": "./modules/06-architecture.json",
     "lessons": [
@@ -1153,6 +1153,13 @@
         "title": {
           "uz": "NAT, firewall, VPN va proksilar",
           "en": "NAT, Firewalls, VPNs and Proxies"
+        }
+      },
+      {
+        "id": "networks-15-performance-and-troubleshooting",
+        "title": {
+          "uz": "Tarmoq unumdorligi va nosozliklarni aniqlash",
+          "en": "Network Performance and Troubleshooting"
         }
       }
     ]
