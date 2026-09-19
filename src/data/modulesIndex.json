@@ -235,6 +235,55 @@
           "uz": "Rekurrent munosabatlar",
           "en": "Recurrence Relations"
         }
+      },
+      {
+        "id": "discrete-math-09-predicate-logic",
+        "title": {
+          "uz": "Predikatlar mantiqi va kvantorlar",
+          "en": "Predicate Logic and Quantifiers"
+        }
+      },
+      {
+        "id": "discrete-math-10-proof-techniques",
+        "title": {
+          "uz": "Isbotlash usullari",
+          "en": "Proof Techniques"
+        }
+      },
+      {
+        "id": "discrete-math-11-number-theory",
+        "title": {
+          "uz": "Sonlar nazariyasi: bo'linish, modullar va kriptografiya",
+          "en": "Number Theory: Divisibility, Modular Arithmetic and Cryptography"
+        }
+      },
+      {
+        "id": "discrete-math-12-boolean-algebra",
+        "title": {
+          "uz": "Bul algebrasi va raqamli sxemalar",
+          "en": "Boolean Algebra and Digital Circuits"
+        }
+      },
+      {
+        "id": "discrete-math-13-counting-deep",
+        "title": {
+          "uz": "Chuqurroq sanash: kaptar uyasi, inklyuziya-eksklyuziya va binomial teorema",
+          "en": "Counting in Depth: Pigeonhole, Inclusion–Exclusion and the Binomial Theorem"
+        }
+      },
+      {
+        "id": "discrete-math-14-relations-orders",
+        "title": {
+          "uz": "Munosabatlar va tartiblar",
+          "en": "Relations and Orders"
+        }
+      },
+      {
+        "id": "discrete-math-15-probability-deep",
+        "title": {
+          "uz": "Ehtimollik chuqurroq: Bayes, kutilma va tasodifiy algoritmlar",
+          "en": "Probability in Depth: Bayes, Expectation and Randomized Algorithms"
+        }
       }
     ]
   },
@@ -555,6 +604,62 @@
         "title": {
           "uz": "Fazoviy murakkablik sinflari: L, NL va PSPACE",
           "en": "Space Complexity Classes: L, NL, and PSPACE"
+        }
+      },
+      {
+        "id": "complexity-theory-07-finite-automata",
+        "title": {
+          "uz": "Chekli avtomatlar: hisoblashning eng sodda modeli",
+          "en": "Finite Automata: The Simplest Model of Computation"
+        }
+      },
+      {
+        "id": "complexity-theory-08-regular-language-limits",
+        "title": {
+          "uz": "Regulyar tillarning chegarasi: pumping lemma",
+          "en": "The Limits of Regular Languages: The Pumping Lemma"
+        }
+      },
+      {
+        "id": "complexity-theory-09-context-free-grammars",
+        "title": {
+          "uz": "Kontekstsiz grammatikalar va pushdown avtomatlar",
+          "en": "Context-Free Grammars and Pushdown Automata"
+        }
+      },
+      {
+        "id": "complexity-theory-10-turing-machines",
+        "title": {
+          "uz": "Turing mashinasi: hisoblashning to'liq modeli",
+          "en": "The Turing Machine: The Complete Model of Computation"
+        }
+      },
+      {
+        "id": "complexity-theory-11-decidability",
+        "title": {
+          "uz": "Hal qilinuvchanlik: algoritm mavjud bo'lmagan masalalar",
+          "en": "Decidability: Problems for Which No Algorithm Exists"
+        }
+      },
+      {
+        "id": "complexity-theory-12-reductions-deep",
+        "title": {
+          "uz": "Reduksiyalar chuqur: NP-to'liqlikni qanday isbotlash kerak",
+          "en": "Reductions in Depth: How to Prove NP-Completeness"
+        }
+      },
+      {
+        "id": "complexity-theory-13-coping-with-hardness",
+        "title": {
+          "uz": "NP-qiyinlik bilan kurashish: amalda nima qilish kerak",
+          "en": "Coping with Hardness: What to Actually Do"
+        }
+      },
+      {
+        "id": "complexity-theory-14-beyond-p-np",
+        "title": {
+          "uz": "P va NP dan tashqarida: murakkablik sinflari olami",
+          "en": "Beyond P and NP: The Landscape of Complexity Classes"
         }
       }
     ]
@@ -1094,6 +1199,41 @@
         "title": {
           "uz": "Kichik so'rovlar (subquery) va to'plam amallari",
           "en": "Subqueries and Set Operations"
+        }
+      },
+      {
+        "id": "databases-12-query-planning",
+        "title": {
+          "uz": "So'rov rejalashtirish: SQL dan bajarilish rejasigacha",
+          "en": "Query Planning: From SQL to an Execution Plan"
+        }
+      },
+      {
+        "id": "databases-13-storage-engines",
+        "title": {
+          "uz": "Saqlash mexanizmlari: sahifalar, buffer pool, B+tree va LSM",
+          "en": "Storage Engines: Pages, the Buffer Pool, B+trees and LSM-trees"
+        }
+      },
+      {
+        "id": "databases-14-mvcc-and-isolation-deep",
+        "title": {
+          "uz": "MVCC va izolyatsiya: versiyalar, suratlar va anomaliyalar",
+          "en": "MVCC and Isolation: Versions, Snapshots and Anomalies"
+        }
+      },
+      {
+        "id": "databases-15-wal-and-recovery",
+        "title": {
+          "uz": "WAL va tiklanish: jurnal, checkpoint va ARIES",
+          "en": "WAL and Recovery: The Log, Checkpoints and ARIES"
+        }
+      },
+      {
+        "id": "databases-16-nosql-families-deep",
+        "title": {
+          "uz": "NoSQL oilalari chuqurroq: kalit-qiymat, hujjat, wide-column, graf, vaqt qatori",
+          "en": "The NoSQL Families in Depth: Key-Value, Document, Wide-Column, Graph, Time-Series"
         }
       }
     ]
