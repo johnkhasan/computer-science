@@ -900,7 +900,7 @@
             { "uz": "So'rovni butunlay e'tiborsiz qoldiradi", "en": "It ignores the request entirely" },
             { "uz": "So'rovni zanjirdagi keyingi ishlov beruvchiga uzatadi", "en": "It forwards the request to the next handler in the chain" },
             { "uz": "Dasturni to'xtatadi", "en": "It stops the program" },
-            { "uz": "So'rovni bошqaruvchiga (chaqiruvchi kodga) qaytaradi", "en": "It returns the request back to the calling code" }
+            { "uz": "So'rovni boshqaruvchiga (chaqiruvchi kodga) qaytaradi", "en": "It returns the request back to the calling code" }
           ],
           "correct": 1,
           "explanation": { "uz": "Har bir ishlov beruvchi so'rovni tekshiradi; hal qila olsa hal qiladi, aks holda uni `this.next`ga uzatadi — masalan `Manager` katta summani `Director`ga o'tkazadi.", "en": "Each handler checks the request; if it can handle it, it does — otherwise it forwards it via `this.next`, e.g. `Manager` passes a large amount on to `Director`." }

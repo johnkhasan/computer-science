@@ -1102,7 +1102,7 @@
         }},
         { "type": "h3", "text": { "uz": "Bonus: git cherry-pick", "en": "Bonus: git cherry-pick" } },
         { "type": "p", "text": {
-          "uz": "Rebase bilan yaqindan bog'liq яна bitta buyruq — `git cherry-pick`. U butun branchni emas, balki **faqat bitta muayyan commitni** boshqa branchga ko'chirib qo'yish imkonini beradi. Masalan, `hotfix` branchida qilingan muhim tuzatishni butun branchni merge qilmasdan, faqat o'sha commitni `main`ga qo'shmoqchi bo'lsangiz foydali.",
+          "uz": "Rebase bilan yaqindan bog'liq yana bitta buyruq — `git cherry-pick`. U butun branchni emas, balki **faqat bitta muayyan commitni** boshqa branchga ko'chirib qo'yish imkonini beradi. Masalan, `hotfix` branchida qilingan muhim tuzatishni butun branchni merge qilmasdan, faqat o'sha commitni `main`ga qo'shmoqchi bo'lsangiz foydali.",
           "en": "A command closely related to rebase is `git cherry-pick`. It lets you copy **just one specific commit** onto another branch, rather than the whole branch. This is useful, for example, when you want to bring an important fix from a `hotfix` branch into `main` without merging the entire branch."
         }},
         { "type": "code", "code": "git switch main\ngit cherry-pick a3f5e21" }

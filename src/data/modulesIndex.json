@@ -177,6 +177,13 @@
           "uz": "Xotirada joylashuv: tekislash (alignment) va struct to'ldirish",
           "en": "Memory Layout: Alignment and Struct Padding"
         }
+      },
+      {
+        "id": "bits-encoding-08-error-detection-correction",
+        "title": {
+          "uz": "Xatolarni aniqlash va tuzatish: parity, checksum, CRC va Hamming kodi",
+          "en": "Error Detection and Correction: Parity, Checksums, CRC and the Hamming Code"
+        }
       }
     ]
   },
@@ -877,6 +884,55 @@
           "uz": "Kiritish-chiqarish tashkil etilishi: dasturli I/O, uzilishlar va DMA",
           "en": "I/O Organization: Programmed I/O, Interrupts, and DMA"
         }
+      },
+      {
+        "id": "architecture-08-instruction-cycle-datapath",
+        "title": {
+          "uz": "Ko'rsatma tsikli va datapath: mashinaning ichki simlari",
+          "en": "The Instruction Cycle and the Datapath: The Machine's Internal Wiring"
+        }
+      },
+      {
+        "id": "architecture-09-isa-and-assembly",
+        "title": {
+          "uz": "ISA va assembler: apparat bilan dastur orasidagi shartnoma",
+          "en": "The ISA and Assembly: The Contract Between Hardware and Software"
+        }
+      },
+      {
+        "id": "architecture-10-cache-mechanics-deep",
+        "title": {
+          "uz": "Kesh mexanikasi: tag, index, offset va koherentlik",
+          "en": "Cache Mechanics: Tag, Index, Offset and Coherence"
+        }
+      },
+      {
+        "id": "architecture-11-pipelining-hazards",
+        "title": {
+          "uz": "Pipelining va xavflar: stall, forwarding, branch penalty",
+          "en": "Pipelining and Hazards: Stalls, Forwarding, Branch Penalties"
+        }
+      },
+      {
+        "id": "architecture-12-branch-prediction-speculation",
+        "title": {
+          "uz": "Branch prediction va spekulyativ bajarish",
+          "en": "Branch Prediction and Speculative Execution"
+        }
+      },
+      {
+        "id": "architecture-13-multicore-and-memory-model",
+        "title": {
+          "uz": "Ko'p yadroli protsessorlar va xotira modeli",
+          "en": "Multicore Processors and the Memory Model"
+        }
+      },
+      {
+        "id": "architecture-14-performance-and-modern-cpus",
+        "title": {
+          "uz": "Unumdorlik haqida to'g'ri o'ylash va zamonaviy protsessorlar",
+          "en": "Thinking Correctly About Performance, and Modern CPUs"
+        }
       }
     ]
   },
@@ -1070,6 +1126,34 @@
           "uz": "Boshqa amaliy qatlam protokollari: FTP va elektron pochta",
           "en": "Other Application-Layer Protocols: FTP and Email"
         }
+      },
+      {
+        "id": "networks-11-tcp-deep",
+        "title": {
+          "uz": "TCP chuqur: holat mashinasi, oyna va tirbandlik",
+          "en": "TCP in Depth: State Machine, Windows and Congestion"
+        }
+      },
+      {
+        "id": "networks-12-tls-and-pki",
+        "title": {
+          "uz": "TLS va PKI: ishonch qanday quriladi",
+          "en": "TLS and PKI: How Trust Is Built"
+        }
+      },
+      {
+        "id": "networks-13-http2-http3-quic",
+        "title": {
+          "uz": "HTTP/2, HTTP/3 va QUIC",
+          "en": "HTTP/2, HTTP/3 and QUIC"
+        }
+      },
+      {
+        "id": "networks-14-nat-firewalls-vpn",
+        "title": {
+          "uz": "NAT, firewall, VPN va proksilar",
+          "en": "NAT, Firewalls, VPNs and Proxies"
+        }
       }
     ]
   },
@@ -1123,10 +1207,66 @@
         }
       },
       {
+        "id": "security-06-symmetric-cryptography",
+        "title": {
+          "uz": "Simmetrik kriptografiya: blok shifrlar, rejimlar va autentifikatsiyali shifrlash",
+          "en": "Symmetric Cryptography: Block Ciphers, Modes and Authenticated Encryption"
+        }
+      },
+      {
+        "id": "security-07-randomness-and-keys",
+        "title": {
+          "uz": "Tasodifiylik va kalitlar: `random()` nega yetarli emas",
+          "en": "Randomness and Keys: Why `random()` Is Not Enough"
+        }
+      },
+      {
         "id": "security-08-authentication",
         "title": {
           "uz": "Autentifikatsiya: parollar, xeshlash va ko'p omillilik",
           "en": "Authentication: Passwords, Hashing and Multi-Factor"
+        }
+      },
+      {
+        "id": "security-09-sessions-and-tokens",
+        "title": {
+          "uz": "Sessiyalar va tokenlar: holatsiz HTTP ustida holatni ushlab turish",
+          "en": "Sessions and Tokens: Holding State Over Stateless HTTP"
+        }
+      },
+      {
+        "id": "security-10-authorization-oauth-oidc",
+        "title": {
+          "uz": "Avtorizatsiya, OAuth 2.0 va OpenID Connect",
+          "en": "Authorization, OAuth 2.0 and OpenID Connect"
+        }
+      },
+      {
+        "id": "security-11-injection-deep",
+        "title": {
+          "uz": "Injection: bitta ildiz sabab, ko'p qiyofa",
+          "en": "Injection: One Root Cause, Many Faces"
+        }
+      },
+      {
+        "id": "security-12-web-attack-surface",
+        "title": {
+          "uz": "Veb-ilovaning hujum yuzasi: CSRF, CORS, SSRF va sarlavhalar",
+          "en": "The Web Attack Surface: CSRF, CORS, SSRF and Headers"
+        }
+      },
+      {
+        "id": "security-13-threat-modelling",
+        "title": {
+          "uz": "Tahdid modellashtirish va xavfsiz loyihalash tamoyillari",
+          "en": "Threat Modelling and Secure Design Principles"
+        }
+      },
+      {
+        "id": "security-14-secure-development-lifecycle",
+        "title": {
+          "uz": "Xavfsiz ishlab chiqish jarayoni: bog'liqliklardan hodisagacha",
+          "en": "The Secure Development Lifecycle: From Dependencies to Incidents"
         }
       }
     ]

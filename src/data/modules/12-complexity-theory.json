@@ -1015,7 +1015,7 @@
               "en": "Optimization problems always belong to class P"
             },
             {
-              "uz": "Qaror muammolari faqat grafларда uchraydi",
+              "uz": "Qaror muammolari faqat graflarda uchraydi",
               "en": "Decision problems only occur in graphs"
             }
           ],
@@ -2445,7 +2445,7 @@
         {
           "type": "p",
           "text": {
-            "uz": "**NL** — L ning nodeterministik hamkasbi: nodeterministik Turing mashinasi O(log n) xotirada yechadigan masalalar sinfi. NL ning eng mashhur, **NL-to'liq** vakili — **yo'naltirilgan grafda erishuvchanlik (directed graph reachability / PATH)**: berilgan yo'naltirilgan grafda A dan B ga yo'l bormi? Bu masalani nodeterministik mashina osongina yechadi: har bir qadamda \"tахминан\" (nondeterministik ravishda) keyingi uchni tanlaydi va faqat joriy uch raqamini xotirada saqlaydi (bu O(log n) bit) — hech qanday to'liq yo'l saqlanmaydi. Diqqat qiling: bu aynan Eng qisqa/uzun yo'l masalasidan farqli — bu yerda savol shunchaki \"yo'l bormi\", \"eng qisqasi qanday\" emas.",
+            "uz": "**NL** — L ning nodeterministik hamkasbi: nodeterministik Turing mashinasi O(log n) xotirada yechadigan masalalar sinfi. NL ning eng mashhur, **NL-to'liq** vakili — **yo'naltirilgan grafda erishuvchanlik (directed graph reachability / PATH)**: berilgan yo'naltirilgan grafda A dan B ga yo'l bormi? Bu masalani nodeterministik mashina osongina yechadi: har bir qadamda \"taxminan\" (nondeterministik ravishda) keyingi uchni tanlaydi va faqat joriy uch raqamini xotirada saqlaydi (bu O(log n) bit) — hech qanday to'liq yo'l saqlanmaydi. Diqqat qiling: bu aynan Eng qisqa/uzun yo'l masalasidan farqli — bu yerda savol shunchaki \"yo'l bormi\", \"eng qisqasi qanday\" emas.",
             "en": "**NL** is L's nondeterministic counterpart: the class of problems solvable by a nondeterministic Turing machine in O(log n) space. NL's most famous, **NL-complete** representative is **directed graph reachability (the PATH problem)**: given a directed graph, is there a path from A to B? A nondeterministic machine solves this easily: at each step it \"guesses\" (nondeterministically) the next vertex, storing only the current vertex number (O(log n) bits) — never the whole path. Note this differs from the shortest/longest path problems from lesson 4 — the question here is simply \"does a path exist,\" not \"what's the shortest one.\""
           }
         },
@@ -4652,7 +4652,7 @@
             "en": "Run the greedy Set Cover algorithm by hand on this instance: U = {1,2,3,4,5,6,7,8}, S₁={1,2,3,4}, S₂={5,6,7,8}, S₃={1,2,5,6}, S₄={3,4,7,8}, S₅={1,5}. Show every step, give the greedy result and the optimum, and compare the ratio with the ln n bound."
           },
           "hint": {
-            "uz": "Har bir qadamda hozircha qoplanmagan elementlardan eng ko'pini qamrab oluvchi to'plamni oling. Tенglik bo'lsa birinchisini oling.",
+            "uz": "Har bir qadamda hozircha qoplanmagan elementlardan eng ko'pini qamrab oluvchi to'plamni oling. Tenglik bo'lsa birinchisini oling.",
             "en": "At each step take the set covering the most still-uncovered elements. Break ties by taking the first."
           },
           "solution": {
