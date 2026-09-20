@@ -2218,8 +2218,8 @@
       },
       "blocks": [
         { "type": "p", "text": {
-          "uz": "Oldingi darsda ko'rgan BFS **vaznsiz** grafda eng qisqa yo'lni topadi — barcha qirralar \"bir xil uzunlikda\" deb hisoblanadi. Ammo real dunyoda ko'p graflar **vaznli (weighted)**: yo'llar orasidagi masofa, tarmoq kechikishi, chipta narxi kabi qirra og'irliklari bor. Bunday graflarda eng qisqa (eng arzon) yo'lni topish uchun maxsus algoritmlar kerak — bu darsda ularning uchtasini ko'rib chiqamiz: **Dijkstra**, **Bellman-Ford** va **`A*`**.",
-          "en": "BFS, which we saw in the previous lesson, finds the shortest path in an **unweighted** graph — every edge is treated as having the same \"length.\" But many real-world graphs are **weighted**: edges carry costs like distance, network latency, or ticket price. Finding the shortest (cheapest) path in such graphs requires specialized algorithms — this lesson covers three: **Dijkstra**, **Bellman-Ford**, and **`A*`**."
+          "uz": "Oldingi darsda ko'rgan BFS **vaznsiz** grafda eng qisqa yo'lni topadi — barcha qirralar \"bir xil uzunlikda\" deb hisoblanadi. Ammo real dunyoda ko'p graflar **vaznli (weighted)**: yo'llar orasidagi masofa, tarmoq kechikishi, chipta narxi kabi qirra og'irliklari bor. Bunday graflarda eng qisqa (eng arzon) yo'lni topish uchun maxsus algoritmlar kerak — bu darsda ularning uchtasini ko'rib chiqamiz: **Dijkstra**, **Bellman-Ford** va `A*`.",
+          "en": "BFS, which we saw in the previous lesson, finds the shortest path in an **unweighted** graph — every edge is treated as having the same \"length.\" But many real-world graphs are **weighted**: edges carry costs like distance, network latency, or ticket price. Finding the shortest (cheapest) path in such graphs requires specialized algorithms — this lesson covers three: **Dijkstra**, **Bellman-Ford**, and `A*`."
         }},
         { "type": "h3", "text": { "uz": "Dijkstra algoritmi", "en": "Dijkstra's Algorithm" } },
         { "type": "p", "text": {

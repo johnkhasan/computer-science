@@ -614,8 +614,8 @@
       {
         "id": "algorithms-08-shortest-paths",
         "title": {
-          "uz": "Eng qisqa yo'l algoritmlari: Dijkstra, Bellman-Ford va A*",
-          "en": "Shortest-Path Algorithms: Dijkstra, Bellman-Ford, and A*"
+          "uz": "Eng qisqa yo'l algoritmlari: Dijkstra, Bellman-Ford va `A*`",
+          "en": "Shortest-Path Algorithms: Dijkstra, Bellman-Ford, and `A*`"
         }
       },
       {
