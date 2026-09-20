@@ -882,8 +882,8 @@
         "en": "Message Queues"
       },
       "summary": {
-        "uz": "Nima uchun asinxron ishlov berish muhimligini, producer/consumer modelini va yetkazib berish kafolatlarini o'rganamiz.",
-        "en": "We look at why asynchronous processing matters, the producer/consumer model, and message delivery guarantees."
+        "uz": "Navbat nimani sotib berishini (vaqtinchalik ajratish, yuklama tekislash, qayta urinish, fan-out) va nimani qo'shishini aniq stsenariylarda ko'rib chiqamiz: point-to-point va pub/sub, iste'molchi guruhlari, yetkazib berish kafolatlari, ko'rinuvchanlik timeout'i, backpressure, DLQ va iste'molchi arifmetikasi.",
+        "en": "We work through what a queue actually buys you (temporal decoupling, load smoothing, retry, fan-out) and what it adds, on concrete scenarios: point-to-point versus pub/sub, consumer groups, delivery guarantees, visibility timeouts, backpressure, dead-letter queues and the arithmetic of sizing consumers."
       },
       "blocks": [
         {
@@ -942,6 +942,64 @@
             }
           ]
         },
+        { "type": "p", "text": {
+          "uz": "Bu ro'yxat to'g'ri, lekin juda umumiy. Har bir bandni aniq bir stsenariyda sonlar bilan ko'rsak, navbat nimani **sotib berishi** ancha ravshan bo'ladi — va shu bilan birga uning narxi ham ko'rinadi.",
+          "en": "That list is correct but very abstract. Putting numbers on each item in a concrete scenario makes it much clearer what a queue actually **buys** — and, at the same time, what it costs."
+        }},
+        { "type": "h4", "text": { "uz": "1. Vaqtinchalik ajratish (temporal decoupling)", "en": "1. Temporal decoupling" } },
+        { "type": "p", "text": {
+          "uz": "Sinxron chaqiruvda ikkala tomon **bir vaqtning o'zida tirik bo'lishi** shart. Video yuklash misolida: transcoding xizmati deploy uchun 40 soniyaga o'chirilsa, o'sha 40 soniyada kelgan har bir yuklash xato bilan tugaydi. Navbat bu talabni olib tashlaydi — producer xabarni qo'yadi va bo'shaydi, consumer esa bir daqiqadan keyin tirilib, to'plangan ishni oladi. Bu, aslida, navbatning eng katta foydasi: **iste'molchining mavjudligi (availability) endi producerning mavjudligiga ta'sir qilmaydi**.",
+          "en": "A synchronous call requires both sides to be **alive at the same instant**. In the upload example: take the transcoding service down for a 40-second deploy and every upload arriving in those 40 seconds fails. A queue removes that requirement — the producer enqueues and is free, and the consumer comes back a minute later and picks up the accumulated work. This is really the queue's biggest benefit: **the consumer's availability no longer affects the producer's**."
+        }},
+        { "type": "h4", "text": { "uz": "2. Yuklama tekislash — arifmetika bilan", "en": "2. Load smoothing, with the arithmetic" } },
+        { "type": "p", "text": {
+          "uz": "Bu yerda navbat pulni tejaydi va buni hisoblab ko'rsatish mumkin. Faraz qilaylik, e'lon qilingan yangilik tufayli **5 daqiqada 50 000 ta video** yuklandi, sizning transcoding parkingiz esa barqaror **40 video/soniya** ishlay oladi.",
+          "en": "Here the queue saves money, and you can show it. Suppose an announcement causes **50,000 uploads in five minutes**, while your transcoding fleet can sustainably process **40 videos per second**."
+        }},
+        { "type": "code", "lang": "text", "code": "Peak vs sustained, with and without a queue\n\n  burst           50,000 uploads in 300 s = 167 uploads/s at the peak\n  fleet capacity  40 uploads/s sustained\n\n[A] synchronous: the fleet must be sized for the PEAK\n      167 / 40 = 4.2x the hardware, idle the other 23 hours of the day\n      undersized instead -> requests time out, users see errors\n\n[B] queued: the fleet is sized for the AVERAGE, the queue absorbs\n      backlog after the burst = 50,000 messages\n      drain time = 50,000 / 40 = 1,250 s = ~21 minutes\n\n      The cost is now VISIBLE and has a name: the last user in the\n      burst waits ~21 minutes for their video to be ready.\n      That is a product decision, not an outage.\n\nThe trade you just made:\n  4.2x hardware, always on      <->   21 minutes of tail latency,\n                                      only during a burst" },
+        { "type": "p", "text": {
+          "uz": "Diqqat qiling: navbat ishni **tezlashtirmadi**. U faqat ishni vaqt bo'ylab yoyib berdi va xato o'rniga kechikishni tanladi. Bu almashuvning muhim tomoni shundaki, endi \"biz 21 daqiqa kechikishni qabul qilamizmi?\" degan savol mahsulot qarori bo'lib, muhandislik favqulodda holati emas.",
+          "en": "Note what happened: the queue did not make the work **faster**. It spread the work over time and traded errors for latency. The important part of that trade is that \"do we accept 21 minutes of delay?\" is now a product question rather than an engineering emergency."
+        }},
+        { "type": "h4", "text": { "uz": "3. Qayta urinish — bir joyda, bir marta yozilgan", "en": "3. Retry, written once, in one place" } },
+        { "type": "p", "text": {
+          "uz": "Sinxron chaqiruvda qayta urinishni **chaqiruvchi** amalga oshiradi, ya'ni qayta urinish mantig'i har bir chaqiruvchida takrorlanadi va foydalanuvchini kutishga majbur qiladi. Navbatda esa qayta urinish broker va consumer o'rtasidagi kelishuvning bir qismi: xabar `ack` qilinmasa, u qayta yetkaziladi. Sonlar bilan: agar operatsiya **1%** hollarda vaqtinchalik xato bersa, uch marta urinish muvaffaqiyatsizlik ehtimolini `0.01³ = 10⁻⁶` ga — ya'ni millionda bitta xabarga — tushiradi, va foydalanuvchi bularning birontasini ko'rmaydi.",
+          "en": "With a synchronous call, retrying is the **caller's** job, so the retry logic is duplicated in every caller and the user waits through it. In a queue, retry is part of the contract between broker and consumer: a message that is not `ack`ed is redelivered. With numbers: if an operation fails transiently **1%** of the time, three attempts drop the failure probability to `0.01³ = 10⁻⁶` — one message in a million — and the user sees none of it."
+        }},
+        { "type": "h4", "text": { "uz": "4. Fan-out: bitta hodisa, ko'p iste'molchi", "en": "4. Fan-out: one event, many consumers" } },
+        { "type": "p", "text": {
+          "uz": "Buyurtma qabul qilindi. Endi beshta narsa sodir bo'lishi kerak: hisob-faktura, ombor, email, analitika, tavsiya tizimi. Sinxron variantda buyurtma xizmati beshta chaqiruv qiladi — bu 5 x 20 ms = 100 ms kechikish qo'shadi va, eng muhimi, **mavjudlikni ko'paytiradi**: har biri 99.9% bo'lsa, umumiy muvaffaqiyat `0.999⁵ = 99.5%` ga tushadi, ya'ni har 200 ta buyurtmadan bittasi analitika xizmati nosozligi sababli muvaffaqiyatsiz bo'ladi. Bu mantiqsiz: analitika buyurtmani bloklamasligi kerak. Hodisani bir marta e'lon qilib, beshta obunachiga mustaqil yetkazish bu bog'liqlikni butunlay uzadi.",
+          "en": "An order is placed. Five things must now happen: invoice, warehouse, email, analytics, recommendations. Done synchronously, the order service makes five calls — adding 5 x 20 ms = 100 ms of latency and, more importantly, **multiplying the availabilities**: at 99.9% each, overall success falls to `0.999⁵ = 99.5%`, so one order in 200 fails because the analytics service was down. That is absurd: analytics must never block an order. Publishing the event once and delivering it to five independent subscribers cuts that coupling entirely."
+        }},
+        { "type": "h3", "text": { "uz": "Ikki model: point-to-point va publish-subscribe", "en": "Two models: point-to-point and publish-subscribe" } },
+        { "type": "p", "text": {
+          "uz": "\"Navbat\" so'zi ostida aslida ikkita turli model yashiringan, va ularni chalkashtirish eng ko'p uchraydigan dizayn xatosi. **Point-to-point (nuqtadan-nuqtaga)**, yoki **ish navbati (work queue)**: har bir xabarni **faqat bitta** iste'molchi oladi. Bu ishni bo'lish uchun — video transcoding, email yuborish, hisobot tayyorlash. **Publish-subscribe (nashr-obuna)**: har bir xabarning **nusxasini har bir obunachi** oladi. Bu hodisa e'lon qilish uchun — `buyurtma qabul qilindi` voqeasini besh xil xizmat mustaqil eshitadi.",
+          "en": "The word \"queue\" hides two different models, and confusing them is the most common design mistake here. **Point-to-point**, also called a **work queue**: each message is taken by **exactly one** consumer. That is for dividing work — transcoding videos, sending emails, building reports. **Publish-subscribe**: **every subscriber receives its own copy** of each message. That is for announcing events — five different services independently hear `an order was placed`."
+        }},
+        { "type": "diagram", "caption": {
+          "uz": "Yuqorida: ish navbati — to'rtta xabar uchta iste'molchi o'rtasida bo'linadi, har bir xabar faqat bittasiga tushadi. Quyida: pub/sub — bitta hodisa har bir obunachi guruhiga nusxa bo'lib boradi.",
+          "en": "Above: a work queue — four messages are divided among three consumers, each message going to exactly one. Below: pub/sub — one event is copied to every subscriber group."
+        }, "svg": {
+          "uz": "<svg viewBox=\"0 0 640 320\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Point-to-point va publish-subscribe\"><defs><marker id=\"sd03-ptp\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\"><path d=\"M0,0 L10,5 L0,10 z\" style=\"fill:var(--text-dim)\"/></marker></defs><text x=\"320\" y=\"22\" font-size=\"12\" text-anchor=\"middle\" style=\"fill:var(--text)\">Point-to-point: har bir xabar bitta iste'molchiga</text><rect x=\"12\" y=\"60\" width=\"88\" height=\"38\" rx=\"6\" stroke-width=\"1.5\" style=\"fill:none;stroke:var(--border)\"/><text x=\"56\" y=\"84\" font-size=\"11\" text-anchor=\"middle\" style=\"fill:var(--text)\">Producer</text><line x1=\"100\" y1=\"79\" x2=\"134\" y2=\"79\" stroke-width=\"2\" marker-end=\"url(#sd03-ptp)\" style=\"stroke:var(--accent)\"/><rect x=\"138\" y=\"56\" width=\"124\" height=\"46\" rx=\"6\" stroke-width=\"1.5\" style=\"fill:none;stroke:var(--accent)\"/><text x=\"200\" y=\"75\" font-size=\"11\" text-anchor=\"middle\" style=\"fill:var(--text)\">Queue</text><text x=\"200\" y=\"92\" font-size=\"10\" text-anchor=\"middle\" style=\"fill:var(--text-dim)\">m1 m2 m3 m4</text><line x1=\"262\" y1=\"72\" x2=\"330\" y2=\"50\" stroke-width=\"1.5\" marker-end=\"url(#sd03-ptp)\" style=\"stroke:var(--text-dim)\"/><line x1=\"262\" y1=\"79\" x2=\"330\" y2=\"79\" stroke-width=\"1.5\" marker-end=\"url(#sd03-ptp)\" style=\"stroke:var(--text-dim)\"/><line x1=\"262\" y1=\"86\" x2=\"330\" y2=\"108\" stroke-width=\"1.5\" marker-end=\"url(#sd03-ptp)\" style=\"stroke:var(--text-dim)\"/><rect x=\"334\" y=\"36\" width=\"84\" height=\"28\" rx=\"5\" stroke-width=\"1.5\" style=\"fill:none;stroke:var(--border)\"/><text x=\"376\" y=\"55\" font-size=\"10\" text-anchor=\"middle\" style=\"fill:var(--text)\">Consumer 1</text><rect x=\"334\" y=\"65\" width=\"84\" height=\"28\" rx=\"5\" stroke-width=\"1.5\" style=\"fill:none;stroke:var(--border)\"/><text x=\"376\" y=\"84\" font-size=\"10\" text-anchor=\"middle\" style=\"fill:var(--text)\">Consumer 2</text><rect x=\"334\" y=\"94\" width=\"84\" height=\"28\" rx=\"5\" stroke-width=\"1.5\" style=\"fill:none;stroke:var(--border)\"/><text x=\"376\" y=\"113\" font-size=\"10\" text-anchor=\"middle\" style=\"fill:var(--text)\">Consumer 3</text><text x=\"532\" y=\"55\" font-size=\"10\" text-anchor=\"middle\" style=\"fill:var(--text-dim)\">m1 va m4 -&gt; C1</text><text x=\"532\" y=\"84\" font-size=\"10\" text-anchor=\"middle\" style=\"fill:var(--text-dim)\">m2 -&gt; C2</text><text x=\"532\" y=\"113\" font-size=\"10\" text-anchor=\"middle\" style=\"fill:var(--text-dim)\">m3 -&gt; C3</text><line x1=\"12\" y1=\"142\" x2=\"628\" y2=\"142\" stroke-width=\"1\" stroke-dasharray=\"4 4\" style=\"stroke:var(--border)\"/><text x=\"320\" y=\"172\" font-size=\"12\" text-anchor=\"middle\" style=\"fill:var(--text)\">Publish-subscribe: har bir guruh o'z nusxasini oladi</text><rect x=\"12\" y=\"210\" width=\"88\" height=\"38\" rx=\"6\" stroke-width=\"1.5\" style=\"fill:none;stroke:var(--border)\"/><text x=\"56\" y=\"234\" font-size=\"11\" text-anchor=\"middle\" style=\"fill:var(--text)\">Publisher</text><line x1=\"100\" y1=\"229\" x2=\"134\" y2=\"229\" stroke-width=\"2\" marker-end=\"url(#sd03-ptp)\" style=\"stroke:var(--accent)\"/><rect x=\"138\" y=\"206\" width=\"124\" height=\"46\" rx=\"6\" stroke-width=\"1.5\" style=\"fill:none;stroke:var(--accent)\"/><text x=\"200\" y=\"225\" font-size=\"11\" text-anchor=\"middle\" style=\"fill:var(--text)\">Topic</text><text x=\"200\" y=\"242\" font-size=\"10\" text-anchor=\"middle\" style=\"fill:var(--text-dim)\">order.placed</text><line x1=\"262\" y1=\"222\" x2=\"330\" y2=\"200\" stroke-width=\"1.5\" marker-end=\"url(#sd03-ptp)\" style=\"stroke:var(--text-dim)\"/><line x1=\"262\" y1=\"229\" x2=\"330\" y2=\"229\" stroke-width=\"1.5\" marker-end=\"url(#sd03-ptp)\" style=\"stroke:var(--text-dim)\"/><line x1=\"262\" y1=\"236\" x2=\"330\" y2=\"258\" stroke-width=\"1.5\" marker-end=\"url(#sd03-ptp)\" style=\"stroke:var(--text-dim)\"/><rect x=\"334\" y=\"186\" width=\"150\" height=\"28\" rx=\"5\" stroke-width=\"1.5\" style=\"fill:none;stroke:var(--border)\"/><text x=\"409\" y=\"205\" font-size=\"10\" text-anchor=\"middle\" style=\"fill:var(--text)\">Guruh: hisob-faktura</text><rect x=\"334\" y=\"215\" width=\"150\" height=\"28\" rx=\"5\" stroke-width=\"1.5\" style=\"fill:none;stroke:var(--border)\"/><text x=\"409\" y=\"234\" font-size=\"10\" text-anchor=\"middle\" style=\"fill:var(--text)\">Guruh: analitika</text><rect x=\"334\" y=\"244\" width=\"150\" height=\"28\" rx=\"5\" stroke-width=\"1.5\" style=\"fill:none;stroke:var(--border)\"/><text x=\"409\" y=\"263\" font-size=\"10\" text-anchor=\"middle\" style=\"fill:var(--text)\">Guruh: email</text><text x=\"562\" y=\"205\" font-size=\"10\" text-anchor=\"middle\" style=\"fill:var(--text-dim)\">nusxa</text><text x=\"562\" y=\"234\" font-size=\"10\" text-anchor=\"middle\" style=\"fill:var(--text-dim)\">nusxa</text><text x=\"562\" y=\"263\" font-size=\"10\" text-anchor=\"middle\" style=\"fill:var(--text-dim)\">nusxa</text><text x=\"320\" y=\"302\" font-size=\"10\" text-anchor=\"middle\" style=\"fill:var(--text-dim)\">guruh ichida esa xabar yana bitta a'zoga tushadi</text></svg>",
+          "en": "<svg viewBox=\"0 0 640 320\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Point-to-point and publish-subscribe\"><defs><marker id=\"sd03-ptp-en\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\"><path d=\"M0,0 L10,5 L0,10 z\" style=\"fill:var(--text-dim)\"/></marker></defs><text x=\"320\" y=\"22\" font-size=\"12\" text-anchor=\"middle\" style=\"fill:var(--text)\">Point-to-point: each message goes to exactly one consumer</text><rect x=\"12\" y=\"60\" width=\"88\" height=\"38\" rx=\"6\" stroke-width=\"1.5\" style=\"fill:none;stroke:var(--border)\"/><text x=\"56\" y=\"84\" font-size=\"11\" text-anchor=\"middle\" style=\"fill:var(--text)\">Producer</text><line x1=\"100\" y1=\"79\" x2=\"134\" y2=\"79\" stroke-width=\"2\" marker-end=\"url(#sd03-ptp-en)\" style=\"stroke:var(--accent)\"/><rect x=\"138\" y=\"56\" width=\"124\" height=\"46\" rx=\"6\" stroke-width=\"1.5\" style=\"fill:none;stroke:var(--accent)\"/><text x=\"200\" y=\"75\" font-size=\"11\" text-anchor=\"middle\" style=\"fill:var(--text)\">Queue</text><text x=\"200\" y=\"92\" font-size=\"10\" text-anchor=\"middle\" style=\"fill:var(--text-dim)\">m1 m2 m3 m4</text><line x1=\"262\" y1=\"72\" x2=\"330\" y2=\"50\" stroke-width=\"1.5\" marker-end=\"url(#sd03-ptp-en)\" style=\"stroke:var(--text-dim)\"/><line x1=\"262\" y1=\"79\" x2=\"330\" y2=\"79\" stroke-width=\"1.5\" marker-end=\"url(#sd03-ptp-en)\" style=\"stroke:var(--text-dim)\"/><line x1=\"262\" y1=\"86\" x2=\"330\" y2=\"108\" stroke-width=\"1.5\" marker-end=\"url(#sd03-ptp-en)\" style=\"stroke:var(--text-dim)\"/><rect x=\"334\" y=\"36\" width=\"84\" height=\"28\" rx=\"5\" stroke-width=\"1.5\" style=\"fill:none;stroke:var(--border)\"/><text x=\"376\" y=\"55\" font-size=\"10\" text-anchor=\"middle\" style=\"fill:var(--text)\">Consumer 1</text><rect x=\"334\" y=\"65\" width=\"84\" height=\"28\" rx=\"5\" stroke-width=\"1.5\" style=\"fill:none;stroke:var(--border)\"/><text x=\"376\" y=\"84\" font-size=\"10\" text-anchor=\"middle\" style=\"fill:var(--text)\">Consumer 2</text><rect x=\"334\" y=\"94\" width=\"84\" height=\"28\" rx=\"5\" stroke-width=\"1.5\" style=\"fill:none;stroke:var(--border)\"/><text x=\"376\" y=\"113\" font-size=\"10\" text-anchor=\"middle\" style=\"fill:var(--text)\">Consumer 3</text><text x=\"532\" y=\"55\" font-size=\"10\" text-anchor=\"middle\" style=\"fill:var(--text-dim)\">m1 and m4 -&gt; C1</text><text x=\"532\" y=\"84\" font-size=\"10\" text-anchor=\"middle\" style=\"fill:var(--text-dim)\">m2 -&gt; C2</text><text x=\"532\" y=\"113\" font-size=\"10\" text-anchor=\"middle\" style=\"fill:var(--text-dim)\">m3 -&gt; C3</text><line x1=\"12\" y1=\"142\" x2=\"628\" y2=\"142\" stroke-width=\"1\" stroke-dasharray=\"4 4\" style=\"stroke:var(--border)\"/><text x=\"320\" y=\"172\" font-size=\"12\" text-anchor=\"middle\" style=\"fill:var(--text)\">Publish-subscribe: every group gets its own copy</text><rect x=\"12\" y=\"210\" width=\"88\" height=\"38\" rx=\"6\" stroke-width=\"1.5\" style=\"fill:none;stroke:var(--border)\"/><text x=\"56\" y=\"234\" font-size=\"11\" text-anchor=\"middle\" style=\"fill:var(--text)\">Publisher</text><line x1=\"100\" y1=\"229\" x2=\"134\" y2=\"229\" stroke-width=\"2\" marker-end=\"url(#sd03-ptp-en)\" style=\"stroke:var(--accent)\"/><rect x=\"138\" y=\"206\" width=\"124\" height=\"46\" rx=\"6\" stroke-width=\"1.5\" style=\"fill:none;stroke:var(--accent)\"/><text x=\"200\" y=\"225\" font-size=\"11\" text-anchor=\"middle\" style=\"fill:var(--text)\">Topic</text><text x=\"200\" y=\"242\" font-size=\"10\" text-anchor=\"middle\" style=\"fill:var(--text-dim)\">order.placed</text><line x1=\"262\" y1=\"222\" x2=\"330\" y2=\"200\" stroke-width=\"1.5\" marker-end=\"url(#sd03-ptp-en)\" style=\"stroke:var(--text-dim)\"/><line x1=\"262\" y1=\"229\" x2=\"330\" y2=\"229\" stroke-width=\"1.5\" marker-end=\"url(#sd03-ptp-en)\" style=\"stroke:var(--text-dim)\"/><line x1=\"262\" y1=\"236\" x2=\"330\" y2=\"258\" stroke-width=\"1.5\" marker-end=\"url(#sd03-ptp-en)\" style=\"stroke:var(--text-dim)\"/><rect x=\"334\" y=\"186\" width=\"150\" height=\"28\" rx=\"5\" stroke-width=\"1.5\" style=\"fill:none;stroke:var(--border)\"/><text x=\"409\" y=\"205\" font-size=\"10\" text-anchor=\"middle\" style=\"fill:var(--text)\">Group: invoicing</text><rect x=\"334\" y=\"215\" width=\"150\" height=\"28\" rx=\"5\" stroke-width=\"1.5\" style=\"fill:none;stroke:var(--border)\"/><text x=\"409\" y=\"234\" font-size=\"10\" text-anchor=\"middle\" style=\"fill:var(--text)\">Group: analytics</text><rect x=\"334\" y=\"244\" width=\"150\" height=\"28\" rx=\"5\" stroke-width=\"1.5\" style=\"fill:none;stroke:var(--border)\"/><text x=\"409\" y=\"263\" font-size=\"10\" text-anchor=\"middle\" style=\"fill:var(--text)\">Group: email</text><text x=\"562\" y=\"205\" font-size=\"10\" text-anchor=\"middle\" style=\"fill:var(--text-dim)\">copy</text><text x=\"562\" y=\"234\" font-size=\"10\" text-anchor=\"middle\" style=\"fill:var(--text-dim)\">copy</text><text x=\"562\" y=\"263\" font-size=\"10\" text-anchor=\"middle\" style=\"fill:var(--text-dim)\">copy</text><text x=\"320\" y=\"302\" font-size=\"10\" text-anchor=\"middle\" style=\"fill:var(--text-dim)\">and inside a group, the message goes to just one member</text></svg>"
+        }},
+        { "type": "p", "text": {
+          "uz": "Diagrammaning pastki qismidagi oxirgi qator eng muhim g'oyani bildiradi: **iste'molchi guruhi (consumer group)** ikkala modelni birlashtiradi. Guruhlar **o'rtasida** pub/sub ishlaydi — har bir guruh to'liq nusxa oladi; guruh **ichida** esa point-to-point ishlaydi — xabar guruhning faqat bitta a'zosiga tushadi. Shuning uchun \"analitika\" guruhini uchta nusxada ishga tushirsangiz, yuk bo'linadi va xabarlar takrorlanmaydi; yangi \"firibgarlikni aniqlash\" guruhini qo'shsangiz esa u **boshidan** yoki joriy nuqtadan o'qiy boshlaydi va mavjud guruhlarga hech qanday ta'sir qilmaydi.",
+          "en": "The last line of the lower panel carries the key idea: a **consumer group** unifies both models. **Between** groups the behaviour is pub/sub — each group gets a full copy; **inside** a group it is point-to-point — the message goes to exactly one member. So running three replicas of the \"analytics\" group splits the load without duplicating messages, while adding a new \"fraud detection\" group lets it read from the beginning or from the current position without affecting any existing group."
+        }},
+        { "type": "code", "lang": "text", "code": "Same topic, two ways of reading it\n\n  topic order.placed, 3 partitions, 1,200 events/s\n\n  group \"invoicing\"   3 instances -> each owns 1 partition -> 400 ev/s each\n  group \"analytics\"   6 instances -> 3 own a partition, 3 sit IDLE\n  group \"email\"       1 instance  -> owns all 3 partitions -> 1,200 ev/s\n\n  Every group still sees all 1,200 events/s. They do not compete.\n\nThe ceiling nobody expects:\n  consumer parallelism per group <= number of partitions\n  6 instances on 3 partitions = 3 idle machines, not 2x throughput\n  -> to scale the group, you must first add partitions\n  -> and adding partitions usually RESHUFFLES the hash, which\n     breaks per-key ordering for messages already in flight\n\nSo partition count is a capacity decision made EARLY, and changing\nit later is a migration, not a config change." },
+        { "type": "callout", "variant": "warning", "title": { "uz": "Eng ko'p uchraydigan chalkashlik", "en": "The most common confusion" }, "text": {
+          "uz": "Ish navbatiga ikkinchi xizmatni \"quloq solish uchun\" qo'shish. Ish navbatida xabarni **kim birinchi olsa, o'sha oladi** — natijada ikkita xizmat xabarlarni tasodifiy bo'lib oladi va ikkalasi ham ishning yarmini bajaradi. Bu xato odatda ishlab chiqarishda, ba'zi buyurtmalarga hisob-faktura chiqmay, ba'zilariga email bormay qolganda aniqlanadi. Agar bir nechta mustaqil iste'molchi kerak bo'lsa, sizga topic va alohida guruhlar kerak, navbat emas.",
+          "en": "Attaching a second service to a work queue \"just to listen in\". In a work queue, **whoever grabs the message first, gets it** — so the two services split the messages at random and each does half the work. This is usually discovered in production, when some orders have no invoice and others get no email. If you need several independent consumers, you need a topic with separate groups, not a queue."
+        }},
+        { "type": "h3", "text": { "uz": "Navbatning narxi: nima qo'shiladi", "en": "What a queue costs you" } },
+        { "type": "ul", "items": [
+          { "uz": "**Kechikish qo'shiladi.** Xabar navbatga yoziladi, o'qiladi, `ack` qilinadi — bu yaxshi holatda o'nlab millisekund, band navbatda esa cheksiz uzun bo'lishi mumkin. Foydalanuvchi natijani darhol ko'rishi kerak bo'lsa, navbat javob emas.", "en": "**It adds latency.** The message is written, read and acknowledged — tens of milliseconds in the good case, and unbounded when the queue is backed up. If the user must see the result immediately, a queue is not the answer." },
+          { "uz": "**Tartib savolga aylanadi.** Sinxron kodda ketma-ketlik bepul edi; navbatda uni ataylab qurish kerak, va u parallellikni cheklaydi (quyida).", "en": "**Ordering becomes a question.** In synchronous code the sequence was free; in a queue you have to build it deliberately, and it costs parallelism (see below)." },
+          { "uz": "**Takroriy yetkazish normal holatga aylanadi.** Deyarli barcha brokerlar at-least-once ishlaydi, ya'ni har bir consumer idempotent bo'lishi shart — bu qo'shimcha kod va qo'shimcha saqlash.", "en": "**Duplicate delivery becomes normal.** Almost every broker is at-least-once, so every consumer must be idempotent — extra code and extra storage." },
+          { "uz": "**Xatolar ko'rinmas bo'lib qoladi.** Sinxron chaqiruvda xato darhol chaqiruvchiga qaytadi. Navbatda xato boshqa vaqtda, boshqa jarayonda sodir bo'ladi — uni faqat monitoring va DLQ orqali ko'rasiz. Kuzatuvchanlik endi majburiy (`system-design-12-observability`).", "en": "**Failures become invisible.** A synchronous call returns its error to the caller. A queued failure happens at another time, in another process — you only see it through monitoring and the DLQ. Observability stops being optional (`system-design-12-observability`)." },
+          { "uz": "**Operatsion yuza kengayadi.** Broker — yangi tarqatilgan tizim: uni masshtablash, yangilash, zaxiralash, disk to'lishini kuzatish kerak. U sizning eng muhim bog'liqligingizga aylanadi.", "en": "**The operational surface grows.** The broker is one more distributed system to scale, upgrade, back up and watch for disk exhaustion. It becomes one of your most critical dependencies." }
+        ] },
         {
           "type": "h3",
           "text": {
@@ -990,6 +1048,31 @@
             "en": "If a consumer repeatedly fails to process a message (say, it's malformed), it's moved to a separate **dead-letter queue** instead of looping forever in the main queue — so it can be inspected manually later."
           }
         },
+        { "type": "p", "text": {
+          "uz": "Bu uchta atamani yodlash oson, lekin ular **qayerdan kelib chiqishini** ko'rmaguncha foydasiz. Farq bitta qarorda yashiringan: consumer xabarni **qayta ishlashdan oldin** `ack` qiladimi yoki **keyin**? Quyidagi iz shuni aniq ko'rsatadi.",
+          "en": "Memorising the three terms is easy, but useless until you see **where they come from**. The difference hides in a single decision: does the consumer `ack` the message **before** processing it or **after**? The trace below makes that exact."
+        }},
+        { "type": "code", "lang": "text", "code": "Where duplicates and losses actually come from\n\n[A] ack FIRST, then process     -> AT-MOST-ONCE\n      1. receive m\n      2. ack m            (broker deletes it, forever)\n      3. process m        <- crash here and m is GONE\n    You can never get a duplicate. You can silently lose work.\n\n[B] process FIRST, then ack     -> AT-LEAST-ONCE\n      1. receive m\n      2. process m        (the side effect HAPPENED)\n      3. ack m            <- crash between 2 and 3\n                             -> broker redelivers m\n                             -> the side effect happens TWICE\n    You can never lose it. You can duplicate it.\n\nThere is no third option, because steps 2 and 3 touch two different\nsystems (your database and the broker) and cannot be made atomic.\nThat gap is the whole reason \"exactly once\" is hard.\n\n[C] what people actually build   -> EFFECTIVELY-ONCE\n      at-least-once delivery  +  an idempotent consumer\n      1. receive m (message_id = \"ord-88123-invoice\")\n      2. INSERT INTO processed(message_id) ...\n           if it already exists -> skip, ack, done\n      3. do the work and commit IN THE SAME TRANSACTION\n      4. ack\n    Redelivery is now harmless: the second attempt sees the row\n    and does nothing. The message is delivered many times and\n    its EFFECT happens once." },
+        { "type": "p", "text": {
+          "uz": "Shu sababli \"exactly-once\" iborasini ehtiyotkorlik bilan ishlatish kerak. Ba'zi brokerlar exactly-once semantikasini taklif qiladi, lekin u **broker chegarasi ichida** — o'qish, hisoblash va yana o'sha brokerga yozish zanjirida — amal qiladi. Sizning consumeringiz tashqi dunyoga ta'sir qilsa (email yuborsa, to'lov o'tkazsa, uchinchi tomon API'ni chaqirsa), broker o'sha ta'sirni orqaga qaytara olmaydi. Demak, amaliy kafolat har doim bitta: **at-least-once yetkazish + idempotent iste'molchi**. Idempotentlikni ta'minlashning eng ishonchli usuli — yon ta'sir va \"bu xabar qayta ishlandi\" yozuvini **bitta tranzaksiyada** saqlash.",
+          "en": "This is why the phrase \"exactly once\" deserves care. Some brokers do offer exactly-once semantics, but only **within the broker's boundary** — read, compute, write back to the same broker. The moment your consumer touches the outside world (sends an email, moves money, calls a third-party API) the broker cannot undo that effect. So the practical guarantee is always the same one: **at-least-once delivery plus an idempotent consumer**. The most reliable way to get idempotency is to write the side effect and the \"this message was processed\" record **in a single transaction**."
+        }},
+        { "type": "h4", "text": { "uz": "Ko'rinuvchanlik timeout'i va takroriy yetkazish", "en": "Visibility timeout and redelivery" } },
+        { "type": "p", "text": {
+          "uz": "Broker xabarni consumerga berganda uni o'chirmaydi — u xabarni **vaqtincha ko'rinmas** qilib qo'yadi. Bu **ko'rinuvchanlik timeout'i (visibility timeout)**: agar shu vaqt ichida `ack` kelmasa, broker consumer o'lgan deb hisoblaydi va xabarni boshqa consumerga beradi. Aynan shu mexanizm ishni yo'qolishdan saqlaydi — va aynan shu mexanizm noto'g'ri sozlanganda takroriy ishni **o'zi yaratadi**.",
+          "en": "When the broker hands a message to a consumer it does not delete it — it makes the message **temporarily invisible**. That is the **visibility timeout**: if no `ack` arrives within it, the broker assumes the consumer died and gives the message to someone else. This is exactly the mechanism that prevents lost work — and exactly the mechanism that, misconfigured, **manufactures** duplicate work."
+        }},
+        { "type": "code", "lang": "text", "code": "Visibility timeout set to 30 s, p99 processing time 45 s\n\n  t=0    worker A receives m, starts a 45 s job\n  t=30   no ack yet -> broker makes m visible again\n  t=31   worker B receives m, starts the SAME 45 s job\n  t=45   A finishes, sends ack -> ignored or fails (lease expired)\n  t=76   B finishes, acks\n\n  Result: the job ran twice, and you paid for it twice.\n  At 1,000 msg/s with 5% over the timeout, that is\n  50 extra executions per second - a self-inflicted 5% load increase.\n\nFixes, in order of preference:\n  1. make the consumer idempotent (you need this anyway)\n  2. set visibility timeout > p99 processing time, with margin\n  3. extend the lease periodically from a long-running consumer\n     (\"heartbeat the message\" - most brokers support this)\n  4. split the 45 s job into smaller messages\n\nWhat does NOT work: setting the timeout to 1 hour. Then a genuinely\ncrashed worker's message sits invisible for an hour before anyone\nretries it, and your p99 end-to-end latency becomes an hour." },
+        { "type": "h3", "text": { "uz": "Backpressure: navbat cheksiz emas", "en": "Backpressure: the queue is not infinite" } },
+        { "type": "p", "text": {
+          "uz": "Navbatning eng xavfli xususiyati — u **muammoni yashirishi**. Sinxron tizimda iste'molchi sekinlashsa, chaqiruvchi darhol buni sezadi: so'rovlar timeout bo'ladi, xatolar ko'rinadi. Navbatda esa producer hech narsa sezmaydi — u xabarni tashlab, bemalol ketaveradi, navbat esa o'sib boradi. Ishlab chiqarish bilan iste'mol tezligi o'rtasidagi kichik farq ham vaqt o'tishi bilan katta raqamga aylanadi.",
+          "en": "A queue's most dangerous property is that it **hides the problem**. In a synchronous system, when the consumer slows down the caller notices immediately: requests time out, errors appear. In a queue the producer notices nothing — it drops the message and walks away while the queue grows. Even a small gap between production and consumption rates turns into a large number given time."
+        }},
+        { "type": "code", "lang": "text", "code": "A 25% shortfall, left running\n\n  producers  2,000 msg/s\n  consumers  1,500 msg/s\n  net growth   500 msg/s\n\n  after  1 hour   1,800,000 messages queued\n                  at 2 KB each = ~3.7 GB of broker storage\n                  oldest message age = 1,800,000 / 1,500 = 20 minutes\n  after  4 hours  7,200,000 messages, oldest message = 80 minutes\n\n  Nothing has \"failed\". No alarm fired on error rate. But every\n  user is now getting their result 80 minutes late, and the broker\n  disk is filling.\n\nBackpressure = pushing that pain back to the producer:\n  bounded queue      reject the enqueue when full (429 to the caller)\n  rate limit         cap accepted work at what consumers can drain\n  shed by priority   drop analytics events, keep payment events\n  alert on LAG       age of the oldest message, not queue length\n\nThe one option that is never acceptable is an unbounded queue with\nno alert: it converts a capacity problem into a silent outage, and\nthen into a broker disk-full incident, which is a much worse one." },
+        { "type": "callout", "variant": "warning", "title": { "uz": "Ikki marta yozish muammosi va outbox", "en": "The dual-write problem and the outbox" }, "text": {
+          "uz": "Consumer emas, **producer** tomonida ham xuddi shunday atomarlik bo'shlig'i bor: siz bazaga buyurtmani yozasiz va keyin brokerga `order.placed` hodisasini yuborasiz. Ikkalasi orasida jarayon o'lsa, buyurtma bor, hodisa yo'q — va hech kim buni sezmaydi. Yechim — **outbox naqshi (outbox pattern)**: hodisani ham **o'sha tranzaksiyada** `outbox` jadvaliga yozing, alohida jarayon esa o'sha jadvalni o'qib brokerga uzatsin. Bu naqsh `system-design-13-data-in-distributed-systems` da batafsil ko'rilgan.",
+          "en": "The same atomicity gap exists on the **producer** side, not just the consumer's: you write the order to the database and then publish an `order.placed` event. If the process dies in between, the order exists and the event does not — and nobody notices. The fix is the **outbox pattern**: write the event into an `outbox` table **in the same transaction**, and have a separate process read that table and forward it to the broker. The pattern is covered in detail in `system-design-13-data-in-distributed-systems`."
+        }},
         { "type": "h3", "text": { "uz": "Navbatning arifmetikasi: nechta iste'molchi kerak", "en": "The arithmetic of a queue: how many consumers" } },
         { "type": "p", "text": {
           "uz": "Navbat haqidagi suhbat ko'pincha `navbat qo'shamiz` bilan tugaydi, lekin foydali qismi undan keyin boshlanadi: **nechta iste'molchi kerak, va ortda qolsa qancha vaqtda quvib yetadi?** Ikkala savolga ham Little qonuni javob beradi (10-dars).",
@@ -1239,6 +1322,64 @@
           "explanation": {
             "uz": "Muvaffaqiyatsiz qayta ishlangan xabarlar asosiy navbatda cheksiz aylanib qolmasligi uchun dead-letter queue'ga o'tkaziladi.",
             "en": "Repeatedly failing messages are routed to a dead-letter queue so they don't loop forever in the main queue."
+          }
+        },
+        {
+          "q": {
+            "uz": "Producerlar 2 000 xabar/s ishlab chiqaradi, iste'molchilar esa 1 500 xabar/s qayta ishlaydi. Bir soatdan keyin eng eski xabarning yoshi taxminan qancha bo'ladi?",
+            "en": "Producers emit 2,000 messages/s while consumers process 1,500/s. After one hour, roughly how old is the oldest message?"
+          },
+          "options": [
+            {
+              "uz": "Taxminan 20 daqiqa (1 800 000 xabar, 1 500/s tezlikda o'qiladi)",
+              "en": "About 20 minutes (1,800,000 messages, read at 1,500/s)"
+            },
+            {
+              "uz": "Taxminan 1 soat — navbatdagi hamma xabar bir soat kutadi",
+              "en": "About 1 hour — every queued message waits an hour"
+            },
+            {
+              "uz": "Nolga yaqin, chunki iste'molchilar to'xtovsiz ishlamoqda",
+              "en": "Close to zero, because the consumers never stopped"
+            },
+            {
+              "uz": "Hisoblab bo'lmaydi — buning uchun xabar hajmini bilish kerak",
+              "en": "It cannot be computed without knowing the message size"
+            }
+          ],
+          "correct": 0,
+          "explanation": {
+            "uz": "Sof o'sish `2000 - 1500 = 500` xabar/s, bir soatda `500 x 3600 = 1 800 000` xabar to'planadi. Eng eski xabarning yoshi — to'plangan hajmni iste'mol tezligiga bo'lgan nisbat: `1 800 000 / 1500 = 1200` soniya, ya'ni 20 daqiqa. Diqqat qiling: hech qanday xato yuz bermadi va xato darajasi bo'yicha ogohlantirish ishlamaydi — shuning uchun navbat uzunligiga emas, **iste'molchi kechikishiga (consumer lag)** alert qo'yiladi.",
+            "en": "Net growth is `2000 - 1500 = 500` messages/s, so an hour accumulates `500 x 3600 = 1,800,000` messages. The oldest message's age is the backlog divided by the consumption rate: `1,800,000 / 1500 = 1200` seconds, i.e. 20 minutes. Note that nothing errored, so an error-rate alert stays silent — which is why you alert on **consumer lag** rather than on queue length."
+          }
+        },
+        {
+          "q": {
+            "uz": "Ko'rinuvchanlik timeout'i 30 soniyaga, qayta ishlashning p99 vaqti esa 45 soniyaga teng. Nima sodir bo'ladi?",
+            "en": "The visibility timeout is 30 seconds and the p99 processing time is 45 seconds. What happens?"
+          },
+          "options": [
+            {
+              "uz": "Broker sekin xabarlarni avtomatik ravishda dead-letter navbatga o'tkazadi",
+              "en": "The broker automatically moves the slow messages to the dead-letter queue"
+            },
+            {
+              "uz": "Hech narsa — timeout faqat consumer qulaganda ishlaydi",
+              "en": "Nothing — the timeout only applies when a consumer crashes"
+            },
+            {
+              "uz": "Sekin xabarlar 30-soniyada yana ko'rinadigan bo'ladi va ikkinchi consumer xuddi shu ishni takrorlab bajaradi",
+              "en": "Slow messages become visible again at 30 s and a second consumer repeats the very same work"
+            },
+            {
+              "uz": "Broker timeout'ni avtomatik ravishda p99 gacha uzaytiradi",
+              "en": "The broker automatically extends the timeout up to the p99"
+            }
+          ],
+          "correct": 2,
+          "explanation": {
+            "uz": "Timeout ichida `ack` kelmagani uchun broker consumerni o'lgan deb hisoblaydi va xabarni qayta yetkazadi — hali ishlayotgan bo'lsa ham. Natijada ish ikki marta bajariladi va yuk o'zingiz yaratgan takrorlar hisobiga oshadi. To'g'ri yechimlar: consumerni idempotent qilish, timeout'ni p99 dan katta qo'yish, yoki uzoq ishlayotgan consumerdan ijara muddatini davriy uzaytirish.",
+            "en": "Because no `ack` arrives within the timeout, the broker treats the consumer as dead and redelivers the message — even though it is still being processed. The work runs twice and the load grows through duplicates you created yourself. The fixes: make the consumer idempotent, set the timeout above the p99, or periodically extend the lease from the long-running consumer."
           }
         }
       ]
@@ -2163,15 +2304,15 @@
         "en": "Real-Time Communication: Long Polling, Short Polling, WebSockets, and SSE"
       },
       "summary": {
-        "uz": "Serverdan mijozga real vaqtda ma'lumot yetkazishning to'rt usulini — short polling, long polling, WebSocket va SSE'ni — solishtirib, qachon qaysi birini tanlashni o'rganamiz.",
-        "en": "We compare four ways to push real-time data from server to client — short polling, long polling, WebSockets, and SSE — and when to choose each."
+        "uz": "Serverdan mijozga real vaqtda ma'lumot yetkazishning usullarini — short polling, long polling, SSE, WebSocket va WebRTC'ni — bir xil talab ustida solishtirib, tanlovni hal qiladigan arifmetikani, doimiy ulanishning narxini, heartbeat va qayta ulanishni, hamda ko'p serverga masshtablashni o'rganamiz.",
+        "en": "We compare the ways of pushing real-time data from server to client — short polling, long polling, SSE, WebSocket and WebRTC — against the same requirement, then work through the arithmetic that decides between them, the cost of a persistent connection, heartbeats and reconnection, and how to scale stateful connections across servers."
       },
       "blocks": [
         {
           "type": "p",
           "text": {
-            "uz": "Oddiy HTTP so'rovi bitta yo'nalishda ishlaydi: mijoz so'raydi, server javob beradi va aloqa tugaydi. Lekin chat ilovasi, jonli bildirishnomalar yoki birja narxlari kabi holatlarda serverda **yangi voqea sodir bo'lishi bilan** mijozga darhol xabar berish kerak bo'ladi. Buning uchun to'rtta asosiy texnika mavjud.",
-            "en": "A plain HTTP request is one-directional: the client asks, the server answers, and the connection ends. But for a chat app, live notifications, or stock prices, the server needs to tell the client the moment something new happens. Four main techniques exist for this."
+            "uz": "Oddiy HTTP so'rovi bitta yo'nalishda ishlaydi: mijoz so'raydi, server javob beradi va aloqa tugaydi. Lekin chat ilovasi, jonli bildirishnomalar yoki birja narxlari kabi holatlarda serverda **yangi voqea sodir bo'lishi bilan** mijozga darhol xabar berish kerak bo'ladi. Buning uchun to'rtta asosiy texnika mavjud — short polling, long polling, WebSocket va SSE — va dars oxirida beshinchisini, **WebRTC**'ni ham ko'rib chiqamiz. Ularning orasidagi tanlov did masalasi emas: uni ikkita son — **hodisa chastotasi** va **bir vaqtdagi ulanishlar soni** — hal qiladi, va biz bu arifmetikani darsning ikkinchi yarmida to'liq ishlab chiqamiz.",
+            "en": "A plain HTTP request is one-directional: the client asks, the server answers, and the connection ends. But for a chat app, live notifications, or stock prices, the server needs to tell the client the moment something new happens. Four main techniques exist for this — short polling, long polling, WebSocket and SSE — and at the end of the lesson we add a fifth, **WebRTC**. Choosing between them is not a matter of taste: it is settled by two numbers, the **event rate** and the **number of concurrent connections**, and we work that arithmetic out in full in the second half of the lesson."
           }
         },
         {
@@ -2392,6 +2533,410 @@
             "uz": "Agar aloqa **faqat bir tomonlama** (server mijozga yuboradi, mijoz javob qaytarmaydi) bo'lsa — **SSE** eng oddiy va samarali yechim. Agar mijoz ham serverga tez-tez, real vaqtda xabar yuborishi kerak bo'lsa (masalan, chat) — **WebSocket** kerak. Agar yangilanish tezligi unchalik muhim bo'lmasa va soddalik ustuvor bo'lsa — **long polling** yetarli. **Short polling**ni faqat eng oddiy, kam yuklamali holatlarda yoki prototipda ishlatish tavsiya etiladi.",
             "en": "If communication is **strictly one-way** (server sends, client doesn't respond) — **SSE** is the simplest and most efficient choice. If the client also needs to send frequent, real-time messages (like a chat) — you need **WebSocket**. If update speed isn't critical and simplicity matters more — **long polling** is good enough. **Short polling** should mostly be reserved for the simplest, low-load cases or quick prototypes."
           }
+        },
+        {
+          "type": "h3",
+          "text": {
+            "uz": "Arifmetika: tanlovni sonlar hal qiladi",
+            "en": "The arithmetic: numbers make the choice"
+          }
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "Yuqoridagi jadval sifat darajasida to'g'ri, lekin amalda tanlov **ikkita sondan** kelib chiqadi: **so'rov oralig'i (poll interval)** va **haqiqiy hodisa chastotasi (event rate)**. Aniq bir stsenariyni olamiz: bir vaqtning o'zida 100 000 faol foydalanuvchi, va har bir foydalanuvchiga o'rtacha **10 daqiqada bitta** yangi hodisa (masalan, yangi xat yoki bildirishnoma) keladi. Endi uchta variantni bir xil talab ustida hisoblaymiz.",
+            "en": "The table above is right at a qualitative level, but in practice the choice follows from **two numbers**: the **poll interval** and the real **event rate**. Take a concrete scenario: 100,000 users connected at once, and on average **one event every 10 minutes** per user (a new mail, a notification). Now cost out three options against that same requirement."
+          }
+        },
+        {
+          "type": "code",
+          "code": "Scenario: 100,000 concurrent users, 1 event per user per 10 min\n\n[A] SHORT POLLING, every 5 s\n    polls per user per hour   = 3600 / 5          = 720\n    useful responses per hour = 3600 / 600        = 6\n    wasted                    = 714 / 720         = 99.2 %\n    fleet request rate        = 720 x 100,000/3600 = 20,000 req/s\n    at ~1 KB per exchange     = ~20 MB/s just to say \"nothing new\"\n    delivery latency          = 0..5 s, mean 2.5 s\n\n[B] LONG POLLING, 30 s hold timeout\n    a cycle ends at min(next event, 30 s)\n    mean cycle  = (1 - e^(-30/600)) x 600        = 29.3 s\n    requests per user per hour = 3600 / 29.3     = 123\n    fleet request rate         = ~3,400 req/s     (5.9x fewer than [A])\n    delivery latency           = ~0 (the event ends the wait)\n    but: 100,000 requests are parked in the server AT ALL TIMES\n\n[C] SSE or WEBSOCKET, one persistent connection\n    requests per user per hour = 1 (the initial one)\n    frames per user per hour   = 6 events + ~120 heartbeats\n    delivery latency           = ~0\n    cost moved from CPU/bandwidth to MEMORY + connection count"
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "Uchta xulosa darhol ko'rinadi. Birinchisi: short polling'ning isrofi hodisa chastotasiga emas, **oraliqqa** bog'liq — 5 soniyalik oraliqda foydali javoblar ulushi 0.8% ni tashkil qiladi, va oraliqni 1 soniyaga tushirsangiz isrof besh baravar oshadi, kechikish esa atigi 2 soniyaga yaxshilanadi. Ikkinchisi: long polling so'rovlar sonini deyarli olti baravar kamaytiradi va kechikishni nolga tushiradi, lekin **evaziga server ichida doimo 100 000 ta ochiq so'rov turadi** — ya'ni u ham, WebSocket kabi, doimiy ulanish; farqi shuki, siz bu narxni ko'rmaysiz, chunki u \"oddiy HTTP so'rovi\" deb ataladi. Uchinchisi: doimiy ulanishga o'tganingizda xarajat **yo'qolmaydi, ko'chadi** — CPU va trafikdan xotira va ulanishlar soniga.",
+            "en": "Three conclusions fall out at once. First, short polling's waste is governed by the **interval**, not by the event rate: at a 5-second interval only 0.8% of responses carry anything, and halving the interval to 1 second multiplies the waste fivefold while improving latency by only about 2 seconds. Second, long polling cuts request count almost sixfold and drops latency to nearly zero — but **in exchange 100,000 requests are parked inside the server at all times**. It is a persistent connection too; you simply do not see the cost, because it is called \"an ordinary HTTP request\". Third, when you move to a persistent connection the cost does not disappear, it **relocates** — from CPU and bandwidth to memory and connection count."
+          }
+        },
+        {
+          "type": "callout",
+          "variant": "tip",
+          "title": {
+            "uz": "Amaliy chegara qoidasi",
+            "en": "A practical crossover rule"
+          },
+          "text": {
+            "uz": "Agar siz tanlagan oraliqda **o'rtacha bittadan kam** hodisa kelsa, siz pollingdan foydalanayotganingiz yo'q — siz bo'sh javoblar uchun pul to'layapsiz. Ya'ni `hodisa_oralig'i / poll_oralig'i` nisbati 1 ga yaqin bo'lsa polling samarali, 10 dan katta bo'lsa isrof, 100 dan katta bo'lsa esa (bizning misolda 600/5 = 120) polling deyarli har doim noto'g'ri tanlov. Teskari tomoni ham bor: agar hodisalar poll oralig'idan **tez-tez** kelsa, polling ularni birlashtirib beradi va bu ba'zan afzallik — 100 ta narx yangilanishini bitta javobda yuborish 100 ta kadrdan arzonroq.",
+            "en": "If fewer than **one event on average** arrives per interval you have chosen, you are not polling — you are paying for empty responses. Put as a ratio, `event_interval / poll_interval` near 1 means polling is efficient, above 10 means waste, and above 100 (our example: 600/5 = 120) means polling is almost certainly the wrong mechanism. The reverse also holds: if events arrive **faster** than the poll interval, polling coalesces them, and that is sometimes an advantage — shipping 100 price updates in one response is cheaper than 100 separate frames."
+          }
+        },
+        {
+          "type": "h3",
+          "text": {
+            "uz": "Doimiy ulanish serverga va load balancer'ga nima turadi",
+            "en": "What a persistent connection costs the server and the load balancer"
+          }
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "\"WebSocket ochiq turadi\" degan gap hech narsa turmaydigandek eshitiladi, aslida esa har bir ochiq ulanish to'rtta resursni band qiladi: **fayl deskriptori (file descriptor)**, yadro tomonidagi qabul va yuborish buferlari, ilova tomonidagi sessiya obyekti (foydalanuvchi id, obuna ro'yxati, TLS holati), va load balancer tomonidagi **ikkinchi ulanish**. Aniq raqamlar sozlamaga juda bog'liq, shuning uchun quyidagi sonlar **taxminiy tartib** sifatida qabul qilinsin, mutlaq haqiqat sifatida emas — ularni o'z tizimingizda o'lchash shart.",
+            "en": "\"The WebSocket just stays open\" sounds like it costs nothing, but every open connection holds four resources: a **file descriptor**, kernel receive and send buffers, an application-side session object (user id, subscription list, TLS state), and a **second connection** on the load balancer. The exact numbers depend heavily on tuning, so treat the figures below as **orders of magnitude** to be measured on your own system, not as absolutes."
+          }
+        },
+        {
+          "type": "code",
+          "code": "Budgeting 1,000,000 idle WebSocket connections\n\nper connection (order of magnitude, tuned server):\n    kernel rcv + snd buffers     ~ 8-40 KB   (the dominant term)\n    file descriptor + socket obj ~ 1-2 KB\n    app session (id, subs, TLS)  ~ 2-10 KB\n    -> budget ~30 KB/conn for a first estimate\n\n1,000,000 x 30 KB = ~30 GB of RAM for connections alone\n\nspread over a gateway tier:\n    10 nodes -> 100,000 conns/node -> ~3.0 GB/node\n    20 nodes ->  50,000 conns/node -> ~1.5 GB/node\n\nlimits you will hit BEFORE you run out of RAM:\n    ulimit -n            default 1024   -> must be raised to > conns\n    net.core.somaxconn   accept backlog -> reconnect storms drop here\n    LB connection count  every client conn = 2 conns (in + out)\n    ephemeral ports      one source IP -> one backend ip:port is\n                         capped by the local port range;\n                         Linux default 32768-60999 = 28,232 conns"
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "Oxirgi ikki qator ko'pchilikni kutilmaganda urib yiqitadi. Load balancer har bir mijoz ulanishini **ikkita** ulanishga aylantiradi (mijoz -> LB va LB -> server), shuning uchun LB dagi ulanishlar soni har doim ikki baravar. Va agar LB bitta manba IP dan bitta backend `ip:port` ga ulansa, ularning soni mahalliy port diapazoni bilan cheklanadi — Linux'dagi odatiy `32768-60999` oralig'i atigi 28 232 ta bir vaqtdagi ulanishga yetadi. Yechim: bir nechta backend port yoki bir nechta manba IP. Bundan tashqari, proxy va load balancer'larda **bo'sh turish timeout'i (idle timeout)** bor — odatda bir necha o'n soniya tartibida — va u sizning ulanishingizni \"o'lik\" deb hisoblab uzib yuboradi, agar siz heartbeat yubormasangiz.",
+            "en": "The last two lines catch most teams off guard. A load balancer turns each client connection into **two** connections (client to LB, LB to server), so its connection count is always double. And if the LB dials a single backend `ip:port` from a single source IP, the count is capped by the local port range — Linux's usual `32768-60999` allows only 28,232 simultaneous connections. The fix is several backend ports or several source IPs. On top of that, proxies and load balancers apply an **idle timeout**, typically on the order of tens of seconds, and will cut your connection as dead unless you send heartbeats."
+          }
+        },
+        {
+          "type": "callout",
+          "variant": "warning",
+          "title": {
+            "uz": "Doimiy ulanish deploy'ni murakkablashtiradi",
+            "en": "Persistent connections make deploys harder"
+          },
+          "text": {
+            "uz": "Holatsiz HTTP serverni qayta ishga tushirish bir necha so'rovni yo'qotadi va tamom. Ulanish ushlab turadigan serverni qayta ishga tushirish esa **barcha mijozlarni bir vaqtda quvib chiqaradi** — va ular hammasi birdan qayta ulanishga urinadi. Shuning uchun real vaqt qatlamini ko'pincha alohida, kam o'zgaradigan **gateway** darajasiga ajratadilar: biznes logikasi tez-tez deploy qilinadi, gateway esa kamdan-kam. Bu naqsh `system-design-11-reliability-and-failure` dagi bulkhead g'oyasining aynan o'zi.",
+            "en": "Restarting a stateless HTTP server loses a few in-flight requests and that is all. Restarting a server that holds connections **evicts every client at once** — and they all try to reconnect together. That is why the real-time layer is usually split into a separate, rarely-changing **gateway** tier: business logic deploys often, the gateway almost never. The pattern is exactly the bulkhead idea from `system-design-11-reliability-and-failure`."
+          }
+        },
+        {
+          "type": "h3",
+          "text": {
+            "uz": "O'lik ulanishni aniqlash: heartbeat, ping/pong va yarim ochiq soket",
+            "en": "Detecting a dead connection: heartbeats, ping/pong and the half-open socket"
+          }
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "Real vaqt tizimlaridagi eng chalg'ituvchi holat — **yarim ochiq ulanish (half-open connection)**. Mijozning Wi-Fi'si o'chdi, telefon tunnelga kirdi yoki NAT jadvalidan yozuv o'chib ketdi. Hech kim `FIN` yubormadi; TCP darajasida soket hamon \"ochiq\", server sessiyani xotirada saqlab turibdi va unga xabar yozishda davom etadi — xabarlar esa hech qayerga bormayapti. Server buni **o'zi so'ramaguncha** bilmaydi. Shuning uchun har bir doimiy ulanishda ikki tomonlama **heartbeat** bo'lishi shart: WebSocket'da protokolga kiritilgan `ping`/`pong` kadrlari, SSE'da esa davriy izoh qatori (`: keep-alive`).",
+            "en": "The most deceptive state in a real-time system is the **half-open connection**. The client's Wi-Fi dropped, the phone entered a tunnel, or a NAT table entry expired. Nobody sent a `FIN`; at the TCP level the socket is still \"open\", the server keeps the session in memory and keeps writing messages to it — and those messages go nowhere. The server will not find out **until it asks**. So every persistent connection needs a two-way **heartbeat**: WebSocket's built-in `ping`/`pong` frames, or, for SSE, a periodic comment line (`: keep-alive`)."
+          }
+        },
+        {
+          "type": "code",
+          "code": "Two connections, traced second by second\n\n  t=0    both clients connected, server holds 2 sessions\n  t=20   server -> ping (both)         client A -> pong, client B -> pong\n  t=35   client B enters a tunnel. No FIN. Socket looks OPEN.\n  t=40   server -> ping (both)         A -> pong,  B -> (silence)\n  t=45   server publishes \"new message\" to A and B\n           A receives it\n           B: bytes queue in the kernel send buffer, then stall\n  t=60   server -> ping (both)         A -> pong,  B -> (silence)\n  t=60   B missed 2 consecutive pongs -> mark dead, close, free session\n\nWithout the heartbeat, B's session survives until the OS TCP\nkeepalive fires. Linux defaults: tcp_keepalive_time 7200 s,\nthen 9 probes at 75 s -> roughly 2 h 11 min before the socket dies.\nThat is why application-level heartbeats exist.\n\nSizing:  ping every 20-30 s, declare dead after 2 missed pongs.\n  1,000,000 conns / 25 s = 40,000 pings/s across the fleet\n  at ~10 bytes/frame       = ~400 KB/s  (cheap)\n  too short (2 s) -> 500,000 pings/s and mobile radios never sleep\n  too long (300 s) -> up to 10 min of writing into a dead socket"
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "Qatordagi eng muhim son — `tcp_keepalive_time` ning odatiy qiymati **7200 soniya**. Ya'ni operatsion tizimga tayanib qolsangiz, o'lik ulanish ikki soatdan ko'proq vaqt xotirangizni, sessiya obyektingizni va \"foydalanuvchi onlayn\" ro'yxatidagi joyini egallab turadi. Chat ilovasida bu bevosita xato sifatida ko'rinadi: odam allaqachon chiqib ketgan, lekin ro'yxatda yashil nuqta bilan turibdi. Heartbeat oralig'ini tanlashda ikki tomonlama narx bor — juda qisqa oraliq mobil qurilmada radio moduli uyquga ketishiga yo'l qo'ymaydi va batareyani yeydi, juda uzun oraliq esa o'lik ulanishlarni to'plab boradi.",
+            "en": "The critical number in that trace is the default `tcp_keepalive_time` of **7200 seconds**. Lean on the operating system and a dead connection will hold your memory, your session object and its slot in the \"user is online\" list for more than two hours. In a chat app that surfaces directly as a bug: the person left long ago but still shows a green dot. Choosing the heartbeat interval is a two-sided cost — too short and a phone's radio never sleeps, draining the battery; too long and dead connections accumulate."
+          }
+        },
+        {
+          "type": "h4",
+          "text": {
+            "uz": "Qayta ulanish bo'roni va jitterli backoff",
+            "en": "The reconnect storm and jittered backoff"
+          }
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "Doimiy ulanishlar bir vaqtda uziladi: gateway deploy qilindi, load balancer almashtirildi yoki tarmoq bir soniyaga yo'qoldi. Agar har bir mijoz darhol qayta ulansa, siz tizimga bir soniya ichida **butun foydalanuvchi bazangizni** qayta kirgizasiz — va har bir yangi ulanish TLS handshake, autentifikatsiya, obunalarni tiklash va holat yuborishni talab qiladi, ya'ni oddiy ulanishdan ancha qimmat. Bu `system-design-11-reliability-and-failure` dagi **qayta urinish bo'roni (retry storm)** ning aynan real vaqtdagi ko'rinishi.",
+            "en": "Persistent connections drop together: a gateway deploy, a load-balancer swap, a one-second network blip. If every client reconnects immediately, you re-admit **your entire user base** within a second — and each new connection costs a TLS handshake, authentication, subscription restore and a state push, far more than an idle one. This is exactly the **retry storm** from `system-design-11-reliability-and-failure`, in its real-time form."
+          }
+        },
+        {
+          "type": "code",
+          "code": "200,000 connected clients, 20 gateway nodes, deploy restarts them all\nAssume ~2 ms of CPU per accepted connection (TLS + auth + restore)\n\n[A] everyone reconnects immediately\n      10,000 reconnects per node, all inside ~1 second\n      10,000 x 2 ms = 20 CPU-seconds of work in 1 second\n      on 8 cores    = 2.5 s of pure backlog, listen queue overflows,\n                      some clients time out -> and retry -> feedback loop\n\n[B] backoff without jitter: 1 s, 2 s, 4 s, 8 s\n      the herd stays synchronised; the same spike repeats at\n      t=1, t=3, t=7, t=15 - just as tall, only later\n\n[C] full jitter: sleep = random(0, min(cap, base x 2^attempt)), cap 60 s\n      200,000 spread over 60 s = 3,333 reconnects/s fleet-wide\n                                = 167/s per node\n                                = 0.33 CPU-seconds per second per node\n      absorbed without a backlog\n\nRule: backoff decides HOW LONG, jitter decides that clients\n      do not all decide the same thing at the same instant."
+        },
+        {
+          "type": "callout",
+          "variant": "warning",
+          "title": {
+            "uz": "Jittersiz backoff muammoni hal qilmaydi",
+            "en": "Backoff without jitter does not solve it"
+          },
+          "text": {
+            "uz": "Eng ko'p uchraydigan xato — eksponensial backoff yozish, lekin tasodifiylikni unutish. Barcha mijozlar bir vaqtda uzilgani uchun ular bir xil taymerni bir xil paytda ishga tushiradi va bir xil paytda qayta uriniladi: cho'qqi pasaymaydi, faqat kechikadi. Ikkinchi xato — cheksiz backoff: 60 soniyadan keyin to'xtab qolgan mijoz server tiklanganini hech qachon bilmaydi, shuning uchun yuqori chegara (cap) qo'yiladi va u chegara doirasida urinish davom etadi.",
+            "en": "The most common mistake is writing exponential backoff and forgetting the randomness. Because all clients disconnected at the same moment, they start identical timers at the same moment and retry at the same moment: the spike is not reduced, only postponed. The second mistake is unbounded backoff: a client that has backed off to an hour never learns that the server recovered, so cap the delay and keep retrying at the cap."
+          }
+        },
+        {
+          "type": "h3",
+          "text": {
+            "uz": "Uzilishdan keyin: tartib, bo'shliq va holatni tiklash",
+            "en": "After a disconnect: ordering, gaps and resuming state"
+          }
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "Doimiy ulanish yagona TCP oqimi ustida ishlagani uchun **bitta ulanish ichida** tartib kafolatlangan: yuborilgan kadrlar kelgan tartibda o'qiladi. Lekin real vaqt tizimining qiyin qismi shu yerda boshlanadi — ulanish uzilgan **oraliqda** nima bo'ldi? Mijoz uch soniya ichida qayta ulandi, o'sha uch soniyada esa kanalga o'nta xabar tushdi. Ularning hech biri mijozga bormagan va, eng yomoni, mijoz buni bilmaydi. Shuning uchun har bir hodisaga **monoton o'suvchi raqam (sequence number)** beriladi va mijoz qayta ulanishda oxirgi ko'rgan raqamni yuboradi.",
+            "en": "Because a persistent connection rides on a single TCP stream, ordering **within one connection** is guaranteed: frames are read in the order they were written. But the hard part of a real-time system starts at the gap — what happened **while** the connection was down? The client reconnected within three seconds, and in those three seconds ten messages landed on the channel. None reached the client and, worse, the client does not know that. This is why each event carries a **monotonically increasing sequence number**, and on reconnect the client reports the last one it saw."
+          }
+        },
+        {
+          "type": "code",
+          "code": "SSE does this for you:\n\n  server -> id: 4711\\n data: {\"msg\":\"hi\"}\\n\\n\n  (connection drops)\n  browser -> GET /events\n             Last-Event-ID: 4711        <- sent automatically\n  server  -> replays 4712, 4713, ... from its buffer\n\nWebSocket does NOT. You build the same thing yourself:\n\n  client -> {\"op\":\"resume\", \"channel\":\"room:42\", \"last_seq\":4711}\n  server -> case 1: 4711 is still in the buffer\n                 replay 4712..4720, then \"live\"\n            case 2: 4711 has fallen out of the buffer\n                 {\"op\":\"resync\"} + a full snapshot, new base seq\n\nSizing the replay buffer (the part people skip):\n    5 events/s per channel, 200 bytes each, keep last 1,000 events\n      -> 1,000 / 5      = 200 s of history per channel\n      -> 1,000 x 200 B  = 200 KB per channel\n      -> 10,000 channels  = ~2 GB\n      -> 100,000 channels = ~20 GB  (no longer \"just a buffer\")\n\nSo the buffer is a window, not an archive. Beyond the window the\nonly correct answer is: snapshot + resume from the snapshot's seq."
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "Bu yerdagi asosiy qaror — **replay oynasi (replay window)** ning kengligi. U ikkita raqam orasida siqiladi: oyna qancha uzun bo'lsa, shuncha ko'p mijoz arzon `resume` bilan tiklanadi, lekin xotira shuncha ko'p ketadi. 200 soniyalik oyna mobil foydalanuvchining tunnel yoki lift uzilishini qoplaydi; bir soatlik oyna esa faqat arxiv bo'lib, uning o'rniga to'g'ri yechim — ma'lumotni doimiy saqlashdan (masalan, xabarlar jadvalidan) o'qish. Diqqat qiling: `resume` va `resync` ikkalasi ham **kerak** — faqat `resume` yozgan tizim oynadan tashqariga chiqqan mijozga jimgina bo'sh sahifa ko'rsatadi, faqat `resync` yozgan tizim esa har bir qisqa uzilishda to'liq snapshot yuborib, qayta ulanish bo'ronini o'nlab baravar qimmatlashtiradi.",
+            "en": "The central decision here is the width of the **replay window**. It is squeezed between two numbers: a longer window lets more clients recover with a cheap `resume`, but costs more memory. A 200-second window covers a mobile user's tunnel or lift; an hour-long window is an archive, and the right answer there is to read from durable storage (the messages table) instead. Note that you need **both** paths: a system that implements only `resume` silently shows an empty page to a client that fell out of the window, while a system that implements only `resync` sends a full snapshot after every brief blip and makes reconnect storms an order of magnitude more expensive."
+          }
+        },
+        {
+          "type": "ul",
+          "items": [
+            {
+              "uz": "**Takroriy yetkazish (duplicate delivery)** qayta ulanishda normal holat: siz `last_seq` dan keyingi hamma narsani qayta yuborasiz, lekin mijoz ba'zi kadrlarni uzilishdan oldin ko'rgan bo'lishi mumkin. Mijoz tarafida `seq <= last_rendered` bo'lgan hodisani tashlab yuborish — ya'ni **idempotent qo'llash (idempotent apply)** — shart.",
+              "en": "**Duplicate delivery** is normal on reconnect: you replay everything after `last_seq`, but the client may already have seen some of those frames before the drop. The client must drop any event with `seq <= last_rendered` — that is, **apply idempotently**."
+            },
+            {
+              "uz": "**Bo'shliqni aniqlash (gap detection)** mijoz tarafida bo'ladi: agar kelgan `seq` kutilganidan katta bo'lsa, o'rtada nimadir yo'qolgan va mijoz o'zi `resync` so'rashi kerak. Bu WebSocket'da \"xabar yo'qoldi\" xatolarini topishning yagona ishonchli usuli.",
+              "en": "**Gap detection** lives on the client: if an arriving `seq` is greater than expected, something was lost in between and the client should request a `resync` itself. On WebSocket this is the only reliable way to catch lost-message bugs."
+            },
+            {
+              "uz": "**Tartib faqat bitta kanal ichida** ma'noga ega. Ikki xil kanalning (masalan, `room:42` va `presence`) raqamlari o'zaro taqqoslanmaydi, va ularni global tartibga solishga urinish sizni taqsimlangan konsensusga olib boradi — `system-design-07-cap-theorem-consistency` da ko'rilgan narxga.",
+              "en": "**Ordering is meaningful only within one channel.** Sequence numbers from two channels (say `room:42` and `presence`) are not comparable, and trying to impose a global order drags you into distributed consensus — the cost described in `system-design-07-cap-theorem-consistency`."
+            },
+            {
+              "uz": "**Snapshot ham eskiradi.** To'g'ri tartib: avval obunani ochish va kelayotgan hodisalarni buferga yig'ish, keyin snapshot olish, keyin snapshot `seq` idan keyingi buferlangan hodisalarni qo'llash. Teskari tartibda qilsangiz, snapshot va obuna orasidagi hodisalar yo'qoladi.",
+              "en": "**A snapshot goes stale too.** The correct order is: open the subscription first and buffer incoming events, then take the snapshot, then apply the buffered events after the snapshot's `seq`. Do it the other way round and events between the snapshot and the subscription are lost."
+            }
+          ]
+        },
+        {
+          "type": "h3",
+          "text": {
+            "uz": "Holatli ulanishlarni ko'p serverga tarqatish: pub/sub backplane",
+            "en": "Scaling stateful connections across servers: the pub/sub backplane"
+          }
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "Holatsiz HTTP serverni masshtablash oson: yana bitta nusxa qo'shasiz va load balancer so'rovlarni bo'lib beradi. Doimiy ulanishlarda esa yangi muammo paydo bo'ladi: **ulanish bitta serverda yashaydi**. `room:42` xonasining a'zolari beshta gateway nodega tasodifiy tarqalgan, va A serveriga kelgan xabar B, C, D serverlaridagi a'zolarga yetib borishi kerak. A server B serverdagi soketlarga yoza olmaydi. Shuning uchun ularning orasiga **backplane** — barcha nodelar obuna bo'ladigan pub/sub qatlami (Redis Pub/Sub, NATS, Kafka yoki shunga o'xshash) qo'yiladi.",
+            "en": "Scaling stateless HTTP is easy: add another replica and the load balancer splits the requests. Persistent connections introduce a new problem: **a connection lives on exactly one server**. The members of `room:42` are scattered at random across five gateway nodes, and a message arriving at server A must reach members held by B, C and D. A cannot write into B's sockets. So you put a **backplane** between them — a pub/sub layer (Redis Pub/Sub, NATS, Kafka or similar) that every node subscribes to."
+          }
+        },
+        {
+          "type": "diagram",
+          "caption": {
+            "uz": "Bitta publish backplane orqali barcha gateway nodelarga tarqaladi, har bir node esa faqat o'zidagi soketlarga yozadi. 1 ta publish -> 3 ta node -> 10 000 ta kadr.",
+            "en": "One publish travels through the backplane to every gateway node, and each node writes only to the sockets it holds. One publish -> three nodes -> ten thousand frames."
+          },
+          "svg": {
+            "uz": "<svg viewBox=\"0 0 640 300\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Pub/sub backplane\"><defs><marker id=\"sd06-fan\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\"><path d=\"M0,0 L10,5 L0,10 z\" style=\"fill:var(--text-dim)\"/></marker></defs><rect x=\"10\" y=\"126\" width=\"110\" height=\"48\" rx=\"6\" stroke-width=\"1.5\" style=\"fill:none;stroke:var(--border)\"/><text x=\"65\" y=\"147\" font-size=\"11\" text-anchor=\"middle\" style=\"fill:var(--text)\">App server</text><text x=\"65\" y=\"163\" font-size=\"10\" text-anchor=\"middle\" style=\"fill:var(--text-dim)\">1 ta publish</text><line x1=\"120\" y1=\"150\" x2=\"186\" y2=\"150\" stroke-width=\"2\" marker-end=\"url(#sd06-fan)\" style=\"stroke:var(--accent)\"/><rect x=\"190\" y=\"120\" width=\"136\" height=\"60\" rx=\"6\" stroke-width=\"1.5\" style=\"fill:none;stroke:var(--accent)\"/><text x=\"258\" y=\"144\" font-size=\"11\" text-anchor=\"middle\" style=\"fill:var(--text)\">Pub/sub backplane</text><text x=\"258\" y=\"162\" font-size=\"10\" text-anchor=\"middle\" style=\"fill:var(--text-dim)\">topic: room:42</text><line x1=\"326\" y1=\"140\" x2=\"392\" y2=\"56\" stroke-width=\"1.5\" marker-end=\"url(#sd06-fan)\" style=\"stroke:var(--text-dim)\"/><line x1=\"326\" y1=\"150\" x2=\"392\" y2=\"150\" stroke-width=\"1.5\" marker-end=\"url(#sd06-fan)\" style=\"stroke:var(--text-dim)\"/><line x1=\"326\" y1=\"160\" x2=\"392\" y2=\"244\" stroke-width=\"1.5\" marker-end=\"url(#sd06-fan)\" style=\"stroke:var(--text-dim)\"/><rect x=\"396\" y=\"34\" width=\"96\" height=\"44\" rx=\"6\" stroke-width=\"1.5\" style=\"fill:none;stroke:var(--border)\"/><text x=\"444\" y=\"52\" font-size=\"11\" text-anchor=\"middle\" style=\"fill:var(--text)\">Gateway 1</text><text x=\"444\" y=\"68\" font-size=\"10\" text-anchor=\"middle\" style=\"fill:var(--text-dim)\">3 333 soket</text><rect x=\"396\" y=\"128\" width=\"96\" height=\"44\" rx=\"6\" stroke-width=\"1.5\" style=\"fill:none;stroke:var(--border)\"/><text x=\"444\" y=\"146\" font-size=\"11\" text-anchor=\"middle\" style=\"fill:var(--text)\">Gateway 2</text><text x=\"444\" y=\"162\" font-size=\"10\" text-anchor=\"middle\" style=\"fill:var(--text-dim)\">3 333 soket</text><rect x=\"396\" y=\"222\" width=\"96\" height=\"44\" rx=\"6\" stroke-width=\"1.5\" style=\"fill:none;stroke:var(--border)\"/><text x=\"444\" y=\"240\" font-size=\"11\" text-anchor=\"middle\" style=\"fill:var(--text)\">Gateway 3</text><text x=\"444\" y=\"256\" font-size=\"10\" text-anchor=\"middle\" style=\"fill:var(--text-dim)\">3 334 soket</text><line x1=\"492\" y1=\"56\" x2=\"556\" y2=\"56\" stroke-width=\"1.5\" stroke-dasharray=\"4 3\" marker-end=\"url(#sd06-fan)\" style=\"stroke:var(--accent)\"/><line x1=\"492\" y1=\"150\" x2=\"556\" y2=\"150\" stroke-width=\"1.5\" stroke-dasharray=\"4 3\" marker-end=\"url(#sd06-fan)\" style=\"stroke:var(--accent)\"/><line x1=\"492\" y1=\"244\" x2=\"556\" y2=\"244\" stroke-width=\"1.5\" stroke-dasharray=\"4 3\" marker-end=\"url(#sd06-fan)\" style=\"stroke:var(--accent)\"/><text x=\"598\" y=\"52\" font-size=\"10\" text-anchor=\"middle\" style=\"fill:var(--text-dim)\">mijozlar</text><text x=\"598\" y=\"66\" font-size=\"10\" text-anchor=\"middle\" style=\"fill:var(--text-dim)\">(WS)</text><text x=\"598\" y=\"146\" font-size=\"10\" text-anchor=\"middle\" style=\"fill:var(--text-dim)\">mijozlar</text><text x=\"598\" y=\"160\" font-size=\"10\" text-anchor=\"middle\" style=\"fill:var(--text-dim)\">(WS)</text><text x=\"598\" y=\"240\" font-size=\"10\" text-anchor=\"middle\" style=\"fill:var(--text-dim)\">mijozlar</text><text x=\"598\" y=\"254\" font-size=\"10\" text-anchor=\"middle\" style=\"fill:var(--text-dim)\">(WS)</text><text x=\"320\" y=\"290\" font-size=\"10\" text-anchor=\"middle\" style=\"fill:var(--text-dim)\">1 publish -&gt; 3 node -&gt; 10 000 kadr</text></svg>",
+            "en": "<svg viewBox=\"0 0 640 300\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Pub/sub backplane\"><defs><marker id=\"sd06-fan-en\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\"><path d=\"M0,0 L10,5 L0,10 z\" style=\"fill:var(--text-dim)\"/></marker></defs><rect x=\"10\" y=\"126\" width=\"110\" height=\"48\" rx=\"6\" stroke-width=\"1.5\" style=\"fill:none;stroke:var(--border)\"/><text x=\"65\" y=\"147\" font-size=\"11\" text-anchor=\"middle\" style=\"fill:var(--text)\">App server</text><text x=\"65\" y=\"163\" font-size=\"10\" text-anchor=\"middle\" style=\"fill:var(--text-dim)\">1 publish</text><line x1=\"120\" y1=\"150\" x2=\"186\" y2=\"150\" stroke-width=\"2\" marker-end=\"url(#sd06-fan-en)\" style=\"stroke:var(--accent)\"/><rect x=\"190\" y=\"120\" width=\"136\" height=\"60\" rx=\"6\" stroke-width=\"1.5\" style=\"fill:none;stroke:var(--accent)\"/><text x=\"258\" y=\"144\" font-size=\"11\" text-anchor=\"middle\" style=\"fill:var(--text)\">Pub/sub backplane</text><text x=\"258\" y=\"162\" font-size=\"10\" text-anchor=\"middle\" style=\"fill:var(--text-dim)\">topic: room:42</text><line x1=\"326\" y1=\"140\" x2=\"392\" y2=\"56\" stroke-width=\"1.5\" marker-end=\"url(#sd06-fan-en)\" style=\"stroke:var(--text-dim)\"/><line x1=\"326\" y1=\"150\" x2=\"392\" y2=\"150\" stroke-width=\"1.5\" marker-end=\"url(#sd06-fan-en)\" style=\"stroke:var(--text-dim)\"/><line x1=\"326\" y1=\"160\" x2=\"392\" y2=\"244\" stroke-width=\"1.5\" marker-end=\"url(#sd06-fan-en)\" style=\"stroke:var(--text-dim)\"/><rect x=\"396\" y=\"34\" width=\"96\" height=\"44\" rx=\"6\" stroke-width=\"1.5\" style=\"fill:none;stroke:var(--border)\"/><text x=\"444\" y=\"52\" font-size=\"11\" text-anchor=\"middle\" style=\"fill:var(--text)\">Gateway 1</text><text x=\"444\" y=\"68\" font-size=\"10\" text-anchor=\"middle\" style=\"fill:var(--text-dim)\">3,333 sockets</text><rect x=\"396\" y=\"128\" width=\"96\" height=\"44\" rx=\"6\" stroke-width=\"1.5\" style=\"fill:none;stroke:var(--border)\"/><text x=\"444\" y=\"146\" font-size=\"11\" text-anchor=\"middle\" style=\"fill:var(--text)\">Gateway 2</text><text x=\"444\" y=\"162\" font-size=\"10\" text-anchor=\"middle\" style=\"fill:var(--text-dim)\">3,333 sockets</text><rect x=\"396\" y=\"222\" width=\"96\" height=\"44\" rx=\"6\" stroke-width=\"1.5\" style=\"fill:none;stroke:var(--border)\"/><text x=\"444\" y=\"240\" font-size=\"11\" text-anchor=\"middle\" style=\"fill:var(--text)\">Gateway 3</text><text x=\"444\" y=\"256\" font-size=\"10\" text-anchor=\"middle\" style=\"fill:var(--text-dim)\">3,334 sockets</text><line x1=\"492\" y1=\"56\" x2=\"556\" y2=\"56\" stroke-width=\"1.5\" stroke-dasharray=\"4 3\" marker-end=\"url(#sd06-fan-en)\" style=\"stroke:var(--accent)\"/><line x1=\"492\" y1=\"150\" x2=\"556\" y2=\"150\" stroke-width=\"1.5\" stroke-dasharray=\"4 3\" marker-end=\"url(#sd06-fan-en)\" style=\"stroke:var(--accent)\"/><line x1=\"492\" y1=\"244\" x2=\"556\" y2=\"244\" stroke-width=\"1.5\" stroke-dasharray=\"4 3\" marker-end=\"url(#sd06-fan-en)\" style=\"stroke:var(--accent)\"/><text x=\"598\" y=\"52\" font-size=\"10\" text-anchor=\"middle\" style=\"fill:var(--text-dim)\">clients</text><text x=\"598\" y=\"66\" font-size=\"10\" text-anchor=\"middle\" style=\"fill:var(--text-dim)\">(WS)</text><text x=\"598\" y=\"146\" font-size=\"10\" text-anchor=\"middle\" style=\"fill:var(--text-dim)\">clients</text><text x=\"598\" y=\"160\" font-size=\"10\" text-anchor=\"middle\" style=\"fill:var(--text-dim)\">(WS)</text><text x=\"598\" y=\"240\" font-size=\"10\" text-anchor=\"middle\" style=\"fill:var(--text-dim)\">clients</text><text x=\"598\" y=\"254\" font-size=\"10\" text-anchor=\"middle\" style=\"fill:var(--text-dim)\">(WS)</text><text x=\"320\" y=\"290\" font-size=\"10\" text-anchor=\"middle\" style=\"fill:var(--text-dim)\">1 publish -&gt; 3 nodes -&gt; 10,000 frames</text></svg>"
+          }
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "Backplane bitta muammoni hal qiladi va ikkita yangisini olib keladi. Birinchisi — **fan-out kuchayishi (fan-out amplification)**: bitta publish yuz minglab kadrga aylanadi, va bu ko'paytirish sizning haqiqiy yuk raqamingiz. Ikkinchisi — backplane endi yangi bog'liqlik: u sekinlashsa, hamma xona sekinlashadi; u yiqilsa, ulanishlar ochiq qoladi, lekin xabarlar oqmaydi — bu eng yomon turdagi nosozlik, chunki tashqaridan hamma narsa \"ishlayapti\" ko'rinadi.",
+            "en": "The backplane solves one problem and introduces two. The first is **fan-out amplification**: one publish becomes hundreds of thousands of frames, and that multiplier is your real load number. The second is that the backplane is now a dependency: if it slows down, every room slows down; if it dies, connections stay open but messages stop flowing — the worst kind of failure, because from the outside everything still looks healthy."
+          }
+        },
+        {
+          "type": "code",
+          "code": "Fan-out arithmetic for one busy room\n\n  room members        10,000\n  messages posted     20 per second\n  gateway nodes       3\n\n  publishes into the backplane   = 20/s          (tiny)\n  backplane -> node deliveries   = 20 x 3 = 60/s (tiny)\n  node -> client frames          = 20 x 10,000\n                                 = 200,000 frames/s\n  at ~200 bytes/frame            = ~40 MB/s egress\n  per node                       = ~66,700 frames/s, ~13 MB/s\n\nThe multiplier is the member count, so the levers are:\n  batch     ship 10 messages in one frame every 100 ms\n              -> 20,000 frames/s instead of 200,000 (10x less)\n  throttle  cap a room at N messages/s visible per client\n  shard     split a 10,000-person room; nobody reads 20 msg/s anyway\n\nWhat does NOT help: a faster backplane. It was never the bottleneck -\nthe last hop, node -> client, carries 3,333x more traffic."
+        },
+        {
+          "type": "callout",
+          "variant": "note",
+          "title": {
+            "uz": "Yopishqoq sessiya majburiy emas, lekin foydali",
+            "en": "Sticky sessions are not mandatory, but they help"
+          },
+          "text": {
+            "uz": "Backplane bo'lsa, mijoz qaysi nodega tushishi ahamiyatsiz bo'lib qoladi — bu backplane'ning asosiy foydasi. Ammo **yopishqoq sessiya (sticky session)** baribir ikki holatda kerak: agar sessiya holati (masalan, obunalar yoki replay buferi) faqat nodening xotirasida bo'lsa, va agar qayta ulanish arzon `resume` bilan tugashini xohlasangiz. Yopishqoqlik narxi esa — notekis yuk va deploy paytidagi qiyinchilik. Agar sessiya holatini node tashqarisida (masalan, Redis'da) saqlasangiz, yopishqoqlikdan butunlay voz kechishingiz mumkin.",
+            "en": "With a backplane in place, which node a client lands on stops mattering — that is the backplane's main benefit. But a **sticky session** is still useful in two cases: when session state (subscriptions, the replay buffer) lives only in that node's memory, and when you want a reconnect to end in a cheap `resume`. Stickiness costs you uneven load and awkward deploys. Keep the session state outside the node (in Redis, say) and you can drop stickiness entirely."
+          }
+        },
+        {
+          "type": "h3",
+          "text": {
+            "uz": "Beshinchi variant: WebRTC",
+            "en": "The fifth option: WebRTC"
+          }
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "Yuqoridagi to'rtta usulning hammasida trafik serverdan o'tadi. **WebRTC** esa boshqa g'oya: brauzerlar bir-biri bilan **to'g'ridan-to'g'ri (peer-to-peer)** ulanadi. U audio/video uchun va `RTCDataChannel` orqali ixtiyoriy ma'lumot uchun ishlatiladi, va uning kamdan-kam aytiladigan xususiyati shuki, data channel'ni **ishonchsiz va tartibsiz (unreliable, unordered)** rejimga o'tkazish mumkin — o'yinda eng yangi holat muhim, yo'qolgan eski kadrni qayta yuborish esa faqat zarar. Ammo WebRTC WebSocket'ning o'rnini bosmaydi: u **signalling** (SDP taklif/javobi va ICE nomzodlarini almashish) qatlamini o'zi belgilamaydi, va uni deyarli har doim WebSocket ustida quriladi.",
+            "en": "In all four techniques above the traffic passes through your server. **WebRTC** takes a different approach: browsers connect **directly to each other (peer-to-peer)**. It carries audio and video, and arbitrary data through `RTCDataChannel` — whose rarely-mentioned feature is that the channel can be put into **unreliable, unordered** mode, which is exactly right for a game where only the newest state matters and retransmitting a stale frame only hurts. But WebRTC does not replace WebSocket: it deliberately does not specify a **signalling** layer (exchanging SDP offers/answers and ICE candidates), and that layer is almost always built on a WebSocket."
+          }
+        },
+        {
+          "type": "code",
+          "code": "What WebRTC actually needs from your servers\n\n  1. signalling  (you build it: WebSocket or even HTTP POST)\n       A -> server -> B : SDP offer / answer, ICE candidates\n  2. STUN        \"what is my public address behind NAT?\"\n       cheap: a few packets, no media flows through it\n  3. TURN        relay, used when a direct path cannot be found\n       EXPENSIVE: all media flows through your server\n       a noticeable share of connections need it, so budget for\n       relayed bandwidth, not just signalling\n\nWhy a mesh does not scale (each peer sends to every other peer):\n   3 peers  ->  3 connections,  2 outbound streams per peer\n   5 peers  -> 10 connections,  4 outbound streams per peer\n  10 peers  -> 45 connections,  9 outbound streams per peer\n       at ~1 Mbps per stream that is 9 Mbps UPLOAD per participant,\n       which most home and mobile links cannot sustain\n\nHence group calls use an SFU (selective forwarding unit): each peer\nuploads ONE stream to a server that forwards it. That server is,\nonce again, infrastructure you own and must scale."
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "Mobil mijozlar alohida hisob-kitob talab qiladi. Telefonning radio moduli energiyani asosan **uyg'onish** paytida sarflaydi, uzatilgan baytlar hajmida emas — shuning uchun har 5 soniyada yuboriladigan mayda heartbeat 30 soniyalik heartbeat'dan ancha qimmatga tushadi, garchi trafik farqi bir necha yuz bayt bo'lsa ham. Bundan ham muhimi: ilova **fonga o'tganda** mobil operatsion tizimlar soketni ushlab turishga ruxsat bermaydi. Shuning uchun to'g'ri arxitektura ikki rejimli bo'ladi — ilova ochiq bo'lganda WebSocket yoki SSE, fonda esa platformaning push bildirishnoma xizmati (APNs, FCM). Fonda soketni tirik saqlashga urinish — batareya shikoyatlari va OS tomonidan o'ldirilgan jarayonlarning eng ko'p uchraydigan sababi.",
+            "en": "Mobile clients need their own budget. A phone's radio spends energy mostly on **waking up**, not on the bytes it carries — so a tiny heartbeat every 5 seconds costs far more than one every 30 seconds, even though the traffic differs by a few hundred bytes. More important still: when the app goes to the **background**, mobile operating systems will not let it hold a socket open. The correct architecture is therefore two-mode — WebSocket or SSE while the app is in the foreground, and the platform's push notification service (APNs, FCM) while it is in the background. Fighting to keep a socket alive in the background is the most common source of battery complaints and OS-killed processes."
+          }
+        },
+        {
+          "type": "h3",
+          "text": {
+            "uz": "Talabdan mexanizmga: qaror jadvali",
+            "en": "From requirement to mechanism: a decision table"
+          }
+        },
+        {
+          "type": "table",
+          "headers": {
+            "uz": [
+              "Talab",
+              "Mexanizm",
+              "Nega aynan shu"
+            ],
+            "en": [
+              "Requirement",
+              "Mechanism",
+              "Why"
+            ]
+          },
+          "rows": [
+            {
+              "uz": [
+                "Soatlab o'zgarmaydigan ma'lumot (hisobot, sozlamalar)",
+                "`ETag` bilan polling yoki qo'lda yangilash",
+                "Doimiy ulanish bu yerda faqat xarajat; `304` deyarli bepul"
+              ],
+              "en": [
+                "Data that changes over hours (reports, settings)",
+                "Polling with `ETag`, or a refresh button",
+                "A persistent connection is pure cost here; a `304` is nearly free"
+              ]
+            },
+            {
+              "uz": [
+                "Siyrak, bir tomonlama bildirishnoma (yangi xat, buyurtma holati)",
+                "SSE",
+                "Oddiy HTTP, brauzerda avtomatik qayta ulanish, `Last-Event-ID`"
+              ],
+              "en": [
+                "Sparse, one-way notifications (new mail, order status)",
+                "SSE",
+                "Plain HTTP, browser auto-reconnect, `Last-Event-ID` resumption"
+              ]
+            },
+            {
+              "uz": [
+                "Tez-tez keladigan bir tomonlama oqim (narxlar, loglar, progress)",
+                "SSE (yoki katta hajmda WebSocket)",
+                "Yo'nalish bir tomonlama; kadrlarni birlashtirib yuborish mumkin"
+              ],
+              "en": [
+                "A high-rate one-way stream (prices, logs, progress)",
+                "SSE (WebSocket at very high volume)",
+                "The direction is one-way; frames can be batched"
+              ]
+            },
+            {
+              "uz": [
+                "Ikki tomonlama, past kechikishli (chat, o'yin, hamkorlikda tahrir)",
+                "WebSocket",
+                "Har ikki tomon istalgan paytda yozadi; kadr ortiqchasi bir necha bayt"
+              ],
+              "en": [
+                "Bidirectional and low-latency (chat, games, collaborative editing)",
+                "WebSocket",
+                "Either side may write at any time; frame overhead is a few bytes"
+              ]
+            },
+            {
+              "uz": [
+                "Audio/video yoki juda past kechikishli peer ma'lumoti",
+                "WebRTC + signalling uchun WebSocket",
+                "Trafik serverdan o'tmaydi; lekin STUN/TURN va SFU kerak bo'ladi"
+              ],
+              "en": [
+                "Audio/video, or very low-latency peer data",
+                "WebRTC, with WebSocket for signalling",
+                "Traffic bypasses your server, but you still need STUN/TURN and an SFU"
+              ]
+            },
+            {
+              "uz": [
+                "Ilova fonda yoki telefon uxlab yotibdi",
+                "Push bildirishnoma (APNs/FCM)",
+                "OS fonda soket ushlab turishga ruxsat bermaydi"
+              ],
+              "en": [
+                "App in the background, or the phone asleep",
+                "Push notification (APNs/FCM)",
+                "The OS will not let a background app hold a socket open"
+              ]
+            },
+            {
+              "uz": [
+                "Qattiq korporativ proxy yoki juda eski mijoz",
+                "Long polling (zaxira sifatida)",
+                "Oddiy HTTP so'rovi; `Upgrade` va `text/event-stream` bloklanishi mumkin"
+              ],
+              "en": [
+                "A hostile corporate proxy or a very old client",
+                "Long polling, as a fallback",
+                "It is an ordinary HTTP request; `Upgrade` and `text/event-stream` can be blocked"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "h3",
+          "text": {
+            "uz": "Amalda takrorlanadigan xatolar",
+            "en": "The mistakes that actually recur"
+          }
+        },
+        {
+          "type": "ul",
+          "items": [
+            {
+              "uz": "**Hamma narsa uchun WebSocket tanlash.** \"Zamonaviy\" ko'ringani uchun oddiy bildirishnomaga ham soket ochiladi, keyin jamoa qayta ulanish, heartbeat, holatni tiklash va yopishqoq sessiyalarni bildirishnoma nishonchasi uchun yozishga majbur bo'ladi.",
+              "en": "**Choosing WebSocket for everything.** A socket gets opened for a simple notification because it looks \"modern\", and then the team has to implement reconnection, heartbeats, state resync and sticky sessions for a notification badge."
+            },
+            {
+              "uz": "**Heartbeat'ni unutish.** Ulanish \"ochiq\" ko'rinadi, foydalanuvchi esa allaqachon yo'q; sessiyalar to'planadi va onlayn ro'yxati yolg'on gapiradi.",
+              "en": "**Forgetting heartbeats.** The connection looks \"open\" while the user is long gone; sessions accumulate and the online list lies."
+            },
+            {
+              "uz": "**Jittersiz qayta ulanish.** Har bir deploy o'zi keltirib chiqargan bo'ronda cho'kib ketadi.",
+              "en": "**Reconnecting without jitter.** Every deploy drowns in the storm it created."
+            },
+            {
+              "uz": "**Uzilish oralig'ini e'tiborsiz qoldirish.** Kod \"xabar keldi -> ekranga qo'sh\" deb yozilgan, lekin uzilgan uch soniyada kelgan xabarlar haqida hech narsa demaydi; natijada mijozlar jimgina bir-biridan farq qiladigan holatga tushadi.",
+              "en": "**Ignoring the gap.** The code says \"message arrives -> append to the screen\" and says nothing about the messages that arrived during a three-second drop; clients silently diverge."
+            },
+            {
+              "uz": "**Autentifikatsiyani faqat handshake paytida tekshirish.** Ulanish soatlab ochiq turadi; token muddati tugasa yoki foydalanuvchining huquqi olib qo'yilsa, soket baribir ma'lumot uzatishda davom etadi. Davriy qayta tekshirish yoki majburiy uzish kerak.",
+              "en": "**Authenticating only at the handshake.** The connection stays open for hours; if the token expires or the user's access is revoked, the socket keeps streaming anyway. You need periodic revalidation or a forced disconnect."
+            },
+            {
+              "uz": "**Backpressure'ni hisobga olmaslik.** Sekin mijoz kadrlarni o'qimasa, server tomonidagi yuborish navbati o'sadi va xotirani yeydi. To'g'ri yechim — navbatga chegara qo'yish va chegaradan oshganda mijozni uzish yoki eski kadrlarni tashlash.",
+              "en": "**No backpressure.** When a slow client stops reading, the server-side send queue grows and eats memory. The fix is a bounded queue that either drops stale frames or disconnects the client when the bound is crossed."
+            }
+          ]
+        },
+        {
+          "type": "callout",
+          "variant": "note",
+          "title": {
+            "uz": "Boshqa darslar bilan bog'liqlik",
+            "en": "How this connects to other lessons"
+          },
+          "text": {
+            "uz": "Real vaqt qatlami yolg'iz turmaydi. Qayta ulanish bo'roni, timeout va bulkhead `system-design-11-reliability-and-failure` da kengroq ko'rilgan; hodisalarni ishonchli tarqatish va outbox naqshi `system-design-03-message-queues` va `system-design-13-data-in-distributed-systems` da; \"mijoz o'z yozuvini darhol ko'rishi\" talabi esa `system-design-07-cap-theorem-consistency` dagi read-your-writes kafolatining aynan o'zi.",
+            "en": "The real-time layer does not stand alone. Reconnect storms, timeouts and bulkheads are covered more broadly in `system-design-11-reliability-and-failure`; reliable event distribution and the outbox pattern in `system-design-03-message-queues` and `system-design-13-data-in-distributed-systems`; and the requirement that \"a client sees its own write immediately\" is precisely the read-your-writes guarantee from `system-design-07-cap-theorem-consistency`."
+          }
         }
       ],
       "keyTerms": [
@@ -2599,6 +3144,64 @@
             "uz": "WebSocket bitta HTTP \"Upgrade\" handshake bilan boshlanadi, so'ngra ulanish doimiy va ikki tomonlama (full-duplex) bo'lib qoladi.",
             "en": "WebSocket begins with a single HTTP \"Upgrade\" handshake, after which the connection remains persistent and bidirectional (full-duplex)."
           }
+        },
+        {
+          "q": {
+            "uz": "100 000 foydalanuvchi har 5 soniyada polling qiladi, lekin har bir foydalanuvchiga o'rtacha 10 daqiqada bitta hodisa keladi. Bo'sh javoblar ulushi qancha?",
+            "en": "100,000 users poll every 5 seconds, but each user receives on average one event every 10 minutes. What share of the responses are empty?"
+          },
+          "options": [
+            {
+              "uz": "Taxminan 50% — yarmi bo'sh, yarmi to'la",
+              "en": "About 50% — half empty, half useful"
+            },
+            {
+              "uz": "Taxminan 99% (soatiga 720 ta so'rovdan atigi 6 tasi foydali)",
+              "en": "About 99% (only 6 of 720 requests per hour carry anything)"
+            },
+            {
+              "uz": "0% — polling faqat yangilik bo'lganda javob qaytaradi",
+              "en": "0% — polling only responds when there is something new"
+            },
+            {
+              "uz": "Foydalanuvchilar soniga bog'liq, hodisa chastotasiga emas",
+              "en": "It depends on the number of users, not on the event rate"
+            }
+          ],
+          "correct": 1,
+          "explanation": {
+            "uz": "Soatiga so'rovlar soni `3600 / 5 = 720`, foydali hodisalar esa `3600 / 600 = 6`. Demak `714 / 720 = 99.2%` javob bo'sh. Isrof oraliq bilan boshqariladi: oraliqni qisqartirsangiz isrof ortadi, hodisa chastotasi esa o'zgarmaydi.",
+            "en": "Requests per hour are `3600 / 5 = 720`, while useful events are `3600 / 600 = 6`, so `714 / 720 = 99.2%` of responses are empty. The waste is governed by the interval: shortening it increases the waste, while the event rate stays the same."
+          }
+        },
+        {
+          "q": {
+            "uz": "Mijozning tarmog'i `FIN` yubormasdan yo'qoldi. Ilova darajasidagi heartbeat bo'lmasa, server sessiyani qachon bo'shatadi?",
+            "en": "A client's network vanishes without sending a `FIN`. With no application-level heartbeat, when does the server free the session?"
+          },
+          "options": [
+            {
+              "uz": "Darhol — TCP uzilishni bir necha millisekundda aniqlaydi",
+              "en": "Immediately — TCP detects the break within milliseconds"
+            },
+            {
+              "uz": "Keyingi xabar yuborilganda, chunki yozish darhol xato qaytaradi",
+              "en": "On the next message, because the write fails at once"
+            },
+            {
+              "uz": "OS TCP keepalive ishlaganda — Linux'dagi odatiy sozlamada ikki soatdan ko'proq vaqtdan keyin",
+              "en": "When the OS TCP keepalive fires — more than two hours later with Linux defaults"
+            },
+            {
+              "uz": "Hech qachon; sessiya server qayta ishga tushirilgunga qadar qoladi",
+              "en": "Never; the session survives until the server restarts"
+            }
+          ],
+          "correct": 2,
+          "explanation": {
+            "uz": "Bu **yarim ochiq ulanish**: soket ochiq ko'rinadi, yozishlar yadro buferiga tushadi va xato bermaydi. Linux'ning odatiy `tcp_keepalive_time` qiymati 7200 soniya, keyin 9 ta probe 75 soniyadan — ya'ni taxminan 2 soat 11 daqiqa. Shuning uchun ilova darajasidagi ping/pong shart.",
+            "en": "This is a **half-open connection**: the socket looks open and writes land in the kernel buffer without error. Linux's default `tcp_keepalive_time` is 7200 seconds, followed by 9 probes 75 seconds apart — roughly 2 hours 11 minutes. That is why application-level ping/pong is required."
+          }
         }
       ]
     },
@@ -2609,8 +3212,8 @@
         "en": "The CAP Theorem and Consistency Models"
       },
       "summary": {
-        "uz": "Taqsimlangan tizimlarda Consistency, Availability va Partition tolerance o'rtasidagi kelishuvlarni, hamda kuchli va yakuniy konsistentlik farqini o'rganamiz.",
-        "en": "We explore the trade-offs between Consistency, Availability, and Partition tolerance in distributed systems, and the difference between strong and eventual consistency."
+        "uz": "CAP ni aniq ta'riflab, uning odatiy noto'g'ri talqinlarini tuzatamiz; PACELC ni, izchillik modellari narvonini, sessiya kafolatlarini, kvorum arifmetikasini (R + W > N) hamda izchillik tanlovi API ga, xato kodlariga va foydalanuvchiga nima qilishini ko'rib chiqamiz.",
+        "en": "We state CAP precisely and correct its usual misreadings, then work through PACELC, the ladder of consistency models, session guarantees, quorum arithmetic (R + W > N), and what a consistency choice does to your API, your error codes and your users."
       },
       "blocks": [
         {
@@ -2630,8 +3233,8 @@
         {
           "type": "p",
           "text": {
-            "uz": "CAP teoremasi (Eric Brewer, 2000) taqsimlangan tizim quyidagi uchta xususiyatning **faqat ikkitasini** bir vaqtning o'zida to'liq kafolatlashi mumkinligini aytadi:",
-            "en": "The CAP theorem (Eric Brewer, 2000) states that a distributed system can fully guarantee only **two out of three** of the following properties at the same time:"
+            "uz": "CAP teoremasi Eric Brewer tomonidan 2000-yilda taxmin sifatida aytilgan va 2002-yilda Seth Gilbert bilan Nancy Lynch tomonidan isbotlangan. Uning ommalashgan ta'rifi shunday yangraydi: taqsimlangan tizim quyidagi uchta xususiyatning **faqat ikkitasini** bir vaqtning o'zida to'liq kafolatlashi mumkin. Bu ta'rif eslab qolish uchun qulay, lekin, quyida ko'rib chiqadiganimizdek, u teoremani bir oz noto'g'ri aytadi:",
+            "en": "The CAP theorem was stated as a conjecture by Eric Brewer in 2000 and proved by Seth Gilbert and Nancy Lynch in 2002. Its popular formulation runs: a distributed system can fully guarantee only **two out of three** of the following properties at the same time. That version is easy to remember but, as we will see below, it states the theorem slightly wrongly:"
           }
         },
         {
@@ -2658,6 +3261,22 @@
             "en": "In the real world, network failures are inevitable, so **P must always be chosen** — the practical trade-off is really between **C and A**, specifically during a network partition."
           }
         },
+        { "type": "h3", "text": { "uz": "CAP ni aniq aytish va uchta odatiy xato", "en": "Stating CAP precisely, and three standard errors" } },
+        { "type": "p", "text": {
+          "uz": "\"Uchtadan ikkitasini tanlang\" iborasi teoremani sekin-asta noto'g'ri fikrga aylantirdi. Aniq ta'rif ancha tor va ancha foydali: **tarmoq bo'linishi ro'y berganda**, tizim yo har bir so'rovga javob berishi (lekin javob eskirgan bo'lishi mumkin), yo izchillikni saqlab, ba'zi so'rovlarni **rad etishi** kerak. Bu — doimiy arxitektura tanlovi emas, **bo'linish paytidagi xatti-harakat** haqidagi gap. Bo'linish yo'q paytda tizim ham izchil, ham mavjud bo'la oladi, va aksariyat tizimlar vaqtining 99.9% ini aynan shu holatda o'tkazadi.",
+          "en": "\"Pick two of three\" has slowly turned the theorem into a wrong idea. The precise statement is narrower and far more useful: **when a network partition occurs**, the system must either answer every request (possibly with stale data) or preserve consistency and **refuse** some requests. It is not a permanent architectural choice; it is a statement about **behaviour during a partition**. With no partition a system can be both consistent and available, and most systems spend 99.9% of their time in exactly that state."
+        }},
+        { "type": "code", "lang": "text", "code": "The theorem, in the form it was actually proved\n\n  C = linearizability: the system behaves as if there were a single\n      copy of the data and every operation took effect at one instant\n      between its invocation and its response\n  A = every request to a NON-FAILING node returns a non-error\n      response (no bound is placed on how fast)\n  P = the network may drop or delay arbitrarily many messages\n      between nodes\n\n  Claim: no implementation satisfies C and A together in a system\n         that must tolerate P.\n\nWhy, in one traced example (5 replicas, a partition splits 3 | 2):\n\n    side X = {n1, n2, n3}      side Y = {n4, n5}\n    the two sides cannot exchange a single message\n\n    a client writes  x = 7  on side X\n    another client then reads x on side Y\n\n    Y has two choices, and only two:\n      (a) answer with the old value      -> A kept, C broken\n      (b) refuse to answer               -> C kept, A broken\n    Y cannot learn about x = 7: that is exactly what P means.\n\nAnd the cost is measurable. If the partition lasts 8 s and side Y\nnormally serves 150 writes/s:\n    CP: 8 x 150 = 1,200 requests rejected with an error\n    AP: 1,200 requests accepted, and up to 1,200 conflicts to\n        resolve when the two sides merge" },
+        { "type": "ul", "items": [
+          { "uz": "**Xato 1: \"biz AP tizim tanladik, demak izchillik bizda yo'q\".** Yo'q. AP faqat **bo'linish paytida** eskirgan javob berishga rozilikni bildiradi. Bo'linish bo'lmaganda o'sha tizim to'liq yangi qiymatni qaytarishi mumkin va odatda qaytaradi.", "en": "**Error 1: \"we chose AP, so we have no consistency\".** No. AP only means you accept a stale answer **during a partition**. With no partition the same system may — and usually does — return the current value." },
+          { "uz": "**Xato 2: \"CA tizim quramiz\".** Tarmoq bo'linishi sizning tanlovingiz emas; u sodir bo'ladi. \"P ni tanlamaslik\" degani — bo'linish paytida nima qilishni **oldindan hal qilmaslik**, ya'ni tasodifiy xatti-harakatga rozi bo'lish. Bitta mashinadagi baza esa taqsimlangan tizim emas, shuning uchun unga CAP umuman tegishli emas.", "en": "**Error 2: \"we will build a CA system\".** A partition is not your choice; it happens. \"Not choosing P\" means not having decided in advance what happens during a partition — that is, accepting arbitrary behaviour. A single-machine database is not a distributed system at all, so CAP simply does not apply to it." },
+          { "uz": "**Xato 3: \"izchillik — bu tizimning xususiyati\".** Amalda izchillik **maydon darajasida** tanlanadi. Bitta mahsulotda to'lov balansi kuchli izchil, savat eventual izchil, ko'rishlar soni esa taxminiy bo'lishi mumkin — va bu to'g'ri dizayn. Butun tizimni eng qattiq talab bo'yicha qurish — eng ko'p uchraydigan ortiqcha xarajat.", "en": "**Error 3: \"consistency is a property of the system\".** In practice consistency is chosen **per field**. In one product the payment balance can be strongly consistent, the cart eventually consistent and the view counter merely approximate — and that is good design. Building the whole system to the strictest requirement is the most common form of over-engineering." },
+          { "uz": "**Xato 4: `A` ni \"ishlayapti\" deb tushunish.** CAP dagi `A` — nosozlikka uchramagan **har bir** tugun **har bir** so'rovga xatosiz javob berishi. Tizimning 99.99% ishlashi bu ma'noda `A` emas. Shuning uchun CAP ning `A` si bilan SLA dagi mavjudlikni aralashtirmaslik kerak: birinchisi — qat'iy formal shart, ikkinchisi — statistik ko'rsatkich.", "en": "**Error 4: reading `A` as \"it is up\".** The `A` in CAP means **every** non-failing node answers **every** request without an error. A system that is up 99.99% of the time is not `A` in this sense. So do not conflate CAP's `A` with SLA availability: the first is a strict formal condition, the second a statistical measure." }
+        ] },
+        { "type": "callout", "variant": "warning", "title": { "uz": "Eng qimmat xato: bo'linishni umuman rejalashtirmaslik", "en": "The expensive mistake: not planning for the partition at all" }, "text": {
+          "uz": "Ko'p tizimlarda C yoki A **ataylab tanlanmaydi** — u tasodifan chiqadi. Kod \"yozish muvaffaqiyatli\" deb qaytadi, chunki mahalliy tugun qabul qildi; bo'linish tugagach esa ikkita bir-biriga zid qiymat qoladi va konflikt qoidasi yozilmagani uchun `oxirgi yozgan g'olib` ishlaydi — ya'ni kimningdir o'zgarishi **jimgina yo'qoladi**. Dizayn hujjatida har bir muhim maydon uchun bitta savolga javob bo'lishi kerak: **bo'linish paytida bu maydonga yozishga ruxsat beramizmi, va bermasak, chaqiruvchi qanday xato ko'radi?**",
+          "en": "In many systems C or A is not **chosen** at all — it falls out by accident. The code returns \"write succeeded\" because the local node accepted it; when the partition heals, two conflicting values remain, and because no conflict rule was written, `last write wins` applies and somebody's change **disappears silently**. A design document should answer one question for every important field: **during a partition, do we allow writes to this field, and if not, what error does the caller see?**"
+        }},
         {
           "type": "diagram",
           "caption": {
@@ -2753,6 +3372,35 @@
             }
           ]
         },
+        { "type": "p", "text": {
+          "uz": "Bu uchtasi — ancha uzunroq narvonning uchta pog'onasi. Narvonni kuchlidan zaifga qarab tartiblash va har bir pog'ona uchun **foydalanuvchi aynan nimani ko'rishini** yozib chiqish, atamalarni yodlashdan ko'ra ancha foydali. Quyidagi jadval shuni qiladi.",
+          "en": "Those three are rungs on a considerably longer ladder. Ordering the ladder from strong to weak and writing down **what a user actually observes** at each rung is far more useful than memorising the terms. The table does that."
+        }},
+        { "type": "table", "headers": {
+          "uz": ["Model", "Kafolat", "Foydalanuvchi ko'radigan narsa", "Narxi"],
+          "en": ["Model", "Guarantee", "What the user observes", "Cost"]
+        }, "rows": [
+          { "uz": ["Linearizability", "Butun tizim bitta nusxadek; har bir amal o'z chaqiruvi va javobi orasidagi bir lahzada kuchga kiradi", "Hech qachon orqaga qaytish yo'q: kimdir ko'rgan qiymatni boshqa hech kim eskiga qaytara olmaydi", "Har bir amalda muvofiqlashtirish; bo'linishda ozchilik tomon **javob bermaydi**"],
+            "en": ["Linearizability", "The whole system behaves as a single copy; each operation takes effect at one instant between its call and its response", "Nothing ever moves backwards: once anyone has seen a value, nobody sees an older one", "Coordination on every operation; during a partition the minority side **stops answering**"] },
+          { "uz": ["Ketma-ket izchillik (sequential)", "Barcha tugunlar amallarni **bir xil tartibda** ko'radi, lekin bu tartib real vaqt bilan mos kelishi shart emas", "Ikki foydalanuvchi hodisalarni hech qachon turli tartibda ko'rmaydi, lekin ikkalasi ham biroz kechikib ko'rishi mumkin", "Global tartib kerak, lekin real vaqt sinxronizatsiyasi kerak emas"],
+            "en": ["Sequential consistency", "Every node sees operations in the **same order**, but that order need not match real time", "Two users never see events in different orders, though both may see them late", "A global order is required, but real-time alignment is not"] },
+          { "uz": ["Sabab-natija (causal)", "Sababiy bog'liq amallar hamma joyda bir xil tartibda; bog'liqsizlari — ixtiyoriy tartibda", "Izohga javob izohdan oldin hech qachon chiqmaydi; ikki begona post esa har kimda turlicha tartibda ko'rinishi mumkin", "Sababiy bog'liqlikni kuzatish (versiya vektorlari); global muvofiqlashtirish shart emas"],
+            "en": ["Causal consistency", "Causally related operations are ordered identically everywhere; unrelated ones are unordered", "A reply never precedes the comment it answers; two unrelated posts may appear in different orders for different people", "Tracking causality (version vectors); no global coordination"] },
+          { "uz": ["Sessiya kafolatlari", "Bitta mijoz doirasida: o'z yozuvini o'qish, monoton o'qish, monoton yozish", "Foydalanuvchi o'z harakatlarini izchil ko'radi; boshqalarning yangiliklarini kechikib ko'rishi mumkin", "Arzon: sessiyani marshrutlash yoki yozuv pozitsiyasini olib yurish"],
+            "en": ["Session guarantees", "Within one client: read-your-writes, monotonic reads, monotonic writes", "The user sees their own actions consistently; other people's updates may lag", "Cheap: route the session, or carry the write position with it"] },
+          { "uz": ["Yakuniy izchillik (eventual)", "Yozuvlar to'xtasa, barcha nusxalar oxir-oqibat bir xil qiymatga keladi", "Eski qiymat, qiymatning oldinga-orqaga sakrashi, hatto o'z yozuvining ko'rinmasligi", "Deyarli nol muvofiqlashtirish; eng past kechikish, eng yuqori mavjudlik"],
+            "en": ["Eventual consistency", "If writes stop, all replicas eventually converge on the same value", "Stale values, values flipping back and forth, even the user's own write going missing", "Almost no coordination; the lowest latency and the highest availability"] }
+        ]},
+        { "type": "p", "text": {
+          "uz": "Jadvalning eng amaliy qatori — to'rtinchisi. **Sessiya kafolatlari** deyarli bepul turadi va foydalanuvchi sezadigan muammolarning katta qismini yo'q qiladi, chunki odam boshqa birovning yangiligi 300 ms kechikkanini sezmaydi — lekin **o'zining** yozuvi yo'qolganini darhol sezadi va uni xato deb hisoblaydi.",
+          "en": "The most practical row is the fourth. **Session guarantees** cost almost nothing and remove most of the problems users actually notice, because nobody perceives that someone else's update is 300 ms late — but everyone immediately notices when **their own** write goes missing, and reads it as a bug."
+        }},
+        { "type": "h4", "text": { "uz": "Read-your-writes: \"izohim yo'qolib qoldi\"", "en": "Read-your-writes: \"my comment disappeared\"" } },
+        { "type": "p", "text": {
+          "uz": "Bu xato shu qadar ko'p uchraydiki, uni izsiz tanish mumkin: foydalanuvchi izoh yozadi, sahifani yangilaydi va izohni ko'rmaydi. U yana yozadi. Endi bazada ikkita bir xil izoh bor. Sabab — replikatsiya kechikishi: yozuv leaderga ketdi, o'qish esa hali yetib bormagan replikaga tushdi.",
+          "en": "This bug is so common it is recognisable on sight: the user writes a comment, refreshes, and does not see it. So they write it again. Now the database holds two identical comments. The cause is replication lag: the write went to the leader, the read landed on a replica that had not received it yet."
+        }},
+        { "type": "code", "lang": "text", "code": "The bug, traced\n\n  t=0 ms    POST /comments      -> leader, commit ok, 201 Created\n  t=40 ms   GET  /comments      -> load balancer picks replica-2\n  t=40 ms   replica-2 is 200 ms behind -> comment NOT there\n            the user sees an empty thread\n  t=3 s     the user posts again -> a duplicate comment\n  t=240 ms  replication catches up; now BOTH copies are visible\n\nFour fixes, from cheapest to strongest\n\n  1. optimistic UI: render the user's own comment locally right away\n       cost: nothing. covers the common case, hides a real failure\n       if the write later fails, so pair it with an error path\n\n  2. read-from-leader window: for N seconds after a user's write,\n     route THAT user's reads to the leader\n       cost: extra leader load, proportional to write rate\n       N must exceed p99 replication lag, not the average\n\n  3. sticky session: pin the user to one replica\n       gives monotonic reads for free, but not read-your-writes\n       (the pinned replica may still be behind the leader)\n\n  4. carry the write position: the write returns a token\n     (an LSN / timestamp / version); the read sends it back and the\n     replica waits until it has applied at least that position\n       cost: a little extra latency on reads, and API surface\n       strongest of the four, and the only one that composes across\n       services\n\nMonotonic reads is a separate guarantee, and a separate bug:\n  t=0   GET -> replica-1 (fresh)  -> the comment IS there\n  t=5 s GET -> replica-2 (stale)  -> the comment is GONE again\n  Time appears to run backwards. Fix: pin the session to one replica." },
         {
           "type": "callout",
           "variant": "note",
@@ -2765,6 +3413,46 @@
             "en": "CAP only considers the partitioned case. The **PACELC** theorem extends it: if a **P**artition occurs, there's a trade-off between **A**vailability and **C**onsistency; **E**lse (even without a partition), there's a trade-off between **L**atency and **C**onsistency — because guaranteeing strong consistency requires coordinating with more nodes, which adds latency."
           }
         },
+        { "type": "p", "text": {
+          "uz": "PACELC (Daniel Abadi, 2010) CAP ga nisbatan halolroq, chunki u **kunlik** savolga javob beradi. Bo'linish kamdan-kam bo'ladi; kechikish esa har bir so'rovda bor. Shuning uchun \"biz CP tanladik\" degan gap yetarli emas — tizimni ikkita harf bilan tavsiflash kerak: bo'linishda nima qilamiz, va bo'linish bo'lmaganda nima qilamiz.",
+          "en": "PACELC (Daniel Abadi, 2010) is the more honest framing, because it answers the **everyday** question. Partitions are rare; latency is present on every single request. So \"we chose CP\" says too little — a system needs two letters: what it does during a partition, and what it does the rest of the time."
+        }},
+        { "type": "table", "headers": {
+          "uz": ["Kombinatsiya", "Bo'linishda", "Oddiy holatda", "Qayerda mos keladi"],
+          "en": ["Combination", "During a partition", "Normally", "Where it fits"]
+        }, "rows": [
+          { "uz": ["PC / EC", "Izchillikni saqlaydi, ozchilik tomon so'rovni rad etadi", "Har bir amalda muvofiqlashtiradi — eng yuqori kechikish", "Pul, ombor qoldig'i, noyoblik cheklovi, hisob yaratish"],
+            "en": ["PC / EC", "Preserves consistency; the minority side rejects requests", "Coordinates on every operation — the highest latency", "Money, inventory counts, uniqueness constraints, account creation"] },
+          { "uz": ["PA / EL", "Javob berishda davom etadi, eskirgan qiymat qaytarishi mumkin", "Kechikishni tanlaydi, mahalliy nusxadan o'qiydi", "Feed, like soni, tavsiyalar, telemetriya, keshlanadigan hamma narsa"],
+            "en": ["PA / EL", "Keeps answering, possibly with stale data", "Chooses latency, reading from a local replica", "Feeds, like counts, recommendations, telemetry, anything cacheable"] },
+          { "uz": ["PA / EC", "Bo'linishda mavjudlikni tanlaydi", "Bo'linish bo'lmaganda kuchli izchillikni saqlaydi", "Ko'p tizimlarning amaldagi holati: normal rejimda qat'iy, inqirozda yumshoq"],
+            "en": ["PA / EC", "Chooses availability during a partition", "Keeps strong consistency when there is no partition", "Where many systems actually land: strict in normal mode, lenient in a crisis"] },
+          { "uz": ["PC / EL", "Izchillikni saqlaydi", "Kechikish uchun izchillikni bo'shashtiradi", "Kam uchraydigan kombinatsiya; odatda ataylab emas, sozlama natijasida chiqadi"],
+            "en": ["PC / EL", "Preserves consistency", "Relaxes consistency for latency", "An unusual combination; it normally appears as a by-product of configuration rather than by design"] }
+        ]},
+        { "type": "h3", "text": { "uz": "Kvorum arifmetikasi: R + W > N", "en": "Quorum arithmetic: R + W > N" } },
+        { "type": "p", "text": {
+          "uz": "Nusxalanadigan tizimda izchillik darajasi ko'pincha uchta sonning tanlovi orqali sozlanadi: **N** — nusxalar soni, **W** — yozuv muvaffaqiyatli deb hisoblanishi uchun tasdiqlashi kerak bo'lgan nusxalar soni, **R** — o'qishda so'raladigan nusxalar soni. Asosiy kuzatish oddiy: agar `R + W > N` bo'lsa, har qanday o'qish to'plami har qanday yozuv to'plami bilan **kamida bitta tugunda kesishadi**, ya'ni o'qish eng so'nggi yozuvni ko'rgan kamida bitta nusxani ushlaydi.",
+          "en": "In a replicated system the consistency level is often tuned by three numbers: **N**, the number of replicas; **W**, how many must acknowledge a write before it counts as successful; and **R**, how many are queried on a read. The core observation is simple: if `R + W > N`, then any read set and any write set **intersect in at least one node**, so the read touches at least one replica that has seen the latest write."
+        }},
+        { "type": "diagram", "caption": {
+          "uz": "N = 5, W = 3, R = 3. Yozuv chap uchtaga, o'qish o'ng uchtaga tushsa ham, ular kamida R + W - N = 1 ta tugunda kesishadi — va aynan shu tugun eng yangi qiymatni qaytaradi.",
+          "en": "N = 5, W = 3, R = 3. Even when the write lands on the left three and the read on the right three, they intersect in at least R + W - N = 1 node — and that node carries the newest value."
+        }, "svg": {
+          "uz": "<svg viewBox=\"0 0 640 250\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Kvorum kesishmasi\"><text x=\"320\" y=\"22\" font-size=\"12\" text-anchor=\"middle\" style=\"fill:var(--text)\">N = 5, W = 3, R = 3, R + W = 6 &gt; 5</text><line x1=\"46\" y1=\"56\" x2=\"334\" y2=\"56\" stroke-width=\"2\" style=\"stroke:var(--accent)\"/><line x1=\"46\" y1=\"56\" x2=\"46\" y2=\"72\" stroke-width=\"2\" style=\"stroke:var(--accent)\"/><line x1=\"334\" y1=\"56\" x2=\"334\" y2=\"72\" stroke-width=\"2\" style=\"stroke:var(--accent)\"/><text x=\"190\" y=\"46\" font-size=\"11\" text-anchor=\"middle\" style=\"fill:var(--accent)\">W = 3 (yozuv kvorumi)</text><circle cx=\"80\" cy=\"125\" r=\"28\" stroke-width=\"1.5\" style=\"fill:none;stroke:var(--border)\"/><text x=\"80\" y=\"130\" font-size=\"12\" text-anchor=\"middle\" style=\"fill:var(--text)\">n1</text><circle cx=\"190\" cy=\"125\" r=\"28\" stroke-width=\"1.5\" style=\"fill:none;stroke:var(--border)\"/><text x=\"190\" y=\"130\" font-size=\"12\" text-anchor=\"middle\" style=\"fill:var(--text)\">n2</text><circle cx=\"300\" cy=\"125\" r=\"28\" stroke-width=\"3\" style=\"fill:none;stroke:var(--accent)\"/><text x=\"300\" y=\"130\" font-size=\"12\" text-anchor=\"middle\" style=\"fill:var(--text)\">n3</text><circle cx=\"410\" cy=\"125\" r=\"28\" stroke-width=\"1.5\" style=\"fill:none;stroke:var(--border)\"/><text x=\"410\" y=\"130\" font-size=\"12\" text-anchor=\"middle\" style=\"fill:var(--text)\">n4</text><circle cx=\"520\" cy=\"125\" r=\"28\" stroke-width=\"1.5\" style=\"fill:none;stroke:var(--border)\"/><text x=\"520\" y=\"130\" font-size=\"12\" text-anchor=\"middle\" style=\"fill:var(--text)\">n5</text><line x1=\"266\" y1=\"194\" x2=\"554\" y2=\"194\" stroke-width=\"2\" style=\"stroke:var(--text-dim)\"/><line x1=\"266\" y1=\"178\" x2=\"266\" y2=\"194\" stroke-width=\"2\" style=\"stroke:var(--text-dim)\"/><line x1=\"554\" y1=\"178\" x2=\"554\" y2=\"194\" stroke-width=\"2\" style=\"stroke:var(--text-dim)\"/><text x=\"410\" y=\"212\" font-size=\"11\" text-anchor=\"middle\" style=\"fill:var(--text-dim)\">R = 3 (o'qish kvorumi)</text><text x=\"300\" y=\"238\" font-size=\"11\" text-anchor=\"middle\" style=\"fill:var(--accent)\">kesishma: kamida R + W - N = 1 tugun</text></svg>",
+          "en": "<svg viewBox=\"0 0 640 250\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Quorum intersection\"><text x=\"320\" y=\"22\" font-size=\"12\" text-anchor=\"middle\" style=\"fill:var(--text)\">N = 5, W = 3, R = 3, R + W = 6 &gt; 5</text><line x1=\"46\" y1=\"56\" x2=\"334\" y2=\"56\" stroke-width=\"2\" style=\"stroke:var(--accent)\"/><line x1=\"46\" y1=\"56\" x2=\"46\" y2=\"72\" stroke-width=\"2\" style=\"stroke:var(--accent)\"/><line x1=\"334\" y1=\"56\" x2=\"334\" y2=\"72\" stroke-width=\"2\" style=\"stroke:var(--accent)\"/><text x=\"190\" y=\"46\" font-size=\"11\" text-anchor=\"middle\" style=\"fill:var(--accent)\">W = 3 (write quorum)</text><circle cx=\"80\" cy=\"125\" r=\"28\" stroke-width=\"1.5\" style=\"fill:none;stroke:var(--border)\"/><text x=\"80\" y=\"130\" font-size=\"12\" text-anchor=\"middle\" style=\"fill:var(--text)\">n1</text><circle cx=\"190\" cy=\"125\" r=\"28\" stroke-width=\"1.5\" style=\"fill:none;stroke:var(--border)\"/><text x=\"190\" y=\"130\" font-size=\"12\" text-anchor=\"middle\" style=\"fill:var(--text)\">n2</text><circle cx=\"300\" cy=\"125\" r=\"28\" stroke-width=\"3\" style=\"fill:none;stroke:var(--accent)\"/><text x=\"300\" y=\"130\" font-size=\"12\" text-anchor=\"middle\" style=\"fill:var(--text)\">n3</text><circle cx=\"410\" cy=\"125\" r=\"28\" stroke-width=\"1.5\" style=\"fill:none;stroke:var(--border)\"/><text x=\"410\" y=\"130\" font-size=\"12\" text-anchor=\"middle\" style=\"fill:var(--text)\">n4</text><circle cx=\"520\" cy=\"125\" r=\"28\" stroke-width=\"1.5\" style=\"fill:none;stroke:var(--border)\"/><text x=\"520\" y=\"130\" font-size=\"12\" text-anchor=\"middle\" style=\"fill:var(--text)\">n5</text><line x1=\"266\" y1=\"194\" x2=\"554\" y2=\"194\" stroke-width=\"2\" style=\"stroke:var(--text-dim)\"/><line x1=\"266\" y1=\"178\" x2=\"266\" y2=\"194\" stroke-width=\"2\" style=\"stroke:var(--text-dim)\"/><line x1=\"554\" y1=\"178\" x2=\"554\" y2=\"194\" stroke-width=\"2\" style=\"stroke:var(--text-dim)\"/><text x=\"410\" y=\"212\" font-size=\"11\" text-anchor=\"middle\" style=\"fill:var(--text-dim)\">R = 3 (read quorum)</text><text x=\"300\" y=\"238\" font-size=\"11\" text-anchor=\"middle\" style=\"fill:var(--accent)\">intersection: at least R + W - N = 1 node</text></svg>"
+        }},
+        { "type": "code", "lang": "text", "code": "Tuning R and W, with the consequences spelled out\n\n  N   W   R   R+W   overlap  writes survive  reads survive  overlap?\n  3   2   2    4       1        1 failure      1 failure      yes\n  5   3   3    6       1        2 failures     2 failures     yes\n  5   5   1    6       1        0 failures     4 failures     yes\n  5   1   5    6       1        4 failures     0 failures     yes\n  5   1   1    2       0        4 failures     4 failures     NO\n  5   2   3    5       0        3 failures     2 failures     NO\n\nReading the rows:\n  5/3/3  the balanced default: survives 2 dead nodes either way\n  5/5/1  read-optimised: reads hit one node and are fast, but a\n         SINGLE node being down blocks every write\n  5/1/1  the fully eventual setting: fastest and most available,\n         no overlap, so a read may return an arbitrarily old value\n  5/2/3  R+W = 5 is NOT greater than 5: the quorums can miss each\n         other entirely. Off-by-one here is a real production bug.\n\nLatency is set by the SLOWEST member of the quorum:\n  write latency ~ the W-th fastest ack\n  read  latency ~ the R-th fastest reply\n  3 regions, ~80 ms RTT between them, replicas one per region:\n    W=1 -> ~1 ms   (local ack only)\n    W=2 -> ~80 ms  (must wait for one remote region)\n    W=3 -> ~80 ms+ (the slowest region, and its tail)\n  This is PACELC's E-L: the price is paid on EVERY write, partition\n  or no partition." },
+        { "type": "callout", "variant": "warning", "title": { "uz": "R + W > N linearizability bermaydi", "en": "R + W > N does not give you linearizability" }, "text": {
+          "uz": "Bu eng ko'p uchraydigan noto'g'ri xulosa. `R + W > N` faqat **kesishmani** kafolatlaydi, ya'ni o'qish eng yangi qiymatni ko'rgan kamida bitta nusxani ushlaydi. Ammo bu yetarli emas: agar ikkita yozuv bir vaqtda ketsa, qaysi biri \"eng yangi\" ekani aniq emas; yozuv W tugunga yetmay qolsa, qisman yozuv qoladi va keyingi o'qishlar goh yangi, goh eski qiymatni qaytarishi mumkin; sloppy kvorum esa kesishmani butunlay buzadi. Haqiqiy linearizability uchun konsensus protokoli (masalan, Raft yoki Paxos) kerak. Mexanizmlar `databases-08-cap-base-pacelc` va `databases-10-replication-sharding-federation` darslarida batafsil.",
+          "en": "This is the most common wrong inference. `R + W > N` guarantees only **intersection**: a read touches at least one replica that saw the latest write. That is not enough. If two writes are concurrent, which one is \"latest\" is not defined; if a write reaches fewer than W nodes it leaves a partial write, and subsequent reads may return the new value and then the old one again; and a sloppy quorum breaks the intersection outright. Genuine linearizability requires a consensus protocol such as Raft or Paxos. The mechanisms are covered in `databases-08-cap-base-pacelc` and `databases-10-replication-sharding-federation`."
+        }},
+        { "type": "h4", "text": { "uz": "Linearizability va serializability — ikki xil \"izchillik\"", "en": "Linearizability versus serializability — two different \"consistencies\"" } },
+        { "type": "p", "text": {
+          "uz": "Ikkala so'z ham \"izchillik\" deb tarjima qilinadi va shuning uchun doimiy chalkashlik manbai. Ular **turli narsalar haqida**. **Linearizability** — bitta obyekt ustidagi amallarning **real vaqtdagi** tartibi haqida: agar A amali B boshlanishidan oldin tugagan bo'lsa, hamma A ni B dan oldin ko'rishi kerak. **Serializability** — bir nechta obyektga tegadigan **tranzaksiyalar** haqida: natija ularni qandaydir ketma-ket tartibda bajarganday bo'lishi kerak, lekin bu tartib real vaqt bilan bog'liq emas. Birinchisi taqsimlangan tizimlar atamasi, ikkinchisi ma'lumotlar bazalari atamasi, va ikkalasini birga bergan kafolat **strict serializability** deb ataladi.",
+          "en": "Both words get translated as \"consistency\", which is a permanent source of confusion. They are **about different things**. **Linearizability** concerns the **real-time** order of operations on a single object: if operation A completed before B began, everyone must see A before B. **Serializability** concerns **transactions** that touch several objects: the result must be equivalent to executing them in some serial order, and that order need not respect real time. The first is a distributed-systems term, the second a database term, and the guarantee that gives you both is called **strict serializability**."
+        }},
+        { "type": "code", "lang": "text", "code": "Why the distinction matters in practice\n\nSerializable but NOT linearizable:\n    10:00:00  T1 commits: balance = 500\n    10:00:01  T2 starts and reads balance -> 300 (the old value)\n    A serial order T2, T1 explains this perfectly. Serializability\n    is satisfied. But T2 began AFTER T1 finished, so a human calls\n    it \"stale\" - and that is exactly what linearizability forbids.\n\nLinearizable but NOT serializable:\n    every single-key read and write is perfectly ordered in real\n    time, but a transfer that debits key A and credits key B is not\n    atomic across the two keys, so another reader can observe the\n    money missing from both.\n\nWhat this means for you:\n  \"our store is linearizable\"  -> per-key ordering, NOT multi-key\n                                  transactions\n  \"our database is serializable\" -> multi-key transactions, but a\n                                  read replica may still be stale\n  You need BOTH (strict serializability) only when correctness spans\n  several keys AND real-time order is observable - money movement is\n  the classic case, and it is the reason such systems are expensive." },
         {
           "type": "callout",
           "variant": "tip",
@@ -2806,6 +3494,18 @@
           { "uz": "**Konfliktni ko'rsating, yashirmang.** Ikki kishi bir vaqtda tahrir qilsa, `409` va ikkala versiyani ko'rsatish — jimgina biri ustidan yozishdan ancha yaxshi.", "en": "**Report conflicts rather than hiding them.** When two people edit at once, a `409` showing both versions is far better than silently overwriting one." },
           { "uz": "**Eskirish oynasini bilib turing.** `Bu son 5 daqiqagacha kechikishi mumkin` degan yozuv aniqlikni pasaytirmaydi — u kutishni to'g'rilaydi va qo'llab-quvvatlashga keladigan savollarning katta qismini yo'q qiladi.", "en": "**State the staleness window.** A note saying `this figure may lag by up to 5 minutes` does not reduce accuracy — it corrects expectations and removes most of the support questions that would otherwise arrive." }
         ] },
+        { "type": "h4", "text": { "uz": "Izchillik tanlovi qayta urinish semantikasini o'zgartiradi", "en": "A consistency choice changes your retry semantics" } },
+        { "type": "p", "text": {
+          "uz": "Eng kam gapiriladigan oqibat shu: izchillik darajasi **chaqiruvchiga nima va'da qila olishingizni** belgilaydi, va bu to'g'ridan-to'g'ri xato kodlari bilan qayta urinish qoidalariga aylanadi. Amaliy qoidalar qisqa, lekin ularni yozib qo'yish kerak.",
+          "en": "The least discussed consequence is this: the consistency level determines **what you can promise a caller**, and that turns directly into error codes and retry rules. The practical rules are short, but they need writing down."
+        }},
+        { "type": "ul", "items": [
+          { "uz": "**Kuchli izchil yozuv `200` qaytarsa, u haqiqatan tugagan.** Chaqiruvchi hech narsa so'ramaydi, kutmaydi va qayta urinmaydi. Bu API ni eng sodda qiladigan kafolat.", "en": "**When a strongly consistent write returns `200`, it is genuinely done.** The caller polls nothing, waits for nothing and retries nothing. This is the guarantee that makes an API simplest." },
+          { "uz": "**Vaqt tugashi (timeout) — \"bajarilmadi\" degani emas.** Bu taqsimlangan tizimdagi eng muhim jumla. Timeout faqat **javobni ko'rmaganingizni** bildiradi; operatsiya bajarilgan ham, bajarilmagan ham bo'lishi mumkin. Shuning uchun har bir o'zgartiruvchi so'rovda idempotentlik kaliti bo'lishi shart — aks holda qayta urinish takroriy to'lovga aylanadi (`system-design-11-reliability-and-failure`).", "en": "**A timeout does not mean \"it did not happen\".** This is the single most important sentence in distributed systems. A timeout means only that you **did not see the answer**; the operation may or may not have taken effect. Hence every mutating request needs an idempotency key — otherwise a retry becomes a duplicate payment (`system-design-11-reliability-and-failure`)." },
+          { "uz": "**Bo'linish paytidagi rad javobi `503` bo'lishi kerak, `500` emas.** `503` — \"hozir emas, keyinroq urinib ko'ring\", ya'ni qayta urinish mumkin; `500` esa \"kodda xato\" degani va qayta urinish odatda foydasiz. `Retry-After` sarlavhasi qo'shilsa, chaqiruvchi qayta urinish bo'ronini ham keltirib chiqarmaydi.", "en": "**A refusal during a partition should be a `503`, not a `500`.** `503` means \"not now, try later\" and is safely retryable; `500` means \"a bug in the code\", where retrying is usually pointless. Adding a `Retry-After` header also keeps the caller from starting a retry storm." },
+          { "uz": "**Eventual izchil yozuv `202 Accepted` qaytarsa, chaqiruvchi holatni so'rash usulini bilishi kerak.** `202` dan keyin holat so'raladigan manzil (yoki hodisa) berilmasa, chaqiruvchi polling qilishga yoki eng yomoni, ishonishga majbur bo'ladi.", "en": "**When an eventually consistent write returns `202 Accepted`, the caller needs a way to check the state.** A `202` without a status endpoint (or an event) forces the caller into polling, or worse, into simply trusting it." },
+          { "uz": "**O'qishda eskirish yoshini qaytaring.** Javobga `as_of` vaqt tamg'asi yoki versiya qo'shish arzon va chaqiruvchiga o'z qaroriga asos beradi: bu ma'lumot 40 ms eskimi yoki 40 daqiqami — bu katta farq, va uni faqat siz bilasiz.", "en": "**Return the staleness of a read.** Adding an `as_of` timestamp or version to the response is cheap and gives the caller something to act on: whether the data is 40 milliseconds or 40 minutes old is a large difference, and only you know it." }
+        ] },
         { "type": "callout", "variant": "note", "title": { "uz": "Mexanizm qayerda, oqibat qayerda", "en": "Where the mechanism lives, and where the consequence does" }, "text": {
           "uz": "Kvorum o'qish va yozish, MVCC, izolyatsiya darajalari, sinxron va asinxron replikatsiya, vektor soatlari va CRDT larning **ichki ishlashi** — bularning hammasi ma'lumotlar bazalari modulida chuqur ko'rilgan va bu yerda takrorlanmaydi. Bu darsning vazifasi boshqa: o'sha mexanizmlardan qaysi birini tanlash **tizim darajasida** nimani anglatishini ko'rsatish — API shakli, xato kodlari, interfeys holatlari va foydalanuvchi tajribasi. Amaliy qoida: mexanizmni bazadan o'rganing, **oqibatni** esa dizayn hujjatida yozing.",
           "en": "Quorum reads and writes, MVCC, isolation levels, synchronous versus asynchronous replication, vector clocks and the internals of CRDTs are all covered in depth in the databases module and are not repeated here. This lesson's job is different: to show what choosing among those mechanisms means at the **system level** — the shape of the API, the error codes, the interface states and the user's experience. The practical rule: learn the mechanism from the database, and write the **consequence** into the design document."
@@ -2818,8 +3518,8 @@
             "en": "CAP theorem"
           },
           "definition": {
-            "uz": "Taqsimlangan tizim Consistency, Availability va Partition tolerance'dan faqat ikkitasini to'liq kafolatlay olishini aytuvchi nazariya.",
-            "en": "The theory stating a distributed system can only fully guarantee two of Consistency, Availability, and Partition tolerance."
+            "uz": "Tarmoq bo'linishi yuz berganda taqsimlangan tizim izchillik (C) va mavjudlik (A) dan faqat bittasini saqlay olishini aytuvchi teorema; bu doimiy tanlov emas, bo'linish paytidagi xatti-harakat haqidagi gap.",
+            "en": "The theorem stating that during a network partition a distributed system can preserve only one of consistency (C) and availability (A); it is not a permanent choice but a statement about behaviour while partitioned."
           }
         },
         {
@@ -3026,6 +3726,64 @@
           "explanation": {
             "uz": "PACELC bo'linish bo'lmagan (\"else\") holatda ham kuchli konsistentlik ko'proq koordinatsiya va shu bilan ko'proq kechikish talab qilishini ta'kidlaydi.",
             "en": "PACELC points out that even in the \"else\" (non-partitioned) case, strong consistency requires more coordination and thus more latency."
+          }
+        },
+        {
+          "q": {
+            "uz": "N = 5 nusxa, W = 2, R = 3 qilib sozlandi. Bu konfiguratsiyaning muammosi nimada?",
+            "en": "A system is configured with N = 5 replicas, W = 2 and R = 3. What is wrong with this configuration?"
+          },
+          "options": [
+            {
+              "uz": "R + W = 5 bo'lib, N dan **katta emas** — o'qish va yozish kvorumlari umuman kesishmasligi mumkin",
+              "en": "R + W = 5, which is **not greater than** N — the read and write quorums may fail to intersect at all"
+            },
+            {
+              "uz": "W har doim R dan katta bo'lishi kerak",
+              "en": "W must always be larger than R"
+            },
+            {
+              "uz": "N toq son bo'lgani uchun kvorum ishlamaydi",
+              "en": "Quorums do not work when N is an odd number"
+            },
+            {
+              "uz": "Hech qanday muammo yo'q — bu kuchli izchillikni beradi",
+              "en": "Nothing is wrong — this gives strong consistency"
+            }
+          ],
+          "correct": 0,
+          "explanation": {
+            "uz": "Kesishma kafolati `R + W > N` shartiga bog'liq. Bu yerda `3 + 2 = 5`, ya'ni shart bajarilmaydi: yozuv `n1, n2` ga, o'qish esa `n3, n4, n5` ga tushsa, o'qish eng so'nggi yozuvni ko'rmaydi. Bitta birlik xato (`W = 3` o'rniga `2`) real ishlab chiqarish xatosi — va u xato bermaydi, faqat ba'zan eski qiymat qaytaradi. Eslatma: `R + W > N` bajarilganda ham bu **linearizability emas**, faqat kesishma kafolati.",
+            "en": "The intersection guarantee depends on `R + W > N`. Here `3 + 2 = 5`, so the condition fails: if the write lands on `n1, n2` and the read on `n3, n4, n5`, the read never sees the latest write. This off-by-one (`W = 2` instead of `3`) is a real production bug — and it raises no error, it simply returns a stale value sometimes. Note too that even when `R + W > N` holds, it gives intersection, **not linearizability**."
+          }
+        },
+        {
+          "q": {
+            "uz": "Quyidagi gaplardan qaysi biri CAP teoremasini **to'g'ri** ifodalaydi?",
+            "en": "Which of these states the CAP theorem **correctly**?"
+          },
+          "options": [
+            {
+              "uz": "Tizim doimiy ravishda C, A va P dan faqat ikkitasini tanlab olishi kerak",
+              "en": "A system must permanently pick two of C, A and P"
+            },
+            {
+              "uz": "Tarmoq bo'linishi yuz berganda tizim yo eskirgan javob berishi, yo ba'zi so'rovlarni rad etishi kerak",
+              "en": "When a network partition occurs, a system must either answer with stale data or refuse some requests"
+            },
+            {
+              "uz": "AP tanlagan tizim hech qachon izchil qiymat qaytara olmaydi",
+              "en": "A system that chose AP can never return a consistent value"
+            },
+            {
+              "uz": "CA tizim qurish mumkin, agar tarmoq ishonchli bo'lsa",
+              "en": "A CA system is buildable as long as the network is reliable"
+            }
+          ],
+          "correct": 1,
+          "explanation": {
+            "uz": "CAP — **bo'linish paytidagi xatti-harakat** haqidagi gap, doimiy arxitektura tanlovi haqida emas. Bo'linish yo'q paytda tizim ham izchil, ham mavjud bo'la oladi, va aksariyat tizimlar vaqtining deyarli hammasini shu holatda o'tkazadi. \"CA tizim\" esa — bo'linish paytida nima bo'lishini oldindan hal qilmaganlikning boshqacha nomi, chunki bo'linish sizning tanlovingiz emas.",
+            "en": "CAP is a statement about **behaviour during a partition**, not a permanent architectural choice. With no partition a system can be both consistent and available, and most systems spend nearly all their time there. A \"CA system\" is just another name for not having decided what happens during a partition, since a partition is not something you opt into."
           }
         }
       ]
@@ -3420,8 +4178,8 @@
         "en": "Monolith vs Microservices Architecture"
       },
       "summary": {
-        "uz": "Monolit va mikroservis yondashuvlari o'rtasidagi kelishuvlarni, qachon qaysi birini tanlashni va API Gateway naqshini o'rganamiz.",
-        "en": "We compare the trade-offs between monolithic and microservices architectures, when to choose each, and the API Gateway pattern."
+        "uz": "Monolit va mikroservis o'rtasidagi kelishuvni sonlar bilan ko'rib chiqamiz: tarmoq chaqiruvining narxi, modulli monolit va ajratish testi, Conway qonuni va jamoa tuzilmasi, ma'lumot egaligi, taqsimlangan monolit, ekspluatatsiya xarajatlari va qayta yozishsiz migratsiya yo'li.",
+        "en": "We put numbers on the monolith-versus-microservices trade-off: the cost of a network call, the modular monolith and the extraction test, Conway's law and team structure, data ownership, the distributed monolith, the operational bill, and a migration path that is not a rewrite."
       },
       "blocks": [
         {
@@ -3591,6 +4349,20 @@
             "en": "\"Organizations which design systems are constrained to produce designs which are copies of the communication structures of these organizations.\" In other words: if a company has 5 independent teams, the system will naturally tend to split into 5 services — architecture often mirrors organizational structure."
           }
         },
+        { "type": "h3", "text": { "uz": "Haqiqiy harakatlantiruvchi kuch: texnologiya emas, jamoa tuzilmasi", "en": "The real driver: not technology, but team structure" } },
+        { "type": "p", "text": {
+          "uz": "Conway qonuni qiziqarli kuzatuv emas — u bu darsdagi **eng muhim amaliy qoida**. Mikroservislarga o'tish bo'yicha qarorlarning katta qismi texnik sabablar bilan asoslanadi (`masshtablash`, `zamonaviy stek`), lekin ularning aksariyati aslida **tashkiliy muammoni** hal qilishga urinish: juda ko'p odam bitta kod bazasi va bitta reliz jadvaliga siqilgan. Va bu muammo o'lchanadigan muammo.",
+          "en": "Conway's law is not a curiosity — it is the **most important practical rule** in this lesson. Most decisions to move to microservices are justified on technical grounds (`scaling`, `a modern stack`), but most of them are in fact attempts to solve an **organisational** problem: too many people squeezed into one codebase and one release schedule. And that problem is measurable."
+        }},
+        { "type": "code", "lang": "text", "code": "Coordination cost grows quadratically\n\n  communication paths inside a group of n people = n x (n - 1) / 2\n\n     n = 5   ->  10 paths\n     n = 8   ->  28 paths\n     n = 12  ->  66 paths\n     n = 60  ->  1,770 paths\n\n  60 engineers on ONE deployable is not 60 engineers working; it is\n  1,770 potential coordination edges, one shared release train, and\n  a merge queue everybody waits in.\n\n  Split into 8 teams of ~7, with clear interfaces between them:\n     inside a team    21 paths  (rich, cheap, face-to-face)\n     between teams    28 paths  (few, explicit, via interfaces)\n\n  That is the entire argument for service boundaries, and note that\n  it says nothing about CPU, latency or databases.\n\nThe question that actually decides it:\n\n  \"How often does a change to module X require a person from\n   another team to review, coordinate or deploy something?\"\n\n  rarely  -> the boundary is already good. Do NOT extract it;\n            you would pay the network cost for nothing.\n  often   -> either the boundary is wrong, or the team is blocked\n            by the shared release cadence. Only the SECOND case is\n            an argument for a separate service." },
+        { "type": "p", "text": {
+          "uz": "Shundan **teskari Conway manyovri (inverse Conway manoeuvre)** g'oyasi kelib chiqadi: agar arxitektura tashkiliy tuzilmani aks ettirsa, demak kerakli arxitekturani olish uchun avval jamoalarni shunga mos qilib qayta tashkil qilish kerak. Amalda bu shunday ko'rinadi: xizmat chegarasini jamoa chegarasiga moslang, har bir xizmatga aniq bitta egasi bo'lsin, va egasi bo'lmagan xizmat yaratmang. Egasiz xizmat — bir yildan keyin hech kim yangilamaydigan, hech kim navbatchilik qilmaydigan va hech kim tegishdan qo'rqadigan qism.",
+          "en": "From this comes the **inverse Conway manoeuvre**: if architecture mirrors organisation, then to get the architecture you want, reshape the teams first. In practice that means aligning service boundaries with team boundaries, giving every service exactly one owning team, and never creating a service without an owner. An unowned service is the part that, a year later, nobody upgrades, nobody is on call for, and everybody is afraid to touch."
+        }},
+        { "type": "callout", "variant": "warning", "title": { "uz": "Bitta jamoa — bitta xizmat", "en": "One team, one service" }, "text": {
+          "uz": "Eng ko'p uchraydigan tashkiliy xato — jamoalar sonidan ko'p xizmat yaratish. Sakkiz kishilik jamoa o'n ikkita mikroservisni saqlaydigan bo'lsa, ular endi o'n ikkita quvur, o'n ikkita bog'liqlik ro'yxati va o'n ikkita alert to'plamini boshqaradi — va bularning hech biri mahsulot emas. Teskari holat (bitta xizmat, uch jamoa) ham yomon: reliz uchun uch jamoa kelishishi kerak, ya'ni siz mustaqil deployni yo'qotdingiz, lekin tarmoq chaqiruvlari narxini to'lashda davom etasiz.",
+          "en": "The most common organisational mistake is creating more services than you have teams. An eight-person team maintaining twelve microservices is now running twelve pipelines, twelve dependency lists and twelve alert sets — none of which is product. The opposite is just as bad: one service owned by three teams means three teams must agree on every release, so you have lost independent deployment while still paying for the network calls."
+        }},
         {
           "type": "h3",
           "text": {
@@ -3634,6 +4406,18 @@
           "en": "`Microservices scale better` is the most common misconception in this module, and numbers refute it. Microservices improve **organisational** scaling (more teams can work independently), but they frequently make **technical** scaling worse. There are three costs, and each can be measured."
         }},
         { "type": "code", "lang": "text", "code": "COST 1 - availability multiplies DOWNWARD\n\n  a request requiring 8 services, each at 99.95%\n     0.9995^8 = 0.99601  ->  99.6%  ->  ~35 hours/year of downtime\n  the same work in one process\n     one deployable at 99.95%       ->  ~4.4 hours/year\n\n  Every added REQUIRED dependency makes the system worse. This is\n  arithmetic, not opinion (lesson 11).\n\nCOST 2 - a function call becomes a network call\n\n  in-process call      ~0.0001 ms, cannot fail partially\n  service call         ~1-5 ms in the same datacentre, and it can:\n                         time out, succeed-but-lose-the-response,\n                         be retried into a duplicate, or queue\n\n  A request crossing 5 services pays 5 x (network + serialise +\n  retry budget), and its p99 tends towards the SUM of five p99s.\n  With a 1% tail per hop, 1 - 0.99^5 = ~5% of requests hit a tail.\n\nCOST 3 - a transaction becomes a saga\n\n  monolith     BEGIN; reserve; charge; write order; COMMIT;\n  services     4 local transactions + 4 compensations + idempotency\n               keys + an orchestrator + a \"payment outcome unknown\"\n               branch + a human queue for failed compensations\n\n  That is real, permanent work, and it buys no feature (lesson 13).\n\nWHAT MICROSERVICES DO BUY (and it is worth buying, when true)\n  independent deployment for independent TEAMS\n  a different scale or hardware profile for one component\n  a small compliance or blast-radius boundary\n  failure isolation, but only if bulkheads are actually configured\n\n  Note that the first item is organisational. If you have one team,\n  it is not available to you." },
+        { "type": "h3", "text": { "uz": "Ma'lumot egaligi: umumiy baza mikroservisni yo'q qiladi", "en": "Data ownership: a shared database defeats the point" } },
+        { "type": "p", "text": {
+          "uz": "Mikroservislarga o'tishdagi eng jimgina, lekin eng halokatli qaror — **bazani umumiy qoldirish**. Kod xizmatlarga bo'lindi, lekin ularning hammasi bir xil jadvallarga to'g'ridan-to'g'ri murojaat qilishda davom etadi. Tashqaridan arxitektura zamonaviy ko'rinadi; amalda esa siz eng qattiq bog'liqlik turini — **umumiy sxemani** — saqlab qoldingiz.",
+          "en": "The quietest and most damaging decision in a migration to microservices is to **leave the database shared**. The code is split into services, but they all still read and write the same tables directly. From the outside the architecture looks modern; in practice you have kept the tightest form of coupling there is — a **shared schema**."
+        }},
+        { "type": "code", "lang": "text", "code": "Why a shared table is worse coupling than a function call\n\n  orders service    SELECT ... FROM users WHERE id = ?\n  identity service  owns the users table\n\n  Now identity wants to rename users.full_name -> users.display_name\n\n  in a monolith      rename the column, fix the 4 call sites the\n                     compiler points at, one commit, one deploy\n  with a shared DB   grep all repos, find 3 teams' queries, agree a\n                     window, dual-write both columns, deploy 4\n                     services in a fixed order, backfill, remove\n                     -> weeks, and a coordinated release\n                     i.e. exactly the DISTRIBUTED MONOLITH\n\nThe rule: ONE WRITER PER TABLE. If two services write the same\ntable, they are one service that has not admitted it yet.\n\nReading someone else's data, three honest options:\n\n  1. call the owner's API\n       simple, always current, but an N+1 trap:\n         50 orders, each needing a user -> 1 + 50 calls\n         at ~2 ms each = ~102 ms, where an SQL join was ~3 ms\n       fix: a batch endpoint  -> 2 calls, ~4 ms\n            (the batch endpoint is not optional at any real volume)\n\n  2. subscribe to the owner's events and keep a local read model\n       fast reads, survives the owner being down,\n       costs: eventual consistency, duplicated storage, and a\n       rebuild path for when your projection drifts\n\n  3. a read-only replica of the owner's data, exposed as a\n     documented, versioned view rather than raw tables\n       a middle ground; the view becomes the contract, so the\n       owner can still refactor the tables behind it\n\nWhat is never an option: your service writing into their tables." },
+        { "type": "ul", "items": [
+          { "uz": "**Xizmatlar orasidagi JOIN yo'qoladi.** Monolitda bitta `JOIN` bo'lgan narsa endi ilova kodida birlashtiriladi, sahifalash va saralash esa keskin qiyinlashadi: 50 ta buyurtmani foydalanuvchi ismi bo'yicha saralash uchun ikkala tomonning ham hamma ma'lumotini olish kerak bo'ladi. Bu real va qaytarib bo'lmaydigan yo'qotish.", "en": "**Cross-service JOINs disappear.** What was one `JOIN` in a monolith is now assembled in application code, and paging and sorting become genuinely hard: sorting 50 orders by the customer's name means fetching everything from both sides. This is a real and irreversible loss." },
+          { "uz": "**Tranzaksiya saga ga aylanadi.** Ikkita xizmatning ma'lumotini bitta atomar o'zgarishda yangilab bo'lmaydi; o'rniga bosqichlar va kompensatsiyalar yoziladi (`system-design-13-data-in-distributed-systems`).", "en": "**A transaction becomes a saga.** Two services' data cannot be changed in one atomic step; you write steps and compensations instead (`system-design-13-data-in-distributed-systems`)." },
+          { "uz": "**Hisobot va analitika alohida muammo bo'lib qoladi.** O'nta bazadan hisobot yig'ish mumkin emas, shuning uchun deyarli har bir mikroservis arxitekturasi oxir-oqibat alohida analitik ombor (data warehouse) va unga ma'lumot uzatish quvurini talab qiladi — bu ham hisobga olinmaydigan xarajat.", "en": "**Reporting and analytics become their own problem.** You cannot report across ten databases, so nearly every microservice architecture eventually needs a separate analytical warehouse and a pipeline feeding it — another cost that never appears in the original estimate." },
+          { "uz": "**Ma'lumotni ko'chirish chegarani belgilaydi.** Amaliy tartib shu: avval **ma'lumot** chegarasini toping (qaysi jadvallarni faqat bitta modul yozadi), keyin kodni shunga qarab bo'ling. Teskarisini qilganlar — kodni bo'lib, bazani keyin bo'lmoqchi bo'lganlar — odatda bazani hech qachon bo'lmaydi.", "en": "**The data boundary defines the service boundary.** The practical order is: find the **data** boundary first (which tables only one module writes), then split the code to match. Teams that do it the other way round — split the code and split the database later — usually never split the database." }
+        ] },
         { "type": "h3", "text": { "uz": "Modulli monolit: chegara olish, narxni to'lamasdan", "en": "The modular monolith: boundaries without the bill" } },
         { "type": "p", "text": {
           "uz": "Mikroservislarning asosiy haqiqiy foydasi — **aniq chegaralar**. Lekin chegara olish uchun tarmoq chegarasi shart emas: bitta deploy qilinadigan ilova ichida ham qat'iy modul chegaralari bo'lishi mumkin, va ularni buzmaslik intizom masalasi hamda avtomatlashtiriladigan qoida.",
@@ -3643,6 +4427,58 @@
         { "type": "callout", "variant": "warning", "title": { "uz": "Taqsimlangan monolit — eng yomon natija", "en": "The distributed monolith is the worst outcome" }, "text": {
           "uz": "Eng ko'p uchraydigan muvaffaqiyatsizlik mikroservislar ham, monolit ham emas — **taqsimlangan monolit**: tizim xizmatlarga bo'lingan, lekin ular shunchalik bir-biriga bog'langanki, ularni **birga deploy qilish** kerak. Belgilarini bilib qo'ying: bitta funksiyani chiqarish uchun uchta repozitoriyni o'zgartirish kerak; xizmatlar bir-birining bazasiga to'g'ridan-to'g'ri murojaat qiladi; integratsiya testlari butun tizimni ko'taradi; bitta xizmat yiqilsa qolganlari ham ishlamay qoladi. Bu holatda siz mikroservislarning **barcha narxini** to'laysiz — tarmoq chaqiruvlari, saga lar, o'nta quvur — va **hech qanday foydasini** olmaysiz. Amaliy qoida: agar ikkita xizmatni har doim birga chiqarish kerak bo'lsa, ular bitta xizmat bo'lishi kerak.",
           "en": "The most common failure is neither microservices nor a monolith but the **distributed monolith**: a system split into services that are so coupled they must be **deployed together**. Learn its symptoms: shipping one feature requires changing three repositories; services read each other's databases directly; integration tests bring up the whole system; one service failing takes the rest down. In that state you pay **all** the cost of microservices — network calls, sagas, ten pipelines — and receive **none** of the benefit. The practical rule: if two services always have to be released together, they should be one service."
+        }},
+        { "type": "h3", "text": { "uz": "Ekspluatatsiya narxi — yashirmasdan sanab chiqamiz", "en": "The operational cost, enumerated honestly" } },
+        { "type": "p", "text": {
+          "uz": "Mikroservislarning narxi haqidagi bahs odatda kod haqida boradi, aslida esa xarajatning katta qismi **koddan tashqarida**. Har bir xizmat o'zi bilan birga quvur, bog'liqliklar ro'yxati, alertlar to'plami, navbatchilik yuzasi va lokal muhitda ishga tushirish muammosini olib keladi. Quyidagi jadvalda bir xil ish uchun ikkala variantda nima to'lanishini yonma-yon qo'yamiz — sonlar 12 ta xizmatdan iborat o'rtacha tizim uchun **tartib ko'rsatkichi**, aniq o'lchov emas.",
+          "en": "Arguments about the cost of microservices usually concentrate on code, while most of the cost sits **outside** the code. Every service brings its own pipeline, dependency list, alert set, on-call surface and local-development problem. The table puts the same work side by side under both approaches — the figures are **orders of magnitude** for a mid-sized system of about twelve services, not measurements."
+        }},
+        { "type": "table", "headers": {
+          "uz": ["Jihat", "Modulli monolit", "12 ta mikroservis"],
+          "en": ["Aspect", "Modular monolith", "12 microservices"]
+        }, "rows": [
+          { "uz": ["Deploy", "1 ta quvur, 1 ta artefakt, 1 ta orqaga qaytarish", "12 ta quvur, versiya mosligi matritsasi, deploy tartibi"],
+            "en": ["Deployment", "One pipeline, one artefact, one rollback", "Twelve pipelines, a version-compatibility matrix, a deploy order"] },
+          { "uz": ["Bitta so'rovni kuzatish", "Stack trace — bepul va to'liq", "Taqsimlangan trace kerak: trace id ni har bir chaqiruvda uzatish, collector, saqlash, namuna olish siyosati"],
+            "en": ["Debugging one request", "A stack trace — free and complete", "Distributed tracing: propagate a trace id through every call, plus a collector, storage and a sampling policy"] },
+          { "uz": ["Testlash", "Jarayon ichidagi testlar, millisekundlarda", "Kontrakt testlari, mock lar, yoki 12 ta xizmat ko'tariladigan sekin muhit"],
+            "en": ["Testing", "In-process tests, milliseconds", "Contract tests, mocks, or a slow environment that boots all twelve"] },
+          { "uz": ["Lokal ishlab chiqish", "`run` — bitta jarayon", "12 ta jarayon yoki uzoqdagi muhitga ulanish; noutbukda xotira tugaydi"],
+            "en": ["Local development", "`run` — one process", "Twelve processes, or connecting to a remote environment; a laptop runs out of memory"] },
+          { "uz": ["Navbatchilik", "Bitta tizim, bitta dashboard", "Har bir xizmatga egasi va alertlari; hodisada avval **qaysi** xizmat aybdor ekanini topish kerak"],
+            "en": ["On-call", "One system, one dashboard", "An owner and alerts per service; during an incident you must first work out **which** service is at fault"] },
+          { "uz": ["Bog'liqliklarni yangilash", "Bitta ro'yxat", "12 ta ro'yxat; oyiga ~2 soatdan hisoblasak, yiliga ~288 soat"],
+            "en": ["Dependency upgrades", "One list", "Twelve lists; at ~2 hours a month each, ~288 hours a year"] },
+          { "uz": ["Sxema o'zgarishi", "Kompilyator barcha chaqiruv joylarini ko'rsatadi", "Versiyalangan API, ikki tomonlama moslik, deploy oynasi"],
+            "en": ["Schema change", "The compiler points at every call site", "A versioned API, backwards and forwards compatibility, a deploy window"] }
+        ]},
+        { "type": "p", "text": {
+          "uz": "Bu ro'yxatdan chiqadigan xulosa \"mikroservis yomon\" degani emas. Xulosa shu: bu xarajat **doimiy** va u mahsulot ishlab chiqarish vaqtidan olinadi. Uni to'lashga arziydi, agar evaziga real narsa olayotgan bo'lsangiz — va bu narsa deyarli har doim **mustaqil deploy qila oladigan mustaqil jamoalar**. Agar sizda bitta jamoa bo'lsa, siz xarajatni to'laysiz, lekin sotib olinayotgan narsa sizga tegishli emas.",
+          "en": "The conclusion is not that microservices are bad. It is that this cost is **permanent** and comes out of product time. It is worth paying when you get something real in return — and that something is almost always **independent teams that can deploy independently**. With one team you pay the cost while the thing being bought does not apply to you."
+        }},
+        { "type": "h3", "text": { "uz": "Mikroservislar qachon haqiqatan yutadi", "en": "When microservices genuinely win" } },
+        { "type": "ul", "items": [
+          { "uz": "**Bir nechta jamoa umumiy reliz jadvalida tiqilib qolganda.** Bu yagona eng kuchli sabab. Agar to'rtta jamoa har kuni deploy qilmoqchi bo'lsa-yu, lekin umumiy quvur va umumiy regressiya to'plami ularni haftada ikki martaga cheklasa, chegara ajratish real tezlik beradi.", "en": "**When several teams are stuck behind a shared release schedule.** This is the single strongest reason. If four teams want to deploy daily but a shared pipeline and regression suite hold them to twice a week, splitting the boundary buys real speed." },
+          { "uz": "**Bitta komponent butunlay boshqa masshtab yoki apparat profilini talab qilganda.** Masalan, GPU talab qiladigan tasvirni qayta ishlash yoki xotira-og'ir qidiruv indeksi: uni alohida ajratish butun ilovani qimmat mashinalarda ishlatishdan arzonroq.", "en": "**When one component needs a genuinely different scale or hardware profile.** Image processing that needs GPUs, or a memory-heavy search index: separating it is cheaper than running the whole application on expensive machines." },
+          { "uz": "**Muvofiqlik yoki zarar radiusi chegarasi kerak bo'lganda.** To'lov kartasi ma'lumotlari yoki tibbiy yozuvlar bilan ishlaydigan qism alohida, tor kirish huquqiga ega xizmatda bo'lsa, audit va tekshiruv yuzasi keskin kichrayadi.", "en": "**When a compliance or blast-radius boundary is required.** Keeping the part that touches card data or medical records in a separate, narrowly-permissioned service dramatically shrinks the audit surface." },
+          { "uz": "**Texnologik ehtiyoj haqiqatan boshqacha bo'lganda.** Bitta komponent uchun butunlay boshqa til yoki ish vaqti zarur bo'lsa (masalan, real vaqtli signal ishlash), bu haqiqiy sabab. Lekin diqqat: \"yangi texnologiyani sinab ko'rmoqchimiz\" — sabab emas.", "en": "**When the technology need is genuinely different.** If one component requires a different language or runtime (real-time signal processing, say), that is a real reason. But note: \"we want to try a new technology\" is not one." },
+          { "uz": "**Nosozlik izolyatsiyasi — faqat u haqiqatan sozlanganda.** Tavsiyalar xizmati yiqilganda buyurtma berish ishlashda davom etishi — bu real foyda, lekin u o'z-o'zidan kelmaydi: timeout, circuit breaker va bulkhead ataylab sozlanishi kerak (`system-design-11-reliability-and-failure`). Aks holda ajratish mavjudlikni **yaxshilamaydi**, balki yomonlashtiradi.", "en": "**Failure isolation — but only when it is actually configured.** Orders continuing to work while recommendations are down is a real benefit, but it does not arrive by itself: timeouts, circuit breakers and bulkheads must be set up deliberately (`system-design-11-reliability-and-failure`). Without them, splitting **worsens** availability rather than improving it." }
+        ] },
+        { "type": "h3", "text": { "uz": "Qayta yozishsiz migratsiya yo'li", "en": "A migration path that is not a rewrite" } },
+        { "type": "p", "text": {
+          "uz": "Agar yuqoridagi sabablardan kamida bittasi rost bo'lsa, migratsiya **bir zarbali qayta yozish** bo'lmasligi kerak. Katta qayta yozish paytida mahsulot muzlaydi, eski tizim baribir o'zgarishda davom etadi va ikkita tizimni sinxron ushlash vazifasi paydo bo'ladi. Amalda ishlaydigan yo'l bosqichma-bosqich va har bir bosqichda orqaga qaytarish mumkin.",
+          "en": "If at least one of the reasons above is true, the migration should not be a **big-bang rewrite**. During a large rewrite the product freezes, the old system keeps changing anyway, and you acquire the job of keeping two systems in step. The path that works is incremental, and every step is reversible."
+        }},
+        { "type": "ol", "items": [
+          { "uz": "**Avval monolit ichida modullar quring.** Chegaralarni kod ichida aniqlang va ularni CI dagi lint qoidasi bilan majburlang. Bu bosqichning butun mohiyati shu: **chegarani arzon joyda sinab ko'rish**. Noto'g'ri chegarani bu yerda tuzatish bir kun, tarmoq ortida tuzatish esa bir chorak vaqt oladi.", "en": "**Build modules inside the monolith first.** Define the boundaries in code and enforce them with a lint rule in CI. The whole point of this step is to **test the boundary where it is cheap**. Fixing a wrong boundary here takes a day; fixing it across a network takes a quarter." },
+          { "uz": "**Ma'lumotni ajrating, kodni emas.** Modulning jadvallarini boshqa modullar o'qishini to'xtating va ularni interfeys orqali o'tkazing. Bu odatda eng uzun bosqich va aynan shu yerda migratsiyalar to'xtab qoladi — shuning uchun uni **birinchi** qiling, oxirgi emas.", "en": "**Separate the data, not the code.** Stop other modules from reading this module's tables and route them through the interface instead. This is usually the longest step and the one where migrations stall — so do it **first**, not last." },
+          { "uz": "**Faqat bitta modulni ajrating va to'liq yashang.** Birinchi xizmat — o'rganish uchun. Uning quvuri, monitoringi, alertlari, navbatchiligi va lokal ishga tushirilishini to'liq qiling. Agar bu og'riqli bo'lsa, qolgan o'n bittasi ham xuddi shunday og'riqli bo'ladi — va bu qimmatli ma'lumot.", "en": "**Extract exactly one module and live with it.** The first service is for learning. Finish its pipeline, monitoring, alerts, on-call and local startup properly. If that hurts, the other eleven will hurt identically — and that is valuable information." },
+          { "uz": "**Strangler Fig: trafikni bosqichma-bosqich o'tkazing.** Eski yo'lni o'chirmang; yangi xizmatga avval 1%, keyin 10%, keyin 100% trafik yuboring, va eski kodni faqat yangi yo'l bir necha hafta barqaror ishlagandan keyin o'chiring. Har bir bosqichda orqaga qaytarish — bitta konfiguratsiya o'zgarishi.", "en": "**Strangler Fig: move traffic gradually.** Do not delete the old path; send 1% of traffic to the new service, then 10%, then 100%, and remove the old code only after the new path has been stable for weeks. At every stage, rolling back is one configuration change." },
+          { "uz": "**Har bir ajratishdan keyin to'xtang va so'rang: bu narsa arzidimi?** Migratsiyaning maqsadi \"hamma narsani mikroservisga aylantirish\" emas. Ko'p tizimlar uchun to'g'ri yakuniy holat — **uch-to'rtta ajratilgan xizmat va katta modulli monolit**, o'n ikkita xizmat emas.", "en": "**After each extraction, stop and ask whether it was worth it.** The goal of a migration is not \"turn everything into microservices\". For many systems the right end state is **three or four extracted services alongside a large modular monolith**, not twelve services." }
+        ] },
+        { "type": "callout", "variant": "note", "title": { "uz": "Chegara qaytarilmaydi", "en": "A boundary is hard to take back" }, "text": {
+          "uz": "Bu darsning yakuniy fikri: modul chegarasini o'zgartirish arzon, xizmat chegarasini o'zgartirish esa qimmat. Ikkita xizmatni qayta birlashtirish yoki bittasini boshqacha bo'lish — bu ma'lumotlarni ko'chirish, API larni versiyalash va jamoalarni qayta tashkil qilish demak. Shuning uchun amaliy qoida shunday yangraydi: **monolitdan boshlang, chegaralarni modul sifatida qat'iy tuting, va faqat ajratish testidan o'tgan modulni chiqaring.** Bu sekin ko'rinadi, lekin amalda bu eng tez yo'l, chunki u noto'g'ri qarorni arzon joyda tuzatish imkonini beradi.",
+          "en": "The closing thought: changing a module boundary is cheap, changing a service boundary is expensive. Merging two services back together, or re-cutting one, means migrating data, versioning APIs and reorganising teams. So the practical rule reads: **start with a monolith, keep the boundaries strict as modules, and extract only a module that passes the extraction test.** It looks slow, and in practice it is the fastest route, because it lets you correct a wrong decision where correcting it is cheap."
         }}
       ],
       "keyTerms": [
@@ -3850,6 +4686,64 @@
           "explanation": {
             "uz": "API Gateway barcha tashqi so'rovlarni qabul qiladi, ularni to'g'ri mikroservisga yo'naltiradi va autentifikatsiya, rate limiting kabi umumiy vazifalarni markazlashtiradi.",
             "en": "An API Gateway accepts all external requests, routes them to the right microservice, and centralizes concerns like authentication and rate limiting."
+          }
+        },
+        {
+          "q": {
+            "uz": "Bitta so'rov 8 ta xizmatga tegadi va har biri 99.95% mavjudlikka ega. Bu so'rovning umumiy mavjudligi qancha?",
+            "en": "One request touches 8 services, each with 99.95% availability. What is the request's overall availability?"
+          },
+          "options": [
+            {
+              "uz": "Baribir 99.95% — xizmatlar bir-biriga ta'sir qilmaydi",
+              "en": "Still 99.95% — the services do not affect one another"
+            },
+            {
+              "uz": "Taxminan 99.6%, ya'ni yiliga ~35 soat ishlamaslik (4.4 soat o'rniga)",
+              "en": "About 99.6%, i.e. ~35 hours of downtime a year instead of 4.4"
+            },
+            {
+              "uz": "99.99% dan yuqori — ko'proq xizmat ko'proq zaxira degani",
+              "en": "Above 99.99% — more services means more redundancy"
+            },
+            {
+              "uz": "Buni hisoblab bo'lmaydi",
+              "en": "It cannot be computed"
+            }
+          ],
+          "correct": 1,
+          "explanation": {
+            "uz": "Ketma-ket, majburiy bog'liqliklar mavjudliklari **ko'paytiriladi**: `0.9995^8 = 0.9960`, ya'ni ~99.6%. Bu yiliga taxminan 35 soat, bitta 99.95% li tizimdagi ~4.4 soatga qarshi. Har bir qo'shilgan **majburiy** bog'liqlik tizimni yomonlashtiradi — bu fikr emas, arifmetika. Ajratish mavjudlikni faqat timeout, circuit breaker va bulkhead bilan bog'liqlik majburiy bo'lmay qolgandagina yaxshilaydi.",
+            "en": "Sequential, required dependencies **multiply**: `0.9995^8 = 0.9960`, about 99.6%. That is roughly 35 hours a year against ~4.4 hours for a single 99.95% system. Every added **required** dependency makes the system worse — this is arithmetic, not opinion. Splitting improves availability only when timeouts, circuit breakers and bulkheads make a dependency optional."
+          }
+        },
+        {
+          "q": {
+            "uz": "Tizim 6 ta mikroservisga bo'lingan, lekin ularning hammasi bitta umumiy ma'lumotlar bazasidagi jadvallarni to'g'ridan-to'g'ri o'qiydi va yozadi. Buning asosiy oqibati nima?",
+            "en": "A system is split into 6 microservices, but all of them read and write the same shared database tables directly. What is the main consequence?"
+          },
+          "options": [
+            {
+              "uz": "Umumiy baza tufayli tizim tezroq ishlaydi va hech qanday muammo yo'q",
+              "en": "The shared database makes it faster and causes no problems"
+            },
+            {
+              "uz": "Sxemaning har bir o'zgarishi bir nechta jamoani va muvofiqlashtirilgan deployni talab qiladi — bu taqsimlangan monolit",
+              "en": "Every schema change requires several teams and a coordinated deploy — this is a distributed monolith"
+            },
+            {
+              "uz": "Xizmatlar avtomatik ravishda kuchli izchillikka ega bo'ladi va saga kerak emas",
+              "en": "The services automatically gain strong consistency and need no sagas"
+            },
+            {
+              "uz": "Mavjudlik oshadi, chunki baza bitta nuqtada",
+              "en": "Availability increases, because the database is in one place"
+            }
+          ],
+          "correct": 1,
+          "explanation": {
+            "uz": "Umumiy sxema — eng qattiq bog'liqlik turi. Ustun nomini o'zgartirish uchun barcha repozitoriylardagi so'rovlarni topish, jamoalar bilan kelishish, ikki tomonlama yozish va xizmatlarni belgilangan tartibda deploy qilish kerak bo'ladi — ya'ni mustaqil deploy yo'qoladi. Natijada siz mikroservislarning barcha narxini to'laysiz, foydasini esa olmaysiz. Qoida: **bitta jadvalga bitta yozuvchi**; boshqalar ma'lumotni API, hodisa yoki hujjatlashtirilgan `view` orqali o'qiydi.",
+            "en": "A shared schema is the tightest coupling there is. Renaming a column means finding every query across every repository, agreeing with the other teams, dual-writing and deploying the services in a fixed order — so independent deployment is gone. You pay the whole cost of microservices and get none of the benefit. The rule is **one writer per table**; everyone else reads through an API, an event stream or a documented `view`."
           }
         }
       ]
@@ -4193,8 +5087,8 @@
         }},
         { "type": "h3", "text": { "uz": "Yagona nosozlik nuqtalarini tizimli topish", "en": "Finding single points of failure systematically" } },
         { "type": "p", "text": {
-          "uz": "**Yagona nosozlik nuqtasi (single point of failure, SPOF)** — yiqilganda butun tizimni to'xtatadigan komponent. Ularni topish uchun did yoki tajriba kerak emas; buning uchun **tizimli usul** bor: so'rovning yo'lidagi har bir komponentni bittalab yozib chiqing va har biri uchun bitta savolga javob bering — *`bu hozir yiqilsa, foydalanuvchi nimani ko'radi?`* Agar javob `hech narsa ishlamaydi` bo'lsa, siz SPOF topdingiz.",
-          "en": "A **single point of failure (SPOF)** is a component whose failure stops the whole system. Finding them needs neither taste nor experience; there is a **systematic method**: list every component on the request path, one at a time, and answer one question for each — *`if this died right now, what would the user see?`* If the answer is `nothing works`, you have found a SPOF."
+          "uz": "**Yagona nosozlik nuqtasi (single point of failure, SPOF)** — yiqilganda butun tizimni to'xtatadigan komponent. Ularni topish uchun did yoki tajriba kerak emas; buning uchun **tizimli usul** bor: so'rovning yo'lidagi har bir komponentni bittalab yozib chiqing va har biri uchun bitta savolga javob bering — *bu hozir yiqilsa, foydalanuvchi nimani ko'radi?* Agar javob `hech narsa ishlamaydi` bo'lsa, siz SPOF topdingiz.",
+          "en": "A **single point of failure (SPOF)** is a component whose failure stops the whole system. Finding them needs neither taste nor experience; there is a **systematic method**: list every component on the request path, one at a time, and answer one question for each — *if this died right now, what would the user see?* If the answer is `nothing works`, you have found a SPOF."
         }},
         { "type": "p", "text": {
           "uz": "Amalda ro'yxat ko'pchilik kutganidan uzunroq chiqadi, chunki eng ko'p uchraydigan SPOF lar sxemada umuman chizilmaydi. Quyidagilar — deyarli har bir tizimda bor, lekin arxitektura diagrammasida ko'rinmaydigan nuqtalar: **DNS** (muddati o'tgan yozuv yoki noto'g'ri o'zgartirish hamma narsani to'xtatadi), **TLS sertifikati** (muddati tugaydi va odatda hamma joyda bir vaqtda), **konfiguratsiya xizmati** (u yiqilsa, yangi jarayonlar ishga tushmaydi), **deploy quvuri** (u ishlamasa, siz tuzata olmaysiz — bu MTTR uchun halokatli), **sirlar do'koni**, **NAT gateway yoki bitta chiqish IP**, va **bitta ma'lumotlar bazasi leaderi**. Ko'pincha eng yomon SPOF — **odam**: faqat bitta kishi biladigan qo'lda bajariladigan qadam.",

@@ -2834,8 +2834,8 @@
               "en": "**`@dataclass` with `field(default_factory=...)`.** Writing a mutable default (`[]`, `{}`) is a classic bug: it is shared by every instance. `default_factory` creates a fresh object per instance."
             },
             {
-              "uz": "**Majburiy nomlangan argumentlar (`*`).** `def __init__(self, user, *, channel=\"email\", retries=0)` — chaqiruv joyida tartibni chalkashtirish imkonsiz bo'ladi va teleskopik muammoning yarmi yo'qoladi.",
-              "en": "**Keyword-only arguments (`*`).** `def __init__(self, user, *, channel=\"email\", retries=0)` makes argument-order mistakes impossible at the call site and removes half of the telescoping problem."
+              "uz": "**Majburiy nomlangan argumentlar** (`*`). `def __init__(self, user, *, channel=\"email\", retries=0)` — chaqiruv joyida tartibni chalkashtirish imkonsiz bo'ladi va teleskopik muammoning yarmi yo'qoladi.",
+              "en": "**Keyword-only arguments** (`*`). `def __init__(self, user, *, channel=\"email\", retries=0)` makes argument-order mistakes impossible at the call site and removes half of the telescoping problem."
             },
             {
               "uz": "**`functools.partial`.** \"Ba'zi argumentlari oldindan to'ldirilgan fabrika\" kerak bo'lganda klass yozish shart emas: `make_pg = partial(Connection, driver=\"postgres\", timeout=5)`.",

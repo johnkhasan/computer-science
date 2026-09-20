@@ -768,8 +768,8 @@
           { "uz": ["\"P = NP bo'lsa, hamma narsa bir zumda hisoblanadi\"", "Polinomial ≠ tez. n¹⁰⁰ ham polinomial, lekin amalda foydasiz", "P = NP nazariy jihatdan inqilobiy bo'lardi, amaliy foydasi esa topilgan algoritmning darajasiga bog'liq"], "en": ["\"If P = NP everything becomes instant\"", "Polynomial ≠ fast. n¹⁰⁰ is polynomial yet useless in practice", "P = NP would be revolutionary in theory; the practical payoff would depend on the degree of the algorithm found"] }
         ]},
         { "type": "callout", "variant": "warning", "title": { "uz": "Bir jumlada eslab qoling", "en": "Remember it in one sentence" }, "text": {
-          "uz": "**P — tez *yechiladigan*; NP — tez *tekshiriladigan*.** P ⊆ NP isbotlangan (yechuvchi algoritmning o'zi sertifikatni e'tiborsiz qoldiradigan verifikator bo'la oladi), teskari tomon esa ochiq. Va ikkala sinf ham **hal qilinadigan** masalalardan iborat — NP-to'liq masala qancha qiyin bo'lmasin, uning javobi baribir hisoblanadi, faqat sekin. To'xtash muammosi esa butunlay boshqa hududda: u umuman NP da emas.",
-          "en": "**P is what can be *solved* fast; NP is what can be *checked* fast.** P ⊆ NP is proved (the solving algorithm itself becomes a verifier that ignores the certificate), while the converse is open. And both classes consist of **decidable** problems — however hard an NP-complete problem is, its answer is still computable, merely slowly. The halting problem lies in an entirely different region: it is not in NP at all."
+          "uz": "**P — tez yechiladigan; NP — tez tekshiriladigan.** P ⊆ NP isbotlangan (yechuvchi algoritmning o'zi sertifikatni e'tiborsiz qoldiradigan verifikator bo'la oladi), teskari tomon esa ochiq. Va ikkala sinf ham **hal qilinadigan** masalalardan iborat — NP-to'liq masala qancha qiyin bo'lmasin, uning javobi baribir hisoblanadi, faqat sekin. To'xtash muammosi esa butunlay boshqa hududda: u umuman NP da emas.",
+          "en": "**P is what can be solved fast; NP is what can be checked fast.** P ⊆ NP is proved (the solving algorithm itself becomes a verifier that ignores the certificate), while the converse is open. And both classes consist of **decidable** problems — however hard an NP-complete problem is, its answer is still computable, merely slowly. The halting problem lies in an entirely different region: it is not in NP at all."
         }}
       ],
       "keyTerms": [
@@ -2101,8 +2101,8 @@
         "en": "Amortized Analysis"
       },
       "summary": {
-        "uz": "Bitta amalning eng yomon holatiga emas, balki uzun ketma-ketlikning o'rtacha xarajatiga qaraydigan amortizatsion tahlilni, uning uchta usulini (yig'indi, hisob-kitob, potensial) va dinamik massiv hamda ikkilik hisoblagich misollarini o'rganamiz.",
-        "en": "We study amortized analysis — which looks at the average cost over a long sequence of operations rather than any single operation's worst case — its three techniques (aggregate, accounting, potential), and worked examples using a dynamic array and a binary counter."
+        "uz": "Amortizatsion tahlilni — uni eng yomon va o'rtacha holatdan aniq ajratib — hamda uning uchta usulini (yig'indi, hisob-kitob, potensial) bir xil misolda qo'llab, ularning bir xil javob berishini ko'ramiz; dinamik massivni to'liq ishlab chiqamiz, o'sish nega ko'paytiruvchi bo'lishi kerakligini sonlar bilan ko'rsatamiz, ikkilik hisoblagich va ikkita stekli navbatni tahlil qilamiz.",
+        "en": "We study amortized analysis — sharply separated from worst-case and average-case analysis — and apply its three techniques (aggregate, accounting, potential) to the same example so they visibly agree; we work the dynamic array through in full, show with numbers why growth must be multiplicative, and analyse a binary counter and a two-stack queue."
       },
       "blocks": [
         {
@@ -2124,6 +2124,30 @@
             "en": "These two are frequently confused. **Average-case** analysis is probabilistic: it assumes inputs are random according to some distribution. **Amortized analysis** involves no probability at all — it's a guaranteed result that holds even for the **worst-case sequence** of operations; it simply looks at the whole sequence rather than any one operation."
           }
         },
+        { "type": "h3", "text": { "uz": "Uch xil kafolat: eng yomon, o'rtacha va amortizatsion", "en": "Three different guarantees: worst case, average case, amortized" } },
+        { "type": "p", "text": {
+          "uz": "Bu uchta atama bir-biriga o'xshash eshitiladi, lekin ular **turli xil kafolat** beradi, va farqni aniq tutmaslik ko'p xatoga olib keladi. Farqni ikkita savol ajratadi: kafolat **nima haqida** (bitta amal haqidami yoki ketma-ketlik haqida) va u **nimaga tayanadi** (hech narsagami yoki kirish taqsimoti haqidagi farazgami).",
+          "en": "The three terms sound alike but they promise **different kinds of guarantee**, and blurring them causes real mistakes. Two questions separate them: what the guarantee is **about** (one operation or a sequence), and what it **rests on** (nothing at all, or an assumption about the input distribution)."
+        }},
+        { "type": "table", "headers": {
+          "uz": ["Kafolat turi", "Nima haqida", "Nimaga tayanadi", "Dinamik massiv uchun natija"],
+          "en": ["Kind of guarantee", "What it is about", "What it rests on", "Result for a dynamic array"]
+        }, "rows": [
+          { "uz": ["Eng yomon holat (worst case)", "Har qanday **bitta** amal", "Hech narsaga — bu qat'iy yuqori chegara", "`push` uchun O(n): ko'chirish amali haqiqatan n ta elementni nusxalaydi"],
+            "en": ["Worst case", "Any **single** operation", "Nothing at all — it is a hard upper bound", "O(n) for `push`: a resize really does copy n elements"] },
+          { "uz": ["O'rtacha holat (average case)", "Bitta amal, tasodifiy kirish ustida", "Kirishlar taqsimoti haqidagi **farazga**; faraz noto'g'ri bo'lsa, kafolat yo'qoladi", "Bu yerda ma'nosiz: `push` da tasodifiylik yo'q, ketma-ketlikni biz tanlaymiz"],
+            "en": ["Average case", "A single operation over random input", "An **assumption** about the input distribution; if the assumption is wrong, the guarantee vanishes", "Meaningless here: there is no randomness in `push`, and we choose the sequence"] },
+          { "uz": ["Amortizatsion (amortized)", "n ta amaldan iborat **butun ketma-ketlik**", "Hech narsaga — bu ham eng yomon holat kafolati, faqat ketma-ketlik darajasida", "n ta `push` uchun umumiy O(n), ya'ni bitta amalga O(1)"],
+            "en": ["Amortized", "An **entire sequence** of n operations", "Nothing at all — it too is a worst-case guarantee, just at the level of a sequence", "Total O(n) for n `push`es, i.e. O(1) per operation"] }
+        ]},
+        { "type": "p", "text": {
+          "uz": "Jadvalning uchinchi ustuni eng muhimi. Amortizatsion tahlil — bu \"odatda tez bo'ladi degan umid\" emas; bu **matematik kafolat**: raqibingiz eng yomon ketma-ketlikni ataylab tanlasa ham, n ta amalning umumiy xarajati baribir chegarada qoladi. Aynan shu sababli \"amortizatsion O(1)\" iborasi \"o'rtacha holatda O(1)\" iborasidan kuchliroq.",
+          "en": "The third column is the one that matters. Amortized analysis is not \"a hope that it will usually be fast\"; it is a **mathematical guarantee**: even if an adversary deliberately picks the worst possible sequence, the total cost of n operations still stays within the bound. That is exactly why \"amortized O(1)\" is a stronger statement than \"O(1) on average\"."
+        }},
+        { "type": "callout", "variant": "warning", "title": { "uz": "Amortizatsion O(1) — bitta amal tez degani emas", "en": "Amortized O(1) does not mean every operation is fast" }, "text": {
+          "uz": "Bu — amaliy jihatdan eng muhim ogohlantirish. Amortizatsion kafolat **yig'indi** haqida gapiradi, **taqsimot** haqida emas. Dinamik massivda 1 000 000-chi `push` haqiqatan ham million element nusxalanishini kutadi va o'sha lahzada kechikish cho'qqisi bo'ladi. Oddiy veb-server uchun bu muammo emas; real vaqt tizimi, audio ishlov berish yoki qat'iy p99 kechikish byudjeti bor xizmat uchun esa bu **haqiqiy muammo**. Bunday holatlarda ko'chirishni vaqt bo'ylab yoyadigan tuzilmalar ishlatiladi. Qoida: amortizatsion tahlil **o'tkazuvchanlik (throughput)** haqida to'g'ri gapiradi, **eng yomon kechikish (tail latency)** haqida esa hech narsa demaydi.",
+          "en": "This is the practically important warning. An amortized bound speaks about the **total**, not about the **distribution**. In a dynamic array the millionth `push` really does copy a million elements, and there really is a latency spike at that moment. For an ordinary web server that is fine; for a real-time system, audio processing, or a service with a strict p99 budget it is a **genuine problem**, and such systems use structures that spread the copying over time instead. The rule: an amortized bound is a correct statement about **throughput** and says nothing whatsoever about **tail latency**."
+        }},
         {
           "type": "h3",
           "text": {
@@ -2153,6 +2177,21 @@
           "type": "code",
           "code": "YIG'INDI USULI: dinamik massivga n marta qo'shish\n\nSig'im 1 dan boshlab har safar TO'LGANDA ikki baravar oshadi:\n1 -> 2 -> 4 -> 8 -> 16 -> ... -> ta ~n gacha\n\nKo'chirish (resize) sodir bo'lgan sig'imlar: 1, 2, 4, 8, ..., n\n(taxminan log2(n) marta ko'chirish bo'ladi)\n\nBarcha ko'chirishlarning umumiy xarajati:\n  1 + 2 + 4 + 8 + ... + n  =  2n - 1   (geometrik qator yig'indisi)\n\nBundan tashqari, har bir n ta qo'shish amalining o'zi ham O(1) xarajat\nqiladi, ya'ni yana n birlik.\n\nUMUMIY XARAJAT (n ta qo'shish uchun) = n (oddiy qo'shishlar) + (2n-1) (ko'chirishlar)\n                                     =~ 3n = O(n)\n\nAMORTIZATSION XARAJAT (bitta amal uchun) = O(n) / n = O(1)\n\nXULOSA: garchi AYRIM alohida qo'shish amallari O(n) bo'lsa-da,\nn ta qo'shishning O'RTACHA (amortizatsion) xarajati doim O(1)."
         },
+        { "type": "p", "text": {
+          "uz": "Bu xulosani formulaga ishonmasdan, bevosita kuzatib ham tekshirish mumkin. Quyida sig'imi 1 dan boshlanadigan massivga 17 marta `push` qilamiz va har bir qadamda haqiqiy xarajatni hamda to'plangan yig'indini yozib boramiz (bitta element yozish — 1 birlik, ko'chirishda esa mavjud har bir elementni nusxalash yana 1 birlikdan).",
+          "en": "That conclusion can be checked by direct observation rather than trust in a formula. Below we `push` 17 times into an array whose capacity starts at 1, recording the actual cost and the running total at each step (writing one element costs 1 unit; on a resize, copying each existing element costs 1 unit more)."
+        }},
+        { "type": "code", "lang": "text", "code": "17 ta push, qadamma-qadam  /  17 pushes, step by step\n\n  push #   resize?   actual cost   running total   new capacity\n     1       yes        1 + 0 = 1         1              1\n     2       yes        1 + 1 = 2         3              2\n     3       yes        1 + 2 = 3         6              4\n     4        -              1            7              4\n     5       yes        1 + 4 = 5        12              8\n     6        -              1           13              8\n     7        -              1           14              8\n     8        -              1           15              8\n     9       yes        1 + 8 = 9        24             16\n    10..16    -         1 each          31             16\n    17       yes       1 + 16 = 17      48             32\n\n  total actual cost for 17 pushes = 48\n  average per push                = 48 / 17 = 2.82  (and 2.82 < 3)\n\nWhere does the 3 come from? Split the 48 into two parts:\n\n  the writes                 17 x 1                    = 17\n  the copies  1 + 2 + 4 + 8 + 16                       = 31\n\n  The copy series is geometric with ratio 2. For a final capacity\n  of 2^k it sums to\n\n      1 + 2 + 4 + ... + 2^(k-1)  =  2^k - 1  <  2^k\n\n  and since 2^k < 2n (the capacity never exceeds twice n),\n\n      total copies < 2n,  total cost < n + 2n = 3n\n\n  amortized cost per push  <  3n / n  =  3  =  O(1)\n\nThe whole trick in one sentence: doubling makes the copies of ALL\nearlier resizes together cost less than the LAST resize alone, so\nthe geometric series collapses to a constant multiple of n." },
+        { "type": "h4", "text": { "uz": "Nega o'sish ko'paytiruvchi bo'lishi shart", "en": "Why growth must be multiplicative" } },
+        { "type": "p", "text": {
+          "uz": "Yuqoridagi isbotda geometrik qator **yaqinlashgani** hal qiluvchi rol o'ynadi — va u faqat sig'im **ko'paytirilganda** (masalan, ×2 yoki ×1.5) geometrik bo'ladi. Ko'pchilik boshlovchining tabiiy taxmini — \"har safar 4 ta joy qo'shamiz, xotira behuda ketmasin\" — bu tuzilmani butunlay buzadi, va buzilish darajasi hisoblanadi.",
+          "en": "In the proof above everything hinged on the geometric series **converging** — and the series is geometric only when the capacity is **multiplied** (by 2, or by 1.5). The natural beginner's instinct — \"add four more slots each time, so no memory is wasted\" — destroys the structure entirely, and by a computable amount."
+        }},
+        { "type": "code", "lang": "text", "code": "Doubling versus a fixed increment of 4\n\n[A] capacity x 2 each time\n      copies = 1 + 2 + 4 + ... + (last capacity < n)  <  2n\n      amortized per push < 3          -> O(1)\n\n[B] capacity + 4 each time\n      resizes happen at sizes 4, 8, 12, ..., n\n      number of resizes = n / 4\n      copies = 4 + 8 + 12 + ... + (n - 4)\n             = 4 x (1 + 2 + ... + n/4)\n             ~ n^2 / (2 x 4) = n^2 / 8\n      amortized per push ~ n / 8      -> O(n), NOT constant\n\nMeasured on a simulation of the same loop:\n\n    n            [A] total copies   [B] total copies   B / A\n    1,000              2,023             125,750        62x\n    1,000,000      2,048,575     125,000,750,000     61,018x\n\n  For a million appends, growing by 4 does about 125 BILLION copy\n  operations instead of about 2 million. This is not a constant\n  factor; the gap itself grows with n.\n\nThe growth factor g is a trade-off, not a free choice:\n\n    total copies ~ n x g / (g - 1)        wasted memory <= (g - 1) x n\n\n    g = 2.0   copies ~ 2n   (amortized 3)   up to ~100% spare space\n    g = 1.5   copies ~ 3n   (amortized 4)   up to ~50% spare space\n    g = 1.1   copies ~ 11n  (amortized 12)  up to ~10% spare space\n    g = 1.0   copies ~ n^2 / 2              -> the bound collapses\n\n  Every g > 1 gives O(1) amortized; g = 1 (a fixed increment) does\n  not. Implementations differ precisely along this trade-off: a\n  smaller factor wastes less memory and copies more." },
+        { "type": "callout", "variant": "tip", "title": { "uz": "Qisqarishda ham xuddi shu tuzoq bor", "en": "Shrinking hides the same trap" }, "text": {
+          "uz": "Massiv qisqarganda sig'imni qachon kamaytirish kerak? Tabiiy javob — \"yarmi bo'shaganda yarmiga qisqartiramiz\" — noto'g'ri, chunki u **tebranishga (thrashing)** olib keladi: sig'im chegarasida turib `push`, `pop`, `push`, `pop` qilsangiz, har bir amal ko'chirishni keltirib chiqaradi va amortizatsion kafolat yo'q bo'ladi — n ta amal O(n²) ga aylanadi. To'g'ri yechim — **chegaralarni ajratish (hysteresis)**: sig'imni faqat to'ldirilganlik chorakdan pastga tushganda yarmiga qisqartirish. Shunda har bir ko'chirishdan keyin keyingi ko'chirishgacha kamida sig'imning chorak qismicha amal bajarilishi kerak bo'ladi, va amortizatsion O(1) tiklanadi.",
+          "en": "When should a shrinking array reduce its capacity? The natural answer — \"halve it when it is half empty\" — is wrong, because it causes **thrashing**: sitting exactly on the boundary and doing `push`, `pop`, `push`, `pop` triggers a copy on every single operation, and the amortized guarantee disappears — n operations become O(n²). The fix is **hysteresis**: halve the capacity only when occupancy drops below a quarter. Then at least a quarter of the capacity's worth of operations must happen between one resize and the next, and amortized O(1) is restored."
+        }},
         {
           "type": "h3",
           "text": {
@@ -2171,6 +2210,21 @@
           "type": "code",
           "code": "YIG'INDI USULI: n marta oshirishda umumiy bit-flip soni\n\nBit 0 (eng o'ng bit) HAR safar flip bo'ladi: n marta\nBit 1 HAR IKKINCHI oshirishda flip bo'ladi: n/2 marta\nBit 2 HAR TO'RTINCHI oshirishda flip bo'ladi: n/4 marta\n...\nBit i har 2^i marta oshirishda bir marta flip bo'ladi: n / 2^i marta\n\nUmumiy flip soni = n + n/2 + n/4 + n/8 + ... < n * (1+1/2+1/4+...) = 2n\n\n(geometrik qator 1+1/2+1/4+... = 2 ga yaqinlashadi)\n\nDemak: n marta oshirish uchun UMUMIY xarajat < 2n = O(n)\nAMORTIZATSION xarajat (bitta oshirish uchun) = O(n)/n = O(1)\n\nGarchi AYRIM oshirishlar O(k) bo'lsa-da (butun hisoblagich bitini\no'zgartirsa), o'rtacha (amortizatsion) xarajat doim O(1)."
         },
+        { "type": "p", "text": {
+          "uz": "Ikkilik hisoblagich potensial usuli uchun ham juda chiroyli misol, chunki bu yerda potensial funksiyani **taxmin qilish kerak emas** — u o'z-o'zidan ko'rinib turibdi: `Φ = hisoblagichdagi 1 bitlar soni`. Har bir oshirish k ta 1 bitni 0 ga aylantiradi va bitta 0 bitni 1 ga; ya'ni haqiqiy xarajat `k + 1`, potensial o'zgarishi esa `ΔΦ = 1 − k`. Qo'shsak: `amortizatsion = (k + 1) + (1 − k) = 2` — k butunlay qisqaradi. Ya'ni oshirish amalining amortizatsion narxi, hisoblagich qanday qiymatda bo'lishidan qat'i nazar, **aniq 2 ta bit-flip**.",
+          "en": "The binary counter is an equally elegant example for the potential method, because here the potential function does not have to be **guessed** — it stares at you: `Φ = the number of 1-bits in the counter`. Each increment turns k ones into zeros and one zero into a one, so the actual cost is `k + 1` while the potential changes by `ΔΦ = 1 − k`. Adding them: `amortized = (k + 1) + (1 − k) = 2` — the k cancels completely. The amortized cost of an increment is **exactly 2 bit-flips**, whatever value the counter holds."
+        }},
+        { "type": "code", "lang": "text", "code": "Binary counter, Phi = number of 1-bits, first 16 increments\n\n  i   counter    actual   Phi    amortized\n  1   00000001      1      1         2\n  2   00000010      2      1         2\n  3   00000011      1      2         2\n  4   00000100      3      1         2\n  5   00000101      1      2         2\n  6   00000110      2      2         2\n  7   00000111      1      3         2\n  8   00001000      4      1         2\n  9   00001001      1      2         2\n 10   00001010      2      2         2\n 11   00001011      1      3         2\n 12   00001100      3      2         2\n 13   00001101      1      3         2\n 14   00001110      2      3         2\n 15   00001111      1      4         2\n 16   00010000      5      1         2\n\n  total actual     = 31      (average 31/16 = 1.94)\n  total amortized  = 32      (16 x 2)\n  and 31 <= 32, as the method promises, because Phi(D_16) = 1\n  is >= Phi(D_0) = 0.\n\n  Note the worst single increment here costs 5 flips and the next\n  one costs 1. Amortized analysis does not deny the 5 - it says\n  that a 5 can only occur after enough 1-flips to pay for it." },
+        { "type": "h3", "text": { "uz": "Uchinchi misol: ikkita stekdan yasalgan navbat", "en": "A third example: a queue built from two stacks" } },
+        { "type": "p", "text": {
+          "uz": "Bu misol amortizatsion tahlilning eng yaxshi tomonini ko'rsatadi, chunki unda **turli xil amallar** bor va ularning narxi teng emas. G'oya oddiy: navbatni ikkita stek bilan yasaymiz. `enqueue` elementni `in` stekiga qo'yadi. `dequeue` esa `out` stekidan oladi; agar `out` bo'sh bo'lsa, avval `in` dagi hamma elementni birma-bir `out` ga ko'chiradi (shunda tartib teskarisiga aylanadi va navbat tartibi to'g'ri chiqadi), keyin yuqoridagisini oladi.",
+          "en": "This example shows amortized analysis at its best, because it involves **different operations** with unequal costs. The idea is simple: build a queue from two stacks. `enqueue` pushes onto the `in` stack. `dequeue` pops from the `out` stack; if `out` is empty, it first moves every element from `in` to `out` one at a time (which reverses them, giving the correct queue order) and then pops the top."
+        }},
+        { "type": "code", "lang": "text", "code": "Two-stack queue, with Phi = 2 x |in|\n\n  enqueue(x):  in.push(x)                       actual 1\n  dequeue():   if out is empty:\n                   while in not empty:\n                       out.push(in.pop())       actual 2 per element\n               out.pop()                        actual 1\n\n  op          actual   |in|  |out|   Phi   amortized\n  enqueue 1      1       1     0       2       3\n  enqueue 2      1       2     0       4       3\n  enqueue 3      1       3     0       6       3\n  dequeue        7       0     2       0       1      <- the spike\n  dequeue        1       0     1       0       1\n  enqueue 4      1       1     1       2       3\n  dequeue        1       1     0       2       1\n  dequeue        3       0     0       0       1\n\n  total actual = 16,  total amortized = 16.  They coincide because\n  Phi ends where it started (both 0).\n\nWhy amortized dequeue is 1, algebraically:\n    out non-empty:  actual 1,  dPhi = 0        -> 1\n    out empty, |in| = m:\n        actual = 2m (the moves) + 1 (the pop)  = 2m + 1\n        dPhi   = 0 - 2m                        = -2m\n        amortized = (2m + 1) - 2m              = 1\n  The m cancels, exactly as c did for the dynamic array and k did\n  for the counter. That cancellation IS the method.\n\nThe accounting view of the same thing: each element is touched\nexactly four times in its whole life - push onto in, pop from in,\npush onto out, pop from out. Charge 3 to the enqueue (covering the\nfirst three) and 1 to the dequeue (the last one). Nothing is ever\ntouched a fifth time, so no element can run out of credit." },
+        { "type": "callout", "variant": "note", "title": { "uz": "Bu kafolat qachon buziladi", "en": "When this guarantee breaks" }, "text": {
+          "uz": "Ikkita stekli navbatda amortizatsion O(1) kafolati bitta yashirin farazga tayanadi: tuzilmaning **faqat bitta nusxasi** bor va u chiziqli ishlatiladi. Agar siz navbat holatini saqlab qo'yib (persistent/funksional tuzilmalardagidek), **bir xil qimmat holatdan bir necha marta** `dequeue` qilsangiz, har safar `in` dagi m ta elementni qaytadan ko'chirish kerak bo'ladi va amortizatsion kafolat yo'qoladi — n ta amal O(n·m) ga aylanadi. Shuning uchun persistent tuzilmalarda amortizatsion natijalarni ishlatishdan oldin ehtiyot bo'lish kerak; bu haqda `data-structures-19-persistent` darsida gap boradi.",
+          "en": "The amortized O(1) bound for the two-stack queue rests on one hidden assumption: there is **only one copy** of the structure and it is used linearly. If you save a queue state (as in persistent or functional structures) and then `dequeue` **several times from the same expensive state**, each of those calls has to move the same m elements again, and the amortized guarantee is lost — n operations become O(n·m). So amortized results need care before being carried into persistent structures; `data-structures-19-persistent` discusses this."
+        }},
         {
           "type": "h3",
           "text": {
@@ -2185,6 +2239,7 @@
             "en": "The aggregate method only gives a **total** cost, but sometimes it's more useful to assign a separate \"amortized price\" to each type of operation. In the **accounting method**, each operation type is charged an artificial \"amortized price\" (possibly more than its real cost); the overage is banked as **credit** and later spent to \"pay for\" expensive operations. For the dynamic array: charge 3 units per push — 1 unit for writing the element itself, and 2 units banked as credit. When the array fills up and must resize, the banked credits exactly cover the cost of copying all the old elements (since every element added since the last doubling has banked 2 units, which is enough to pay for its own copy)."
           }
         },
+        { "type": "code", "lang": "text", "code": "Tangalar bilan hisob  /  The coin argument, made concrete\n\nRule: charge every push 3 coins.\n    1 coin  pays for writing this element right now\n    2 coins are placed ON THIS ELEMENT as credit\n\nWhy exactly 2, and not 1 or 3? Because after a resize to capacity\nc, the array holds c/2 elements and has c/2 free slots. Before the\nnext resize, exactly c/2 new elements arrive. When that resize\ncomes it must copy all c elements. So:\n\n    c/2 new elements x 2 credits each = c credits\n    cost of the copy                  = c\n    -> the credits cover it EXACTLY, with none left over\n\nTraced from capacity 4 (after a resize, holding 2 elements):\n\n  op        pays  spends  credit on   bank after   note\n            in            this elem\n  push #3    3       1        2            2\n  push #4    3       1        2            4        array now full\n  push #5    3     1 + 4      2            2        resize to 8:\n                                                    4 copies paid\n                                                    from the bank\n                                                    (4 - 4 = 0),\n                                                    then 2 new credits\n  push #6    3       1        2            4\n  push #7    3       1        2            6\n  push #8    3       1        2            8        array full again\n  push #9    3     1 + 8      2            2        resize to 16:\n                                                    8 copies paid\n                                                    from the bank\n\nThe bank balance never goes negative - that is the whole proof\nobligation of the accounting method. If it could go negative, the\nassigned charge would be too small and the bound would be false.\n\nWhat happens if we charge only 2 coins per push?\n  push #3  pays 2, spends 1, banks 1 -> bank 1\n  push #4  pays 2, spends 1, banks 1 -> bank 2\n  push #5  needs 4 for the copy, bank holds 2 -> NEGATIVE\n  The charge of 2 is not enough; 3 is. (A tighter bookkeeping that\n  does not count the write separately can reach 2; the point is\n  that the constant must be JUSTIFIED, not guessed.)" },
         {
           "type": "h3",
           "text": {
@@ -2199,6 +2254,11 @@
             "en": "The **potential method** is the most formal and general technique. Each state of the data structure is assigned a number — the **potential function Φ** (think of it as \"stored energy\" in the structure). The **amortized cost** of operation i is defined as: amortized_cost(i) = actual_cost(i) + Φ(i) − Φ(i−1). For the dynamic array, define Φ = 2×(number of elements) − (capacity): an ordinary push raises Φ by 2 (actual cost 1 + ΔΦ = 2 → a constant amortized cost of roughly 3), while a resize's large actual cost (O(n)) is exactly offset by a large negative ΔΦ. The result: every operation's amortized cost works out to a constant — confirming, on solid mathematical footing, what the aggregate and accounting methods already found."
           }
         },
+        { "type": "code", "lang": "text", "code": "Phi tekshirib ko'rilgan  /  The potential function, checked\n\n  Phi(D) = 2 x size - capacity\n  amortized(i) = actual(i) + Phi(i) - Phi(i-1)\n\nThe same 17 pushes, capacity starting at 1:\n\n  push   actual   size   cap    Phi    dPhi    amortized\n    -       -       0     1     -1       -          -\n    1       1       1     1      1      +2          3\n    2       2       2     2      2      +1          3\n    3       3       3     4      2       0          3\n    4       1       4     4      4      +2          3\n    5       5       5     8      2      -2          3\n    6       1       6     8      4      +2          3\n    7       1       7     8      6      +2          3\n    8       1       8     8      8      +2          3\n    9       9       9    16      2      -6          3\n   10..16   1 each      ...      ...    +2 each     3 each\n   17      17      17    32      2     -14          3\n\n  Every single row comes out to exactly 3. That is not a\n  coincidence: on a plain push, actual = 1 and dPhi = +2; on a\n  resize from capacity c, actual = 1 + c and\n      dPhi = (2(c+1) - 2c) - (2c - c) = 2 - c,\n  so amortized = (1 + c) + (2 - c) = 3, with c cancelling.\n  The potential was designed so that c cancels.\n\nThe obligation to check (and the step people skip):\n\n  the bound  sum(actual) <= sum(amortized)  holds only if\n      Phi(D_n) >= Phi(D_0)\n  Here Phi(D_0) = -1 and Phi is at least 1 in every later state,\n  so the condition holds and\n      total actual cost <= 3n.\n  For n = 17 that reads 48 <= 51. Correct, and consistent with the\n  aggregate method's 48 and the accounting method's charge of 3.\n\nThree methods, one example, one answer:\n    aggregate    48 / 17 = 2.82  <= 3\n    accounting   3 coins per push, bank never negative\n    potential    exactly 3 per operation, algebraically\n  They do not merely agree by luck - they are three ways of\n  rearranging the same sum." },
+        { "type": "p", "text": {
+          "uz": "Uchala usul bir xil javobni berdi, chunki ular bir xil yig'indini uch xil tartibda hisoblaydi. **Yig'indi usuli** qimmat amallarni bir joyga yig'ib, keyin n ga bo'ladi. **Hisob-kitob usuli** o'sha qimmat amallarning narxini oldindan, kelajakdagi arzon amallarga taqsimlab qo'yadi. **Potensial usuli** esa xuddi shu taqsimotni holatning funksiyasi sifatida yozadi, ya'ni \"bankdagi pul\" o'rniga \"tuzilmada saqlangan energiya\" deydi. Amalda tanlov qulaylik masalasi: bir xil amallar bo'lsa yig'indi usuli eng tez, turli amallar bo'lsa hisob-kitob usuli aniqroq, murakkab tuzilmalarda (masalan, splay daraxti yoki Fibonacci uyumi) esa faqat potensial usuli amaliy bo'lib qoladi.",
+          "en": "All three give the same answer because they compute the same sum in three different orders. The **aggregate method** piles the expensive operations together and then divides by n. The **accounting method** pre-distributes the cost of those expensive operations across the cheap ones that will come later. The **potential method** writes that same distribution as a function of the state, saying \"energy stored in the structure\" instead of \"money in the bank\". In practice the choice is one of convenience: with uniform operations the aggregate method is fastest, with mixed operation types the accounting method is sharper, and for intricate structures such as splay trees or Fibonacci heaps only the potential method stays workable."
+        }},
         {
           "type": "table",
           "headers": {
@@ -2220,6 +2280,38 @@
             }
           ]
         },
+        { "type": "h3", "text": { "uz": "Amalda: bu kafolat qayerda ishlaydi", "en": "In practice: where this guarantee is doing the work" } },
+        { "type": "p", "text": {
+          "uz": "Amortizatsion tahlil akademik mashq emas — u siz har kuni ishlatadigan tuzilmalarning e'lon qilingan murakkabligini **aynan asoslaydigan** narsa. Quyidagi jadvalda eng ko'p uchraydiganlari keltirilgan, va unda ataylab ikkita ustun bor: amortizatsion chegara va **bitta amalning eng yomon narxi**, chunki ikkinchisini unutish amaliyotdagi eng qimmat xato.",
+          "en": "Amortized analysis is not an academic exercise — it is precisely what **justifies** the advertised complexity of structures you use daily. The table lists the most common ones, and it deliberately carries two columns: the amortized bound and the **worst cost of a single operation**, because forgetting the second is the most expensive mistake in practice."
+        }},
+        { "type": "table", "headers": {
+          "uz": ["Tuzilma", "Amal", "Amortizatsion", "Bitta amalning eng yomoni", "Batafsil"],
+          "en": ["Structure", "Operation", "Amortized", "Worst single operation", "Covered in"]
+        }, "rows": [
+          { "uz": ["Dinamik massiv (`vector`, Python `list`)", "`append` / `push_back`", "O(1)", "O(n) — ko'chirish paytida", "`data-structures-12-dynamic-arrays`"],
+            "en": ["Dynamic array (`vector`, Python `list`)", "`append` / `push_back`", "O(1)", "O(n) — during a resize", "`data-structures-12-dynamic-arrays`"] },
+          { "uz": ["Hash jadval (kengayadigan)", "`insert`", "O(1) amortizatsion **va** kutilayotgan", "O(n) — rehash paytida", "`data-structures-04-hash-tables`, `data-structures-13-open-addressing`"],
+            "en": ["Hash table (with resizing)", "`insert`", "O(1) amortized **and** expected", "O(n) — during a rehash", "`data-structures-04-hash-tables`, `data-structures-13-open-addressing`"] },
+          { "uz": ["Union-Find (path compression + rank)", "`find` / `union`", "O(α(n)) — amalda 4 dan kichik", "O(log n)", "`data-structures-11-disjoint-set`, `algorithms-12-mst-union-find`"],
+            "en": ["Union-Find (path compression + rank)", "`find` / `union`", "O(α(n)) — below 4 in practice", "O(log n)", "`data-structures-11-disjoint-set`, `algorithms-12-mst-union-find`"] },
+          { "uz": ["Splay daraxti", "Qidirish / kiritish", "O(log n)", "O(n) — cho'zilgan daraxtda", "`data-structures-08-balanced-trees`"],
+            "en": ["Splay tree", "Search / insert", "O(log n)", "O(n) — on a stretched-out tree", "`data-structures-08-balanced-trees`"] },
+          { "uz": ["Fibonacci uyumi", "`decrease-key`", "O(1)", "O(n) — kechiktirilgan birlashtirish bajarilganda", "`data-structures-07-heaps`"],
+            "en": ["Fibonacci heap", "`decrease-key`", "O(1)", "O(n) — when the deferred consolidation runs", "`data-structures-07-heaps`"] },
+          { "uz": ["Ikkita stekli navbat", "`dequeue`", "O(1)", "O(m) — ko'chirish paytida", "`data-structures-03-stacks-queues`"],
+            "en": ["Two-stack queue", "`dequeue`", "O(1)", "O(m) — during the transfer", "`data-structures-03-stacks-queues`"] }
+        ]},
+        { "type": "p", "text": {
+          "uz": "Jadvaldagi ikkinchi qator alohida diqqatga loyiq, chunki u **ikkita turli xil kafolatni birlashtiradi**. Hash jadvalga kiritish O(1) bo'lishi uchun ikkita narsa kerak: xesh funksiya elementlarni yaxshi taqsimlashi (bu **kutilayotgan**, ya'ni ehtimollikka tayanadigan qism) va kengaytirishlar kamdan-kam bo'lishi (bu **amortizatsion**, ehtimollikka tayanmaydigan qism). Shuning uchun \"hash jadval O(1)\" iborasi aslida qisqartma: to'liq shakli — \"yaxshi xesh taqsimoti sharti ostida, amortizatsion O(1)\". Yomon xesh funksiya birinchi qismni buzadi va hech qanday amortizatsiya yordam bermaydi.",
+          "en": "The second row deserves special attention because it **combines two different kinds of guarantee**. For a hash-table insert to be O(1), two things are needed: the hash function spreading keys well (the **expected** part, which does rest on probability) and resizes being rare (the **amortized** part, which does not). So \"a hash table is O(1)\" is shorthand; the full form is \"amortized O(1), assuming a good hash distribution\". A bad hash function breaks the first part, and no amount of amortization repairs it."
+        }},
+        { "type": "ul", "items": [
+          { "uz": "**Xato 1: amortizatsion chegarani har bir amalga nisbat berish.** \"`append` — O(1)\" degani \"har bir `append` tez\" degani emas. Kechikishga sezgir kodda bu farq real hodisaga aylanadi.", "en": "**Mistake 1: reading the amortized bound as a per-operation bound.** \"`append` is O(1)\" does not mean every `append` is fast. In latency-sensitive code that difference becomes a real incident." },
+          { "uz": "**Xato 2: ketma-ketlik uzunligini unutish.** Amortizatsion kafolat **uzun** ketma-ketlikda ma'noga ega. Agar siz tuzilmani har safar yangidan yaratib, unga atigi bir necha element qo'shsangiz, siz doimo qimmat boshlang'ich amallarni to'laysiz va amortizatsiya ishlamaydi.", "en": "**Mistake 2: ignoring the length of the sequence.** An amortized bound is meaningful over a **long** sequence. If you recreate the structure each time and add only a handful of elements, you keep paying the expensive early operations and the amortization never pays off." },
+          { "uz": "**Xato 3: eng yomon holatni n ga ko'paytirish.** `n` ta `append` ning narxi `n × O(n) = O(n²)` emas, `O(n)`. Bu — amortizatsion tahlilsiz qilinadigan eng keng tarqalgan ortiqcha pessimistik baho, va u ko'pincha keraksiz optimizatsiyaga olib keladi.", "en": "**Mistake 3: multiplying the worst case by n.** The cost of `n` appends is not `n × O(n) = O(n²)` but `O(n)`. This is the most common over-pessimistic estimate made without amortized analysis, and it often leads to unnecessary optimisation." },
+          { "uz": "**Xato 4: qisqarishni hisobga olmaslik.** Yuqorida ko'rganimizdek, noto'g'ri qisqarish qoidasi amortizatsion kafolatni butunlay yo'q qiladi, va bu xato kutilmaganda paydo bo'ladi — chunki u faqat ma'lum bir ishlatish naqshida ko'rinadi.", "en": "**Mistake 4: overlooking shrinking.** As seen above, a wrong shrink rule destroys the amortized guarantee outright, and it surfaces unexpectedly, because it only shows up under a particular usage pattern." }
+        ] },
         {
           "type": "callout",
           "variant": "tip",
@@ -2267,7 +2359,12 @@
             "uz": "To'lganda sig'imini (odatda ikki baravar) oshirib, kengayadigan massiv asosidagi ma'lumotlar tuzilmasi — qo'shish amali O(1) amortizatsion vaqt talab qiladi.",
             "en": "An array-based data structure that grows its capacity (typically doubling) when full — its push operation takes O(1) amortized time."
           }
-        }
+        },
+        { "term": { "uz": "O'sish koeffitsienti (growth factor)", "en": "Growth factor" }, "definition": { "uz": "Sig'im har ko'chirishda necha baravar oshishi. Har qanday g > 1 amortizatsion O(1) beradi (nusxalash ~ n·g/(g−1)); qat'iy qo'shimcha (g = 1) esa chegarani O(n²) ga aylantiradi.", "en": "The factor by which capacity grows at each resize. Any g > 1 yields amortized O(1) (copying is ~ n·g/(g−1)); a fixed increment (g = 1) turns the bound into O(n²)." } },
+        { "term": { "uz": "Kredit va bank balansi", "en": "Credit and the bank balance" }, "definition": { "uz": "Hisob-kitob usulida amalga belgilangan narx bilan haqiqiy xarajat orasidagi farq. Isbot faqat balans hech qachon manfiy bo'lmagandagina to'g'ri.", "en": "In the accounting method, the difference between an operation's assigned charge and its actual cost. The proof is valid only if the balance never goes negative." } },
+        { "term": { "uz": "Potensial usulining sharti", "en": "The potential method's obligation" }, "definition": { "uz": "Amortizatsion yig'indi haqiqiy yig'indini chegaralashi uchun Φ(Dₙ) ≥ Φ(D₀) bo'lishi shart. Bu qadam ko'pincha tashlab ketiladi va isbotni yaroqsiz qiladi.", "en": "For the amortized total to bound the actual total, Φ(Dₙ) ≥ Φ(D₀) must hold. This step is often skipped, which invalidates the proof." } },
+        { "term": { "uz": "Tebranish va gisterezis", "en": "Thrashing and hysteresis" }, "definition": { "uz": "Kengayish va qisqarish chegaralari ustma-ust tushganda har bir amal ko'chirishni keltirib chiqaradi; chegaralarni ajratish (masalan, chorakda qisqartirish) kafolatni tiklaydi.", "en": "When the grow and shrink thresholds coincide, every operation triggers a copy; separating them (shrinking only at a quarter full) restores the guarantee." } },
+        { "term": { "uz": "Amortizatsion kafolat kechikish kafolati emas", "en": "An amortized bound is not a latency bound" }, "definition": { "uz": "Amortizatsion tahlil o'tkazuvchanlik haqida to'g'ri gapiradi, lekin p99 kechikish va real vaqt talablari haqida hech narsa demaydi.", "en": "An amortized bound is a correct statement about throughput but says nothing about p99 latency or real-time requirements." } }
       ],
       "exercises": [
         {
@@ -2400,6 +2497,64 @@
             "uz": "Potensial usulida amortizatsion xarajat haqiqiy xarajat va potensial funksiyaning shu amal davomidagi o'zgarishi (ΔΦ) yig'indisi sifatida aniqlanadi.",
             "en": "In the potential method, amortized cost is defined as the actual cost plus the change in the potential function (ΔΦ) during that operation."
           }
+        },
+        {
+          "q": {
+            "uz": "Dinamik massiv sig'imini ikki baravar oshirish o'rniga har safar 4 ta joy qo'shsa, n ta `append` ning umumiy xarajati qanday bo'ladi?",
+            "en": "If a dynamic array adds four slots at each resize instead of doubling, what is the total cost of n appends?"
+          },
+          "options": [
+            {
+              "uz": "Baribir O(n) — o'sish qoidasi ahamiyatsiz",
+              "en": "Still O(n) — the growth rule does not matter"
+            },
+            {
+              "uz": "O(n log n) — ko'chirishlar soni logarifmik bo'ladi",
+              "en": "O(n log n) — the number of resizes becomes logarithmic"
+            },
+            {
+              "uz": "O(n²) — ko'chirishlar soni n/4 ta bo'lib, nusxalar yig'indisi ~n²/8 ga teng",
+              "en": "O(n²) — there are n/4 resizes and the copies sum to about n²/8"
+            },
+            {
+              "uz": "O(4n) = O(n), chunki har safar aniq 4 ta element ko'chiriladi",
+              "en": "O(4n) = O(n), because exactly four elements are copied each time"
+            }
+          ],
+          "correct": 2,
+          "explanation": {
+            "uz": "Ko'chirish sig'im 4, 8, 12, … bo'lganda sodir bo'ladi, ya'ni `n/4` marta, va har safar **butun** massiv nusxalanadi. Nusxalar yig'indisi `4 + 8 + … + (n−4) = 4·(1+2+…+n/4) ≈ n²/8`. Bu geometrik emas, **arifmetik** qator — u yaqinlashmaydi. Simulyatsiya: n = 1 000 000 uchun ikkilantirish ~2 mln nusxa qiladi, +4 esa ~125 mlrd. Farq konstanta emas, u n bilan o'sadi. Shuning uchun o'sish **ko'paytiruvchi** bo'lishi shart: har qanday `g > 1` yetarli.",
+            "en": "Resizes happen at capacities 4, 8, 12, … — that is `n/4` of them — and each copies the **whole** array. The copies sum to `4 + 8 + … + (n−4) = 4·(1+2+…+n/4) ≈ n²/8`. That is an **arithmetic** series, not a geometric one, so it does not converge. In simulation, for n = 1,000,000 doubling performs about 2 million copies while a fixed increment of 4 performs about 125 billion. The gap is not a constant factor; it grows with n. Growth must therefore be **multiplicative** — any `g > 1` will do."
+          }
+        },
+        {
+          "q": {
+            "uz": "Ikkilik hisoblagich uchun `Φ = 1 bitlar soni` potensiali olinsa, bitta oshirishning amortizatsion xarajati nechaga teng?",
+            "en": "With the potential `Φ = the number of 1-bits` for a binary counter, what is the amortized cost of one increment?"
+          },
+          "options": [
+            {
+              "uz": "Aniq 2 — `(k+1) + (1−k)` da k qisqaradi",
+              "en": "Exactly 2 — the k cancels in `(k+1) + (1−k)`"
+            },
+            {
+              "uz": "O(k), chunki eng yomon holatda k ta bit flip bo'ladi",
+              "en": "O(k), because the worst case flips k bits"
+            },
+            {
+              "uz": "O(log n), chunki hisoblagichda log n ta bit bor",
+              "en": "O(log n), because the counter has log n bits"
+            },
+            {
+              "uz": "Hisoblagichning joriy qiymatiga bog'liq",
+              "en": "It depends on the counter's current value"
+            }
+          ],
+          "correct": 0,
+          "explanation": {
+            "uz": "Bitta oshirish k ta 1 bitni 0 ga va bitta 0 bitni 1 ga aylantiradi: haqiqiy xarajat `k + 1`, potensial o'zgarishi `ΔΦ = 1 − k`. Yig'indisi `(k + 1) + (1 − k) = 2` — k butunlay qisqaradi va natija hisoblagich qiymatiga bog'liq emas. Bu aynan potensial usulining mohiyati: potensial funksiya shunday tanlanadiki, qimmat amaldagi katta had qisqarib ketsin. Eng yomon bitta oshirish baribir k ta flip qiladi — amortizatsion natija buni inkor qilmaydi, faqat bunday amal undan oldin yetarlicha arzon amallar bo'lgandagina yuz berishini aytadi.",
+            "en": "One increment turns k ones into zeros and one zero into a one: the actual cost is `k + 1` and the potential changes by `ΔΦ = 1 − k`. Their sum is `(k + 1) + (1 − k) = 2` — the k cancels entirely and the result does not depend on the counter's value. That cancellation is the essence of the potential method: the function is chosen so that the large term in the expensive operation cancels. The worst single increment still flips k bits — the amortized result does not deny that, it says such an operation can only occur after enough cheap ones to pay for it."
+          }
         }
       ]
     },
@@ -2410,8 +2565,8 @@
         "en": "Space Complexity Classes: L, NL, and PSPACE"
       },
       "summary": {
-        "uz": "1-darsdagi fazoviy murakkablik tushunchasini rasmiy sinflarga (L, NL, PSPACE) kengaytiramiz, Savitch teoremasini, PSPACE-to'liq masalalarni (TQBF) va vaqt/fazo ierarxiya teoremalarini o'rganamiz.",
-        "en": "We extend the space-complexity idea from lesson 1 into formal classes (L, NL, PSPACE), covering Savitch's theorem, PSPACE-complete problems (TQBF), and the time/space hierarchy theorems."
+        "uz": "Xotirani vaqtdan alohida resurs sifatida o'lchashni, kirish lentasi nega hisobga olinmasligini, L, NL va PSPACE sinflarini, konfiguratsiyalarni sanash dalilini, Savitch teoremasi va uning ma'nosini, PATH hamda TQBF ni, in-place algoritmlarni va xotira–vaqt almashuvini o'rganamiz.",
+        "en": "We measure space as a resource separate from time, see why the input tape is not counted, meet L, NL and PSPACE, work through the configuration-counting argument, Savitch's theorem and what it means, PATH and TQBF, in-place algorithms, and the memory-time trade-off."
       },
       "blocks": [
         {
@@ -2421,6 +2576,15 @@
             "en": "In lesson 1 we first encountered space complexity through recursion. Just as P and NP classify problems by time, complexity theory also classifies problems by **how much memory** they require. This lesson introduces three important space classes: **L**, **NL**, and **PSPACE**."
           }
         },
+        { "type": "p", "text": {
+          "uz": "Ammo avval bitta savolga javob berish kerak: **nega xotirani vaqtdan alohida o'lchash kerak?** Sabab amaliy va qat'iy. Vaqt — **yumshoq chegara**: algoritm sekin bo'lsa, u baribir javob beradi, faqat kechroq; siz kutishingiz, kechasi ishga tushirishingiz yoki ko'proq mashina olishingiz mumkin. Xotira esa **qattiq devor**: 4 GB kerak bo'lgan jarayon 2 GB mashinada sekin ishlamaydi — u **umuman ishlamaydi**, operatsion tizim uni o'ldiradi. Shuning uchun \"qancha vaqt\" va \"qancha xotira\" savollari bir-biriga bog'liq bo'lsa ham, alohida javob talab qiladi.",
+          "en": "But one question has to be answered first: **why measure memory separately from time at all?** The reason is practical and sharp. Time is a **soft limit**: a slow algorithm still produces an answer, just later; you can wait, run it overnight, or add machines. Memory is a **hard wall**: a process that needs 4 GB does not run slowly on a 2 GB machine — it does not run **at all**, and the operating system kills it. So although the two questions are related, \"how long\" and \"how much memory\" need separate answers."
+        }},
+        { "type": "p", "text": {
+          "uz": "Ikkinchi sabab nazariy va u butun darsning o'qi: **xotirani qayta ishlatish mumkin, vaqtni esa yo'q**. Bitta katakka ming marta yozish mumkin; bitta soniyani ikki marta sarflab bo'lmaydi. Bu asimmetriya shunchalik kuchliki, u fazoviy sinflarni vaqt sinflaridan butunlay boshqacha tutadi — masalan, fazo uchun \"nodeterministik = deterministik\" ekani **isbotlangan** (Savitch teoremasi), vaqt uchun esa xuddi shu savol (P vs NP) yarim asrdan beri ochiq. Shu sababli fazoviy murakkablik nazariyasi vaqt nazariyasiga qaraganda ancha \"tugallangan\" ko'rinadi.",
+          "en": "The second reason is theoretical, and it is the axis of this whole lesson: **space can be reused, time cannot**. A single cell can be overwritten a thousand times; a single second cannot be spent twice. That asymmetry is strong enough to make space classes behave quite differently from time classes — for space, \"nondeterministic equals deterministic\" is **proved** (Savitch's theorem), while the same question for time (P vs NP) has been open for half a century. It is why the theory of space looks far more \"finished\" than the theory of time."
+        }},
+        { "type": "code", "lang": "text", "code": "The two resources, side by side\n\n                        TIME                  SPACE\n  exceeding it      answer arrives late   the process is KILLED\n  reusable?         no                    yes, arbitrarily often\n  two calls in a\n    row cost        t1 + t2  (a SUM)      max(s1, s2)  (a MAX)\n  hardware fix      wait, or parallelise  you cannot wait for RAM\n  ND vs D           P vs NP: OPEN         NPSPACE = PSPACE: PROVED\n\nThe two are not independent, and both directions are provable:\n\n  space bounds time   a machine using s(n) space has only\n                      2^O(s(n)) distinct configurations, so if it\n                      halts it runs for at most that many steps\n                        ->  L ⊆ P,  PSPACE ⊆ EXPTIME\n\n  time bounds space   a machine running t(n) steps can touch at\n                      most t(n) cells, since each step writes one\n                        ->  P ⊆ PSPACE\n\nBoth arguments are worked out in full later in this lesson." },
         {
           "type": "h3",
           "text": {
@@ -2463,6 +2627,16 @@
             "en": "Just as P vs. NP remains open, an analogous question exists for space: is NL equal to L? Still open. But for space, **Richard Savitch** proved a powerful result in 1970 — **Savitch's theorem**: for any f(n) ≥ log n, NSPACE(f(n)) ⊆ DSPACE(f(n)²). That is, any problem a nondeterministic machine solves in f(n) space, a deterministic machine can also solve in only f(n)² space (though possibly much more time). This is far stronger than anything known for time — no analogous \"squaring\" relationship between P and NP has ever been proven."
           }
         },
+        { "type": "h4", "text": { "uz": "Savitch qanday ishlaydi va nega vaqt uchun bunisi yo'q", "en": "How Savitch works, and why there is no such result for time" } },
+        { "type": "p", "text": {
+          "uz": "Savitch teoremasining isboti bitta sodda rekursiv savolga asoslanadi va uni to'liq ko'rish arziydi, chunki u fazo va vaqt orasidagi eng chuqur farqni ochib beradi. Savol shunday: **u dan v ga uzunligi ko'pi bilan 2ⁱ bo'lgan yo'l bormi?** Agar bor bo'lsa, bu yo'lning o'rtasida qandaydir w uch bo'lishi kerak, va u dan w ga hamda w dan v ga yo'llarning har biri ko'pi bilan 2ⁱ⁻¹ uzunlikda. Demak masalani ikkiga bo'lib, w ni barcha uchlar bo'ylab sinab ko'rish kifoya.",
+          "en": "The proof of Savitch's theorem rests on one simple recursive question, and it is worth seeing in full, because it exposes the deepest difference between space and time. The question is: **is there a path from u to v of length at most 2ⁱ?** If there is, some vertex w must sit at its midpoint, and each of the paths from u to w and from w to v has length at most 2ⁱ⁻¹. So the problem splits in two, and it suffices to try every vertex as w."
+        }},
+        { "type": "code", "lang": "text", "code": "REACH(u, v, i):  is there a path u -> v of length <= 2^i ?\n\n  if i = 0:    return true if u = v or (u, v) is an edge\n  for every vertex w:\n      if REACH(u, w, i-1) and REACH(w, v, i-1): return true\n  return false\n\nWHY THIS FITS IN SMALL SPACE\n\n  recursion depth   = i = log(number of configurations)\n  each stack frame stores only the triple (u, v, w) -> O(s) bits\n  total space       = depth x frame = O(s) x O(s) = O(s^2)\n\n  For NL, s = O(log n):\n      space = O(log^2 n)\n      n = 1,000,000 -> log2(n) ~ 20 -> log^2 n ~ 400 bits = 50 bytes\n      versus n bits (125 KB) for a visited-set BFS\n\n  For NPSPACE, s = n^k:\n      space = O(n^2k), still a polynomial  =>  NPSPACE = PSPACE\n\nTHE PRICE, STATED HONESTLY: TIME\n\n  at every level the loop tries all n vertices and makes 2 calls,\n  so the running time is about n^O(log n) for NL - superpolynomial.\n  Savitch does not give a fast algorithm. It gives a SMALL one.\n\nWHY THE SAME TRICK FAILS FOR TIME\n\n  the two recursive calls run ONE AFTER THE OTHER, and the second\n  one REUSES the same memory the first one used:\n\n      space(both calls) = max(space(call 1), space(call 2))\n      time (both calls) = time(call 1) + time(call 2)\n\n  Space is a max; time is a sum. A cell can be overwritten a\n  thousand times, but a second cannot be spent twice. That single\n  asymmetry is why NSPACE collapses to DSPACE with only a squaring,\n  while NTIME vs DTIME (P vs NP) remains open." },
+        { "type": "callout", "variant": "warning", "title": { "uz": "Savitch \"nodeterminizm bepul\" degani emas", "en": "Savitch does not say nondeterminism is free" }, "text": {
+          "uz": "Ikkita tez-tez uchraydigan noto'g'ri xulosa bor. Birinchisi: \"NPSPACE = PSPACE bo'lsa, demak NP = P ham shunday chiqadi\" — yo'q, chunki isbot xotirani qayta ishlatishga tayanadi, vaqt esa qayta ishlatilmaydi. Ikkinchisi: \"Savitch nodeterminizmni deterministik qilib beradi, ya'ni taxmin qilish keraksiz\" — bu ham noto'g'ri: taxminlar o'rniga **barcha variantlarni birma-bir sinash** qo'yiladi, va buning narxi eksponensial vaqtda to'lanadi. `NL = L` savoli, qizig'i, hamon ochiq: Savitch faqat `NL ⊆ DSPACE(log² n)` ni beradi, `NL ⊆ L` ni emas.",
+          "en": "Two wrong inferences are common. The first: \"if NPSPACE = PSPACE, then NP = P must follow too\" — no, because the proof relies on reusing memory, and time cannot be reused. The second: \"Savitch removes nondeterminism, so guessing is unnecessary\" — also wrong: the guesses are replaced by **trying every alternative in turn**, and the bill for that is paid in exponential time. Note too that `NL = L` is still open: Savitch gives only `NL ⊆ DSPACE(log² n)`, not `NL ⊆ L`."
+        }},
         {
           "type": "h3",
           "text": {
@@ -2491,6 +2665,11 @@
             "en": "The \"hardest\" member of PSPACE is **TQBF (True Quantified Boolean Formula)** — it resembles SAT, but each variable is bound by a quantifier, ∃ (\"exists\") or ∀ (\"for all\"), e.g.: ∃x₁ ∀x₂ ∃x₃: (x₁ ∨ ¬x₂) ∧ (x₂ ∨ x₃). Question: is this formula **true**? Unlike SAT, alternating quantifiers turn the formula into a \"two-player game\" — the ∃ player tries to make it true, the ∀ player (the \"adversary\") tries to make it false. TQBF was proven PSPACE-complete (Stockmeyer and Meyer, 1973) — playing the same foundational role for PSPACE that Cook-Levin's theorem plays for NP. Many generalized strategy games (generalized Geography, generalized Hex) are also PSPACE-complete, because \"does a winning strategy exist\" mirrors exactly this alternation of quantifiers."
           }
         },
+        { "type": "p", "text": {
+          "uz": "\"O'yin\" o'xshatishi bu yerda bezak emas — u aynan mexanizm. `∃` kvantori **sizning yurishingiz**: siz qiymatni g'alaba uchun tanlaysiz. `∀` kvantori — **raqibning yurishi**: u sizni yiqitish uchun eng yomon qiymatni tanlaydi. Formula rost bo'lishi — bu \"sizda g'olib strategiya bor\" degani. Shuning uchun umumlashtirilgan strategik o'yinlarda \"birinchi o'yinchi yuta oladimi?\" savoli ham xuddi shu shaklda bo'ladi, va shuning uchun ularning ko'pi PSPACE-to'liq.",
+          "en": "The \"game\" reading is not decoration here — it is the mechanism. A `∃` quantifier is **your move**: you pick the value that wins. A `∀` quantifier is **the opponent's move**: they pick the value that ruins you. The formula being true means exactly \"you have a winning strategy\". That is why the question \"can the first player force a win?\" in a generalised strategy game has the same shape, and why so many such games are PSPACE-complete."
+        }},
+        { "type": "code", "lang": "text", "code": "TQBF as a game tree\n\n  F = exists x1 . forall x2 . exists x3 :\n            (x1 OR NOT x2) AND (x2 OR x3)\n\n  YOU pick x1, the OPPONENT picks x2, YOU pick x3.\n\n  x1 = 0  (your move)\n     x2 = 0  (opponent)   x3 = 0 -> false    x3 = 1 -> TRUE\n     x2 = 1  (opponent)   x3 = 0 -> false    x3 = 1 -> false\n         -> the opponent plays x2 = 1 and you lose. x1 = 0 FAILS.\n\n  x1 = 1  (your move)\n     x2 = 0  (opponent)   x3 = 1 -> TRUE     (you have a reply)\n     x2 = 1  (opponent)   x3 = 0 -> TRUE     (you have a reply)\n         -> every opponent move has an answer. x1 = 1 WINS.\n\n  So F is TRUE, and the winning strategy is: play x1 = 1.\n\nWHY POLYNOMIAL SPACE IS ENOUGH (and why time is not)\n\n  Walk the tree depth-first, one root-to-leaf path at a time:\n      stack depth        = number of variables n\n      each frame stores  = one variable's current value + a flag\n      total space        = O(n) plus O(|F|) to evaluate a leaf\n\n  But the tree has 2^n leaves and the walk visits all of them in\n  the worst case:\n      n = 50  ->  space ~ 50 bits (trivial)\n                  time  ~ 2^50 = about 1.1 x 10^15 leaves\n\n  This is the signature of PSPACE: tiny memory, astronomical time.\n  Nothing is ever STORED; everything is RECOMPUTED. A machine can\n  reuse the same 50 bits 10^15 times, and that is precisely the\n  reuse that makes space a weaker resource than time.\n\nWHERE TQBF SITS\n\n  SAT   = exists x1 ... exists xn : F     -> NP-complete\n  TQBF  = alternating quantifiers        -> PSPACE-complete\n  SAT is the special case of TQBF with no ∀ at all, which is one\n  way to see NP ⊆ PSPACE. Whether the inclusion is STRICT - that\n  is, whether PSPACE = NP - is open." },
         {
           "type": "h3",
           "text": {
@@ -2520,6 +2699,33 @@
             "en": "The **time hierarchy theorem** and the **space hierarchy theorem** are foundational results proving that strictly more time or memory gives a computing machine strictly more power. Thanks to them, we've managed to **prove** some strict inequalities, like **P ≠ EXPTIME** and **L ≠ PSPACE** — even though we don't know exactly where within the chain that difference \"kicks in.\" This underscores why questions like P vs. NP are so hard: some inequalities in this hierarchy are provable, others are not — yet."
           }
         },
+        { "type": "p", "text": {
+          "uz": "Bu holatni aniq tushunib olish arziydi, chunki u murakkablik nazariyasidagi bilim va noaniqlikning chegarasini ko'rsatadi. Zanjirdagi **barcha** qamrovlar isbotlangan; qat'iy (strict) ekani isbotlangan qamrovlar esa faqat **ikkita uchi bir-biridan uzoq** bo'lgan juftliklar uchun ma'lum. Fazo ierarxiya teoremasi `DSPACE(log n) ⊊ DSPACE(n)` ekanini beradi, bundan esa `L ⊊ PSPACE` kelib chiqadi. Shu bilan birga, zanjirdagi **birorta ham qo'shni bosqich** uchun qat'iylik isbotlanmagan.",
+          "en": "This situation is worth pinning down exactly, because it marks the boundary between what complexity theory knows and what it does not. **Every** inclusion in the chain is proved; but strictness is known only for pairs whose **two ends are far apart**. The space hierarchy theorem gives `DSPACE(log n) ⊊ DSPACE(n)`, and from that `L ⊊ PSPACE` follows. At the same time, strictness is not known for a **single adjacent step** in the chain."
+        }},
+        { "type": "table", "headers": {
+          "uz": ["Savol", "Holati", "Nima ma'lum"],
+          "en": ["Question", "Status", "What is known"]
+        }, "rows": [
+          { "uz": ["L ⊊ PSPACE", "**Isbotlangan**", "Fazo ierarxiya teoremasidan bevosita kelib chiqadi"],
+            "en": ["L ⊊ PSPACE", "**Proved**", "Follows directly from the space hierarchy theorem"] },
+          { "uz": ["P ⊊ EXPTIME", "**Isbotlangan**", "Vaqt ierarxiya teoremasidan"],
+            "en": ["P ⊊ EXPTIME", "**Proved**", "From the time hierarchy theorem"] },
+          { "uz": ["L = NL ?", "Ochiq", "`NL ⊆ DSPACE(log² n)` ma'lum (Savitch), `NL ⊆ L` esa yo'q"],
+            "en": ["L = NL ?", "Open", "`NL ⊆ DSPACE(log² n)` is known (Savitch); `NL ⊆ L` is not"] },
+          { "uz": ["NL = P ?", "Ochiq", "Qamrov ma'lum, qat'iyligi noma'lum"],
+            "en": ["NL = P ?", "Open", "The inclusion is known; strictness is not"] },
+          { "uz": ["P = NP ?", "Ochiq", "Ming yillik mukofot masalasi (2-dars)"],
+            "en": ["P = NP ?", "Open", "A Millennium Prize problem (lesson 2)"] },
+          { "uz": ["NP = PSPACE ?", "Ochiq", "`NP ⊆ PSPACE` ma'lum; tenglik noma'lum"],
+            "en": ["NP = PSPACE ?", "Open", "`NP ⊆ PSPACE` is known; equality is not"] },
+          { "uz": ["NPSPACE = PSPACE ?", "**Isbotlangan — teng**", "Savitch teoremasi; vaqt uchun analogi yo'q"],
+            "en": ["NPSPACE = PSPACE ?", "**Proved — equal**", "Savitch's theorem; no analogue exists for time"] }
+        ]},
+        { "type": "p", "text": {
+          "uz": "Jadvaldan chiqadigan qiziq mantiqiy xulosa shu: `L ⊊ PSPACE` isbotlangani uchun `L ⊆ NL ⊆ P ⊆ NP ⊆ PSPACE` zanjiridagi **kamida bitta** qamrov qat'iy bo'lishi **shart**. Ya'ni biz \"bu yerda chegara bor\" ekanini aniq bilamiz, lekin uning qayerdaligini bilmaymiz — va ehtimol bir nechtasi qat'iydir. Bu murakkablik nazariyasidagi eng g'alati holatlardan biri: mavjudlik isboti bor, lekin konstruktiv javob yo'q.",
+          "en": "A pleasing logical consequence follows: since `L ⊊ PSPACE` is proved, **at least one** inclusion in the chain `L ⊆ NL ⊆ P ⊆ NP ⊆ PSPACE` **must** be strict. So we know for certain that a boundary is in there somewhere, without knowing where — and quite possibly several of them are strict. This is one of the odder states of affairs in complexity theory: an existence proof with no constructive answer."
+        }},
         {
           "type": "callout",
           "variant": "note",
@@ -2559,9 +2765,49 @@
           { "uz": ["P", "polinomial (vaqt chegarasi bilan)", "Saralash, eng qisqa yo'l, tublik", "To'liq ma'lumot tuzilmalari"], "en": ["P", "polynomial (bounded by the time)", "Sorting, shortest paths, primality", "Full data structures"] },
           { "uz": ["PSPACE", "polinomial, vaqt cheklanmagan", "TQBF, o'yinlarda g'olib strategiya", "Rekursiya chuqurligi polinomial, lekin vaqt eksponensial"], "en": ["PSPACE", "polynomial, time unbounded", "TQBF, winning strategies in games", "Recursion depth polynomial while time is exponential"] }
         ]},
+        { "type": "h3", "text": { "uz": "L da bo'lish amalda nimani anglatadi", "en": "What being in L means in practice" } },
+        { "type": "p", "text": {
+          "uz": "L abstraksiya bo'lib tuyulishi mumkin, lekin uning amaliy ma'nosi juda aniq: **kirishni xotiraga umuman yuklamasdan, faqat bir nechta hisoblagich bilan javob bera olasiz**. Aniq misol ko'rib chiqaylik — berilgan satr palindrommi? Bu masala uchun ikkita ko'rsatkich yetarli, va ularning o'lchamini hisoblab chiqish mumkin.",
+          "en": "L can look like an abstraction, but its practical meaning is very concrete: **you can answer the question without loading the input into memory at all, using only a handful of counters**. Take a specific case — is a given string a palindrome? Two pointers suffice, and their size can be worked out exactly."
+        }},
+        { "type": "code", "lang": "text", "code": "PALINDROME in log space\n\n  i = 0\n  j = n - 1\n  while i < j:\n      if input[i] != input[j]: REJECT       # read-only random access\n      i = i + 1\n      j = j - 1\n  ACCEPT\n\nBIT BUDGET, counted honestly\n\n  n = 1,000,000,000 characters (a 1 GB file)\n\n  i  needs  ceil(log2 n) = 30 bits\n  j  needs  ceil(log2 n) = 30 bits\n  -----------------------------------------\n  work memory                 60 bits = 8 bytes\n  input                       1 GB, never copied, only read\n\n  The ratio is 1 GB : 8 bytes. That is what \"log space\" buys, and\n  it is the reason the input tape is excluded from the count -\n  otherwise the 1 GB would drown the 8 bytes and the class would\n  say nothing.\n\nWHY THIS IS INTERESTING\n\n  A finite automaton CANNOT decide PALINDROME: it has a fixed\n  number of states and no counter (see the regular-language\n  limits lesson). L can, because a counter of log n bits is\n  allowed to grow with the input while still being negligible\n  next to it. So L sits strictly above finite memory and strictly\n  below \"store the whole input\".\n\nOTHER PROBLEMS THAT FIT IN L\n\n  is this list sorted?          one pointer, compare neighbours\n  balanced parentheses,\n    one bracket type            one counter (never negative, ends at 0)\n  { 0^n 1^n }                   two counters\n  divisible by 3 (binary)       2 bits of remainder\n  undirected s-t connectivity   in L (Reingold, 2004) - far from obvious\n\nAND ONE THAT DOES NOT\n\n  directed s-t connectivity (PATH) is NL-complete; whether it is\n  in L is exactly the open question L = NL." },
+        { "type": "h3", "text": { "uz": "O'rniga ishlash (in-place) algoritmlari — yaqin, lekin bir xil emas", "en": "In-place algorithms — close, but not the same thing" } },
+        { "type": "p", "text": {
+          "uz": "Amaliyotda log-xotiraning eng yaqin qarindoshi — **o'rniga ishlash (in-place)** algoritmlari: kirish massivining o'zida ishlab, qo'shimcha sifatida faqat O(1) yoki O(log n) xotira ishlatadigan algoritmlar. Ammo ikki model **bir xil emas**, va farqni bilish muhim: L modelida kirish lentasiga **yozish taqiqlanadi**, in-place algoritm esa aynan kirishni o'zgartiradi. Shuning uchun \"in-place ⇒ L da\" degan xulosa noto'g'ri; to'g'ri munosabat shunday — ikkalasi ham bitta amaliy g'oyadan, \"kirish katta, ish xotirasi kichik bo'lsin\" degan cheklovdan kelib chiqadi.",
+          "en": "The closest practical relative of log space is the family of **in-place** algorithms: those that work within the input array itself and use only O(1) or O(log n) extra memory. But the two models are **not the same**, and the difference matters: in the L model, writing to the input tape is **forbidden**, whereas an in-place algorithm modifies exactly that input. So \"in-place, therefore in L\" does not follow. The honest relation is that both come from one practical constraint: keep the working memory small next to a large input."
+        }},
+        { "type": "table", "headers": {
+          "uz": ["Algoritm", "Qo'shimcha xotira", "Izoh"],
+          "en": ["Algorithm", "Extra memory", "Note"]
+        }, "rows": [
+          { "uz": ["Massivni teskari aylantirish", "O(1)", "Ikkita indeks; eng toza in-place misol"],
+            "en": ["Reversing an array", "O(1)", "Two indices; the cleanest in-place example"] },
+          { "uz": ["Heapsort", "O(1)", "Saralash massivning o'zida bajariladi"],
+            "en": ["Heapsort", "O(1)", "Sorts entirely within the array"] },
+          { "uz": ["Quicksort", "O(log n) — rekursiya steki", "Kichik tomonni birinchi qayta ishlash chuqurlikni log n da ushlaydi"],
+            "en": ["Quicksort", "O(log n) — the recursion stack", "Recursing into the smaller side first keeps the depth at log n"] },
+          { "uz": ["Odatiy merge sort", "O(n)", "Birlashtirish uchun vaqtinchalik massiv kerak — in-place emas"],
+            "en": ["Ordinary merge sort", "O(n)", "The merge needs a temporary array — not in-place"] },
+          { "uz": ["Knapsack DP, aylanma qator", "O(W)", "To'liq jadval O(n·W) edi; javobni **tiklash** imkoni yo'qoladi"],
+            "en": ["Knapsack DP with a rolling row", "O(W)", "The full table was O(n·W); the ability to **reconstruct** the answer is lost"] }
+        ]},
         { "type": "callout", "variant": "tip", "title": { "uz": "Amaliy o'xshashlik", "en": "The practical analogy" }, "text": {
           "uz": "L sinfi mavhum ko'rinsa ham, uning amaliy hamkasbi har kuni ishlatiladi: **oqim (streaming) algoritmlari**. Terabaytlik faylni bir marta o'qib o'tayotganda uni xotiraga sig'dira olmaysiz — faqat bir nechta hisoblagich va ko'rsatkich saqlaysiz. Bu aynan log-xotira modelining ruhi. HyperLogLog, Count-Min Sketch, reservoir sampling kabi vositalarning hammasi \"kirish katta, ish xotirasi kichik\" deb qo'yilgan cheklovdan tug'ilgan. Nazariya bu cheklovni aniq o'lchamga aylantiradi va nimaga erishish mumkin, nimaga yo'qligini aytadi.",
           "en": "The class L may look abstract, but its practical counterpart is in daily use: **streaming algorithms**. Reading a terabyte file in a single pass, you cannot hold it in memory — you keep only a few counters and pointers. That is exactly the spirit of the log-space model. HyperLogLog, Count-Min Sketch and reservoir sampling all grew out of the constraint \"huge input, tiny working memory\". The theory turns that constraint into a precise measure and tells you what is achievable and what is not."
+        }},
+        { "type": "h3", "text": { "uz": "Xotira–vaqt almashuvi: nazariyaning amaliy tomoni", "en": "The memory-time trade-off: the practical face of the theory" } },
+        { "type": "p", "text": {
+          "uz": "Bu darsdagi barcha natijalar bitta amaliy g'oyaning turli ko'rinishlari: **xotira va vaqt bir-birini almashtira oladi**. PSPACE mashinasi hech narsani saqlamaydi va hamma narsani qaytadan hisoblaydi — natijada kichik xotira, eksponensial vaqt. Memoizatsiya esa teskarisini qiladi — natijalarni saqlab, vaqtni tejaydi. Amalda bu almashuv har kuni qo'lga tushadi, va uni sonlar bilan baholash mumkin.",
+          "en": "Everything in this lesson is a different view of one practical idea: **memory and time can be traded for each other**. A PSPACE machine stores nothing and recomputes everything, giving tiny memory and exponential time. Memoisation does the opposite, storing results to save time. In practice this trade shows up daily, and it can be quantified."
+        }},
+        { "type": "code", "lang": "text", "code": "Three concrete instances of the same trade\n\n[1] KNAPSACK DP: keep the whole table, or one row\n\n    n = 1,000 items, capacity W = 1,000,000\n\n    full table   n x W  = 1,000,000,000 cells\n                        = ~4 GB at 4 bytes per cell\n                        -> does not fit in a normal machine\n    rolling rows 2 x W  = 2,000,000 cells\n                        = ~8 MB\n                        -> 500x less memory, SAME running time\n\n    what you lose: the table was also the record of WHICH items\n    were chosen. With one row you get the optimal VALUE and not\n    the optimal SET.\n\n    what you can do about it: Hirschberg's divide-and-conquer\n    recovers the chosen set in O(W) space at roughly 2x the time.\n    Memory is bought back with time, exactly as the theory says.\n\n[2] SUBSET-SUM: brute force, or meet in the middle\n\n    n = 40 items\n\n    brute force        2^40 = 1.1 x 10^12 subsets\n                       memory O(n)\n    meet in the middle split into two halves of 20\n                       2^20 = 1,048,576 sums per half\n                       sort one half and binary-search it:\n                       ~2^20 x 20 = 2.1 x 10^7 operations\n                       memory 2^20 x 8 bytes = ~8 MB\n\n    ~52,000x faster, paid for with 8 MB of memory that the brute\n    force did not need.\n\n[3] RECOMPUTE vs STORE, in one line\n\n    naive fib(n)   O(1) memory,      O(phi^n) time\n    memoised       O(n) memory,      O(n) time\n    iterative      O(1) memory,      O(n) time   <- best of both,\n                                     because only the last two\n                                     values are ever needed" },
+        { "type": "p", "text": {
+          "uz": "Uchinchi misolning oxirgi qatori muhim ogohlantirish beradi: **almashuv har doim ham majburiy emas**. Fibonachchi misolida to'g'ri kuzatuv (faqat oxirgi ikkita qiymat kerak) ikkala resursni ham bir vaqtda tejaydi. Shuning uchun \"xotira yoki vaqt\" deb tanlashdan oldin har doim bitta savol berish kerak: **men saqlayotgan narsalarning qaysi biri haqiqatan kerak?** Ko'p hollarda javob — juda oz qismi, va o'shanda almashuv umuman kerak bo'lmaydi.",
+          "en": "The last line of the third example carries an important warning: **the trade is not always forced**. In the Fibonacci case, the right observation — that only the last two values are ever needed — saves both resources at once. So before choosing \"memory or time\", always ask one question: **which of the things I am storing do I actually need?** Often the answer is very little of it, and then no trade is required at all."
+        }},
+        { "type": "callout", "variant": "note", "title": { "uz": "Darsdan olinadigan uchta fikr", "en": "Three things to take away" }, "text": {
+          "uz": "Birinchi: **xotira vaqtdan zaifroq resurs**, chunki uni qayta ishlatish mumkin — Savitch teoremasi (`NPSPACE = PSPACE`) aynan shundan kelib chiqadi va vaqt uchun analogi yo'q. Ikkinchi: **kirish lentasi hisobga olinmasligi** shartsiz emas, balki L sinfini umuman mazmunli qiladigan ta'rif qismi — usiz hech qanday masala O(log n) da bo'lmasdi. Uchinchi: zanjirdagi qamrovlarning hammasi ma'lum, lekin qat'iyligi faqat uzoq juftliklar uchun isbotlangan — `L ⊊ PSPACE` va `P ⊊ EXPTIME`. Qolgan hamma narsa — `L = NL`, `NL = P`, `P = NP`, `NP = PSPACE` — hamon ochiq, va bu ochiqlik nazariyadagi bo'shliq emas, balki uning eng qiziq qismi.",
+          "en": "First: **space is the weaker resource**, because it can be reused — Savitch's theorem (`NPSPACE = PSPACE`) follows from exactly that, and there is no time analogue. Second: **not counting the input tape** is not an arbitrary convention but the very thing that makes L meaningful — without it, no problem at all would be in O(log n) space. Third: every inclusion in the chain is known, but strictness is proved only for the distant pairs, `L ⊊ PSPACE` and `P ⊊ EXPTIME`. Everything else — `L = NL`, `NL = P`, `P = NP`, `NP = PSPACE` — remains open, and that openness is not a gap in the theory but its most interesting part."
         }}
       ],
       "keyTerms": [
@@ -2757,6 +3003,64 @@
             "uz": "TQBF Stockmeyer va Meyer tomonidan PSPACE-to'liq ekani isbotlangan birinchi masala bo'lib, bu SAT ning NP uchun tutgan o'rnini PSPACE uchun egallaydi.",
             "en": "TQBF was the first problem proven PSPACE-complete (by Stockmeyer and Meyer), occupying for PSPACE the same foundational role SAT occupies for NP."
           }
+        },
+        {
+          "q": {
+            "uz": "Nima uchun Savitch teoremasining g'oyasini vaqt uchun takrorlab, P = NP ni isbotlab bo'lmaydi?",
+            "en": "Why can the idea behind Savitch's theorem not be repeated for time to prove P = NP?"
+          },
+          "options": [
+            {
+              "uz": "Chunki vaqt ierarxiya teoremasi buni taqiqlaydi",
+              "en": "Because the time hierarchy theorem forbids it"
+            },
+            {
+              "uz": "Chunki ketma-ket ikkita rekursiv chaqiruv **xotirani** qayta ishlatadi (max), **vaqtni** esa qo'shadi (sum)",
+              "en": "Because two sequential recursive calls **reuse** memory (a max) but **add** time (a sum)"
+            },
+            {
+              "uz": "Chunki NP masalalarida o'rtacha nuqta (midpoint) tushunchasi umuman mavjud emas",
+              "en": "Because NP problems have no notion of a midpoint at all"
+            },
+            {
+              "uz": "Chunki Savitch teoremasi faqat graflarda ishlaydi",
+              "en": "Because Savitch's theorem only works on graphs"
+            }
+          ],
+          "correct": 1,
+          "explanation": {
+            "uz": "Savitch isbotida `REACH(u, w, i−1)` va `REACH(w, v, i−1)` chaqiruvlari ketma-ket bajariladi, va ikkinchisi **birinchisi ishlatgan xuddi shu xotirani qayta ishlatadi** — shuning uchun umumiy xotira `max(s₁, s₂)`, ya'ni faqat chuqurlik × kadr o'lchami. Vaqt esa qo'shiladi: `t₁ + t₂`. Bir katakka ming marta yozish mumkin, bir soniyani ikki marta sarflab bo'lmaydi. Aynan shu asimmetriya `NPSPACE = PSPACE` ni beradi va `P = NP` uchun hech narsa bermaydi. Qo'shimcha eslatma: Savitch tez algoritm emas, **kichik** algoritm beradi — uning vaqti NL uchun taxminan `n^O(log n)`.",
+            "en": "In Savitch's proof the calls `REACH(u, w, i−1)` and `REACH(w, v, i−1)` run one after the other, and the second **reuses the very memory the first used** — so the total space is `max(s₁, s₂)`, i.e. only depth × frame size. Time, by contrast, adds: `t₁ + t₂`. A cell can be overwritten a thousand times; a second cannot be spent twice. That asymmetry gives `NPSPACE = PSPACE` and gives nothing at all for `P = NP`. Note also that Savitch yields not a fast algorithm but a **small** one — its running time for NL is roughly `n^O(log n)`."
+          }
+        },
+        {
+          "q": {
+            "uz": "1 GB hajmdagi satr palindrommi degan masalani yechish uchun L modelida qancha ish xotirasi kerak?",
+            "en": "How much work memory does the L model need to decide whether a 1 GB string is a palindrome?"
+          },
+          "options": [
+            {
+              "uz": "1 GB — satrni xotiraga yuklash kerak",
+              "en": "1 GB — the string must be loaded into memory"
+            },
+            {
+              "uz": "Ikkita indeks uchun taxminan 60 bit, ya'ni 8 baytga yaqin",
+              "en": "About 60 bits for two indices — roughly 8 bytes"
+            },
+            {
+              "uz": "500 MB — satrning yarmi yetarli",
+              "en": "500 MB — half the string is enough"
+            },
+            {
+              "uz": "O(1) bit — hech qanday hisoblagich kerak emas",
+              "en": "O(1) bits — no counter is needed at all"
+            }
+          ],
+          "correct": 1,
+          "explanation": {
+            "uz": "Ikkita ko'rsatkich — `i` boshdan, `j` oxiridan — yetarli, va ularning har biri `⌈log₂ n⌉` bit egallaydi. n = 10⁹ uchun bu 30 bitdan, jami 60 bit ≈ 8 bayt. Kirishning o'zi **faqat o'qish uchun** lentada turadi va hisobga olinmaydi — L ning ta'rifi aynan shunga tayanadi, aks holda hech bir masala O(log n) xotirada bo'lmasdi. Diqqat qiling: chekli avtomat bu masalani hal qila olmaydi (holatlar soni qat'iy), ya'ni L chekli xotiradan qat'iy kuchliroq, lekin \"butun kirishni saqlash\" dan qat'iy zaifroq.",
+            "en": "Two pointers suffice — `i` from the front and `j` from the back — and each occupies `⌈log₂ n⌉` bits. For n = 10⁹ that is 30 bits each, 60 bits in total, about 8 bytes. The input itself sits on a **read-only** tape and is not counted — the definition of L depends on exactly this, since otherwise no problem would fit in O(log n) space. Note also that a finite automaton cannot decide this problem (its state count is fixed), so L is strictly stronger than finite memory while remaining strictly weaker than \"store the whole input\"."
+          }
         }
       ]
     },
@@ -2816,8 +3120,8 @@
         }},
         { "type": "h3", "text": { "uz": "Birinchi DFA: juft sonli birlar", "en": "A first DFA: an even number of ones" } },
         { "type": "p", "text": {
-          "uz": "L = {w ∈ {0,1}* : w da 1 lar soni juft}. Bu tilni tanish uchun nimani eslab qolish kerak? Nechta 1 borligini emas — faqat **1 lar sonining juftligini**. Bu esa atigi ikkita qiymat, demak ikkita holat yetadi.",
-          "en": "L = {w ∈ {0,1}* : w contains an even number of 1s}. What must be remembered to recognise this language? Not how many 1s there are — only the **parity** of the count. That is just two possible values, so two states suffice."
+          "uz": "L = `{w ∈ {0,1}* : w da 1 lar soni juft}`. Bu tilni tanish uchun nimani eslab qolish kerak? Nechta 1 borligini emas — faqat **1 lar sonining juftligini**. Bu esa atigi ikkita qiymat, demak ikkita holat yetadi.",
+          "en": "L = `{w ∈ {0,1}* : w contains an even number of 1s}`. What must be remembered to recognise this language? Not how many 1s there are — only the **parity** of the count. That is just two possible values, so two states suffice."
         }},
         {
           "type": "diagram",
@@ -3349,8 +3653,8 @@
             "en": "`\\s*` can match the empty string, and the boundary between `\\s` and `\\w` is ambiguous — the engine can split the same text in many ways."
           },
           "solution": {
-            "uz": "Xavf — **katastrofik backtracking**. Tashqi `(...)+` ichida `\\s*\\w+\\s*` turibdi, va `\\s*` nol uzunlikdagi moslikni ham qabul qiladi, shuning uchun uzun `\\w` ketma-ketligini tashqi guruhning takrorlanishlari orasida **eksponensial ko'p usulda** bo'lish mumkin: `aaaa` ni `[aaaa]`, `[aaa][a]`, `[aa][aa]`, `[a][aaa]`, `[a][a][aa]` … deb bo'lish 2^(n−1) tartibida variant beradi. Naqsh `$` bilan tugagani uchun, agar satr oxirida mos kelmaydigan bitta belgi bo'lsa, dvigatel barcha variantlarni sinab chiqishga majbur. Hujum kirishi shuning uchun `\"aaaa…a!\"` ko'rinishida bo'ladi — 40-50 ta `a` va oxirida bitta `!` (yoki `\\w` ga kirmaydigan boshqa belgi) yetarli, ya'ni hujumchiga ellikta belgi yuborish kifoya va so'rov ishlovchi oqimni soatlab band qiladi. Uchta darajadagi tuzatish. **Naqsh darajasida**: noaniqlikni yo'q qiling — `^\\w+(\\s+\\w+)*$` ni yozing; bu yerda har bir belgi faqat bitta yo'l bilan tahlil qilinadi, chunki `\\w+` va `\\s+` kesishmaydi va tashqi kvantor ichidagi qism bo'sh bo'la olmaydi. **Kod darajasida**: kirish uzunligini avval cheklang (masalan 1000 belgi) va tekshiruvni regexsiz bajaring — `text.split()` qilib, har bir bo'lakni `isalnum()` bilan tekshirish bir xil natijani chiziqli vaqtda beradi va o'qishga ham osonroq. **Infratuzilma darajasida**: chiziqli vaqt kafolatini beruvchi dvigatelga o'ting (Go `regexp`, Rust `regex`, RE2, yoki Python uchun `re2` bog'lamasi) va regexlarni ishga tushirishga vaqt cheklovi qo'ying. Umumiy qoida sifatida eslab qoling: **ichma-ich kvantor (`(x*)*`, `(x+)+`) ko'rsangiz — bu darhol ko'rib chiqish belgisi**, ayniqsa naqsh foydalanuvchi kiritgan matnga qo'llanilsa.",
-            "en": "The danger is **catastrophic backtracking**. Inside the outer `(...)+` sits `\\s*\\w+\\s*`, and `\\s*` accepts a zero-length match, so a long run of `\\w` characters can be divided among the outer group's repetitions in **exponentially many ways**: splitting `aaaa` as `[aaaa]`, `[aaa][a]`, `[aa][aa]`, `[a][aaa]`, `[a][a][aa]` … gives on the order of 2^(n−1) variants. Because the pattern ends with `$`, a single non-matching character at the end of the string forces the engine to try all of them. An attack input therefore looks like `aaaa…a!` — 40 to 50 `a`s followed by one `!` (or any other non-`\\w` character) suffices, so an attacker need send only fifty bytes to occupy a request worker for hours. Three levels of fix. **At the pattern level**: remove the ambiguity — write `^\\w+(\\s+\\w+)*$`; here every character is parsed in exactly one way, since `\\w+` and `\\s+` do not overlap and the body of the outer quantifier cannot be empty. **At the code level**: cap the input length first (say 1000 characters) and do the check without a regex at all — `text.split()` followed by `isalnum()` on each piece gives the same result in linear time and reads more clearly. **At the infrastructure level**: move to an engine with a linear-time guarantee (Go's `regexp`, Rust's `regex`, RE2, or an `re2` binding for Python) and put a timeout around regex execution. As a general rule, remember: **seeing a nested quantifier (`(x*)*`, `(x+)+`) is an immediate review flag**, especially when the pattern is applied to user-supplied text."
+            "uz": "Xavf — **katastrofik backtracking**. Tashqi `(...)+` ichida `\\s*\\w+\\s*` turibdi, va `\\s*` nol uzunlikdagi moslikni ham qabul qiladi, shuning uchun uzun `\\w` ketma-ketligini tashqi guruhning takrorlanishlari orasida **eksponensial ko'p usulda** bo'lish mumkin: `aaaa` ni `[aaaa]`, `[aaa][a]`, `[aa][aa]`, `[a][aaa]`, `[a][a][aa]` … deb bo'lish 2^(n−1) tartibida variant beradi. Naqsh `$` bilan tugagani uchun, agar satr oxirida mos kelmaydigan bitta belgi bo'lsa, dvigatel barcha variantlarni sinab chiqishga majbur. Hujum kirishi shuning uchun `\"aaaa…a!\"` ko'rinishida bo'ladi — 40-50 ta `a` va oxirida bitta `!` (yoki `\\w` ga kirmaydigan boshqa belgi) yetarli, ya'ni hujumchiga ellikta belgi yuborish kifoya va so'rov ishlovchi oqimni soatlab band qiladi. Uchta darajadagi tuzatish. **Naqsh darajasida**: noaniqlikni yo'q qiling — `^\\w+(\\s+\\w+)*$` ni yozing; bu yerda har bir belgi faqat bitta yo'l bilan tahlil qilinadi, chunki `\\w+` va `\\s+` kesishmaydi va tashqi kvantor ichidagi qism bo'sh bo'la olmaydi. **Kod darajasida**: kirish uzunligini avval cheklang (masalan 1000 belgi) va tekshiruvni regexsiz bajaring — `text.split()` qilib, har bir bo'lakni `isalnum()` bilan tekshirish bir xil natijani chiziqli vaqtda beradi va o'qishga ham osonroq. **Infratuzilma darajasida**: chiziqli vaqt kafolatini beruvchi dvigatelga o'ting (Go `regexp`, Rust `regex`, RE2, yoki Python uchun `re2` bog'lamasi) va regexlarni ishga tushirishga vaqt cheklovi qo'ying. Umumiy qoida sifatida eslab qoling: **ichma-ich kvantor ko'rsangiz — bu darhol ko'rib chiqish belgisi**; masalan `(x*)*` yoki `(x+)+`, ayniqsa naqsh foydalanuvchi kiritgan matnga qo'llanilsa.",
+            "en": "The danger is **catastrophic backtracking**. Inside the outer `(...)+` sits `\\s*\\w+\\s*`, and `\\s*` accepts a zero-length match, so a long run of `\\w` characters can be divided among the outer group's repetitions in **exponentially many ways**: splitting `aaaa` as `[aaaa]`, `[aaa][a]`, `[aa][aa]`, `[a][aaa]`, `[a][a][aa]` … gives on the order of 2^(n−1) variants. Because the pattern ends with `$`, a single non-matching character at the end of the string forces the engine to try all of them. An attack input therefore looks like `aaaa…a!` — 40 to 50 `a`s followed by one `!` (or any other non-`\\w` character) suffices, so an attacker need send only fifty bytes to occupy a request worker for hours. Three levels of fix. **At the pattern level**: remove the ambiguity — write `^\\w+(\\s+\\w+)*$`; here every character is parsed in exactly one way, since `\\w+` and `\\s+` do not overlap and the body of the outer quantifier cannot be empty. **At the code level**: cap the input length first (say 1000 characters) and do the check without a regex at all — `text.split()` followed by `isalnum()` on each piece gives the same result in linear time and reads more clearly. **At the infrastructure level**: move to an engine with a linear-time guarantee (Go's `regexp`, Rust's `regex`, RE2, or an `re2` binding for Python) and put a timeout around regex execution. As a general rule, remember: **seeing a nested quantifier is an immediate review flag** — `(x*)*` or `(x+)+`, for instance — especially when the pattern is applied to user-supplied text."
           },
           "solutionCode": "# Xavfli\nBAD  = r'^(\\s*\\w+\\s*)+$'\n\n# Tuzatilgan: noaniqlik yo'q, har bir belgi bitta yo'l bilan tahlil qilinadi\nGOOD = r'^\\w+(\\s+\\w+)*$'\n\n# Regexsiz variant — chiziqli vaqt, o'qish oson\ndef is_valid(text: str) -> bool:\n    if len(text) > 1000:\n        return False\n    parts = text.split()\n    return len(parts) > 0 and all(p.isalnum() or '_' in p for p in parts)\n\n# Hujum kirishi:\n#   'a' * 45 + '!'\n# BAD uchun: soatlar.   GOOD uchun: mikrosekundlar."
         }
@@ -3819,7 +4123,7 @@
         }},
         { "type": "ul", "items": [
           { "uz": "**Turing mashinalari sanoqli ko'p.** Har bir mashina chekli satr bilan kodlanadi, chekli alifbo ustidagi chekli satrlar esa sanoqli. Shuning uchun mashinalarni 1, 2, 3, … deb raqamlab chiqish mumkin.", "en": "**There are countably many Turing machines.** Each is encoded by a finite string, and finite strings over a finite alphabet are countable. So the machines can be numbered 1, 2, 3, …" },
-          { "uz": "**Tillar esa sanoqsiz ko'p.** Σ* ning har bir qism to'plami — bitta til, va cheksiz to'plamning qism to'plamlari sanoqsiz. Demak **deyarli barcha tillar uchun hech qanday mashina yo'q** — bu keyingi darsning boshlang'ich nuqtasi.", "en": "**But there are uncountably many languages.** Every subset of Σ* is a language, and the subsets of an infinite set are uncountable. So **for almost all languages no machine exists at all** — the starting point of the next lesson." },
+          { "uz": "**Tillar esa sanoqsiz ko'p.** `Σ*` ning har bir qism to'plami — bitta til, va cheksiz to'plamning qism to'plamlari sanoqsiz. Demak **deyarli barcha tillar uchun hech qanday mashina yo'q** — bu keyingi darsning boshlang'ich nuqtasi.", "en": "**But there are uncountably many languages.** Every subset of `Σ*` is a language, and the subsets of an infinite set are uncountable. So **for almost all languages no machine exists at all** — the starting point of the next lesson." },
           { "uz": "**Mashinani o'ziga berish mumkin.** `<M>` satr bo'lgani uchun M ni `<M>` ustida ishlatish butunlay qonuniy. Bu g'alati ko'rinsa ham, amalda kundalik narsa: kompilyatorni o'z manba kodiga qo'llash (bootstrapping) aynan shu. Va aynan shu hiyla to'xtash muammosi isbotining yuragini tashkil qiladi.", "en": "**A machine can be fed itself.** Since `<M>` is a string, running M on `<M>` is perfectly legitimate. Odd as it looks, this is an everyday thing in practice: applying a compiler to its own source (bootstrapping) is exactly that. And this very trick forms the heart of the halting-problem proof." }
         ]},
         { "type": "h3", "text": { "uz": "Nima uchun bu bizga kerak edi", "en": "Why we needed all this" } },
