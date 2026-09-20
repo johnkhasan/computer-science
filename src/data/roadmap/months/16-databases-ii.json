@@ -9,6 +9,44 @@
     "uz": "Indekslar, so'rov optimizatsiyasi, replikatsiya va sharding orqali ma'lumotlar bazasini katta yuklamaga tayyorlashni o'rganish.",
     "en": "Learn to scale a database with indexes, query optimization, replication, and sharding."
   },
+  "checkpointItems": [
+    {
+      "uz": "Nega indeks o'qishni tezlashtirsa-da, har bir yozishni qimmatlashtiradi",
+      "en": "Why an index speeds up reads and yet makes every write more expensive"
+    },
+    {
+      "uz": "B-daraxt indeksi nega deyarli har doim birinchi tanlov, hash indeks esa qachon foyda beradi",
+      "en": "Why a B-tree index is almost always the first choice, and when a hash index actually pays off"
+    },
+    {
+      "uz": "Kompozit indeksda ustunlar tartibi nega muhim va chapdan boshlangan prefiks qoidasi nimani anglatadi",
+      "en": "Why column order matters in a composite index, and what the leftmost-prefix rule means"
+    },
+    {
+      "uz": "Rejalashtiruvchi (planner) nega ba'zan indeksni chetlab o'tib to'liq skanlashni tanlaydi",
+      "en": "Why the planner sometimes ignores an index and picks a full scan instead"
+    },
+    {
+      "uz": "`EXPLAIN` bilan `EXPLAIN ANALYZE` farqi va rejada baholangan satrlar haqiqiysidan keskin farq qilsa bu nimani bildiradi",
+      "en": "The difference between `EXPLAIN` and `EXPLAIN ANALYZE`, and what it means when estimated rows are far from actual rows"
+    },
+    {
+      "uz": "Nested loop, hash join va merge join orasidan qaysi biri qachon tanlanadi",
+      "en": "When a nested loop, a hash join or a merge join gets chosen, and why"
+    },
+    {
+      "uz": "Sinxron va asinxron replikatsiya orasidagi murosa: nima yo'qoladi va nima qo'lga kiritiladi",
+      "en": "The trade-off between synchronous and asynchronous replication: what you lose and what you gain"
+    },
+    {
+      "uz": "Replikatsiya kechikishi (replication lag) nusxadan o'qiydigan ilovaga qanday ta'sir qiladi",
+      "en": "How replication lag affects an application that reads from a replica"
+    },
+    {
+      "uz": "Partitsiyalash bilan shardingning farqi va sharding kalitini noto'g'ri tanlash nimaga olib keladi",
+      "en": "How partitioning differs from sharding, and what a badly chosen shard key leads to"
+    }
+  ],
   "book": {
     "title": "Database System Concepts",
     "type": "book",
@@ -25,16 +63,23 @@
       "order": 1,
       "monthId": "month-16",
       "title": { "uz": "Indekslar", "en": "Indexes" },
+      "goal": {
+        "uz": "Sekin so'rovni olib, unga qanday indeks kerakligini reja asosida tanlay olasiz va bu indeks yozishga qancha turishini ayta olasiz.",
+        "en": "You can take a slow query, choose the index it needs from its plan, and say what that index costs on writes."
+      },
       "topics": [
-        { "uz": "Indekslar", "en": "Indexes" },
-        { "uz": "B-daraxtlar", "en": "B-Trees" },
-        { "uz": "Hash indekslar", "en": "Hash indexes" }
+        { "uz": "B-daraxt indeksining tuzilishi va balandligi", "en": "The structure and height of a B-tree index" },
+        { "uz": "Kompozit indeks va ustunlar tartibi", "en": "Composite indexes and the order of their columns" },
+        { "uz": "Qamrovchi indeks va faqat indeks bo'yicha skanlash (index-only scan)", "en": "Covering indexes and the index-only scan" },
+        { "uz": "Hash, GIN va qisman (partial) indekslar", "en": "Hash, GIN and partial indexes" },
+        { "uz": "Selektivlik, statistika va indeks tanlovi", "en": "Selectivity, statistics and index choice" },
+        { "uz": "Indeksning yozish tezligiga va disk hajmiga narxi", "en": "What an index costs in write speed and disk space" }
       ],
       "resources": [
         {
           "title": "PostgreSQL documentation",
           "type": "documentation",
-          "url": "https://www.postgresql.org/docs/",
+          "url": "https://www.postgresql.org/docs/current/indexes.html",
           "free": true,
           "description": {
             "uz": "Indeks turlari va ularni qachon ishlatish haqidagi rasmiy bo'lim.",
@@ -47,11 +92,43 @@
           "url": "https://db-book.com/",
           "free": false,
           "description": {
-            "uz": "B-daraxt va hash indekslarning ichki tuzilishi.",
-            "en": "The internal structure of B-tree and hash indexes."
+            "uz": "B-daraxt va hash indekslarning ichki tuzilishi: kitobning indekslash bobi.",
+            "en": "The internal structure of B-tree and hash indexes, in the book's indexing chapter."
+          }
+        },
+        {
+          "title": "Use The Index, Luke!",
+          "type": "documentation",
+          "url": "https://use-the-index-luke.com/",
+          "free": true,
+          "description": {
+            "uz": "Indekslarni ilova tomonidan tushuntiruvchi bepul qo'llanma; kompozit indekslar bobi shu hafta eng foydalisi.",
+            "en": "A free guide that explains indexes from the application side; its composite-index chapter is the most useful this week."
           }
         }
       ],
+      "practice": [
+        {
+          "uz": "Kamida bir million satrli jadval yarating va bitta `WHERE` so'rovini indekssiz hamda indeks bilan vaqtini o'lchab solishtiring.",
+          "en": "Create a table with at least a million rows and time one `WHERE` query with and without an index."
+        },
+        {
+          "uz": "Ikki ustunli indeksni ikkala tartibda qurib ko'ring va qaysi so'rov qaysi tartibda indeksdan foydalanishini rejada ko'rsating.",
+          "en": "Build a two-column index in both orders and show from the plan which query uses which order."
+        },
+        {
+          "uz": "`EXPLAIN` da index-only scan chiqadigan bitta so'rov toping va indeksga ustun qo'shib buni hosil qiling.",
+          "en": "Find one query that can produce an index-only scan and make it happen by adding a column to the index."
+        },
+        {
+          "uz": "Bitta jadvalga besh indeks qo'shing va 100 ming satr qo'shish vaqti qanchaga sekinlashganini o'lchang.",
+          "en": "Add five indexes to one table and measure how much slower inserting 100,000 rows becomes."
+        }
+      ],
+      "done": {
+        "uz": "Bitta sekin so'rov indeksdan keyin `EXPLAIN ANALYZE` bilan o'lchangan aniq tezlashuv berdi va siz indeksdan oldingi hamda keyingi ikkala rejani saqlab qo'ydingiz.",
+        "en": "One slow query shows a measured speed-up under `EXPLAIN ANALYZE` after indexing, and you saved both the before and the after plan."
+      },
       "hasCheckpoint": true
     },
     {
@@ -59,19 +136,37 @@
       "order": 2,
       "monthId": "month-16",
       "title": { "uz": "So'rov optimizatsiyasi", "en": "Query Optimization" },
+      "goal": {
+        "uz": "`EXPLAIN ANALYZE` chiqishini bosqichma-bosqich o'qib, so'rovning qaysi qismi vaqtni yeyayotganini ko'rsata olasiz.",
+        "en": "You can read an `EXPLAIN ANALYZE` output node by node and point at the part of the query that is eating the time."
+      },
       "topics": [
-        { "uz": "So'rov optimizatsiyasi", "en": "Query optimization" },
-        { "uz": "EXPLAIN", "en": "EXPLAIN" }
+        { "uz": "Reja daraxtini o'qish: tugunlar, narx va vaqt", "en": "Reading the plan tree: nodes, cost and timing" },
+        { "uz": "Skanlash turlari: seq scan, index scan, index-only scan, bitmap scan", "en": "Scan types: seq scan, index scan, index-only scan, bitmap scan" },
+        { "uz": "Join algoritmlari: nested loop, hash join, merge join", "en": "Join algorithms: nested loop, hash join, merge join" },
+        { "uz": "Narx modeli va `ANALYZE` yig'adigan statistika", "en": "The cost model and the statistics that `ANALYZE` collects" },
+        { "uz": "Baholangan va haqiqiy satrlar farqi nimani ochib beradi", "en": "What a gap between estimated and actual rows reveals" },
+        { "uz": "So'rovni qayta yozish: subquery, join va `EXISTS` almashinuvi", "en": "Rewriting a query: swapping between a subquery, a join and `EXISTS`" }
       ],
       "resources": [
         {
           "title": "PostgreSQL documentation",
           "type": "documentation",
-          "url": "https://www.postgresql.org/docs/",
+          "url": "https://www.postgresql.org/docs/current/using-explain.html",
           "free": true,
           "description": {
-            "uz": "EXPLAIN va rejalashtiruvchi (planner) ishlash tartibi.",
-            "en": "How EXPLAIN works and how the planner chooses a plan."
+            "uz": "EXPLAIN chiqishini o'qish bo'yicha rasmiy qo'llanma, misollari bilan.",
+            "en": "The official walkthrough of how to read EXPLAIN output, with worked examples."
+          }
+        },
+        {
+          "title": "PostgreSQL — Performance Tips",
+          "type": "documentation",
+          "url": "https://www.postgresql.org/docs/current/performance-tips.html",
+          "free": true,
+          "description": {
+            "uz": "Rejalashtiruvchi statistikani qanday ishlatishi va rejani boshqarish usullari.",
+            "en": "How the planner uses statistics, and the levers you have to steer a plan."
           }
         },
         {
@@ -80,11 +175,29 @@
           "url": "https://db-book.com/",
           "free": false,
           "description": {
-            "uz": "So'rovlarni qayta ishlash va narx asosidagi optimizatsiya.",
-            "en": "Query processing and cost-based optimization."
+            "uz": "So'rovlarni qayta ishlash va narx asosidagi optimizatsiya boblari.",
+            "en": "The chapters on query processing and cost-based optimization."
           }
         }
       ],
+      "practice": [
+        {
+          "uz": "O'z bazangizdagi beshta so'rov uchun `EXPLAIN ANALYZE` ni ishga tushiring va har birida eng ko'p vaqt olgan tugunni belgilang.",
+          "en": "Run `EXPLAIN ANALYZE` on five queries from your own database and mark the slowest node in each plan."
+        },
+        {
+          "uz": "Bitta join so'rovida `enable_hashjoin` va `enable_mergejoin` ni navbat bilan o'chirib, uch xil join rejasini vaqtini solishtiring.",
+          "en": "For one join query, turn `enable_hashjoin` and `enable_mergejoin` off in turn and compare the timings of the three join plans."
+        },
+        {
+          "uz": "Baholangan satrlar haqiqiysidan o'n barobar farq qiladigan so'rov toping va `ANALYZE` dan keyin reja o'zgarganini yozib oling.",
+          "en": "Find a query whose row estimate is off by ten times, then record how the plan changes after `ANALYZE`."
+        }
+      ],
+      "done": {
+        "uz": "Beshta so'rovning rejasi va vaqti yozib olindi va ulardan kamida bittasini qayta yozib yoki indeks qo'shib ikki barobardan ko'proq tezlashtirdingiz.",
+        "en": "You recorded the plan and the timing of five queries, and made at least one of them more than twice as fast by rewriting it or adding an index."
+      },
       "hasCheckpoint": true
     },
     {
@@ -92,19 +205,83 @@
       "order": 3,
       "monthId": "month-16",
       "title": { "uz": "Replikatsiya", "en": "Replication" },
-      "topics": [{ "uz": "Replikatsiya", "en": "Replication" }],
+      "goal": {
+        "uz": "Ikkita PostgreSQL nusxasini asosiy va nusxa (primary va replica) qilib ishga tushira olasiz va nusxadan o'qishda qanday xavf borligini tushuntira olasiz.",
+        "en": "You can bring up two PostgreSQL instances as a primary and a replica, and explain the risk you take on when you read from the replica."
+      },
+      "topics": [
+        { "uz": "WAL jurnali va o'zgarishlarning nusxaga uzatilishi", "en": "The WAL and how changes travel to a replica" },
+        { "uz": "Oqimli (streaming) replikatsiya va uni sozlash", "en": "Streaming replication and how it is set up" },
+        { "uz": "Mantiqiy (logical) replikatsiya, publication va subscription", "en": "Logical replication, publications and subscriptions" },
+        { "uz": "Sinxron va asinxron rejim orasidagi murosa", "en": "The trade-off between synchronous and asynchronous mode" },
+        { "uz": "Replikatsiya kechikishini o'lchash va kuzatish", "en": "Measuring and monitoring replication lag" },
+        { "uz": "Failover va nusxani asosiyga ko'tarish (promote)", "en": "Failover and promoting a replica to primary" },
+        { "uz": "O'qish yuklamasini nusxalarga taqsimlash va eskirgan o'qish muammosi", "en": "Spreading read load over replicas, and the stale-read problem" }
+      ],
       "resources": [
         {
-          "title": "PostgreSQL documentation",
+          "title": "PostgreSQL — High Availability and Replication",
           "type": "documentation",
-          "url": "https://www.postgresql.org/docs/",
+          "url": "https://www.postgresql.org/docs/current/high-availability.html",
           "free": true,
           "description": {
-            "uz": "Streaming va mantiqiy replikatsiyani sozlash.",
-            "en": "Setting up streaming and logical replication."
+            "uz": "Oqimli replikatsiyani sozlash, sinxron rejim va failover bo'yicha rasmiy bob.",
+            "en": "The official chapter on setting up streaming replication, synchronous mode and failover."
+          }
+        },
+        {
+          "title": "PostgreSQL — Logical Replication",
+          "type": "documentation",
+          "url": "https://www.postgresql.org/docs/current/logical-replication.html",
+          "free": true,
+          "description": {
+            "uz": "Publication va subscription orqali alohida jadvalni replikatsiya qilish.",
+            "en": "Replicating individual tables through publications and subscriptions."
+          }
+        },
+        {
+          "title": "Designing Data-Intensive Applications",
+          "type": "book",
+          "url": "https://dataintensive.net/",
+          "free": false,
+          "description": {
+            "uz": "Replikatsiyaga bag'ishlangan bob: liderli replikatsiya, kechikish va o'qish kafolatlari.",
+            "en": "The replication chapter: leader-based replication, lag, and read guarantees."
+          }
+        },
+        {
+          "title": "Database System Concepts",
+          "type": "book",
+          "url": "https://db-book.com/",
+          "free": false,
+          "description": {
+            "uz": "Taqsimlangan bazalar bobida replikatsiya va nusxalar izchilligi ko'rib chiqilgan.",
+            "en": "The distributed-database chapter covers replication and consistency between copies."
           }
         }
       ],
+      "practice": [
+        {
+          "uz": "Bir mashinada ikkita PostgreSQL nusxasini ko'taring va ular orasida oqimli replikatsiyani sozlang.",
+          "en": "Bring up two PostgreSQL instances on one machine and set up streaming replication between them."
+        },
+        {
+          "uz": "Asosiyga satr qo'shing va u nusxada necha millisekundda paydo bo'lishini o'lchang.",
+          "en": "Insert a row on the primary and measure how many milliseconds it takes to appear on the replica."
+        },
+        {
+          "uz": "Nusxani to'xtatib turib asosiyga ming satr yozing, so'ng nusxani qayta ishga tushirib `pg_stat_replication` orqali quvib yetishni kuzating.",
+          "en": "Stop the replica, write a thousand rows on the primary, then restart it and watch it catch up through `pg_stat_replication`."
+        },
+        {
+          "uz": "Bitta jadval uchun mantiqiy replikatsiyani sozlang va u oqimli replikatsiyadan nimasi bilan farq qilishini yozib qo'ying.",
+          "en": "Set up logical replication for a single table and write down how it differs from streaming replication."
+        }
+      ],
+      "done": {
+        "uz": "Ikkita mahalliy nusxa o'rtasida replikatsiya ishlayapti, asosiyga yozilgan satr nusxada ko'rindi va siz `pg_stat_replication` dan olingan kechikish qiymatini yozib qo'ydingiz.",
+        "en": "Replication runs between two local instances, a row written on the primary showed up on the replica, and you wrote down the lag value you read from `pg_stat_replication`."
+      },
       "hasCheckpoint": true
     },
     {
@@ -112,19 +289,27 @@
       "order": 4,
       "monthId": "month-16",
       "title": { "uz": "Partitsiyalash va sharding", "en": "Partitioning and Sharding" },
+      "goal": {
+        "uz": "Katta jadvalni sana bo'yicha partitsiyalay olasiz va rejadan keraksiz partitsiyalar kesib tashlanganini ko'rsata olasiz.",
+        "en": "You can partition a large table by date and show from the plan that the irrelevant partitions were pruned away."
+      },
       "topics": [
-        { "uz": "Partitsiyalash", "en": "Partitioning" },
-        { "uz": "Sharding", "en": "Sharding" }
+        { "uz": "Deklarativ partitsiyalash: range, list va hash", "en": "Declarative partitioning: range, list and hash" },
+        { "uz": "Partitsiyalarni kesish (partition pruning)", "en": "Partition pruning" },
+        { "uz": "Partitsiyalangan jadvalda indeks va cheklovlar", "en": "Indexes and constraints on a partitioned table" },
+        { "uz": "Eski partitsiyani o'chirish orqali ma'lumotni saqlash siyosati", "en": "A data-retention policy built on dropping old partitions" },
+        { "uz": "Sharding: kalit tanlash va qayta taqsimlash", "en": "Sharding: choosing a key and resharding later" },
+        { "uz": "Sharding olib keladigan cheklovlar: shardlar aro join va tranzaksiya", "en": "What sharding takes away: cross-shard joins and transactions" }
       ],
       "resources": [
         {
-          "title": "PostgreSQL documentation",
+          "title": "PostgreSQL — Table Partitioning",
           "type": "documentation",
-          "url": "https://www.postgresql.org/docs/",
+          "url": "https://www.postgresql.org/docs/current/ddl-partitioning.html",
           "free": true,
           "description": {
-            "uz": "Jadvalni partitsiyalash va deklarativ partitsiyalar.",
-            "en": "Table partitioning and declarative partitions."
+            "uz": "Jadvalni partitsiyalash, deklarativ partitsiyalar va pruning bo'yicha rasmiy bob.",
+            "en": "The official chapter on table partitioning, declarative partitions and pruning."
           }
         },
         {
@@ -136,6 +321,34 @@
             "uz": "Ma'lumotni tugunlar orasida taqsimlash yondashuvlari.",
             "en": "Approaches to distributing data across nodes."
           }
+        },
+        {
+          "title": "Designing Data-Intensive Applications",
+          "type": "book",
+          "url": "https://dataintensive.net/",
+          "free": false,
+          "description": {
+            "uz": "Partitsiyalash bobi: kalit diapazoni bo'yicha va hash bo'yicha taqsimlash, qiyshiq yuklama (skew).",
+            "en": "The partitioning chapter: key-range and hash partitioning, and skewed load."
+          }
+        }
+      ],
+      "practice": [
+        {
+          "uz": "Bitta katta jadvalni oylar bo'yicha range partitsiyalarga ajrating va unga kamida olti oylik ma'lumot yuklang.",
+          "en": "Split one large table into monthly range partitions and load at least six months of data into it."
+        },
+        {
+          "uz": "Bir oyga tegishli so'rov uchun `EXPLAIN` ishlating va faqat bitta partitsiya skanlanganini ko'rsating.",
+          "en": "Run `EXPLAIN` on a query for a single month and show that only one partition was scanned."
+        },
+        {
+          "uz": "Eng eski partitsiyani `DROP` qiling va buning vaqtini xuddi shuncha satrni `DELETE` qilish vaqti bilan solishtiring.",
+          "en": "`DROP` the oldest partition and compare how long it takes with deleting the same rows through `DELETE`."
+        },
+        {
+          "uz": "Loyiha sxemangiz uchun sharding kalitini tanlang va qaysi so'rovlar shardlar aro bo'lib qolishini yozib chiqing.",
+          "en": "Pick a shard key for your project schema and write down which queries would end up crossing shards."
         }
       ],
       "project": {
@@ -152,6 +365,10 @@
           { "label": { "uz": "So'rov rejalari (query plans)", "en": "Query plans" } },
           { "label": { "uz": "Unumdorlikni hujjatlashtirish", "en": "Performance documentation" } }
         ]
+      },
+      "done": {
+        "uz": "Sana bo'yicha partitsiyalangan jadval ishlayapti, `EXPLAIN` faqat bitta partitsiya o'qilganini ko'rsatdi va sharding kaliti tanlovingiz yozma asoslangan.",
+        "en": "A date-partitioned table is working, `EXPLAIN` shows only one partition being read, and your choice of shard key is justified in writing."
       },
       "hasCheckpoint": true
     }

@@ -9,17 +9,67 @@
     "uz": "Murakkablik tahlili, saralash va rekursiv algoritmlarni o'rganib, ularni taqqoslay olish.",
     "en": "Learn complexity analysis, sorting, and recursive algorithms, and be able to compare them."
   },
+  "book": {
+    "title": "Introduction to Algorithms — CLRS",
+    "type": "book",
+    "url": "https://mitpress.mit.edu/9780262046305/introduction-to-algorithms/",
+    "free": false,
+    "description": {
+      "uz": "Cormen, Leiserson, Rivest va Stein kitobi — oy davomida murakkablik va saralash uchun asosiy manba.",
+      "en": "The Cormen, Leiserson, Rivest and Stein book — the main reference for complexity and sorting this month."
+    }
+  },
+  "checkpointItems": [
+    {
+      "uz": "Big-O aslida nimani o'lchashini va nega u sekundlarda emas, o'sish tezligida gapirishini",
+      "en": "What Big-O actually measures, and why it speaks in growth rate rather than in seconds"
+    },
+    {
+      "uz": "Nega konstantalar Big-O da tashlab yuboriladi, lekin amalda hali ham ahamiyatli bo'lishi mumkin",
+      "en": "Why constants are dropped from Big-O, yet can still matter in practice"
+    },
+    {
+      "uz": "Eng yomon, eng yaxshi va o'rtacha holat farqini quick sort misolida",
+      "en": "The difference between worst, best, and average case, using quick sort as the example"
+    },
+    {
+      "uz": "Nega merge sort kafolatlangan O(n log n) beradi, quick sort esa bermaydi, lekin ko'pincha tezroq ishlaydi",
+      "en": "Why merge sort guarantees O(n log n) and quick sort does not, yet quick sort is usually faster"
+    },
+    {
+      "uz": "Saralash algoritmining barqarorligi (stability) nima va u qachon kerak bo'ladi",
+      "en": "What stability in a sorting algorithm means, and when you need it"
+    },
+    {
+      "uz": "Nega taqqoslashga asoslangan hech qanday saralash O(n log n) dan tez bo'la olmaydi",
+      "en": "Why no comparison-based sort can beat O(n log n)"
+    },
+    {
+      "uz": "Rekursiv funksiyaga nima uchun to'xtash sharti kerakligini va u bo'lmasa stack ga nima bo'lishini",
+      "en": "Why a recursive function needs a base case, and what happens to the stack without one"
+    },
+    {
+      "uz": "Binar qidiruvni chegara xatolarisiz yozishni va `mid` ni hisoblashda qanday tuzoq borligini",
+      "en": "How to write binary search without off-by-one errors, and the trap hiding in the computation of `mid`"
+    }
+  ],
   "weeks": [
     {
       "id": "week-13",
       "order": 1,
       "monthId": "month-04",
       "title": { "uz": "Big-O va murakkablik", "en": "Big-O and Complexity" },
+      "goal": {
+        "uz": "Notanish funksiyani o'qib, uning vaqt va xotira murakkabligini Big-O da ayta olasiz va javobingizni sikllar sonini sanab asoslay olasiz.",
+        "en": "You can read an unfamiliar function, state its time and space complexity in Big-O, and back the answer up by counting its loops."
+      },
       "topics": [
-        { "uz": "Big-O", "en": "Big-O" },
-        { "uz": "Vaqt murakkabligi", "en": "Time complexity" },
-        { "uz": "Xotira murakkabligi", "en": "Space complexity" },
-        { "uz": "Eng yaxshi/eng yomon/o'rtacha holat", "en": "Best/worst/average case" }
+        { "uz": "Big-O, Big-Omega va Big-Theta farqi", "en": "How Big-O, Big-Omega, and Big-Theta differ" },
+        { "uz": "Ichma-ich sikllar va ketma-ket sikllarning murakkabligi", "en": "The complexity of nested loops versus sequential loops" },
+        { "uz": "Xotira murakkabligi va rekursiya stackining hissasi", "en": "Space complexity and the contribution of the recursion stack" },
+        { "uz": "Eng yaxshi, eng yomon va o'rtacha holat", "en": "Best, worst, and average case" },
+        { "uz": "Amortizatsiyalangan tahlil: o'suvchi massiv misolida", "en": "Amortised analysis, using the growable array as the example" },
+        { "uz": "Logarifm nega bo'lish orqali kamaytiruvchi algoritmlarda paydo bo'ladi", "en": "Why a logarithm shows up in algorithms that shrink the problem by halving" }
       ],
       "resources": [
         {
@@ -44,12 +94,27 @@
         }
       ],
       "practice": [
-        { "uz": "LeetCode: 3 ta Easy, 2 ta Medium", "en": "LeetCode: 3 Easy, 2 Medium" },
         {
-          "uz": "Yozgan kodlaringizning murakkabligini qo'lda hisoblang",
-          "en": "Work out the complexity of your own code by hand"
+          "uz": "LeetCode: 3 ta Easy, 2 ta Medium — har biriga yechim murakkabligini izoh sifatida yozing",
+          "en": "LeetCode: 3 Easy, 2 Medium — write the complexity of each solution as a comment"
+        },
+        {
+          "uz": "3-oyda yozgan beshta funksiyangizning vaqt va xotira murakkabligini qo'lda hisoblang",
+          "en": "Work out the time and space complexity of five functions you wrote in month 3 by hand"
+        },
+        {
+          "uz": "O(n), O(n log n) va O(n^2) funksiyalarni n = 1000, 10 000, 100 000 da o'lchab, natijalarni nazariya bilan solishtiring",
+          "en": "Time an O(n), an O(n log n), and an O(n^2) function at n = 1000, 10,000, and 100,000 and compare the results against the theory"
+        },
+        {
+          "uz": "O'suvchi massivda `push` ning amortizatsiyalangan narxi nega O(1) ekanini yozma isbotlang",
+          "en": "Write out the argument for why `push` on a growable array is amortised O(1)"
         }
       ],
+      "done": {
+        "uz": "O'lchov natijalaringiz jadvalga tushirilgan va har bir qatorda kutilgan va haqiqiy o'sish nisbati solishtirilgan; amortizatsiya haqidagi yozma isbotingiz tayyor.",
+        "en": "Your measurements are in a table where each row compares the expected growth ratio against the observed one, and your written amortisation argument is finished."
+      },
       "hasCheckpoint": true
     },
     {
@@ -57,13 +122,18 @@
       "order": 2,
       "monthId": "month-04",
       "title": { "uz": "Saralash algoritmlari", "en": "Sorting Algorithms" },
+      "goal": {
+        "uz": "Beshta saralash algoritmini noldan yoza olasiz va berilgan ma'lumot uchun qaysi birini tanlashni — deyarli tartiblanganmi, xotira cheklanganmi — asoslab bera olasiz.",
+        "en": "You can write five sorting algorithms from scratch and argue which one fits a given input — nearly sorted, or tight on memory."
+      },
       "topics": [
-        { "uz": "Saralash", "en": "Sorting" },
+        { "uz": "Barqarorlik (stability) va joyida saralash (in-place)", "en": "Stability and sorting in place" },
         { "uz": "Pufakchali saralash", "en": "Bubble sort" },
         { "uz": "Tanlash bilan saralash", "en": "Selection sort" },
         { "uz": "Qo'yish bilan saralash", "en": "Insertion sort" },
-        { "uz": "Merge sort", "en": "Merge sort" },
-        { "uz": "Quick sort", "en": "Quick sort" }
+        { "uz": "Merge sort va birlashtirish uchun qo'shimcha xotira", "en": "Merge sort and the extra memory the merge step needs" },
+        { "uz": "Quick sort, pivot tanlash va eng yomon holat", "en": "Quick sort, pivot choice, and the worst case" },
+        { "uz": "Taqqoslashga asoslangan saralashning O(n log n) chegarasi", "en": "The O(n log n) lower bound on comparison sorts" }
       ],
       "resources": [
         {
@@ -88,12 +158,27 @@
         }
       ],
       "practice": [
-        { "uz": "LeetCode: 3 ta Easy, 2 ta Medium", "en": "LeetCode: 3 Easy, 2 Medium" },
         {
-          "uz": "Beshta saralash algoritmini ham qo'lda yozing",
-          "en": "Implement all five sorting algorithms by hand"
+          "uz": "LeetCode: 3 ta Easy, 2 ta Medium — saralashga oid masalalardan tanlang",
+          "en": "LeetCode: 3 Easy, 2 Medium — pick them from the sorting problems"
+        },
+        {
+          "uz": "Beshta saralash algoritmini ham qo'lda yozing va har birida nechta taqqoslash va almashtirish bo'lganini sanang",
+          "en": "Implement all five sorting algorithms by hand, counting the comparisons and swaps each one makes"
+        },
+        {
+          "uz": "Bir xil ma'lumotni uchta holatda — tasodifiy, tartiblangan va teskari tartiblangan — saralab, vaqtlarni taqqoslang",
+          "en": "Sort the same data in three states — random, sorted, and reverse sorted — and compare the times"
+        },
+        {
+          "uz": "Quick sort da pivot ni oxirgi element va o'rtadagi element qilib sinab, teskari tartiblangan massivda farqni ko'ring",
+          "en": "Try quick sort with the last element as pivot and then with the middle element, and see the difference on a reverse-sorted array"
         }
       ],
+      "done": {
+        "uz": "Beshala algoritm bir xil massivda bir xil natija beradi, taqqoslash va almashtirish sonlari uch holat uchun jadvalga tushirilgan, va pivot tanlovi tajribasining natijasi izoh bilan yozilgan.",
+        "en": "All five algorithms produce the same output on the same array, the comparison and swap counts for all three input states are tabulated, and the result of the pivot experiment is written down with an explanation."
+      },
       "hasCheckpoint": true
     },
     {
@@ -101,10 +186,17 @@
       "order": 3,
       "monthId": "month-04",
       "title": { "uz": "Binar qidiruv va rekursiya", "en": "Binary Search and Recursion" },
+      "goal": {
+        "uz": "Binar qidiruvni chegara xatolarisiz yoza olasiz va rekursiv yechimning takrorlanish munosabatini yozib, undan murakkablikni chiqara olasiz.",
+        "en": "You can write binary search free of off-by-one errors, and write the recurrence for a recursive solution and get its complexity out of it."
+      },
       "topics": [
-        { "uz": "Binar qidiruv", "en": "Binary search" },
-        { "uz": "Bo'lib tashla va hukmronlik qil", "en": "Divide and conquer" },
-        { "uz": "Rekursiya", "en": "Recursion" }
+        { "uz": "Binar qidiruv va `low`, `high`, `mid` chegaralari", "en": "Binary search and the `low`, `high`, `mid` boundaries" },
+        { "uz": "Birinchi va oxirgi moslikni topish varianti", "en": "The first-match and last-match variants" },
+        { "uz": "Bo'lib tashla va hukmronlik qil naqshi", "en": "The divide and conquer pattern" },
+        { "uz": "Rekursiya: to'xtash sharti va chaqiruvlar daraxti", "en": "Recursion: the base case and the tree of calls" },
+        { "uz": "Takrorlanish munosabatlari (recurrence relations)", "en": "Recurrence relations" },
+        { "uz": "Dum rekursiyasi (tail recursion) va uni siklga aylantirish", "en": "Tail recursion and turning it into a loop" }
       ],
       "resources": [
         {
@@ -129,12 +221,31 @@
         }
       ],
       "practice": [
-        { "uz": "LeetCode: 3 ta Easy, 2 ta Medium", "en": "LeetCode: 3 Easy, 2 Medium" },
         {
-          "uz": "Binar qidiruvni ham iterativ, ham rekursiv yozing",
-          "en": "Write binary search both iteratively and recursively"
+          "uz": "LeetCode: 3 ta Easy, 2 ta Medium — binary search va recursion teglaridan tanlang",
+          "en": "LeetCode: 3 Easy, 2 Medium — pick them from the binary search and recursion tags"
+        },
+        {
+          "uz": "Binar qidiruvni ham iterativ, ham rekursiv yozing va bo'sh massivda sinab ko'ring",
+          "en": "Write binary search both iteratively and recursively, and test both on an empty array"
+        },
+        {
+          "uz": "Takrorlanuvchi elementlar bor massivda birinchi va oxirgi moslikni topadigan variantlarni yozing",
+          "en": "Write the variants that find the first and the last match in an array with duplicates"
+        },
+        {
+          "uz": "Hanoy minoralari va katalogdagi fayllarni rekursiv sanash masalalarini yeching",
+          "en": "Solve the Towers of Hanoi and a recursive count of the files in a directory tree"
+        },
+        {
+          "uz": "Merge sort uchun T(n) = 2T(n/2) + O(n) munosabatini yozib, undan O(n log n) ni chiqaring",
+          "en": "Write the recurrence T(n) = 2T(n/2) + O(n) for merge sort and derive O(n log n) from it"
         }
       ],
+      "done": {
+        "uz": "Ikkala binar qidiruv varianti ham takrorlanuvchi elementli massivda to'g'ri javob beradi, Hanoy minoralari n = 5 uchun 31 qadam chiqaradi, va merge sort takrorlanish munosabatidan chiqarilgan yechim qog'ozda yozilgan.",
+        "en": "Both binary search variants give the right answer on an array with duplicates, Towers of Hanoi prints 31 moves for n = 5, and the derivation from the merge sort recurrence is written out on paper."
+      },
       "hasCheckpoint": true
     },
     {
@@ -142,10 +253,16 @@
       "order": 4,
       "monthId": "month-04",
       "title": { "uz": "Takrorlash va taqqoslash", "en": "Review and Comparison" },
+      "goal": {
+        "uz": "Oy davomida yozgan algoritmlaringizni bitta jadvalda taqqoslay olasiz va berilgan vaziyatga qaysi birini tanlashni sabab bilan aytib bera olasiz.",
+        "en": "You can compare every algorithm you wrote this month in one table, and name which you would pick for a given situation and why."
+      },
       "topics": [
-        { "uz": "Takrorlash", "en": "Review" },
-        { "uz": "Algoritmlarni taqqoslash", "en": "Algorithm comparison" },
-        { "uz": "Murakkablik tahlili", "en": "Complexity analysis" }
+        { "uz": "Saralash algoritmlarining yonma-yon taqqoslanishi", "en": "The sorting algorithms compared side by side" },
+        { "uz": "Nazariy murakkablik va haqiqiy o'lchov o'rtasidagi tafovut", "en": "The gap between theoretical complexity and measured time" },
+        { "uz": "Vaqt va xotira o'rtasidagi kelishuv (trade-off)", "en": "The trade-off between time and memory" },
+        { "uz": "Algoritmni tanlash: ma'lumot hajmi va shakliga qarab", "en": "Choosing an algorithm by the size and shape of the data" },
+        { "uz": "Vizualizatsiya orqali algoritmni tushuntirish", "en": "Explaining an algorithm through visualisation" }
       ],
       "resources": [
         {
@@ -170,10 +287,21 @@
         }
       ],
       "practice": [
-        { "uz": "LeetCode: 3 ta Easy, 2 ta Medium", "en": "LeetCode: 3 Easy, 2 Medium" },
         {
-          "uz": "Har bir saralash algoritmining murakkabligini jadvalga tushiring",
-          "en": "Tabulate the complexity of every sorting algorithm you wrote"
+          "uz": "LeetCode: 3 ta Easy, 2 ta Medium — bu oyda tegmagan mavzulardan tanlang",
+          "en": "LeetCode: 3 Easy, 2 Medium — pick them from topics you have not touched this month"
+        },
+        {
+          "uz": "Har bir saralash algoritmining vaqt, xotira va barqarorlik ko'rsatkichlarini bitta jadvalga tushiring",
+          "en": "Put the time, memory, and stability of every sorting algorithm you wrote into a single table"
+        },
+        {
+          "uz": "Uchta vaziyat uchun — deyarli tartiblangan massiv, cheklangan xotira, barqarorlik shart — qaysi algoritmni tanlashingizni yozma asoslang",
+          "en": "Write out which algorithm you would pick in three situations — a nearly sorted array, tight memory, and stability required — and why"
+        },
+        {
+          "uz": "Bitta saralash algoritmini og'zaki, kod ko'rsatmasdan, 3 daqiqada tushuntirib bering",
+          "en": "Explain one sorting algorithm out loud in three minutes, without showing any code"
         }
       ],
       "project": {
@@ -194,6 +322,10 @@
             }
           }
         ]
+      },
+      "done": {
+        "uz": "Saralash vizualizatori brauzerda ishlaydi, kamida uchta algoritmni tanlash imkonini beradi va qadamlar sonini ko'rsatadi; taqqoslash jadvalingiz to'ldirilgan va uchta vaziyat uchun tanlovingiz yozib qo'yilgan.",
+        "en": "The sorting visualiser runs in the browser, lets you choose among at least three algorithms and shows the step count; your comparison table is filled in and your choice for each of the three situations is written down."
       },
       "hasCheckpoint": true
     }

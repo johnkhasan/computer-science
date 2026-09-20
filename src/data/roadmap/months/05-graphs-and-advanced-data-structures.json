@@ -9,16 +9,61 @@
     "uz": "Graflarni tasvirlash va aylanib chiqishni, hamda heap, trie va Union Find kabi tuzilmalarni o'zlashtirish.",
     "en": "Master graph representation and traversal, along with structures such as heaps, tries, and union-find."
   },
+  "checkpointItems": [
+    {
+      "uz": "Qachon qo'shnilik ro'yxatini, qachon matritsani tanlashni va qarorni tugun hamda qirra soniga bog'lashni",
+      "en": "When to choose an adjacency list and when a matrix, tying the decision to the number of nodes and edges"
+    },
+    {
+      "uz": "Nega BFS eng qisqa yo'lni topadi, DFS esa topmasligini — og'irliksiz grafda",
+      "en": "Why BFS finds a shortest path in an unweighted graph and DFS does not"
+    },
+    {
+      "uz": "BFS navbat, DFS esa stack ishlatishini va rekursiya DFS uchun nega tabiiy ekanini",
+      "en": "That BFS uses a queue and DFS a stack, and why recursion is the natural fit for DFS"
+    },
+    {
+      "uz": "Ko'rilganlar to'plami (visited set) bo'lmasa grafda nima buzilishini",
+      "en": "What breaks in a graph traversal without a visited set"
+    },
+    {
+      "uz": "Heap ning shakl va tartib shartlarini va nega u tartiblangan massiv emasligini",
+      "en": "The shape and order properties of a heap, and why it is not a sorted array"
+    },
+    {
+      "uz": "Trie prefiks qidiruvini nega hash jadvaldan yaxshiroq bajarishini",
+      "en": "Why a trie beats a hash table at prefix search"
+    },
+    {
+      "uz": "Union Find da yo'lni siqish (path compression) nima qilishini va nega u shunchalik samarali",
+      "en": "What path compression does in union-find, and why it is so effective"
+    },
+    {
+      "uz": "Topologik saralash nega faqat siklsiz yo'naltirilgan grafda mumkinligini",
+      "en": "Why a topological sort is only possible on a directed acyclic graph"
+    },
+    {
+      "uz": "Dijkstra nega ustuvor navbatga muhtojligini va manfiy og'irlikda nega ishlamasligini",
+      "en": "Why Dijkstra needs a priority queue, and why it fails with negative weights"
+    }
+  ],
   "weeks": [
     {
       "id": "week-17",
       "order": 1,
       "monthId": "month-05",
       "title": { "uz": "Graflarni tasvirlash", "en": "Graph Representation" },
+      "goal": {
+        "uz": "Haqiqiy masalani — yo'llar tarmog'i yoki do'stlar ro'yxatini — graf sifatida modellashtira olasiz va ikki tasvirlashdan qaysi biri arzonroq tushishini hisoblab ayta olasiz.",
+        "en": "You can model a real problem, such as a road network or a friends list, as a graph, and work out which of the two representations costs less."
+      },
       "topics": [
-        { "uz": "Graflarni tasvirlash", "en": "Graph representation" },
-        { "uz": "Qo'shnilik ro'yxati", "en": "Adjacency list" },
-        { "uz": "Qo'shnilik matritsasi", "en": "Adjacency matrix" }
+        { "uz": "Tugun, qirra, daraja va yo'l atamalari", "en": "The vocabulary: vertex, edge, degree, path" },
+        { "uz": "Yo'naltirilgan va yo'naltirilmagan graflar", "en": "Directed and undirected graphs" },
+        { "uz": "Og'irlikli graflar va og'irlikning ma'nosi", "en": "Weighted graphs and what the weight stands for" },
+        { "uz": "Qo'shnilik ro'yxati: xotira O(V + E)", "en": "The adjacency list: O(V + E) memory" },
+        { "uz": "Qo'shnilik matritsasi: xotira O(V^2), tekshiruv O(1)", "en": "The adjacency matrix: O(V^2) memory, O(1) edge lookup" },
+        { "uz": "Siyrak (sparse) va zich (dense) graflar", "en": "Sparse versus dense graphs" }
       ],
       "resources": [
         {
@@ -44,10 +89,26 @@
       ],
       "practice": [
         {
-          "uz": "Bir grafni ham qo'shnilik ro'yxati, ham matritsa ko'rinishida yozing",
-          "en": "Represent the same graph as an adjacency list and as a matrix"
+          "uz": "Bir grafni ham qo'shnilik ro'yxati, ham matritsa ko'rinishida yozing va ikkalasining xotirasini o'lchang",
+          "en": "Represent the same graph as an adjacency list and as a matrix, and measure the memory each one takes"
+        },
+        {
+          "uz": "Fayldan qirralar ro'yxatini o'qib graf quradigan va uni chop etadigan dastur yozing",
+          "en": "Write a program that builds a graph from an edge list in a file and prints it back"
+        },
+        {
+          "uz": "Har bir tugunning darajasini sanang va yo'naltirilgan grafda kiruvchi hamda chiquvchi darajani ajrating",
+          "en": "Count the degree of every vertex, separating in-degree from out-degree in a directed graph"
+        },
+        {
+          "uz": "O'zingiz bilgan bir vaziyatni — masalan, metro yoki kurs bog'liqliklarini — graf sifatida chizing va tasvirlashni tanlang",
+          "en": "Draw a situation you know, such as a metro map or course prerequisites, as a graph and pick a representation for it"
         }
       ],
+      "done": {
+        "uz": "Fayldan graf o'quvchi dasturingiz ishlaydi, ikki tasvirlash uchun o'lchangan xotira sonlari yozib qo'yilgan, va o'zingiz chizgan graf uchun tanlagan tasvirlashingiz sabab bilan asoslangan.",
+        "en": "Your file-reading graph program works, the measured memory for both representations is written down, and your choice of representation for the graph you drew is justified in writing."
+      },
       "hasCheckpoint": true
     },
     {
@@ -55,9 +116,17 @@
       "order": 2,
       "monthId": "month-05",
       "title": { "uz": "BFS va DFS", "en": "BFS and DFS" },
+      "goal": {
+        "uz": "Masalani ko'rib, unga BFS kerakmi yoki DFS kerakligini ayta olasiz va tanlagan aylanishingizni og'irliksiz grafda eng qisqa yo'lni topish uchun ishlata olasiz.",
+        "en": "You can look at a problem and say whether it needs BFS or DFS, and use the one you chose to find a shortest path in an unweighted graph."
+      },
       "topics": [
-        { "uz": "BFS (kenglik bo'yicha qidiruv)", "en": "BFS" },
-        { "uz": "DFS (chuqurlik bo'yicha qidiruv)", "en": "DFS" }
+        { "uz": "BFS va navbat, qatlam-qatlam tarqalish", "en": "BFS and its queue: spreading out layer by layer" },
+        { "uz": "DFS: rekursiv va stackli ko'rinishlari", "en": "DFS in its recursive and its explicit-stack form" },
+        { "uz": "Ko'rilganlar to'plami va uni qachon belgilash kerakligi", "en": "The visited set and the right moment to mark a node" },
+        { "uz": "Ota-tugunlar massivi orqali yo'lni tiklash", "en": "Reconstructing the path from a parent array" },
+        { "uz": "Bog'langan komponentalarni topish", "en": "Finding connected components" },
+        { "uz": "DFS bilan sikl aniqlash", "en": "Detecting a cycle with DFS" }
       ],
       "resources": [
         {
@@ -83,10 +152,26 @@
       ],
       "practice": [
         {
-          "uz": "BFS va DFS ni yozing va yo'l topishda qo'llang",
-          "en": "Implement BFS and DFS and use them for path finding"
+          "uz": "BFS va DFS ni yozing va ikkalasi tugunlarni qanday tartibda ko'rishini chop eting",
+          "en": "Implement BFS and DFS and print the order in which each one visits the vertices"
+        },
+        {
+          "uz": "BFS yordamida labirintda eng qisqa yo'lni topib, yo'lni ota-tugunlar massivi orqali tiklang",
+          "en": "Find a shortest path through a maze with BFS and reconstruct it from the parent array"
+        },
+        {
+          "uz": "DFS bilan grafdagi bog'langan komponentalarni sanang",
+          "en": "Count the connected components of a graph with DFS"
+        },
+        {
+          "uz": "LeetCode: graph tegidan 2 ta Easy va 2 ta Medium masala yeching",
+          "en": "LeetCode: solve 2 Easy and 2 Medium problems from the graph tag"
         }
       ],
+      "done": {
+        "uz": "Labirint yechuvchingiz yechimi yo'q labirintda ham osilib qolmay to'g'ri javob beradi, komponentalar soni qo'lda chizilgan graf bilan mos tushadi, va BFS hamda DFS tartiblari yonma-yon yozib qo'yilgan.",
+        "en": "Your maze solver answers correctly and without hanging even on a maze with no solution, the component count matches a graph you drew by hand, and the BFS and DFS visit orders are written down side by side."
+      },
       "hasCheckpoint": true
     },
     {
@@ -94,10 +179,17 @@
       "order": 3,
       "monthId": "month-05",
       "title": { "uz": "Heap, ustuvor navbat va trie", "en": "Heap, Priority Queue, Trie" },
+      "goal": {
+        "uz": "Binar heap ni massiv ustida qura olasiz va \"eng kattasini bering\" yoki \"shu prefiks bilan boshlanadiganlarni bering\" talabi kelganda qaysi tuzilmani olishni bila olasiz.",
+        "en": "You can build a binary heap on top of an array and know which structure to reach for when the requirement is \"give me the largest\" or \"give me everything with this prefix\"."
+      },
       "topics": [
-        { "uz": "Heap", "en": "Heap" },
-        { "uz": "Ustuvor navbat", "en": "Priority Queue" },
-        { "uz": "Trie", "en": "Trie" }
+        { "uz": "Binar heap va uning massivda saqlanishi", "en": "The binary heap and how it lives inside an array" },
+        { "uz": "`sift-up` va `sift-down` amallari", "en": "The `sift-up` and `sift-down` operations" },
+        { "uz": "Ustuvor navbat: `insert` va `extract-min`", "en": "The priority queue: `insert` and `extract-min`" },
+        { "uz": "Heapsort va heap ni O(n) da qurish", "en": "Heapsort and building a heap in O(n)" },
+        { "uz": "Trie: belgilar bo'yicha shoxlanadigan daraxt", "en": "The trie: a tree that branches on characters" },
+        { "uz": "Prefiks qidiruv va avtomatik to'ldirish", "en": "Prefix search and autocomplete" }
       ],
       "resources": [
         {
@@ -111,26 +203,48 @@
           }
         },
         {
-          "title": "MIT OpenCourseWare",
+          "title": "MIT 6.006 Introduction to Algorithms",
           "type": "course",
-          "url": "https://ocw.mit.edu/",
+          "url": "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/",
           "free": true,
           "description": {
-            "uz": "Heap va ustuvor navbat haqidagi ma'ruzalar.",
-            "en": "Lectures on heaps and priority queues."
+            "uz": "Heap va heapsort ma'ruzalari, konspekt va mashqlari bilan.",
+            "en": "The heap and heapsort lectures, with notes and problem sets."
+          }
+        },
+        {
+          "title": "VisuAlgo",
+          "type": "tool",
+          "url": "https://visualgo.net/en",
+          "free": true,
+          "description": {
+            "uz": "Heap da `sift-up` va `sift-down` ni animatsiyada ko'rsatadi.",
+            "en": "Animates `sift-up` and `sift-down` inside a heap."
           }
         }
       ],
       "practice": [
         {
-          "uz": "Binar heap asosida ustuvor navbat yozing",
-          "en": "Build a priority queue on top of a binary heap"
+          "uz": "Binar min-heap ni massiv ustida `insert` va `extract-min` bilan yozing",
+          "en": "Implement a binary min-heap on an array with `insert` and `extract-min`"
         },
         {
-          "uz": "Trie yordamida so'z prefikslari bo'yicha qidiruv yozing",
-          "en": "Write prefix search over a trie"
+          "uz": "Heapsort yozing va uni 4-oydagi merge sort bilan bir xil ma'lumotda taqqoslang",
+          "en": "Write heapsort and compare it against your merge sort from month 4 on the same data"
+        },
+        {
+          "uz": "Trie yozing va 10 000 so'zli lug'atda prefiks bo'yicha avtomatik to'ldirish qiling",
+          "en": "Write a trie and use it for prefix autocomplete over a 10,000-word dictionary"
+        },
+        {
+          "uz": "Katta fayldan eng ko'p uchragan 10 ta so'zni heap yordamida toping",
+          "en": "Find the 10 most frequent words in a large file using a heap"
         }
       ],
+      "done": {
+        "uz": "Heap ingiz tasodifiy 10 000 son bilan to'ldirilganda `extract-min` ketma-ketligi tartiblangan chiqadi, trie avtomatik to'ldirishi bir necha prefiksda to'g'ri ro'yxat qaytaradi, va heapsort bilan merge sort vaqtlari yozib qo'yilgan.",
+        "en": "Filled with 10,000 random numbers, your heap yields a sorted sequence of `extract-min` calls, your trie autocomplete returns the right list for several prefixes, and the heapsort and merge sort times are written down."
+      },
       "hasCheckpoint": true
     },
     {
@@ -138,9 +252,17 @@
       "order": 4,
       "monthId": "month-05",
       "title": { "uz": "Union Find va topologik saralash", "en": "Union Find and Topological Sort" },
+      "goal": {
+        "uz": "\"Bu ikki element bir to'plamdami?\" savoliga deyarli bir qadamda javob beradigan tuzilmani yoza olasiz va bog'liqliklar ro'yxatidan bajarilish tartibini chiqara olasiz.",
+        "en": "You can write a structure that answers \"are these two in the same set?\" in almost one step, and turn a list of dependencies into an order of execution."
+      },
       "topics": [
-        { "uz": "Union Find", "en": "Union Find" },
-        { "uz": "Topologik saralash", "en": "Topological Sort" }
+        { "uz": "Ajratilgan to'plamlar (disjoint sets) va `find`, `union` amallari", "en": "Disjoint sets and the `find` and `union` operations" },
+        { "uz": "Rank bo'yicha birlashtirish va yo'lni siqish", "en": "Union by rank and path compression" },
+        { "uz": "Union Find bilan Kruskal minimal qamrovchi daraxti", "en": "Kruskal's minimum spanning tree with union-find" },
+        { "uz": "Siklsiz yo'naltirilgan graf (DAG) tushunchasi", "en": "The idea of a directed acyclic graph" },
+        { "uz": "Topologik saralash: Kahn algoritmi va DFS usuli", "en": "Topological sort: Kahn's algorithm and the DFS method" },
+        { "uz": "Dijkstra va ustuvor navbat bilan eng qisqa yo'l", "en": "Dijkstra and shortest paths with a priority queue" }
       ],
       "resources": [
         {
@@ -166,12 +288,20 @@
       ],
       "practice": [
         {
-          "uz": "Union Find ni rank va yo'lni siqish bilan yozing",
-          "en": "Implement union-find with union by rank and path compression"
+          "uz": "Union Find ni avval sodda, so'ng rank va yo'lni siqish bilan yozing va ikkalasining vaqtini taqqoslang",
+          "en": "Implement union-find first naively, then with union by rank and path compression, and compare the times"
         },
         {
-          "uz": "Yo'naltirilgan grafni topologik tartibda saralang",
-          "en": "Topologically sort a directed graph"
+          "uz": "Kurs bog'liqliklari ro'yxatidan o'qish tartibini topologik saralash bilan chiqaring",
+          "en": "Derive a study order from a list of course prerequisites with a topological sort"
+        },
+        {
+          "uz": "Siklli grafda topologik saralashni sinab ko'ring va sikl borligini aniqlaydigan tekshiruv qo'shing",
+          "en": "Run your topological sort on a cyclic graph and add a check that reports the cycle"
+        },
+        {
+          "uz": "Dijkstra ni ustuvor navbat bilan yozing va shahar yo'llari kabi og'irlikli grafda sinang",
+          "en": "Write Dijkstra with a priority queue and test it on a weighted graph such as a city road map"
         }
       ],
       "project": {
@@ -184,6 +314,10 @@
           { "label": { "uz": "Dijkstra", "en": "Dijkstra" } },
           { "label": { "uz": "Topologik saralash", "en": "Topological Sort" } }
         ]
+      },
+      "done": {
+        "uz": "Graf vizualizatori to'rtala algoritmni ham qadamba-qadam ko'rsatadi, topologik saralash siklli grafda xato o'rniga sikl haqida xabar beradi, va Dijkstra natijasi qo'lda hisoblangan kichik graf bilan mos tushadi.",
+        "en": "The graph visualiser steps through all four algorithms, the topological sort reports the cycle instead of failing on a cyclic graph, and Dijkstra's output matches a small graph you worked out by hand."
       },
       "hasCheckpoint": true
     }

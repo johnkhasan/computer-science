@@ -19,17 +19,57 @@
       "en": "Robert C. Martin's book on writing code people can read."
     }
   },
+  "checkpointItems": [
+    {
+      "uz": "Nega uzun funksiya o'z-o'zidan yomon emas, lekin bir nechta abstraksiya darajasini aralashtirgan funksiya yomon.",
+      "en": "Why a long function is not bad in itself, but a function that mixes several levels of abstraction is."
+    },
+    {
+      "uz": "Bitta sinfni bo'lish kerakligini qanday mezon bilan hal qilasiz va bu mezon qachon ishlamaydi.",
+      "en": "What criterion tells you a class should be split, and when that criterion stops working."
+    },
+    {
+      "uz": "Bog'liqlikni teskari aylantirish (dependency inversion) aslida nimani teskari aylantiradi va bu testlashga qanday ta'sir qiladi.",
+      "en": "What dependency inversion actually inverts, and what that does to testability."
+    },
+    {
+      "uz": "Strategy va State patternlari kodda deyarli bir xil ko'rinsa ham, nega har xil narsa.",
+      "en": "Why Strategy and State are different things even though they look almost identical in code."
+    },
+    {
+      "uz": "Nega refaktoring xulq-atvorni o'zgartirmaydi va shuning uchun testlarsiz refaktoring qilish mumkin emas.",
+      "en": "Why refactoring does not change behaviour, and why that makes refactoring without tests impossible."
+    },
+    {
+      "uz": "Test piramidasi nega piramida shaklida, ya'ni nega uchdan-uchga testlar kam bo'lishi kerak.",
+      "en": "Why the test pyramid is a pyramid, that is, why end-to-end tests should be few."
+    },
+    {
+      "uz": "Code review da qaysi turdagi sharh foydali va qaysi biri faqat vaqt oladi.",
+      "en": "Which kind of code review comment is useful and which one only costs time."
+    },
+    {
+      "uz": "Nega har bir pattern ortiqcha murakkablik narxi bilan keladi va bu narxni qachon to'lash arziydi.",
+      "en": "Why every pattern comes with a cost in complexity, and when that cost is worth paying."
+    }
+  ],
   "weeks": [
     {
       "id": "week-65",
       "order": 1,
       "monthId": "month-17",
       "title": { "uz": "Toza kod", "en": "Clean Code" },
+      "goal": {
+        "uz": "Bitta faylni o'qib chiqib, qaysi nom, funksiya yoki modul chegarasi noto'g'ri ekanini aniq ayta olasiz va uni tuzatadigan kichik qadamlar ro'yxatini yozasiz.",
+        "en": "You can read through one file and say exactly which name, function or module boundary is wrong, and write out the small steps that would fix it."
+      },
       "topics": [
-        { "uz": "Toza kod", "en": "Clean Code" },
-        { "uz": "Nomlash", "en": "Naming" },
-        { "uz": "Funksiyalar", "en": "Functions" },
-        { "uz": "Modullar", "en": "Modules" }
+        { "uz": "Nomlash: niyatni ochib beradigan nomlar", "en": "Naming: names that reveal intent" },
+        { "uz": "Funksiya hajmi va bitta mas'uliyat", "en": "Function size and single responsibility" },
+        { "uz": "Izohlar qachon foydali, qachon zarar", "en": "When comments help and when they hurt" },
+        { "uz": "Xatolarni qaytarish: istisnolar va xato qiymatlari", "en": "Returning errors: exceptions versus error values" },
+        { "uz": "Modul chegaralari va nima tashqariga ko'rinishi", "en": "Module boundaries and what stays public" },
+        { "uz": "Kod hidlari (code smells) katalogi", "en": "The catalogue of code smells" }
       ],
       "resources": [
         {
@@ -41,8 +81,46 @@
             "uz": "Nomlash, funksiyalar va modullar haqidagi boblar.",
             "en": "The chapters on naming, functions, and modules."
           }
+        },
+        {
+          "title": "Refactoring Guru",
+          "type": "documentation",
+          "url": "https://refactoring.guru/refactoring",
+          "free": true,
+          "description": {
+            "uz": "Kod hidlari bo'limini o'qing: har bir hid nomlanadi va uni tuzatadigan aniq harakat ko'rsatiladi.",
+            "en": "Read the code smells section: each smell is named and paired with the exact move that fixes it."
+          }
+        },
+        {
+          "title": "Google Style Guides",
+          "type": "documentation",
+          "url": "https://google.github.io/styleguide/",
+          "free": true,
+          "description": {
+            "uz": "O'zingiz yozadigan til uchun uslub qo'llanmasini tanlang va nomlash bo'limini o'qing.",
+            "en": "Pick the guide for the language you write in and read its naming section."
+          }
         }
       ],
+      "practice": [
+        {
+          "uz": "O'z loyihangizdagi eng uzun funksiyani toping va uni har biri bitta ish qiladigan uchta yoki undan ko'p funksiyaga bo'ling.",
+          "en": "Find the longest function in one of your own projects and split it into three or more functions that each do one thing."
+        },
+        {
+          "uz": "Bitta modulda noaniq nomlangan o'nta o'zgaruvchi va funksiyani qayta nomlang, har bir nom nega yaxshilanganini bir jumlada yozing.",
+          "en": "Rename ten vaguely named variables and functions in one module, and write one sentence for each saying why the new name is better."
+        },
+        {
+          "uz": "Kod hidlari ro'yxatidan beshtasini o'z kodingizdan toping va har biri uchun oldingi va keyingi variantni yonma-yon saqlang.",
+          "en": "Find five of the listed code smells in your own code and keep a before-and-after version of each one side by side."
+        }
+      ],
+      "done": {
+        "uz": "O'z kodingizdan bitta faylni tanlab, undagi kamida o'nta muammoni yozib chiqdingiz, beshtasini tuzatdingiz va testlar hamon o'tayotganini tasdiqladingiz.",
+        "en": "You picked one file from your own code, listed at least ten problems in it, fixed five of them, and confirmed the tests still pass."
+      },
       "hasCheckpoint": true
     },
     {
@@ -50,10 +128,17 @@
       "order": 2,
       "monthId": "month-17",
       "title": { "uz": "SOLID va bog'liqlik", "en": "SOLID and Coupling" },
+      "goal": {
+        "uz": "Ikkita sinf orasidagi bog'liqlik qaysi turdagi ekanini nomlab bera olasiz va uni kamaytirish kerakmi yoki yo'qmi degan savolga sabab bilan javob berasiz.",
+        "en": "You can name what kind of coupling ties two classes together and argue, with a reason, whether it is worth loosening."
+      },
       "topics": [
-        { "uz": "SOLID", "en": "SOLID" },
-        { "uz": "Bog'liqlik (coupling)", "en": "Coupling" },
-        { "uz": "Yaxlitlik (cohesion)", "en": "Cohesion" }
+        { "uz": "Bitta mas'uliyat prinsipi va o'zgarish sabablari", "en": "Single responsibility and reasons to change" },
+        { "uz": "Ochiq-yopiq va Liskov o'rniga qo'yish prinsiplari", "en": "Open-closed and Liskov substitution" },
+        { "uz": "Interfeysni ajratish va bog'liqlikni teskari aylantirish (dependency inversion)", "en": "Interface segregation and dependency inversion" },
+        { "uz": "Bog'liqlik turlari: ma'lumot, boshqaruv va umumiy holat orqali", "en": "Kinds of coupling: through data, through control, through shared state" },
+        { "uz": "Yaxlitlik (cohesion) va modul chegarasini qayerdan o'tkazish", "en": "Cohesion and where to draw a module boundary" },
+        { "uz": "SOLID qachon ortiqcha murakkablik keltiradi", "en": "When SOLID turns into needless complexity" }
       ],
       "resources": [
         {
@@ -75,8 +160,36 @@
             "uz": "Bog'liqlik va yaxlitlik haqidagi qisqa maqolalar.",
             "en": "Short essays on coupling and cohesion."
           }
+        },
+        {
+          "title": "Refactoring Guru — SOLID",
+          "type": "documentation",
+          "url": "https://refactoring.guru/design-patterns",
+          "free": true,
+          "description": {
+            "uz": "Dizayn prinsiplari bo'limida har bir SOLID harfi kichik kod misoli bilan tushuntiriladi.",
+            "en": "The design principles section explains each letter of SOLID with a small code example."
+          }
         }
       ],
+      "practice": [
+        {
+          "uz": "O'z loyihangizdan bitta sinfni tanlang va uni o'zgartirishga majbur qiladigan sabablarni sanab chiqing, agar ikkitadan ko'p bo'lsa sinfni bo'ling.",
+          "en": "Pick one class from your project, list every reason that could force you to change it, and split the class if there are more than two."
+        },
+        {
+          "uz": "Bitta modulingiz tashqi kutubxonaga to'g'ridan-to'g'ri murojaat qiladigan joyni interfeys orqasiga yashiring va shu interfeysning soxta (fake) versiyasi bilan test yozing.",
+          "en": "Hide one place where your module calls an external library directly behind an interface, and write a test against a fake implementation of that interface."
+        },
+        {
+          "uz": "Loyihangizning modullari orasidagi bog'liqliklarni qog'ozda chizing va kamida bitta aylana bog'liqlikni topib, uni uzish rejasini yozing.",
+          "en": "Draw your project's module dependencies on paper, find at least one cycle, and write down a plan to break it."
+        }
+      ],
+      "done": {
+        "uz": "Bitta sinfni SOLID buzilishi asosida ikkiga bo'ldingiz va bo'lishdan oldin hamda keyin testlar o'zgarmasdan o'tishini ko'rsatdingiz.",
+        "en": "You split one class in two on the strength of a SOLID violation and showed the tests pass unchanged before and after the split."
+      },
       "hasCheckpoint": true
     },
     {
@@ -84,7 +197,18 @@
       "order": 3,
       "monthId": "month-17",
       "title": { "uz": "Dizayn patternlari", "en": "Design Patterns" },
-      "topics": [{ "uz": "Dizayn patternlari", "en": "Design Patterns" }],
+      "goal": {
+        "uz": "Oldingizdagi muammoga qaysi pattern mos kelishini nomlay olasiz va patternni ishlatmaslik yaxshiroq bo'lgan holatni ham ko'rsatasiz.",
+        "en": "You can name which pattern fits the problem in front of you, and also point at the case where using no pattern at all is the better answer."
+      },
+      "topics": [
+        { "uz": "Yaratuvchi patternlar: Factory, Builder, Singleton", "en": "Creational patterns: Factory, Builder, Singleton" },
+        { "uz": "Strukturaviy patternlar: Adapter, Decorator, Facade", "en": "Structural patterns: Adapter, Decorator, Facade" },
+        { "uz": "Xatti-harakat patternlari: Strategy, Observer, State", "en": "Behavioural patterns: Strategy, Observer, State" },
+        { "uz": "Meros o'rniga kompozitsiya", "en": "Composition over inheritance" },
+        { "uz": "Pattern qachon ortiqcha: soddaroq yechim mavjud bo'lgan holatlar", "en": "When a pattern is overkill and a plain solution exists" },
+        { "uz": "Patternlarni til imkoniyatlari bilan almashtirish (funksiyalar, closure, birinchi darajali turlar)", "en": "Replacing patterns with language features: functions, closures, first-class types" }
+      ],
       "resources": [
         {
           "title": "Design Patterns",
@@ -105,8 +229,36 @@
             "uz": "Har bir pattern uchun misolli va rasmli tushuntirish.",
             "en": "Each pattern explained with diagrams and code examples."
           }
+        },
+        {
+          "title": "martinfowler.com",
+          "type": "documentation",
+          "url": "https://martinfowler.com/",
+          "free": true,
+          "description": {
+            "uz": "Patternlar haqidagi bliki yozuvlarini o'qing, ayniqsa qachon pattern ishlatmaslik kerakligi haqidagilarni.",
+            "en": "Read the bliki entries on patterns, especially the ones about when not to reach for one."
+          }
         }
       ],
+      "practice": [
+        {
+          "uz": "Shartlar zanjiri uzayib ketgan bitta joyni Strategy pattern bilan qayta yozing va yangi variant qo'shish uchun nechta fayl o'zgarishini solishtiring.",
+          "en": "Rewrite one place where a chain of conditionals has grown long using the Strategy pattern, and compare how many files you must touch to add a new case."
+        },
+        {
+          "uz": "Uchta patternni o'z tilingizda noldan yozing: Observer, Decorator va Factory, har biri uchun ishlaydigan kichik misol bilan.",
+          "en": "Implement three patterns from scratch in your own language, Observer, Decorator and Factory, each with a small working example."
+        },
+        {
+          "uz": "O'zingiz ishlatgan ochiq kodli kutubxonadan ikkita pattern misolini toping va ular qanday muammoni hal qilayotganini yozib qo'ying.",
+          "en": "Find two patterns in an open-source library you already use and write down what problem each one is solving there."
+        }
+      ],
+      "done": {
+        "uz": "Uchta pattern ishlaydigan kod ko'rinishida yozildi va ulardan bittasi sizning eski loyihangizdagi shartlar zanjirini almashtirdi.",
+        "en": "Three patterns exist as working code, and one of them has replaced a chain of conditionals in one of your older projects."
+      },
       "hasCheckpoint": true
     },
     {
@@ -114,10 +266,17 @@
       "order": 4,
       "monthId": "month-17",
       "title": { "uz": "Refaktoring, testlash, code review", "en": "Refactoring, Testing, Code Review" },
+      "goal": {
+        "uz": "Ishlab turgan kodni xulq-atvorini o'zgartirmasdan, har bir qadamdan keyin testlarni ishga tushirib qayta qura olasiz va boshqaning kodiga foydali sharh yozasiz.",
+        "en": "You can restructure working code without changing its behaviour, running the tests after every step, and write a review comment on someone else's code that is actually useful."
+      },
       "topics": [
-        { "uz": "Refaktoring", "en": "Refactoring" },
-        { "uz": "Testlash", "en": "Testing" },
-        { "uz": "Code review", "en": "Code review" }
+        { "uz": "Kichik qadamli refaktoring: har bir qadamdan keyin testlar yashil", "en": "Refactoring in small steps with the tests green after each one" },
+        { "uz": "Asosiy harakatlar: funksiyani ajratish, o'zgaruvchini kiritish, sinfni ko'chirish", "en": "The core moves: extract function, introduce variable, move class" },
+        { "uz": "Xarakteristika testlari (characterization tests) bilan eski kodni himoyalash", "en": "Protecting legacy code with characterization tests" },
+        { "uz": "Test piramidasi: birlik, integratsiya va uchdan-uchga testlar nisbati", "en": "The test pyramid: the ratio of unit, integration and end-to-end tests" },
+        { "uz": "Code review: nimani ko'rish kerak va sharhni qanday yozish kerak", "en": "Code review: what to look for and how to phrase a comment" },
+        { "uz": "Uzluksiz integratsiya (CI) quvuri va uni qanday yashil saqlash", "en": "The continuous integration pipeline and how to keep it green" }
       ],
       "resources": [
         {
@@ -139,8 +298,46 @@
             "uz": "Kod hidlari va ularni tuzatish yo'llari.",
             "en": "Code smells and the moves that fix them."
           }
+        },
+        {
+          "title": "Google Engineering Practices",
+          "type": "documentation",
+          "url": "https://google.github.io/eng-practices/",
+          "free": true,
+          "description": {
+            "uz": "Code review qo'llanmasi: sharh yozuvchi va sharh oluvchi uchun alohida bo'limlar bor.",
+            "en": "The code review guide, with separate sections for the reviewer and the author."
+          }
+        },
+        {
+          "title": "GitHub Actions Documentation",
+          "type": "documentation",
+          "url": "https://docs.github.com/en/actions",
+          "free": true,
+          "description": {
+            "uz": "Har bir push da testlarni ishga tushiradigan CI quvurini sozlash uchun rasmiy hujjat.",
+            "en": "The official reference for wiring up a CI pipeline that runs your tests on every push."
+          }
         }
       ],
+      "practice": [
+        {
+          "uz": "Testi yo'q eski funksiyani tanlab, avval uning hozirgi xulqini qamrab oladigan test yozing, keyingina uni refaktoring qiling.",
+          "en": "Pick an old untested function, first write a test that captures its current behaviour, and only then refactor it."
+        },
+        {
+          "uz": "Bitta mavjud loyihangizga CI quvuri qo'shing, u har bir push da testlar va linter ni ishga tushirsin.",
+          "en": "Add a CI pipeline to one of your existing projects so that it runs the tests and the linter on every push."
+        },
+        {
+          "uz": "Ochiq kodli loyihadagi bitta pull request ni o'qib, uchta sharh yozing va ularni loyiha maintainer larining sharhlari bilan solishtiring.",
+          "en": "Read one pull request in an open-source project, write three review comments of your own, and compare them with what the maintainers wrote."
+        }
+      ],
+      "done": {
+        "uz": "Loyihangizda CI yashil holatda ishlayapti va refaktoring qilingan modul uchun testlar refaktoringdan oldin ham, keyin ham o'zgarmasdan o'tmoqda.",
+        "en": "CI is running green on your project, and the tests for the refactored module pass unchanged both before and after the refactoring."
+      },
       "project": {
         "id": "project-architecture-refactor",
         "title": {

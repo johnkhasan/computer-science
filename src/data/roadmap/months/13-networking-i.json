@@ -9,6 +9,48 @@
     "uz": "Tarmoqlar qanday qatlamlarga bo'linishini va ma'lumot bir mashinadan boshqasiga qanday yetib borishini tushunish.",
     "en": "Understand how networks are layered and how data actually travels from one machine to another."
   },
+  "checkpointItems": [
+    {
+      "uz": "Nega tarmoq qatlamlarga bo'lingan va bitta qatlamni almashtirish qolganlariga nega ta'sir qilmaydi",
+      "en": "Why the network is split into layers, and why replacing one layer leaves the others alone"
+    },
+    {
+      "uz": "Paket brauzerdan serverga borguncha qaysi sarlavhalar qo'shiladi va qabul qiluvchida qaysi tartibda yechiladi",
+      "en": "Which headers get added on the way from browser to server, and in what order the receiver peels them off"
+    },
+    {
+      "uz": "IP manzil ham, MAC manzil ham nega bir vaqtda kerak",
+      "en": "Why both an IP address and a MAC address are needed at the same time"
+    },
+    {
+      "uz": "ARP aynan qachon ishga tushadi va u tarmoqdan nimani so'raydi",
+      "en": "Exactly when ARP kicks in, and what it asks the network for"
+    },
+    {
+      "uz": "Marshrutizator paketni keyingi qayerga yuborishni qanday hal qiladi",
+      "en": "How a router decides where to send a packet next"
+    },
+    {
+      "uz": "TCP ishonchsiz IP ustida ishonchlilikni qanday quradi",
+      "en": "How TCP builds reliability on top of unreliable IP"
+    },
+    {
+      "uz": "Uch qadamli qo'l berishda (three-way handshake) har bir paket nima uchun kerak",
+      "en": "Why each packet of the three-way handshake is necessary"
+    },
+    {
+      "uz": "Qanday hollarda TCP emas, UDP tanlanadi",
+      "en": "In what situations UDP is the right choice over TCP"
+    },
+    {
+      "uz": "Domen nomi IP manzilga aylanguncha nechta so'rov ketadi va kesh qayerda ishga tushadi",
+      "en": "How many queries it takes to turn a domain name into an IP address, and where caching cuts in"
+    },
+    {
+      "uz": "NAT ortidagi mashinaga tashqaridan ulanish nega qiyin",
+      "en": "Why it is hard to connect from outside to a machine behind NAT"
+    }
+  ],
   "book": {
     "title": "Computer Networking: A Top-Down Approach",
     "type": "book",
@@ -25,11 +67,17 @@
       "order": 1,
       "monthId": "month-13",
       "title": { "uz": "Tarmoq asoslari va qatlamlar", "en": "Network Fundamentals and Layering" },
+      "goal": {
+        "uz": "Bitta brauzer so'rovini olib, u qaysi qatlamlarda qanday sarlavhalarga o'ralishini va qabul qiluvchida qanday yechilishini chizib bera olasiz.",
+        "en": "You can take one browser request and draw how it gets wrapped in headers layer by layer, and how the receiver unwraps it."
+      },
       "topics": [
-        { "uz": "Tarmoq asoslari", "en": "Network fundamentals" },
-        { "uz": "OSI modeli", "en": "OSI model" },
-        { "uz": "TCP/IP modeli", "en": "TCP/IP model" },
-        { "uz": "Ethernet", "en": "Ethernet" }
+        { "uz": "Qatlamlar va inkapsulyatsiya", "en": "Layers and encapsulation" },
+        { "uz": "OSI modeli va TCP/IP modeli", "en": "The OSI model and the TCP/IP model" },
+        { "uz": "Ethernet kadr va kommutator", "en": "The Ethernet frame and the switch" },
+        { "uz": "Kechikish turlari: uzatish, tarqalish, navbat", "en": "Kinds of delay: transmission, propagation, queueing" },
+        { "uz": "O'tkazuvchanlik (bandwidth) va kechikish (latency) farqi", "en": "The difference between bandwidth and latency" },
+        { "uz": "Paket kommutatsiyasi va kanal kommutatsiyasi", "en": "Packet switching versus circuit switching" }
       ],
       "resources": [
         {
@@ -51,18 +99,36 @@
             "uz": "Kompyuter tarmoqlari bo'yicha ma'ruzalar — kitobga qo'shimcha.",
             "en": "Computer networks lectures to complement the book."
           }
+        },
+        {
+          "title": "Wireshark documentation",
+          "type": "tool",
+          "url": "https://www.wireshark.org/docs/",
+          "free": true,
+          "description": {
+            "uz": "Paketlarni yozib olib, har bir qatlamni ochib ko'rish uchun asosiy vosita.",
+            "en": "The main tool for capturing packets and opening up each layer inside them."
+          }
         }
       ],
       "practice": [
         {
-          "uz": "Brauzerdan serverga so'rov borishida qatlamlar qanday o'ralishini chizing",
-          "en": "Diagram how a browser request is encapsulated layer by layer on its way to a server"
+          "uz": "Brauzerdan serverga so'rov borishida qatlamlar qanday o'ralishini chizing va har bir sarlavhani nomlang.",
+          "en": "Diagram how a browser request is encapsulated layer by layer and name each header."
         },
         {
-          "uz": "OSI va TCP/IP qatlamlarini yonma-yon jadvalga solishtiring",
-          "en": "Put the OSI and TCP/IP layers side by side in a table"
+          "uz": "OSI va TCP/IP qatlamlarini yonma-yon jadvalga solishtiring va qaysi protokol qaysi qatlamga tushishini yozing.",
+          "en": "Put the OSI and TCP/IP layers side by side in a table and note which protocol lands in which layer."
+        },
+        {
+          "uz": "Wireshark bilan bitta HTTP so'rovini yozib oling va undagi Ethernet, IP, TCP hamda HTTP qismlarini ochib ko'ring.",
+          "en": "Capture one HTTP request in Wireshark and open up its Ethernet, IP, TCP and HTTP parts."
         }
       ],
+      "done": {
+        "uz": "Wireshark da yozib olingan bitta paketda to'rtta qatlam sarlavhasini topib, ularni o'zingiz chizgan inkapsulyatsiya sxemasi bilan moslashtirdingiz.",
+        "en": "You found four layers of headers in one packet captured in Wireshark and matched them against the encapsulation diagram you drew."
+      },
       "hasCheckpoint": true
     },
     {
@@ -70,11 +136,17 @@
       "order": 2,
       "monthId": "month-13",
       "title": { "uz": "IP, MAC va marshrutlash", "en": "IP, MAC, and Routing" },
+      "goal": {
+        "uz": "Berilgan IP manzil va prefiks uchun tarmoq manzili, broadcast manzili va xostlar diapazonini qo'lda hisoblay olasiz.",
+        "en": "You can work out the network address, the broadcast address and the host range for a given IP address and prefix by hand."
+      },
       "topics": [
-        { "uz": "IP protokoli", "en": "IP" },
-        { "uz": "MAC manzillar", "en": "MAC addresses" },
-        { "uz": "ARP", "en": "ARP" },
-        { "uz": "Marshrutlash", "en": "Routing" }
+        { "uz": "IPv4 manzil tuzilishi va CIDR yozuvi", "en": "The structure of an IPv4 address and CIDR notation" },
+        { "uz": "Subnet maskasi va tarmoqni bo'lish", "en": "The subnet mask and splitting a network" },
+        { "uz": "MAC manzil va kanal qatlami", "en": "The MAC address and the link layer" },
+        { "uz": "ARP so'rov va javobi", "en": "The ARP request and reply" },
+        { "uz": "Marshrutlash jadvali va eng uzun mos prefiks", "en": "The routing table and longest-prefix match" },
+        { "uz": "IPv6 ga qisqacha nazar", "en": "A brief look at IPv6" }
       ],
       "resources": [
         {
@@ -86,18 +158,50 @@
             "uz": "Tarmoq va kanal qatlamlari boblari: IP adreslash, marshrutlash, ARP.",
             "en": "The network and link layer chapters: IP addressing, routing, and ARP."
           }
+        },
+        {
+          "title": "Linux man pages",
+          "type": "documentation",
+          "url": "https://man7.org/linux/man-pages/",
+          "free": true,
+          "description": {
+            "uz": "`ip`, `arp` va `traceroute` sahifalari — marshrutlash jadvalini o'qish uchun.",
+            "en": "The `ip`, `arp` and `traceroute` pages, for reading the routing table on your own machine."
+          }
+        },
+        {
+          "title": "Wireshark documentation",
+          "type": "tool",
+          "url": "https://www.wireshark.org/docs/",
+          "free": true,
+          "description": {
+            "uz": "ARP so'rov-javobini va IP sarlavhasi maydonlarini o'z ko'zingiz bilan ko'rish uchun.",
+            "en": "For seeing an ARP request and reply, and the fields of an IP header, with your own eyes."
+          }
         }
       ],
       "practice": [
         {
-          "uz": "Berilgan tarmoq uchun subnet maskasi va manzillar diapazonini hisoblang",
-          "en": "Work out the subnet mask and address range for a given network"
+          "uz": "Uchta berilgan tarmoq uchun subnet maskasi, tarmoq manzili va xostlar diapazonini qo'lda hisoblang.",
+          "en": "Work out the subnet mask, network address and host range for three given networks by hand."
         },
         {
-          "uz": "traceroute bilan paket yo'lini kuzating va har bir hop nimani bildirishini yozing",
-          "en": "Follow a packet with traceroute and write down what each hop means"
+          "uz": "`traceroute` bilan uzoqdagi serverga paket yo'lini kuzating va har bir hop nimani bildirishini yozing.",
+          "en": "Follow a packet to a distant server with `traceroute` and write down what each hop means."
+        },
+        {
+          "uz": "O'z mashinangizdagi marshrutlash jadvalini chiqarib, har bir yozuv qaysi paketni qayerga yo'naltirishini izohlang.",
+          "en": "Print your own machine's routing table and explain which packets each entry sends where."
+        },
+        {
+          "uz": "ARP jadvalini tozalang, tarmoqdagi qo'shni mashinaga murojaat qiling va jadval qayta to'lganini kuzating.",
+          "en": "Clear the ARP table, reach a neighbouring machine on the network, and watch the table fill up again."
         }
       ],
+      "done": {
+        "uz": "Uchta subnet uchun qo'lda hisoblangan diapazonlaringiz to'g'ri chiqdi va `traceroute` chiqishidagi har bir hop uchun izoh yozdingiz.",
+        "en": "Your hand-computed ranges for three subnets came out right, and you wrote a note for every hop in your `traceroute` output."
+      },
       "hasCheckpoint": true
     },
     {
@@ -105,11 +209,18 @@
       "order": 3,
       "monthId": "month-13",
       "title": { "uz": "TCP, UDP va soketlar", "en": "TCP, UDP, and Sockets" },
+      "goal": {
+        "uz": "TCP ustida ishlaydigan echo server yoza olasiz va uch qadamli qo'l berishni o'zingiz yozib olgan paketlarda ko'rsata olasiz.",
+        "en": "You can write an echo server over TCP and point out the three-way handshake in packets you captured yourself."
+      },
       "topics": [
-        { "uz": "TCP", "en": "TCP" },
-        { "uz": "UDP", "en": "UDP" },
-        { "uz": "Portlar", "en": "Ports" },
-        { "uz": "Soketlar", "en": "Sockets" }
+        { "uz": "Transport qatlamining vazifasi va portlar", "en": "What the transport layer is for, and ports" },
+        { "uz": "UDP datagrammasi va uning soddaligi", "en": "The UDP datagram and its simplicity" },
+        { "uz": "TCP segmenti va ketma-ketlik raqamlari", "en": "The TCP segment and sequence numbers" },
+        { "uz": "Uch qadamli qo'l berish va ulanishni yopish", "en": "The three-way handshake and closing a connection" },
+        { "uz": "Oqim nazorati (flow control) va oyna", "en": "Flow control and the window" },
+        { "uz": "Tirbandlik nazorati (congestion control) asoslari", "en": "The basics of congestion control" },
+        { "uz": "Soket API bosqichlari: socket, bind, listen, accept, connect", "en": "The socket API in order: socket, bind, listen, accept, connect" }
       ],
       "resources": [
         {
@@ -131,18 +242,46 @@
             "uz": "socket, bind, listen, accept va connect chaqiruvlari.",
             "en": "The socket, bind, listen, accept, and connect calls."
           }
+        },
+        {
+          "title": "Beej's Guide to Network Programming",
+          "type": "documentation",
+          "url": "https://beej.us/guide/bgnet/",
+          "free": true,
+          "description": {
+            "uz": "Soket dasturlashga bepul, amaliy qo'llanma: server va mijoz kodi to'liq keltirilgan.",
+            "en": "A free, practical guide to socket programming, with complete server and client code."
+          }
+        },
+        {
+          "title": "Wireshark documentation",
+          "type": "tool",
+          "url": "https://www.wireshark.org/docs/",
+          "free": true,
+          "description": {
+            "uz": "TCP qo'l berishini va bayroqlarni yozib olib ko'rish uchun.",
+            "en": "For capturing a TCP handshake and looking at its flags."
+          }
         }
       ],
       "practice": [
         {
-          "uz": "TCP soketlari ustida echo server va mijoz yozing",
-          "en": "Write an echo server and client over TCP sockets"
+          "uz": "TCP soketlari ustida echo server va mijoz yozing; server kamida ketma-ket ikkita mijozga xizmat qilsin.",
+          "en": "Write an echo server and client over TCP sockets; the server should handle at least two clients in turn."
         },
         {
-          "uz": "Xuddi shu narsani UDP da yozing va farqini tushuntiring",
-          "en": "Write the same thing over UDP and explain the difference"
+          "uz": "Xuddi shu echo xizmatini UDP da yozing va kod hamda xatti-harakatdagi farqlarni ro'yxat qiling.",
+          "en": "Write the same echo service over UDP and list the differences in both the code and the behaviour."
+        },
+        {
+          "uz": "O'z serveringizga ulanayotganda `tcpdump` yoki Wireshark bilan qo'l berishni yozib oling va uch paketning bayroqlarini izohlang.",
+          "en": "Capture the handshake with `tcpdump` or Wireshark while connecting to your own server, and explain the flags of the three packets."
         }
       ],
+      "done": {
+        "uz": "Echo serveringiz TCP da ham, UDP da ham ishlayapti va yozib olingan paketlarda SYN, SYN-ACK hamda ACK ni belgilab chiqdingiz.",
+        "en": "Your echo server works over both TCP and UDP, and you marked the SYN, SYN-ACK and ACK in the packets you captured."
+      },
       "hasCheckpoint": true
     },
     {
@@ -150,10 +289,18 @@
       "order": 4,
       "monthId": "month-13",
       "title": { "uz": "DNS, DHCP va NAT", "en": "DNS, DHCP, and NAT" },
+      "goal": {
+        "uz": "Domen nomi IP manzilga aylanish yo'lini root serverdan avtoritativ serverga qadar bosqichma-bosqich kuzatib bera olasiz.",
+        "en": "You can follow a domain name's journey to an IP address step by step, from the root server down to the authoritative one."
+      },
       "topics": [
-        { "uz": "DNS", "en": "DNS" },
-        { "uz": "DHCP", "en": "DHCP" },
-        { "uz": "NAT", "en": "NAT" }
+        { "uz": "DNS ierarxiyasi: root, TLD va avtoritativ serverlar", "en": "The DNS hierarchy: root, TLD and authoritative servers" },
+        { "uz": "Rekursiv va iterativ so'rovlar", "en": "Recursive and iterative queries" },
+        { "uz": "Yozuv turlari: A, AAAA, CNAME, MX, NS", "en": "Record types: A, AAAA, CNAME, MX, NS" },
+        { "uz": "TTL va keshlashning ta'siri", "en": "TTL and what caching changes" },
+        { "uz": "DHCP orqali manzil olish bosqichlari", "en": "The steps of getting an address through DHCP" },
+        { "uz": "NAT va port tarjimasi", "en": "NAT and port translation" },
+        { "uz": "Xususiy manzil diapazonlari", "en": "The private address ranges" }
       ],
       "resources": [
         {
@@ -165,18 +312,50 @@
             "uz": "DNS ierarxiyasi hamda DHCP va NAT ishlash tartibi.",
             "en": "The DNS hierarchy plus how DHCP and NAT operate."
           }
+        },
+        {
+          "title": "Cloudflare Learning Center — DNS",
+          "type": "documentation",
+          "url": "https://www.cloudflare.com/learning/dns/what-is-dns/",
+          "free": true,
+          "description": {
+            "uz": "DNS so'rovining har bir bosqichini rasmlar bilan tushuntiradigan bepul material.",
+            "en": "A free explainer that walks through every stage of a DNS lookup with diagrams."
+          }
+        },
+        {
+          "title": "Linux man pages",
+          "type": "documentation",
+          "url": "https://man7.org/linux/man-pages/",
+          "free": true,
+          "description": {
+            "uz": "`dig` va `host` sahifalari: so'rov turlari va chiqish formati.",
+            "en": "The `dig` and `host` pages: query types and how to read the output."
+          }
         }
       ],
       "practice": [
         {
-          "uz": "dig bilan domenni bosqichma-bosqich hal qiling va javoblarni izohlang",
-          "en": "Resolve a domain step by step with dig and interpret the answers"
+          "uz": "`dig +trace` bilan bitta domenni root dan boshlab hal qiling va har bir bosqichda qaysi server javob berganini yozing.",
+          "en": "Resolve one domain from the root with `dig +trace` and write down which server answered at each stage."
         },
         {
-          "uz": "Uy routeringiz NAT orqali manzillarni qanday tarjima qilishini tushuntiring",
-          "en": "Explain how your home router translates addresses through NAT"
+          "uz": "Bitta domen uchun A, NS va MX yozuvlarini so'rang va TTL qiymatlari nimani anglatishini izohlang.",
+          "en": "Query the A, NS and MX records for one domain and explain what the TTL values mean."
+        },
+        {
+          "uz": "O'z mashinangiz DHCP dan olgan sozlamalarni toping va ularning har biri nima uchun kerakligini yozing.",
+          "en": "Find the settings your machine received over DHCP and write down why each one is needed."
+        },
+        {
+          "uz": "Uy routeringiz NAT orqali manzil va portni qanday tarjima qilishini bitta ulanish misolida tushuntiring.",
+          "en": "Explain how your home router translates address and port through NAT, using one connection as the example."
         }
       ],
+      "done": {
+        "uz": "`dig +trace` natijasini saqlab, root dan avtoritativ serverga qadar har bir qadamni izohladingiz va bitta NAT tarjimasini o'z so'zingiz bilan tushuntirdingiz.",
+        "en": "You saved a `dig +trace` result, annotated every step from the root to the authoritative server, and explained one NAT translation in your own words."
+      },
       "hasCheckpoint": true
     }
   ]

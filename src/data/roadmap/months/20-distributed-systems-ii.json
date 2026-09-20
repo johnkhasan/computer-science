@@ -9,15 +9,57 @@
     "uz": "Xabar navbatlari, hodisaga asoslangan arxitektura, keshlash va taqsimlangan qulflar yordamida kengayuvchan tizim qurishni o'rganish.",
     "en": "Learn to build a system that scales using message queues, event-driven architecture, caching, and distributed locks."
   },
+  "checkpointItems": [
+    {
+      "uz": "Nega taqsimlangan tizimda roppa-rosa bir marta yetkazib berish mumkin emas va amalda uning o'rniga nima qilinadi.",
+      "en": "Why exactly-once delivery is impossible in a distributed system, and what is done instead in practice."
+    },
+    {
+      "uz": "Partition kaliti tartibni qanday belgilaydi va kalitni noto'g'ri tanlash qaysi xatolarni keltirib chiqaradi.",
+      "en": "How the partition key decides ordering, and which bugs a badly chosen key produces."
+    },
+    {
+      "uz": "Ma'lumotlar bazasiga yozish va hodisa yuborish nega atomik emas, va outbox pattern buni qanday hal qiladi.",
+      "en": "Why writing to the database and publishing an event are not atomic, and how the outbox pattern resolves that."
+    },
+    {
+      "uz": "Saga da kompensatsiya qadami nega orqaga qaytarish bilan bir xil emas.",
+      "en": "Why a compensating step in a saga is not the same thing as a rollback."
+    },
+    {
+      "uz": "Cache-aside va write-through orasida tanlov qaysi savolga bog'liq va eskirgan ma'lumot narxi qanday o'lchanadi.",
+      "en": "Which question decides between cache-aside and write-through, and how the cost of stale data is measured."
+    },
+    {
+      "uz": "Kesh bo'roni qanday yuzaga keladi va uni to'xtatadigan uchta usul.",
+      "en": "How a cache stampede arises, and three ways to stop one."
+    },
+    {
+      "uz": "Nega taqsimlangan qulfni to'g'rilik uchun ishonchli deb bo'lmaydi va fencing token nimani qo'shadi.",
+      "en": "Why a distributed lock cannot be trusted for correctness, and what a fencing token adds."
+    },
+    {
+      "uz": "Token bucket va siljuvchi oyna limiterlari qanday farq qiladi va qaysi biri portlashlarga ruxsat beradi.",
+      "en": "How token bucket and sliding window limiters differ, and which one lets bursts through."
+    }
+  ],
   "weeks": [
     {
       "id": "week-77",
       "order": 1,
       "monthId": "month-20",
       "title": { "uz": "Xabar navbatlari va Kafka", "en": "Message Queues and Kafka" },
+      "goal": {
+        "uz": "Ikki xizmat orasidagi chaqiruvni to'g'ridan-to'g'ri qoldirish kerakmi yoki navbat orqali o'tkazish kerakmi degan savolga, kechikish va yo'qotish narxini nomlab javob bera olasiz.",
+        "en": "You can decide whether a call between two services should stay direct or go through a queue, and justify it by naming the cost in latency and in lost messages."
+      },
       "topics": [
-        { "uz": "Xabar navbatlari", "en": "Message queues" },
-        { "uz": "Kafka tushunchalari", "en": "Kafka concepts" }
+        { "uz": "Navbat va log farqi: xabar o'qilgandan keyin yo'qoladimi", "en": "Queue versus log: whether a message disappears once it is read" },
+        { "uz": "Topic, partition va partition kaliti tartibni qanday belgilaydi", "en": "Topics, partitions, and how the partition key decides ordering" },
+        { "uz": "Consumer group, offset va qayta o'qish (replay)", "en": "Consumer groups, offsets, and replay" },
+        { "uz": "Yetkazib berish kafolatlari: ko'pi bilan bir marta, kamida bir marta, roppa-rosa bir marta", "en": "Delivery guarantees: at most once, at least once, exactly once" },
+        { "uz": "Idempotent consumer yozish va takroriy xabarni zararsiz qilish", "en": "Writing an idempotent consumer so a duplicate message does no harm" },
+        { "uz": "Orqaga bosim (backpressure) va o'lik xat navbati (dead letter queue)", "en": "Backpressure and the dead letter queue" }
       ],
       "resources": [
         {
@@ -36,11 +78,39 @@
           "url": "https://dataintensive.net/",
           "free": false,
           "description": {
-            "uz": "Xabar oqimlari va loglarga asoslangan brokerlar.",
-            "en": "Message streams and log-based brokers."
+            "uz": "Xabar oqimlari va loglarga asoslangan brokerlar. Kitobning oqimlarni qayta ishlash haqidagi bobi.",
+            "en": "Message streams and log-based brokers, in the book's chapter on stream processing."
+          }
+        },
+        {
+          "title": "RabbitMQ Tutorials",
+          "type": "documentation",
+          "url": "https://www.rabbitmq.com/tutorials",
+          "free": true,
+          "description": {
+            "uz": "Oddiy navbat, ish taqsimlash va nashr-obuna namunalarini bosqichma-bosqich ko'rsatadi, Kafka bilan solishtirish uchun yaxshi.",
+            "en": "Walks through a plain queue, work distribution and publish-subscribe step by step, useful as a contrast with Kafka."
           }
         }
       ],
+      "practice": [
+        {
+          "uz": "Kafka ni Docker da ko'taring, bitta topic yarating va unga yozadigan producer hamda o'qiydigan consumer yozing.",
+          "en": "Bring up Kafka in Docker, create one topic, and write a producer that writes to it and a consumer that reads from it."
+        },
+        {
+          "uz": "Consumer ni xabarni qayta ishlash o'rtasida to'xtating va qayta ishga tushiring, qaysi xabarlar takrorlanganini kuzating va consumer ni idempotent qilib tuzating.",
+          "en": "Kill the consumer halfway through processing a message and restart it, observe which messages arrive twice, then make the consumer idempotent."
+        },
+        {
+          "uz": "Bitta topic ni uchta partition ga bo'ling va bir xil kalitli xabarlar doim bitta partition ga tushishini test bilan ko'rsating.",
+          "en": "Split one topic into three partitions and demonstrate with a test that messages with the same key always land in the same partition."
+        }
+      ],
+      "done": {
+        "uz": "Producer va consumer ishlayapti, consumer o'chirib-yoqilganda takroriy xabarlarni zararsiz qayta ishlaydi va buni tasdiqlaydigan test bor.",
+        "en": "A producer and a consumer are running, the consumer handles duplicate messages harmlessly across a restart, and there is a test that proves it."
+      },
       "hasCheckpoint": true
     },
     {
@@ -48,8 +118,17 @@
       "order": 2,
       "monthId": "month-20",
       "title": { "uz": "Hodisaga asoslangan arxitektura", "en": "Event-Driven Architecture" },
+      "goal": {
+        "uz": "Bir necha xizmatga tegadigan amalni taqsimlangan tranzaksiyasiz, hodisalar va kompensatsiya qadamlari orqali loyihalashtira olasiz.",
+        "en": "You can design an operation that touches several services without a distributed transaction, using events and compensating steps instead."
+      },
       "topics": [
-        { "uz": "Hodisaga asoslangan arxitektura", "en": "Event-driven architecture" }
+        { "uz": "Hodisa xabarnomasi, hodisa bilan holat ko'chirish va event sourcing orasidagi farq", "en": "The difference between event notification, event-carried state transfer, and event sourcing" },
+        { "uz": "Saga: xoreografiya va orkestratsiya yondashuvlari", "en": "Sagas: the choreography and orchestration approaches" },
+        { "uz": "Kompensatsiya qiluvchi amallar va nega ular orqaga qaytarish emas", "en": "Compensating actions, and why they are not a rollback" },
+        { "uz": "Outbox pattern: ma'lumotlar bazasiga yozish va hodisa yuborishni bitta amalga bog'lash", "en": "The outbox pattern: tying the database write and the event publish into one act" },
+        { "uz": "CQRS va o'qish uchun alohida model qurish", "en": "CQRS and building a separate model for reads" },
+        { "uz": "Hodisa sxemasining o'zgarishi va eski iste'molchilarni buzmaslik", "en": "Evolving an event schema without breaking older consumers" }
       ],
       "resources": [
         {
@@ -71,8 +150,36 @@
             "uz": "Hodisalar oqimini amalda qurish uchun qo'llanma.",
             "en": "The guide to building event streams in practice."
           }
+        },
+        {
+          "title": "microservices.io",
+          "type": "documentation",
+          "url": "https://microservices.io/patterns/index.html",
+          "free": true,
+          "description": {
+            "uz": "Saga, Outbox va CQRS patternlari alohida sahifalarda, har birida muammo, yechim va natijalar tavsiflangan.",
+            "en": "The Saga, Outbox and CQRS patterns each on their own page, with the problem, the solution and the consequences spelled out."
+          }
         }
       ],
+      "practice": [
+        {
+          "uz": "Ikkita xizmat orasida buyurtma yaratish oqimini saga sifatida yozing: to'lov muvaffaqiyatsiz bo'lsa, buyurtma kompensatsiya hodisasi bilan bekor qilinsin.",
+          "en": "Write an order-creation flow across two services as a saga, so that a failed payment cancels the order through a compensating event."
+        },
+        {
+          "uz": "Outbox jadvalini qo'shing va xizmat hodisa yuborishdan oldin qulasa ham hodisa yo'qolmasligini sinab ko'ring.",
+          "en": "Add an outbox table and test that no event is lost even when the service crashes just before publishing."
+        },
+        {
+          "uz": "Hodisa sxemasiga yangi maydon qo'shing va eski consumer kodini o'zgartirmasdan ishlashda davom etishini tekshiring.",
+          "en": "Add a new field to an event schema and check that the old consumer keeps working without any code change."
+        }
+      ],
+      "done": {
+        "uz": "Ikki xizmatga tegadigan saga ishlayapti, to'lov xatosi buyurtmani kompensatsiya orqali bekor qiladi va outbox jadvali xizmat qulaganda ham hodisani yo'qotmaydi.",
+        "en": "A saga spanning two services runs, a payment failure cancels the order through compensation, and the outbox table keeps the event from being lost when the service crashes."
+      },
       "hasCheckpoint": true
     },
     {
@@ -80,10 +187,17 @@
       "order": 3,
       "monthId": "month-20",
       "title": { "uz": "Keshlash va Redis", "en": "Caching and Redis" },
+      "goal": {
+        "uz": "Sekin endpoint ga kesh qo'yib, kesh urish nisbati va eskirgan ma'lumot xavfini o'lchab, qaysi bekor qilish strategiyasi to'g'ri kelishini asoslab bera olasiz.",
+        "en": "You can put a cache in front of a slow endpoint, measure the hit rate and the risk of stale data, and justify which invalidation strategy fits."
+      },
       "topics": [
-        { "uz": "Keshlash", "en": "Caching" },
-        { "uz": "Redis", "en": "Redis" },
-        { "uz": "Keshni bekor qilish (invalidation)", "en": "Cache invalidation" }
+        { "uz": "Kesh strategiyalari: cache-aside, write-through va write-behind", "en": "Cache strategies: cache-aside, write-through, and write-behind" },
+        { "uz": "TTL, eskirgan ma'lumot va qabul qilinadigan eskilik oynasi", "en": "TTL, staleness, and the window of staleness you accept" },
+        { "uz": "Keshni bekor qilish: kalit bo'yicha, versiya bo'yicha va butun prefiks bo'yicha", "en": "Invalidation by key, by version, and by whole prefix" },
+        { "uz": "Kesh bo'roni (stampede), thundering herd va ularni yumshatish", "en": "Cache stampede, thundering herd, and how to soften them" },
+        { "uz": "Redis ma'lumot turlari: string, hash, sorted set va ularning qachon kerakligi", "en": "Redis data types: strings, hashes, sorted sets, and when each earns its place" },
+        { "uz": "Siqib chiqarish siyosatlari (eviction) va xotira chegarasi", "en": "Eviction policies and the memory limit" }
       ],
       "resources": [
         {
@@ -105,8 +219,36 @@
             "uz": "Kesh strategiyalari va ularni bekor qilish usullari.",
             "en": "Cache strategies and invalidation techniques."
           }
+        },
+        {
+          "title": "MDN — HTTP caching",
+          "type": "documentation",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Caching",
+          "free": true,
+          "description": {
+            "uz": "Cache-Control, ETag va shartli so'rovlar: brauzer darajasidagi keshni tushunish uchun.",
+            "en": "Cache-Control, ETag and conditional requests, for understanding the cache layer in the browser."
+          }
         }
       ],
+      "practice": [
+        {
+          "uz": "Eng sekin endpoint ingizga Redis kesh qo'ying va kesh bilan hamda keshsiz p95 kechikishni o'lchab solishtiring.",
+          "en": "Put a Redis cache in front of your slowest endpoint and measure the p95 latency with and without it."
+        },
+        {
+          "uz": "Ma'lumot o'zgarganda keshni bekor qiladigan kod yozing va eskirgan javob qaytmasligini tasdiqlaydigan test qo'shing.",
+          "en": "Write the code that invalidates the cache when the data changes, and add a test asserting that no stale response comes back."
+        },
+        {
+          "uz": "Bitta issiq kalitni bir vaqtda yuzta so'rov bilan so'rang, kesh bo'ronini ko'ring, keyin uni qulf yoki bitta to'ldiruvchi bilan to'sing.",
+          "en": "Request one hot key with a hundred concurrent requests, watch the stampede happen, then stop it with a lock or a single filler."
+        }
+      ],
+      "done": {
+        "uz": "Endpoint keshlangan, kesh urish nisbati va p95 kechikish raqamlari yozib olingan, ma'lumot o'zgarganda kesh bekor qilinishini test tasdiqlaydi.",
+        "en": "The endpoint is cached, the hit rate and p95 latency numbers are written down, and a test confirms the cache is invalidated when the data changes."
+      },
       "hasCheckpoint": true
     },
     {
@@ -114,9 +256,17 @@
       "order": 4,
       "monthId": "month-20",
       "title": { "uz": "Taqsimlangan qulflar va rate limiting", "en": "Distributed Locks and Rate Limiting" },
+      "goal": {
+        "uz": "Taqsimlangan qulf qachon buziladi va nega uni to'g'rilik uchun emas, balki samaradorlik uchun ishlatish kerakligini tushuntirib, so'rovlar oqimini chegaralaydigan ishlaydigan limiter yozasiz.",
+        "en": "You can explain when a distributed lock breaks and why it should be used for efficiency rather than correctness, and you write a working limiter that caps the request rate."
+      },
       "topics": [
-        { "uz": "Taqsimlangan qulflar", "en": "Distributed locks" },
-        { "uz": "Rate limiting", "en": "Rate limiting" }
+        { "uz": "Taqsimlangan qulf: egalik muddati, uzayish (lease renewal) va qulfni noto'g'ri bo'shatish", "en": "The distributed lock: lease duration, renewal, and releasing a lock you no longer hold" },
+        { "uz": "Nega qulf to'g'rilikni kafolatlamaydi: soat farqi, GC pauzasi va tarmoq kechikishi", "en": "Why a lock does not guarantee correctness: clock drift, GC pauses, and network delay" },
+        { "uz": "Fencing token va uni saqlash tomonida tekshirish", "en": "Fencing tokens and checking them on the storage side" },
+        { "uz": "Rate limiting algoritmlari: token bucket, leaky bucket va siljuvchi oyna", "en": "Rate limiting algorithms: token bucket, leaky bucket, and sliding window" },
+        { "uz": "Bir nechta tugun uchun umumiy hisoblagich va uning aniqligi", "en": "A shared counter across several nodes and how accurate it really is" },
+        { "uz": "Chegaraga urilganda nima qaytarish: 429, Retry-After va eksponensial orqaga chekinish", "en": "What to return when the limit is hit: 429, Retry-After, and exponential backoff" }
       ],
       "resources": [
         {
@@ -138,8 +288,36 @@
             "uz": "Loyihaning barcha xizmatlarini birga ishga tushirish uchun.",
             "en": "For running all of the project's services together."
           }
+        },
+        {
+          "title": "martinfowler.com",
+          "type": "documentation",
+          "url": "https://martinfowler.com/",
+          "free": true,
+          "description": {
+            "uz": "Circuit breaker va qayta urinish siyosatlari haqidagi yozuvlarni o'qing, ular rate limiting bilan birga ishlaydi.",
+            "en": "Read the entries on circuit breakers and retry policies, which work alongside rate limiting."
+          }
         }
       ],
+      "practice": [
+        {
+          "uz": "Redis da muddatli qulf yozing, keyin qulf muddati tugaganda ikkita ishchi bir vaqtda ishga tushib qolishini atayin ko'rsating.",
+          "en": "Write a lease-based lock in Redis, then deliberately reproduce the case where the lease expires and two workers run at the same time."
+        },
+        {
+          "uz": "Token bucket rate limiter yozing va uni yuk generatori bilan sinab, sekundiga ruxsat etilgan so'rovlar soni haqiqatan ham ushlanib turishini tasdiqlang.",
+          "en": "Write a token bucket rate limiter and prove with a load generator that the allowed requests per second really holds."
+        },
+        {
+          "uz": "Rate limiter ni ikkita nusxada ishga tushiring va umumiy hisoblagichsiz chegara ikki baravar oshib ketishini o'lchab ko'rsating.",
+          "en": "Run the rate limiter in two instances and measure how the effective limit doubles without a shared counter."
+        }
+      ],
+      "done": {
+        "uz": "Rate limiter ikkita xizmat nusxasi ostida ham umumiy chegarani ushlab turadi va qulfning buziladigan holati yozib olingan misol bilan hujjatlashtirilgan.",
+        "en": "The rate limiter holds a shared limit across two service instances, and the case where the lock breaks is documented with a reproduced example."
+      },
       "project": {
         "id": "project-distributed-url-shortener",
         "title": {

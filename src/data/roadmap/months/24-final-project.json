@@ -11,28 +11,36 @@
   },
   "checkpointItems": [
     {
-      "uz": "Mening tushunchamda nima o'zgardi?",
-      "en": "What changed in my understanding?"
+      "uz": "Loyihangizning arxitekturasini o'n daqiqada, bitta sxema chizib, qism-qismi bilan tushuntirib bera olasiz.",
+      "en": "You can explain your project's architecture in ten minutes, drawing one diagram and walking through it piece by piece."
     },
     {
-      "uz": "Qaysi mavzular men uchun eng kuchli?",
-      "en": "Which topics am I strongest in?"
+      "uz": "Har bir texnologiya tanlovi uchun qaysi alternativani rad etganingizni va nima uchun rad etganingizni ayta olasiz.",
+      "en": "For every technology choice you can say which alternative you rejected and why."
     },
     {
-      "uz": "Qaysi mavzular hali zaif?",
-      "en": "Which topics are still weakest?"
+      "uz": "Tizimingizdagi eng zaif nuqta qayerda ekanini va u ishdan chiqsa nima sodir bo'lishini tushuntira olasiz.",
+      "en": "You can point at the weakest spot in your system and describe what happens when it fails."
     },
     {
-      "uz": "Endi men nimalarni qura olaman?",
-      "en": "What can I build now?"
+      "uz": "Foydalanuvchilar soni o'n barobar oshsa, birinchi bo'lib nima sinishini va uni qanday tuzatishingizni aytasiz.",
+      "en": "You can say what breaks first if the user count grows tenfold, and how you would fix it."
     },
     {
-      "uz": "Qaysi sohada chuqurlashishim kerak?",
-      "en": "Which field should I specialize in?"
+      "uz": "Ma'lumotlar bazasi sxemasidagi har bir indeksni nega qo'yganingizni va qaysi so'rovni tezlashtirganini ko'rsatasiz.",
+      "en": "You can justify every index in the database schema and show which query it speeds up."
     },
     {
-      "uz": "Keyin nimani o'rganaman?",
-      "en": "What do I study next?"
+      "uz": "Qaysi xavfsizlik xavflarini hisobga olganingizni va qaysilarini ataylab hisobga olmaganingizni sanab bera olasiz.",
+      "en": "You can list which security risks you accounted for and which you deliberately left out of scope."
+    },
+    {
+      "uz": "Ikki yil davomida qaysi mavzular mustahkam o'rnashdi va qaysilari hali ham ishonchsiz ekanini aniq nomlaysiz.",
+      "en": "You can name precisely which topics from the two years have settled and which still feel shaky."
+    },
+    {
+      "uz": "Keyingi olti oyda nimani o'rganishingizni va nega aynan shuni tanlaganingizni asoslab bera olasiz.",
+      "en": "You can say what you will study over the next six months and justify that choice."
     }
   ],
   "weeks": [
@@ -44,13 +52,18 @@
         "uz": "Loyihani rejalashtirish",
         "en": "Project Planning"
       },
+      "goal": {
+        "uz": "Qurmoqchi bo'lgan tizimingizni ikki sahifalik dizayn hujjatiga siqib, har bir texnologiya tanlovini rad etilgan alternativasi bilan yonma-yon asoslay olasiz.",
+        "en": "You can compress the system you intend to build into a two-page design document and defend each technology choice against the alternative you rejected."
+      },
       "topics": [
-        { "uz": "Talablar", "en": "Requirements" },
-        { "uz": "Arxitektura", "en": "Architecture" },
-        { "uz": "API lar", "en": "APIs" },
-        { "uz": "Ma'lumotlar bazasi", "en": "Database" },
-        { "uz": "Xavfsizlik", "en": "Security" },
-        { "uz": "Masshtablanuvchanlik", "en": "Scalability" }
+        { "uz": "Qamrovni chegaralash: birinchi versiyaga nima kirmaydi", "en": "Bounding the scope: what the first version will not include" },
+        { "uz": "Nofunksional talablar: kechikish, mavjudlik va ma'lumot yo'qotish chegarasi", "en": "Non-functional requirements: latency, availability, and the tolerable data loss" },
+        { "uz": "Yuk hisob-kitobi: foydalanuvchilar soni, so'rov tezligi va saqlanadigan hajm", "en": "Back-of-envelope load: user count, request rate, and stored volume" },
+        { "uz": "API shartnomasi: resurslar, xato javoblari va versiyalash", "en": "The API contract: resources, error responses, and versioning" },
+        { "uz": "Ma'lumotlar modeli va indekslarni so'rovlardan kelib chiqib tanlash", "en": "Deriving the data model and its indexes from the queries" },
+        { "uz": "Tahdid modeli: kim hujum qiladi va nimani himoya qilasiz", "en": "The threat model: who attacks, and what you are protecting" },
+        { "uz": "Arxitektura qarori yozuvi (ADR) va uni qanday yozish", "en": "The architecture decision record and how to write one" }
       ],
       "resources": [
         {
@@ -75,11 +88,31 @@
         }
       ],
       "practice": [
-        { "uz": "Funksional va nofunksional talablarni yozing", "en": "Write the functional and non-functional requirements" },
-        { "uz": "Arxitektura sxemasini chizing", "en": "Draw the architecture diagram" },
-        { "uz": "API shartnomalarini belgilang", "en": "Define the API contracts" },
-        { "uz": "Ma'lumotlar bazasi sxemasini loyihalang", "en": "Design the database schema" }
+        {
+          "uz": "Ikki sahifalik dizayn hujjatini yozing: muammo, qamrov, qamrovdan tashqari narsalar, arxitektura va uchta asosiy xavf.",
+          "en": "Write the two-page design document: the problem, the scope, what is out of scope, the architecture, and the three main risks."
+        },
+        {
+          "uz": "Tizimning barcha komponentlari va ular orasidagi chaqiruvlar ko'rsatilgan bitta arxitektura sxemasini chizing.",
+          "en": "Draw one architecture diagram showing every component and the calls between them."
+        },
+        {
+          "uz": "Kamida sakkizta endpoint uchun API shartnomasini, jumladan xato javoblari va status kodlarini yozing.",
+          "en": "Write the API contract for at least eight endpoints, including the error responses and status codes."
+        },
+        {
+          "uz": "Ma'lumotlar bazasi sxemasini migratsiya fayli sifatida yozing va har bir indeks qaysi so'rov uchun ekanini izohda ko'rsating.",
+          "en": "Write the database schema as a migration file and note in a comment which query each index serves."
+        },
+        {
+          "uz": "Uchta muhim texnologiya tanlovi uchun bittadan ADR yozing, har birida rad etilgan alternativani nomlang.",
+          "en": "Write one ADR for each of three significant technology choices, naming the rejected alternative in each."
+        }
       ],
+      "done": {
+        "uz": "Repozitoriyada ikki sahifalik dizayn hujjati, arxitektura sxemasi, API shartnomasi, migratsiya fayli va uchta ADR turibdi, hujjatda qamrovdan tashqari narsalar ham aniq yozilgan.",
+        "en": "The repository holds a two-page design document, an architecture diagram, the API contract, a migration file and three ADRs, and the document states plainly what is out of scope."
+      },
       "hasCheckpoint": true
     },
     {
@@ -90,10 +123,18 @@
         "uz": "Asosiy funksionallikni yozish",
         "en": "Core Implementation"
       },
+      "goal": {
+        "uz": "Rejadagi asosiy ish oqimini boshidan oxirigacha haqiqiy ma'lumotlar bazasi va haqiqiy login bilan ishlaydigan holatga keltira olasiz.",
+        "en": "You can take the main workflow from the plan all the way through, running against a real database and a real login."
+      },
       "topics": [
-        { "uz": "Backend", "en": "Backend" },
-        { "uz": "Ma'lumotlar bazasi", "en": "Database" },
-        { "uz": "Autentifikatsiya", "en": "Authentication" }
+        { "uz": "Asosiy ish oqimini boshidan oxirigacha ishlatish", "en": "Getting the main workflow working end to end" },
+        { "uz": "Migratsiyalar: oldinga va orqaga qaytarish", "en": "Migrations: applying them and rolling them back" },
+        { "uz": "Autentifikatsiya: sessiya yoki token, va muddat tugashi", "en": "Authentication: sessions or tokens, and expiry" },
+        { "uz": "Avtorizatsiya: rollar va har bir endpoint da tekshiruv", "en": "Authorisation: roles, and the check on every endpoint" },
+        { "uz": "Kiruvchi ma'lumotni tekshirish va xatolarni bir xil formatda qaytarish", "en": "Validating input and returning errors in one consistent shape" },
+        { "uz": "Tashqi API larni chaqirish: vaqt chegarasi, qayta urinish va xatoni yutmaslik", "en": "Calling external APIs: timeouts, retries, and not swallowing errors" },
+        { "uz": "Strukturalangan log yozish va so'rov identifikatorini uzatish", "en": "Structured logging and threading a request id through" }
       ],
       "resources": [
         {
@@ -118,10 +159,27 @@
         }
       ],
       "practice": [
-        { "uz": "Backend servis va asosiy endpointlarni yozing", "en": "Build the backend service and its core endpoints" },
-        { "uz": "Migratsiyalar bilan bazani yarating", "en": "Create the database with migrations" },
-        { "uz": "Autentifikatsiya va rollarni ulang", "en": "Wire up authentication and roles" }
+        {
+          "uz": "Rejadagi endpointlarning kamida yarmini yozing va har biri uchun bitta muvaffaqiyatli hamda bitta xato yo'lini qamrab oladigan test qo'shing.",
+          "en": "Implement at least half of the planned endpoints, with a test covering one success path and one error path for each."
+        },
+        {
+          "uz": "Migratsiyalarni toza bazaga ishlating, keyin oxirgisini orqaga qaytarib, ikkalasi ham xatosiz o'tishini tasdiqlang.",
+          "en": "Run the migrations against an empty database, then roll the last one back, and confirm both directions run without error."
+        },
+        {
+          "uz": "Ro'yxatdan o'tish, kirish va chiqish oqimini ulang, parollarni hashlab saqlang va tokenning muddati tugashini test bilan tekshiring.",
+          "en": "Wire up sign-up, sign-in and sign-out, store passwords hashed, and test that the token really expires."
+        },
+        {
+          "uz": "Bitta endpoint ni boshqa foydalanuvchining ma'lumotiga chaqirib ko'ring va u 403 qaytarishini tasdiqlaydigan test yozing.",
+          "en": "Call one endpoint against another user's data and write a test asserting that it returns 403."
+        }
       ],
+      "done": {
+        "uz": "Asosiy ish oqimi haqiqiy bazada boshidan oxirigacha ishlaydi, login ishlaydi va begona foydalanuvchi ma'lumotiga kirishga urinish testda rad etiladi.",
+        "en": "The main workflow runs end to end against a real database, login works, and an attempt to reach another user's data is rejected under test."
+      },
       "hasCheckpoint": true
     },
     {
@@ -132,11 +190,18 @@
         "uz": "Infratuzilma",
         "en": "Infrastructure"
       },
+      "goal": {
+        "uz": "Tizimingizni sekin joylarini kesh va fon ishchilariga o'tkazib tezlashtira olasiz hamda biror narsa buzilganda buni grafikda ko'rib, sababiga loglar orqali yeta olasiz.",
+        "en": "You can speed the system up by moving its slow parts behind a cache and background workers, and when something breaks you see it on a graph and trace it to the cause through the logs."
+      },
       "topics": [
-        { "uz": "Kesh", "en": "Cache" },
-        { "uz": "Navbat (queue)", "en": "Queue" },
-        { "uz": "WebSocket", "en": "WebSocket" },
-        { "uz": "Monitoring", "en": "Monitoring" }
+        { "uz": "Qaysi so'rovlarni keshlash kerak: o'qish chastotasi va eskirish narxi", "en": "Which queries to cache: read frequency against the cost of staleness" },
+        { "uz": "Fon ishlarini navbatga ko'chirish va ishchini idempotent qilish", "en": "Moving work to a queue and making the worker idempotent" },
+        { "uz": "Muvaffaqiyatsiz ishlarni qayta urinish va o'lik xat navbatiga yuborish", "en": "Retrying failed jobs and sending them to a dead letter queue" },
+        { "uz": "WebSocket ulanishini ushlab turish, qayta ulanish va ulanish uzilganda holatni tiklash", "en": "Holding a WebSocket open, reconnecting, and recovering state after a drop" },
+        { "uz": "Metrika: so'rov tezligi, xatolar ulushi va p95 kechikish", "en": "Metrics: request rate, error ratio, and p95 latency" },
+        { "uz": "Strukturalangan loglar va so'rovni butun tizim bo'ylab kuzatish", "en": "Structured logs and following one request across the whole system" },
+        { "uz": "Docker Compose bilan hamma xizmatni bitta buyruq bilan ko'tarish", "en": "Bringing every service up with one command using Docker Compose" }
       ],
       "resources": [
         {
@@ -161,11 +226,31 @@
         }
       ],
       "practice": [
-        { "uz": "Og'ir so'rovlarni keshlang", "en": "Cache the expensive queries" },
-        { "uz": "Fon vazifalari uchun navbat va workerlarni qo'shing", "en": "Add a queue and workers for background jobs" },
-        { "uz": "Real vaqt yangilanishlari uchun WebSocket ulang", "en": "Wire up WebSocket for real-time updates" },
-        { "uz": "Metrika, log va alertlarni sozlang", "en": "Set up metrics, logs, and alerts" }
+        {
+          "uz": "Eng sekin uchta so'rovni o'lchab toping, ularga kesh qo'ying va keshdan oldingi hamda keyingi p95 raqamini yozib qo'ying.",
+          "en": "Measure and find your three slowest queries, put a cache in front of them, and record the p95 number before and after."
+        },
+        {
+          "uz": "Kamida ikkita uzoq davom etadigan ishni navbatga ko'chiring va ishchi o'rtada qulaganda ish yo'qolmasligini sinab ko'ring.",
+          "en": "Move at least two long-running jobs onto a queue and test that no job is lost when the worker crashes mid-way."
+        },
+        {
+          "uz": "Real vaqt yangilanishlari uchun WebSocket kanalini ulang va ulanish uzilganda mijoz avtomatik qayta ulanishini tekshiring.",
+          "en": "Wire up a WebSocket channel for real-time updates and verify the client reconnects by itself when the connection drops."
+        },
+        {
+          "uz": "So'rov tezligi, xatolar ulushi va p95 kechikishni ko'rsatadigan bitta dashboard tuzing va xatolar ulushi oshganda ishlaydigan bitta alert qo'ying.",
+          "en": "Build one dashboard showing request rate, error ratio and p95 latency, and add one alert that fires when the error ratio climbs."
+        },
+        {
+          "uz": "Butun tizimni bitta buyruq bilan ko'taradigan Docker Compose faylini yozing va uni toza mashinada sinab ko'ring.",
+          "en": "Write a Docker Compose file that brings the whole system up with one command, and try it on a clean machine."
+        }
       ],
+      "done": {
+        "uz": "Bitta buyruq butun tizimni ko'taradi, sekin so'rovlar keshlangan va tezlashuv raqamlari yozilgan, fon ishlari navbat orqali o'tadi va dashboard da uchta asosiy metrika ko'rinib turibdi.",
+        "en": "One command brings the whole system up, the slow queries are cached with the speed-up written down, background work goes through a queue, and the dashboard shows the three core metrics."
+      },
       "hasCheckpoint": true
     },
     {
@@ -176,13 +261,18 @@
         "uz": "Yakunlash va taqdimot",
         "en": "Finalization and Demo"
       },
+      "goal": {
+        "uz": "Loyihani begona odam o'zi ishga tushira oladigan va o'n daqiqalik taqdimotda tushuntira oladigan holatga yetkazasiz.",
+        "en": "You bring the project to the point where a stranger can start it themselves and you can present it in ten minutes."
+      },
       "topics": [
-        { "uz": "Testlash", "en": "Testing" },
-        { "uz": "Hujjatlashtirish", "en": "Documentation" },
-        { "uz": "Deploy", "en": "Deployment" },
-        { "uz": "Arxitektura sxemasi", "en": "Architecture diagram" },
-        { "uz": "Demo", "en": "Demo" },
-        { "uz": "Retrospektiva", "en": "Retrospective" }
+        { "uz": "Test qamrovidagi teshiklarni topish va eng xavfli yo'llarni qamrab olish", "en": "Finding the holes in test coverage and covering the riskiest paths" },
+        { "uz": "README: nima uchun, qanday ishga tushirish va qanday hissa qo'shish", "en": "The README: why it exists, how to run it, how to contribute" },
+        { "uz": "Deploy: muhit o'zgaruvchilari, sirlar va ularni repozitoriyadan tashqarida saqlash", "en": "Deploying: environment variables, secrets, and keeping them out of the repository" },
+        { "uz": "Ishlab turgan tizim uchun salomatlik tekshiruvi va orqaga qaytarish rejasi", "en": "Health checks for the running system and a rollback plan" },
+        { "uz": "Yakuniy arxitektura sxemasini kod bilan solishtirib tekshirish", "en": "Checking the final architecture diagram against the code as it actually is" },
+        { "uz": "Taqdimot: muammo, demo, arxitektura, qiyin qaror va o'rganilgan narsa", "en": "The presentation: problem, demo, architecture, the hard decision, the lesson" },
+        { "uz": "Retrospektiva: nima ishladi, nima ishlamadi va keyingi qadam", "en": "The retrospective: what worked, what did not, and what comes next" }
       ],
       "resources": [
         {
@@ -207,11 +297,26 @@
         }
       ],
       "practice": [
-        { "uz": "Unit va integratsiya testlarini yozing", "en": "Write unit and integration tests" },
-        { "uz": "README va API hujjatlarini tayyorlang", "en": "Prepare the README and API documentation" },
-        { "uz": "Loyihani serverga deploy qiling", "en": "Deploy the project to a server" },
-        { "uz": "Yakuniy arxitektura sxemasini chizing", "en": "Draw the final architecture diagram" },
-        { "uz": "Demo yozib oling va retrospektiva yozing", "en": "Record a demo and write the retrospective" }
+        {
+          "uz": "Eng xavfli uchta yo'l uchun integratsiya testi yozing va CI ularni har bir push da ishga tushirsin.",
+          "en": "Write an integration test for each of the three riskiest paths and have CI run them on every push."
+        },
+        {
+          "uz": "README ni yozing va uni sinab ko'ring: toza mashinada faqat README bo'yicha yurib, loyihani ishga tushiring.",
+          "en": "Write the README and then test it: on a clean machine, follow only the README and get the project running."
+        },
+        {
+          "uz": "Loyihani haqiqiy serverga deploy qiling, sirlarni muhit o'zgaruvchilari orqali bering va salomatlik tekshiruvi endpoint ini qo'shing.",
+          "en": "Deploy the project to a real server, pass the secrets through environment variables, and add a health check endpoint."
+        },
+        {
+          "uz": "Yakuniy arxitektura sxemasini kod bilan solishtiring va rejadan chetga chiqqan har bir joyni bir jumlada izohlang.",
+          "en": "Compare the final architecture diagram with the code and explain in one sentence every place where it drifted from the plan."
+        },
+        {
+          "uz": "O'n daqiqalik demo video yozib oling va ikki yillik yo'l haqida bir sahifalik retrospektiva yozing.",
+          "en": "Record a ten-minute demo video and write a one-page retrospective on the two-year road."
+        }
       ],
       "project": {
         "id": "project-jarvis",
@@ -232,6 +337,10 @@
           { "label": { "uz": "Bildirishnomalar", "en": "Notifications" } },
           { "label": { "uz": "WebSocket orqali real vaqt aloqasi", "en": "WebSocket real-time channel" } }
         ]
+      },
+      "done": {
+        "uz": "Loyiha ommaviy manzilda ishlab turibdi, begona odam faqat README bo'yicha uni o'z mashinasida ko'tara oldi, demo video yozildi va retrospektiva yozib qo'yildi.",
+        "en": "The project is running at a public address, a stranger got it up on their own machine from the README alone, the demo video is recorded, and the retrospective is written."
       },
       "hasCheckpoint": true
     }

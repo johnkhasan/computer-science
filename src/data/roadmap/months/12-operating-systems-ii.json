@@ -10,13 +10,46 @@
     "en": "Understand how virtual memory, file systems, and synchronization actually work."
   },
   "checkpointItems": [
-    { "uz": "CPU", "en": "CPU" },
-    { "uz": "Xotira", "en": "Memory" },
-    { "uz": "Jarayon", "en": "Process" },
-    { "uz": "Oqim", "en": "Thread" },
-    { "uz": "Virtual xotira", "en": "Virtual memory" },
-    { "uz": "Fayl tizimi", "en": "File system" },
-    { "uz": "Tizim chaqiruvi", "en": "System call" }
+    {
+      "uz": "Nega har bir jarayon o'zini butun xotiraning egasidek his qiladi va bu illyuziyani kim yaratadi",
+      "en": "Why every process feels like it owns all of memory, and who creates that illusion"
+    },
+    {
+      "uz": "Virtual manzil fizik manzilga aylanguncha qanday bosqichlardan o'tadi",
+      "en": "What stages a virtual address passes through before it becomes a physical address"
+    },
+    {
+      "uz": "Sahifa xatosi (page fault) yuz berganda nima sodir bo'lishi, bosqichma-bosqich",
+      "en": "What happens, step by step, when a page fault occurs"
+    },
+    {
+      "uz": "TLB nega kerak va TLB da topilmaganda (TLB miss) narx qanchaga oshadi",
+      "en": "Why the TLB exists, and how much more a memory access costs on a TLB miss"
+    },
+    {
+      "uz": "Ko'p darajali sahifa jadvali nega yassi jadvaldan kamroq joy egallaydi",
+      "en": "Why a multi-level page table takes less space than a flat one"
+    },
+    {
+      "uz": "Fayl nomi, katalog yozuvi va inode bir-biriga qanday bog'langan",
+      "en": "How a file name, a directory entry and an inode are tied to each other"
+    },
+    {
+      "uz": "`fsync` nega kerak va usiz yozilgan ma'lumot qachon yo'qolishi mumkin",
+      "en": "Why `fsync` is needed, and when data written without it can be lost"
+    },
+    {
+      "uz": "Jurnal (journaling) nosozlikdan keyin fayl tizimini qanday izchil holatda saqlab qoladi",
+      "en": "How journaling keeps a file system consistent after a crash"
+    },
+    {
+      "uz": "Deadlock uchun zarur to'rt shart va ulardan birini buzish nega yetarli",
+      "en": "The four conditions a deadlock needs, and why breaking any one of them is enough"
+    },
+    {
+      "uz": "Shart o'zgaruvchisi (condition variable) nega `if` emas, `while` ichida tekshiriladi",
+      "en": "Why a condition variable is checked inside a `while` rather than an `if`"
+    }
   ],
   "book": {
     "title": "Operating Systems: Three Easy Pieces",
@@ -34,9 +67,17 @@
       "order": 1,
       "monthId": "month-12",
       "title": { "uz": "Virtual xotira va manzil fazosi", "en": "Virtual Memory and Address Spaces" },
+      "goal": {
+        "uz": "Ishlayotgan jarayonning xotira xaritasini o'qib, undagi har bir bo'lak nima uchun aynan o'sha yerda turganini tushuntira olasiz.",
+        "en": "You can read a running process's memory map and explain why each region sits where it does."
+      },
       "topics": [
-        { "uz": "Virtual xotira", "en": "Virtual memory" },
-        { "uz": "Manzil fazolari", "en": "Address spaces" }
+        { "uz": "Manzil fazosi abstraksiyasi", "en": "The address space abstraction" },
+        { "uz": "Kod, ma'lumot, heap va stek bo'limlari", "en": "The code, data, heap and stack regions" },
+        { "uz": "Bazaviy va chegaraviy registrlar (base and bounds)", "en": "Base and bounds registers" },
+        { "uz": "Segmentatsiya va uning kamchiliklari", "en": "Segmentation and where it falls short" },
+        { "uz": "Bo'sh joyni boshqarish va fragmentatsiya", "en": "Free-space management and fragmentation" },
+        { "uz": "`malloc` va `free` ortida nima turadi", "en": "What sits behind `malloc` and `free`" }
       ],
       "resources": [
         {
@@ -58,18 +99,36 @@
             "uz": "xv6 har bir jarayonga qanday qilib o'z manzil fazosini berishini ko'ring.",
             "en": "See how xv6 gives every process its own address space."
           }
+        },
+        {
+          "title": "proc(5)",
+          "type": "documentation",
+          "url": "https://man7.org/linux/man-pages/man5/proc.5.html",
+          "free": true,
+          "description": {
+            "uz": "`/proc/<pid>/maps` chiqishining har bir ustuni nimani anglatishini tushuntiradi.",
+            "en": "Explains what each column of the `/proc/<pid>/maps` output means."
+          }
         }
       ],
       "practice": [
         {
-          "uz": "Jarayon manzil fazosining sxemasini chizing: kod, ma'lumot, heap, stek",
-          "en": "Sketch a process address space: code, data, heap, stack"
+          "uz": "Jarayon manzil fazosining sxemasini chizing: kod, ma'lumot, heap va stek qayerda joylashganini ko'rsating.",
+          "en": "Sketch a process address space, showing where the code, data, heap and stack sit."
         },
         {
-          "uz": "/proc/<pid>/maps orqali ishlayotgan dasturning xotira xaritasini o'qing",
-          "en": "Read a running program's memory map through /proc/<pid>/maps"
+          "uz": "Ishlayotgan dasturning xotira xaritasini `/proc/<pid>/maps` orqali o'qing va har bir diapazonni nomlang.",
+          "en": "Read a running program's memory map through `/proc/<pid>/maps` and name every range in it."
+        },
+        {
+          "uz": "Dasturda katta blokni `malloc` qiling va xotira xaritasi ajratishdan oldin va keyin qanday o'zgarganini solishtiring.",
+          "en": "`malloc` a large block in a program and compare the memory map before and after the allocation."
         }
       ],
+      "done": {
+        "uz": "Bitta ishlayotgan dasturning xotira xaritasini saqlab, har bir diapazonni nomlab chiqdingiz va manzil fazosi sxemasini chizdingiz.",
+        "en": "You saved one running program's memory map, labelled every range in it, and drew the address-space diagram."
+      },
       "hasCheckpoint": true
     },
     {
@@ -77,9 +136,18 @@
       "order": 2,
       "monthId": "month-12",
       "title": { "uz": "Paging va sahifa jadvallari", "en": "Paging and Page Tables" },
+      "goal": {
+        "uz": "Ko'p darajali sahifa jadvali bo'yicha virtual manzilni qo'lda fizik manzilga aylantira olasiz va sahifa xatosi yuz berganda nima bo'lishini aytib bera olasiz.",
+        "en": "You can translate a virtual address to a physical one by hand through a multi-level page table, and say what happens when a page fault hits."
+      },
       "topics": [
-        { "uz": "Paging (sahifalash)", "en": "Paging" },
-        { "uz": "Sahifa jadvallari", "en": "Page tables" }
+        { "uz": "Sahifa (page) va freym (frame)", "en": "Pages and frames" },
+        { "uz": "Sahifa jadvali yozuvi va undagi bitlar", "en": "The page table entry and its bits" },
+        { "uz": "Ko'p darajali sahifa jadvallari", "en": "Multi-level page tables" },
+        { "uz": "TLB va manzil tarjimasini tezlashtirish", "en": "The TLB and speeding up address translation" },
+        { "uz": "Sahifa xatosi (page fault) va uni qayta ishlash", "en": "The page fault and how it is handled" },
+        { "uz": "Almashtirish siyosatlari: FIFO, LRU, clock", "en": "Replacement policies: FIFO, LRU, clock" },
+        { "uz": "Swap va sahifani diskka chiqarish", "en": "Swap and paging out to disk" }
       ],
       "resources": [
         {
@@ -101,18 +169,36 @@
             "uz": "RISC-V sahifa jadvallarining haqiqiy amalga oshirilishi.",
             "en": "A real, readable implementation of RISC-V page tables."
           }
+        },
+        {
+          "title": "Operating Systems: Three Easy Pieces",
+          "type": "book",
+          "url": "https://pages.cs.wisc.edu/~remzi/OSTEP/",
+          "free": true,
+          "description": {
+            "uz": "Kitobning almashtirish siyosatlari va fizik xotiradan tashqari sahifalash boblari.",
+            "en": "The book's chapters on replacement policies and paging beyond physical memory."
+          }
         }
       ],
       "practice": [
         {
-          "uz": "Virtual manzilni qo'lda fizik manzilga aylantiring",
-          "en": "Translate a virtual address to a physical one by hand"
+          "uz": "Uchta virtual manzilni ko'p darajali sahifa jadvali bo'yicha qo'lda fizik manzilga aylantiring.",
+          "en": "Translate three virtual addresses to physical ones by hand through a multi-level page table."
         },
         {
-          "uz": "Ikki darajali sahifa jadvali bir darajaliga nisbatan qancha joy tejashini hisoblang",
-          "en": "Calculate how much space a two-level page table saves over a flat one"
+          "uz": "Ikki darajali sahifa jadvali bir darajaliga nisbatan qancha joy tejashini aniq raqamlar bilan hisoblang.",
+          "en": "Calculate with concrete numbers how much space a two-level page table saves over a flat one."
+        },
+        {
+          "uz": "Bitta murojaat ketma-ketligi uchun FIFO va LRU ni qo'lda simulyatsiya qilib, sahifa xatolari sonini solishtiring.",
+          "en": "Simulate FIFO and LRU by hand on the same reference string and compare the number of page faults."
         }
       ],
+      "done": {
+        "uz": "Qo'lda bajarilgan uchta manzil tarjimasi yozib olindi va sahifa xatosi qayta ishlanishining bosqichlarini ketma-ket ro'yxat qilib chiqdingiz.",
+        "en": "Three hand-worked address translations are written down, and you listed the stages of handling a page fault in order."
+      },
       "hasCheckpoint": true
     },
     {
@@ -120,10 +206,17 @@
       "order": 3,
       "monthId": "month-12",
       "title": { "uz": "Fayl tizimlari va I/O", "en": "File Systems and I/O" },
+      "goal": {
+        "uz": "Fayl ochilib o'qilgunga qadar katalog yozuvi, inode va bloklar qanday ishtirok etishini boshidan oxirigacha kuzatib bera olasiz.",
+        "en": "You can trace, end to end, how the directory entry, the inode and the blocks take part in opening and reading a file."
+      },
       "topics": [
-        { "uz": "Fayl tizimlari", "en": "File systems" },
-        { "uz": "Saqlash qurilmalari", "en": "Storage" },
-        { "uz": "Kiritish-chiqarish (I/O)", "en": "I/O" }
+        { "uz": "Fayl, katalog va inode", "en": "Files, directories and inodes" },
+        { "uz": "Blok ajratish va indeks tuzilmalari", "en": "Block allocation and index structures" },
+        { "uz": "Qattiq va ramziy havolalar (hard and symbolic links)", "en": "Hard links and symbolic links" },
+        { "uz": "Bufer keshi va `fsync`", "en": "The buffer cache and `fsync`" },
+        { "uz": "Jurnal (journaling) va nosozlikdan tiklanish", "en": "Journaling and crash recovery" },
+        { "uz": "Disk va SSD ning I/O xususiyatlari", "en": "The I/O characteristics of disks and SSDs" }
       ],
       "resources": [
         {
@@ -145,18 +238,36 @@
             "uz": "stat, lseek, fsync va boshqa fayl I/O chaqiruvlari.",
             "en": "stat, lseek, fsync, and the rest of the file I/O calls."
           }
+        },
+        {
+          "title": "stat(2)",
+          "type": "documentation",
+          "url": "https://man7.org/linux/man-pages/man2/stat.2.html",
+          "free": true,
+          "description": {
+            "uz": "Inode haqidagi barcha maydonlar: hajm, havolalar soni, bloklar soni.",
+            "en": "Every field the inode carries: size, link count, block count."
+          }
         }
       ],
       "practice": [
         {
-          "uz": "Katalogni rekursiv aylanib, fayl hajmlarini chiqaruvchi dastur yozing",
-          "en": "Write a program that walks a directory tree and reports file sizes"
+          "uz": "Katalogni rekursiv aylanib, fayl hajmlarini va jami o'lchamni chiqaruvchi dastur yozing.",
+          "en": "Write a program that walks a directory tree and reports file sizes and the total."
         },
         {
-          "uz": "Inodelar, bloklar va kataloglar bir-biriga qanday bog'lanishini chizing",
-          "en": "Diagram how inodes, blocks, and directory entries connect"
+          "uz": "Bitta fayl uchun inodelar, bloklar va katalog yozuvi qanday bog'lanishini `stat` ma'lumotlari asosida chizing.",
+          "en": "Diagram how the inode, the blocks and the directory entry connect for one file, using what `stat` reports."
+        },
+        {
+          "uz": "Bitta faylga qattiq havola va ramziy havola yarating, so'ng `stat` bilan inode raqami hamda havolalar soni qanday farq qilishini ko'ring.",
+          "en": "Create a hard link and a symbolic link to one file, then use `stat` to see how the inode number and link count differ."
         }
       ],
+      "done": {
+        "uz": "Katalogni aylanuvchi dasturingiz ishlayapti va bitta faylning katalog yozuvi, inode va bloklar bog'lanish sxemasini chizib qo'ydingiz.",
+        "en": "Your directory-walking program runs, and you drew the diagram linking one file's directory entry, inode and blocks."
+      },
       "hasCheckpoint": true
     },
     {
@@ -164,10 +275,17 @@
       "order": 4,
       "monthId": "month-12",
       "title": { "uz": "Qulflar, poyga holatlari va deadlock", "en": "Locks, Race Conditions, Deadlocks" },
+      "goal": {
+        "uz": "Deadlock ni ataylab keltirib chiqara olasiz va uni yo'qotish uchun to'rt shartdan qaysi birini buzganingizni tushuntira olasiz.",
+        "en": "You can cause a deadlock on purpose and explain which of the four conditions you broke to get rid of it."
+      },
       "topics": [
-        { "uz": "Qulflar (locks)", "en": "Locks" },
-        { "uz": "Poyga holatlari (race conditions)", "en": "Race conditions" },
-        { "uz": "Deadlock", "en": "Deadlocks" }
+        { "uz": "Qulf qanday qurilgan: atomar test-and-set", "en": "How a lock is built: the atomic test-and-set" },
+        { "uz": "Spinlock va uxlovchi qulf orasidagi farq", "en": "The difference between a spinlock and a sleeping lock" },
+        { "uz": "Shart o'zgaruvchilari (condition variables) va `while` sharti", "en": "Condition variables and the `while` guard" },
+        { "uz": "Semaforlar", "en": "Semaphores" },
+        { "uz": "Deadlock ning to'rt sharti va ularni buzish", "en": "The four conditions for deadlock, and how to break them" },
+        { "uz": "Ishlab chiqaruvchi-iste'molchi (producer-consumer) masalasi", "en": "The producer-consumer problem" }
       ],
       "resources": [
         {
@@ -189,16 +307,34 @@
             "uz": "xv6 laboratoriyalari va manba kodi — loyiha uchun asosiy material.",
             "en": "The xv6 labs and source, the main material for this month's project."
           }
+        },
+        {
+          "title": "pthreads(7)",
+          "type": "documentation",
+          "url": "https://man7.org/linux/man-pages/man7/pthreads.7.html",
+          "free": true,
+          "description": {
+            "uz": "Mutex va shart o'zgaruvchilari API sining rasmiy tavsifi.",
+            "en": "The authoritative description of the mutex and condition-variable API."
+          }
         }
       ],
       "practice": [
         {
-          "uz": "Qulf bilan himoyalangan umumiy hisoblagich yozing va natijani solishtiring",
-          "en": "Protect a shared counter with a lock and compare the result"
+          "uz": "Umumiy hisoblagichni qulf bilan himoyalang va natijani qulfsiz versiya bilan solishtiring.",
+          "en": "Protect a shared counter with a lock and compare the result with the unlocked version."
         },
         {
-          "uz": "Deadlock keltirib chiqaradigan kod yozing, so'ng uni tuzating",
-          "en": "Write code that deadlocks, then fix it"
+          "uz": "Ikkita qulfni teskari tartibda oladigan ikki oqim yozib, deadlock ga tushiring.",
+          "en": "Write two threads that take two locks in opposite orders and drive them into a deadlock."
+        },
+        {
+          "uz": "Qulflarni har doim bir xil tartibda olish bilan deadlock ni yo'qoting va nega bu ishlashini yozib qo'ying.",
+          "en": "Remove the deadlock by always taking the locks in the same order, and write down why that works."
+        },
+        {
+          "uz": "Cheklangan bufer bilan producer-consumer ni shart o'zgaruvchilari orqali yozing va `while` ni `if` ga almashtirib nima buzilishini ko'ring.",
+          "en": "Write producer-consumer over a bounded buffer with condition variables, then swap the `while` for an `if` and see what breaks."
         }
       ],
       "project": {
@@ -237,6 +373,10 @@
             }
           }
         ]
+      },
+      "done": {
+        "uz": "Deadlock ga tushadigan dasturingiz va uning tuzatilgan versiyasi bor, hamda tuzatish nega ishlashini yozma izohlab berdingiz.",
+        "en": "You have a program that deadlocks and a fixed version of it, plus a written explanation of why the fix works."
       },
       "hasCheckpoint": true
     }

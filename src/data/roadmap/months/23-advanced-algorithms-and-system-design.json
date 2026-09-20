@@ -9,6 +9,44 @@
     "uz": "Murakkab algoritmlarni va katta tizimlar qanday loyihalanishini bir vaqtda o'zlashtirish.",
     "en": "Master advanced algorithms and the way large systems are designed, side by side."
   },
+  "checkpointItems": [
+    {
+      "uz": "Nega Dijkstra manfiy og'irliklarda ishlamaydi, aniq misol bilan ko'rsating.",
+      "en": "Why Dijkstra fails on negative weights, shown with a concrete example."
+    },
+    {
+      "uz": "Qachon Floyd-Warshall har bir tugundan Dijkstra ishlatishdan arzonroq tushadi.",
+      "en": "When Floyd-Warshall costs less than running Dijkstra from every node."
+    },
+    {
+      "uz": "Maksimal oqim va minimal kesim nega bir xil qiymatga ega.",
+      "en": "Why maximum flow and minimum cut come out to the same number."
+    },
+    {
+      "uz": "Ochko'z algoritm MST da nega to'g'ri ishlaydi, lekin ko'p boshqa masalalarda ishlamaydi.",
+      "en": "Why a greedy algorithm is correct for MST but wrong for many other problems."
+    },
+    {
+      "uz": "Dinamik dasturlashda holatni qanday tanlaysiz va noto'g'ri holat nimaga olib keladi.",
+      "en": "How you choose the state in a dynamic programming solution, and what a wrong state leads to."
+    },
+    {
+      "uz": "NP nimani anglatadi va nega u sekin degani emas.",
+      "en": "What NP means, and why it does not mean slow."
+    },
+    {
+      "uz": "Bitta masalaning NP-qiyin ekanini keltirish orqali qanday isbotlaysiz.",
+      "en": "How you prove a problem is NP-hard by reduction."
+    },
+    {
+      "uz": "Lentani yozishda tarqatish va o'qishda yig'ish orasidagi tanlov qaysi savolga bog'liq.",
+      "en": "Which question decides between fanout on write and fanout on read for a feed."
+    },
+    {
+      "uz": "Yuk hisob-kitobini noldan qanday boshlaysiz va qaysi uchta raqam eng muhim.",
+      "en": "How you start a load estimate from nothing, and which three numbers matter most."
+    }
+  ],
   "weeks": [
     {
       "id": "week-89",
@@ -18,9 +56,17 @@
         "uz": "Murakkab graf algoritmlari",
         "en": "Advanced Graph Algorithms"
       },
+      "goal": {
+        "uz": "Berilgan graf masalasi uchun qaysi eng qisqa yo'l algoritmi to'g'ri kelishini, manfiy og'irlik va graf hajmiga qarab tanlay olasiz.",
+        "en": "You can pick the right shortest path algorithm for a given graph problem, deciding by negative weights and by the size of the graph."
+      },
       "topics": [
-        { "uz": "Murakkab graf algoritmlari", "en": "Advanced graph algorithms" },
-        { "uz": "Eng qisqa yo'llar", "en": "Shortest paths" }
+        { "uz": "Dijkstra va ustuvorlik navbati bilan amalga oshirish", "en": "Dijkstra and its priority queue implementation" },
+        { "uz": "Bellman-Ford, manfiy og'irliklar va manfiy tsiklni aniqlash", "en": "Bellman-Ford, negative weights, and detecting a negative cycle" },
+        { "uz": "Floyd-Warshall va barcha juftliklar orasidagi eng qisqa yo'llar", "en": "Floyd-Warshall and all-pairs shortest paths" },
+        { "uz": "A yulduzcha qidiruvi va evristikaning qabul qilinuvchanligi", "en": "A-star search and the admissibility of a heuristic" },
+        { "uz": "Kuchli bog'langan komponentalar: Tarjan va Kosaraju", "en": "Strongly connected components: Tarjan and Kosaraju" },
+        { "uz": "Topologik saralash va yo'naltirilgan asiklik grafda DP", "en": "Topological sort and dynamic programming on a directed acyclic graph" }
       ],
       "resources": [
         {
@@ -42,12 +88,30 @@
             "uz": "Graf algoritmlari bo'yicha ma'ruzalar va isbotlar.",
             "en": "Lectures and proofs covering graph algorithms."
           }
+        },
+        {
+          "title": "cp-algorithms",
+          "type": "documentation",
+          "url": "https://cp-algorithms.com/",
+          "free": true,
+          "description": {
+            "uz": "Har bir graf algoritmi uchun qisqa tushuntirish va tayyor amalga oshirish kodi.",
+            "en": "A short explanation and a ready implementation for each graph algorithm."
+          }
         }
       ],
       "practice": [
         { "uz": "LeetCode: haftasiga 5 ta masala", "en": "LeetCode: 5 problems per week" },
-        { "uz": "Dijkstra va Bellman-Ford ni qo'lda yozing", "en": "Implement Dijkstra and Bellman-Ford by hand" }
+        { "uz": "Dijkstra va Bellman-Ford ni qo'lda yozing", "en": "Implement Dijkstra and Bellman-Ford by hand" },
+        {
+          "uz": "Tarjan algoritmi bilan kuchli bog'langan komponentalarni toping va uni o'z loyihangizdagi modul bog'liqliklari grafiga qo'llang.",
+          "en": "Find the strongly connected components with Tarjan's algorithm and run it over the module dependency graph of your own project."
+        }
       ],
+      "done": {
+        "uz": "Dijkstra, Bellman-Ford va Tarjan noldan yozildi, har biri testlardan o'tdi va manfiy tsikli bor graf uchun qaysi biri to'g'ri javob berishini ko'rsatdingiz.",
+        "en": "Dijkstra, Bellman-Ford and Tarjan are written from scratch, each passes its tests, and you have shown which of them gives the right answer on a graph with a negative cycle."
+      },
       "hasCheckpoint": true
     },
     {
@@ -58,10 +122,18 @@
         "uz": "Oqimlar, MST va murakkab DP",
         "en": "Network Flow, MST, and Advanced DP"
       },
+      "goal": {
+        "uz": "Taqsimlash yoki juftlashtirish masalasini maksimal oqim masalasiga aylantirib, uni tayyor algoritm bilan yechasiz.",
+        "en": "You can turn an assignment or matching problem into a maximum flow problem and solve it with an algorithm you already have."
+      },
       "topics": [
-        { "uz": "Tarmoq oqimi (network flow)", "en": "Network flow" },
-        { "uz": "Minimal qamrovchi daraxt (MST)", "en": "Minimum spanning tree (MST)" },
-        { "uz": "Murakkab dinamik dasturlash", "en": "Advanced dynamic programming" }
+        { "uz": "Maksimal oqim va minimal kesim teoremasi", "en": "The max-flow min-cut theorem" },
+        { "uz": "Ford-Fulkerson, Edmonds-Karp va qoldiq graf", "en": "Ford-Fulkerson, Edmonds-Karp, and the residual graph" },
+        { "uz": "Ikki bo'lakli grafda maksimal juftlashtirishni oqimga keltirish", "en": "Reducing maximum bipartite matching to a flow problem" },
+        { "uz": "Kruskal, Prim va ularni tezlashtiradigan ma'lumot tuzilmalari", "en": "Kruskal, Prim, and the data structures that make them fast" },
+        { "uz": "Bitmask DP va holatlar fazosini loyihalash", "en": "Bitmask DP and designing the state space" },
+        { "uz": "Daraxt bo'ylab DP va intervallar ustidagi DP", "en": "DP on trees and DP over intervals" },
+        { "uz": "DP ni optimallashtirish: xotirani siqish va qavariq qobiq hiylasi", "en": "Optimising DP: shrinking the memory and the convex hull trick" }
       ],
       "resources": [
         {
@@ -88,8 +160,16 @@
       "practice": [
         { "uz": "LeetCode: haftasiga 5 ta masala", "en": "LeetCode: 5 problems per week" },
         { "uz": "Ford-Fulkerson va Kruskal ni yozing", "en": "Implement Ford-Fulkerson and Kruskal" },
-        { "uz": "Bitmask DP masalasini yeching", "en": "Solve a bitmask DP problem" }
+        { "uz": "Bitmask DP masalasini yeching", "en": "Solve a bitmask DP problem" },
+        {
+          "uz": "Ishchilarni vazifalarga taqsimlash masalasini ikki bo'lakli juftlashtirishga keltiring va uni o'z oqim kodingiz bilan yeching.",
+          "en": "Reduce an assignment of workers to tasks to bipartite matching and solve it with your own flow code."
+        }
       ],
+      "done": {
+        "uz": "Ford-Fulkerson va Kruskal yozildi, taqsimlash masalasi oqimga keltirilib yechildi va bitmask DP yechimining holatlar soni hisoblab chiqildi.",
+        "en": "Ford-Fulkerson and Kruskal are written, an assignment problem was solved by reducing it to flow, and the state count of the bitmask DP solution has been worked out."
+      },
       "hasCheckpoint": true
     },
     {
@@ -100,10 +180,18 @@
         "uz": "NP, P vs NP va NP-to'liqlik",
         "en": "NP, P vs NP, and NP-Completeness"
       },
+      "goal": {
+        "uz": "Yangi masalani ko'rganda uning NP-qiyin ekanini keltirish orqali ko'rsata olasiz va keyin nima qilish kerakligini aytasiz.",
+        "en": "When you meet a new problem you can show it is NP-hard by reduction, and then say what to do about it."
+      },
       "topics": [
-        { "uz": "NP sinfi", "en": "NP" },
-        { "uz": "P vs NP", "en": "P vs NP" },
-        { "uz": "NP-to'liqlik", "en": "NP-completeness" }
+        { "uz": "P, NP va co-NP sinflari, tekshiruvchi (verifier) orqali ta'rif", "en": "The classes P, NP and co-NP, defined through a verifier" },
+        { "uz": "Polinomial vaqtda keltirish (reduction) va uni qanday qurish", "en": "Polynomial-time reduction and how to construct one" },
+        { "uz": "Cook-Levin teoremasi va SAT ning markaziy o'rni", "en": "The Cook-Levin theorem and the central place of SAT" },
+        { "uz": "Klassik NP-to'liq masalalar: 3-SAT, vertex cover, clique, sayohatchi savdogar", "en": "The classic NP-complete problems: 3-SAT, vertex cover, clique, travelling salesman" },
+        { "uz": "NP-qiyin va NP-to'liq farqi", "en": "The difference between NP-hard and NP-complete" },
+        { "uz": "Amaliy yo'llar: taqribiy algoritmlar, evristikalar va shoxlab kesish", "en": "The practical ways out: approximation algorithms, heuristics, and branch and bound" },
+        { "uz": "Taqribiy algoritm nisbatini isbotlash", "en": "Proving the ratio of an approximation algorithm" }
       ],
       "resources": [
         {
@@ -130,8 +218,16 @@
       "practice": [
         { "uz": "LeetCode: haftasiga 5 ta masala", "en": "LeetCode: 5 problems per week" },
         { "uz": "SAT dan 3-SAT ga keltirishni yozib chiqing", "en": "Write out the reduction from SAT to 3-SAT" },
-        { "uz": "Bitta NP-to'liq masala uchun taqribiy yechim yozing", "en": "Write an approximation for one NP-complete problem" }
+        { "uz": "Bitta NP-to'liq masala uchun taqribiy yechim yozing", "en": "Write an approximation for one NP-complete problem" },
+        {
+          "uz": "Vertex cover uchun ikki barobar taqribiy algoritmni yozing va uning natijasini kichik graflarda aniq yechim bilan solishtiring.",
+          "en": "Write the two-approximation for vertex cover and compare its answers with the exact solution on small graphs."
+        }
       ],
+      "done": {
+        "uz": "SAT dan 3-SAT ga keltirish yozib chiqilgan va vertex cover uchun taqribiy algoritm kodda ishlaydi, uning natijasi aniq yechimdan ikki barobardan oshmasligi tekshirilgan.",
+        "en": "The reduction from SAT to 3-SAT is written out, and the vertex cover approximation runs in code with its answer checked never to exceed twice the exact solution."
+      },
       "hasCheckpoint": true
     },
     {
@@ -142,11 +238,18 @@
         "uz": "Tizim dizayni amaliyoti",
         "en": "System Design Practice"
       },
+      "goal": {
+        "uz": "Qirq besh daqiqada notanish tizimni talablardan boshlab sxema, API, ma'lumot modeli va yuk hisob-kitoblarigacha olib bora olasiz.",
+        "en": "You can take an unfamiliar system from requirements to a diagram, an API, a data model and load estimates in forty-five minutes."
+      },
       "topics": [
-        { "uz": "URL Shortener", "en": "URL Shortener" },
-        { "uz": "YouTube", "en": "YouTube" },
-        { "uz": "Instagram", "en": "Instagram" },
-        { "uz": "WhatsApp", "en": "WhatsApp" }
+        { "uz": "URL qisqartiruvchi: kalit generatsiyasi, kesh va o'qish og'irlikli yuk", "en": "A URL shortener: key generation, caching, and a read-heavy load" },
+        { "uz": "Video xizmati: yuklash, kodlash quvuri va kontent yetkazish tarmog'i", "en": "A video service: upload, the encoding pipeline, and the content delivery network" },
+        { "uz": "Ijtimoiy tarmoq lentasi: yozishda tarqatish va o'qishda yig'ish", "en": "A social feed: fanout on write versus fanout on read" },
+        { "uz": "Chat xizmati: ulanishni ushlab turish, yetkazib berish tasdig'i va xabar tartibi", "en": "A chat service: holding connections, delivery receipts, and message ordering" },
+        { "uz": "Yuk hisob-kitobi: QPS, saqlash hajmi va tarmoq o'tkazuvchanligi", "en": "Load estimation: QPS, storage volume, and bandwidth" },
+        { "uz": "Suhbat tuzilmasi: talablar, qamrov, yuqori darajali sxema, chuqurlashtirish, qiyin joylar", "en": "The interview structure: requirements, scope, high-level diagram, deep dive, bottlenecks" },
+        { "uz": "Kelishuvlarni ovoz chiqarib aytish va tanlovni asoslash", "en": "Saying the trade-offs out loud and defending the choice" }
       ],
       "resources": [
         {
@@ -184,8 +287,16 @@
         { "uz": "LeetCode: haftasiga 5 ta masala", "en": "LeetCode: 5 problems per week" },
         { "uz": "Har bir tizim uchun sxema va API larni chizing", "en": "Draw a diagram and the APIs for each system" },
         { "uz": "Har bir tizim uchun ma'lumotlar bazasi sxemasini yozing", "en": "Write the database schema for each system" },
-        { "uz": "Yuk hisob-kitoblarini (QPS, saqlash hajmi) bajaring", "en": "Do the load estimates (QPS, storage)" }
+        { "uz": "Yuk hisob-kitoblarini (QPS, saqlash hajmi) bajaring", "en": "Do the load estimates (QPS, storage)" },
+        {
+          "uz": "To'rtta tizimning har biri uchun qirq besh daqiqalik taymer qo'yib, dizaynni ovoz chiqarib tushuntiring va o'zingizni yozib oling.",
+          "en": "For each of the four systems, set a forty-five minute timer, talk the design through out loud, and record yourself."
+        }
       ],
+      "done": {
+        "uz": "To'rtta tizimning har biri uchun sxema, API, ma'lumotlar bazasi sxemasi va yuk hisob-kitobi yozilgan, hammasi qirq besh daqiqalik chegara ichida bajarilgan.",
+        "en": "Each of the four systems has a diagram, an API, a database schema and a load estimate, all produced inside the forty-five minute limit."
+      },
       "hasCheckpoint": true
     }
   ]

@@ -9,15 +9,61 @@
     "uz": "Qatlamli va modulli arxitektura, bog'liqliklarni teskari aylantirish, API dizayni va kuzatuvchanlik orqali butun tizimni loyihalashni o'rganish.",
     "en": "Learn to design a whole system using layered and modular architecture, dependency inversion, API design, and observability."
   },
+  "checkpointItems": [
+    {
+      "uz": "Nega qatlamlar bo'yicha bo'lingan kod ko'pincha xususiyat qo'shishni qiyinlashtiradi.",
+      "en": "Why code split along technical layers often makes adding a feature harder."
+    },
+    {
+      "uz": "Modul chegarasini qayerdan o'tkazish kerakligini qaysi savol hal qiladi.",
+      "en": "Which question decides where a module boundary should fall."
+    },
+    {
+      "uz": "Bog'liqlikni teskari aylantirish aslida nimani teskari aylantiradi va kompilyatsiya bog'liqligi bilan ish vaqtidagi bog'liqlik nima bilan farq qiladi.",
+      "en": "What dependency inversion actually inverts, and how a compile-time dependency differs from a runtime one."
+    },
+    {
+      "uz": "Fake, stub va mock orasidagi farq va qaysi holatda qaysi biri to'g'ri.",
+      "en": "The difference between a fake, a stub and a mock, and which one is right in which case."
+    },
+    {
+      "uz": "API da qaysi o'zgarish mijozni buzadi va qaysi biri buzmaydi, misollar bilan.",
+      "en": "Which API changes break a client and which do not, with examples."
+    },
+    {
+      "uz": "Nega API ni versiyalamaslik ham to'g'ri qaror bo'lishi mumkin.",
+      "en": "Why not versioning an API at all can also be the right decision."
+    },
+    {
+      "uz": "Log, metrika va trace har biri qaysi savolga javob beradi va nega uchalasi ham kerak.",
+      "en": "Which question each of a log, a metric and a trace answers, and why all three are needed."
+    },
+    {
+      "uz": "Nega o'rtacha kechikish yolg'on gapiradi va p99 nimani ko'rsatadi.",
+      "en": "Why average latency lies and what p99 shows instead."
+    },
+    {
+      "uz": "Xato byudjeti nima va u jamoaning qarorlarini qanday o'zgartiradi.",
+      "en": "What an error budget is and how it changes a team's decisions."
+    }
+  ],
   "weeks": [
     {
       "id": "week-69",
       "order": 1,
       "monthId": "month-18",
       "title": { "uz": "Qatlamli va modulli arxitektura", "en": "Layered and Modular Architecture" },
+      "goal": {
+        "uz": "Mavjud kod bazasini qatlamlarga ajratib chiza olasiz va qaysi chaqiruv qatlam qoidasini buzayotganini nomma-nom ko'rsatasiz.",
+        "en": "You can map an existing codebase onto layers and point, call by call, at the ones that break the layering rule."
+      },
       "topics": [
-        { "uz": "Qatlamli arxitektura", "en": "Layered architecture" },
-        { "uz": "Modulli arxitektura", "en": "Modular architecture" }
+        { "uz": "Uch qatlamli bo'linish: taqdimot, biznes mantiq va ma'lumot", "en": "The three-layer split: presentation, business logic, and data" },
+        { "uz": "Qatlam qoidasi: chaqiruvlar faqat bitta yo'nalishda", "en": "The layering rule: calls go in one direction only" },
+        { "uz": "Texnik qatlam bo'yicha emas, xususiyat bo'yicha modullashtirish", "en": "Modularising by feature rather than by technical layer" },
+        { "uz": "Chegaralangan kontekst (bounded context) va domen tili", "en": "Bounded contexts and the language of the domain" },
+        { "uz": "Aylana bog'liqliklarni topish va uzish", "en": "Finding and breaking dependency cycles" },
+        { "uz": "Monolit, modulli monolit va mikroservis orasidagi tanlov narxi", "en": "The cost of choosing between a monolith, a modular monolith, and microservices" }
       ],
       "resources": [
         {
@@ -29,8 +75,46 @@
             "uz": "Qatlamlar va modul chegaralari haqidagi maqolalar.",
             "en": "Essays on layers and module boundaries."
           }
+        },
+        {
+          "title": "microservices.io",
+          "type": "documentation",
+          "url": "https://microservices.io/patterns/index.html",
+          "free": true,
+          "description": {
+            "uz": "Monolit va mikroservis patternlari yonma-yon, har birining narxi va foydasi bilan.",
+            "en": "Monolith and microservice patterns side by side, each with its costs and benefits."
+          }
+        },
+        {
+          "title": "The Twelve-Factor App",
+          "type": "documentation",
+          "url": "https://12factor.net/",
+          "free": true,
+          "description": {
+            "uz": "O'n ikki qisqa qoida: konfiguratsiya, bog'liqliklar va holatni koddan ajratish.",
+            "en": "Twelve short rules on separating configuration, dependencies and state from the code."
+          }
         }
       ],
+      "practice": [
+        {
+          "uz": "O'z loyihangizning qatlam sxemasini chizing va qatlam qoidasini buzadigan har bir chaqiruvni sxemada qizil chiziq bilan belgilang.",
+          "en": "Draw the layer diagram of your own project and mark every call that breaks the layering rule with a red line."
+        },
+        {
+          "uz": "Bitta xususiyatga tegishli kodni butun kod bazasidan yig'ib, bitta papkaga ko'chiring va nechta boshqa fayl o'zgarishi kerak bo'lganini sanang.",
+          "en": "Gather the code belonging to one feature from across the codebase into a single folder, and count how many other files you had to change."
+        },
+        {
+          "uz": "Modullar orasidagi bog'liqliklarni chiqaradigan vositani ishga tushiring, aylanalarni toping va ulardan bittasini uzing.",
+          "en": "Run a tool that prints the dependencies between your modules, find the cycles, and break one of them."
+        }
+      ],
+      "done": {
+        "uz": "Loyihangizning qatlam sxemasi chizilgan, qoidani buzadigan chaqiruvlar ro'yxati yozilgan va ulardan kamida bittasi tuzatilgan.",
+        "en": "The layer diagram of your project exists, the calls that break the rule are listed, and at least one of them has been fixed."
+      },
       "hasCheckpoint": true
     },
     {
@@ -38,9 +122,17 @@
       "order": 2,
       "monthId": "month-18",
       "title": { "uz": "Bog'liqliklarni teskari aylantirish", "en": "Dependency Inversion" },
+      "goal": {
+        "uz": "Biznes mantiqingizni ma'lumotlar bazasi va tashqi xizmatlarsiz, faqat xotiradagi soxta adapterlar bilan test qila oladigan holatga keltirasiz.",
+        "en": "You can get your business logic to a state where it is testable with in-memory fakes alone, without a database or any external service."
+      },
       "topics": [
-        { "uz": "Bog'liqliklarni teskari aylantirish (dependency inversion)", "en": "Dependency inversion" },
-        { "uz": "Olti burchakli (hexagonal) arxitektura", "en": "Hexagonal architecture" }
+        { "uz": "Portlar va adapterlar: ichki mantiq va tashqi dunyo chegarasi", "en": "Ports and adapters: the boundary between inner logic and the outside world" },
+        { "uz": "Bog'liqlikni ichkariga uzatish (dependency injection) va uni qo'lda qilish", "en": "Injecting dependencies inward, and doing it by hand" },
+        { "uz": "Repository pattern va ma'lumotlar bazasini interfeys orqasiga yashirish", "en": "The repository pattern and hiding the database behind an interface" },
+        { "uz": "Soxta (fake), stub va mock orasidagi farq", "en": "The difference between a fake, a stub, and a mock" },
+        { "uz": "Domen turlari va infratuzilma turlarini aralashtirmaslik", "en": "Keeping domain types and infrastructure types from mixing" },
+        { "uz": "Toza arxitektura (clean architecture) va olti burchakli arxitektura nimasi bilan bir xil", "en": "Where clean architecture and hexagonal architecture say the same thing" }
       ],
       "resources": [
         {
@@ -62,8 +154,36 @@
             "uz": "Interfeyslar orqali bog'liqlikni kamaytiruvchi patternlar.",
             "en": "Patterns that decouple code behind interfaces."
           }
+        },
+        {
+          "title": "martinfowler.com",
+          "type": "documentation",
+          "url": "https://martinfowler.com/",
+          "free": true,
+          "description": {
+            "uz": "Test dublyorlari haqidagi yozuvni o'qing: fake, stub va mock orasidagi farq aniq ajratilgan.",
+            "en": "Read the entry on test doubles, which draws a clear line between fakes, stubs and mocks."
+          }
         }
       ],
+      "practice": [
+        {
+          "uz": "Ma'lumotlar bazasiga to'g'ridan-to'g'ri murojaat qiladigan bitta xizmatni repository interfeysi orqasiga ko'chiring va uni xotiradagi soxta repository bilan test qiling.",
+          "en": "Move one service that talks straight to the database behind a repository interface, and test it against an in-memory fake."
+        },
+        {
+          "uz": "Bitta domen amali uchun butun bog'liqliklar zanjirini qo'lda ulaydigan kompozitsiya ildizi (composition root) yozing.",
+          "en": "Write a composition root that wires up the entire dependency chain for one domain operation by hand."
+        },
+        {
+          "uz": "Domen kodingizdan tashqi kutubxona import larini sanang va ularning sonini nolga tushiring.",
+          "en": "Count the external library imports in your domain code and drive that count down to zero."
+        }
+      ],
+      "done": {
+        "uz": "Biznes mantiqingizning kamida bitta moduli ma'lumotlar bazasisiz, faqat soxta adapterlar bilan test qilinadi va bu test soniyadan kam vaqtda o'tadi.",
+        "en": "At least one module of your business logic is tested with fakes alone, with no database, and that test runs in under a second."
+      },
       "hasCheckpoint": true
     },
     {
@@ -71,10 +191,18 @@
       "order": 3,
       "monthId": "month-18",
       "title": { "uz": "API dizayni", "en": "API Design" },
+      "goal": {
+        "uz": "API ingizga yangi maydon va yangi amal qo'shishni, mavjud mijozlarning birortasini ham buzmasdan rejalashtira olasiz.",
+        "en": "You can plan how to add a new field and a new operation to your API without breaking a single existing client."
+      },
       "topics": [
-        { "uz": "API dizayni", "en": "API design" },
-        { "uz": "Versiyalash", "en": "Versioning" },
-        { "uz": "Xatolarni boshqarish", "en": "Error handling" }
+        { "uz": "Resurs va amal: URL ni ot bilan, harakatni metod bilan ifodalash", "en": "Resources and operations: nouns in the URL, actions in the method" },
+        { "uz": "Status kodlarini to'g'ri tanlash va xato javobining yagona shakli", "en": "Choosing status codes correctly and giving errors one consistent shape" },
+        { "uz": "Orqaga moslik: qaysi o'zgarish buzadi, qaysi biri buzmaydi", "en": "Backwards compatibility: which change breaks clients and which does not" },
+        { "uz": "Versiyalash strategiyalari: URL da, sarlavhada yoki umuman versiyalamaslik", "en": "Versioning strategies: in the URL, in a header, or not versioning at all" },
+        { "uz": "Sahifalash, filtrlash va saralash uchun barqaror parametrlar", "en": "Stable parameters for pagination, filtering and sorting" },
+        { "uz": "Idempotentlik va takroriy so'rovni xavfsiz qilish", "en": "Idempotency and making a repeated request safe" },
+        { "uz": "OpenAPI bilan shartnomani yozib qo'yish", "en": "Writing the contract down with OpenAPI" }
       ],
       "resources": [
         {
@@ -96,8 +224,46 @@
             "uz": "API evolyutsiyasi va versiyalash strategiyalari.",
             "en": "API evolution and versioning strategies."
           }
+        },
+        {
+          "title": "MDN — HTTP",
+          "type": "documentation",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP",
+          "free": true,
+          "description": {
+            "uz": "Metodlar, status kodlari va sarlavhalar bo'yicha aniq ma'lumotnoma.",
+            "en": "The precise reference for methods, status codes and headers."
+          }
+        },
+        {
+          "title": "OpenAPI Specification",
+          "type": "documentation",
+          "url": "https://spec.openapis.org/",
+          "free": true,
+          "description": {
+            "uz": "API shartnomasini mashina o'qiy oladigan formatda yozish standarti.",
+            "en": "The standard for writing an API contract in a machine-readable form."
+          }
         }
       ],
+      "practice": [
+        {
+          "uz": "O'z loyihangiz API sini OpenAPI hujjati sifatida yozing va uni validator dan o'tkazing.",
+          "en": "Write your project's API as an OpenAPI document and run it through a validator."
+        },
+        {
+          "uz": "API ingizdagi barcha xato javoblarini bitta umumiy shaklga keltiring va har bir status kodi qachon qaytishini hujjatlashtiring.",
+          "en": "Bring every error response in your API into one common shape and document when each status code is returned."
+        },
+        {
+          "uz": "Buzuvchi o'zgarishlar ro'yxatini tuzing, keyin API ingizga yangi maydon qo'shing va eski mijoz kodi o'zgarmasdan ishlashini tekshiring.",
+          "en": "List the changes that would break clients, then add a new field to your API and verify that old client code keeps working unchanged."
+        }
+      ],
+      "done": {
+        "uz": "API uchun OpenAPI hujjati mavjud, xato javoblari bitta shaklda va yangi maydon qo'shilgandan keyin eski mijoz testi hamon o'tmoqda.",
+        "en": "An OpenAPI document exists for the API, the error responses share one shape, and the old client test still passes after a new field was added."
+      },
       "hasCheckpoint": true
     },
     {
@@ -105,11 +271,18 @@
       "order": 4,
       "monthId": "month-18",
       "title": { "uz": "Kuzatuvchanlik", "en": "Observability" },
+      "goal": {
+        "uz": "Ishlab turgan tizimda sekinlashuv sababini, kodga qo'shimcha log qo'shmasdan, mavjud metrika va trace lar orqali topa olasiz.",
+        "en": "You can find the cause of a slowdown in a running system from the metrics and traces you already emit, without adding new log lines to the code."
+      },
       "topics": [
-        { "uz": "Kuzatuvchanlik (observability)", "en": "Observability" },
-        { "uz": "Loglash", "en": "Logging" },
-        { "uz": "Metrikalar", "en": "Metrics" },
-        { "uz": "Tracing", "en": "Tracing" }
+        { "uz": "Monitoring va kuzatuvchanlik farqi: oldindan bilingan va bilinmagan savollar", "en": "Monitoring versus observability: questions you foresaw and questions you did not" },
+        { "uz": "Uch ustun: loglar, metrikalar va trace lar, har biri qaysi savolga javob beradi", "en": "The three pillars, and which question each of logs, metrics and traces answers" },
+        { "uz": "Strukturalangan log va so'rov identifikatorini butun yo'l bo'ylab uzatish", "en": "Structured logs and threading a request id along the whole path" },
+        { "uz": "Taqsimlangan tracing: span, kontekstni uzatish va namuna olish (sampling)", "en": "Distributed tracing: spans, context propagation, and sampling" },
+        { "uz": "O'rtacha emas, persentil o'lchash va nega p99 muhim", "en": "Measuring percentiles rather than averages, and why p99 matters" },
+        { "uz": "Xizmat darajasi maqsadi (SLO) va xato byudjeti", "en": "The service level objective and the error budget" },
+        { "uz": "Alert qachon qo'yish kerak va nega ko'p alert yomon", "en": "When an alert is worth having, and why too many alerts are worse than none" }
       ],
       "resources": [
         {
@@ -121,8 +294,46 @@
             "uz": "Loglar, metrikalar va tracing uchun yagona standart.",
             "en": "The common standard for logs, metrics, and traces."
           }
+        },
+        {
+          "title": "Google SRE Books",
+          "type": "book",
+          "url": "https://sre.google/books/",
+          "free": true,
+          "description": {
+            "uz": "Onlayn bepul o'qiladi. Monitoring, xizmat darajasi maqsadlari va xato byudjeti haqidagi boblarni o'qing.",
+            "en": "Free to read online. Work through the chapters on monitoring, service level objectives and error budgets."
+          }
+        },
+        {
+          "title": "Prometheus documentation",
+          "type": "documentation",
+          "url": "https://prometheus.io/docs/",
+          "free": true,
+          "description": {
+            "uz": "Metrika turlari, so'rov tili va alert qoidalarini yozish.",
+            "en": "Metric types, the query language, and writing alerting rules."
+          }
         }
       ],
+      "practice": [
+        {
+          "uz": "O'z xizmatingizga OpenTelemetry ni ulang va bitta so'rovning butun yo'lini ko'rsatadigan trace oling.",
+          "en": "Instrument your service with OpenTelemetry and capture a trace that shows one request's full path."
+        },
+        {
+          "uz": "So'rov tezligi, xatolar ulushi va p95 kechikishni ko'rsatadigan uchta metrika chiqaring va ularni dashboard ga joylang.",
+          "en": "Emit three metrics for request rate, error ratio and p95 latency, and put them on a dashboard."
+        },
+        {
+          "uz": "Bitta endpoint ga atayin kechikish qo'shing va uni faqat trace lar orqali toping, kodga qaramasdan.",
+          "en": "Deliberately add a delay to one endpoint and find it from the traces alone, without looking at the code."
+        }
+      ],
+      "done": {
+        "uz": "Xizmatingiz trace chiqaradi, dashboard da uchta metrika ko'rinadi va siz atayin kiritilgan sekinlashuvni faqat kuzatuv ma'lumotlari orqali topdingiz.",
+        "en": "Your service emits traces, three metrics show on a dashboard, and you located a deliberately introduced slowdown from the telemetry alone."
+      },
       "project": {
         "id": "project-backend-architecture",
         "title": {

@@ -11,12 +11,36 @@
   },
   "checkpointItems": [
     {
-      "uz": "Masalaga mos ma'lumot strukturasini tanlay olish",
-      "en": "Choose an appropriate data structure for a problem"
+      "uz": "Masalaga mos ma'lumot tuzilmasini tanlay olish va tanlovni amal narxlari bilan asoslash",
+      "en": "Choosing a data structure that fits the problem, and justifying the choice with the cost of each operation"
     },
     {
-      "uz": "Tanlangan yechimning murakkabligini tushuntirib bera olish",
-      "en": "Explain the complexity of the chosen solution"
+      "uz": "Tanlangan yechimning vaqt va xotira murakkabligini og'zaki tushuntirib bera olish",
+      "en": "Explaining the time and space complexity of your chosen solution out loud"
+    },
+    {
+      "uz": "Ochko'z yondashuv qachon ishlashini va qachon ishlamasligini misol bilan ko'rsatish",
+      "en": "Showing with an example when a greedy approach works and when it does not"
+    },
+    {
+      "uz": "Masalada takrorlanuvchi qism-masalalar (overlapping subproblems) borligini qanday sezishni",
+      "en": "How to notice that a problem has overlapping subproblems"
+    },
+    {
+      "uz": "Memoizatsiya va tabulyatsiya farqini — bir xil natija, boshqacha xotira va tartib",
+      "en": "The difference between memoisation and tabulation — same answer, different memory and different order"
+    },
+    {
+      "uz": "Nega memoizatsiyasiz rekursiv Fibonacci eksponensial, memoizatsiya bilan esa chiziqli bo'lib qolishini",
+      "en": "Why recursive Fibonacci is exponential without memoisation and linear with it"
+    },
+    {
+      "uz": "Backtracking da kesish (pruning) nima qilishini va u nima uchun to'liq qidiruvdan farq qilishini",
+      "en": "What pruning does in backtracking, and how that differs from an exhaustive search"
+    },
+    {
+      "uz": "Notanish masalani ko'rganda unga ochko'z, DP yoki backtracking kerakligini qanday aniqlashni",
+      "en": "How to tell, facing an unfamiliar problem, whether it calls for greedy, DP, or backtracking"
     }
   ],
   "book": {
@@ -35,7 +59,18 @@
       "order": 1,
       "monthId": "month-06",
       "title": { "uz": "Ochko'z algoritmlar", "en": "Greedy Algorithms" },
-      "topics": [{ "uz": "Ochko'z algoritmlar", "en": "Greedy algorithms" }],
+      "goal": {
+        "uz": "Ochko'z yondashuv qachon to'g'ri javob berishini ayta olasiz va noto'g'ri bo'lganida uni buzadigan qarshi misol tuza olasiz.",
+        "en": "You can say when a greedy approach gives the right answer, and construct a counterexample that breaks it when it does not."
+      },
+      "topics": [
+        { "uz": "Ochko'z tanlov xossasi (greedy choice property)", "en": "The greedy choice property" },
+        { "uz": "Optimal qism-tuzilma (optimal substructure)", "en": "Optimal substructure" },
+        { "uz": "Tanga qaytarish masalasi va u qachon buziladi", "en": "The coin change problem and where greedy fails on it" },
+        { "uz": "Tadbirlarni tanlash (activity selection) masalasi", "en": "The activity selection problem" },
+        { "uz": "Qarshi misol orqali ochko'z yechimni rad etish", "en": "Refuting a greedy solution with a counterexample" },
+        { "uz": "Saralash ochko'z algoritmlarda nega tez-tez birinchi qadam bo'lishi", "en": "Why sorting is so often the first step in a greedy algorithm" }
+      ],
       "resources": [
         {
           "title": "Grokking Algorithms",
@@ -53,17 +88,43 @@
           "url": "https://leetcode.com/",
           "free": true,
           "description": {
-            "uz": "Haftalik masalalar uchun platforma.",
-            "en": "The platform for the weekly problem set."
+            "uz": "Haftalik masalalar uchun platforma — bu hafta greedy tegidan tanlang.",
+            "en": "The platform for the weekly problem set — pick from the greedy tag this week."
+          }
+        },
+        {
+          "title": "Competitive Programming Algorithms",
+          "type": "documentation",
+          "url": "https://cp-algorithms.com/",
+          "free": true,
+          "description": {
+            "uz": "Ochko'z va jadval algoritmlarining qisqa, kod bilan berilgan bayoni; \"Scheduling jobs\" maqolasidan boshlang.",
+            "en": "Short write-ups of greedy and scheduling algorithms with code; start from the \"Scheduling jobs\" article."
           }
         }
       ],
       "practice": [
         {
-          "uz": "3 ta Easy va 3 ta Medium LeetCode masalasi",
-          "en": "3 Easy and 3 Medium LeetCode problems"
+          "uz": "LeetCode greedy tegidan 3 ta Easy va 3 ta Medium masala yeching",
+          "en": "Solve 3 Easy and 3 Medium problems from the LeetCode greedy tag"
+        },
+        {
+          "uz": "Tanga qaytarish masalasini ochko'z usulda yeching, so'ng u xato javob beradigan tangalar to'plamini toping",
+          "en": "Solve coin change greedily, then find a set of coin denominations where that answer is wrong"
+        },
+        {
+          "uz": "Tadbirlarni tanlash masalasini yeching va nega aynan eng erta tugaydiganini olish kerakligini isbotlang",
+          "en": "Solve activity selection and prove why picking the earliest finishing activity is the right rule"
+        },
+        {
+          "uz": "Ikkita ochko'z qoidani — eng qisqasini va eng erta boshlanadiganini — sinab, qaysi biri buzilishini ko'rsating",
+          "en": "Try two greedy rules, shortest first and earliest start first, and show which one breaks"
         }
       ],
+      "done": {
+        "uz": "Ochko'z tanga qaytarish xato javob beradigan tangalar to'plami topilgan va yozib qo'yilgan, tadbirlarni tanlash yechimingiz qo'lda tuzilgan sinovlardan o'tadi, va oltita LeetCode masalasi yechilgan.",
+        "en": "You have found and written down a coin set where greedy coin change gives the wrong answer, your activity selection passes the tests you wrote by hand, and all six LeetCode problems are solved."
+      },
       "hasCheckpoint": true
     },
     {
@@ -74,11 +135,17 @@
         "uz": "Dinamik dasturlashga kirish",
         "en": "Introduction to Dynamic Programming"
       },
+      "goal": {
+        "uz": "Masalada takrorlanuvchi qism-masalalar borligini sezib, uni holat (state) va o'tish (transition) ko'rinishida yoza olasiz.",
+        "en": "You can spot that a problem has overlapping subproblems and write it down as a state and a transition."
+      },
       "topics": [
-        {
-          "uz": "Dinamik dasturlashga kirish",
-          "en": "Dynamic Programming introduction"
-        }
+        { "uz": "Takrorlanuvchi qism-masalalar va ularni sezish", "en": "Overlapping subproblems and how to notice them" },
+        { "uz": "Optimal qism-tuzilma va DP ning ikkinchi sharti", "en": "Optimal substructure, the second precondition for DP" },
+        { "uz": "Holat (state) va o'tish (transition) ni aniqlash", "en": "Identifying the state and the transition" },
+        { "uz": "Fibonacci: rekursiyadan DP gacha", "en": "Fibonacci: from recursion to DP" },
+        { "uz": "Zinapoya va tanga qaytarish klassik masalalari", "en": "The classic staircase and coin change problems" },
+        { "uz": "DP ni ochko'z yondashuvdan farqlash", "en": "Telling DP apart from a greedy approach" }
       ],
       "resources": [
         {
@@ -114,10 +181,26 @@
       ],
       "practice": [
         {
-          "uz": "3 ta Easy va 3 ta Medium LeetCode masalasi",
-          "en": "3 Easy and 3 Medium LeetCode problems"
+          "uz": "LeetCode dynamic-programming tegidan 3 ta Easy va 3 ta Medium masala yeching",
+          "en": "Solve 3 Easy and 3 Medium problems from the LeetCode dynamic-programming tag"
+        },
+        {
+          "uz": "Fibonacci ni memoizatsiyasiz va memoizatsiya bilan yozing, n = 40 da ikkalasining vaqtini o'lchang",
+          "en": "Write Fibonacci without and with memoisation, and time both at n = 40"
+        },
+        {
+          "uz": "Zinapoya masalasini yeching: n pog'onaga 1 yoki 2 qadam bilan necha xil chiqish mumkin",
+          "en": "Solve the staircase problem: how many ways there are to climb n steps taking 1 or 2 at a time"
+        },
+        {
+          "uz": "Uchta masala uchun holat va o'tish formulasini kod yozishdan oldin qog'ozda yozing",
+          "en": "Write down the state and the transition for three problems on paper before writing any code"
         }
       ],
+      "done": {
+        "uz": "Memoizatsiyali va memoizatsiyasiz Fibonacci vaqtlari o'lchanib yozib qo'yilgan, zinapoya yechimi n = 45 da ham darhol javob beradi, va uchta masalaning holat hamda o'tishi qog'ozda yozilgan.",
+        "en": "The measured times for Fibonacci with and without memoisation are written down, your staircase solution answers instantly even at n = 45, and the state and transition for three problems are written out on paper."
+      },
       "hasCheckpoint": true
     },
     {
@@ -128,9 +211,17 @@
         "uz": "Memoizatsiya va tabulyatsiya",
         "en": "Memoization and Tabulation"
       },
+      "goal": {
+        "uz": "Bitta DP masalasini ham yuqoridan pastga, ham pastdan yuqoriga yecha olasiz va qaysi biri kamroq xotira talab qilishini ko'rsata olasiz.",
+        "en": "You can solve the same DP problem both top-down and bottom-up, and show which of the two uses less memory."
+      },
       "topics": [
-        { "uz": "Memoizatsiya", "en": "Memoization" },
-        { "uz": "Tabulyatsiya", "en": "Tabulation" }
+        { "uz": "Memoizatsiya: rekursiya ustiga kesh qo'yish", "en": "Memoisation: putting a cache on top of recursion" },
+        { "uz": "Tabulyatsiya: jadvalni pastdan yuqoriga to'ldirish", "en": "Tabulation: filling a table from the bottom up" },
+        { "uz": "Jadvalni to'ldirish tartibi va bog'liqliklar", "en": "The fill order of the table and its dependencies" },
+        { "uz": "Xotirani siqish: butun jadval o'rniga ikki qator", "en": "Shrinking memory: two rows instead of the whole table" },
+        { "uz": "Ikki o'lchovli DP: knapsack va tahrirlash masofasi", "en": "Two-dimensional DP: knapsack and edit distance" },
+        { "uz": "Jadvaldan yechimning o'zini tiklash", "en": "Recovering the actual solution from the table" }
       ],
       "resources": [
         {
@@ -152,14 +243,40 @@
             "uz": "Haftalik masalalar uchun platforma.",
             "en": "The platform for the weekly problem set."
           }
+        },
+        {
+          "title": "Competitive Programming Algorithms",
+          "type": "documentation",
+          "url": "https://cp-algorithms.com/",
+          "free": true,
+          "description": {
+            "uz": "Knapsack, eng uzun o'suvchi ketma-ketlik va tahrirlash masofasi maqolalari — jadval to'ldirish tartibi bilan.",
+            "en": "The knapsack, longest increasing subsequence, and edit distance articles, with the table fill order spelled out."
+          }
         }
       ],
       "practice": [
         {
-          "uz": "3 ta Easy va 3 ta Medium LeetCode masalasi",
-          "en": "3 Easy and 3 Medium LeetCode problems"
+          "uz": "LeetCode dynamic-programming tegidan 3 ta Easy va 3 ta Medium masala yeching",
+          "en": "Solve 3 Easy and 3 Medium problems from the LeetCode dynamic-programming tag"
+        },
+        {
+          "uz": "0/1 knapsack ni memoizatsiya bilan, so'ng tabulyatsiya bilan yozing va natijalarni solishtiring",
+          "en": "Write 0/1 knapsack with memoisation, then with tabulation, and check the two agree"
+        },
+        {
+          "uz": "Ikki satr orasidagi tahrirlash masofasini hisoblang va jadvaldan amallar ketma-ketligini tiklang",
+          "en": "Compute the edit distance between two strings and recover the sequence of operations from the table"
+        },
+        {
+          "uz": "Knapsack jadvalini ikki qatorga siqing va xotira farqini o'lchang",
+          "en": "Shrink the knapsack table to two rows and measure the memory difference"
         }
       ],
+      "done": {
+        "uz": "Knapsack ning ikki versiyasi bir xil javob beradi, tahrirlash masofasi amallar ketma-ketligini ham chiqaradi, va qatorga siqilgan versiyaning xotira yutug'i sonlar bilan yozib qo'yilgan.",
+        "en": "Both knapsack versions give the same answer, edit distance also prints the operations, and the memory saved by the two-row version is written down with actual numbers."
+      },
       "hasCheckpoint": true
     },
     {
@@ -170,9 +287,17 @@
         "uz": "Backtracking va rekursiya andozalari",
         "en": "Backtracking and Recursion Patterns"
       },
+      "goal": {
+        "uz": "Barcha variantlarni sinash kerak bo'lgan masalani backtracking bilan yecha olasiz va kesish (pruning) qo'shib, qidiruv daraxtini qanchaga qisqartirganingizni ko'rsata olasiz.",
+        "en": "You can solve a problem that requires trying every option with backtracking, add pruning, and show how much smaller the search tree became."
+      },
       "topics": [
-        { "uz": "Backtracking (orqaga qaytish)", "en": "Backtracking" },
-        { "uz": "Rekursiya andozalari", "en": "Recursion patterns" }
+        { "uz": "Backtracking sxemasi: tanla, chuqurlashtir, qaytar", "en": "The backtracking skeleton: choose, recurse, undo" },
+        { "uz": "Qidiruv daraxti va uning o'lchami", "en": "The search tree and how big it gets" },
+        { "uz": "Kesish (pruning) va yaroqlilikni erta tekshirish", "en": "Pruning and checking validity early" },
+        { "uz": "O'rin almashtirishlar (permutations) va qism-to'plamlar", "en": "Permutations and subsets" },
+        { "uz": "N-vazir va Sudoku masalalari", "en": "The N-queens and Sudoku problems" },
+        { "uz": "Backtracking va DP ni qachon tanlash", "en": "When to reach for backtracking and when for DP" }
       ],
       "resources": [
         {
@@ -191,17 +316,43 @@
           "url": "https://leetcode.com/",
           "free": true,
           "description": {
-            "uz": "Haftalik masalalar uchun platforma.",
-            "en": "The platform for the weekly problem set."
+            "uz": "Haftalik masalalar uchun platforma — backtracking tegidan tanlang.",
+            "en": "The platform for the weekly problem set — pick from the backtracking tag."
+          }
+        },
+        {
+          "title": "NeetCode — Backtracking",
+          "type": "course",
+          "url": "https://neetcode.io/",
+          "free": true,
+          "description": {
+            "uz": "Qism-to'plam, o'rin almashtirish va N-vazir masalalarining tushuntirilgan yechimlari.",
+            "en": "Worked explanations of the subsets, permutations, and N-queens problems."
           }
         }
       ],
       "practice": [
         {
-          "uz": "3 ta Easy va 3 ta Medium LeetCode masalasi",
-          "en": "3 Easy and 3 Medium LeetCode problems"
+          "uz": "LeetCode backtracking tegidan 3 ta Easy va 3 ta Medium masala yeching",
+          "en": "Solve 3 Easy and 3 Medium problems from the LeetCode backtracking tag"
+        },
+        {
+          "uz": "N-vazir masalasini yeching va n = 8 uchun barcha 92 ta yechimni toping",
+          "en": "Solve N-queens and find all 92 solutions for n = 8"
+        },
+        {
+          "uz": "Berilgan to'plamning barcha qism-to'plamlari va o'rin almashtirishlarini chiqaring",
+          "en": "Generate every subset and every permutation of a given set"
+        },
+        {
+          "uz": "Sudoku yechuvchi yozing, kesishsiz va kesish bilan tekshirilgan holatlar sonini taqqoslang",
+          "en": "Write a Sudoku solver and compare the number of states explored with and without pruning"
         }
       ],
+      "done": {
+        "uz": "N-vazir n = 8 uchun 92 ta yechim beradi, Sudoku yechuvchingiz qiyin taxtani ham yechadi, va kesish bilan hamda kesishsiz tekshirilgan holatlar soni yonma-yon yozib qo'yilgan.",
+        "en": "N-queens reports 92 solutions for n = 8, your Sudoku solver finishes a hard board, and the state counts with and without pruning are written down side by side."
+      },
       "hasCheckpoint": true
     }
   ]

@@ -19,16 +19,62 @@
       "en": "Martin Kleppmann's book on distributed data systems."
     }
   },
+  "checkpointItems": [
+    {
+      "uz": "Nega tarmoq orqali chaqiruv javob qaytarmaganda, so'rov bajarilgan yoki bajarilmagan ekanini bilib bo'lmaydi.",
+      "en": "Why, when a network call returns no answer, you cannot tell whether the request ran or not."
+    },
+    {
+      "uz": "Qayta urinish qachon vaziyatni yaxshilaydi va qachon tizimni butunlay qulatadi.",
+      "en": "When a retry improves things and when it brings the whole system down."
+    },
+    {
+      "uz": "CAP teoremasi aslida nimani aytadi va odamlar uni qanday noto'g'ri talqin qiladi.",
+      "en": "What the CAP theorem actually claims, and how people usually misread it."
+    },
+    {
+      "uz": "Yakuniy izchillik ostida foydalanuvchi ko'radigan aniq g'alati holatga misol keltira olasiz.",
+      "en": "You can give a concrete example of the odd behaviour a user sees under eventual consistency."
+    },
+    {
+      "uz": "Asinxron replikatsiyada lider qulaganda nega ma'lumot yo'qoladi va buni nima kamaytiradi.",
+      "en": "Why data is lost when the leader dies under asynchronous replication, and what reduces that loss."
+    },
+    {
+      "uz": "Split brain qanday yuzaga keladi va nega uni butunlay yo'q qilib bo'lmaydi.",
+      "en": "How split brain arises and why it cannot be eliminated entirely."
+    },
+    {
+      "uz": "Diapazon bo'yicha partitsiyalash qachon hash bo'yicha partitsiyalashdan afzal.",
+      "en": "When range partitioning beats hash partitioning."
+    },
+    {
+      "uz": "Izchil hashlash oddiy modulo dan nimasi bilan yaxshi, raqam bilan tushuntiring.",
+      "en": "How consistent hashing improves on plain modulo, explained with a number."
+    },
+    {
+      "uz": "Nega shard lar bo'ylab tranzaksiya qilish bitta mashinadagidan ancha qimmat.",
+      "en": "Why a transaction across shards is far more expensive than one on a single machine."
+    }
+  ],
   "weeks": [
     {
       "id": "week-73",
       "order": 1,
       "monthId": "month-19",
       "title": { "uz": "Nosozlik va kechikish", "en": "Failure and Latency" },
+      "goal": {
+        "uz": "Tarmoq orqali qilingan chaqiruv qanday usullar bilan buzilishi mumkinligini sanab chiqib, har biri uchun kod qanday javob berishini oldindan belgilay olasiz.",
+        "en": "You can enumerate the ways a call across the network can go wrong and decide in advance how your code answers each one."
+      },
       "topics": [
-        { "uz": "Taqsimlangan tizimlar", "en": "Distributed systems" },
-        { "uz": "Nosozlik", "en": "Failure" },
-        { "uz": "Kechikish", "en": "Latency" }
+        { "uz": "Taqsimlangan hisoblashning sakkizta yolg'on faraziyasi", "en": "The eight fallacies of distributed computing" },
+        { "uz": "Qisman nosozlik: javob kelmasa, so'rov bajarildimi yoki yo'qmi bilinmaydi", "en": "Partial failure: when no answer comes back, you cannot tell whether the request ran" },
+        { "uz": "Vaqt chegarasi (timeout) ni qanday tanlash va uni noto'g'ri tanlash narxi", "en": "How to choose a timeout, and what a badly chosen one costs" },
+        { "uz": "Qayta urinish, eksponensial orqaga chekinish va jitter", "en": "Retries, exponential backoff, and jitter" },
+        { "uz": "Circuit breaker va nosozlikning tizim bo'ylab tarqalishini to'xtatish", "en": "Circuit breakers and stopping a failure from cascading through the system" },
+        { "uz": "Kechikish raqamlari: xotira, disk, ma'lumot markazi ichi va qit'alararo", "en": "Latency numbers: memory, disk, within a data centre, and across continents" },
+        { "uz": "Dum kechikishi (tail latency) va u nega ko'p chaqiruvda kuchayadi", "en": "Tail latency and why it amplifies when a request fans out" }
       ],
       "resources": [
         {
@@ -50,8 +96,36 @@
             "uz": "Kechikish raqamlari va tizim dizayni asoslari.",
             "en": "Latency numbers and system design fundamentals."
           }
+        },
+        {
+          "title": "martinfowler.com",
+          "type": "documentation",
+          "url": "https://martinfowler.com/",
+          "free": true,
+          "description": {
+            "uz": "Circuit breaker haqidagi yozuvni o'qing: holat diagrammasi va amalga oshirish tafsilotlari bilan.",
+            "en": "Read the entry on the circuit breaker, with its state diagram and implementation notes."
+          }
         }
       ],
+      "practice": [
+        {
+          "uz": "Ikkita kichik xizmat yozing va ular orasidagi chaqiruvga sun'iy kechikish hamda tasodifiy xato kiriting, keyin vaqt chegarasini sozlab natijani o'lchang.",
+          "en": "Write two small services, inject artificial delay and random errors into the call between them, then tune the timeout and measure the result."
+        },
+        {
+          "uz": "Eksponensial orqaga chekinish va jitter bilan qayta urinish kodini yozing, keyin jittersiz variantda so'rovlar bir vaqtda qaytib kelishini grafikda ko'rsating.",
+          "en": "Write retry logic with exponential backoff and jitter, then graph how the requests bunch up together in the version without jitter."
+        },
+        {
+          "uz": "Circuit breaker ni noldan yozing va pastki xizmat butunlay o'chganda yuqori xizmat qancha tez javob qaytarishini o'lchang.",
+          "en": "Implement a circuit breaker from scratch and measure how much faster the upstream service responds when the downstream one is fully down."
+        }
+      ],
+      "done": {
+        "uz": "Ikki xizmatli tajriba ishlayapti: pastki xizmat o'chirilganda yuqori xizmat qulamaydi, circuit breaker ochiladi va tiklanish vaqti o'lchab yozilgan.",
+        "en": "The two-service experiment runs: when the downstream service is killed the upstream one does not collapse, the circuit breaker opens, and the recovery time is measured and written down."
+      },
       "hasCheckpoint": true
     },
     {
@@ -59,10 +133,17 @@
       "order": 2,
       "monthId": "month-19",
       "title": { "uz": "CAP teoremasi", "en": "The CAP Theorem" },
+      "goal": {
+        "uz": "Berilgan tizim uchun qaysi izchillik modeli yetarli ekanini tanlab, tanlovingizni foydalanuvchi ko'radigan aniq xatti-harakat bilan asoslay olasiz.",
+        "en": "You can pick which consistency model is enough for a given system and justify the pick by the behaviour a user would actually see."
+      },
       "topics": [
-        { "uz": "CAP teoremasi", "en": "CAP theorem" },
-        { "uz": "Izchillik (consistency)", "en": "Consistency" },
-        { "uz": "Mavjudlik (availability)", "en": "Availability" }
+        { "uz": "CAP nimani aytadi va nima demaydi: tanlov faqat partitsiya paytida", "en": "What CAP does and does not say: the choice only arises during a partition" },
+        { "uz": "Izchillik modellari: kuchli, ketma-ket (sequential), sababli va yakuniy", "en": "Consistency models: strong, sequential, causal, and eventual" },
+        { "uz": "O'z yozganini o'qish va monoton o'qish kafolatlari", "en": "Read-your-writes and monotonic read guarantees" },
+        { "uz": "PACELC: partitsiya bo'lmaganda ham kechikish va izchillik orasida tanlov bor", "en": "PACELC: even without a partition there is a choice between latency and consistency" },
+        { "uz": "Yakuniy izchillik foydalanuvchiga qanday ko'rinadi va qachon qabul qilinadi", "en": "What eventual consistency looks like to a user and when it is acceptable" },
+        { "uz": "Mantiqiy soatlar: Lamport timestamp va vektor soatlari", "en": "Logical clocks: Lamport timestamps and vector clocks" }
       ],
       "resources": [
         {
@@ -84,8 +165,36 @@
             "uz": "CAP va yakuniy izchillikning qisqa sharhi.",
             "en": "A short overview of CAP and eventual consistency."
           }
+        },
+        {
+          "title": "Jepsen",
+          "type": "documentation",
+          "url": "https://jepsen.io/",
+          "free": true,
+          "description": {
+            "uz": "Izchillik modellari xaritasi va haqiqiy ma'lumotlar bazalarining va'dalari qanday buzilgani haqidagi tahlillar.",
+            "en": "The map of consistency models, plus write-ups of how real databases broke the guarantees they promised."
+          }
         }
       ],
+      "practice": [
+        {
+          "uz": "Uchta tugunli kichik kalit-qiymat do'konini yozing va tarmoqni ikkiga bo'lib, har ikki tomonga turli qiymat yozing, keyin nima sodir bo'lishini kuzating.",
+          "en": "Write a tiny three-node key-value store, split the network in two, write a different value on each side, and observe what happens."
+        },
+        {
+          "uz": "Bir xil senariyni oldin kuchli izchillik, keyin yakuniy izchillik bilan qayta ishlating va foydalanuvchi ko'radigan farqni yozib chiqing.",
+          "en": "Run the same scenario first under strong and then under eventual consistency, and write down the difference a user would see."
+        },
+        {
+          "uz": "Ikkita jarayon uchun vektor soatlarini qo'lda hisoblab, qaysi hodisalar sababiy bog'langan va qaysilari parallel ekanini aniqlang.",
+          "en": "Compute vector clocks by hand for two processes and work out which events are causally related and which are concurrent."
+        }
+      ],
+      "done": {
+        "uz": "Uch tugunli do'kon partitsiya paytida ziddiyatli yozuvlarni ko'rsatdi va siz ikkita izchillik tanlovining foydalanuvchiga ko'rinadigan farqini yozib qo'ydingiz.",
+        "en": "The three-node store exhibited conflicting writes during a partition, and you have written down the user-visible difference between the two consistency choices."
+      },
       "hasCheckpoint": true
     },
     {
@@ -93,9 +202,17 @@
       "order": 3,
       "monthId": "month-19",
       "title": { "uz": "Replikatsiya", "en": "Replication" },
+      "goal": {
+        "uz": "Ikki nusxali ma'lumotlar bazasini ko'tarib, lider qulaganda qancha ma'lumot yo'qolishi mumkinligini raqam bilan ayta olasiz.",
+        "en": "You can stand up a two-node database and state, as a number, how much data can be lost when the leader dies."
+      },
       "topics": [
-        { "uz": "Replikatsiya", "en": "Replication" },
-        { "uz": "Leader/follower", "en": "Leader/follower" }
+        { "uz": "Bitta liderli replikatsiya: sinxron, asinxron va yarim sinxron", "en": "Single-leader replication: synchronous, asynchronous, and semi-synchronous" },
+        { "uz": "Replikatsiya kechikishi va undan kelib chiqadigan g'alati holatlar", "en": "Replication lag and the strange behaviours it causes" },
+        { "uz": "Lider qulaganda avtomatik almashish (failover) va uning xatarlari", "en": "Automatic failover when the leader dies, and its hazards" },
+        { "uz": "Ikkala tugun ham o'zini lider deb bilishi (split brain)", "en": "Split brain, where both nodes believe they are the leader" },
+        { "uz": "Ko'p liderli va lidersiz replikatsiya, kvorum o'qish va yozish", "en": "Multi-leader and leaderless replication, with quorum reads and writes" },
+        { "uz": "Ziddiyatlarni hal qilish: oxirgi yozuv g'olib va CRDT", "en": "Conflict resolution: last-write-wins and CRDTs" }
       ],
       "resources": [
         {
@@ -114,11 +231,39 @@
           "url": "https://www.postgresql.org/docs/",
           "free": true,
           "description": {
-            "uz": "Leader/follower replikatsiyasining amaliy misoli.",
-            "en": "A working example of leader/follower replication."
+            "uz": "Leader/follower replikatsiyasining amaliy misoli. Hujjatning yuqori mavjudlik va replikatsiya bo'limini o'qing.",
+            "en": "A working example of leader/follower replication. Read the manual's high availability and replication section."
+          }
+        },
+        {
+          "title": "Raft",
+          "type": "documentation",
+          "url": "https://raft.github.io/",
+          "free": true,
+          "description": {
+            "uz": "Lider saylovi va log replikatsiyasini interaktiv vizualizatsiya orqali ko'rsatadi.",
+            "en": "Shows leader election and log replication through an interactive visualisation."
           }
         }
       ],
+      "practice": [
+        {
+          "uz": "Docker da bitta lider va bitta follower PostgreSQL ni ko'taring va replikatsiya kechikishini o'lchang.",
+          "en": "Bring up one leader and one follower PostgreSQL in Docker and measure the replication lag."
+        },
+        {
+          "uz": "Liderni o'chiring, follower ni qo'lda lider qiling va bu jarayonda qancha yozuv yo'qolganini sanang.",
+          "en": "Kill the leader, promote the follower by hand, and count how many writes were lost in the process."
+        },
+        {
+          "uz": "Follower dan darhol o'qiydigan kod yozing va o'z yozganini o'qiy olmaslik xatosini atayin ko'paytiring, keyin uni tuzating.",
+          "en": "Write code that reads from the follower immediately after writing, deliberately reproduce the read-your-writes violation, then fix it."
+        }
+      ],
+      "done": {
+        "uz": "Lider va follower ishlab turibdi, failover qo'lda bajarildi va yo'qolgan yozuvlar soni hamda replikatsiya kechikishi raqamlari yozib olindi.",
+        "en": "A leader and a follower are running, a failover was carried out by hand, and the number of lost writes and the replication lag are both written down."
+      },
       "hasCheckpoint": true
     },
     {
@@ -126,9 +271,17 @@
       "order": 4,
       "monthId": "month-19",
       "title": { "uz": "Partitsiyalash va sharding", "en": "Partitioning and Sharding" },
+      "goal": {
+        "uz": "Berilgan jadval uchun shard kalitini tanlab, bu kalit yukni tekis taqsimlashini yoki issiq nuqta hosil qilishini hisoblab ko'rsata olasiz.",
+        "en": "You can choose a shard key for a given table and show by calculation whether it spreads the load evenly or creates a hot spot."
+      },
       "topics": [
-        { "uz": "Partitsiyalash", "en": "Partitioning" },
-        { "uz": "Sharding", "en": "Sharding" }
+        { "uz": "Diapazon bo'yicha va hash bo'yicha partitsiyalash, har birining kuchli tomoni", "en": "Range partitioning and hash partitioning, and what each is good at" },
+        { "uz": "Issiq nuqtalar (hot spots) va shard kalitini noto'g'ri tanlash oqibati", "en": "Hot spots and what a badly chosen shard key leads to" },
+        { "uz": "Izchil hashlash (consistent hashing) va virtual tugunlar", "en": "Consistent hashing and virtual nodes" },
+        { "uz": "Qayta balanslash: shard qo'shilganda ma'lumot qanday ko'chiriladi", "en": "Rebalancing: how data moves when a shard is added" },
+        { "uz": "Shard lar bo'ylab ikkilamchi indekslar va ularning narxi", "en": "Secondary indexes across shards and what they cost" },
+        { "uz": "So'rovni marshrutlash va shard lar bo'ylab tranzaksiyaning qiyinligi", "en": "Routing a query, and why a transaction across shards is hard" }
       ],
       "resources": [
         {
@@ -150,8 +303,36 @@
             "uz": "Sharding yondashuvlari va ularning kamchiliklari.",
             "en": "Sharding approaches and their downsides."
           }
+        },
+        {
+          "title": "MongoDB Manual",
+          "type": "documentation",
+          "url": "https://www.mongodb.com/docs/manual/",
+          "free": true,
+          "description": {
+            "uz": "Sharding bo'limini o'qing: shard kalitini tanlash va chunk larni qayta balanslash amalda ko'rsatilgan.",
+            "en": "Read the sharding section, which shows shard key selection and chunk rebalancing in practice."
+          }
         }
       ],
+      "practice": [
+        {
+          "uz": "Izchil hashlash halqasini noldan yozing va tugun qo'shilganda nechta kalit ko'chishini o'lchang, virtual tugunlar bilan va ularsiz.",
+          "en": "Implement a consistent hashing ring from scratch and measure how many keys move when a node is added, with and without virtual nodes."
+        },
+        {
+          "uz": "Bitta katta jadvalni to'rtta shard ga bo'ling va uchta har xil shard kaliti uchun yuk taqsimotini hisoblab solishtiring.",
+          "en": "Split one large table across four shards and compute the load distribution for three different shard keys side by side."
+        },
+        {
+          "uz": "So'rovni to'g'ri shard ga yo'naltiradigan kichik marshrutlovchi yozing va bir nechta shard ga tegadigan so'rov necha marta sekinroq ekanini o'lchang.",
+          "en": "Write a small router that sends a query to the right shard, and measure how much slower a query that touches several shards is."
+        }
+      ],
+      "done": {
+        "uz": "Izchil hashlash halqasi ishlayapti, tugun qo'shilganda ko'chgan kalitlar soni o'lchangan va tanlangan shard kaliti uchun yuk taqsimoti jadvalda yozilgan.",
+        "en": "The consistent hashing ring works, the number of keys that move when a node joins is measured, and the load distribution for the chosen shard key is written down in a table."
+      },
       "hasCheckpoint": true
     }
   ]

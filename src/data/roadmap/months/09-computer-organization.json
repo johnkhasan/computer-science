@@ -9,6 +9,54 @@
     "uz": "Ikkilik sanoqdan mantiqiy elementlar orqali CPU va mashina buyruqlarigacha bo'lgan yo'lni tushunish.",
     "en": "Understand the path from binary through logic gates up to the CPU and machine instructions."
   },
+  "checkpointItems": [
+    {
+      "uz": "Nega apparat uchun ikkilik sanoq (binary) tabiiy asos, nega o'nlik emas",
+      "en": "Why binary is the natural base for hardware, and why decimal is not"
+    },
+    {
+      "uz": "Manfiy sonlar nega to'ldiruvchi kodda (two's complement) saqlanadi va bu qo'shish sxemasini qanday soddalashtiradi",
+      "en": "Why negative numbers are stored in two's complement, and how that simplifies the adder circuit"
+    },
+    {
+      "uz": "Nega NAND yetarli: undan AND, OR, NOT va XOR qanday yig'iladi",
+      "en": "Why NAND is enough: how AND, OR, NOT and XOR are built out of it"
+    },
+    {
+      "uz": "To'liq summatorda ko'chirish biti (carry) qayerdan paydo bo'ladi va u keyingi razryadga qanday o'tadi",
+      "en": "Where the carry bit comes from in a full adder, and how it travels to the next digit"
+    },
+    {
+      "uz": "ALU faqat kombinatsion mantiqdan iborat bo'lsa ham, boshqaruv bitlari uni qanday o'nlab amalni bajarishga majburlaydi",
+      "en": "How the control bits make an ALU perform dozens of operations although it is only combinational logic"
+    },
+    {
+      "uz": "Registr nega flip-flop talab qiladi va soat signali (clock) holatni qanday ushlab turadi",
+      "en": "Why a register needs a flip-flop, and how the clock signal holds state in place"
+    },
+    {
+      "uz": "A-buyruq va C-buyruq orasidagi farq nimada va `@` belgisi mashina kodida nimaga aylanadi",
+      "en": "What separates an A-instruction from a C-instruction, and what `@` turns into in machine code"
+    },
+    {
+      "uz": "Assembly satri 16 bitlik mashina so'ziga qanday o'giriladi va har bir bit maydoni nimani anglatadi",
+      "en": "How a line of assembly turns into a 16-bit machine word, and what each bit field means"
+    },
+    {
+      "uz": "Nega bir xil bit qatori kontekstga qarab son ham, buyruq ham, belgi ham bo'la oladi",
+      "en": "Why the same row of bits can be a number, an instruction or a character depending on context"
+    }
+  ],
+  "book": {
+    "title": "The Elements of Computing Systems",
+    "type": "book",
+    "url": "https://mitpress.mit.edu/9780262539807/the-elements-of-computing-systems/",
+    "free": false,
+    "description": {
+      "uz": "Nand2Tetris kitobi: shu oyning butun yo'lini NAND elementidan mashina tiligacha olib boradi.",
+      "en": "The Nand2Tetris book carries this whole month, from the NAND gate to the machine language."
+    }
+  },
   "weeks": [
     {
       "id": "week-33",
@@ -18,12 +66,17 @@
         "uz": "Ikkilik sanoq va sonlarni ifodalash",
         "en": "Binary and Number Representation"
       },
+      "goal": {
+        "uz": "Istalgan o'nlik sonni qo'lda ikkilik va o'n oltilik ko'rinishga o'tkaza olasiz va manfiy son xotirada nega aynan shunday ko'rinishini tushuntira olasiz.",
+        "en": "You can convert any decimal number to binary and hexadecimal by hand, and explain why a negative number looks the way it does in memory."
+      },
       "topics": [
-        { "uz": "Ikkilik sanoq", "en": "Binary" },
-        { "uz": "O'n oltilik sanoq", "en": "Hexadecimal" },
-        { "uz": "Bitlar", "en": "Bits" },
-        { "uz": "Baytlar", "en": "Bytes" },
-        { "uz": "Sonlarni ifodalash", "en": "Number representation" }
+        { "uz": "Sanoq asoslari va asoslar aro o'tish", "en": "Number bases and converting between them" },
+        { "uz": "O'n oltilik sanoq va bitlarni baytlarga bo'lish", "en": "Hexadecimal and grouping bits into bytes" },
+        { "uz": "To'ldiruvchi kod (two's complement) va manfiy sonlar", "en": "Two's complement and negative numbers" },
+        { "uz": "Bit amallari: AND, OR, XOR, surish (shift)", "en": "Bit operations: AND, OR, XOR, shift" },
+        { "uz": "Haddan oshish (overflow) va bit kengligi chegaralari", "en": "Overflow and the limits of a fixed bit width" },
+        { "uz": "ASCII va belgilarni kodlash", "en": "ASCII and character encoding" }
       ],
       "resources": [
         {
@@ -42,11 +95,43 @@
           "url": "https://mitpress.mit.edu/9780262539807/the-elements-of-computing-systems/",
           "free": false,
           "description": {
-            "uz": "Nand2Tetris kursining hamroh kitobi.",
-            "en": "The companion book to the Nand2Tetris course."
+            "uz": "Nand2Tetris kursining hamroh kitobi; bu hafta uchun arifmetikaga oid bob.",
+            "en": "The companion book to the Nand2Tetris course; this week read its arithmetic chapter."
+          }
+        },
+        {
+          "title": "CS50x",
+          "type": "course",
+          "url": "https://cs50.harvard.edu/x/",
+          "free": true,
+          "description": {
+            "uz": "CS50 ning birinchi ma'ruzasi ikkilik sanoq, baytlar va ASCII ni soddaroq tilda takrorlaydi.",
+            "en": "CS50's opening lecture revisits binary, bytes and ASCII in gentler language."
           }
         }
       ],
+      "practice": [
+        {
+          "uz": "0 va 255 orasidagi 20 ta sonni qo'lda ikkilik va o'n oltilikka o'tkazing, keyin kalkulyator bilan tekshiring.",
+          "en": "Convert 20 numbers between 0 and 255 to binary and hexadecimal by hand, then check them with a calculator."
+        },
+        {
+          "uz": "8 bitli to'ldiruvchi kodda -1, -128 va 127 ni yozing, so'ng -1 ga 1 ni qo'shib natija nega 0 chiqishini yozma tushuntiring.",
+          "en": "Write -1, -128 and 127 in 8-bit two's complement, then add 1 to -1 and write out why the result is 0."
+        },
+        {
+          "uz": "Sonni olib uning 32 bitlik ikkilik ko'rinishini chop etadigan funksiya yozing va uni manfiy sonlarda ham sinab ko'ring.",
+          "en": "Write a function that takes a number and prints its 32-bit binary form, and test it on negative numbers too."
+        },
+        {
+          "uz": "XOR yordamida ikkita o'zgaruvchini uchinchisiz almashtiring va har bir qadamda bitlar qanday o'zgarishini qog'ozda yozib boring.",
+          "en": "Swap two variables using XOR without a third one, and write down on paper how the bits change at each step."
+        }
+      ],
+      "done": {
+        "uz": "Qo'lda to'ldirilgan o'tkazish jadvalingiz va bitlarni chop etadigan ishlaydigan dasturingiz bor, hamda 8 bitli `-1` nega `11111111` ekanini yozma izohlab berdingiz.",
+        "en": "You have a conversion table filled in by hand, a working program that prints bits, and a written explanation of why 8-bit `-1` is `11111111`."
+      },
       "hasCheckpoint": true
     },
     {
@@ -57,10 +142,17 @@
         "uz": "Bul algebrasi va mantiqiy elementlar",
         "en": "Boolean Algebra and Logic Gates"
       },
+      "goal": {
+        "uz": "Faqat NAND elementidan foydalanib AND, OR, NOT, XOR va multiplexorni o'zingiz qura olasiz va ularning haqiqat jadvalini yoddan chiza olasiz.",
+        "en": "You can build AND, OR, NOT, XOR and a multiplexor using nothing but NAND, and draw each one's truth table from memory."
+      },
       "topics": [
-        { "uz": "Bul algebrasi", "en": "Boolean algebra" },
-        { "uz": "Mantiqiy elementlar", "en": "Logic gates" },
-        { "uz": "NAND", "en": "NAND" }
+        { "uz": "Bul amallari va haqiqat jadvallari", "en": "Boolean operations and truth tables" },
+        { "uz": "De Morgan qonunlari va ifodalarni soddalashtirish", "en": "De Morgan's laws and simplifying expressions" },
+        { "uz": "Kanonik ko'rinish: har qanday jadvalni formulaga aylantirish", "en": "Canonical form: turning any truth table into a formula" },
+        { "uz": "NAND ning universalligi", "en": "The universality of NAND" },
+        { "uz": "Multiplexor va demultiplexor", "en": "Multiplexor and demultiplexor" },
+        { "uz": "Ko'p bitli va ko'p kirishli elementlar", "en": "Multi-bit and multi-input gates" }
       ],
       "resources": [
         {
@@ -72,8 +164,46 @@
             "uz": "NAND elementidan boshqa barcha elementlarni qurish loyihalari.",
             "en": "The projects that build every other gate out of NAND."
           }
+        },
+        {
+          "title": "The Elements of Computing Systems",
+          "type": "book",
+          "url": "https://mitpress.mit.edu/9780262539807/the-elements-of-computing-systems/",
+          "free": false,
+          "description": {
+            "uz": "Kitobning bul mantiqiga bag'ishlangan birinchi bobi va undagi mashqlar.",
+            "en": "The book's first chapter on Boolean logic, together with its exercises."
+          }
+        },
+        {
+          "title": "Nand2Tetris Software Suite",
+          "type": "tool",
+          "url": "https://www.nand2tetris.org/software",
+          "free": true,
+          "description": {
+            "uz": "Apparat simulyatori: HDL da yozgan chiplaringizni test skriptlari bilan tekshiradi.",
+            "en": "The hardware simulator: it checks the chips you write in HDL against the supplied test scripts."
+          }
         }
       ],
+      "practice": [
+        {
+          "uz": "Nand2Tetris 1-loyihasidagi `Not`, `And`, `Or`, `Xor` chiplarini HDL da yozing va barcha testlardan o'tkazing.",
+          "en": "Write the `Not`, `And`, `Or` and `Xor` chips of Nand2Tetris project 1 in HDL and get them through every test."
+        },
+        {
+          "uz": "`Mux` va `DMux` uchun haqiqat jadvalini to'ldiring, so'ng ularni chip sifatida quring.",
+          "en": "Fill in the truth tables for `Mux` and `DMux`, then build them as chips."
+        },
+        {
+          "uz": "Uchta o'zgaruvchili ikkita ifodani De Morgan qonunlari bilan soddalashtiring va natijani haqiqat jadvali orqali tekshiring.",
+          "en": "Simplify two three-variable expressions with De Morgan's laws and verify the result with a truth table."
+        }
+      ],
+      "done": {
+        "uz": "1-loyihadagi barcha chiplar simulyator testlaridan o'tdi va `Xor.hdl` ni faqat NAND chaqiruvlaridan iborat qilib qayta yozdingiz.",
+        "en": "Every chip in project 1 passes the simulator's tests, and you rewrote `Xor.hdl` using nothing but NAND calls."
+      },
       "hasCheckpoint": true
     },
     {
@@ -81,10 +211,17 @@
       "order": 3,
       "monthId": "month-09",
       "title": { "uz": "ALU, registrlar, CPU", "en": "ALU, Registers, CPU" },
+      "goal": {
+        "uz": "Yarim summatordan 16 bitli ALU gacha bo'lgan zanjirni va bir bitni saqlaydigan registr nega flip-flop talab qilishini bosqichma-bosqich tushuntira olasiz.",
+        "en": "You can walk step by step from a half adder up to a 16-bit ALU, and explain why storing a single bit demands a flip-flop."
+      },
       "topics": [
-        { "uz": "ALU (arifmetik-mantiqiy qurilma)", "en": "ALU" },
-        { "uz": "Registrlar", "en": "Registers" },
-        { "uz": "CPU (protsessor)", "en": "CPU" }
+        { "uz": "Yarim summator va to'liq summator (half adder, full adder)", "en": "Half adder and full adder" },
+        { "uz": "Ko'p bitli qo'shuvchi va inkrementor", "en": "Multi-bit adder and incrementer" },
+        { "uz": "ALU boshqaruv bitlari va bayroqlar (zr, ng)", "en": "ALU control bits and the output flags (zr, ng)" },
+        { "uz": "D flip-flop va ketma-ket mantiq (sequential logic)", "en": "The D flip-flop and sequential logic" },
+        { "uz": "Registr, RAM va manzillash", "en": "Registers, RAM and addressing" },
+        { "uz": "Soat sikli (clock cycle) va holatning vaqt bo'ylab o'zgarishi", "en": "The clock cycle and how state changes over time" }
       ],
       "resources": [
         {
@@ -93,11 +230,49 @@
           "url": "https://www.nand2tetris.org/course",
           "free": true,
           "description": {
-            "uz": "ALU, registrlar va CPU ni qurish loyihalari.",
-            "en": "The projects that build the ALU, registers, and CPU."
+            "uz": "ALU, registrlar va xotirani qurish loyihalari (2 va 3-loyihalar).",
+            "en": "The projects that build the ALU, the registers and memory (projects 2 and 3)."
+          }
+        },
+        {
+          "title": "The Elements of Computing Systems",
+          "type": "book",
+          "url": "https://mitpress.mit.edu/9780262539807/the-elements-of-computing-systems/",
+          "free": false,
+          "description": {
+            "uz": "Kitobning bul arifmetikasi va ketma-ket mantiqqa oid boblari.",
+            "en": "The book's chapters on Boolean arithmetic and sequential logic."
+          }
+        },
+        {
+          "title": "Nand2Tetris Software Suite",
+          "type": "tool",
+          "url": "https://www.nand2tetris.org/software",
+          "free": true,
+          "description": {
+            "uz": "Apparat simulyatori ALU va registr testlarini soat siklma-sikl ko'rsatadi.",
+            "en": "The hardware simulator runs the ALU and register tests clock cycle by clock cycle."
           }
         }
       ],
+      "practice": [
+        {
+          "uz": "`HalfAdder`, `FullAdder`, `Add16` va `Inc16` chiplarini quring va har birini testdan o'tkazing.",
+          "en": "Build the `HalfAdder`, `FullAdder`, `Add16` and `Inc16` chips and get each one through its test."
+        },
+        {
+          "uz": "16 bitli ALU ni quring va uning oltita boshqaruv biti `x-y` natijasini qanday hosil qilishini qog'ozda bosqichma-bosqich ko'rsating.",
+          "en": "Build the 16-bit ALU and show on paper, step by step, how its six control bits produce `x-y`."
+        },
+        {
+          "uz": "`Bit`, `Register`, `RAM8` chiplarini quring va simulyatorda bitta yozish amalini soat siklma-sikl kuzating.",
+          "en": "Build the `Bit`, `Register` and `RAM8` chips, and watch a single write play out clock cycle by clock cycle in the simulator."
+        }
+      ],
+      "done": {
+        "uz": "2 va 3-loyihalarning barcha chiplari testlardan o'tdi va ALU boshqaruv bitlari jadvalini o'z qo'lingiz bilan to'ldirib chiqdingiz.",
+        "en": "Every chip in projects 2 and 3 passes its tests, and you filled in the ALU control-bit table in your own hand."
+      },
       "hasCheckpoint": true
     },
     {
@@ -108,9 +283,17 @@
         "uz": "Mashina buyruqlari va assembly",
         "en": "Machine Instructions and Assembly"
       },
+      "goal": {
+        "uz": "Hack assembly da sikl va shartli o'tishli kichik dastur yoza olasiz va har bir satr qaysi 16 bitlik mashina so'ziga aylanishini qo'lda ko'rsata olasiz.",
+        "en": "You can write a small Hack assembly program with a loop and a branch, and show by hand which 16-bit machine word each line becomes."
+      },
       "topics": [
-        { "uz": "Mashina buyruqlari", "en": "Machine instructions" },
-        { "uz": "Assembly asoslari", "en": "Assembly basics" }
+        { "uz": "A-buyruq va C-buyruq", "en": "The A-instruction and the C-instruction" },
+        { "uz": "C-buyruqning dest, comp va jump maydonlari", "en": "The dest, comp and jump fields of a C-instruction" },
+        { "uz": "Belgilar (symbols) va oldindan belgilangan manzillar", "en": "Symbols and the predefined addresses" },
+        { "uz": "Shartli o'tish va sikl qurish", "en": "Conditional jumps and building a loop" },
+        { "uz": "Xotira xaritasi: ekran va klaviatura", "en": "The memory map: screen and keyboard" },
+        { "uz": "Assembly dan mashina kodiga qo'lda o'tkazish", "en": "Translating assembly to machine code by hand" }
       ],
       "resources": [
         {
@@ -119,11 +302,49 @@
           "url": "https://www.nand2tetris.org/course",
           "free": true,
           "description": {
-            "uz": "Hack mashina tili va assembly bo'limi.",
-            "en": "The unit on the Hack machine language and assembly."
+            "uz": "Hack mashina tili va assembly bo'limi (4-loyiha).",
+            "en": "The unit on the Hack machine language and assembly (project 4)."
+          }
+        },
+        {
+          "title": "The Elements of Computing Systems",
+          "type": "book",
+          "url": "https://mitpress.mit.edu/9780262539807/the-elements-of-computing-systems/",
+          "free": false,
+          "description": {
+            "uz": "Kitobning mashina tiliga bag'ishlangan bobi: buyruq maydonlari to'liq jadval bilan berilgan.",
+            "en": "The book's machine-language chapter, which gives the instruction fields as a complete table."
+          }
+        },
+        {
+          "title": "Nand2Tetris Software Suite",
+          "type": "tool",
+          "url": "https://www.nand2tetris.org/software",
+          "free": true,
+          "description": {
+            "uz": "CPU emulyatori assembly dasturlaringizni yuritadi va registr hamda xotira holatini ko'rsatadi.",
+            "en": "The CPU emulator runs your assembly programs and shows the register and memory state."
           }
         }
       ],
+      "practice": [
+        {
+          "uz": "`Mult.asm` ni yozing: R0 va R1 ni ko'paytirib natijani R2 ga qo'ying, keyin uni emulyator testidan o'tkazing.",
+          "en": "Write `Mult.asm` so that it multiplies R0 by R1 into R2, then get it through the emulator's test."
+        },
+        {
+          "uz": "`Fill.asm` ni yozing: klaviatura bosilganda ekranni qoraytirsin, qo'yib yuborilganda tozalasin.",
+          "en": "Write `Fill.asm` so that the screen blackens while a key is pressed and clears when it is released."
+        },
+        {
+          "uz": "O'z dasturingizdan beshta satrni qo'lda 16 bitlik ikkilik kodga o'tkazing va assembler chiqarganini solishtiring.",
+          "en": "Translate five lines of your own program to 16-bit binary by hand and compare them with what the assembler emits."
+        }
+      ],
+      "done": {
+        "uz": "`Mult.asm` va `Fill.asm` CPU emulyatorida testdan o'tdi va beshta satrni qo'lda o'tkazgan ikkilik kodingiz assembler natijasiga mos keldi.",
+        "en": "`Mult.asm` and `Fill.asm` pass in the CPU emulator, and your five hand-translated lines match what the assembler produced."
+      },
       "hasCheckpoint": true
     }
   ]

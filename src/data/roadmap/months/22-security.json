@@ -9,6 +9,44 @@
     "uz": "Ilovalar qanday buziladi va ularni himoya qilish uchun qanday qaror qabul qilish kerakligini o'rganish.",
     "en": "Learn how applications get broken and what decisions keep them protected."
   },
+  "checkpointItems": [
+    {
+      "uz": "Autentifikatsiya va avtorizatsiya farqi, va nega buzilgan kirish nazorati eng ko'p uchraydigan zaiflik.",
+      "en": "The difference between authentication and authorisation, and why broken access control is the most common vulnerability."
+    },
+    {
+      "uz": "Cookie dagi HttpOnly, Secure va SameSite atributlarining har biri qaysi hujumni to'sadi.",
+      "en": "Which attack each of the HttpOnly, Secure and SameSite cookie attributes blocks."
+    },
+    {
+      "uz": "Nega SHA-256 parollarni saqlash uchun yaramaydi va Argon2 nimani boshqacha qiladi.",
+      "en": "Why SHA-256 is unfit for storing passwords, and what Argon2 does differently."
+    },
+    {
+      "uz": "Tuz nimani to'xtatadi va u maxfiy saqlanishi shartmi.",
+      "en": "What a salt prevents, and whether it has to be kept secret."
+    },
+    {
+      "uz": "Parametrlangan so'rov SQL injection ni nega to'xtatadi, qochirish (escaping) esa nega yetarli emas.",
+      "en": "Why a parameterised query stops SQL injection where escaping does not."
+    },
+    {
+      "uz": "CSRF hujumi qanday ishlaydi va SameSite cookie uni qay darajada to'sadi.",
+      "en": "How a CSRF attack works, and how far a SameSite cookie goes in stopping it."
+    },
+    {
+      "uz": "SSRF nima uchun xavfli va serverni ichki tarmoqdan nima himoya qiladi.",
+      "en": "Why SSRF is dangerous and what protects the internal network from it."
+    },
+    {
+      "uz": "OAuth da authorization code oqimi nega implicit oqimdan xavfsizroq va PKCE nimani qo'shadi.",
+      "en": "Why the authorization code flow is safer than the implicit flow, and what PKCE adds."
+    },
+    {
+      "uz": "JWT ni bekor qilish nega qiyin va bu qachon sessiyani afzal qiladi.",
+      "en": "Why revoking a JWT is hard, and when that makes a session the better choice."
+    }
+  ],
   "weeks": [
     {
       "id": "week-85",
@@ -18,10 +56,18 @@
         "uz": "Autentifikatsiya, avtorizatsiya va sessiyalar",
         "en": "Authentication, Authorization, and Sessions"
       },
+      "goal": {
+        "uz": "Login oqimini o'g'irlangan cookie, brauzerdagi skript va boshqa saytdan yuborilgan so'rov nuqtai nazaridan tekshirib, har uchala hujumni to'sadigan sozlamalarni qo'yasiz.",
+        "en": "You can audit a login flow against a stolen cookie, a script in the browser, and a request sent from another site, and set the options that block all three."
+      },
       "topics": [
-        { "uz": "Autentifikatsiya", "en": "Authentication" },
-        { "uz": "Avtorizatsiya", "en": "Authorization" },
-        { "uz": "Sessiyalar", "en": "Sessions" }
+        { "uz": "Autentifikatsiya va avtorizatsiya farqi, ikkalasi qayerda tekshiriladi", "en": "Authentication versus authorisation, and where each is checked" },
+        { "uz": "Sessiya identifikatori: yaratish, saqlash va bekor qilish", "en": "The session identifier: creating it, storing it, and revoking it" },
+        { "uz": "Cookie atributlari: Secure, HttpOnly, SameSite va Domain", "en": "Cookie attributes: Secure, HttpOnly, SameSite and Domain" },
+        { "uz": "Sessiyani belgilab qo'yish (session fixation) va kirishdan keyin identifikatorni yangilash", "en": "Session fixation, and rotating the identifier after login" },
+        { "uz": "Rollarga asoslangan va atributga asoslangan kirish nazorati", "en": "Role-based and attribute-based access control" },
+        { "uz": "Buzilgan kirish nazorati: eng ko'p uchraydigan zaiflik", "en": "Broken access control, the most common vulnerability of all" },
+        { "uz": "Ko'p bosqichli autentifikatsiya va parolni tiklash oqimining xavflari", "en": "Multi-factor authentication and the hazards of the password reset flow" }
       ],
       "resources": [
         {
@@ -48,8 +94,16 @@
       "practice": [
         { "uz": "Sessiyaga asoslangan login oqimini yozing", "en": "Implement a session-based login flow" },
         { "uz": "Cookie larni Secure, HttpOnly, SameSite bilan sozlang", "en": "Configure cookies with Secure, HttpOnly, SameSite" },
-        { "uz": "Rollarga asoslangan tekshiruv qo'shing", "en": "Add a role-based access check" }
+        { "uz": "Rollarga asoslangan tekshiruv qo'shing", "en": "Add a role-based access check" },
+        {
+          "uz": "Har bir endpoint uchun kim kirishi mumkinligini jadvalga yozing va har bir qatorni rad etilish testi bilan tasdiqlang.",
+          "en": "Write a table of who may reach each endpoint, and back every row with a test that asserts the denial."
+        }
       ],
+      "done": {
+        "uz": "Login oqimi ishlayapti, cookie lar Secure, HttpOnly va SameSite bilan qo'yiladi, sessiya identifikatori kirishdan keyin yangilanadi va begona foydalanuvchi ma'lumotiga kirish testda rad etiladi.",
+        "en": "The login flow works, cookies are set with Secure, HttpOnly and SameSite, the session identifier is rotated after login, and reaching another user's data is denied under test."
+      },
       "hasCheckpoint": true
     },
     {
@@ -60,10 +114,18 @@
         "uz": "Parol xeshlash va kriptografiya",
         "en": "Password Hashing and Cryptography"
       },
+      "goal": {
+        "uz": "Berilgan vazifa uchun to'g'ri kriptografik vositani tanlay olasiz va nega SHA-256 ni parollar uchun ishlatish xato ekanini tushuntirasiz.",
+        "en": "You can choose the right cryptographic tool for a given job and explain why using SHA-256 for passwords is a mistake."
+      },
       "topics": [
-        { "uz": "Parol xeshlash", "en": "Password hashing" },
-        { "uz": "Shifrlash", "en": "Encryption" },
-        { "uz": "Kriptografiya asoslari", "en": "Cryptography basics" }
+        { "uz": "Parol xeshlash funksiyalari: bcrypt, scrypt va Argon2", "en": "Password hashing functions: bcrypt, scrypt, and Argon2" },
+        { "uz": "Tuz (salt), qalampir (pepper) va ish faktori (work factor)", "en": "Salt, pepper, and the work factor" },
+        { "uz": "Xeshlash, shifrlash va kodlash orasidagi farq", "en": "The difference between hashing, encrypting, and encoding" },
+        { "uz": "Simmetrik shifrlash, autentifikatsiyalangan shifrlash va nonce ni takrorlamaslik", "en": "Symmetric encryption, authenticated encryption, and never reusing a nonce" },
+        { "uz": "Ochiq kalitli kriptografiya, raqamli imzo va sertifikatlar", "en": "Public key cryptography, digital signatures, and certificates" },
+        { "uz": "TLS qo'l siqishi va sertifikat zanjirini tekshirish", "en": "The TLS handshake and validating a certificate chain" },
+        { "uz": "Xavfsiz tasodifiy sonlar va nega oddiy random yaramaydi", "en": "Secure random numbers, and why an ordinary random function will not do" }
       ],
       "resources": [
         {
@@ -90,8 +152,16 @@
       "practice": [
         { "uz": "Parollarni Argon2 bilan xeshlang", "en": "Hash passwords with Argon2" },
         { "uz": "Simmetrik va asimmetrik shifrlashni taqqoslang", "en": "Compare symmetric and asymmetric encryption" },
-        { "uz": "Ma'lumotni imzolang va imzoni tekshiring", "en": "Sign a payload and verify the signature" }
+        { "uz": "Ma'lumotni imzolang va imzoni tekshiring", "en": "Sign a payload and verify the signature" },
+        {
+          "uz": "Argon2 ning ish faktorini oshirib borib, bitta xeshlash serverda taxminan 250 millisekund davom etadigan qiymatni o'lchab toping.",
+          "en": "Raise the Argon2 work factor step by step and measure the value at which one hash takes roughly 250 milliseconds on your server."
+        }
       ],
+      "done": {
+        "uz": "Parollar o'lchangan ish faktori bilan Argon2 da xeshlanadi va siz imzolangan xabarni o'zgartirganingizda tekshiruv rad etishini test bilan ko'rsatdingiz.",
+        "en": "Passwords are hashed with Argon2 at a work factor you measured, and you have a test showing that tampering with a signed message makes verification fail."
+      },
       "hasCheckpoint": true
     },
     {
@@ -102,11 +172,18 @@
         "uz": "Veb hujumlari: XSS, CSRF, SQL Injection, SSRF",
         "en": "Web Attacks: XSS, CSRF, SQL Injection, SSRF"
       },
+      "goal": {
+        "uz": "Ataylab zaif qilingan ilovada to'rtta hujumni o'z qo'lingiz bilan amalga oshirib, keyin har birini tuzatasiz va tuzatish nega ishlashini tushuntirasiz.",
+        "en": "You can carry out four attacks with your own hands on a deliberately vulnerable app, then fix each one and explain why the fix works."
+      },
       "topics": [
-        { "uz": "XSS", "en": "XSS" },
-        { "uz": "CSRF", "en": "CSRF" },
-        { "uz": "SQL Injection", "en": "SQL Injection" },
-        { "uz": "SSRF", "en": "SSRF" }
+        { "uz": "XSS turlari: saqlangan, aks etgan va DOM ga asoslangan", "en": "The kinds of XSS: stored, reflected, and DOM-based" },
+        { "uz": "Chiqishni kontekstga qarab qochirish va Content Security Policy", "en": "Context-aware output escaping and the Content Security Policy" },
+        { "uz": "SQL injection va parametrlangan so'rovlar nega uni to'xtatadi", "en": "SQL injection, and why parameterised queries stop it" },
+        { "uz": "CSRF: token, SameSite cookie va Origin sarlavhasini tekshirish", "en": "CSRF: tokens, SameSite cookies, and checking the Origin header" },
+        { "uz": "SSRF va server ichki tarmoqqa so'rov yuborishiga yo'l qo'ymaslik", "en": "SSRF, and keeping the server from reaching into the internal network" },
+        { "uz": "Kiruvchi ma'lumotni tekshirish: ruxsat ro'yxati va rad etish ro'yxati", "en": "Input validation: allowlists versus denylists" },
+        { "uz": "Fayl yuklash, yo'l bo'ylab chiqish (path traversal) va deserializatsiya xavflari", "en": "File upload, path traversal, and deserialisation hazards" }
       ],
       "resources": [
         {
@@ -134,8 +211,16 @@
         { "uz": "Zaif ilovada XSS ni topib tuzating", "en": "Find and fix an XSS bug in a vulnerable app" },
         { "uz": "SQL so'rovlarini parametrlangan holga keltiring", "en": "Convert SQL queries to parameterized statements" },
         { "uz": "CSRF token himoyasini qo'shing", "en": "Add CSRF token protection" },
-        { "uz": "Tashqi so'rovlar uchun URL ruxsat ro'yxatini yozing", "en": "Write a URL allowlist for outbound requests" }
+        { "uz": "Tashqi so'rovlar uchun URL ruxsat ro'yxatini yozing", "en": "Write a URL allowlist for outbound requests" },
+        {
+          "uz": "O'z loyihangizga Content Security Policy qo'ying va brauzer konsolida qaysi skriptlar bloklanayotganini ko'rib, siyosatni toraytiring.",
+          "en": "Add a Content Security Policy to your own project, watch which scripts the browser console blocks, and tighten the policy."
+        }
       ],
+      "done": {
+        "uz": "To'rtta hujumning har biri uchun ishlaydigan ekspluatatsiya qadamlari va tuzatish kodi yozib qo'yilgan, tuzatishdan keyin o'sha qadamlar ishlamasligi tasdiqlangan.",
+        "en": "For each of the four attacks you have written down working exploitation steps and the fix, and confirmed those steps no longer work after the fix."
+      },
       "hasCheckpoint": true
     },
     {
@@ -146,11 +231,19 @@
         "uz": "OAuth, JWT va xavfsizlik tekshiruvi",
         "en": "OAuth, JWT, and Security Review"
       },
+      "goal": {
+        "uz": "OAuth authorization code oqimini qadam-baqadam chizib bera olasiz va JWT ni qayerda ishlatish mumkin, qayerda esa sessiya afzal ekanini asoslaysiz.",
+        "en": "You can draw the OAuth authorization code flow step by step and argue where a JWT belongs and where a session is the better choice."
+      },
       "topics": [
-        { "uz": "OAuth", "en": "OAuth" },
-        { "uz": "JWT", "en": "JWT" },
-        { "uz": "So'rovlar chegarasi (rate limiting)", "en": "Rate limiting" },
-        { "uz": "Xavfsizlik tekshiruvi", "en": "Security review" }
+        { "uz": "OAuth rollari: resurs egasi, mijoz, avtorizatsiya serveri va resurs serveri", "en": "The OAuth roles: resource owner, client, authorisation server, and resource server" },
+        { "uz": "Authorization code oqimi va PKCE nega kerak", "en": "The authorization code flow, and why PKCE is needed" },
+        { "uz": "OAuth va OpenID Connect farqi: ruxsat berish va kim ekanini bilish", "en": "OAuth versus OpenID Connect: granting access versus learning who someone is" },
+        { "uz": "JWT tuzilishi, imzolash algoritmi va alg none hujumi", "en": "JWT structure, the signing algorithm, and the alg none attack" },
+        { "uz": "Access va refresh token: muddat, saqlash joyi va bekor qilish muammosi", "en": "Access and refresh tokens: lifetime, storage, and the revocation problem" },
+        { "uz": "Login va parol tiklash endpointlarini rate limiting bilan himoyalash", "en": "Protecting the login and password reset endpoints with rate limiting" },
+        { "uz": "Audit log: nimani yozish kerak va nimani hech qachon yozmaslik kerak", "en": "Audit logs: what to record and what must never be recorded" },
+        { "uz": "Xavfsizlik ko'rigi ro'yxati bilan o'z kodingizni tekshirish", "en": "Reviewing your own code against a security checklist" }
       ],
       "resources": [
         {
@@ -205,6 +298,10 @@
           { "label": { "uz": "Rate limiting", "en": "Rate limiting" } },
           { "label": { "uz": "Audit loglar", "en": "Audit logs" } }
         ]
+      },
+      "done": {
+        "uz": "Autentifikatsiya xizmati ishlayapti: OAuth oqimi to'liq, refresh token bekor qilinadi, login rate limiting bilan himoyalangan va OWASP Top Ten bo'yicha ko'rik natijalari yozib qo'yilgan.",
+        "en": "The authentication service runs: the OAuth flow is complete, refresh tokens can be revoked, login is rate limited, and the findings of a review against the OWASP Top Ten are written down."
       },
       "hasCheckpoint": true
     }

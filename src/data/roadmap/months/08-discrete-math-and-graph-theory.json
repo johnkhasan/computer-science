@@ -9,17 +9,71 @@
     "uz": "Graflar, daraxtlar va diskret ehtimollikni o'rganib, diskret matematikani yakunlash.",
     "en": "Finish discrete mathematics with graphs, trees, and discrete probability."
   },
+  "book": {
+    "title": "Discrete Mathematics: An Open Introduction — Oscar Levin",
+    "type": "book",
+    "url": "https://discrete.openmathbooks.org/",
+    "free": true,
+    "description": {
+      "uz": "Bepul onlayn darslik; bu oyda \"Graph Theory\" bobi va sanash bo'limlari ishlatiladi.",
+      "en": "The free online textbook; this month draws on its \"Graph Theory\" chapter and its counting sections."
+    }
+  },
+  "checkpointItems": [
+    {
+      "uz": "Grafdagi darajalar yig'indisi nega har doim qirralar sonining ikki barobariga teng bo'lishini",
+      "en": "Why the sum of the degrees in a graph is always twice the number of edges"
+    },
+    {
+      "uz": "Eyler yo'li va Gamilton yo'li farqini, va nega birini tekshirish oson, ikkinchisi qiyin",
+      "en": "The difference between an Euler path and a Hamiltonian path, and why one is easy to check and the other is hard"
+    },
+    {
+      "uz": "Daraxt nima ekanini uch xil ekvivalent ta'rif bilan aytib berishni",
+      "en": "Saying what a tree is in three equivalent ways"
+    },
+    {
+      "uz": "n tugunli daraxtda nega aynan n-1 ta qirra bo'lishini isbotlashni",
+      "en": "Proving why a tree with n vertices has exactly n-1 edges"
+    },
+    {
+      "uz": "Minimal qamrovchi daraxt nima uchun kerakligini va Kruskal bilan Prim farqini",
+      "en": "What a minimum spanning tree is for, and how Kruskal differs from Prim"
+    },
+    {
+      "uz": "Shartli ehtimollik nimani anglatishini va nega u ko'pincha intuitsiyaga zid chiqishini",
+      "en": "What conditional probability means, and why it so often runs against intuition"
+    },
+    {
+      "uz": "Kutilayotgan qiymat (expected value) ni hisoblashni va uni algoritmning o'rtacha ishlash vaqtiga bog'lashni",
+      "en": "Computing an expected value, and tying it to an algorithm's average running time"
+    },
+    {
+      "uz": "Tug'ilgan kun paradoksini va nega u hash jadvallar uchun muhimligini",
+      "en": "The birthday paradox, and why it matters for hash tables"
+    },
+    {
+      "uz": "Nega tasodifiy pivot tanlangan quick sort ning kutilayotgan vaqti O(n log n) bo'lishini",
+      "en": "Why quick sort with a randomly chosen pivot has an expected running time of O(n log n)"
+    }
+  ],
   "weeks": [
     {
       "id": "week-29",
       "order": 1,
       "monthId": "month-08",
       "title": { "uz": "Graflar asoslari", "en": "Graph Fundamentals" },
+      "goal": {
+        "uz": "Graf haqidagi da'voni — masalan, darajalar yig'indisi juft ekanini — isbotlay olasiz va Eyler yo'li mavjudligini darajalarga qarab aniqlay olasiz.",
+        "en": "You can prove a claim about a graph, such as that the sum of its degrees is even, and decide whether an Euler path exists just by looking at the degrees."
+      },
       "topics": [
-        { "uz": "Graflar", "en": "Graphs" },
-        { "uz": "Yo'llar", "en": "Paths" },
-        { "uz": "Sikllar", "en": "Cycles" },
-        { "uz": "Bog'langanlik", "en": "Connectivity" }
+        { "uz": "Daraja, qo'l berish lemmasi (handshaking lemma)", "en": "Degree and the handshaking lemma" },
+        { "uz": "Yo'l, sayr (walk) va sikl orasidagi farq", "en": "The difference between a path, a walk, and a cycle" },
+        { "uz": "Bog'langanlik va bog'langan komponentalar", "en": "Connectivity and connected components" },
+        { "uz": "Eyler yo'li va Eyler sikli sharti", "en": "The condition for an Euler path and an Euler circuit" },
+        { "uz": "Gamilton yo'li va nega uni tekshirish qiyin", "en": "Hamiltonian paths and why checking for one is hard" },
+        { "uz": "Ikki bo'lakli (bipartite) graflar va graf bo'yash", "en": "Bipartite graphs and graph colouring" }
       ],
       "resources": [
         {
@@ -28,11 +82,53 @@
           "url": "https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2010/resources/mit6_042jf10_chap05/",
           "free": true,
           "description": {
-            "uz": "Graflar nazariyasiga bag'ishlangan ma'ruzalar.",
-            "en": "The lectures devoted to graph theory."
+            "uz": "Kursning \"Graph Theory\" bobi: darajalar, bog'langanlik va bo'yash, mashq to'plamlari bilan.",
+            "en": "The course's \"Graph Theory\" chapter: degrees, connectivity, and colouring, with its problem sets."
+          }
+        },
+        {
+          "title": "Discrete Mathematics: An Open Introduction",
+          "type": "book",
+          "url": "https://discrete.openmathbooks.org/",
+          "free": true,
+          "description": {
+            "uz": "\"Graph Theory\" bobi: Eyler yo'llari va graf bo'yash, javobli mashqlar bilan.",
+            "en": "The \"Graph Theory\" chapter: Euler paths and graph colouring, with answered exercises."
+          }
+        },
+        {
+          "title": "Princeton Algorithms",
+          "type": "course",
+          "url": "https://algs4.cs.princeton.edu/41graph",
+          "free": true,
+          "description": {
+            "uz": "Graflarning amaliy, kod bilan berilgan tomoni — nazariyani kodga bog'lash uchun.",
+            "en": "The practical, code-first side of graphs — for connecting the theory back to code."
           }
         }
       ],
+      "practice": [
+        {
+          "uz": "Qo'l berish lemmasini — darajalar yig'indisi qirralar sonining ikki barobari — isbotlang",
+          "en": "Prove the handshaking lemma: the sum of the degrees equals twice the number of edges"
+        },
+        {
+          "uz": "Konigsberg ko'priklari masalasini chizing va nega yechimi yo'qligini darajalar orqali tushuntiring",
+          "en": "Draw the bridges of Konigsberg and explain, through the degrees, why it has no solution"
+        },
+        {
+          "uz": "Berilgan grafda Eyler yo'li borligini darajalarni sanab tekshiradigan dastur yozing",
+          "en": "Write a program that checks whether a graph has an Euler path by counting degrees"
+        },
+        {
+          "uz": "Grafning ikki bo'lakli ekanini BFS bilan ikki rangga bo'yab aniqlang",
+          "en": "Decide whether a graph is bipartite by two-colouring it with BFS"
+        }
+      ],
+      "done": {
+        "uz": "Qo'l berish lemmasi isboti to'liq yozilgan, Eyler tekshiruvchi dasturingiz Konigsberg grafida to'g'ri \"yo'q\" javobini beradi, va ikki bo'lakli tekshiruvingiz toq uzunlikdagi siklli grafda \"yo'q\" deydi.",
+        "en": "The handshaking lemma proof is written out in full, your Euler checker correctly answers \"no\" on the Konigsberg graph, and your bipartite check answers \"no\" on a graph with an odd-length cycle."
+      },
       "hasCheckpoint": true
     },
     {
@@ -43,9 +139,17 @@
         "uz": "Daraxtlar va qamrovchi daraxtlar",
         "en": "Trees and Spanning Trees"
       },
+      "goal": {
+        "uz": "Daraxtning xossalarini isbotlay olasiz va og'irlikli grafdan minimal qamrovchi daraxtni Kruskal yoki Prim bilan qura olasiz.",
+        "en": "You can prove the properties of a tree and build a minimum spanning tree from a weighted graph with either Kruskal or Prim."
+      },
       "topics": [
-        { "uz": "Daraxtlar", "en": "Trees" },
-        { "uz": "Qamrovchi daraxtlar", "en": "Spanning trees" }
+        { "uz": "Daraxtning ekvivalent ta'riflari", "en": "The equivalent definitions of a tree" },
+        { "uz": "n tugunli daraxtda n-1 ta qirra borligining isboti", "en": "The proof that a tree with n vertices has n-1 edges" },
+        { "uz": "Ildizli daraxtlar, balandlik va barglar", "en": "Rooted trees, height, and leaves" },
+        { "uz": "Qamrovchi daraxt va uning grafdagi o'rni", "en": "The spanning tree and its role in a graph" },
+        { "uz": "Kruskal algoritmi va Union Find bilan aloqasi", "en": "Kruskal's algorithm and its link to union-find" },
+        { "uz": "Prim algoritmi va ustuvor navbat bilan aloqasi", "en": "Prim's algorithm and its link to the priority queue" }
       ],
       "resources": [
         {
@@ -54,8 +158,8 @@
           "url": "https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2010/resources/mit6_042jf10_chap05/",
           "free": true,
           "description": {
-            "uz": "Daraxtlar va qamrovchi daraxtlar haqidagi ma'ruzalar.",
-            "en": "The lectures on trees and spanning trees."
+            "uz": "Kursning \"Graph Theory\" bobidagi daraxtlar va qamrovchi daraxtlar bo'limlari.",
+            "en": "The trees and spanning trees sections of the course's \"Graph Theory\" chapter."
           }
         },
         {
@@ -64,11 +168,43 @@
           "url": "https://algs4.cs.princeton.edu/43mst",
           "free": true,
           "description": {
-            "uz": "Qamrovchi daraxtlarning amaliy, algoritmik tomoni.",
-            "en": "The practical, algorithmic side of spanning trees."
+            "uz": "Qamrovchi daraxtlarning amaliy, algoritmik tomoni — Kruskal va Prim kodi bilan.",
+            "en": "The practical, algorithmic side of spanning trees, with the Kruskal and Prim code."
+          }
+        },
+        {
+          "title": "Discrete Mathematics: An Open Introduction",
+          "type": "book",
+          "url": "https://discrete.openmathbooks.org/",
+          "free": true,
+          "description": {
+            "uz": "Daraxtlar bo'limi: ta'riflar, isbotlar va javobli mashqlar.",
+            "en": "The trees section: the definitions, the proofs, and answered exercises."
           }
         }
       ],
+      "practice": [
+        {
+          "uz": "n tugunli daraxtda n-1 ta qirra borligini induksiya bilan isbotlang",
+          "en": "Prove by induction that a tree with n vertices has n-1 edges"
+        },
+        {
+          "uz": "Berilgan graf daraxtmi yoki yo'qligini tekshiradigan dastur yozing — bog'langan va siklsiz",
+          "en": "Write a program that checks whether a graph is a tree — connected and acyclic"
+        },
+        {
+          "uz": "Kruskal algoritmini 5-oyda yozgan Union Find ingiz ustida qurib chiqing",
+          "en": "Build Kruskal's algorithm on top of the union-find you wrote in month 5"
+        },
+        {
+          "uz": "Prim algoritmini ustuvor navbat bilan yozing va ikkala MST natijasining og'irligini solishtiring",
+          "en": "Write Prim's algorithm with a priority queue and compare the total weight of both MST results"
+        }
+      ],
+      "done": {
+        "uz": "Isbotingiz to'liq yozilgan, daraxt tekshiruvchingiz siklli grafni rad etadi, va Kruskal bilan Prim bir xil grafda bir xil umumiy og'irlik beradi.",
+        "en": "The proof is written out in full, your tree checker rejects a cyclic graph, and Kruskal and Prim produce the same total weight on the same graph."
+      },
       "hasCheckpoint": true
     },
     {
@@ -76,7 +212,18 @@
       "order": 3,
       "monthId": "month-08",
       "title": { "uz": "Ehtimollik asoslari", "en": "Probability Basics" },
-      "topics": [{ "uz": "Ehtimollik asoslari", "en": "Probability basics" }],
+      "goal": {
+        "uz": "Sodda tasodifiy tajribaning ehtimolini hisoblay olasiz va shartli ehtimolni simulyatsiya yozib tekshira olasiz.",
+        "en": "You can compute the probability of a simple random experiment and check a conditional probability by writing a simulation."
+      },
+      "topics": [
+        { "uz": "Elementar hodisalar fazosi (sample space) va hodisa", "en": "The sample space and an event" },
+        { "uz": "Ehtimollik aksiomalari va teng ehtimolli natijalar", "en": "The axioms of probability and equally likely outcomes" },
+        { "uz": "Shartli ehtimollik va bog'liqsizlik (independence)", "en": "Conditional probability and independence" },
+        { "uz": "Bayes formulasi va uning intuitsiyaga zid natijalari", "en": "Bayes' rule and its counterintuitive results" },
+        { "uz": "Tug'ilgan kun paradoksi va hash to'qnashuvlari", "en": "The birthday paradox and hash collisions" },
+        { "uz": "Simulyatsiya orqali ehtimolni tekshirish", "en": "Checking a probability by simulation" }
+      ],
       "resources": [
         {
           "title": "MIT Mathematics for Computer Science",
@@ -84,11 +231,53 @@
           "url": "https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2010/resources/mit6_042jf10_chap14/",
           "free": true,
           "description": {
-            "uz": "Ehtimollik asoslari bo'yicha ma'ruzalar.",
-            "en": "The lectures covering the basics of probability."
+            "uz": "Kursning \"Events and Probability Spaces\" va \"Conditional Probability\" boblari, mashq to'plamlari bilan.",
+            "en": "The course's \"Events and Probability Spaces\" and \"Conditional Probability\" chapters, with their problem sets."
+          }
+        },
+        {
+          "title": "Discrete Mathematics: An Open Introduction",
+          "type": "book",
+          "url": "https://discrete.openmathbooks.org/",
+          "free": true,
+          "description": {
+            "uz": "Sanash bo'limi ehtimollikni hisoblash uchun zarur bo'lgan poydevorni beradi.",
+            "en": "The counting chapter supplies the groundwork that probability calculations rest on."
+          }
+        },
+        {
+          "title": "Python Documentation — random",
+          "type": "documentation",
+          "url": "https://docs.python.org/3/library/random.html",
+          "free": true,
+          "description": {
+            "uz": "Tasodifiy sonlar moduli — ehtimollik natijalarini simulyatsiya bilan tekshirish uchun.",
+            "en": "The random number module — for checking probability results by simulation."
           }
         }
       ],
+      "practice": [
+        {
+          "uz": "Ikki zar tashlashda yig'indi 7 bo'lish ehtimolini hisoblang, so'ng 100 000 tashlash simulyatsiyasi bilan tekshiring",
+          "en": "Compute the probability that two dice sum to 7, then check it with a simulation of 100,000 throws"
+        },
+        {
+          "uz": "Monti Xoll masalasini hisoblab yeching va simulyatsiya bilan tasdiqlang",
+          "en": "Solve the Monty Hall problem by calculation and confirm it with a simulation"
+        },
+        {
+          "uz": "23 kishilik guruhda bir xil tug'ilgan kun ehtimolini hisoblang va simulyatsiya bilan solishtiring",
+          "en": "Compute the probability of a shared birthday in a group of 23 and compare against a simulation"
+        },
+        {
+          "uz": "Kam uchraydigan kasallik testi misolida Bayes formulasini qo'llang va natija nega ajablantirishini tushuntiring",
+          "en": "Apply Bayes' rule to a test for a rare disease and explain why the result is surprising"
+        }
+      ],
+      "done": {
+        "uz": "Uchala simulyatsiyangiz hisoblab chiqilgan ehtimollarga yaqin natija beradi, va Bayes misolidagi javobingiz nega intuitsiyaga zid ekani yozma tushuntirilgan.",
+        "en": "All three simulations land close to the probabilities you calculated, and your Bayes example comes with a written explanation of why the answer feels wrong."
+      },
       "hasCheckpoint": true
     },
     {
@@ -99,9 +288,17 @@
         "uz": "Diskret ehtimollik + takrorlash",
         "en": "Discrete Probability + Review"
       },
+      "goal": {
+        "uz": "Tasodifiy algoritmning kutilayotgan ishlash vaqtini hisoblay olasiz va o'tgan ikki oyda o'rgangan diskret matematikani algoritmlarga bog'lay olasiz.",
+        "en": "You can compute the expected running time of a randomised algorithm and connect the discrete mathematics of the last two months back to algorithms."
+      },
       "topics": [
-        { "uz": "Diskret ehtimollik", "en": "Discrete probability" },
-        { "uz": "Takrorlash", "en": "Review" }
+        { "uz": "Tasodifiy miqdorlar (random variables)", "en": "Random variables" },
+        { "uz": "Kutilayotgan qiymat va uning chiziqliligi", "en": "Expected value and its linearity" },
+        { "uz": "Dispersiya va tarqoqlik", "en": "Variance and spread" },
+        { "uz": "Tasodifiy algoritmlar: tasodifiy pivotli quick sort", "en": "Randomised algorithms: quick sort with a random pivot" },
+        { "uz": "Hash jadval to'qnashuvlarining kutilayotgan soni", "en": "The expected number of collisions in a hash table" },
+        { "uz": "Ikki oylik diskret matematikani algoritmlarga bog'lash", "en": "Tying two months of discrete mathematics back to algorithms" }
       ],
       "resources": [
         {
@@ -110,9 +307,47 @@
           "url": "https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2010/resources/mit6_042jf10_chap15/",
           "free": true,
           "description": {
-            "uz": "Diskret ehtimollik ma'ruzalari va yakuniy takrorlash.",
-            "en": "The discrete probability lectures and a final review."
+            "uz": "Kursning \"Random Variables\" va \"Expectation\" boblari, mashq to'plamlari bilan.",
+            "en": "The course's \"Random Variables\" and \"Expectation\" chapters, with their problem sets."
           }
+        },
+        {
+          "title": "Introduction to Algorithms — CLRS",
+          "type": "book",
+          "url": "https://mitpress.mit.edu/9780262046305/introduction-to-algorithms/",
+          "free": false,
+          "description": {
+            "uz": "Tasodifiy pivotli quick sort tahlili va hashlashning kutilayotgan narxi haqidagi boblar.",
+            "en": "The chapters analysing randomised quick sort and the expected cost of hashing."
+          }
+        },
+        {
+          "title": "Project Euler",
+          "type": "tool",
+          "url": "https://projecteuler.net/",
+          "free": true,
+          "description": {
+            "uz": "Ehtimollik va sanashga oid masalalar — oyni yakunlash uchun amaliy sinov.",
+            "en": "Probability and counting problems — a practical way to close out the month."
+          }
+        }
+      ],
+      "practice": [
+        {
+          "uz": "Zar tashlashda kutilayotgan qiymatni hisoblang, so'ng chiziqlilik xossasini ikki zar misolida tekshiring",
+          "en": "Compute the expected value of a dice throw, then check linearity of expectation with two dice"
+        },
+        {
+          "uz": "Tasodifiy pivotli quick sort yozing va 100 ta ishga tushirishda o'rtacha taqqoslashlar sonini o'lchang",
+          "en": "Write quick sort with a random pivot and measure the average number of comparisons over 100 runs"
+        },
+        {
+          "uz": "Hash jadvalingizga n ta kalit qo'yganda kutilayotgan to'qnashuvlar sonini hisoblab, o'lchov bilan solishtiring",
+          "en": "Compute the expected number of collisions when inserting n keys into your hash table and compare with a measurement"
+        },
+        {
+          "uz": "7 va 8-oy mavzularini bitta varaqqa jamlab, har biriga qaysi algoritmda ishlatilishini yozib chiqing",
+          "en": "Summarise the topics of months 7 and 8 on one sheet, noting for each where it turns up in an algorithm"
         }
       ],
       "project": {
@@ -148,6 +383,10 @@
             }
           }
         ]
+      },
+      "done": {
+        "uz": "Graflar laboratoriyasi brauzerda ishlaydi va to'rtala talabni bajaradi, tasodifiy pivotli quick sort o'lchovi nazariy O(n log n) ga mos tushadi, va ikki oylik xulosa varag'i to'ldirilgan.",
+        "en": "The graph playground runs in the browser and meets all four requirements, the measured behaviour of randomised quick sort matches the theoretical O(n log n), and the two-month summary sheet is filled in."
       },
       "hasCheckpoint": true
     }

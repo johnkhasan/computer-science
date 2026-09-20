@@ -9,16 +9,57 @@
     "uz": "Bog'langan ro'yxat, stack, navbat, hash jadval va daraxtlarni noldan yozib o'rganish.",
     "en": "Learn linked lists, stacks, queues, hash tables, and trees by building each one from scratch."
   },
+  "checkpointItems": [
+    {
+      "uz": "Nega massivda indeks bo'yicha o'qish tez, o'rtaga qo'shish esa sekin, bog'langan ro'yxatda esa aksincha",
+      "en": "Why reading by index is fast in an array but inserting in the middle is slow, and why a linked list is the other way round"
+    },
+    {
+      "uz": "Bog'langan ro'yxatning har bir tuguni uchun qancha qo'shimcha xotira ketishini va bu qachon muhim bo'lishini",
+      "en": "How much extra memory each linked-list node costs, and when that starts to matter"
+    },
+    {
+      "uz": "Stack va navbat qanday masalalarda tabiiy tanlov bo'lishini va nega aynan shunday",
+      "en": "Which problems make a stack or a queue the natural choice, and exactly why"
+    },
+    {
+      "uz": "Hash jadval o'rtacha O(1) berishini, lekin eng yomon holatda O(n) ga tushishini va bu qachon sodir bo'lishini",
+      "en": "That a hash table is O(1) on average but degrades to O(n) in the worst case, and when that happens"
+    },
+    {
+      "uz": "Zanjirlash (chaining) bilan ochiq adreslash orasidagi farq va load factor nima uchun kuzatiladi",
+      "en": "The difference between chaining and open addressing, and why the load factor is watched"
+    },
+    {
+      "uz": "Nega BST da qidiruv O(log n) emas, balki daraxt balandligiga bog'liq va tartiblangan ma'lumot kiritilsa nima bo'ladi",
+      "en": "Why BST search costs the height of the tree rather than O(log n), and what happens when sorted data is inserted"
+    },
+    {
+      "uz": "Inorder aylanish nega BST da tartiblangan ketma-ketlik berishini",
+      "en": "Why an inorder traversal of a BST yields a sorted sequence"
+    },
+    {
+      "uz": "Berilgan masalaga qaysi tuzilmani tanlashni va tanlovni amal narxlari bilan asoslashni",
+      "en": "How to pick a structure for a given problem and justify the choice with the cost of each operation"
+    }
+  ],
   "weeks": [
     {
       "id": "week-09",
       "order": 1,
       "monthId": "month-03",
       "title": { "uz": "Bog'langan ro'yxatlar", "en": "Linked Lists" },
+      "goal": {
+        "uz": "Massiv va bog'langan ro'yxat orasidan qaysi birini tanlashni, va nega, har bir amalning narxiga tayanib asoslab bera olasiz.",
+        "en": "You can justify choosing between an array and a linked list by pointing at the cost of each operation."
+      },
       "topics": [
-        { "uz": "Bog'langan ro'yxatlar", "en": "Linked Lists" },
-        { "uz": "Bir tomonlama bog'langan ro'yxat", "en": "Singly linked list" },
-        { "uz": "Ikki tomonlama bog'langan ro'yxat", "en": "Doubly linked list" }
+        { "uz": "Bir tomonlama ro'yxat: tugun, `head` va `next`", "en": "Singly linked list: the node, `head`, and `next`" },
+        { "uz": "Boshiga, oxiriga va o'rtaga qo'shish", "en": "Inserting at the head, at the tail, and in the middle" },
+        { "uz": "O'chirish va oldingi tugunni saqlash muammosi", "en": "Deletion and the problem of keeping the previous node" },
+        { "uz": "Ikki tomonlama ro'yxat va `prev` ning narxi", "en": "The doubly linked list and the cost of `prev`" },
+        { "uz": "Halqa (cycle) ni ikki pointer bilan aniqlash", "en": "Detecting a cycle with two pointers" },
+        { "uz": "Massiv va ro'yxat: xotira joylashuvi va cache ta'siri", "en": "Array versus list: memory layout and the effect on cache" }
       ],
       "resources": [
         {
@@ -46,8 +87,24 @@
         {
           "uz": "Bir va ikki tomonlama ro'yxatni qo'shish, o'chirish va qidirish bilan yozing",
           "en": "Implement singly and doubly linked lists with insert, delete, and search"
+        },
+        {
+          "uz": "Ro'yxatni joyida teskari aylantiring — rekursiv va iterativ, ikki xil usulda",
+          "en": "Reverse a list in place, once iteratively and once recursively"
+        },
+        {
+          "uz": "Ikkita tartiblangan ro'yxatni yangi tugun yaratmasdan bittaga birlashtiring",
+          "en": "Merge two sorted lists into one without allocating any new node"
+        },
+        {
+          "uz": "Sekin va tez pointer bilan ro'yxatning o'rta tugunini bir yurishda toping",
+          "en": "Find the middle node of a list in a single pass with a slow and a fast pointer"
         }
       ],
+      "done": {
+        "uz": "To'rtala funksiya ham bo'sh ro'yxat va bitta elementli ro'yxatda xatosiz ishlaydi, hammasi bir necha sinov bilan tekshirilgan va Valgrind sizish ko'rsatmaydi.",
+        "en": "All four functions handle an empty list and a one-element list correctly, each is covered by a few tests, and Valgrind reports no leaks."
+      },
       "hasCheckpoint": true
     },
     {
@@ -55,10 +112,17 @@
       "order": 2,
       "monthId": "month-03",
       "title": { "uz": "Stack, navbat va deque", "en": "Stack, Queue, Deque" },
+      "goal": {
+        "uz": "Masalani ko'rib, unga LIFO kerakmi yoki FIFO kerakligini aniqlay olasiz va tanlagan tuzilmangizni massiv ustida ham, ro'yxat ustida ham qura olasiz.",
+        "en": "You can look at a problem and tell whether it needs LIFO or FIFO, and build the structure you chose on top of either an array or a list."
+      },
       "topics": [
-        { "uz": "Stack", "en": "Stack" },
-        { "uz": "Navbat (Queue)", "en": "Queue" },
-        { "uz": "Deque", "en": "Deque" }
+        { "uz": "Stack: LIFO, `push` va `pop`", "en": "The stack: LIFO, `push` and `pop`" },
+        { "uz": "Navbat: FIFO, `enqueue` va `dequeue`", "en": "The queue: FIFO, `enqueue` and `dequeue`" },
+        { "uz": "Halqasimon bufer (circular buffer) bilan navbat", "en": "A queue built on a circular buffer" },
+        { "uz": "Deque va uning ikki tomonlama amallari", "en": "The deque and its two-ended operations" },
+        { "uz": "Chaqiruvlar stacki (call stack) va rekursiyaning aloqasi", "en": "How the call stack relates to recursion" },
+        { "uz": "To'lib ketish va bo'shlik holatlarini tekshirish", "en": "Checking for the full and the empty case" }
       ],
       "resources": [
         {
@@ -70,6 +134,26 @@
             "uz": "Stack va navbat (bags, queues, stacks) bo'limi.",
             "en": "The bags, queues, and stacks section."
           }
+        },
+        {
+          "title": "VisuAlgo",
+          "type": "tool",
+          "url": "https://visualgo.net/en",
+          "free": true,
+          "description": {
+            "uz": "Stack, navbat va bog'langan ro'yxat amallarini animatsiyada ko'rsatadi — halqasimon buferni tushunishga yordam beradi.",
+            "en": "Animates stack, queue, and linked list operations — helpful for seeing how a circular buffer wraps around."
+          }
+        },
+        {
+          "title": "NeetCode — Stack",
+          "type": "course",
+          "url": "https://neetcode.io/",
+          "free": true,
+          "description": {
+            "uz": "Stack va navbatga oid klassik intervyu masalalari, yechim tushuntirishlari bilan.",
+            "en": "The classic stack and queue interview problems with worked explanations."
+          }
         }
       ],
       "practice": [
@@ -78,10 +162,22 @@
           "en": "Implement a stack and a queue both with an array and with a linked list"
         },
         {
-          "uz": "Stack yordamida qavslar balansini tekshiring",
-          "en": "Check bracket balance using a stack"
+          "uz": "Stack yordamida qavslar balansini tekshiring — `()`, `[]` va `{}` aralashgan holda",
+          "en": "Check bracket balance with a stack, mixing `()`, `[]`, and `{}`"
+        },
+        {
+          "uz": "Halqasimon bufer asosidagi navbat yozing va to'lib ketganda nima qilishini hal qiling",
+          "en": "Write a queue on a circular buffer and decide what it does when full"
+        },
+        {
+          "uz": "Ikkita stack yordamida navbat yasang va har bir amal o'rtacha necha qadam olishini hisoblang",
+          "en": "Build a queue out of two stacks and work out the average number of steps per operation"
         }
       ],
+      "done": {
+        "uz": "Qavs tekshiruvchingiz noto'g'ri tartibdagi qavslarni ham aniqlaydi, halqasimon bufer navbatingiz to'lganda va bo'shaganda to'g'ri ishlaydi, va ikki stackli navbat amortizatsiyalangan narxi yozib qo'yilgan.",
+        "en": "Your bracket checker also catches wrongly ordered brackets, your circular-buffer queue behaves correctly when full and when empty, and the amortised cost of the two-stack queue is written down."
+      },
       "hasCheckpoint": true
     },
     {
@@ -89,10 +185,17 @@
       "order": 3,
       "monthId": "month-03",
       "title": { "uz": "Hash jadvallar", "en": "Hash Tables" },
+      "goal": {
+        "uz": "O'z hash jadvalingizni yozib, kalitlar bir chelakka to'planib qolganda qidiruv nega sekinlashishini o'lchov bilan ko'rsata olasiz.",
+        "en": "You can write your own hash table and show, with a measurement, why lookups slow down when keys pile into one bucket."
+      },
       "topics": [
-        { "uz": "Hash jadvallar", "en": "Hash tables" },
-        { "uz": "Hash funksiyalari", "en": "Hash functions" },
-        { "uz": "To'qnashuvlarni hal qilish", "en": "Collision handling" }
+        { "uz": "Hash funksiyasi: kalitdan indeksgacha", "en": "The hash function: from key to index" },
+        { "uz": "Yaxshi hash funksiyaning belgilari va yomonining oqibati", "en": "What makes a hash function good, and what a bad one costs" },
+        { "uz": "Zanjirlash (separate chaining)", "en": "Separate chaining" },
+        { "uz": "Ochiq adreslash va chiziqli tekshirish (linear probing)", "en": "Open addressing and linear probing" },
+        { "uz": "Load factor va jadvalni kengaytirish (rehashing)", "en": "The load factor and growing the table (rehashing)" },
+        { "uz": "Satrlarni hashlash va to'qnashuvlar sonini o'lchash", "en": "Hashing strings and measuring the number of collisions" }
       ],
       "resources": [
         {
@@ -118,14 +221,26 @@
       ],
       "practice": [
         {
-          "uz": "Zanjirli (chaining) hash jadval yozing",
-          "en": "Implement a hash table with separate chaining"
+          "uz": "Zanjirli (chaining) hash jadval yozing va load factor 0.75 dan oshganda kengaytiring",
+          "en": "Implement a hash table with separate chaining that grows when the load factor passes 0.75"
         },
         {
-          "uz": "Ochiq adreslash bilan taqqoslab ko'ring",
-          "en": "Compare it against open addressing"
+          "uz": "Xuddi shu jadvalni ochiq adreslash bilan yozing va ikkalasini bir xil kalitlarda taqqoslang",
+          "en": "Write the same table with open addressing and compare both on the same set of keys"
+        },
+        {
+          "uz": "CS50 Problem Set 5 — Speller masalasini hash jadval bilan yeching",
+          "en": "CS50 Problem Set 5 — solve the Speller problem with a hash table"
+        },
+        {
+          "uz": "Ikkita hash funksiyasini — birini ataylab yomon qilib — 10 000 so'zda sinab, chelaklardagi taqsimotni sanang",
+          "en": "Try two hash functions, one deliberately poor, on 10,000 words and count how the keys spread across the buckets"
         }
       ],
+      "done": {
+        "uz": "Speller lug'atni yuklab, so'zlarni to'g'ri tekshiradi va Valgrind sizish ko'rsatmaydi; ikki hash funksiyasining chelak taqsimoti sonlar bilan yozib qo'yilgan.",
+        "en": "Speller loads the dictionary, checks words correctly, and leaks nothing under Valgrind; the bucket distributions of the two hash functions are written down with the actual numbers."
+      },
       "hasCheckpoint": true
     },
     {
@@ -133,10 +248,17 @@
       "order": 4,
       "monthId": "month-03",
       "title": { "uz": "Daraxtlar va BST", "en": "Trees and Binary Search Trees" },
+      "goal": {
+        "uz": "BST ga qo'shish, qidirish va o'chirishni yoza olasiz va tartiblangan ma'lumot kiritilganda daraxt nega ro'yxatga aylanib qolishini ko'rsata olasiz.",
+        "en": "You can implement insert, search, and delete on a BST, and show why feeding it sorted data collapses the tree into a list."
+      },
       "topics": [
-        { "uz": "Daraxtlar", "en": "Trees" },
-        { "uz": "Binar qidiruv daraxtlari", "en": "Binary Search Trees" },
-        { "uz": "Aylanib chiqish (traversal)", "en": "Traversals" }
+        { "uz": "Daraxt atamalari: ildiz, barg, balandlik, chuqurlik", "en": "Tree vocabulary: root, leaf, height, depth" },
+        { "uz": "BST sharti va u nega qidiruvni tezlashtiradi", "en": "The BST property and why it makes search fast" },
+        { "uz": "Qo'shish va qidirish, rekursiv va iterativ", "en": "Insert and search, both recursively and iteratively" },
+        { "uz": "O'chirishning uch holati, jumladan ikki farzandli tugun", "en": "The three deletion cases, including a node with two children" },
+        { "uz": "Inorder, preorder, postorder va darajali (level order) aylanish", "en": "Inorder, preorder, postorder, and level-order traversal" },
+        { "uz": "Muvozanatsizlik: eng yomon holatda O(n) ga tushish", "en": "Imbalance: degrading to O(n) in the worst case" }
       ],
       "resources": [
         {
@@ -150,24 +272,42 @@
           }
         },
         {
-          "title": "MIT OpenCourseWare",
+          "title": "MIT 6.006 Introduction to Algorithms",
           "type": "course",
-          "url": "https://ocw.mit.edu/",
+          "url": "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/",
           "free": true,
           "description": {
-            "uz": "Daraxt tuzilmalari bo'yicha qo'shimcha ma'ruzalar.",
-            "en": "Additional lectures on tree structures."
+            "uz": "Binar daraxtlar va ularning balandligiga bag'ishlangan ma'ruzalar, konspekt va mashqlari bilan.",
+            "en": "The lectures on binary trees and tree height, with notes and problem sets."
+          }
+        },
+        {
+          "title": "VisuAlgo",
+          "type": "tool",
+          "url": "https://visualgo.net/en",
+          "free": true,
+          "description": {
+            "uz": "BST ga qo'shish va o'chirishni animatsiyada ko'rsatadi — o'chirishning uchinchi holatini tushunish uchun qulay.",
+            "en": "Animates BST insertion and deletion — useful for grasping the third deletion case."
           }
         }
       ],
       "practice": [
         {
-          "uz": "BST ga qo'shish, qidirish va o'chirishni yozing",
-          "en": "Implement insert, search, and delete on a BST"
+          "uz": "BST ga qo'shish, qidirish va uchala holatni qamrab oladigan o'chirishni yozing",
+          "en": "Implement insert, search, and a delete that covers all three cases on a BST"
         },
         {
-          "uz": "Inorder, preorder va postorder aylanishlarni yozing",
-          "en": "Write inorder, preorder, and postorder traversals"
+          "uz": "Inorder, preorder, postorder va navbat yordamida darajali aylanishni yozing",
+          "en": "Write inorder, preorder, postorder, and a level-order traversal using a queue"
+        },
+        {
+          "uz": "Daraxt balandligini va uning BST ekanini tekshiradigan funksiyalarni yozing",
+          "en": "Write functions that compute the height of a tree and verify that it really is a BST"
+        },
+        {
+          "uz": "1 dan 1000 gacha sonlarni avval tartibda, so'ng tasodifiy tartibda kiritib, hosil bo'lgan balandliklarni taqqoslang",
+          "en": "Insert 1 to 1000 first in order and then in random order, and compare the resulting heights"
         }
       ],
       "project": {
@@ -181,6 +321,10 @@
           { "label": { "uz": "HashMap", "en": "HashMap" } },
           { "label": { "uz": "BST", "en": "BST" } }
         ]
+      },
+      "done": {
+        "uz": "Inorder aylanish tartiblangan ketma-ketlik berishini sinov bilan tasdiqladingiz, tartibli va tasodifiy kiritishdagi balandliklar yozib qo'yilgan, va kutubxonadagi beshala tuzilma umumiy sinov dasturida Valgrind ostida sizishsiz ishlaydi.",
+        "en": "A test confirms your inorder traversal comes out sorted, the heights from ordered and random insertion are written down, and all five structures in the library run leak-free under Valgrind in one combined test program."
       },
       "hasCheckpoint": true
     }

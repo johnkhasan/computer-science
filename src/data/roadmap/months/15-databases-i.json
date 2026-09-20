@@ -9,6 +9,48 @@
     "uz": "Relyatsion modelni, SQL ni va tranzaksiyalarni ishonchli qiladigan qoidalarni tushunish.",
     "en": "Understand the relational model, SQL, and the rules that make transactions reliable."
   },
+  "checkpointItems": [
+    {
+      "uz": "Relyatsion model nima va jadval nega shunchaki elektron jadval (spreadsheet) emas",
+      "en": "What the relational model is, and why a table is not just a spreadsheet"
+    },
+    {
+      "uz": "Birlamchi kalit va tashqi kalit qanday farq qiladi va tashqi kalit nimani kafolatlaydi",
+      "en": "How a primary key differs from a foreign key, and what a foreign key guarantees"
+    },
+    {
+      "uz": "`INNER JOIN` va `LEFT JOIN` natijalari qayerda ajralib ketadi",
+      "en": "Where the results of an `INNER JOIN` and a `LEFT JOIN` part ways"
+    },
+    {
+      "uz": "`WHERE` va `HAVING` nega so'rovning har xil bosqichlarida ishlaydi",
+      "en": "Why `WHERE` and `HAVING` act at different stages of a query"
+    },
+    {
+      "uz": "`NULL` nega solishtirishlarni buzadi va `IS NULL` nega kerak bo'ladi",
+      "en": "Why `NULL` breaks comparisons, and why `IS NULL` is needed"
+    },
+    {
+      "uz": "Normalizatsiya nimadan xalos qiladi va denormalizatsiya qachon oqlanadi",
+      "en": "What normalization rids you of, and when denormalization is justified"
+    },
+    {
+      "uz": "Tranzaksiya nima va ACID ning har bir harfi qanday va'da beradi",
+      "en": "What a transaction is, and what each letter of ACID promises"
+    },
+    {
+      "uz": "Iflos o'qish, takrorlanmas o'qish va fantom o'qish orasidagi farq",
+      "en": "The difference between a dirty read, a non-repeatable read and a phantom read"
+    },
+    {
+      "uz": "Nega eng qat'iy izolyatsiya darajasi har doim ham tanlanmaydi",
+      "en": "Why the strictest isolation level is not always the one to choose"
+    },
+    {
+      "uz": "Ikki tranzaksiya deadlock ga tushganda ma'lumotlar bazasi nima qiladi",
+      "en": "What the database does when two transactions deadlock"
+    }
+  ],
   "book": {
     "title": "Database System Concepts",
     "type": "book",
@@ -25,11 +67,18 @@
       "order": 1,
       "monthId": "month-15",
       "title": { "uz": "Relyatsion model", "en": "The Relational Model" },
+      "goal": {
+        "uz": "Kichik ilova uchun ER diagrammadan boshlab, kalitlari va cheklovlari bilan ishlaydigan sxemani PostgreSQL da yarata olasiz.",
+        "en": "You can go from an ER diagram for a small app to a working schema in PostgreSQL, keys and constraints included."
+      },
       "topics": [
-        { "uz": "Relyatsion model", "en": "Relational model" },
-        { "uz": "Jadvallar", "en": "Tables" },
-        { "uz": "Kalitlar", "en": "Keys" },
-        { "uz": "Bog'lanishlar", "en": "Relationships" }
+        { "uz": "Relyatsion model va munosabat (relation) tushunchasi", "en": "The relational model and the idea of a relation" },
+        { "uz": "Jadval, ustun va ma'lumot tiplari", "en": "Tables, columns and data types" },
+        { "uz": "Birlamchi kalit va nomzod kalit", "en": "Primary keys and candidate keys" },
+        { "uz": "Tashqi kalit va referensial butunlik", "en": "Foreign keys and referential integrity" },
+        { "uz": "Bog'lanish turlari: bir-ko'pga va ko'p-ko'pga", "en": "Kinds of relationship: one-to-many and many-to-many" },
+        { "uz": "ER diagrammadan jadvalga o'tish", "en": "Going from an ER diagram to tables" },
+        { "uz": "`NULL` nimani anglatadi va qachon ruxsat beriladi", "en": "What `NULL` means and when to allow it" }
       ],
       "resources": [
         {
@@ -43,26 +92,48 @@
           }
         },
         {
-          "title": "PostgreSQL documentation",
+          "title": "PostgreSQL — Data Definition",
           "type": "documentation",
-          "url": "https://www.postgresql.org/docs/",
+          "url": "https://www.postgresql.org/docs/current/ddl.html",
           "free": true,
           "description": {
-            "uz": "Jadvallar, tiplar va kalitlarni amalda qanday e'lon qilish.",
-            "en": "How tables, types, and keys are actually declared."
+            "uz": "Jadvallar, tiplar, kalitlar va cheklovlarni amalda qanday e'lon qilish.",
+            "en": "How tables, types, keys and constraints are actually declared."
+          }
+        },
+        {
+          "title": "PostgreSQL Tutorial",
+          "type": "documentation",
+          "url": "https://www.postgresql.org/docs/current/tutorial.html",
+          "free": true,
+          "description": {
+            "uz": "Rasmiy hujjatlardagi qisqa amaliy kirish: baza yaratishdan birinchi so'rovgacha.",
+            "en": "The short hands-on introduction in the official docs, from creating a database to a first query."
           }
         }
       ],
       "practice": [
         {
-          "uz": "Kichik ilova uchun ER diagramma chizing va uni jadvallarga aylantiring",
-          "en": "Draw an ER diagram for a small app and turn it into tables"
+          "uz": "Kichik ilova uchun ER diagramma chizing va uni jadvallarga aylantiring.",
+          "en": "Draw an ER diagram for a small app and turn it into tables."
         },
         {
-          "uz": "Birlamchi va tashqi kalitlar bilan 4-5 jadval yarating",
-          "en": "Create 4-5 tables with primary and foreign keys"
+          "uz": "Birlamchi va tashqi kalitlar bilan 4-5 jadval yarating va ularga bir necha satr yuklang.",
+          "en": "Create four or five tables with primary and foreign keys and load a few rows into them."
+        },
+        {
+          "uz": "Ko'p-ko'pga bog'lanishni oraliq jadval orqali amalga oshiring va uning birlamchi kalitini tanlang.",
+          "en": "Implement a many-to-many relationship through a join table and choose its primary key."
+        },
+        {
+          "uz": "Tashqi kalitni buzadigan `INSERT` yozing va baza qanday xato qaytarishini yozib oling.",
+          "en": "Write an `INSERT` that violates a foreign key and record the error the database gives back."
         }
       ],
+      "done": {
+        "uz": "PostgreSQL da to'rt-besh jadvalli sxemangiz yaratildi, tashqi kalitlar ishlayapti va noto'g'ri `INSERT` baza tomonidan rad etilgani yozib olindi.",
+        "en": "Your four-or-five-table schema exists in PostgreSQL, the foreign keys hold, and you recorded the database rejecting a bad `INSERT`."
+      },
       "hasCheckpoint": true
     },
     {
@@ -70,12 +141,18 @@
       "order": 2,
       "monthId": "month-15",
       "title": { "uz": "SQL so'rovlari", "en": "SQL Queries" },
+      "goal": {
+        "uz": "Bir nechta jadvaldan ma'lumot yig'adigan, guruhlaydigan va filtrlaydigan so'rovlarni hujjatga qaramasdan yoza olasiz.",
+        "en": "You can write queries that pull from several tables, group and filter, without reaching for the documentation."
+      },
       "topics": [
-        { "uz": "SQL", "en": "SQL" },
-        { "uz": "SELECT", "en": "SELECT" },
-        { "uz": "JOIN", "en": "JOIN" },
-        { "uz": "GROUP BY", "en": "GROUP BY" },
-        { "uz": "Ichki so'rovlar (subqueries)", "en": "Subqueries" }
+        { "uz": "`SELECT` bosqichlarining mantiqiy tartibi", "en": "The logical order in which the parts of a `SELECT` are evaluated" },
+        { "uz": "JOIN turlari: inner, left, right, full", "en": "Join types: inner, left, right, full" },
+        { "uz": "`GROUP BY`, agregatlar va `HAVING`", "en": "`GROUP BY`, aggregates and `HAVING`" },
+        { "uz": "Ichki so'rovlar va `EXISTS`", "en": "Subqueries and `EXISTS`" },
+        { "uz": "`ORDER BY`, `LIMIT` va sahifalash", "en": "`ORDER BY`, `LIMIT` and pagination" },
+        { "uz": "`NULL` bilan ishlash va uch qiymatli mantiq", "en": "Working with `NULL` and three-valued logic" },
+        { "uz": "Oyna funksiyalari (window functions) bilan tanishuv", "en": "A first look at window functions" }
       ],
       "resources": [
         {
@@ -89,26 +166,58 @@
           }
         },
         {
-          "title": "PostgreSQL documentation",
+          "title": "PostgreSQL — Queries",
           "type": "documentation",
-          "url": "https://www.postgresql.org/docs/",
+          "url": "https://www.postgresql.org/docs/current/queries.html",
           "free": true,
           "description": {
-            "uz": "So'rovlar bo'limi va SQL buyruqlari bo'yicha ma'lumotnoma.",
-            "en": "The queries section and the SQL command reference."
+            "uz": "So'rovlar bo'limi: JOIN, guruhlash va ichki so'rovlar sintaksisi.",
+            "en": "The queries chapter: the syntax of joins, grouping and subqueries."
+          }
+        },
+        {
+          "title": "SQLBolt",
+          "type": "course",
+          "url": "https://sqlbolt.com/",
+          "free": true,
+          "description": {
+            "uz": "Brauzerda bajariladigan qisqa SQL mashqlari — sintaksisni mustahkamlash uchun.",
+            "en": "Short SQL exercises you run in the browser, good for drilling the syntax."
+          }
+        },
+        {
+          "title": "PostgreSQL Exercises",
+          "type": "course",
+          "url": "https://pgexercises.com/",
+          "free": true,
+          "description": {
+            "uz": "Bitta real sxema ustida oson mashqlardan murakkab agregatlarga qadar masalalar to'plami.",
+            "en": "A set of problems over one realistic schema, from easy exercises up to hard aggregates."
           }
         }
       ],
       "practice": [
         {
-          "uz": "O'z bazangizda 20 ta so'rov yozing: filtrlash, JOIN, agregatlar",
-          "en": "Write 20 queries against your own database: filtering, joins, aggregates"
+          "uz": "O'z bazangizda 20 ta so'rov yozing: filtrlash, JOIN va agregatlar aralash bo'lsin.",
+          "en": "Write 20 queries against your own database, mixing filtering, joins and aggregates."
         },
         {
-          "uz": "Bitta murakkab so'rovni ichki so'rov va JOIN orqali ikki xil yechib ko'ring",
-          "en": "Solve one hard query two ways — with a subquery and with a join"
+          "uz": "Bitta murakkab so'rovni ichki so'rov va JOIN orqali ikki xil yeching va natijalar bir xilligini tekshiring.",
+          "en": "Solve one hard query two ways, with a subquery and with a join, and check the results match."
+        },
+        {
+          "uz": "`GROUP BY` va `HAVING` ishlatib, kamida uchta ustunli hisobot so'rovini yozing.",
+          "en": "Write a report query with at least three columns using `GROUP BY` and `HAVING`."
+        },
+        {
+          "uz": "Oyna funksiyasi yordamida har bir guruhdagi eng katta qiymatli satrni toping.",
+          "en": "Use a window function to find the top row in each group."
         }
       ],
+      "done": {
+        "uz": "Yigirmata so'rovingiz kutilgan natijani qaytaryapti va bitta masalani ikki xil yechib, natijalari mos kelganini tekshirdingiz.",
+        "en": "Your twenty queries return the expected results, and you solved one problem two different ways and confirmed the answers agree."
+      },
       "hasCheckpoint": true
     },
     {
@@ -116,10 +225,18 @@
       "order": 3,
       "monthId": "month-15",
       "title": { "uz": "Normalizatsiya va tranzaksiyalar", "en": "Normalization and Transactions" },
+      "goal": {
+        "uz": "Takrorlanuvchi ma'lumotli jadvalni 3NF gacha keltira olasiz va pul o'tkazmasini tranzaksiya ichida xavfsiz yoza olasiz.",
+        "en": "You can bring a table full of duplicated data up to 3NF, and write a money transfer safely inside a transaction."
+      },
       "topics": [
-        { "uz": "Normalizatsiya", "en": "Normalization" },
-        { "uz": "Cheklovlar (constraints)", "en": "Constraints" },
-        { "uz": "Tranzaksiyalar", "en": "Transactions" }
+        { "uz": "Funksional bog'liqlik (functional dependency)", "en": "Functional dependencies" },
+        { "uz": "1NF, 2NF va 3NF", "en": "1NF, 2NF and 3NF" },
+        { "uz": "Anomaliyalar: qo'shish, o'chirish va yangilash", "en": "Anomalies: insertion, deletion and update" },
+        { "uz": "Denormalizatsiya va uning narxi", "en": "Denormalization and what it costs" },
+        { "uz": "Cheklovlar: `CHECK`, `UNIQUE`, `NOT NULL`", "en": "Constraints: `CHECK`, `UNIQUE`, `NOT NULL`" },
+        { "uz": "`BEGIN`, `COMMIT` va `ROLLBACK`", "en": "`BEGIN`, `COMMIT` and `ROLLBACK`" },
+        { "uz": "Tranzaksiya chegarasini qayerdan belgilash", "en": "Where to draw the boundary of a transaction" }
       ],
       "resources": [
         {
@@ -133,26 +250,48 @@
           }
         },
         {
-          "title": "PostgreSQL documentation",
+          "title": "PostgreSQL — Constraints",
           "type": "documentation",
-          "url": "https://www.postgresql.org/docs/",
+          "url": "https://www.postgresql.org/docs/current/ddl-constraints.html",
           "free": true,
           "description": {
-            "uz": "CHECK, UNIQUE, NOT NULL cheklovlari va BEGIN/COMMIT sintaksisi.",
-            "en": "CHECK, UNIQUE, and NOT NULL constraints plus BEGIN/COMMIT syntax."
+            "uz": "CHECK, UNIQUE va NOT NULL cheklovlarini e'lon qilish va ularning xatti-harakati.",
+            "en": "Declaring CHECK, UNIQUE and NOT NULL constraints, and how each behaves."
+          }
+        },
+        {
+          "title": "PostgreSQL — Transactions",
+          "type": "documentation",
+          "url": "https://www.postgresql.org/docs/current/tutorial-transactions.html",
+          "free": true,
+          "description": {
+            "uz": "BEGIN, COMMIT va ROLLBACK ning amaliy misoli — aynan pul o'tkazmasi ustida.",
+            "en": "A worked example of BEGIN, COMMIT and ROLLBACK, built around a money transfer."
           }
         }
       ],
       "practice": [
         {
-          "uz": "Takrorlanuvchi ma'lumotli jadvalni 3NF gacha normallashtiring",
-          "en": "Normalize a table full of duplicated data up to 3NF"
+          "uz": "Takrorlanuvchi ma'lumotli jadvalni 3NF gacha normallashtiring va har bir bosqichda qaysi anomaliya yo'qolganini yozing.",
+          "en": "Normalize a table full of duplicated data up to 3NF, noting which anomaly disappears at each step."
         },
         {
-          "uz": "Pul o'tkazmasini bitta tranzaksiyada yozing va rollback ni sinang",
-          "en": "Write a money transfer inside one transaction and test the rollback"
+          "uz": "Pul o'tkazmasini bitta tranzaksiyada yozing va `ROLLBACK` dan keyin balanslar o'zgarmaganini tekshiring.",
+          "en": "Write a money transfer inside one transaction and check the balances are unchanged after a `ROLLBACK`."
+        },
+        {
+          "uz": "`CHECK` cheklovini ataylab buzing va xato xabari aynan nimani aytayotganini izohlang.",
+          "en": "Deliberately violate a `CHECK` constraint and explain exactly what the error message is telling you."
+        },
+        {
+          "uz": "Tranzaksiya o'rtasida seansni uzib, ma'lumot qaysi holatda qolganini tekshiring.",
+          "en": "Kill the session in the middle of a transaction and check which state the data was left in."
         }
       ],
+      "done": {
+        "uz": "Normallashtirilgan sxemangiz 3NF talablariga javob beradi va pul o'tkazmasi tranzaksiyangiz `ROLLBACK` dan keyin balanslarni o'zgarishsiz qoldiradi.",
+        "en": "Your normalized schema meets 3NF, and your transfer transaction leaves the balances untouched after a `ROLLBACK`."
+      },
       "hasCheckpoint": true
     },
     {
@@ -160,10 +299,18 @@
       "order": 4,
       "monthId": "month-15",
       "title": { "uz": "ACID, izolyatsiya va qulflar", "en": "ACID, Isolation, and Locks" },
+      "goal": {
+        "uz": "Ikki seansni parallel ishlatib, izolyatsiya darajasiga qarab qaysi anomaliya paydo bo'lishini amalda ko'rsata olasiz.",
+        "en": "You can run two sessions side by side and demonstrate which anomaly appears at which isolation level."
+      },
       "topics": [
-        { "uz": "ACID", "en": "ACID" },
-        { "uz": "Izolyatsiya darajalari", "en": "Isolation levels" },
-        { "uz": "Qulflar", "en": "Locks" }
+        { "uz": "ACID ning to'rt harfi va har biri nimani va'da qiladi", "en": "The four letters of ACID and what each one promises" },
+        { "uz": "Izolyatsiya darajalari: read committed, repeatable read, serializable", "en": "Isolation levels: read committed, repeatable read, serializable" },
+        { "uz": "Anomaliyalar: iflos o'qish, takrorlanmas o'qish, fantom", "en": "Anomalies: dirty read, non-repeatable read, phantom" },
+        { "uz": "MVCC va snapshot asosidagi o'qish", "en": "MVCC and snapshot-based reads" },
+        { "uz": "Aniq qulflash: satr va jadval qulflari", "en": "Explicit locking: row locks and table locks" },
+        { "uz": "Deadlock va bazaning unga javobi", "en": "Deadlock and how the database responds to it" },
+        { "uz": "Izolyatsiya va unumdorlik orasidagi murosa", "en": "The trade-off between isolation and throughput" }
       ],
       "resources": [
         {
@@ -177,26 +324,48 @@
           }
         },
         {
-          "title": "PostgreSQL documentation",
+          "title": "PostgreSQL — Transaction Isolation",
           "type": "documentation",
-          "url": "https://www.postgresql.org/docs/",
+          "url": "https://www.postgresql.org/docs/current/transaction-iso.html",
           "free": true,
           "description": {
-            "uz": "Tranzaksiya izolyatsiyasi va aniq qulflash bo'limlari.",
-            "en": "The transaction isolation and explicit locking sections."
+            "uz": "Har bir izolyatsiya darajasi qaysi anomaliyani to'sishi jadval bilan tushuntirilgan.",
+            "en": "Which anomaly each isolation level blocks, laid out in a table."
+          }
+        },
+        {
+          "title": "PostgreSQL — Explicit Locking",
+          "type": "documentation",
+          "url": "https://www.postgresql.org/docs/current/explicit-locking.html",
+          "free": true,
+          "description": {
+            "uz": "Satr va jadval qulflari turlari hamda deadlock qanday aniqlanishi.",
+            "en": "The kinds of row and table lock, and how deadlocks are detected."
           }
         }
       ],
       "practice": [
         {
-          "uz": "Ikki seansda bir vaqtda yozib, iflos va takrorlanmas o'qishlarni ko'ring",
-          "en": "Write from two sessions at once and reproduce dirty and non-repeatable reads"
+          "uz": "Ikki seansda bir vaqtda ishlab, takrorlanmas o'qish va fantom o'qishni amalda keltirib chiqaring.",
+          "en": "Work in two sessions at once and reproduce a non-repeatable read and a phantom read."
         },
         {
-          "uz": "Har bir izolyatsiya darajasi qaysi anomaliyani to'sishini jadvalga soling",
-          "en": "Tabulate which anomaly each isolation level prevents"
+          "uz": "Har bir izolyatsiya darajasi qaysi anomaliyani to'sishini o'z tajribangiz asosida jadvalga soling.",
+          "en": "Tabulate which anomaly each isolation level prevents, based on your own experiments."
+        },
+        {
+          "uz": "`SELECT ... FOR UPDATE` bilan satrni qulflang va ikkinchi seans kutib qolganini kuzating.",
+          "en": "Lock a row with `SELECT ... FOR UPDATE` and watch the second session block on it."
+        },
+        {
+          "uz": "Ikki seansni ikkita satrni teskari tartibda yangilashga majburlab, deadlock keltirib chiqaring va baza qaysi tranzaksiyani bekor qilganini yozing.",
+          "en": "Make two sessions update two rows in opposite orders to cause a deadlock, and note which transaction the database aborted."
         }
       ],
+      "done": {
+        "uz": "Ikki seansli tajribangiz kamida ikkita anomaliyani ko'rsatdi va izolyatsiya darajalari bo'yicha o'zingiz to'ldirgan jadval tayyor.",
+        "en": "Your two-session experiment produced at least two anomalies, and you have a table of isolation levels filled in from what you saw."
+      },
       "hasCheckpoint": true
     }
   ]

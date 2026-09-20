@@ -9,16 +9,67 @@
     "uz": "Xotira, CPU arxitekturasi va assembly bir-biriga qanday bog'lanib to'liq kompyuterni hosil qilishini tushunish.",
     "en": "Understand how memory, CPU architecture, and assembly fit together into a complete computer."
   },
+  "checkpointItems": [
+    {
+      "uz": "Fon Neyman arxitekturasida buyruq va ma'lumot nega bir xil xotirada yashaydi va bu nimani osonlashtiradi",
+      "en": "Why instructions and data live in the same memory in a von Neumann machine, and what that makes easy"
+    },
+    {
+      "uz": "Fetch-execute siklining har bir bosqichida qaysi registr o'zgaradi",
+      "en": "Which register changes at each stage of the fetch-execute cycle"
+    },
+    {
+      "uz": "Program counter nega alohida registr va sakrash (jump) uni qanday o'zgartiradi",
+      "en": "Why the program counter is a register of its own, and how a jump changes it"
+    },
+    {
+      "uz": "Xotira xaritasi (memory map) nima va nega ekranga chizish oddiy xotiraga yozishdek ko'rinadi",
+      "en": "What a memory map is, and why drawing on the screen looks just like writing to ordinary memory"
+    },
+    {
+      "uz": "CPU chipining kirish va chiqishlari nimalar va buyruqning eng yuqori biti nega A va C ni ajratadi",
+      "en": "What the CPU chip's inputs and outputs are, and why the instruction's top bit separates an A from a C"
+    },
+    {
+      "uz": "Assembler aynan nima qiladi va belgilar jadvali (symbol table) nega ikki yurishda to'ldiriladi",
+      "en": "What an assembler actually does, and why the symbol table takes two passes to fill"
+    },
+    {
+      "uz": "RAM ga manzil dekoderi nega kerak va u kerakli yacheykani qanday tanlaydi",
+      "en": "Why RAM needs an address decoder, and how it picks out the one cell you asked for"
+    },
+    {
+      "uz": "Nega bitta o'zgarmas apparat butunlay boshqa dasturlarni bajara oladi",
+      "en": "Why one fixed piece of hardware can run completely different programs"
+    }
+  ],
+  "book": {
+    "title": "The Elements of Computing Systems",
+    "type": "book",
+    "url": "https://mitpress.mit.edu/9780262539807/the-elements-of-computing-systems/",
+    "free": false,
+    "description": {
+      "uz": "Nand2Tetris kitobining xotira, arxitektura va assembler boblari shu oyni olib boradi.",
+      "en": "The memory, architecture and assembler chapters of the Nand2Tetris book carry this month."
+    }
+  },
   "weeks": [
     {
       "id": "week-37",
       "order": 1,
       "monthId": "month-10",
       "title": { "uz": "Xotira va registrlar", "en": "Memory and Registers" },
+      "goal": {
+        "uz": "Bir bitli yacheykadan 16K li RAM gacha bo'lgan qurilishni chiza olasiz va manzil (address) kerakli yacheykani qanday tanlashini tushuntira olasiz.",
+        "en": "You can draw the build-up from a one-bit cell to a 16K RAM, and explain how an address picks out the cell you want."
+      },
       "topics": [
-        { "uz": "Xotira", "en": "Memory" },
-        { "uz": "RAM", "en": "RAM" },
-        { "uz": "Registrlar", "en": "Registers" }
+        { "uz": "D flip-flop va bir bitli yacheyka", "en": "The D flip-flop and a one-bit cell" },
+        { "uz": "Registr va 16 bitli so'z", "en": "The register and the 16-bit word" },
+        { "uz": "RAM8 dan RAM16K gacha rekursiv qurilish", "en": "Building RAM8 up to RAM16K recursively" },
+        { "uz": "Manzil dekoderi va DMux zanjiri", "en": "The address decoder and the DMux chain" },
+        { "uz": "Program counter va uning load, inc, reset kirishlari", "en": "The program counter and its load, inc and reset inputs" },
+        { "uz": "Signal kechikishi va soat sikli uzunligi", "en": "Propagation delay and the length of a clock cycle" }
       ],
       "resources": [
         {
@@ -27,11 +78,49 @@
           "url": "https://www.nand2tetris.org/course",
           "free": true,
           "description": {
-            "uz": "Registrlar va RAM ni qurish loyihasi.",
-            "en": "The project that builds registers and RAM."
+            "uz": "Registrlar va RAM ni qurish loyihasi (3-loyiha).",
+            "en": "The project that builds registers and RAM (project 3)."
+          }
+        },
+        {
+          "title": "The Elements of Computing Systems",
+          "type": "book",
+          "url": "https://mitpress.mit.edu/9780262539807/the-elements-of-computing-systems/",
+          "free": false,
+          "description": {
+            "uz": "Kitobning ketma-ket mantiq va xotiraga bag'ishlangan bobi.",
+            "en": "The book's chapter on sequential logic and memory."
+          }
+        },
+        {
+          "title": "Nand2Tetris Software Suite",
+          "type": "tool",
+          "url": "https://www.nand2tetris.org/software",
+          "free": true,
+          "description": {
+            "uz": "Apparat simulyatorida xotira chiplarini soat siklma-sikl kuzatish mumkin.",
+            "en": "The hardware simulator lets you watch the memory chips clock cycle by clock cycle."
           }
         }
       ],
+      "practice": [
+        {
+          "uz": "`Bit`, `Register`, `RAM8` va `RAM64` chiplarini quring va har birini berilgan testdan o'tkazing.",
+          "en": "Build the `Bit`, `Register`, `RAM8` and `RAM64` chips and get each through its supplied test."
+        },
+        {
+          "uz": "`PC` chipini quring va reset, load, inc uchlovi bir vaqtda kelganda qaysi biri ustun kelishini testlar bilan tekshiring.",
+          "en": "Build the `PC` chip and use the tests to check which of reset, load and inc wins when all three arrive at once."
+        },
+        {
+          "uz": "RAM512 dan bitta o'qishni qog'ozda kuzating: manzilning qaysi bitlari qaysi DMux ni boshqarishini yozib chiqing.",
+          "en": "Trace one read from RAM512 on paper: write down which bits of the address drive which DMux."
+        }
+      ],
+      "done": {
+        "uz": "3-loyihadagi barcha xotira chiplari testdan o'tdi va PC ning uchta boshqaruv kirishi ustuvorlik tartibini o'z so'zingiz bilan yozib qo'ydingiz.",
+        "en": "Every memory chip in project 3 passes its test, and you wrote down in your own words the priority order of the PC's three control inputs."
+      },
       "hasCheckpoint": true
     },
     {
@@ -42,9 +131,17 @@
         "uz": "CPU arxitekturasi va buyruq sikli",
         "en": "CPU Architecture and the Instruction Cycle"
       },
+      "goal": {
+        "uz": "Bitta buyruq bajarilganda CPU ichida qaysi signal qayerga borishini fetch va execute bosqichlari bo'yicha bosqichma-bosqich aytib bera olasiz.",
+        "en": "You can say step by step, across fetch and execute, where every signal goes inside the CPU while one instruction runs."
+      },
       "topics": [
-        { "uz": "CPU arxitekturasi", "en": "CPU architecture" },
-        { "uz": "Buyruq sikli", "en": "Instruction cycle" }
+        { "uz": "Fon Neyman arxitekturasi va saqlanuvchi dastur g'oyasi", "en": "The von Neumann architecture and the stored-program idea" },
+        { "uz": "Fetch-execute sikli", "en": "The fetch-execute cycle" },
+        { "uz": "CPU kirish va chiqishlari: inM, instruction, reset, outM, writeM, addressM, pc", "en": "The CPU's inputs and outputs: inM, instruction, reset, outM, writeM, addressM, pc" },
+        { "uz": "Boshqaruv mantiqi: buyruq bitlarini dekodlash", "en": "The control logic: decoding the instruction bits" },
+        { "uz": "A registr, D registr va M yacheykasi orasidagi ma'lumot oqimi", "en": "Data flow between the A register, the D register and the M cell" },
+        { "uz": "Sakrash mantiqi va PC ni yangilash", "en": "The jump logic and updating the PC" }
       ],
       "resources": [
         {
@@ -53,8 +150,8 @@
           "url": "https://www.nand2tetris.org/course",
           "free": true,
           "description": {
-            "uz": "CPU va buyruqlarning bajarilish sikli bo'limi.",
-            "en": "The unit on the CPU and the fetch-execute cycle."
+            "uz": "CPU va buyruqlarning bajarilish sikli bo'limi (5-loyiha).",
+            "en": "The unit on the CPU and the fetch-execute cycle (project 5)."
           }
         },
         {
@@ -63,11 +160,39 @@
           "url": "https://mitpress.mit.edu/9780262539807/the-elements-of-computing-systems/",
           "free": false,
           "description": {
-            "uz": "Kompyuter arxitekturasi boblari.",
-            "en": "The chapters on computer architecture."
+            "uz": "Kompyuter arxitekturasi boblari: CPU sxemasi va xotira xaritasi.",
+            "en": "The chapters on computer architecture, with the CPU diagram and the memory map."
+          }
+        },
+        {
+          "title": "Nand2Tetris Software Suite",
+          "type": "tool",
+          "url": "https://www.nand2tetris.org/software",
+          "free": true,
+          "description": {
+            "uz": "CPU emulyatori har bir buyruqdan keyin A, D va PC qiymatlarini ko'rsatadi.",
+            "en": "The CPU emulator shows the values of A, D and PC after every instruction."
           }
         }
       ],
+      "practice": [
+        {
+          "uz": "`CPU.hdl` ni yozing va uni berilgan testdan hamda taqqoslash faylidan o'tkazing.",
+          "en": "Write `CPU.hdl` and get it through both the supplied test and the comparison file."
+        },
+        {
+          "uz": "`Memory.hdl` va `Computer.hdl` ni yig'ing, so'ng tayyor dasturni butun kompyuterda ishga tushiring.",
+          "en": "Assemble `Memory.hdl` and `Computer.hdl`, then run a ready-made program on the whole computer."
+        },
+        {
+          "uz": "Bitta C-buyruqni olib, uning 16 bitidan har biri qaysi boshqaruv kirishiga borishini jadvalga yozing.",
+          "en": "Take one C-instruction and tabulate which control input each of its 16 bits feeds."
+        }
+      ],
+      "done": {
+        "uz": "`CPU.hdl` va `Computer.hdl` testlardan o'tdi va bitta C-buyruqning bit-maydon jadvalini to'liq to'ldirdingiz.",
+        "en": "`CPU.hdl` and `Computer.hdl` pass their tests, and you filled in a complete bit-field table for one C-instruction."
+      },
       "hasCheckpoint": true
     },
     {
@@ -75,9 +200,17 @@
       "order": 3,
       "monthId": "month-10",
       "title": { "uz": "Assembly va mashina tili", "en": "Assembly and Machine Language" },
+      "goal": {
+        "uz": "O'z assembleringizni yozib, assembly faylini mashina kodiga aylantira olasiz va belgilar jadvali nega ikki yurishni talab qilishini tushuntira olasiz.",
+        "en": "You can write your own assembler that turns an assembly file into machine code, and explain why the symbol table needs two passes."
+      },
       "topics": [
-        { "uz": "Assembly", "en": "Assembly" },
-        { "uz": "Mashina tili", "en": "Machine language" }
+        { "uz": "Assembly sintaksisi va buyruq turlarini ajratish", "en": "Assembly syntax and telling the instruction types apart" },
+        { "uz": "Belgilar jadvali (symbol table) va oldindan belgilangan belgilar", "en": "The symbol table and the predefined symbols" },
+        { "uz": "O'zgaruvchilarni 16-manzildan boshlab joylashtirish", "en": "Allocating variables starting at address 16" },
+        { "uz": "Ikki yurishli assembler: yorliqlar oldin, o'zgaruvchilar keyin", "en": "The two-pass assembler: labels first, variables second" },
+        { "uz": "Parser va kod generatorini alohida modulga ajratish", "en": "Splitting the parser and the code generator into separate modules" },
+        { "uz": "Hosil bo'lgan `.hack` faylini etalon bilan taqqoslash", "en": "Comparing the produced `.hack` file against the reference output" }
       ],
       "resources": [
         {
@@ -86,11 +219,49 @@
           "url": "https://www.nand2tetris.org/course",
           "free": true,
           "description": {
-            "uz": "Assembly dasturlash va assembler bo'limi.",
-            "en": "The unit on assembly programming and the assembler."
+            "uz": "Assembly dasturlash va assembler bo'limi (6-loyiha).",
+            "en": "The unit on assembly programming and the assembler (project 6)."
+          }
+        },
+        {
+          "title": "The Elements of Computing Systems",
+          "type": "book",
+          "url": "https://mitpress.mit.edu/9780262539807/the-elements-of-computing-systems/",
+          "free": false,
+          "description": {
+            "uz": "Assemblerga bag'ishlangan bob: buyruq maydonlari va belgilar jadvali to'liq tavsiflangan.",
+            "en": "The assembler chapter, which spells out the instruction fields and the symbol table in full."
+          }
+        },
+        {
+          "title": "Nand2Tetris Software Suite",
+          "type": "tool",
+          "url": "https://www.nand2tetris.org/software",
+          "free": true,
+          "description": {
+            "uz": "Berilgan assembler sizning chiqishingizni solishtirish uchun etalon beradi.",
+            "en": "The supplied assembler gives you a reference output to compare yours against."
           }
         }
       ],
+      "practice": [
+        {
+          "uz": "Avval belgilarsiz assembler yozing: u faqat A va C buyruqlarni 16 bitlik satrlarga aylantirsin.",
+          "en": "First write an assembler without symbols: it should turn only A and C instructions into 16-bit lines."
+        },
+        {
+          "uz": "Unga belgilar jadvalini qo'shing: yorliqlarni birinchi yurishda, o'zgaruvchilarni ikkinchisida joylang.",
+          "en": "Add the symbol table to it: resolve labels on the first pass and variables on the second."
+        },
+        {
+          "uz": "Loyihada berilgan test fayllarini o'z assembleringiz bilan o'tkazing va natijani etalon `.hack` fayli bilan bitma-bit solishtiring.",
+          "en": "Run the project's supplied test files through your assembler and compare the output with the reference `.hack` file line by line."
+        }
+      ],
+      "done": {
+        "uz": "Assembleringiz loyihaning kamida ikkita test faylini `.hack` ga aylantirdi va chiqish etalon fayl bilan bitma-bit mos keldi.",
+        "en": "Your assembler turned at least two of the project's test files into `.hack`, and the output matched the reference file line for line."
+      },
       "hasCheckpoint": true
     },
     {
@@ -101,11 +272,16 @@
         "uz": "Kompyuter qurilishini takrorlash",
         "en": "Computer Construction Review"
       },
+      "goal": {
+        "uz": "NAND elementidan ishlaydigan kompyutergacha bo'lgan butun zanjirni hech qanday qog'ozga qaramay og'zaki bayon qila olasiz.",
+        "en": "You can narrate the whole chain from the NAND gate up to a working computer out loud, without looking at any notes."
+      },
       "topics": [
-        {
-          "uz": "Kompyuter qurilishini takrorlash",
-          "en": "Computer construction review"
-        }
+        { "uz": "NAND dan kompyutergacha zanjirni qayta tiklash", "en": "Reconstructing the chain from NAND to computer" },
+        { "uz": "Chiplar orasidagi bog'liqliklar xaritasi", "en": "The dependency map between the chips" },
+        { "uz": "Testdan o'tmagan chipni izolyatsiya qilib nosozlikni topish", "en": "Isolating a failing chip to find the fault" },
+        { "uz": "Abstraksiya qatlamlari: interfeys va ichki tuzilish farqi", "en": "Layers of abstraction: interface versus implementation" },
+        { "uz": "Apparatdan dasturiy ta'minotga o'tish chegarasi", "en": "The boundary where hardware hands over to software" }
       ],
       "resources": [
         {
@@ -114,9 +290,43 @@
           "url": "https://www.nand2tetris.org/course",
           "free": true,
           "description": {
-            "uz": "Apparat qismiga oid loyihalarni yakunlash.",
-            "en": "Wrapping up the hardware projects."
+            "uz": "Apparat qismiga oid loyihalarni yakunlash va takrorlash.",
+            "en": "Wrapping up and reviewing the hardware projects."
           }
+        },
+        {
+          "title": "The Elements of Computing Systems",
+          "type": "book",
+          "url": "https://mitpress.mit.edu/9780262539807/the-elements-of-computing-systems/",
+          "free": false,
+          "description": {
+            "uz": "1-6 boblarni tez qayta o'qish: har bir bob oxiridagi xulosalar takrorlash uchun qulay.",
+            "en": "A fast reread of chapters 1 to 6; the summary at the end of each chapter is handy for review."
+          }
+        },
+        {
+          "title": "Nand2Tetris Software Suite",
+          "type": "tool",
+          "url": "https://www.nand2tetris.org/software",
+          "free": true,
+          "description": {
+            "uz": "Barcha loyiha testlarini qaytadan ishga tushirish va yakuniy kompyuterda dastur yuritish uchun.",
+            "en": "For rerunning every project test and running a program on the finished computer."
+          }
+        }
+      ],
+      "practice": [
+        {
+          "uz": "1 dan 6 gacha bo'lgan loyihalarning barcha testlarini boshidan qayta ishga tushiring va o'tmaganini tuzating.",
+          "en": "Rerun every test from projects 1 through 6 from scratch and fix anything that fails."
+        },
+        {
+          "uz": "NAND dan kompyutergacha bo'lgan bog'liqliklar diagrammasini bitta varaqqa chizing: har bir chip qaysi chiplardan tuzilganini ko'rsating.",
+          "en": "Draw the NAND-to-computer dependency diagram on a single sheet, showing which chips each chip is made of."
+        },
+        {
+          "uz": "O'z assembleringiz chiqargan `.hack` faylini to'liq `Computer` chipida yuritib, natijani xotirada tekshiring.",
+          "en": "Run a `.hack` file produced by your own assembler on the full `Computer` chip and check the result in memory."
         }
       ],
       "project": {
@@ -152,6 +362,10 @@
             }
           }
         ]
+      },
+      "done": {
+        "uz": "1-6 loyihalarning barcha testlari qayta ishga tushirilganda o'tdi, bog'liqliklar diagrammasi chizildi va to'liq kompyuterda o'z dasturingiz ishladi.",
+        "en": "Every test in projects 1 to 6 passes on a fresh run, the dependency diagram is drawn, and your own program ran on the complete computer."
       },
       "hasCheckpoint": true
     }

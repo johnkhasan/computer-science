@@ -19,6 +19,40 @@
       "en": "The core book that builds an interpreter and a bytecode virtual machine from scratch."
     }
   },
+  "checkpointItems": [
+    {
+      "uz": "Lekser va parser vazifalari qayerda ajraladi va nega bu ajratish foydali.",
+      "en": "Where the lexer's job ends and the parser's begins, and why that split is worth having."
+    },
+    {
+      "uz": "Operator ustuvorligi grammatikada qanday ifodalanadi, misol bilan ko'rsating.",
+      "en": "How operator precedence is expressed in a grammar, shown with an example."
+    },
+    {
+      "uz": "Nega chap rekursiv qoida rekursiv tushuvchi parserni cheksiz tsiklga tushiradi.",
+      "en": "Why a left-recursive rule sends a recursive descent parser into an infinite loop."
+    },
+    {
+      "uz": "Closure nimani ushlab qoladi va u qamrov zanjiri bilan qanday bog'liq.",
+      "en": "What a closure captures, and how that relates to the scope chain."
+    },
+    {
+      "uz": "Sintaksis xatosi, semantik xato va ish vaqti xatosi orasidagi farq, har biriga misol bilan.",
+      "en": "The difference between a syntax error, a semantic error and a runtime error, with an example of each."
+    },
+    {
+      "uz": "Nega bytecode VM daraxt bo'ylab yuruvchi interpretatordan tez va bu tezlik qayerdan keladi.",
+      "en": "Why a bytecode VM is faster than a tree-walking interpreter, and where that speed comes from."
+    },
+    {
+      "uz": "Stack asosidagi va registr asosidagi virtual mashina orasidagi kelishuv.",
+      "en": "The trade-off between a stack-based and a register-based virtual machine."
+    },
+    {
+      "uz": "Chaqiruv freymi nima va rekursiya uni qanday ishlatadi.",
+      "en": "What a call frame is and how recursion uses one."
+    }
+  ],
   "weeks": [
     {
       "id": "week-81",
@@ -28,9 +62,18 @@
         "uz": "Til tushunchalari va leksik tahlil",
         "en": "Language Concepts and Lexing"
       },
+      "goal": {
+        "uz": "Manba matnini tokenlar oqimiga aylantiradigan lekser yozasiz va noto'g'ri belgi uchrasa qaysi qator va ustunda ekanini aytadigan xato qaytarasiz.",
+        "en": "You can write a lexer that turns source text into a stream of tokens and reports an invalid character with the line and column where it appeared."
+      },
       "topics": [
-        { "uz": "Dasturlash tili tushunchalari", "en": "Programming language concepts" },
-        { "uz": "Leksik tahlil (lexing)", "en": "Lexing" }
+        { "uz": "Kompilyator bosqichlari: lekser, parser, semantik tahlil, kod generatsiyasi", "en": "The compiler stages: lexer, parser, semantic analysis, code generation" },
+        { "uz": "Token turlari, leksema va token qiymati", "en": "Token types, lexemes, and token values" },
+        { "uz": "Bo'sh joy, izoh va yangi qatorni qanday tashlab ketish", "en": "Skipping whitespace, comments, and newlines" },
+        { "uz": "Kalit so'zlarni identifikatorlardan ajratish", "en": "Separating keywords from identifiers" },
+        { "uz": "Sonlar, satrlar va qochish ketma-ketliklarini o'qish", "en": "Reading numbers, strings, and escape sequences" },
+        { "uz": "Qator va ustunni kuzatish, xatoni foydalanuvchiga tushunarli qaytarish", "en": "Tracking line and column so an error means something to the user" },
+        { "uz": "Muntazam ifodalar va chekli avtomatlar bilan aloqasi", "en": "How regular expressions and finite automata relate to this" }
       ],
       "resources": [
         {
@@ -57,8 +100,16 @@
       "practice": [
         { "uz": "Sonlar va identifikatorlar uchun lekser yozing", "en": "Write a lexer for numbers and identifiers" },
         { "uz": "Operator va ajratuvchi tokenlarni qo'shing", "en": "Add operator and delimiter tokens" },
-        { "uz": "Token oqimini chop etuvchi test yozing", "en": "Write a test that prints the token stream" }
+        { "uz": "Token oqimini chop etuvchi test yozing", "en": "Write a test that prints the token stream" },
+        {
+          "uz": "Noto'g'ri belgi va yopilmagan satr uchun xato xabarini qo'shing, xabarda qator va ustun ko'rsatilsin.",
+          "en": "Add error messages for an invalid character and an unterminated string, each naming the line and column."
+        }
       ],
+      "done": {
+        "uz": "Lekser kamida o'n besh xil tokenni taniydi, izoh va bo'sh joyni tashlab ketadi va uning barcha testlari o'tadi.",
+        "en": "The lexer recognises at least fifteen kinds of token, skips comments and whitespace, and its whole test suite passes."
+      },
       "hasCheckpoint": true
     },
     {
@@ -69,10 +120,18 @@
         "uz": "Grammatika, parsing va AST",
         "en": "Grammar, Parsing, and the AST"
       },
+      "goal": {
+        "uz": "Ifodalarni hisoblaydigan rekursiv tushuvchi parser yozasiz va u qavslar hamda operator ustuvorligini to'g'ri ishlaydi.",
+        "en": "You can write a recursive descent parser for expressions that gets parentheses and operator precedence right."
+      },
       "topics": [
-        { "uz": "Parsing", "en": "Parsing" },
-        { "uz": "Grammatika", "en": "Grammar" },
-        { "uz": "Abstrakt sintaksis daraxti (AST)", "en": "Abstract syntax tree (AST)" }
+        { "uz": "Kontekstdan erkin grammatika va uni BNF ko'rinishida yozish", "en": "Context-free grammars and writing one down in BNF" },
+        { "uz": "Ustuvorlik va assotsiativlikni grammatika qatlamlari bilan ifodalash", "en": "Expressing precedence and associativity as layers of the grammar" },
+        { "uz": "Rekursiv tushuvchi parser: har bir qoida uchun bitta funksiya", "en": "Recursive descent: one function per grammar rule" },
+        { "uz": "Pratt parsing va prefiks hamda infiks operatorlar", "en": "Pratt parsing, with prefix and infix operators" },
+        { "uz": "AST tugunlarini loyihalash va daraxtni aylanib chiqish", "en": "Designing the AST nodes and walking the tree" },
+        { "uz": "Sintaksis xatosidan keyin tiklanish (panic mode recovery)", "en": "Recovering after a syntax error in panic mode" },
+        { "uz": "Chap rekursiya muammosi va uni aylantirish", "en": "The left recursion problem and how to turn it around" }
       ],
       "resources": [
         {
@@ -99,8 +158,16 @@
       "practice": [
         { "uz": "Ifodalar uchun grammatika yozing", "en": "Write a grammar for expressions" },
         { "uz": "Rekursiv tushuvchi parser quring", "en": "Build a recursive descent parser" },
-        { "uz": "AST ni matn ko'rinishida chop eting", "en": "Print the AST in text form" }
+        { "uz": "AST ni matn ko'rinishida chop eting", "en": "Print the AST in text form" },
+        {
+          "uz": "Ustuvorlik va assotsiativlikni tekshiradigan kamida o'nta test yozing, jumladan ichma-ich qavslar uchun.",
+          "en": "Write at least ten tests for precedence and associativity, including nested parentheses."
+        }
       ],
+      "done": {
+        "uz": "Parser ifodalarni AST ga aylantiradi, ustuvorlik va qavslar testlari o'tadi va sintaksis xatosi qator raqami bilan qaytariladi.",
+        "en": "The parser turns expressions into an AST, the precedence and parenthesis tests pass, and a syntax error comes back with a line number."
+      },
       "hasCheckpoint": true
     },
     {
@@ -111,9 +178,18 @@
         "uz": "Semantik tahlil va interpretator",
         "en": "Semantic Analysis and the Interpreter"
       },
+      "goal": {
+        "uz": "O'zgaruvchilar, funksiyalar va qamrovlarni qo'llab-quvvatlaydigan, daraxt bo'ylab yuruvchi interpretator yozasiz va u kichik dasturlarni haqiqatan bajaradi.",
+        "en": "You can write a tree-walking interpreter that supports variables, functions and scopes, and actually runs small programs."
+      },
       "topics": [
-        { "uz": "Semantik tahlil", "en": "Semantic analysis" },
-        { "uz": "Interpretator", "en": "Interpreter" }
+        { "uz": "Muhit (environment) zanjiri va nomni qidirish", "en": "The environment chain and looking a name up" },
+        { "uz": "Leksik qamrov, closure va o'zgaruvchi qachon bog'lanadi", "en": "Lexical scope, closures, and when a variable is bound" },
+        { "uz": "Funksiya chaqiruvi, argumentlar va qaytish qiymati", "en": "Function calls, arguments, and return values" },
+        { "uz": "Turlarni ish vaqtida tekshirish va tur xatolarini qaytarish", "en": "Checking types at runtime and reporting type errors" },
+        { "uz": "Boshqaruv oqimi: shart, tsikl va qisqa tutashuv operatorlari", "en": "Control flow: conditionals, loops, and short-circuit operators" },
+        { "uz": "Ish vaqti xatolari uchun chaqiruvlar zanjirini (stack trace) chiqarish", "en": "Printing a stack trace for a runtime error" },
+        { "uz": "Statik tekshiruvlar: e'lon qilinmagan nom va ishlatilmagan o'zgaruvchi", "en": "Static checks: undeclared names and unused variables" }
       ],
       "resources": [
         {
@@ -140,8 +216,16 @@
       "practice": [
         { "uz": "Qamrov va muhit (environment) tuzilmasini yozing", "en": "Implement scopes and an environment structure" },
         { "uz": "Daraxt bo'ylab yuruvchi interpretator yozing", "en": "Write a tree-walking interpreter" },
-        { "uz": "Aniq xato xabarlarini qo'shing", "en": "Add precise error messages" }
+        { "uz": "Aniq xato xabarlarini qo'shing", "en": "Add precise error messages" },
+        {
+          "uz": "Funksiyalar va closure larni qo'shing, so'ngra rekursiv faktorial va Fibonacci dasturlarini o'z tilingizda yozib ishlatib ko'ring.",
+          "en": "Add functions and closures, then write and run recursive factorial and Fibonacci programs in your own language."
+        }
       ],
+      "done": {
+        "uz": "Interpretator o'zgaruvchilar, shartlar, tsikllar va rekursiv funksiyalarni bajaradi, rekursiv Fibonacci dasturi to'g'ri javob qaytaradi.",
+        "en": "The interpreter executes variables, conditionals, loops and recursive functions, and the recursive Fibonacci program returns the right answer."
+      },
       "hasCheckpoint": true
     },
     {
@@ -152,9 +236,18 @@
         "uz": "Bytecode va virtual mashina",
         "en": "Bytecode and the Virtual Machine"
       },
+      "goal": {
+        "uz": "AST ni bytecode ga kompilyatsiya qilib, uni stack asosidagi virtual mashinada bajarasiz va daraxt bo'ylab yuruvchi variantdan necha barobar tez ekanini o'lchaysiz.",
+        "en": "You can compile the AST to bytecode, run it on a stack-based virtual machine, and measure how many times faster it is than the tree-walking version."
+      },
       "topics": [
-        { "uz": "Bytecode", "en": "Bytecode" },
-        { "uz": "Virtual mashina", "en": "Virtual machine" }
+        { "uz": "Komanda to'plamini loyihalash: operandlar va ularning kodlanishi", "en": "Designing the instruction set: operands and how they are encoded" },
+        { "uz": "Doimiylar jadvali (constant pool) va qiymatlarni saqlash", "en": "The constant pool and where values live" },
+        { "uz": "Stack asosidagi va registr asosidagi VM orasidagi farq", "en": "The difference between a stack-based and a register-based VM" },
+        { "uz": "Chaqiruv freymlari, mahalliy o'zgaruvchilar va qaytish manzili", "en": "Call frames, local variables, and the return address" },
+        { "uz": "Sakrash komandalari bilan shart va tsikllarni ifodalash", "en": "Expressing conditionals and loops with jump instructions" },
+        { "uz": "Bytecode ni disassembler bilan o'qib tekshirish", "en": "Reading the bytecode back with a disassembler" },
+        { "uz": "Oddiy optimizatsiyalar: doimiylarni oldindan hisoblash va o'lik kodni olib tashlash", "en": "Simple optimisations: constant folding and removing dead code" }
       ],
       "resources": [
         {
@@ -181,7 +274,15 @@
       "practice": [
         { "uz": "Oddiy komandalar to'plamini loyihalang", "en": "Design a small instruction set" },
         { "uz": "AST ni bytecode ga kompilyatsiya qiling", "en": "Compile the AST down to bytecode" },
-        { "uz": "Stack asosidagi VM ni yozing", "en": "Write a stack-based VM" }
+        { "uz": "Stack asosidagi VM ni yozing", "en": "Write a stack-based VM" },
+        {
+          "uz": "Disassembler yozing va bitta dasturning bytecode ini chop etib, har bir komandani qo'lda tekshirib chiqing.",
+          "en": "Write a disassembler, print the bytecode of one program, and check each instruction by hand."
+        },
+        {
+          "uz": "Bir xil dasturni interpretator va VM da ishlatib, bajarilish vaqtini o'lchang va farqni yozib qo'ying.",
+          "en": "Run the same program on the interpreter and on the VM, time both, and write the difference down."
+        }
       ],
       "project": {
         "id": "project-javohirlang",
@@ -225,6 +326,10 @@
             }
           }
         ]
+      },
+      "done": {
+        "uz": "O'z tilingiz bytecode ga kompilyatsiya qilinib virtual mashinada bajarilyapti va bir xil dastur uchun VM interpretatordan necha barobar tez ekani o'lchab yozilgan.",
+        "en": "Your language compiles to bytecode and runs on the virtual machine, and you have measured and recorded how many times faster the VM is than the interpreter on the same program."
       },
       "hasCheckpoint": true
     }

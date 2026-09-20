@@ -9,17 +9,71 @@
     "uz": "Mantiq, to'plamlar, isbotlar va kombinatorika orqali matematik fikrlash poydevorini qurish.",
     "en": "Build a foundation for mathematical reasoning through logic, sets, proofs, and combinatorics."
   },
+  "book": {
+    "title": "Discrete Mathematics: An Open Introduction — Oscar Levin",
+    "type": "book",
+    "url": "https://discrete.openmathbooks.org/",
+    "free": true,
+    "description": {
+      "uz": "Bepul, onlayn diskret matematika darsligi, har bobida javoblari bilan mashqlar bor — oy davomida asosiy manba.",
+      "en": "A free online discrete mathematics textbook with answered exercises in every chapter — the main reference for this month."
+    }
+  },
+  "checkpointItems": [
+    {
+      "uz": "Implikatsiya (agar P bo'lsa Q) nega P yolg'on bo'lganda rost bo'lishini",
+      "en": "Why an implication, if P then Q, is true whenever P is false"
+    },
+    {
+      "uz": "Teskari (converse), qarama-qarshi (inverse) va kontrapozitiv orasidagi farqni",
+      "en": "The difference between the converse, the inverse, and the contrapositive"
+    },
+    {
+      "uz": "De Morgan qonunlarini va ularni kodda `if` shartini soddalashtirishda ishlatishni",
+      "en": "De Morgan's laws, and using them to simplify an `if` condition in code"
+    },
+    {
+      "uz": "Funksiya in'ektiv, syurektiv va biektiv bo'lishi nimani anglatishini",
+      "en": "What it means for a function to be injective, surjective, and bijective"
+    },
+    {
+      "uz": "Matematik induksiya nega ishlashini va asos qadamisiz nima buzilishini",
+      "en": "Why mathematical induction works, and what breaks without the base case"
+    },
+    {
+      "uz": "Ziddiyat orqali isbot bilan kontrapozitiv orqali isbot qanday farq qilishini",
+      "en": "How a proof by contradiction differs from a proof by contraposition"
+    },
+    {
+      "uz": "O'rin almashtirish (permutation) va kombinatsiya orasidagi farqni va qachon qaysi biri kerakligini",
+      "en": "The difference between a permutation and a combination, and when each is the right one"
+    },
+    {
+      "uz": "Kaptarxona prinsipini (pigeonhole principle) va uni hash to'qnashuvlariga bog'lashni",
+      "en": "The pigeonhole principle, and tying it to hash collisions"
+    },
+    {
+      "uz": "Rekurrent munosabatdan yopiq formulaga qanday o'tishni",
+      "en": "How to get from a recurrence relation to a closed form"
+    }
+  ],
   "weeks": [
     {
       "id": "week-25",
       "order": 1,
       "monthId": "month-07",
       "title": { "uz": "Mantiq va mulohazalar", "en": "Logic and Propositions" },
+      "goal": {
+        "uz": "Chalkash `if` shartini rostlik jadvali orqali soddalashtira olasiz va ikki shart bir xil ma'noni bildirishini isbotlay olasiz.",
+        "en": "You can simplify a tangled `if` condition with a truth table and prove that two conditions mean the same thing."
+      },
       "topics": [
-        { "uz": "Mantiq", "en": "Logic" },
-        { "uz": "Mulohazalar", "en": "Propositions" },
-        { "uz": "Rostlik jadvallari", "en": "Truth tables" },
-        { "uz": "Mantiqiy ekvivalentlik", "en": "Logical equivalence" }
+        { "uz": "Mulohaza va uning rost yoki yolg'on qiymati", "en": "A proposition and its truth value" },
+        { "uz": "Amallar: VA, YOKI, INKOR, implikatsiya, ekvivalentlik", "en": "The operators: AND, OR, NOT, implication, biconditional" },
+        { "uz": "Rostlik jadvallarini qurish", "en": "Building truth tables" },
+        { "uz": "Mantiqiy ekvivalentlik va De Morgan qonunlari", "en": "Logical equivalence and De Morgan's laws" },
+        { "uz": "Kontrapozitiv, teskari va qarama-qarshi mulohazalar", "en": "The contrapositive, the converse, and the inverse" },
+        { "uz": "Kvantorlar: har qanday (for all) va mavjud (there exists)", "en": "Quantifiers: for all and there exists" }
       ],
       "resources": [
         {
@@ -28,17 +82,53 @@
           "url": "https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2010/resources/mit6_042jf10_chap01/",
           "free": true,
           "description": {
-            "uz": "Kursning mantiq va mulohazalarga bag'ishlangan ma'ruzalari.",
-            "en": "The course lectures on logic and propositions."
+            "uz": "Kursning \"Propositions\" bobi va unga tegishli ma'ruza yozuvlari hamda mashq to'plamlari.",
+            "en": "The course's \"Propositions\" chapter, with its lecture notes and problem sets."
+          }
+        },
+        {
+          "title": "Discrete Mathematics: An Open Introduction",
+          "type": "book",
+          "url": "https://discrete.openmathbooks.org/",
+          "free": true,
+          "description": {
+            "uz": "\"Symbolic Logic and Proofs\" bobi — javoblari bor mashqlar bilan.",
+            "en": "The \"Symbolic Logic and Proofs\" chapter, with answered exercises."
+          }
+        },
+        {
+          "title": "Khan Academy",
+          "type": "course",
+          "url": "https://www.khanacademy.org/",
+          "free": true,
+          "description": {
+            "uz": "Mantiq va kvantorlar bo'yicha qisqa video tushuntirishlar — tiqilib qolganda yordam beradi.",
+            "en": "Short video explanations of logic and quantifiers — useful when you get stuck."
           }
         }
       ],
       "practice": [
         {
-          "uz": "Haftasiga 5–10 ta matematik masala yeching",
-          "en": "Solve 5–10 mathematical problems this week"
+          "uz": "Uch o'zgaruvchili beshta mantiqiy ifoda uchun to'liq rostlik jadvalini tuzing",
+          "en": "Build the full truth table for five logical expressions in three variables"
+        },
+        {
+          "uz": "De Morgan qonunlarini rostlik jadvali bilan isbotlang va kodingizdagi bitta shartni shu bilan soddalashtiring",
+          "en": "Prove De Morgan's laws with a truth table, and use them to simplify one condition in your own code"
+        },
+        {
+          "uz": "Uchta jumlaning kontrapozitivi, teskarisi va qarama-qarshisini yozib, qaysilari ekvivalent ekanini aniqlang",
+          "en": "Write the contrapositive, converse, and inverse of three statements, and say which of them are equivalent"
+        },
+        {
+          "uz": "Kvantorli beshta jumlani inkor qiling — masalan, \"har bir foydalanuvchining paroli bor\" ning inkori nima",
+          "en": "Negate five quantified statements — for instance, what is the negation of \"every user has a password\""
         }
       ],
+      "done": {
+        "uz": "Beshta rostlik jadvali to'liq to'ldirilgan, De Morgan bilan soddalashtirgan shartingiz kodda ishlaydi va eski shart bilan bir xil natija beradi, va kvantor inkorlari yozib qo'yilgan.",
+        "en": "The five truth tables are filled in, the condition you simplified with De Morgan runs in your code and agrees with the old one, and the quantifier negations are written down."
+      },
       "hasCheckpoint": true
     },
     {
@@ -49,10 +139,17 @@
         "uz": "To'plamlar, munosabatlar, funksiyalar",
         "en": "Sets, Relations, Functions"
       },
+      "goal": {
+        "uz": "To'plam amallarini kodda to'g'ri ishlatib, ma'lumot tuzilmasi bilan matematik to'plam o'rtasidagi bog'liqlikni tushuntira olasiz, va funksiyaning teskarisi qachon mavjudligini ayta olasiz.",
+        "en": "You can use set operations correctly in code, explain how a data structure maps onto a mathematical set, and say when a function has an inverse."
+      },
       "topics": [
-        { "uz": "To'plamlar", "en": "Sets" },
-        { "uz": "Munosabatlar", "en": "Relations" },
-        { "uz": "Funksiyalar", "en": "Functions" }
+        { "uz": "To'plam amallari: birlashma, kesishma, ayirma, to'ldiruvchi", "en": "Set operations: union, intersection, difference, complement" },
+        { "uz": "Quvvat to'plami (power set) va kardinallik", "en": "The power set and cardinality" },
+        { "uz": "Dekart ko'paytmasi va munosabatlar", "en": "The Cartesian product and relations" },
+        { "uz": "Ekvivalentlik munosabati va sinflarga ajratish", "en": "Equivalence relations and partitions" },
+        { "uz": "Funksiyalar: in'ektiv, syurektiv, biektiv", "en": "Functions: injective, surjective, bijective" },
+        { "uz": "Sanaladigan va sanalmaydigan to'plamlar", "en": "Countable and uncountable sets" }
       ],
       "resources": [
         {
@@ -61,17 +158,53 @@
           "url": "https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2010/resources/mit6_042jf10_chap07/",
           "free": true,
           "description": {
-            "uz": "To'plamlar, munosabatlar va funksiyalar haqidagi ma'ruzalar.",
-            "en": "The lectures on sets, relations, and functions."
+            "uz": "Kursning \"Sets\", \"Relations\" va \"Infinite Sets\" boblari hamda mashq to'plamlari.",
+            "en": "The course's \"Sets\", \"Relations\", and \"Infinite Sets\" chapters, with their problem sets."
+          }
+        },
+        {
+          "title": "Discrete Mathematics: An Open Introduction",
+          "type": "book",
+          "url": "https://discrete.openmathbooks.org/",
+          "free": true,
+          "description": {
+            "uz": "\"Sets\" va \"Functions\" boblari — Venn diagrammalari va javobli mashqlar bilan.",
+            "en": "The \"Sets\" and \"Functions\" chapters, with Venn diagrams and answered exercises."
+          }
+        },
+        {
+          "title": "Python Documentation — Set Types",
+          "type": "documentation",
+          "url": "https://docs.python.org/3/library/stdtypes.html",
+          "free": true,
+          "description": {
+            "uz": "Python `set` tipi: matematik to'plam amallarini kodda tekshirib ko'rish uchun eng tez yo'l.",
+            "en": "Python's `set` type: the quickest way to check the mathematical set operations in code."
           }
         }
       ],
       "practice": [
         {
-          "uz": "Haftasiga 5–10 ta matematik masala yeching",
-          "en": "Solve 5–10 mathematical problems this week"
+          "uz": "Uchta to'plam uchun birlashma, kesishma va ayirmani Venn diagrammasida chizing, so'ng Python `set` bilan tekshiring",
+          "en": "Draw union, intersection, and difference for three sets on a Venn diagram, then verify with Python `set`"
+        },
+        {
+          "uz": "5 elementli to'plamning quvvat to'plamini yozing va nega 32 ta element chiqishini tushuntiring",
+          "en": "Write out the power set of a 5-element set and explain why it has 32 elements"
+        },
+        {
+          "uz": "Uchta munosabatni tekshiring: refleksiv, simmetrik va tranzitivmi, demak ekvivalentlikmi",
+          "en": "Check three relations for reflexivity, symmetry, and transitivity, and decide whether each is an equivalence relation"
+        },
+        {
+          "uz": "Beshta funksiyani in'ektiv, syurektiv yoki biektivligiga ajrating va biektivlarining teskarisini yozing",
+          "en": "Classify five functions as injective, surjective, or bijective, and write the inverse of the bijective ones"
         }
       ],
+      "done": {
+        "uz": "Venn diagrammalaringiz Python `set` natijalari bilan mos tushadi, quvvat to'plami to'liq yozilgan, va funksiyalar tasnifi har biri uchun bir jumlalik sabab bilan tugallangan.",
+        "en": "Your Venn diagrams agree with what Python `set` returns, the power set is written out in full, and each function classification comes with a one-sentence reason."
+      },
       "hasCheckpoint": true
     },
     {
@@ -79,10 +212,17 @@
       "order": 3,
       "monthId": "month-07",
       "title": { "uz": "Isbotlash usullari", "en": "Proof Techniques" },
+      "goal": {
+        "uz": "Induksiya orqali to'liq isbotni — asos qadami, induksiya farazi va qadam bilan — mustaqil yoza olasiz va sikl invariantini shu tilda ifodalay olasiz.",
+        "en": "You can write a complete proof by induction on your own — base case, hypothesis, and step — and state a loop invariant in the same language."
+      },
       "topics": [
-        { "uz": "Isbotlar", "en": "Proofs" },
-        { "uz": "Matematik induksiya", "en": "Induction" },
-        { "uz": "Ziddiyat orqali isbot", "en": "Contradiction" }
+        { "uz": "To'g'ridan-to'g'ri isbot va kontrapozitiv orqali isbot", "en": "Direct proof and proof by contraposition" },
+        { "uz": "Ziddiyat orqali isbot: ildiz 2 ning irratsionalligi", "en": "Proof by contradiction: the irrationality of the square root of 2" },
+        { "uz": "Matematik induksiya: asos, faraz va qadam", "en": "Mathematical induction: base, hypothesis, and step" },
+        { "uz": "Kuchli induksiya va u qachon kerak", "en": "Strong induction and when it is needed" },
+        { "uz": "Holatlarga ajratib isbotlash va qarshi misol bilan rad etish", "en": "Proof by cases, and refuting a claim with a counterexample" },
+        { "uz": "Sikl invarianti: algoritm to'g'riligini isbotlash", "en": "Loop invariants: proving an algorithm correct" }
       ],
       "resources": [
         {
@@ -91,27 +231,57 @@
           "url": "https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2010/resources/mit6_042jf10_chap02/",
           "free": true,
           "description": {
-            "uz": "Isbotlash usullariga bag'ishlangan ma'ruzalar.",
-            "en": "The lectures devoted to proof techniques."
+            "uz": "Kursning \"Proofs\" va \"Induction\" boblari, ma'ruza yozuvlari va mashq to'plamlari bilan.",
+            "en": "The course's \"Proofs\" and \"Induction\" chapters, with lecture notes and problem sets."
           }
         },
         {
-          "title": "MIT OpenCourseWare",
-          "type": "course",
-          "url": "https://ocw.mit.edu/",
+          "title": "Discrete Mathematics: An Open Introduction",
+          "type": "book",
+          "url": "https://discrete.openmathbooks.org/",
           "free": true,
           "description": {
-            "uz": "Qo'shimcha ma'ruza va mashq to'plamlari.",
-            "en": "Additional lectures and problem sets."
+            "uz": "Isbot usullari bo'limi: har bir usul uchun namuna isbot va o'z-o'zini tekshirish mashqlari.",
+            "en": "The proof techniques section: a model proof for each technique plus self-check exercises."
+          }
+        },
+        {
+          "title": "Introduction to Algorithms — CLRS",
+          "type": "book",
+          "url": "https://mitpress.mit.edu/9780262046305/introduction-to-algorithms/",
+          "free": false,
+          "description": {
+            "uz": "Sikl invarianti orqali insertion sort ning to'g'riligini isbotlash — kitobning birinchi boblarida.",
+            "en": "Proving insertion sort correct with a loop invariant, in the book's opening chapters."
           }
         }
       ],
       "practice": [
         {
-          "uz": "Haftasiga 5–10 ta matematik masala yeching",
-          "en": "Solve 5–10 mathematical problems this week"
+          "uz": "1 dan n gacha sonlar yig'indisi n(n+1)/2 ekanini induksiya bilan isbotlang",
+          "en": "Prove by induction that the sum of 1 through n is n(n+1)/2"
+        },
+        {
+          "uz": "n elementli to'plamning 2^n ta qism-to'plami borligini induksiya bilan isbotlang",
+          "en": "Prove by induction that a set of n elements has 2^n subsets"
+        },
+        {
+          "uz": "Ildiz 2 ning irratsionalligini ziddiyat orqali o'zingiz qaytadan isbotlang",
+          "en": "Reproduce the proof that the square root of 2 is irrational by contradiction"
+        },
+        {
+          "uz": "O'zingiz yozgan bir siklning invariantini yozing va u qanday qilib to'g'rilikni kafolatlashini tushuntiring",
+          "en": "Write the invariant of a loop you wrote yourself and explain how it guarantees correctness"
+        },
+        {
+          "uz": "\"Har bir tub son toq\" kabi uchta noto'g'ri da'voni qarshi misol bilan rad eting",
+          "en": "Refute three false claims, such as \"every prime is odd\", with a counterexample"
         }
       ],
+      "done": {
+        "uz": "Uchta isbotingiz to'liq yozilgan — asos qadami, faraz va qadam ajratib ko'rsatilgan — va sikl invariantingiz kodning tegishli qatoriga izoh sifatida qo'yilgan.",
+        "en": "Three proofs are written out in full, with the base case, hypothesis, and step clearly separated, and your loop invariant sits as a comment on the relevant line of code."
+      },
       "hasCheckpoint": true
     },
     {
@@ -122,10 +292,17 @@
         "uz": "Sanash va kombinatorika",
         "en": "Counting and Combinatorics"
       },
+      "goal": {
+        "uz": "Algoritm necha marta ishlashini yoki necha xil variant borligini kodni ishga tushirmasdan sanab chiqa olasiz va rekurrent munosabatni yopiq formulaga aylantira olasiz.",
+        "en": "You can count how many times an algorithm runs, or how many possibilities there are, without running any code, and turn a recurrence into a closed form."
+      },
       "topics": [
-        { "uz": "Sanash", "en": "Counting" },
-        { "uz": "Kombinatorika", "en": "Combinatorics" },
-        { "uz": "Rekurrent munosabatlar", "en": "Recurrence" }
+        { "uz": "Yig'indi va ko'paytma qoidalari", "en": "The sum rule and the product rule" },
+        { "uz": "O'rin almashtirishlar (permutations) va takrorlanish bilan holat", "en": "Permutations, including the case with repetition" },
+        { "uz": "Kombinatsiyalar va binomial koeffitsiyentlar", "en": "Combinations and binomial coefficients" },
+        { "uz": "Qo'shish va ayirish prinsipi (inclusion-exclusion)", "en": "The inclusion-exclusion principle" },
+        { "uz": "Kaptarxona prinsipi va uning hash to'qnashuvlariga bog'liqligi", "en": "The pigeonhole principle and its link to hash collisions" },
+        { "uz": "Rekurrent munosabatlar va ularni yechish", "en": "Recurrence relations and how to solve them" }
       ],
       "resources": [
         {
@@ -134,17 +311,57 @@
           "url": "https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2010/resources/mit6_042jf10_chap11/",
           "free": true,
           "description": {
-            "uz": "Sanash, kombinatorika va rekurrent munosabatlar ma'ruzalari.",
-            "en": "The lectures on counting, combinatorics, and recurrences."
+            "uz": "Kursning \"Counting\", \"Recurrences\" va \"Cardinality Rules\" boblari, mashq to'plamlari bilan.",
+            "en": "The course's \"Counting\", \"Recurrences\", and \"Cardinality Rules\" chapters, with their problem sets."
+          }
+        },
+        {
+          "title": "Discrete Mathematics: An Open Introduction",
+          "type": "book",
+          "url": "https://discrete.openmathbooks.org/",
+          "free": true,
+          "description": {
+            "uz": "\"Counting\" bobi: sanash qoidalari, binomial koeffitsiyentlar va javobli mashqlar.",
+            "en": "The \"Counting\" chapter: the counting rules, binomial coefficients, and answered exercises."
+          }
+        },
+        {
+          "title": "Project Euler",
+          "type": "tool",
+          "url": "https://projecteuler.net/",
+          "free": true,
+          "description": {
+            "uz": "Sanash va kombinatorikani kod bilan sinab ko'rish uchun masalalar to'plami.",
+            "en": "A problem set for putting counting and combinatorics to work in code."
           }
         }
       ],
       "practice": [
         {
-          "uz": "Haftasiga 5–10 ta matematik masala yeching",
-          "en": "Solve 5–10 mathematical problems this week"
+          "uz": "Parol uzunligi va belgilar to'plamiga qarab necha xil parol mumkinligini hisoblang, so'ng brute force vaqtini baholang",
+          "en": "Compute how many passwords are possible for a given length and character set, then estimate the brute force time"
+        },
+        {
+          "uz": "O'rin almashtirish va kombinatsiya formulalarini kodda yozing va kichik holatlarni sanab tekshiring",
+          "en": "Implement the permutation and combination formulas in code and verify them by enumerating small cases"
+        },
+        {
+          "uz": "Kaptarxona prinsipidan foydalanib, 366 kishida bir xil tug'ilgan kunli ikki kishi borligini isbotlang",
+          "en": "Use the pigeonhole principle to prove that among 366 people two share a birthday"
+        },
+        {
+          "uz": "Hanoy minoralari uchun T(n) = 2T(n-1) + 1 munosabatini yechib, 2^n - 1 formulasini chiqaring",
+          "en": "Solve the recurrence T(n) = 2T(n-1) + 1 for Towers of Hanoi and derive the 2^n - 1 formula"
+        },
+        {
+          "uz": "Project Euler dan sanashga oid 3 ta masala yeching",
+          "en": "Solve 3 counting problems from Project Euler"
         }
       ],
+      "done": {
+        "uz": "Kombinatorika formulalaringiz kichik holatlarni to'liq sanash natijasi bilan mos tushadi, Hanoy minoralari rekurrenti qog'ozda yechilgan, va uchta Project Euler masalasi qabul qilingan.",
+        "en": "Your combinatorics formulas agree with a full enumeration of the small cases, the Towers of Hanoi recurrence is solved on paper, and three Project Euler problems are accepted."
+      },
       "hasCheckpoint": true
     }
   ]

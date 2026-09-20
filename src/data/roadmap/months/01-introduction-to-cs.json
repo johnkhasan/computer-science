@@ -10,13 +10,38 @@
     "en": "Understand the way of thinking that computer science is built on."
   },
   "checkpointItems": [
-    { "uz": "Algoritm", "en": "Algorithm" },
-    { "uz": "O'zgaruvchi", "en": "Variable" },
-    { "uz": "Funksiya", "en": "Function" },
-    { "uz": "Massiv", "en": "Array" },
-    { "uz": "Pointer", "en": "Pointer" },
-    { "uz": "Chiziqli qidiruv", "en": "Linear search" },
-    { "uz": "Binar qidiruv", "en": "Binary search" }
+    {
+      "uz": "Nima uchun kompyuter hamma narsani ikkilik sanoqda (binary) saqlaydi va matn ham shunga qanday sig'adi",
+      "en": "Why a computer stores everything in binary, and how text fits into that too"
+    },
+    {
+      "uz": "Algoritm bilan shunchaki qadamlar ro'yxati orasidagi farq nimada",
+      "en": "What separates an algorithm from just a list of steps"
+    },
+    {
+      "uz": "O'zgaruvchining tipi (type) nimani belgilaydi va `int` bilan `char` xotirada qanday farq qiladi",
+      "en": "What a variable's type decides, and how an `int` and a `char` differ in memory"
+    },
+    {
+      "uz": "Nega funksiyaga qiymat uzatilganda uning nusxasi ketadi va bu chaqiruvchi o'zgaruvchiga nima qiladi",
+      "en": "Why passing a value to a function copies it, and what that does to the caller's variable"
+    },
+    {
+      "uz": "Nega C da satr (string) aslida massiv va nega uning oxirida `\\0` turishi shart",
+      "en": "Why a string in C is really an array, and why it must end with a `\\0`"
+    },
+    {
+      "uz": "Pointer qanday qilib qiymatni emas, manzilni saqlaydi va nega bu kerak bo'ladi",
+      "en": "How a pointer holds an address rather than a value, and why that is needed"
+    },
+    {
+      "uz": "Nega binar qidiruv tartiblangan massivni talab qiladi va tartiblanmaganida nima buziladi",
+      "en": "Why binary search requires a sorted array, and what breaks when it is not sorted"
+    },
+    {
+      "uz": "Nega n ikki barobar oshganda chiziqli qidiruv ikki barobar, binar qidiruv esa faqat bir qadam sekinlashadi",
+      "en": "Why doubling n doubles linear search but costs binary search only one extra step"
+    }
   ],
   "weeks": [
     {
@@ -24,6 +49,10 @@
       "order": 1,
       "monthId": "month-01",
       "title": { "uz": "Hisoblash", "en": "Computation" },
+      "goal": {
+        "uz": "Kundalik bir vazifani — masalan, ro'yxatdan bir ismni topishni — kompyuter bajara oladigan aniq qadamlarga ajrata olasiz va nima uchun sonlar, matn va rasm bir xil ikkilik sanoqda saqlanishini tushuntira olasiz.",
+        "en": "You can break an everyday task, such as finding one name in a list, into steps precise enough for a computer to run, and explain why numbers, text and images all end up stored in the same binary."
+      },
       "topics": [
         { "uz": "Computer Science nima?", "en": "What is Computer Science?" },
         { "uz": "Hisoblash (computation)", "en": "Computation" },
@@ -55,13 +84,27 @@
         }
       ],
       "practice": [
-        { "uz": "5 ta algoritmik fikrlash mashqi", "en": "5 algorithmic thinking exercises" },
-        { "uz": "3 ta oddiy dasturlash masalasi", "en": "3 simple programming problems" },
         {
-          "uz": "Yozma javob: \"Computer Science nima?\" va \"Algoritm nima?\"",
-          "en": "Written deliverable: explain \"What is Computer Science?\" and \"What is an algorithm?\""
+          "uz": "CS50 Problem Set 0 — Scratch da o'zingiz o'ylab topgan kichik o'yin yoki animatsiya yarating",
+          "en": "CS50 Problem Set 0 — build a small game or animation of your own design in Scratch"
+        },
+        {
+          "uz": "0 dan 31 gacha bo'lgan sonlarni qo'lda ikkilik sanoqqa o'tkazing, so'ng 5 ta ASCII kodni belgiga aylantiring",
+          "en": "Convert the numbers 0 to 31 to binary by hand, then turn 5 ASCII codes into their characters"
+        },
+        {
+          "uz": "Telefon kitobidan ism topishning uchta usulini — birma-bir, o'rtadan bo'lib va tasodifiy — qadamlar soni bilan yozma taqqoslang",
+          "en": "Write a comparison of three ways to find a name in a phone book — one by one, halving, and at random — counting the steps each takes"
+        },
+        {
+          "uz": "Yozma javob: \"Algoritm nima?\" va \"Nima uchun to'g'ri javob yetarli emas, tezlik ham muhim?\" — har biri bir paragraf",
+          "en": "Written answers, one paragraph each: \"What is an algorithm?\" and \"Why is a correct answer not enough — why does speed matter?\""
         }
       ],
+      "done": {
+        "uz": "Scratch loyihangiz ishlaydi va havolasi saqlangan, ikkilik sanoq mashqlari daftarda yozilgan, telefon kitobi taqqoslovi esa qadamlar soni bilan yozib qo'yilgan.",
+        "en": "Your Scratch project runs and its link is saved, the binary conversions are written out in your notebook, and the phone-book comparison is written down with the step counts."
+      },
       "hasCheckpoint": true
     },
     {
@@ -69,13 +112,18 @@
       "order": 2,
       "monthId": "month-01",
       "title": { "uz": "C asoslari", "en": "C Fundamentals" },
+      "goal": {
+        "uz": "Kiritilgan ma'lumotni o'qiydigan, sikl va shart orqali ishlov beradigan va natija chiqaradigan C dasturini kompilyatsiya xatosisiz yoza va `make` bilan yig'a olasiz.",
+        "en": "You can write, and build with `make`, a C program that reads input, processes it with loops and conditions, and prints a result, without compiler errors."
+      },
       "topics": [
-        { "uz": "C sintaksisi", "en": "C syntax" },
-        { "uz": "O'zgaruvchilar", "en": "Variables" },
-        { "uz": "Tiplar", "en": "Types" },
-        { "uz": "Shartlar", "en": "Conditions" },
-        { "uz": "Sikllar", "en": "Loops" },
-        { "uz": "Funksiyalar", "en": "Functions" }
+        { "uz": "C sintaksisi va `main` funksiyasi", "en": "C syntax and the `main` function" },
+        { "uz": "O'zgaruvchilar va ularning ko'rinish sohasi (scope)", "en": "Variables and their scope" },
+        { "uz": "Tiplar: `int`, `char`, `float`, `bool`", "en": "Types: `int`, `char`, `float`, `bool`" },
+        { "uz": "Shartlar: `if`, `else`, `switch`", "en": "Conditions: `if`, `else`, `switch`" },
+        { "uz": "Sikllar: `for`, `while`, `do-while`", "en": "Loops: `for`, `while`, `do-while`" },
+        { "uz": "Funksiyalar, parametrlar va qaytariladigan qiymat", "en": "Functions, parameters, and return values" },
+        { "uz": "Kompilyatsiya: manba kodidan bajariladigan faylgacha", "en": "Compilation: from source file to executable" }
       ],
       "resources": [
         {
@@ -84,17 +132,53 @@
           "url": "https://cs50.harvard.edu/x/weeks/1/",
           "free": true,
           "description": {
-            "uz": "CS50 ning C tiliga bag'ishlangan haftalari.",
-            "en": "The CS50 weeks devoted to the C language."
+            "uz": "CS50 ning C tiliga bag'ishlangan haftasi: sintaksis, tiplar, shartlar, sikllar va funksiyalar.",
+            "en": "The CS50 week devoted to C: syntax, types, conditions, loops, and functions."
+          }
+        },
+        {
+          "title": "Beej's Guide to C Programming",
+          "type": "book",
+          "url": "https://beej.us/guide/bgc/",
+          "free": true,
+          "description": {
+            "uz": "Onlayn bepul C qo'llanmasi; bu hafta uchun \"Variables and Statements\" va \"Functions\" boblarini o'qing.",
+            "en": "A free online C guide; read the \"Variables and Statements\" and \"Functions\" chapters for this week."
+          }
+        },
+        {
+          "title": "GNU Make Manual",
+          "type": "documentation",
+          "url": "https://www.gnu.org/software/make/manual/",
+          "free": true,
+          "description": {
+            "uz": "`make` nima uchun kerakligini va oddiy Makefile qanday yozilishini ko'rsatadigan rasmiy qo'llanma.",
+            "en": "The official manual showing what `make` is for and how a simple Makefile is written."
           }
         }
       ],
       "practice": [
-        { "uz": "Kalkulyator yozing", "en": "Write a calculator" },
-        { "uz": "Son topish o'yinini yozing", "en": "Write a number guessing game" },
-        { "uz": "Harorat konvertorini yozing", "en": "Write a temperature converter" },
-        { "uz": "Oddiy CLI menyu yozing", "en": "Write a simple CLI menu" }
+        {
+          "uz": "CS50 Problem Set 1 — Mario va Cash (yoki Credit) masalalarini to'liq yeching",
+          "en": "CS50 Problem Set 1 — solve the Mario and Cash (or Credit) problems in full"
+        },
+        {
+          "uz": "Foydalanuvchidan ikki son va amal so'raydigan, nolga bo'linishni ham tekshiradigan kalkulyator yozing",
+          "en": "Write a calculator that asks for two numbers and an operator, and also checks for division by zero"
+        },
+        {
+          "uz": "1 dan 100 gacha son o'ylaydigan va har taxmindan keyin \"katta/kichik\" deydigan o'yin yozing, taxminlarni sanang",
+          "en": "Write a guessing game that picks a number from 1 to 100 and says \"higher/lower\" after each guess, counting the guesses"
+        },
+        {
+          "uz": "Siklni funksiyaga ajratib, bitta dasturni ikki faylga bo'ling va uni Makefile bilan yig'ing",
+          "en": "Split one program into two files by extracting a loop into a function, and build it with a Makefile"
+        }
       ],
+      "done": {
+        "uz": "Problem Set 1 `check50` dan o'tdi, kalkulyator va taxmin o'yini ishlaydi, va ikki fayldan iborat dasturingiz `make` buyrug'i bilan yig'iladi.",
+        "en": "Problem Set 1 passes `check50`, the calculator and guessing game both run, and your two-file program builds with a single `make` command."
+      },
       "hasCheckpoint": true
     },
     {
@@ -105,12 +189,17 @@
         "uz": "Massivlar, satrlar, xotiraga kirish",
         "en": "Arrays, Strings, Memory Introduction"
       },
+      "goal": {
+        "uz": "Massivni funksiyaga uzatganingizda nega nusxa emas, manzil ketishini tushuntira olasiz va C satrini belgima-belgi, `\\0` gacha ishlay oladigan funksiya yoza olasiz.",
+        "en": "You can explain why passing an array to a function passes an address rather than a copy, and write a function that walks a C string character by character up to the `\\0`."
+      },
       "topics": [
-        { "uz": "Massivlar", "en": "Arrays" },
-        { "uz": "Satrlar", "en": "Strings" },
-        { "uz": "Belgilar massivi", "en": "Character arrays" },
-        { "uz": "Xotira asoslari", "en": "Memory basics" },
-        { "uz": "Pointerlarga kirish", "en": "Pointers introduction" }
+        { "uz": "Massivlar va indekslar", "en": "Arrays and indices" },
+        { "uz": "Satrlar `char` massivi sifatida va `\\0` terminatori", "en": "Strings as `char` arrays and the `\\0` terminator" },
+        { "uz": "`string.h` funksiyalari: `strlen`, `strcpy`, `strcmp`", "en": "`string.h` functions: `strlen`, `strcpy`, `strcmp`" },
+        { "uz": "Qiymat bo'yicha va manzil bo'yicha uzatish", "en": "Passing by value versus passing by address" },
+        { "uz": "Pointerlarga kirish: `&` va `*`", "en": "Introduction to pointers: `&` and `*`" },
+        { "uz": "Buyruq satri argumentlari: `argc` va `argv`", "en": "Command-line arguments: `argc` and `argv`" }
       ],
       "resources": [
         {
@@ -122,17 +211,50 @@
             "uz": "Massivlar, satrlar va xotira haqidagi ma'ruza.",
             "en": "The lecture covering arrays, strings, and memory."
           }
+        },
+        {
+          "title": "Beej's Guide to C Programming",
+          "type": "book",
+          "url": "https://beej.us/guide/bgc/",
+          "free": true,
+          "description": {
+            "uz": "\"Pointers\" va \"Arrays\" boblari: `&`, `*` va massiv nomi nega manzilga aylanishi.",
+            "en": "The \"Pointers\" and \"Arrays\" chapters: `&`, `*`, and why an array name decays to an address."
+          }
+        },
+        {
+          "title": "Python Tutor — C visualizer",
+          "type": "tool",
+          "url": "https://pythontutor.com/",
+          "free": true,
+          "description": {
+            "uz": "Kichik C dasturini qadamba-qadam ijro etib, massiv va pointerlarni xotirada ko'rsatadigan vosita.",
+            "en": "A tool that steps through a small C program and draws arrays and pointers in memory."
+          }
         }
       ],
       "practice": [
-        { "uz": "Satrni teskari aylantiring", "en": "Reverse a string" },
-        { "uz": "Belgilarni sanang", "en": "Count characters" },
-        { "uz": "Eng katta/kichik elementni toping", "en": "Find max/min" },
         {
-          "uz": "Oddiy satr utilitalarini yozing",
-          "en": "Implement simple string utilities"
+          "uz": "Qo'shimcha massiv ishlatmasdan, joyida satrni teskari aylantiruvchi funksiya yozing",
+          "en": "Write a function that reverses a string in place, without using a second array"
+        },
+        {
+          "uz": "`strlen`, `strcpy` va `strcmp` ni `string.h` siz o'zingiz yozing va standart versiyalari bilan solishtiring",
+          "en": "Implement `strlen`, `strcpy`, and `strcmp` yourself without `string.h`, and compare against the standard versions"
+        },
+        {
+          "uz": "Massivdagi eng katta va eng kichik elementni bitta yurishda topadigan funksiya yozing",
+          "en": "Write a function that finds both the maximum and the minimum of an array in a single pass"
+        },
+        {
+          "uz": "`argv` orqali berilgan matnni Caesar shifri bilan shifrlaydigan dastur yozing",
+          "en": "Write a program that takes text through `argv` and encrypts it with a Caesar cipher"
         }
       ],
+      "done": {
+        "uz": "O'zingiz yozgan `strlen`, `strcpy` va `strcmp` standart versiyalar bilan bir xil natija beradi, satrni teskari aylantiruvchi funksiya bo'sh satrda ham xatosiz ishlaydi, Caesar dasturi esa argument berilmaganida tushuntirish chiqaradi.",
+        "en": "Your own `strlen`, `strcpy`, and `strcmp` return the same results as the standard ones, your reverse function survives an empty string, and the Caesar program prints a usage message when given no argument."
+      },
       "hasCheckpoint": true
     },
     {
@@ -140,11 +262,17 @@
       "order": 4,
       "monthId": "month-01",
       "title": { "uz": "Algoritmlar + takrorlash", "en": "Algorithms + Review" },
+      "goal": {
+        "uz": "Ikki yechimdan qaysi biri katta ma'lumotda tezroq ishlashini kodni ishga tushirmasdan, faqat takrorlanishlar sonini sanab aytib bera olasiz.",
+        "en": "You can say which of two solutions will be faster on large input without running the code, just by counting how many times its loops repeat."
+      },
       "topics": [
-        { "uz": "Chiziqli qidiruv", "en": "Linear search" },
-        { "uz": "Binar qidiruv", "en": "Binary search" },
-        { "uz": "Saralashga kirish", "en": "Sorting introduction" },
-        { "uz": "Big-O intuitsiyasi", "en": "Big-O intuition" }
+        { "uz": "Chiziqli qidiruv va uning eng yomon holati", "en": "Linear search and its worst case" },
+        { "uz": "Binar qidiruv va tartiblanganlik sharti", "en": "Binary search and its sortedness precondition" },
+        { "uz": "Bubble sort va selection sort", "en": "Bubble sort and selection sort" },
+        { "uz": "Merge sort g'oyasi: bo'lib tashla va yech", "en": "The merge sort idea: divide and conquer" },
+        { "uz": "Big-O intuitsiyasi: O(1), O(log n), O(n), O(n log n), O(n^2)", "en": "Big-O intuition: O(1), O(log n), O(n), O(n log n), O(n^2)" },
+        { "uz": "Rekursiya va chaqiruvlar zanjiri", "en": "Recursion and the chain of calls" }
       ],
       "resources": [
         {
@@ -156,14 +284,50 @@
             "uz": "Qidiruv, saralash va murakkablik haqidagi ma'ruza.",
             "en": "The lecture on searching, sorting, and complexity."
           }
+        },
+        {
+          "title": "VisuAlgo",
+          "type": "tool",
+          "url": "https://visualgo.net/en",
+          "free": true,
+          "description": {
+            "uz": "Saralash va qidiruv algoritmlarini qadamba-qadam animatsiya qilib ko'rsatadigan vosita.",
+            "en": "A tool that animates sorting and searching algorithms step by step."
+          }
+        },
+        {
+          "title": "Big-O Cheat Sheet",
+          "type": "documentation",
+          "url": "https://www.bigocheatsheet.com/",
+          "free": true,
+          "description": {
+            "uz": "Asosiy algoritm va ma'lumot tuzilmalarining murakkabligi bir jadvalda — yodlash uchun emas, tekshirish uchun.",
+            "en": "The complexity of the common algorithms and data structures on one page — for checking yourself, not for memorising."
+          }
         }
       ],
       "practice": [
         {
-          "uz": "Chiziqli va binar qidiruvni qo'lda yozing",
-          "en": "Implement linear and binary search by hand"
+          "uz": "Chiziqli va binar qidiruvni C da yozing va har birida nechta taqqoslash bo'lganini sanab chiqaring",
+          "en": "Implement linear and binary search in C and count how many comparisons each one makes"
+        },
+        {
+          "uz": "Bubble sort va selection sort ni yozing, 10 000 elementli massivda ikkalasining vaqtini o'lchang",
+          "en": "Implement bubble sort and selection sort, then time both on an array of 10,000 elements"
+        },
+        {
+          "uz": "8 elementli massivda merge sort ni qog'ozda qadamba-qadam chizib chiqing",
+          "en": "Trace merge sort on paper, step by step, over an array of 8 elements"
+        },
+        {
+          "uz": "Faktorial va Fibonacci ni ham rekursiv, ham sikl bilan yozing va qaysi biri nega sekinroq ekanini tushuntiring",
+          "en": "Write factorial and Fibonacci both recursively and with a loop, and explain which is slower and why"
         }
       ],
+      "done": {
+        "uz": "Binar qidiruvingiz bo'sh massiv va topilmagan element holatlarida ham to'g'ri ishlaydi, ikki saralash algoritmining o'lchangan vaqtlari yozib qo'yilgan, va CLI Task Manager loyihasi oltita buyruqni ham bajarib, ma'lumotni faylga saqlaydi.",
+        "en": "Your binary search is correct on an empty array and on a missing element, the measured times for the two sorts are written down, and the CLI Task Manager runs all six commands and persists its data to a file."
+      },
       "project": {
         "id": "project-cli-task-manager",
         "title": { "uz": "CLI Task Manager", "en": "CLI Task Manager" },

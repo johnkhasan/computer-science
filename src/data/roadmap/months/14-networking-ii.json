@@ -9,17 +9,65 @@
     "uz": "HTTP, TLS va zamonaviy veb yetkazib berish infratuzilmasi qanday ishlashini tushunish.",
     "en": "Understand how HTTP, TLS, and modern web delivery infrastructure work."
   },
+  "checkpointItems": [
+    {
+      "uz": "HTTP nega holatsiz (stateless) va shunga qaramay sessiya qanday saqlanadi",
+      "en": "Why HTTP is stateless, and how a session is kept anyway"
+    },
+    {
+      "uz": "Idempotentlik nimani anglatadi va qaysi metodlar idempotent",
+      "en": "What idempotence means, and which methods are idempotent"
+    },
+    {
+      "uz": "301, 302, 304, 401 va 403 kodlari bir-biridan qanday farq qiladi",
+      "en": "How the 301, 302, 304, 401 and 403 codes differ from one another"
+    },
+    {
+      "uz": "TLS qo'l berishuvi oxirida ikkala tomon aynan nimaga kelishib oladi",
+      "en": "What exactly the two sides agree on by the end of a TLS handshake"
+    },
+    {
+      "uz": "Sertifikat nimani isbotlaydi va ishonch zanjiri qayerdan boshlanadi",
+      "en": "What a certificate proves, and where the chain of trust begins"
+    },
+    {
+      "uz": "Nega ochiq kalitli shifrlash butun trafik uchun ishlatilmaydi",
+      "en": "Why public-key encryption is not used for the whole of the traffic"
+    },
+    {
+      "uz": "HTTP/2 multipleksatsiyasi HTTP/1.1 dagi qaysi muammoni yechadi",
+      "en": "Which problem of HTTP/1.1 the multiplexing in HTTP/2 solves"
+    },
+    {
+      "uz": "HTTP/3 nega TCP dan voz kechdi",
+      "en": "Why HTTP/3 walked away from TCP"
+    },
+    {
+      "uz": "WebSocket ulanishi oddiy HTTP so'rovidan qanday o'sib chiqadi",
+      "en": "How a WebSocket connection grows out of an ordinary HTTP request"
+    },
+    {
+      "uz": "`Cache-Control` va `ETag` birgalikda qanday ishlaydi",
+      "en": "How `Cache-Control` and `ETag` work together"
+    }
+  ],
   "weeks": [
     {
       "id": "week-53",
       "order": 1,
       "monthId": "month-14",
       "title": { "uz": "HTTP asoslari", "en": "HTTP Fundamentals" },
+      "goal": {
+        "uz": "`curl -v` chiqishidagi har bir so'rov va javob sarlavhasi nima uchun borligini ayta olasiz va berilgan holat uchun to'g'ri status kodini tanlay olasiz.",
+        "en": "You can say why each request and response header in a `curl -v` output is there, and pick the right status code for a given situation."
+      },
       "topics": [
-        { "uz": "HTTP", "en": "HTTP" },
-        { "uz": "HTTP metodlari", "en": "HTTP methods" },
-        { "uz": "Status kodlari", "en": "Status codes" },
-        { "uz": "Sarlavhalar (headers)", "en": "Headers" }
+        { "uz": "So'rov qatori, sarlavhalar va tana (body)", "en": "The request line, the headers and the body" },
+        { "uz": "Metodlar, xavfsizlik va idempotentlik", "en": "Methods, safety and idempotence" },
+        { "uz": "Status kodlari oilalari va eng ko'p uchraydiganlari", "en": "The families of status codes and the most common members" },
+        { "uz": "Kontent muzokarasi (content negotiation)", "en": "Content negotiation" },
+        { "uz": "Cookie va holatsiz protokolda sessiya", "en": "Cookies, and sessions over a stateless protocol" },
+        { "uz": "Keep-alive va ulanishni qayta ishlatish", "en": "Keep-alive and connection reuse" }
       ],
       "resources": [
         {
@@ -41,18 +89,40 @@
             "uz": "Haqiqiy HTTP trafigini tutib olib, so'rov va javoblarni baytma-bayt ko'ring.",
             "en": "Capture real HTTP traffic and see requests and responses byte by byte."
           }
+        },
+        {
+          "title": "curl documentation",
+          "type": "tool",
+          "url": "https://curl.se/docs/",
+          "free": true,
+          "description": {
+            "uz": "`curl` ning rasmiy hujjatlari: `-v`, `-H` va `-X` bayroqlari bilan so'rovni to'liq boshqarish.",
+            "en": "The official `curl` documentation: driving a request precisely with the `-v`, `-H` and `-X` flags."
+          }
         }
       ],
       "practice": [
         {
-          "uz": "curl -v bilan so'rov yuboring va har bir sarlavhani izohlang",
-          "en": "Send a request with curl -v and explain every header"
+          "uz": "`curl -v` bilan bitta saytga so'rov yuboring va chiqishdagi har bir sarlavhani nima uchun borligini yozib chiqing.",
+          "en": "Send a request to one site with `curl -v` and write down why each header in the output is there."
         },
         {
-          "uz": "Eng ko'p uchraydigan status kodlarini ma'nosi bilan ro'yxatlang",
-          "en": "List the most common status codes with what each one means"
+          "uz": "Eng ko'p uchraydigan o'nta status kodini ma'nosi va tipik sababi bilan ro'yxatlang.",
+          "en": "List the ten most common status codes with their meaning and a typical cause for each."
+        },
+        {
+          "uz": "`nc` yoki `telnet` orqali HTTP so'rovini qo'lda yozib yuboring va serverdan to'liq javob oling.",
+          "en": "Type an HTTP request by hand over `nc` or `telnet` and get a full response back from the server."
+        },
+        {
+          "uz": "Bitta manzilga GET va HEAD yuborib, ikkala javobning farqini izohlang.",
+          "en": "Send both GET and HEAD to the same URL and explain the difference between the two responses."
         }
       ],
+      "done": {
+        "uz": "`curl -v` ning to'liq chiqishi izohlar bilan saqlandi va `nc` orqali qo'lda yozilgan so'rovingizga server to'g'ri javob qaytardi.",
+        "en": "A full `curl -v` output is saved with your annotations, and a server answered the request you typed by hand over `nc`."
+      },
       "hasCheckpoint": true
     },
     {
@@ -60,10 +130,17 @@
       "order": 2,
       "monthId": "month-14",
       "title": { "uz": "HTTPS, TLS va sertifikatlar", "en": "HTTPS, TLS, and Certificates" },
+      "goal": {
+        "uz": "TLS qo'l berishuvining bosqichlarini yozib olingan trafikda nomlab bera olasiz va sayt sertifikatining ishonch zanjirini root gacha kuzata olasiz.",
+        "en": "You can name the stages of a TLS handshake in captured traffic and follow a site certificate's chain of trust up to the root."
+      },
       "topics": [
-        { "uz": "HTTPS", "en": "HTTPS" },
-        { "uz": "TLS", "en": "TLS" },
-        { "uz": "Sertifikatlar", "en": "Certificates" }
+        { "uz": "Simmetrik va asimmetrik shifrlash", "en": "Symmetric and asymmetric encryption" },
+        { "uz": "Kalit almashinuvi va oldinga maxfiylik (forward secrecy)", "en": "Key exchange and forward secrecy" },
+        { "uz": "Sertifikat, sertifikat markazi (CA) va ishonch zanjiri", "en": "Certificates, certificate authorities and the chain of trust" },
+        { "uz": "TLS qo'l berishuvi bosqichlari", "en": "The stages of the TLS handshake" },
+        { "uz": "Shifr to'plami (cipher suite) tanlovi", "en": "Choosing a cipher suite" },
+        { "uz": "HSTS va boshqa xavfsizlik sarlavhalari", "en": "HSTS and the other security headers" }
       ],
       "resources": [
         {
@@ -85,18 +162,40 @@
             "uz": "Tarmoq xavfsizligi bobi: kalitlar, sertifikatlar va TLS qo'l berishuvi.",
             "en": "The network security chapter: keys, certificates, and the TLS handshake."
           }
+        },
+        {
+          "title": "OpenSSL documentation",
+          "type": "tool",
+          "url": "https://www.openssl.org/docs/",
+          "free": true,
+          "description": {
+            "uz": "`s_client` va `x509` buyruqlari orqali sertifikat zanjirini va shifr to'plamini ko'rish.",
+            "en": "Inspecting a certificate chain and the negotiated cipher suite with the `s_client` and `x509` commands."
+          }
         }
       ],
       "practice": [
         {
-          "uz": "Wireshark da TLS qo'l berishuvini tutib oling va bosqichlarini nomlang",
-          "en": "Capture a TLS handshake in Wireshark and name each step"
+          "uz": "Wireshark da TLS qo'l berishuvini tutib oling va uning har bir bosqichini nomlang.",
+          "en": "Capture a TLS handshake in Wireshark and name each of its stages."
         },
         {
-          "uz": "Sayt sertifikatini tekshirib, ishonch zanjirini oxirigacha kuzating",
-          "en": "Inspect a site certificate and follow its chain of trust to the root"
+          "uz": "Brauzerda sayt sertifikatini oching va ishonch zanjirini root sertifikatga qadar kuzating.",
+          "en": "Open a site certificate in the browser and follow its chain of trust up to the root certificate."
+        },
+        {
+          "uz": "`openssl s_client` bilan saytga ulanib, sertifikat zanjirini va tanlangan shifr to'plamini chiqaring.",
+          "en": "Connect to a site with `openssl s_client` and print the certificate chain and the negotiated cipher suite."
+        },
+        {
+          "uz": "O'zi imzolagan sertifikat yarating, uni mahalliy serverga qo'ying va brauzer nega ogohlantirishini yozib qo'ying.",
+          "en": "Create a self-signed certificate, put it on a local server, and write down why the browser warns about it."
         }
       ],
+      "done": {
+        "uz": "Yozib olingan TLS qo'l berishuvining bosqichlari nomlandi va `openssl s_client` chiqishidan sertifikat zanjirini root sertifikatgacha yozib oldingiz.",
+        "en": "The stages of a captured TLS handshake are named, and you wrote out the certificate chain up to the root from an `openssl s_client` output."
+      },
       "hasCheckpoint": true
     },
     {
@@ -104,10 +203,18 @@
       "order": 3,
       "monthId": "month-14",
       "title": { "uz": "WebSocket va yangi HTTP versiyalari", "en": "WebSockets and Modern HTTP" },
+      "goal": {
+        "uz": "WebSocket ulanishi oddiy HTTP so'rovidan qanday o'sib chiqishini va HTTP/2 multipleksatsiyasi nimani yechishini misolda ko'rsata olasiz.",
+        "en": "You can show with an example how a WebSocket connection grows out of a plain HTTP request, and what HTTP/2's multiplexing solves."
+      },
       "topics": [
-        { "uz": "WebSocket", "en": "WebSockets" },
-        { "uz": "HTTP/2", "en": "HTTP/2" },
-        { "uz": "HTTP/3 asoslari", "en": "HTTP/3 basics" }
+        { "uz": "HTTP/1.1 cheklovlari va navbat boshidagi to'siq (head-of-line blocking)", "en": "The limits of HTTP/1.1 and head-of-line blocking" },
+        { "uz": "HTTP/2 freymlari va multipleksatsiya", "en": "HTTP/2 frames and multiplexing" },
+        { "uz": "Sarlavhalarni siqish", "en": "Header compression" },
+        { "uz": "HTTP/3 va QUIC", "en": "HTTP/3 and QUIC" },
+        { "uz": "WebSocket upgrade qo'l berishuvi", "en": "The WebSocket upgrade handshake" },
+        { "uz": "WebSocket freymlari va ikki tomonlama aloqa", "en": "WebSocket frames and two-way communication" },
+        { "uz": "Qachon WebSocket, qachon server-sent events yoki polling", "en": "When to reach for WebSockets, and when for server-sent events or polling" }
       ],
       "resources": [
         {
@@ -118,6 +225,16 @@
           "description": {
             "uz": "Protokol versiyalari evolyutsiyasi va WebSocket ga o'tish (upgrade).",
             "en": "How the protocol versions evolved and how a WebSocket upgrade works."
+          }
+        },
+        {
+          "title": "MDN WebSockets API",
+          "type": "documentation",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/API/WebSockets_API",
+          "free": true,
+          "description": {
+            "uz": "Brauzer tomonidagi WebSocket API: ulanish, xabar yuborish va hodisalar.",
+            "en": "The browser-side WebSocket API: connecting, sending messages and handling events."
           }
         },
         {
@@ -133,14 +250,22 @@
       ],
       "practice": [
         {
-          "uz": "Kichik WebSocket chat demosini yozing",
-          "en": "Build a small WebSocket chat demo"
+          "uz": "Kichik WebSocket chat demosini yozing: ikki brauzer oynasi bir-biriga xabar yuborsin.",
+          "en": "Build a small WebSocket chat demo where two browser windows send messages to each other."
         },
         {
-          "uz": "HTTP/1.1, HTTP/2 va HTTP/3 farqlarini jadvalga soling",
-          "en": "Tabulate the differences between HTTP/1.1, HTTP/2, and HTTP/3"
+          "uz": "HTTP/1.1, HTTP/2 va HTTP/3 farqlarini ustunlar bo'yicha jadvalga soling: ulanish, multipleksatsiya, transport.",
+          "en": "Tabulate the differences between HTTP/1.1, HTTP/2 and HTTP/3 by column: connection, multiplexing, transport."
+        },
+        {
+          "uz": "WebSocket upgrade so'rovini tutib oling va `Upgrade` hamda `Sec-WebSocket-Key` sarlavhalarining vazifasini yozing.",
+          "en": "Capture a WebSocket upgrade request and write down what the `Upgrade` and `Sec-WebSocket-Key` headers are for."
         }
       ],
+      "done": {
+        "uz": "WebSocket chat demongiz ikki oyna o'rtasida xabar almashyapti va upgrade so'rovining sarlavhalarini yozib olib izohladingiz.",
+        "en": "Your WebSocket chat demo passes messages between two windows, and you captured and annotated the headers of its upgrade request."
+      },
       "hasCheckpoint": true
     },
     {
@@ -148,10 +273,18 @@
       "order": 4,
       "monthId": "month-14",
       "title": { "uz": "CDN, teskari proksi va yuk taqsimlash", "en": "CDN, Reverse Proxy, Load Balancing" },
+      "goal": {
+        "uz": "Nginx ni ikkita backend oldida teskari proksi qilib sozlay olasiz va so'rovlar qanday taqsimlanganini loglardan ko'rsata olasiz.",
+        "en": "You can configure nginx as a reverse proxy in front of two backends and show from the logs how the requests were spread."
+      },
       "topics": [
-        { "uz": "CDN", "en": "CDN" },
-        { "uz": "Teskari proksi (reverse proxy)", "en": "Reverse proxy" },
-        { "uz": "Yuk taqsimlash (load balancing)", "en": "Load balancing" }
+        { "uz": "Teskari proksi nima qiladi va nega kerak", "en": "What a reverse proxy does and why it is there" },
+        { "uz": "Yuk taqsimlash algoritmlari: round-robin, eng kam ulanish, hash", "en": "Load-balancing algorithms: round-robin, least connections, hash" },
+        { "uz": "Sog'liqni tekshirish va backend ishdan chiqqanda nima bo'ladi", "en": "Health checks and what happens when a backend goes down" },
+        { "uz": "CDN va chekka (edge) keshlash", "en": "CDNs and edge caching" },
+        { "uz": "`Cache-Control`, `ETag` va shartli so'rovlar", "en": "`Cache-Control`, `ETag` and conditional requests" },
+        { "uz": "Sessiya yopishqoqligi (session affinity)", "en": "Session affinity" },
+        { "uz": "TLS ni proksida tugatish", "en": "Terminating TLS at the proxy" }
       ],
       "resources": [
         {
@@ -173,16 +306,34 @@
             "uz": "Kontent yetkazib berish tarmoqlari va tarqatilgan xizmatlar bo'limi.",
             "en": "The section on content delivery networks and distributed services."
           }
+        },
+        {
+          "title": "nginx documentation",
+          "type": "documentation",
+          "url": "https://nginx.org/en/docs/",
+          "free": true,
+          "description": {
+            "uz": "Rasmiy hujjatlar: `upstream` bloki, `proxy_pass` va yuk taqsimlash usullari.",
+            "en": "The official docs: the `upstream` block, `proxy_pass`, and the load-balancing methods."
+          }
         }
       ],
       "practice": [
         {
-          "uz": "Nginx ni teskari proksi sifatida sozlang va ikki backend o'rtasida yukni taqsimlang",
-          "en": "Configure nginx as a reverse proxy balancing between two backends"
+          "uz": "Nginx ni teskari proksi sifatida sozlang va ikkita backend o'rtasida yukni taqsimlang.",
+          "en": "Configure nginx as a reverse proxy balancing between two backends."
         },
         {
-          "uz": "Cache-Control sarlavhalarining kesh xatti-harakatiga ta'sirini sinab ko'ring",
-          "en": "Test how different Cache-Control headers change caching behaviour"
+          "uz": "Turli `Cache-Control` sarlavhalari kesh xatti-harakatini qanday o'zgartirishini sinab ko'ring.",
+          "en": "Test how different `Cache-Control` headers change caching behaviour."
+        },
+        {
+          "uz": "Bitta backendni o'chirib qo'ying va nginx trafikni qanday qayta yo'naltirganini loglardan ko'rsating.",
+          "en": "Take one backend down and show from the logs how nginx redirected the traffic."
+        },
+        {
+          "uz": "`ETag` qiymatini `If-None-Match` da qaytarib yuborib, serverdan `304` javobini oling.",
+          "en": "Send an `ETag` value back in `If-None-Match` and get a `304` response from the server."
         }
       ],
       "project": {
@@ -221,6 +372,10 @@
             }
           }
         ]
+      },
+      "done": {
+        "uz": "Nginx ikkita backend o'rtasida yukni taqsimlayapti, bitta backend o'chganda so'rovlar ikkinchisiga o'tdi va siz `304` javobini keltirib chiqargan so'rovni yozib oldingiz.",
+        "en": "Nginx balances between two backends, requests moved to the survivor when one backend went down, and you captured the request that produced a `304`."
       },
       "hasCheckpoint": true
     }

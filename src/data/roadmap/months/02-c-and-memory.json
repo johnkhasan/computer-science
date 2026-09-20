@@ -9,6 +9,44 @@
     "uz": "C tilida pointerlar, stack va heap xotirasi hamda kompilyatsiya jarayonini o'zlashtirish.",
     "en": "Master pointers, stack and heap memory, and the compilation process in C."
   },
+  "checkpointItems": [
+    {
+      "uz": "Pointer o'zi ham xotirada joy egallashini va `int *p` dagi yulduzcha nimani anglatishini",
+      "en": "That a pointer itself occupies memory, and what the star in `int *p` actually means"
+    },
+    {
+      "uz": "Nega funksiya tugagach uning lokal o'zgaruvchilari yo'qoladi, `malloc` bilan olingan xotira esa qoladi",
+      "en": "Why a function's local variables vanish when it returns while memory from `malloc` stays"
+    },
+    {
+      "uz": "Stack va heap orasidagi farqni — kim joy ajratadi, kim bo'shatadi va qaysi biri tezroq",
+      "en": "The difference between the stack and the heap — who allocates, who frees, and which is faster"
+    },
+    {
+      "uz": "Nega funksiyadan lokal massivning pointerini qaytarish xatolik, va o'rniga nima qilish kerak",
+      "en": "Why returning a pointer to a local array is a bug, and what to do instead"
+    },
+    {
+      "uz": "Xotira sizishi (memory leak) bilan dangling pointer orasidagi farq va har biri qanday ko'rinishda namoyon bo'ladi",
+      "en": "The difference between a memory leak and a dangling pointer, and how each one shows itself"
+    },
+    {
+      "uz": "`realloc` nima uchun ba'zan butun blokni yangi joyga ko'chirishini va bu eski pointerga nima qilishini",
+      "en": "Why `realloc` sometimes moves the whole block elsewhere, and what that does to the old pointer"
+    },
+    {
+      "uz": "Manba kodidan bajariladigan faylgacha bo'lgan to'rt bosqich: preprocessing, compiling, assembling, linking",
+      "en": "The four stages from source file to executable: preprocessing, compiling, assembling, linking"
+    },
+    {
+      "uz": "Nega segmentation fault xato joyida emas, undan ancha keyin yuzaga chiqishi mumkin",
+      "en": "Why a segmentation fault can surface far from the line that actually caused it"
+    },
+    {
+      "uz": "Struct maydonlari xotirada qanday joylashishi va nega `sizeof` kutilganidan katta chiqishi mumkin",
+      "en": "How a struct's fields sit in memory, and why `sizeof` can come out larger than expected"
+    }
+  ],
   "book": {
     "title": "The C Programming Language — K&R",
     "type": "book",
@@ -25,11 +63,17 @@
       "order": 1,
       "monthId": "month-02",
       "title": { "uz": "Pointerlar", "en": "Pointers" },
+      "goal": {
+        "uz": "Chaqiruvchining o'zgaruvchisini funksiya ichidan o'zgartira oladigan kod yoza olasiz va `p`, `*p`, `&p` ning har biri nimani bildirishini adashmay ayta olasiz.",
+        "en": "You can write a function that changes the caller's own variable, and say without hesitating what each of `p`, `*p`, and `&p` refers to."
+      },
       "topics": [
-        { "uz": "Pointerlar", "en": "Pointers" },
-        { "uz": "Manzillar", "en": "Addresses" },
-        { "uz": "Dereferensiya", "en": "Dereferencing" },
-        { "uz": "Pointer arifmetikasi", "en": "Pointer arithmetic" }
+        { "uz": "Manzil olish `&` va dereferensiya `*`", "en": "Taking an address with `&` and dereferencing with `*`" },
+        { "uz": "Pointerning o'z tipi nega muhim", "en": "Why a pointer's own type matters" },
+        { "uz": "Pointer arifmetikasi va massiv indeksining bog'liqligi", "en": "Pointer arithmetic and its link to array indexing" },
+        { "uz": "Pointer orqali funksiyadan bir nechta natija qaytarish", "en": "Returning several results from a function through pointers" },
+        { "uz": "`NULL` pointer va uni tekshirish odati", "en": "The `NULL` pointer and the habit of checking for it" },
+        { "uz": "Pointerga pointer: `argv` nega ikkita yulduzcha bilan e'lon qilinadi", "en": "Pointer to pointer: why `argv` is declared with two stars" }
       ],
       "resources": [
         {
@@ -55,14 +99,26 @@
       ],
       "practice": [
         {
-          "uz": "Pointerlar orqali qiymatlarni o'qish va o'zgartirish mashqlari",
-          "en": "Exercises reading and modifying values through pointers"
+          "uz": "Ikki o'zgaruvchining qiymatini almashtiruvchi `swap` funksiyasini yozing va uni pointersiz yozib ko'rib, nega ishlamasligini tushuntiring",
+          "en": "Write a `swap` function, then write it again without pointers and explain why that version does not work"
         },
         {
-          "uz": "Massivni pointer arifmetikasi bilan aylanib chiqing",
-          "en": "Walk an array using pointer arithmetic"
+          "uz": "Massivning eng katta va eng kichik elementini pointerlar orqali qaytaruvchi bitta funksiya yozing",
+          "en": "Write a single function that returns both the maximum and the minimum of an array through pointers"
+        },
+        {
+          "uz": "Satrdagi belgilarni indekssiz, faqat pointerni siljitib sanaydigan `strlen` yozing",
+          "en": "Write a `strlen` that counts characters with no index at all, only by advancing a pointer"
+        },
+        {
+          "uz": "`&` va `*` ishlatilgan 10 qatorli dasturning har bir qatorida qaysi manzilda nima turganini qog'ozga chizing",
+          "en": "Draw on paper, line by line, what sits at which address through a 10-line program that uses `&` and `*`"
         }
       ],
+      "done": {
+        "uz": "`swap` va ikki natijali funksiyangiz ishlaydi, pointerli `strlen` standart versiya bilan bir xil natija beradi, va qog'ozdagi xotira chizmangiz `printf(\"%p\")` chiqargan manzillar bilan mos tushadi.",
+        "en": "Your `swap` and two-result function work, your pointer-only `strlen` agrees with the standard one, and your paper memory diagram matches the addresses `printf(\"%p\")` actually prints."
+      },
       "hasCheckpoint": true
     },
     {
@@ -70,13 +126,17 @@
       "order": 2,
       "monthId": "month-02",
       "title": { "uz": "Stack, heap va dinamik xotira", "en": "Stack, Heap, Dynamic Memory" },
+      "goal": {
+        "uz": "Hajmi faqat dastur ishlayotganda ma'lum bo'ladigan ma'lumotni saqlash uchun heap dan xotira ola olasiz va uni qayerda bo'shatish kerakligini aniq ayta olasiz.",
+        "en": "You can take memory from the heap for data whose size is only known while the program runs, and say exactly where it has to be freed."
+      },
       "topics": [
-        { "uz": "Stack", "en": "Stack" },
-        { "uz": "Heap", "en": "Heap" },
-        { "uz": "malloc", "en": "malloc" },
-        { "uz": "calloc", "en": "calloc" },
-        { "uz": "realloc", "en": "realloc" },
-        { "uz": "free", "en": "free" }
+        { "uz": "Stack freymi: funksiya chaqirilganda nima yaratiladi", "en": "The stack frame: what is created when a function is called" },
+        { "uz": "Heap: umri dastur oqimiga bog'liq bo'lmagan xotira", "en": "The heap: memory whose lifetime is not tied to the flow of the program" },
+        { "uz": "`malloc` va `calloc` farqi, qaytgan `NULL` ni tekshirish", "en": "How `malloc` and `calloc` differ, and checking for a returned `NULL`" },
+        { "uz": "`realloc` va ko'chirish (reallocation) narxi", "en": "`realloc` and the cost of moving a block" },
+        { "uz": "`free` va ikki marta bo'shatish (double free) xatosi", "en": "`free` and the double free bug" },
+        { "uz": "Egalik (ownership): xotirani kim bo'shatishi kerakligi", "en": "Ownership: whose job it is to free the memory" }
       ],
       "resources": [
         {
@@ -102,14 +162,26 @@
       ],
       "practice": [
         {
-          "uz": "malloc va free bilan dinamik massiv yarating",
-          "en": "Allocate a dynamic array with malloc and free it"
+          "uz": "Foydalanuvchi kiritgan n ga qarab `malloc` bilan massiv ajratuvchi, to'ldiruvchi va bo'shatuvchi dastur yozing",
+          "en": "Write a program that allocates an array with `malloc` sized by an n the user types, fills it, and frees it"
         },
         {
-          "uz": "realloc yordamida massiv hajmini o'zgartiring",
-          "en": "Grow an array with realloc"
+          "uz": "Joy tugaganda sig'imini ikki barobar oshiradigan o'suvchi massiv yozing va nechta `realloc` bo'lganini sanang",
+          "en": "Write a growable array that doubles its capacity when full, and count how many `realloc` calls happen"
+        },
+        {
+          "uz": "Uzunligi oldindan noma'lum satrni satrma-satr o'qib, heap ga saqlaydigan funksiya yozing",
+          "en": "Write a function that reads a line of unknown length and stores it on the heap"
+        },
+        {
+          "uz": "CS50 Problem Set 4 — Filter yoki Recover masalasini yeching",
+          "en": "CS50 Problem Set 4 — solve either the Filter or the Recover problem"
         }
       ],
+      "done": {
+        "uz": "Uchala dasturingiz ham Valgrind ostida \"all heap blocks were freed\" xabari bilan tugaydi, va o'suvchi massivda 1000 ta element uchun nechta `realloc` bo'lganini yozib qo'ygansiz.",
+        "en": "All three programs end with Valgrind reporting \"all heap blocks were freed\", and you have written down how many `realloc` calls 1000 insertions cost your growable array."
+      },
       "hasCheckpoint": true
     },
     {
@@ -117,11 +189,17 @@
       "order": 3,
       "monthId": "month-02",
       "title": { "uz": "Structlar va xotira xatolari", "en": "Structs and Memory Bugs" },
+      "goal": {
+        "uz": "O'z ma'lumot tipingizni struct sifatida e'lon qilib, uning tugunlarini heap da bog'lay olasiz va Valgrind chiqargan xabardan qaysi qatorda xato borligini o'qiy olasiz.",
+        "en": "You can declare your own data type as a struct, link its nodes on the heap, and read a Valgrind report closely enough to find the offending line."
+      },
       "topics": [
-        { "uz": "Structlar", "en": "Structs" },
-        { "uz": "Bog'langan tuzilmalar", "en": "Linked structures" },
-        { "uz": "Dinamik xotira", "en": "Dynamic memory" },
-        { "uz": "Xotira xatolari", "en": "Memory bugs" }
+        { "uz": "Struct e'lon qilish, `typedef` va `->` operatori", "en": "Declaring a struct, `typedef`, and the `->` operator" },
+        { "uz": "O'ziga havola qiluvchi struct va bog'langan tugunlar", "en": "Self-referential structs and linked nodes" },
+        { "uz": "Struct maydonlarining xotiradagi joylashuvi (padding)", "en": "How struct fields are laid out in memory (padding)" },
+        { "uz": "Chegaradan chiqib yozish (buffer overflow)", "en": "Writing past the end of a buffer" },
+        { "uz": "Bo'shatilgan xotiraga murojaat (use after free)", "en": "Using memory after it has been freed" },
+        { "uz": "Valgrind hisobotini o'qish: definitely lost va invalid read", "en": "Reading a Valgrind report: definitely lost and invalid read" }
       ],
       "resources": [
         {
@@ -147,14 +225,26 @@
       ],
       "practice": [
         {
-          "uz": "Struct asosida oddiy bog'langan ro'yxat tuguni yozing",
-          "en": "Write a simple linked list node based on a struct"
+          "uz": "`Student` struct ini yozing, uning massivini heap da ajratib, ballga qarab saralang",
+          "en": "Define a `Student` struct, allocate an array of them on the heap, and sort them by score"
         },
         {
-          "uz": "Dasturingizni Valgrind ostida ishlatib, sizishlarni tuzating",
-          "en": "Run your program under Valgrind and fix the leaks"
+          "uz": "Boshiga qo'shish, chop etish va butun ro'yxatni bo'shatish amallari bo'lgan bog'langan ro'yxat yozing",
+          "en": "Write a linked list with insert-at-head, print, and free-the-whole-list operations"
+        },
+        {
+          "uz": "Ataylab bitta `free` ni olib tashlang, Valgrind nima deyishini ko'ring va xabarni o'z so'zingiz bilan izohlang",
+          "en": "Deliberately remove one `free`, see what Valgrind says, and explain the report in your own words"
+        },
+        {
+          "uz": "Har xil tartibdagi maydonlar bilan ikkita struct yozib, `sizeof` natijalarini taqqoslang",
+          "en": "Write two structs with the same fields in different orders and compare their `sizeof` results"
         }
       ],
+      "done": {
+        "uz": "Bog'langan ro'yxatingiz 1000 ta tugun qo'shib, hammasini bo'shatgandan keyin Valgrind sizishsiz chiqadi, va `sizeof` tajribangiz natijasi padding sababi bilan birga yozib qo'yilgan.",
+        "en": "Your linked list adds 1000 nodes and frees them all with Valgrind reporting no leaks, and your `sizeof` experiment is written down together with the padding explanation for the difference."
+      },
       "hasCheckpoint": true
     },
     {
@@ -162,11 +252,17 @@
       "order": 4,
       "monthId": "month-02",
       "title": { "uz": "Kompilyatsiya va debugging", "en": "Compilation and Debugging" },
+      "goal": {
+        "uz": "Ishdan chiqqan dasturni `printf` qo'ymasdan, GDB da to'xtash nuqtasi qo'yib va o'zgaruvchilarni tekshirib tuzata olasiz, hamda linker xatosini kompilyator xatosidan ajrata olasiz.",
+        "en": "You can fix a crashing program in GDB with a breakpoint and a look at the variables instead of sprinkling `printf`, and tell a linker error apart from a compiler error."
+      },
       "topics": [
-        { "uz": "Kompilyatsiya", "en": "Compilation" },
-        { "uz": "Linking", "en": "Linking" },
-        { "uz": "Debugging", "en": "Debugging" },
-        { "uz": "Segmentation fault", "en": "Segmentation faults" }
+        { "uz": "To'rt bosqich: preprocessing, compiling, assembling, linking", "en": "The four stages: preprocessing, compiling, assembling, linking" },
+        { "uz": "Header fayllar, `#include` va include guard", "en": "Header files, `#include`, and include guards" },
+        { "uz": "Obyekt fayllar va kutubxonalar bilan linking", "en": "Object files and linking against libraries" },
+        { "uz": "GDB: breakpoint, step, print, backtrace", "en": "GDB: breakpoint, step, print, backtrace" },
+        { "uz": "Segmentation fault va uning odatiy sabablari", "en": "Segmentation faults and their usual causes" },
+        { "uz": "Kompilyator ogohlantirishlari: `-Wall`, `-Wextra`, `-g`", "en": "Compiler warnings: `-Wall`, `-Wextra`, `-g`" }
       ],
       "resources": [
         {
@@ -188,12 +284,34 @@
             "uz": "Segmentation fault sabablarini aniqlashda yordam beradi.",
             "en": "Helps pin down the cause of segmentation faults."
           }
+        },
+        {
+          "title": "GCC Online Documentation",
+          "type": "documentation",
+          "url": "https://gcc.gnu.org/onlinedocs/",
+          "free": true,
+          "description": {
+            "uz": "Kompilyatsiya bosqichlari va `-Wall`, `-Wextra`, `-g` kabi bayroqlarning rasmiy tavsifi.",
+            "en": "The official description of the compilation stages and of flags such as `-Wall`, `-Wextra`, and `-g`."
+          }
         }
       ],
       "practice": [
         {
-          "uz": "Ataylab buzilgan dasturni GDB bilan tuzating",
-          "en": "Debug a deliberately broken program with GDB"
+          "uz": "Segmentation fault beradigan dasturni GDB da ishga tushiring va `backtrace` orqali xato qatorini toping",
+          "en": "Run a segfaulting program in GDB and find the offending line with `backtrace`"
+        },
+        {
+          "uz": "Bitta dasturni `.h` va `.c` fayllarga bo'ling, har birini alohida kompilyatsiya qilib, so'ng linklang",
+          "en": "Split one program into `.h` and `.c` files, compile each separately, then link them"
+        },
+        {
+          "uz": "Ataylab `#include` ni unuting, `-Wall` chiqargan ogohlantirishni o'qing va nega bu keyinchalik ishdan chiqishga olib kelishini yozing",
+          "en": "Deliberately omit an `#include`, read the warning `-Wall` gives, and write down why it would crash later"
+        },
+        {
+          "uz": "Sikl ichida to'xtash nuqtasi qo'yib, har iteratsiyada o'zgaruvchi qiymatini GDB da kuzating",
+          "en": "Set a breakpoint inside a loop and watch a variable change on each iteration in GDB"
         }
       ],
       "project": {
@@ -207,6 +325,10 @@
           { "label": { "uz": "set() — indeks bo'yicha yozish", "en": "set() — write by index" } },
           { "label": { "uz": "resize() — sig'imni o'zgartirish", "en": "resize() — change the capacity" } }
         ]
+      },
+      "done": {
+        "uz": "Dinamik massiv loyihasi `.h` va `.c` fayllarga bo'lingan, `make` bilan `-Wall -Wextra` ostida bironta ogohlantirishsiz yig'iladi va 10 000 ta `push` dan keyin Valgrind sizish ko'rsatmaydi.",
+        "en": "The Dynamic Array project is split into `.h` and `.c` files, builds under `make` with `-Wall -Wextra` and no warnings at all, and shows no Valgrind leaks after 10,000 `push` calls."
       },
       "hasCheckpoint": true
     }

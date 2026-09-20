@@ -9,6 +9,44 @@
     "uz": "Operatsion tizim jarayonlar, oqimlar va protsessor vaqtini qanday boshqarishini tushunish.",
     "en": "Understand how an operating system manages processes, threads, and CPU time."
   },
+  "checkpointItems": [
+    {
+      "uz": "Foydalanuvchi rejimi (user mode) va yadro rejimi (kernel mode) nega ajratilgan va ular orasida o'tish qanday sodir bo'ladi",
+      "en": "Why user mode and kernel mode are kept apart, and how a program crosses between them"
+    },
+    {
+      "uz": "Tizim chaqiruvi oddiy funksiya chaqiruvidan nimasi bilan farq qiladi va nega qimmatroq",
+      "en": "How a system call differs from an ordinary function call, and why it costs more"
+    },
+    {
+      "uz": "`fork()` nega ikki marta qaytadi va bola jarayon ota-onasidan nimani meros qilib oladi",
+      "en": "Why `fork()` returns twice, and what a child process inherits from its parent"
+    },
+    {
+      "uz": "Kontekst almashinuvi paytida aynan qaysi holat saqlanadi va nega bu qimmat",
+      "en": "Exactly what state gets saved during a context switch, and why that is expensive"
+    },
+    {
+      "uz": "Jarayon va oqim orasidagi farq: nima ulashiladi, nima esa har biriga alohida tegishli",
+      "en": "How a process differs from a thread: what is shared and what belongs to each one alone"
+    },
+    {
+      "uz": "Poyga holati (race condition) qulfsiz hisoblagichda nega yuzaga keladi",
+      "en": "Why a race condition appears in a counter with no lock around it"
+    },
+    {
+      "uz": "Nega hech bir rejalashtiruvchi adolat bilan javob berish vaqtini bir vaqtda to'liq ta'minlay olmaydi",
+      "en": "Why no scheduler can fully deliver fairness and response time at the same time"
+    },
+    {
+      "uz": "Round-robin da vaqt bo'lagi (time slice) uzunligini tanlash nimaga ta'sir qiladi",
+      "en": "What the length of the time slice in round-robin changes"
+    },
+    {
+      "uz": "MLFQ interaktiv jarayonni ularning uzunligini oldindan bilmasdan qanday ustun qo'yadi",
+      "en": "How the MLFQ favours interactive jobs without knowing in advance how long they will run"
+    }
+  ],
   "book": {
     "title": "Operating Systems: Three Easy Pieces",
     "type": "book",
@@ -25,10 +63,17 @@
       "order": 1,
       "monthId": "month-11",
       "title": { "uz": "Operatsion tizim va yadro", "en": "The OS and the Kernel" },
+      "goal": {
+        "uz": "Dasturning tizim chaqiruvlarini `strace` bilan ko'rib chiqib, u yadro bilan aynan qaysi nuqtalarda gaplashayotganini ko'rsata olasiz.",
+        "en": "You can walk through a program's system calls with `strace` and point at exactly where it talks to the kernel."
+      },
       "topics": [
-        { "uz": "Operatsion tizimning vazifalari", "en": "OS responsibilities" },
-        { "uz": "Yadro (kernel)", "en": "Kernel" },
-        { "uz": "Tizim chaqiruvlari (system calls)", "en": "System calls" }
+        { "uz": "Operatsion tizimning vazifalari va resurslarni virtuallashtirish", "en": "What an OS is responsible for, and how it virtualizes resources" },
+        { "uz": "Foydalanuvchi rejimi va yadro rejimi", "en": "User mode and kernel mode" },
+        { "uz": "Tizim chaqiruvlari (system calls) va ularning narxi", "en": "System calls and what they cost" },
+        { "uz": "Uzilish (interrupt) va tuzoq (trap)", "en": "Interrupts and traps" },
+        { "uz": "Fayl deskriptori va faylga oid asosiy chaqiruvlar", "en": "The file descriptor and the basic file calls" },
+        { "uz": "Monolit yadro va mikroyadro orasidagi farq", "en": "The difference between a monolithic kernel and a microkernel" }
       ],
       "resources": [
         {
@@ -50,18 +95,36 @@
             "uz": "Tizim chaqiruvlarining rasmiy tavsifi — 2-bo'limdan boshlang.",
             "en": "The authoritative description of system calls — start with section 2."
           }
+        },
+        {
+          "title": "strace",
+          "type": "tool",
+          "url": "https://man7.org/linux/man-pages/man1/strace.1.html",
+          "free": true,
+          "description": {
+            "uz": "Ishlab turgan dasturning har bir tizim chaqiruvini ko'rsatadigan vosita.",
+            "en": "The tool that shows every system call a running program makes."
+          }
         }
       ],
       "practice": [
         {
-          "uz": "open, read, write, close chaqiruvlari bilan faylni nusxalovchi dastur yozing",
-          "en": "Write a file-copy program using open, read, write, and close directly"
+          "uz": "Faqat `open`, `read`, `write` va `close` chaqiruvlari bilan faylni nusxalovchi dastur yozing.",
+          "en": "Write a file-copy program using only the `open`, `read`, `write` and `close` calls."
         },
         {
-          "uz": "strace bilan oddiy dasturning tizim chaqiruvlarini kuzating",
-          "en": "Trace the system calls of a simple program with strace"
+          "uz": "O'z dasturingizni `strace` ostida ishga tushiring va chiqishdagi har bir chaqiruv nima uchun kerakligini yozib chiqing.",
+          "en": "Run your own program under `strace` and write down why each call in the output is there."
+        },
+        {
+          "uz": "`strace -c` bilan `ls` va o'z dasturingiz nechta tizim chaqiruvi qilishini sanang va farqni izohlang.",
+          "en": "Use `strace -c` to count how many system calls `ls` and your own program make, and explain the difference."
         }
       ],
+      "done": {
+        "uz": "Fayl nusxalovchingiz ishlayapti va uning `strace` chiqishidagi har bir tizim chaqiruvini izohlab bergan yozuvingiz bor.",
+        "en": "Your file-copy program works, and you have a written note explaining every system call in its `strace` output."
+      },
       "hasCheckpoint": true
     },
     {
@@ -69,10 +132,17 @@
       "order": 2,
       "monthId": "month-11",
       "title": { "uz": "Jarayonlar va kontekst almashinuvi", "en": "Processes and Context Switching" },
+      "goal": {
+        "uz": "`fork()` chaqirilgandan keyin nima sodir bo'lishini va kontekst almashinuvida qaysi holat saqlanib, qaysi biri tiklanishini bosqichma-bosqich aytib bera olasiz.",
+        "en": "You can describe step by step what happens after `fork()`, and which state is saved and restored during a context switch."
+      },
       "topics": [
-        { "uz": "Jarayonlar (processes)", "en": "Processes" },
-        { "uz": "Jarayon hayot sikli", "en": "Process lifecycle" },
-        { "uz": "Kontekst almashinuvi", "en": "Context switching" }
+        { "uz": "Jarayon abstraksiyasi va uning xotira ko'rinishi", "en": "The process abstraction and its memory layout" },
+        { "uz": "Jarayon hayot sikli va holatlar diagrammasi", "en": "The process lifecycle and the state diagram" },
+        { "uz": "`fork()`, `exec()` va `wait()`", "en": "`fork()`, `exec()` and `wait()`" },
+        { "uz": "Jarayon boshqaruv bloki (PCB) nimani saqlaydi", "en": "What the process control block (PCB) holds" },
+        { "uz": "Kontekst almashinuvi va uning narxi", "en": "The context switch and what it costs" },
+        { "uz": "Zombi va yetim jarayonlar", "en": "Zombie and orphan processes" }
       ],
       "resources": [
         {
@@ -94,15 +164,36 @@
             "uz": "xv6 kodida jarayon tuzilmasi va kontekst almashinuvini o'qing.",
             "en": "Read the real process struct and context switch code in xv6."
           }
+        },
+        {
+          "title": "Linux man pages",
+          "type": "documentation",
+          "url": "https://man7.org/linux/man-pages/",
+          "free": true,
+          "description": {
+            "uz": "`fork(2)`, `execve(2)` va `wait(2)` sahifalari qaytish qiymatlarini aniq tushuntiradi.",
+            "en": "The `fork(2)`, `execve(2)` and `wait(2)` pages spell out exactly what each call returns."
+          }
         }
       ],
       "practice": [
-        { "uz": "fork, exec va wait bilan mini-shell yozing", "en": "Write a mini shell using fork, exec, and wait" },
         {
-          "uz": "Jarayon holatlari diagrammasini xotiradan chizing",
-          "en": "Draw the process state diagram from memory"
+          "uz": "`fork()`, `exec()` va `wait()` bilan mini-shell yozing; u kamida uchta buyruqni bajarsin.",
+          "en": "Write a mini shell with `fork()`, `exec()` and `wait()` that can run at least three commands."
+        },
+        {
+          "uz": "Jarayon holatlari diagrammasini xotiradan chizing va har bir o'tishni nima keltirib chiqarishini yozing.",
+          "en": "Draw the process state diagram from memory and write down what triggers each transition."
+        },
+        {
+          "uz": "Bola jarayonni `wait()` siz qoldiring va `ps` chiqishida zombi holatini o'z ko'zingiz bilan ko'ring.",
+          "en": "Leave a child process without a `wait()` and see the zombie state for yourself in the `ps` output."
         }
       ],
+      "done": {
+        "uz": "`fork()` va `exec()` bilan yozilgan shellingiz kamida uchta buyruqni bajaradi va ortidan zombi jarayon qoldirmaydi.",
+        "en": "Your shell built on `fork()` and `exec()` runs at least three commands and leaves no zombie processes behind."
+      },
       "hasCheckpoint": true
     },
     {
@@ -110,10 +201,17 @@
       "order": 3,
       "monthId": "month-11",
       "title": { "uz": "Oqimlar va parallellik", "en": "Threads and Concurrency" },
+      "goal": {
+        "uz": "Ikkita oqim bir xil o'zgaruvchiga yozganda natija nega buzilishini kod bilan ko'rsata olasiz va uni mutex bilan tuzata olasiz.",
+        "en": "You can demonstrate in code why the result breaks when two threads write the same variable, and fix it with a mutex."
+      },
       "topics": [
-        { "uz": "Oqimlar (threads)", "en": "Threads" },
-        { "uz": "Parallel bajarilish (concurrency)", "en": "Concurrency" },
-        { "uz": "Rejalashtirish (scheduling)", "en": "Scheduling" }
+        { "uz": "Oqim (thread) nima va jarayondan farqi", "en": "What a thread is and how it differs from a process" },
+        { "uz": "Har bir oqimning o'z steki va ulashiladigan uyum (heap)", "en": "A stack per thread and a shared heap" },
+        { "uz": "Poyga holati (race condition) va kritik bo'lim", "en": "Race conditions and the critical section" },
+        { "uz": "Mutex va atomar amallar", "en": "Mutexes and atomic operations" },
+        { "uz": "pthreads API: yaratish, kutish va qulflash", "en": "The pthreads API: creating, joining and locking" },
+        { "uz": "Oqimlar navbatini oldindan aytib bo'lmasligi", "en": "Why thread interleaving cannot be predicted" }
       ],
       "resources": [
         {
@@ -135,18 +233,36 @@
             "uz": "pthreads API sahifalari — pthread_create va sherigi funksiyalar.",
             "en": "The pthreads API pages — pthread_create and friends."
           }
+        },
+        {
+          "title": "pthreads(7)",
+          "type": "documentation",
+          "url": "https://man7.org/linux/man-pages/man7/pthreads.7.html",
+          "free": true,
+          "description": {
+            "uz": "POSIX oqimlari haqidagi umumiy sahifa: nima ulashiladi, nima ulashilmaydi.",
+            "en": "The overview page for POSIX threads: what is shared between threads and what is not."
+          }
         }
       ],
       "practice": [
         {
-          "uz": "Massiv yig'indisini bir nechta oqimda hisoblang va bitta oqim bilan solishtiring",
-          "en": "Sum an array across several threads and compare it with the single-threaded version"
+          "uz": "Massiv yig'indisini bir nechta oqimda hisoblang va vaqtini bitta oqimli variant bilan solishtiring.",
+          "en": "Sum an array across several threads and compare the timing with the single-threaded version."
         },
         {
-          "uz": "Umumiy hisoblagichni qulfsiz oshirib, natija nega noto'g'ri chiqishini kuzating",
-          "en": "Increment a shared counter without a lock and observe why the result is wrong"
+          "uz": "Umumiy hisoblagichni qulfsiz oshiring, dasturni o'n marta ishga tushiring va har safar boshqa natija chiqqanini yozib oling.",
+          "en": "Increment a shared counter without a lock, run it ten times, and record the different result each run gives."
+        },
+        {
+          "uz": "Shu hisoblagichga `pthread_mutex` qo'shing, natija to'g'rilanganini tekshiring va qancha sekinlashganini o'lchang.",
+          "en": "Add a `pthread_mutex` to that counter, check that the result is now correct, and measure how much slower it got."
         }
       ],
+      "done": {
+        "uz": "Qulfsiz hisoblagich dasturingiz har xil natija berganini yozib oldingiz va mutex qo'shgach, natija har safar to'g'ri chiqmoqda.",
+        "en": "You recorded your lock-free counter producing different results each run, and after adding a mutex it comes out correct every time."
+      },
       "hasCheckpoint": true
     },
     {
@@ -154,9 +270,17 @@
       "order": 4,
       "monthId": "month-11",
       "title": { "uz": "CPU rejalashtirish + takrorlash", "en": "CPU Scheduling + Review" },
+      "goal": {
+        "uz": "Berilgan jarayonlar to'plami uchun FIFO, SJF va round-robin jadvalini chizib, o'rtacha kutish va aylanma vaqtni qo'lda hisoblay olasiz.",
+        "en": "You can draw the FIFO, SJF and round-robin schedules for a given set of jobs and work out the average waiting and turnaround times by hand."
+      },
       "topics": [
-        { "uz": "CPU rejalashtirish", "en": "CPU scheduling" },
-        { "uz": "Takrorlash", "en": "Review" }
+        { "uz": "Rejalashtirish o'lchovlari: aylanma vaqt va javob vaqti", "en": "Scheduling metrics: turnaround time and response time" },
+        { "uz": "FIFO, SJF va SRTF", "en": "FIFO, SJF and SRTF" },
+        { "uz": "Round-robin va vaqt bo'lagi uzunligini tanlash", "en": "Round-robin and choosing the length of the time slice" },
+        { "uz": "Ko'p darajali teskari aloqali navbat (MLFQ)", "en": "The multi-level feedback queue (MLFQ)" },
+        { "uz": "Adolat va samaradorlik orasidagi murosa", "en": "The trade-off between fairness and efficiency" },
+        { "uz": "Oy bo'yicha takrorlash: jarayon, oqim, rejalashtirish", "en": "Reviewing the month: processes, threads, scheduling" }
       ],
       "resources": [
         {
@@ -178,18 +302,36 @@
             "uz": "Operatsion tizimlar bo'yicha ma'ruzalar — takrorlash uchun ikkinchi nuqtai nazar.",
             "en": "Operating systems lectures, useful as a second perspective while reviewing."
           }
+        },
+        {
+          "title": "Operating Systems: Three Easy Pieces",
+          "type": "book",
+          "url": "https://pages.cs.wisc.edu/~remzi/OSTEP/",
+          "free": true,
+          "description": {
+            "uz": "Kitobning MLFQ va proportsional ulush (lottery) rejalashtirish boblari shu hafta uchun.",
+            "en": "The book's chapters on MLFQ and proportional-share (lottery) scheduling, for this week."
+          }
         }
       ],
       "practice": [
         {
-          "uz": "Bir nechta rejalashtirish siyosati uchun kutish va aylanma vaqtni qo'lda hisoblang",
-          "en": "Work out waiting and turnaround times by hand for several scheduling policies"
+          "uz": "Beshta jarayon uchun FIFO, SJF va round-robin bo'yicha kutish va aylanma vaqtni qo'lda hisoblab, jadvalga solishtiring.",
+          "en": "Work out the waiting and turnaround times for five jobs under FIFO, SJF and round-robin by hand, and compare them in a table."
         },
         {
-          "uz": "Oy davomidagi asosiy tushunchalarni o'z so'zlaringiz bilan yozib chiqing",
-          "en": "Write out the month's core concepts in your own words"
+          "uz": "Bitta uzun va bitta qisqa jarayonni olib, vaqt bo'lagi 10 ms va 100 ms bo'lganda javob vaqti qanday o'zgarishini hisoblang.",
+          "en": "Take one long and one short job and compute how the response time changes with a 10 ms and a 100 ms time slice."
+        },
+        {
+          "uz": "Oy davomidagi asosiy tushunchalarni o'z so'zlaringiz bilan bir sahifada yozib chiqing va checkpoint ro'yxati bilan solishtiring.",
+          "en": "Write the month's core concepts in your own words on a single page and check them against the checkpoint list."
         }
       ],
+      "done": {
+        "uz": "Uchta siyosat uchun qo'lda hisoblangan kutish va aylanma vaqt jadvalingiz hamda oyning bir sahifalik yozma xulosangiz tayyor.",
+        "en": "You have a hand-computed table of waiting and turnaround times for three policies, and a one-page written summary of the month."
+      },
       "hasCheckpoint": true
     }
   ]
