@@ -1,4 +1,10 @@
-import type { LocalizedText, RoadmapTask, RoadmapTaskType, RoadmapWeek } from '../../types'
+import type {
+  LocalizedText,
+  RoadmapResource,
+  RoadmapTask,
+  RoadmapTaskType,
+  RoadmapWeek,
+} from '../../types'
 
 /**
  * Day template derived from spec §4 (the standard 75-minute session) and §27
@@ -64,17 +70,18 @@ export function taskTypeLabel(type: RoadmapTaskType): LocalizedText {
   return TYPE_LABEL[type]
 }
 
-function resourceUrlFor(week: RoadmapWeek, type: RoadmapTaskType): string | undefined {
+/** The resource a slot of this type should send the learner to, if there is one. */
+function resourceFor(week: RoadmapWeek, type: RoadmapTaskType): RoadmapResource | undefined {
   if (!week.resources.length) return undefined
   const pick = (...kinds: string[]) => week.resources.find((r) => kinds.includes(r.type))
   switch (type) {
     case 'lecture':
-      return (pick('course') ?? week.resources[0]).url
+      return pick('course') ?? week.resources[0]
     case 'reading':
-      return (pick('book', 'documentation') ?? week.resources[0]).url
+      return pick('book', 'documentation') ?? week.resources[0]
     case 'coding':
     case 'exercise':
-      return (pick('tool', 'documentation') ?? week.resources[0]).url
+      return pick('tool', 'documentation') ?? week.resources[0]
     default:
       return undefined
   }
@@ -94,6 +101,7 @@ export function generateWeekTasks(week: RoadmapWeek): RoadmapTask[] {
 
   const topics = week.topics
   let topicCursor = 0
+  let practiceCursor = 0
 
   return slots.map((slot) => {
     const id = `${week.id}-d${slot.day}-${slot.type}`
@@ -123,7 +131,29 @@ export function generateWeekTasks(week: RoadmapWeek): RoadmapTask[] {
       }
     }
 
-    const url = resourceUrlFor(week, slot.type)
+    // What to actually do in this slot. A title alone is only "<type>: <topic>",
+    // which repeats verbatim all week when a week has a single topic.
+    let detail: LocalizedText | undefined
+    const resource = resourceFor(week, slot.type)
+    if (slot.type === 'project' && week.project) {
+      detail = {
+        uz: week.project.requirements[0]?.label.uz,
+        en: week.project.requirements[0]?.label.en,
+      } as LocalizedText
+      if (!detail.uz) detail = undefined
+    } else if (slot.day === 7) {
+      detail = week.done ?? {
+        uz: 'Haftaning mavzularini qayta ko\'rib chiqing va checkpointni to\'ldiring.',
+        en: "Go back over the week's topics and fill in the checkpoint.",
+      }
+    } else if ((slot.type === 'coding' || slot.type === 'exercise') && week.practice?.length) {
+      const item = week.practice[practiceCursor % week.practice.length]
+      practiceCursor++
+      detail = item
+    } else if (resource) {
+      detail = { uz: resource.title, en: resource.title }
+    }
+
     const task: RoadmapTask = {
       id,
       weekId: week.id,
@@ -132,7 +162,8 @@ export function generateWeekTasks(week: RoadmapWeek): RoadmapTask[] {
       type: slot.type,
       estimatedMinutes: slot.minutes,
     }
-    if (url) task.url = url
+    if (resource?.url) task.url = resource.url
+    if (detail) task.detail = detail
     return task
   })
 }

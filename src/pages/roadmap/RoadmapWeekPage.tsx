@@ -64,6 +64,13 @@ export default function RoadmapWeekPage() {
         </p>
       </header>
 
+      {week.goal && (
+        <section className="panel week-goal">
+          <h2>{t(lang, 'rmWeekGoal')}</h2>
+          <p>{week.goal[lang] || week.goal.uz}</p>
+        </section>
+      )}
+
       <section className="panel">
         <h2>{t(lang, 'rmTopics')}</h2>
         <ul className="req-list">
@@ -149,6 +156,13 @@ export default function RoadmapWeekPage() {
               <li key={i}>{r.label[lang] || r.label.uz}</li>
             ))}
           </ul>
+        </section>
+      )}
+
+      {week.done && (
+        <section className="panel week-done">
+          <h2>{t(lang, 'rmDone')}</h2>
+          <p>{week.done[lang] || week.done.uz}</p>
         </section>
       )}
 

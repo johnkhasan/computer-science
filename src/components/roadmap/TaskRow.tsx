@@ -34,7 +34,12 @@ export default function TaskRow({
     <li className={`task-row status-${status}`}>
       <div className="task-main">
         <span className={`task-type type-${task.type}`}>{typeLabel[lang] || typeLabel.uz}</span>
-        <span className="task-title">{task.title[lang] || task.title.uz}</span>
+        <span className="task-title">
+          {task.title[lang] || task.title.uz}
+          {task.detail && (
+            <span className="task-detail">{task.detail[lang] || task.detail.uz}</span>
+          )}
+        </span>
         <span className="task-time">{task.estimatedMinutes} min</span>
       </div>
       <div className="task-actions">

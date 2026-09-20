@@ -809,3 +809,10 @@ a:hover{text-decoration:underline;}
     scroll-behavior:auto !important;
   }
 }
+
+.task-detail{
+  display:block;font-size:.8rem;color:var(--text-dim);margin-top:2px;
+}
+.week-goal p, .week-done p{margin:0;}
+.week-goal{border-left:3px solid var(--accent);}
+.week-done{border-left:3px solid var(--success);}

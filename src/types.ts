@@ -138,6 +138,13 @@ export interface RoadmapTask {
   type: RoadmapTaskType
   estimatedMinutes: number
   url?: string
+  /**
+   * What to actually do in this slot — the resource to open, the practice item
+   * to work through, or the criterion to check. Without it a generated task is
+   * only "<type>: <topic>", which for a week with one topic repeats verbatim
+   * across the whole week and tells the learner nothing.
+   */
+  detail?: LocalizedText
 }
 
 export interface RoadmapRequirement {
@@ -156,11 +163,15 @@ export interface RoadmapWeek {
   order: number
   monthId: string
   title: LocalizedText
+  /** One sentence: what the learner can do at the end of the week that they could not at the start. */
+  goal?: LocalizedText
   topics: LocalizedText[]
   resources: RoadmapResource[]
   /** Free-form practice notes from the spec ("3 Easy, 2 Medium on LeetCode"). */
   practice?: LocalizedText[]
   project?: RoadmapProject
+  /** The concrete thing that has to exist or be true for the week to count as finished. */
+  done?: LocalizedText
   hasCheckpoint: boolean
 }
 
