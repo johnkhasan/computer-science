@@ -1961,16 +1961,77 @@
         "en": "Cloud Design Patterns"
       },
       "summary": {
-        "uz": "Circuit Breaker, Retry with backoff, Sidecar va Strangler Fig kabi keng tarqalgan bulut dizayn naqshlarini o'rganamiz.",
-        "en": "We cover widely-used cloud design patterns: Circuit Breaker, Retry with backoff, Sidecar, and Strangler Fig."
+        "uz": "Retry, Circuit Breaker, Bulkhead, Throttling, Sidecar, Leader election, Competing consumers va Strangler Fig naqshlarini — har birini u javob beradigan nosozlikdan, narxidan va qachon ortiqcha bo'lishidan kelib chiqib — o'rganamiz.",
+        "en": "We derive the retry, circuit breaker, bulkhead, throttling, sidecar, leader election, competing consumers and strangler fig patterns — each from the failure it answers, the cost it adds, and when it is over-engineering."
       },
       "blocks": [
         {
           "type": "p",
           "text": {
-            "uz": "Taqsimlangan tizimlarda tarmoq nosozliklari, sekin xizmatlar va qisman ishdan chiqishlar — istisno emas, balki kundalik voqelik. Yillar davomida muhandislar bu muammolarga takroriy javob beruvchi, isbotlangan yechimlarni — **dizayn naqshlari (design patterns)**ni ishlab chiqishgan. Keling, to'rttasini ko'rib chiqamiz.",
-            "en": "In distributed systems, network failures, slow services, and partial outages aren't exceptions — they're everyday reality. Over the years, engineers have developed proven, repeatable solutions to these problems: **design patterns**. Let's look at four of them."
+            "uz": "Taqsimlangan tizimlarda tarmoq nosozliklari, sekin xizmatlar va qisman ishdan chiqishlar — istisno emas, balki kundalik voqelik. Yillar davomida muhandislar bu muammolarga takroriy javob beruvchi, isbotlangan yechimlarni — **dizayn naqshlari (design patterns)**ni ishlab chiqishgan. Bu darsda ularning o'nga yaqinini ko'rib chiqamiz, lekin ro'yxat sifatida emas: har bir naqshni **u javob beradigan nosozlikdan** kelib chiqib chiqaramiz.",
+            "en": "In distributed systems, network failures, slow services, and partial outages aren't exceptions — they're everyday reality. Over the years, engineers have developed proven, repeatable solutions to these problems: **design patterns**. This lesson covers about ten of them, but not as a list: each pattern is derived from **the failure it answers**."
           }
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "Har bir naqshni bir xil to'rtta savol bilan ko'ramiz, chunki naqshni ro'yxatdan yodlash foyda bermaydi — uni **qachon ishlatmaslik** kerakligini bilish foyda beradi. Savollar: (1) qanday nosozlik bu naqshni tug'dirdi; (2) naqsh nima qiladi; (3) u qanday narx qo'shadi — kechikish, murakkablik, yangi nosozlik turi; (4) qaysi holatda u ortiqcha muhandislik (over-engineering) bo'ladi. To'rtinchi savol eng muhimi: har bir naqsh kodga yangi holat, yangi konfiguratsiya va yangi xato rejimi olib keladi, va bu narx nosozlik ehtimolidan arzonroq bo'lgandagina to'lanishi kerak.",
+            "en": "We look at every pattern through the same four questions, because memorising patterns from a list is useless — knowing **when not to use one** is not. The questions: (1) what failure gave rise to it; (2) what the pattern does; (3) what cost it adds — latency, complexity, a new failure mode; (4) when it is over-engineering. The fourth matters most: every pattern brings new state, new configuration and a new way to break, and that price is only worth paying when it is cheaper than the failure it prevents."
+          }
+        },
+        {
+          "type": "h3",
+          "text": {
+            "uz": "Nega bu yechimlarning umuman nomi bor",
+            "en": "Why these solutions have names at all"
+          }
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "Sanab o'tiladigan naqshlarning hech biri murakkab emas. Circuit breaker — bu bitta sanagich va bitta `if`; retry — bitta tsikl; bulkhead — ikkita pul bitta pul o'rniga. Ularni har bir jamoa mustaqil ravishda, hodisadan keyingi tahlil (postmortem) oqibatida qayta-qayta ixtiro qiladi. Nom esa shu takroriy ixtironi **muhokama birligiga** aylantiradi: `bu yerda retry qo'yamiz` degan gap bir soniyada aytiladi va uning davomida `unda backoff, jitter va budget ham kerak` degan butun bir tekshiruv ro'yxati avtomatik ochiladi.",
+            "en": "None of the patterns below is complicated. A circuit breaker is one counter and one `if`; a retry is a loop; a bulkhead is two pools instead of one. Every team reinvents them independently, usually right after a postmortem. What the name adds is that it turns the reinvention into a **unit of discussion**: \"let's put a retry here\" takes a second to say, and it automatically opens a whole checklist behind it — \"then we need backoff, jitter and a budget too\"."
+          }
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "Nomning ikkinchi foydasi — **narxi ham nom bilan birga keladi**. Tajribali muhandis `circuit breaker` so'zini eshitganda faqat himoyani emas, balki uning yon ta'sirini ham eslaydi: breaker ochilganda siz atayin so'rovlarni rad etyapsiz. Naqsh nomi shu tariqa `bu yaxshi g'oya` degan bahsni `bu qancha turadi` degan bahsga aylantiradi. Uchinchi foydasi amaliy: kutubxonalar, service mesh lar va bulut xizmatlari aynan shu nomlar bilan sozlanadi, shuning uchun nomni bilish hujjatni o'qiy olish demakdir.",
+            "en": "The second benefit is that **the cost travels with the name**. An experienced engineer hearing \"circuit breaker\" recalls not only the protection but the side effect: while the breaker is open you are deliberately rejecting requests. The name turns \"is this a good idea\" into \"what does this cost\". The third benefit is practical: libraries, service meshes and cloud services expose their settings under exactly these names, so knowing the name means being able to read the documentation."
+          }
+        },
+        {
+          "type": "h3",
+          "text": {
+            "uz": "Naqshlar xaritasi: qaysi nosozlikka qaysi javob",
+            "en": "A map of the patterns: which failure gets which answer"
+          }
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "Quyidagi jadval butun darsning qisqartmasi. Uni birinchi ustundan o'qing — chapdagi ustun sizning tizimingizda haqiqatan sodir bo'lgan voqeani tasvirlashi kerak; agar tasvirlamasa, o'ng tomondagi naqsh sizga hozircha kerak emas.",
+            "en": "The table below is the whole lesson in miniature. Read it from the first column — the left-hand column has to describe something that actually happened in your system; if it does not, the pattern on the right is not one you need yet."
+          }
+        },
+        {
+          "type": "table",
+          "headers": {
+            "uz": ["Nosozlik", "Naqsh", "Qo'shiladigan narx"],
+            "en": ["The failure", "The pattern", "The cost it adds"]
+          },
+          "rows": [
+            { "uz": ["Bir lahzalik tarmoq uzilishi so'rovni yo'qotadi", "Retry with backoff", "Takroriy yuk, idempotentlik talabi"], "en": ["A momentary network glitch loses a request", "Retry with backoff", "Duplicate load, a requirement for idempotency"] },
+            { "uz": ["Yiqilgan bog'liqlik chaqiruvchini ham yiqitadi", "Circuit breaker", "Ochiq holatda atayin rad etilgan so'rovlar"], "en": ["A dead dependency takes the caller down too", "Circuit breaker", "Requests deliberately rejected while open"] },
+            { "uz": ["Bitta sekin bog'liqlik butun pulni band qiladi", "Bulkhead", "Umumiy sig'im pastroq, sozlash murakkabroq"], "en": ["One slow dependency occupies the whole pool", "Bulkhead", "Lower total capacity, more tuning"] },
+            { "uz": ["Bitta mijoz butun sig'imni yeb qo'yadi", "Throttling", "Halol mijozlar ham chegaraga urilishi mumkin"], "en": ["One client eats the entire capacity", "Throttling", "Honest clients can hit the limit too"] },
+            { "uz": ["Har bir xizmat TLS va retry ni o'zicha yozadi", "Sidecar / Ambassador", "Har podga qo'shimcha kechikish va xotira"], "en": ["Every service writes its own TLS and retries", "Sidecar / Ambassador", "Extra latency and memory per pod"] },
+            { "uz": ["Monolitni qayta yozish loyihasi tugamaydi", "Strangler fig", "Uzoq vaqt ikkita tizimni birga saqlash"], "en": ["The monolith rewrite never finishes", "Strangler fig", "Running two systems side by side for a long time"] },
+            { "uz": ["Bitta ish bir vaqtda ikki nusxada bajariladi", "Leader election", "Koordinatsiya xizmati va split-brain xavfi"], "en": ["One job runs twice at the same time", "Leader election", "A coordination service, and the risk of split brain"] },
+            { "uz": ["Navbat o'sib ketadi, iste'molchi ulgurmaydi", "Competing consumers", "Tartib kafolati yo'qoladi"], "en": ["The queue grows faster than the consumer drains it", "Competing consumers", "Ordering guarantees are lost"] },
+            { "uz": ["Bir xil o'qish so'rovi bazani qayta-qayta uradi", "Cache-aside", "Eskirgan ma'lumot va invalidatsiya muammosi"], "en": ["The same read query hits the database over and over", "Cache-aside", "Stale data and the invalidation problem"] },
+            { "uz": ["Load balancer o'lik nodega trafik yuboradi", "Health endpoint monitoring", "Yomon yozilgan tekshiruv yolg'on xotirjamlik beradi"], "en": ["The load balancer keeps routing to a dead node", "Health endpoint monitoring", "A badly written check gives false comfort"] }
+          ]
         },
         {
           "type": "h3",
@@ -2002,6 +2063,32 @@
           "code": "Holatlar: CLOSED -> OPEN -> HALF-OPEN -> CLOSED (yoki yana OPEN)\n\nCLOSED:     so'rovlar B'ga erkin o'tadi, nosozliklar sanaladi\n            agar nosozlik > chegara --> OPEN'ga o'tish\n\nOPEN:       so'rovlar B'ga umuman yuborilmaydi, darhol xato qaytadi\n            timeout tugagach --> HALF-OPEN'ga o'tish\n\nHALF-OPEN:  bitta sinov so'rovi yuboriladi\n            muvaffaqiyatli --> CLOSED\n            muvaffaqiyatsiz --> yana OPEN"
         },
         {
+          "type": "p",
+          "text": {
+            "uz": "Kaskad nima uchun tez sodir bo'lishini arifmetika bilan ko'rish kerak. Buyurtma xizmatida 200 ta oqimli pul bor, sekundiga 100 ta so'rov keladi, va to'lov xizmati javob bermay qo'ydi — har bir chaqiruv 30 soniya timeout gacha osilib turadi. Har soniyada 100 ta oqim band bo'ladi va hech biri bo'shamaydi, demak pul **200 / 100 = 2 soniyada** butunlay to'ladi. Uchinchi soniyadan boshlab buyurtma xizmati to'lov bilan umuman bog'liq bo'lmagan so'rovlarga ham javob bera olmaydi. Breaker bu hisobni buzadi: ochiq holatda chaqiruv tarmoqqa umuman chiqmaydi, mikrosoniyalarda xato qaytadi, va oqim band bo'lmaydi.",
+            "en": "It is worth seeing with arithmetic how fast the cascade happens. The order service has a 200-thread pool, 100 requests arrive per second, and the payment service has stopped answering — every call hangs until a 30-second timeout. Each second ties up 100 threads and none are released, so the pool is completely full after **200 / 100 = 2 seconds**. From the third second on, the order service cannot answer requests that have nothing to do with payments either. The breaker breaks that arithmetic: while open, a call never reaches the network, fails in microseconds, and occupies no thread."
+          }
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "**Narxi**: breaker ochiq bo'lgan vaqtda siz atayin so'rovlarni rad etyapsiz — ya'ni qisman uzilishni **tanlayapsiz**. Shuning uchun har bir breaker uchun oldindan degradatsiya rejasi kerak: navbatga qo'yish, keshdan eskirgan javob berish yoki foydalanuvchiga tushunarli xabar. Chegara juda past bo'lsa, breaker sog'lom xizmatni vaqti-vaqti bilan uzib qo'yadi; juda baland bo'lsa, u hech qachon ochilmaydi va bekorga turadi. **Qachon ortiqcha**: bitta jarayon ichidagi chaqiruvga, mahalliy keshga murojaatga yoki kuniga bir marta ishlaydigan ishga breaker qo'yish — bu faqat sozlanadigan parametr va kutilmagan holat qo'shadi.",
+            "en": "**The cost**: while the breaker is open you are deliberately rejecting requests — you are **choosing** a partial outage. So every breaker needs a degradation plan decided in advance: queue the work, serve a stale cached answer, or give the user a clear message. Set the threshold too low and the breaker will trip on a healthy service now and then; set it too high and it will never open, sitting there for nothing. **When it is over-engineering**: putting a breaker around an in-process call, a local cache lookup or a job that runs once a day only adds a tunable parameter and a state you did not expect."
+          }
+        },
+        {
+          "type": "callout",
+          "variant": "note",
+          "title": {
+            "uz": "Breaker ning holat mashinasi chuqurroq qayerda",
+            "en": "Where the breaker state machine is covered in depth"
+          },
+          "text": {
+            "uz": "Breaker ning uchta holati soniyama-soniya kuzatilgan trassa, chegaralarni tanlash va timeout budjetini zanjir bo'ylab uzatish `Ishonchlilik va nosozliklar` darsida batafsil ko'rsatilgan. Bu darsda biz breaker ni **naqshlar oilasidagi o'rni** nuqtai nazaridan ko'ramiz: u timeout va retry bilan birga ishlaydi va yolg'iz o'zi deyarli hech narsa hal qilmaydi.",
+            "en": "A second-by-second trace of the breaker's three states, how to pick thresholds, and how to propagate a timeout budget down the chain are covered in detail in the `Reliability and failure` lesson. Here we look at the breaker from the point of view of **its place in the family of patterns**: it works together with timeouts and retries, and on its own it solves almost nothing."
+          }
+        },
+        {
           "type": "h3",
           "text": {
             "uz": "Retry with backoff (qayta urinish + kutish)",
@@ -2020,11 +2107,89 @@
           "code": "urinish = 0\nwhile urinish < MAX_URINISH:\n    natija = so'rov_yubor()\n    agar natija == muvaffaqiyatli:\n        break\n    kutish = min(2^urinish, MAX_KUTISH) + tasodifiy_jitter()\n    sleep(kutish)\n    urinish += 1\n\n# 1-urinish: ~1s kutish\n# 2-urinish: ~2s kutish\n# 3-urinish: ~4s kutish  (+ jitter har birida)"
         },
         {
+          "type": "p",
+          "text": {
+            "uz": "Retry ning haqiqiy xavfi kodda emas, **arifmetikada**. Agar zanjirdagi har bir bo'g'in bitta asl so'rov ustiga ikkita qayta urinish qo'shsa, har bir bo'g'inda yuk uch barobarlanadi. To'rtta bo'g'indan iborat zanjirda bu 3 × 3 × 3 × 3 = **81 barobar**. Ya'ni eng chuqurdagi baza sekundiga 1000 ta so'rov o'rniga 81 000 ta so'rov ko'radi — va bu aynan u allaqachon sekinlashgan paytda sodir bo'ladi. Qayta urinish shu tariqa tuzatmoqchi bo'lgan nosozlikning sababiga aylanadi.",
+            "en": "The real danger of retries is not in the code, it is in the **arithmetic**. If every hop in a chain adds two retries on top of the original request, load triples at each hop. Over a four-hop chain that is 3 × 3 × 3 × 3 = **81 times**. The database at the bottom sees 81,000 requests per second instead of 1,000 — and it sees them exactly when it is already slow. The retry becomes the cause of the failure it was meant to fix."
+          }
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "RETRY AMPLIFICATION (1 original + 2 retries = factor 3 per hop)\n\n  hops   multiplier   load at the bottom, baseline 1,000 rps\n    1        3                3,000 rps\n    2        9                9,000 rps\n    3       27               27,000 rps\n    4       81               81,000 rps   <- the database dies here\n\nTHREE RULES THAT STOP IT\n\n  1. RETRY AT ONE LAYER ONLY.\n     Pick the layer closest to the user that can still make a\n     sensible decision - usually the edge or the caller of the\n     flaky dependency - and disable retries everywhere else.\n\n  2. RETRY BUDGET.\n     Cap retries as a FRACTION of traffic, not per request:\n       budget = 10% of the request rate\n       at 1,000 rps -> at most 100 retries/sec in total\n     When the dependency is fully down, retrying does not help\n     anyway, so the budget is spent and further retries are\n     skipped. This is the single most effective guard.\n\n  3. BACKOFF *AND* JITTER - they solve different problems.\n     exponential backoff spreads retries out over TIME:\n       attempt 0 -> ~1 s, 1 -> ~2 s, 2 -> ~4 s, 3 -> ~8 s\n     full jitter spreads them out over CLIENTS:\n       wait = random_between(0, min(cap, 2^attempt))\n     Without jitter, 10,000 clients that failed in the same\n     second all retry in the same second, forever, in waves."
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "Ikkinchi shart — **idempotentlik**. Qayta urinish faqat bir necha marta bajarilishi xavfsiz bo'lgan operatsiyalarda ishlaydi. `GET` va `PUT` odatda xavfsiz, `POST /payments` esa emas: birinchi urinish serverga yetib borgan, lekin javob yo'lda yo'qolgan bo'lsa, ikkinchi urinish ikkinchi to'lovni yaratadi. Yechim — mijoz generatsiya qiladigan idempotentlik kaliti: server kalitni saqlaydi va bir xil kalit bilan kelgan ikkinchi so'rovga yangi operatsiya yaratmasdan birinchisining natijasini qaytaradi.",
+            "en": "The second precondition is **idempotency**. A retry is only safe for operations that can be executed more than once. `GET` and `PUT` usually are; `POST /payments` is not: if the first attempt reached the server but the response was lost on the way back, the second attempt creates a second payment. The fix is a client-generated idempotency key: the server stores the key and, on a second request carrying the same key, returns the result of the first instead of creating a new operation."
+          }
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "**Narxi**: har bir qayta urinish foydalanuvchi ko'radigan kechikishni uzaytiradi. 1 soniya, keyin 2 soniya kutgan uchta urinish — bu eng yomon holatda 3 soniyadan ortiq javob vaqti, va bu vaqt davomida chaqiruvchida oqim band turadi. **Qachon ortiqcha**: doimiy xatolarda qayta urinish mutlaqo foydasiz. `400 Bad Request`, `401 Unauthorized`, `404 Not Found` va `422` — bular qayta urinilmaydi, chunki so'rovning o'zi noto'g'ri; ularni qayta yuborish faqat vaqt va sig'im sarflaydi. Qayta urinish `429`, `503`, ulanish rad etilishi va timeout kabi **vaqtinchalik** signallarda ma'noga ega.",
+            "en": "**The cost**: every retry lengthens the latency the user sees. Three attempts waiting 1 second then 2 seconds means a worst-case response time of more than 3 seconds, and the caller holds a thread for all of it. **When it is over-engineering**: retrying a permanent error is pure waste. `400 Bad Request`, `401 Unauthorized`, `404 Not Found` and `422` are not retryable, because the request itself is wrong; resending it only burns time and capacity. Retries make sense for **transient** signals: `429`, `503`, a refused connection, a timeout."
+          }
+        },
+        {
           "type": "callout",
           "variant": "warning",
           "text": {
             "uz": "Retry va Circuit Breaker ko'pincha birgalikda ishlatiladi: Circuit Breaker \"ochiq\" holatda bo'lsa, qayta urinishlar darhol to'xtatiladi — aks holda qayta urinishlar allaqachon qulagan xizmatni yanada ko'proq so'rov bilan \"bosib\" qo'yishi mumkin.",
             "en": "Retry and Circuit Breaker are often combined: while the circuit is \"open,\" retries stop immediately — otherwise retries would keep piling more requests onto an already-failing service."
+          }
+        },
+        {
+          "type": "h3",
+          "text": {
+            "uz": "Bulkhead (to'siq bo'limlari)",
+            "en": "Bulkhead"
+          }
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "**Muammo**: yuqoridagi hisobni eslang — bitta sekin bog'liqlik 200 ta oqimli umumiy pulni 2 soniyada to'ldirdi va tizimning **hamma** funksiyasini o'ldirdi. Diqqat qiling: yiqilgan narsa faqat to'lov edi, lekin foydalanuvchi kirish sahifasini ham, mahsulot ro'yxatini ham ocha olmadi. **Yechim**: atama kemasozlikdan olingan — kema korpusi suv o'tkazmaydigan bo'limlarga bo'linadi, shunda bitta teshik butun kemani cho'ktirmaydi. Bulkhead resurslarni (oqimlar, ulanishlar, navbatlar) bog'liqlik bo'yicha ajratib qo'yadi: har bir bog'liqlikning o'z pul i bor va u faqat o'zini to'ldira oladi.",
+            "en": "**Problem**: recall the arithmetic above — one slow dependency filled a shared 200-thread pool in 2 seconds and killed **every** function of the system. Note what happened: only payments were broken, yet the user could not open the login page or the product list either. **Solution**: the term comes from shipbuilding — a hull is divided into watertight compartments so that one breach does not sink the ship. A bulkhead partitions resources (threads, connections, queues) per dependency: each dependency gets its own pool and can only fill its own."
+          }
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "ONE SHARED POOL - 200 threads, 100 requests/sec arriving\n\n  payment service hangs, 30 s timeout on every call\n  threads held per second = 100, none released\n  pool empty after 200 / 100 = 2 seconds\n\n  t=0s   200 free   /login ok   /products ok   /pay slow\n  t=1s   100 free   /login ok   /products ok   /pay slow\n  t=2s     0 free   /login TIMEOUT  /products TIMEOUT  <- total outage\n\nWITH BULKHEADS - the same 200 threads, partitioned\n\n  pool A  /pay      -> payment service      40 threads\n  pool B  /products -> catalogue service   100 threads\n  pool C  /login    -> auth service         60 threads\n\n  payment hangs again:\n  pool A empty after 40 / 100 = 0.4 s  -> /pay fails FAST\n  pools B and C untouched              -> /login, /products fine\n\n  The outage shrank from \"the whole site\" to \"checkout\".\n\nTHE PRICE, STATED HONESTLY\n  Partitioning lowers peak utilisation. Under one pool, a burst of\n  /products traffic could have borrowed all 200 threads; now it is\n  capped at 100. You are buying isolation with capacity, and you\n  must size each partition for its own peak, not for the average."
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "Bulkhead faqat oqimlar haqida emas. Uni bir necha darajada ko'rish mumkin: bitta jarayon ichida alohida oqim pullari; bitta xizmatning nusxalarini mijoz guruhlari bo'yicha ajratish (masalan, yirik mijozlar alohida parkda); yoki butun tizimni mintaqalarga bo'lib, bitta mintaqadagi nosozlik boshqasiga o'tmasligini ta'minlash. Har bir darajada g'oya bir xil: **nosozlik chegarasini oldindan chizib qo'yish**. **Qachon ortiqcha**: bitta bog'liqligi bor kichik xizmatda bulkhead hech narsa bermaydi — ajratadigan narsa yo'q. Shuningdek, har bir pul uchun alohida o'lcham tanlash kerak bo'lgani uchun, bulkhead sozlash yukini sezilarli oshiradi.",
+            "en": "Bulkheads are not only about threads. They appear at several levels: separate thread pools inside one process; separate instances of a service per class of client (large customers on their own fleet, for example); or whole regions isolated so that a failure in one cannot spread to another. At every level the idea is the same: **draw the blast radius in advance**. **When it is over-engineering**: in a small service with a single dependency a bulkhead gives you nothing — there is nothing to separate. And because each pool needs its own size chosen, bulkheads noticeably increase the tuning burden."
+          }
+        },
+        {
+          "type": "h3",
+          "text": {
+            "uz": "Throttling (yuk chegaralash)",
+            "en": "Throttling"
+          }
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "**Muammo**: bulkhead tizimni o'z ichida himoya qiladi, lekin tashqaridan keladigan yukdan himoya qilmaydi. Bitta noto'g'ri yozilgan mijoz sikli, bitta agressiv skraper yoki bitta xato tufayli tsiklga tushib qolgan mobil ilova sekundiga minglab so'rov yuborishi mumkin. Agar tizim hammani teng qabul qilsa, bitta mijoz butun sig'imni yeb qo'yadi va qolgan hamma sekin xizmat oladi. **Yechim**: mijoz, IP yoki API kalit bo'yicha tezlikni cheklash. Eng keng tarqalgan mexanizm — **token bucket**: har bir mijozning \"chelagi\" bor, u doimiy tezlikda to'ldiriladi va har bir so'rov undan bitta token oladi; chelak bo'sh bo'lsa, so'rov rad etiladi.",
+            "en": "**Problem**: a bulkhead protects the system from itself, but not from the load arriving from outside. One badly written client loop, one aggressive scraper, or one mobile app stuck in a retry loop because of a bug can send thousands of requests per second. If the system treats everyone equally, that one client eats the whole capacity and everyone else gets slow service. **Solution**: limit the rate per client, per IP or per API key. The most common mechanism is a **token bucket**: each client has a bucket refilled at a constant rate, and every request takes one token; when the bucket is empty, the request is rejected."
+          }
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "TOKEN BUCKET traced: capacity 100 tokens, refill 20 tokens/sec\n\n  t=0s  tokens 100  arrivals 300  served 100  rejected 200  left  0\n  t=1s  tokens  20  arrivals 300  served  20  rejected 280  left  0\n  t=2s  tokens  20  arrivals 300  served  20  rejected 280  left  0\n  t=3s  tokens  20  arrivals  50  served  20  rejected  30  left  0\n  t=4s  tokens  20  arrivals  10  served  10  rejected   0  left 10\n  t=5s  tokens  30  arrivals  10  served  10  rejected   0  left 20\n\n  Two numbers with two different jobs:\n    refill rate (20/s) = the SUSTAINED rate you allow\n    capacity   (100)   = the BURST you tolerate on top of it\n  A capacity of 1 allows no bursts at all and will reject perfectly\n  normal traffic; a capacity of 10,000 lets a client dump its whole\n  backlog on you at once. Capacity is usually a few seconds of refill.\n\nWHAT A THROTTLED RESPONSE MUST CONTAIN\n  429 Too Many Requests\n  Retry-After: 2\n     Without Retry-After the client guesses, and a client that\n     guesses badly retries immediately - which is exactly the\n     load you were trying to shed.\n\nTHROTTLE vs LOAD SHED - they look alike and are not\n  throttling   per-client fairness, applied ALWAYS, even when idle\n  load shedding global survival, applied ONLY when overloaded"
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "**Narxi**: chegara har doim halol mijozlarni ham ushlaydi. Yangi integratsiya qilayotgan mijoz birinchi kunidan `429` olsa, bu sizning xatongiz kabi ko'rinadi, shuning uchun chegaralar hujjatlashtirilishi va javobda `X-RateLimit-Remaining` kabi sarlavhalar bilan ko'rsatilishi kerak. Taqsimlangan muhitda yana bir narx bor: agar chegara har bir server tomonidan alohida sanalsa, 10 ta server × 100 ta so'rov = amalda 1000 ta so'rovga ruxsat berilgan bo'ladi; umumiy hisoblagich esa markazlashgan saqlash va qo'shimcha kechikish talab qiladi. **Qachon ortiqcha**: ichki, ishonchli va sig'imi ma'lum bo'lgan mijozlar orasida throttling ko'pincha keraksiz — u yerda muammo odatda tezlikda emas, balki timeout va retry sozlamalarida.",
+            "en": "**The cost**: a limit always catches honest clients too. A customer who gets `429` on the first day of integrating looks at it as your bug, so limits must be documented and surfaced in the response through headers such as `X-RateLimit-Remaining`. In a distributed setting there is a second cost: if each server counts the limit on its own, 10 servers × 100 requests means 1,000 requests are actually allowed; a shared counter requires centralised storage and adds latency. **When it is over-engineering**: between internal, trusted clients whose capacity you know, throttling is often unnecessary — there the problem is usually timeouts and retry settings, not rate."
           }
         },
         {
@@ -2044,6 +2209,105 @@
         {
           "type": "code",
           "code": "  +-------------------- POD ---------------------+\n  |                                                |\n  |   +----------------+     +-----------------+  |\n  |   | Main container |<--->|  Sidecar         |  |\n  |   | (biznes logika)|     |  (proksi, TLS,   |  |\n  |   |                |     |  loglash, retry) |  |\n  |   +----------------+     +--------+--------+  |\n  |                                    |           |\n  +------------------------------------|-----------+\n                                       v\n                              Tashqi tarmoq / boshqa servislar"
+        },
+        {
+          "type": "h4",
+          "text": {
+            "uz": "Ambassador — sidecar ning tor ixtisoslashgan ko'rinishi",
+            "en": "Ambassador — the narrow, specialised form of the sidecar"
+          }
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "**Ambassador** — faqat **chiquvchi** chaqiruvlar bilan shug'ullanadigan sidecar. Ilova `localhost` ga oddiy, shifrlanmagan so'rov yuboradi; ambassador esa xizmatni topish, TLS, retry, timeout va circuit breaker ni o'z zimmasiga oladi. Bu ayniqsa eski ilovalar uchun qimmatli: kodni umuman o'zgartirmasdan unga zamonaviy tarmoq xatti-harakati qo'shiladi. Amalda sidecar va ambassador ko'pincha bitta narsa bo'lib chiqadi — service mesh dagi proksi ikkala rolni ham bajaradi.",
+            "en": "An **ambassador** is a sidecar that deals only with **outbound** calls. The application sends a plain, unencrypted request to `localhost`, and the ambassador takes care of service discovery, TLS, retries, timeouts and the circuit breaker. That is especially valuable for legacy applications: modern network behaviour is added without touching the code at all. In practice sidecar and ambassador often turn out to be the same thing — the proxy in a service mesh plays both roles."
+          }
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "**Narxi** ko'pincha e'tibordan chetda qoladi. Har bir chaqiruv endi ikkita qo'shimcha o'tish nuqtasidan o'tadi (chaqiruvchining sidecar i va qabul qiluvchining sidecar i), bu odatda bir necha millisekund qo'shadi — foizda emas, balki mutlaq raqamda o'lchang: 5 ms qo'shilishi 200 ms lik chaqiruv uchun sezilmaydi, 3 ms lik ichki chaqiruv uchun esa uni ikki-uch barobarlaydi. Har bir podda qo'shimcha protsess xotira va CPU yeydi, va parkda mingta pod bo'lsa bu jiddiy summa. Eng yomoni — nosozlikni tushuntirish qiyinlashadi: endi `503` ilovadan keldimi yoki sidecar dan keldimi degan savol paydo bo'ladi. **Qachon ortiqcha**: o'nga yaqin xizmati bor tizimda service mesh odatda foydadan ko'ra ko'proq operatsion yuk keltiradi; kutubxona bilan ham shu natijaga erishiladi.",
+            "en": "**The cost** is usually overlooked. Every call now passes through two extra hops (the caller's sidecar and the callee's), typically adding a few milliseconds — measure it in absolute terms, not as a percentage: 5 ms added to a 200 ms call is invisible, but added to a 3 ms internal call it doubles or triples it. An extra process in every pod consumes memory and CPU, and across a thousand pods that is a real sum. Worst of all, failures get harder to explain: the question \"did this `503` come from the application or from the sidecar\" is now a real one. **When it is over-engineering**: in a system with about ten services a service mesh usually brings more operational burden than benefit; a library gets you the same result."
+          }
+        },
+        {
+          "type": "h3",
+          "text": {
+            "uz": "Leader election (yetakchi saylash)",
+            "en": "Leader election"
+          }
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "**Muammo**: ba'zi ishlar **aynan bitta marta** bajarilishi kerak — kechalik hisobot, navbatni tozalash, jadval bo'yicha xat yuborish. Agar xizmatning uchta nusxasi bo'lsa va har biri o'z taymeri bo'yicha ishga tushsa, mijoz bir xil xatni uch marta oladi. **Yechim**: nusxalar o'zaro bitta yetakchini tanlaydi va faqat yetakchi ishni bajaradi; yetakchi yiqilsa, qolganlar yangisini tanlaydi. Amalda buni qo'lda yozish emas, tayyor koordinatsiya xizmatining ijara (lease) mexanizmidan foydalanish kerak.",
+            "en": "**Problem**: some work must run **exactly once** — a nightly report, a queue cleanup, a scheduled mailing. If the service has three instances and each fires on its own timer, the customer gets the same email three times. **Solution**: the instances elect a single leader among themselves and only the leader does the work; if the leader dies, the others elect a new one. In practice you do not write this yourself — you use the lease mechanism of an existing coordination service."
+          }
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "LEASE-BASED LEADER ELECTION (the shape of every implementation)\n\n  every instance, in a loop:\n    acquired = store.put_if_absent(\"leader\", my_id, ttl=15s)\n    if acquired or store.get(\"leader\") == my_id:\n        store.refresh(\"leader\", ttl=15s)   # renew every 5s\n        do_the_leader_work()\n    else:\n        stay_idle()\n\nTHE FAILURE THIS PATTERN INTRODUCES: SPLIT BRAIN\n\n  t=0s   A holds the lease, refreshing every 5 s.\n  t=6s   A is frozen by a long GC pause. It does not know this.\n  t=15s  the lease expires. B acquires it and starts the job.\n  t=17s  A wakes up, still believing it is the leader,\n         and continues writing.  TWO leaders are now running.\n\n  Mitigations, in order of strength:\n    1. FENCING TOKEN. Each lease carries an increasing number;\n       the storage rejects writes carrying an older token.\n       This is the only mitigation that actually guarantees safety.\n    2. The leader checks its remaining lease time BEFORE every\n       write and stops if it is short.\n    3. Make the work idempotent so a double run is harmless.\n\n  Note that 1 and 3 mean: a system that survives split brain does\n  not actually need leader election to be perfect - which is the\n  point. Correctness should not rest on the election alone."
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "**Narxi**: tizimga yangi bog'liqlik (koordinatsiya xizmati) va yangi nosozlik turi — split brain — qo'shiladi. Bundan tashqari, yetakchi almashgan paytda qisqa \"hech kim ishlamaydigan\" oyna bo'ladi. **Qachon ortiqcha**: ko'p hollarda leader election o'rniga arzonroq yechim bor — ishni navbatga qo'yib, uni **idempotent** qilish va bitta iste'molchiga berish yoki tashqi rejalashtiruvchidan bitta chaqiruv olish. Ishni ikki marta bajarish xavfsiz bo'lsa, saylash umuman kerak emas.",
+            "en": "**The cost**: a new dependency (the coordination service) and a new failure mode — split brain. There is also a short window during a handover when nobody is doing the work. **When it is over-engineering**: in most cases there is a cheaper answer than leader election — put the work on a queue, make it **idempotent**, and let a single consumer take it, or trigger it once from an external scheduler. If running the work twice is harmless, you do not need an election at all."
+          }
+        },
+        {
+          "type": "h3",
+          "text": {
+            "uz": "Competing consumers (raqobatlashuvchi iste'molchilar)",
+            "en": "Competing consumers"
+          }
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "**Muammo**: leader election ning teskarisi — bu yerda ish ko'p va bitta ishlovchi ulgurmaydi. Navbatga sekundiga 500 ta xabar kelsa va bitta iste'molchi har bir xabarni 40 ms da qayta ishlasa, u sekundiga atigi 1 / 0.040 = **25 ta** xabarni oladi. Farq — 475 ta xabar har soniyada navbatda to'planadi, va bir soatdan keyin orqada qolish 1.7 milliondan oshadi. **Yechim**: bitta navbatdan bir nechta iste'molchi parallel o'qiydi; broker har bir xabarni faqat bittasiga beradi.",
+            "en": "**Problem**: the mirror image of leader election — here there is too much work for one worker. If 500 messages per second arrive on a queue and one consumer takes 40 ms per message, it handles only 1 / 0.040 = **25** per second. The difference, 475 messages a second, piles up in the queue, and after an hour the backlog is over 1.7 million. **Solution**: several consumers read from the same queue in parallel, and the broker hands each message to exactly one of them."
+          }
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "SIZING THE CONSUMER POOL\n\n  arrival rate        500 msg/s\n  processing time      40 ms/msg\n  one consumer      1 / 0.040 = 25 msg/s\n\n  consumers needed = 500 / 25 = 20   <- at 100% utilisation\n  never size for 100%. At 70% target:\n  consumers needed = 20 / 0.7 = 28.6 -> 29 consumers\n\nDRAINING A BACKLOG (this is what the pattern is really for)\n\n  backlog 1,200,000 messages\n    25 consumers -> 625 msg/s  -> 1,200,000/625  = 1,920 s = 32 min\n    60 consumers -> 1,500 msg/s -> 1,200,000/1500 =  800 s = 13 min\n  Consumers are elastic, so the backlog is a knob, not a disaster -\n  PROVIDED the downstream database can take 1,500 writes/s too.\n  If it cannot, more consumers just move the queue into the database.\n\nWHAT YOU GIVE UP\n  ORDER. With one consumer, messages are processed in order.\n  With 29, message #5 can finish before message #3.\n  If order matters, it must be per-key: the broker routes all\n  messages with the same key to the same consumer, and you get\n  ordering within a key while still scaling across keys.\n\n  AT-LEAST-ONCE DELIVERY. If a consumer crashes after doing the\n  work but before acknowledging, the message is redelivered.\n  Handlers must therefore be idempotent - the same requirement\n  that the retry pattern imposed."
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "**Narxi**: tartib kafolati yo'qoladi va har bir ishlovchi idempotent bo'lishi shart. Yana bir narx — iste'molchilar sonini oshirish muammoni faqat **ko'chirishi** mumkin: agar pastdagi baza sekundiga 1500 ta yozishni ko'tara olmasa, siz navbatni bazaga ko'chirgan bo'lasiz. **Qachon ortiqcha**: xabarlar oqimi kam va kechikishga sezgir bo'lmaganda bitta iste'molchi ancha sodda va tushunarli. Xabar navbatlari, tartib va yetkazib berish kafolatlari `Xabar navbatlari` darsida chuqurroq ko'rib chiqilgan.",
+            "en": "**The cost**: ordering guarantees are lost and every handler must be idempotent. There is another cost: adding consumers can merely **move** the problem — if the database downstream cannot take 1,500 writes per second, you have moved the queue into the database. **When it is over-engineering**: when the message rate is low and latency is not critical, a single consumer is far simpler to reason about. Message queues, ordering and delivery guarantees are covered in depth in the `Message queues` lesson."
+          }
+        },
+        {
+          "type": "h3",
+          "text": {
+            "uz": "Cache-aside va health endpoint monitoring",
+            "en": "Cache-aside and health endpoint monitoring"
+          }
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "**Cache-aside** naqshining muammosi oddiy: bir xil o'qish so'rovi bazani qayta-qayta uradi. Yechim ham oddiy — ilova avval keshga qaraydi, topilmasa bazadan o'qiydi va natijani keshga yozadi. Narxi esa oddiy emas: kesh va baza endi ikkita haqiqat manbai bo'lib, ular orasidagi farq **eskirgan ma'lumot** degani; bundan tashqari, keshdagi issiq kalit muddati tugagan lahzada yuzlab so'rov bir vaqtda bazaga tushadi (cache stampede). Keshning qayerda turishi, hit rate arifmetikasi va invalidatsiya strategiyalari `Keshlash, CDN va proksilar` darsida batafsil.",
+            "en": "The problem behind **cache-aside** is simple: the same read query keeps hitting the database. So is the solution — the application checks the cache first, falls back to the database on a miss, and writes the result into the cache. The cost is not simple: cache and database are now two sources of truth, and the gap between them is **stale data**; on top of that, the moment a hot key expires, hundreds of requests hit the database at once (a cache stampede). Where a cache can sit, the hit-rate arithmetic and invalidation strategies are covered in detail in the `Caching, CDNs and proxies` lesson."
+          }
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "**Health endpoint monitoring** eng oddiy ko'rinadigan va eng ko'p noto'g'ri bajariladigan naqsh. Muammo: load balancer qaysi nusxa tirik ekanini bilishi kerak. Yechim: har bir nusxa `/health` manzilini ochadi. Xato aynan shu yerda: ko'pchilik `/health` faqat `200 OK` qaytaradi va hech narsani tekshirmaydi. Natijada bazaga ulana olmayotgan, ammo HTTP javob berayotgan server **sog'lom** deb hisoblanadi va load balancer unga trafik yuborishda davom etadi. Foydalanuvchi esa xatolarni ko'radi va sahifani yangilaganda ba'zan ishlaydi, ba'zan ishlamaydi — diagnostikasi eng og'ir nosozliklardan biri.",
+            "en": "**Health endpoint monitoring** is the simplest-looking pattern and the one most often done wrong. The problem: the load balancer needs to know which instance is alive. The solution: every instance exposes a `/health` endpoint. The mistake lives right there: most `/health` endpoints return `200 OK` and check nothing. A server that cannot reach its database but still answers HTTP is therefore counted as **healthy**, and the balancer keeps sending it traffic. The user sees errors that come and go as they reload the page — one of the hardest failures to diagnose."
+          }
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "THREE DIFFERENT CHECKS, THREE DIFFERENT JOBS\n\n  LIVENESS   \"is this process alive, or wedged?\"\n             failing -> RESTART the process\n             must be cheap and must NOT touch dependencies:\n             a liveness check that pings the database will\n             restart every instance when the database blinks.\n\n  READINESS  \"can this instance serve a request RIGHT NOW?\"\n             failing -> REMOVE from the load balancer, do not kill\n             this one DOES check dependencies: db connection,\n             cache, warmed-up state, migrations applied.\n\n  STARTUP    \"is it still booting?\"\n             suppresses the other two until the first success,\n             so a slow start is not mistaken for a crash loop.\n\nA READINESS CHECK THAT ACTUALLY CHECKS\n\n  GET /ready\n    db:     SELECT 1            timeout 200 ms\n    cache:  PING                timeout  50 ms   (degrade, not fail)\n    disk:   free space > 5%\n    -> 200 only if the REQUIRED dependencies answered\n    -> 503 with a body naming what failed\n\nTHE TRAP AT THE OTHER EXTREME\n  If every instance checks the same shared database and that\n  database blinks, EVERY instance reports unhealthy at once and\n  the balancer has nowhere to send traffic - a total outage caused\n  by the health check itself. Guard against it: fail readiness on\n  a dependency only after several consecutive failures, and treat\n  optional dependencies (cache, recommendations) as degradation,\n  never as unreadiness."
         },
         {
           "type": "h3",
@@ -2068,6 +2332,34 @@
           "svg": {
             "uz": "<svg viewBox=\"0 0 640 240\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Strangler Fig bosqichlari\"><defs><marker id=\"sd-sf\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\"><path d=\"M0,0 L10,5 L0,10 z\" style=\"fill:var(--text-dim)\"/></marker></defs><rect x=\"8\" y=\"8\" width=\"196\" height=\"224\" rx=\"6\" stroke-width=\"1.5\" stroke-dasharray=\"5 4\" style=\"fill:none;stroke:var(--border)\"/><text x=\"106\" y=\"28\" font-size=\"12\" text-anchor=\"middle\" style=\"fill:var(--text-dim)\">1-bosqich</text><rect x=\"71\" y=\"40\" width=\"70\" height=\"34\" rx=\"6\" stroke-width=\"1.5\" style=\"fill:var(--bg-elevated);stroke:var(--border)\"/><text x=\"106\" y=\"60.52\" font-size=\"11\" text-anchor=\"middle\" style=\"fill:var(--text)\">Mijoz</text><line x1=\"106\" y1=\"76\" x2=\"106\" y2=\"106\" stroke-width=\"2\" marker-end=\"url(#sd-sf)\" style=\"stroke:var(--text-dim)\"/><rect x=\"41\" y=\"108\" width=\"130\" height=\"60\" rx=\"6\" stroke-width=\"1.5\" style=\"fill:var(--danger-soft);stroke:var(--danger)\"/><text x=\"106\" y=\"141.84\" font-size=\"12\" text-anchor=\"middle\" style=\"fill:var(--text)\">Monolit</text><rect x=\"220\" y=\"8\" width=\"196\" height=\"224\" rx=\"6\" stroke-width=\"1.5\" stroke-dasharray=\"5 4\" style=\"fill:none;stroke:var(--border)\"/><text x=\"318\" y=\"28\" font-size=\"12\" text-anchor=\"middle\" style=\"fill:var(--text-dim)\">2-bosqich (o'tish davri)</text><rect x=\"283\" y=\"40\" width=\"70\" height=\"34\" rx=\"6\" stroke-width=\"1.5\" style=\"fill:var(--bg-elevated);stroke:var(--border)\"/><text x=\"318\" y=\"60.52\" font-size=\"11\" text-anchor=\"middle\" style=\"fill:var(--text)\">Mijoz</text><line x1=\"318\" y1=\"76\" x2=\"318\" y2=\"96\" stroke-width=\"2\" marker-end=\"url(#sd-sf)\" style=\"stroke:var(--text-dim)\"/><rect x=\"258\" y=\"98\" width=\"120\" height=\"40\" rx=\"6\" stroke-width=\"1.5\" style=\"fill:var(--accent-soft);stroke:var(--accent)\"/><text x=\"318\" y=\"121.52\" font-size=\"11\" text-anchor=\"middle\" style=\"fill:var(--text)\">Fasad / Proksi</text><path d=\"M318,138 V156 H270 V172\" fill=\"none\" stroke-width=\"2\" marker-end=\"url(#sd-sf)\" style=\"stroke:var(--text-dim)\"/><path d=\"M318,138 V156 H366 V172\" fill=\"none\" stroke-width=\"2\" marker-end=\"url(#sd-sf)\" style=\"stroke:var(--text-dim)\"/><rect x=\"230\" y=\"174\" width=\"80\" height=\"48\" rx=\"6\" stroke-width=\"1.5\" style=\"fill:var(--danger-soft);stroke:var(--danger)\"/><text x=\"270\" y=\"201.2\" font-size=\"10\" text-anchor=\"middle\" style=\"fill:var(--text)\">Monolit</text><rect x=\"326\" y=\"174\" width=\"80\" height=\"48\" rx=\"6\" stroke-width=\"1.5\" style=\"fill:var(--success-soft);stroke:var(--success)\"/><text x=\"366\" y=\"201.2\" font-size=\"10\" text-anchor=\"middle\" style=\"fill:var(--text)\">Xizmat A</text><rect x=\"432\" y=\"8\" width=\"196\" height=\"224\" rx=\"6\" stroke-width=\"1.5\" stroke-dasharray=\"5 4\" style=\"fill:none;stroke:var(--border)\"/><text x=\"530\" y=\"28\" font-size=\"12\" text-anchor=\"middle\" style=\"fill:var(--text-dim)\">3-bosqich (yakun)</text><rect x=\"495\" y=\"40\" width=\"70\" height=\"34\" rx=\"6\" stroke-width=\"1.5\" style=\"fill:var(--bg-elevated);stroke:var(--border)\"/><text x=\"530\" y=\"60.52\" font-size=\"11\" text-anchor=\"middle\" style=\"fill:var(--text)\">Mijoz</text><line x1=\"530\" y1=\"76\" x2=\"530\" y2=\"96\" stroke-width=\"2\" marker-end=\"url(#sd-sf)\" style=\"stroke:var(--text-dim)\"/><rect x=\"470\" y=\"98\" width=\"120\" height=\"40\" rx=\"6\" stroke-width=\"1.5\" style=\"fill:var(--accent-soft);stroke:var(--accent)\"/><text x=\"530\" y=\"121.52\" font-size=\"11\" text-anchor=\"middle\" style=\"fill:var(--text)\">Fasad / Proksi</text><path d=\"M530,138 V156 H482 V172\" fill=\"none\" stroke-width=\"2\" marker-end=\"url(#sd-sf)\" style=\"stroke:var(--text-dim)\"/><path d=\"M530,138 V156 H578 V172\" fill=\"none\" stroke-width=\"2\" marker-end=\"url(#sd-sf)\" style=\"stroke:var(--text-dim)\"/><rect x=\"442\" y=\"174\" width=\"80\" height=\"48\" rx=\"6\" stroke-width=\"1.5\" style=\"fill:var(--success-soft);stroke:var(--success)\"/><text x=\"482\" y=\"201.2\" font-size=\"10\" text-anchor=\"middle\" style=\"fill:var(--text)\">Xizmat A</text><rect x=\"538\" y=\"174\" width=\"80\" height=\"48\" rx=\"6\" stroke-width=\"1.5\" style=\"fill:var(--success-soft);stroke:var(--success)\"/><text x=\"578\" y=\"201.2\" font-size=\"10\" text-anchor=\"middle\" style=\"fill:var(--text)\">Xizmat B</text></svg>",
             "en": "<svg viewBox=\"0 0 640 240\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Strangler Fig stages\"><defs><marker id=\"sd-sf\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\"><path d=\"M0,0 L10,5 L0,10 z\" style=\"fill:var(--text-dim)\"/></marker></defs><rect x=\"8\" y=\"8\" width=\"196\" height=\"224\" rx=\"6\" stroke-width=\"1.5\" stroke-dasharray=\"5 4\" style=\"fill:none;stroke:var(--border)\"/><text x=\"106\" y=\"28\" font-size=\"12\" text-anchor=\"middle\" style=\"fill:var(--text-dim)\">Stage 1</text><rect x=\"71\" y=\"40\" width=\"70\" height=\"34\" rx=\"6\" stroke-width=\"1.5\" style=\"fill:var(--bg-elevated);stroke:var(--border)\"/><text x=\"106\" y=\"60.52\" font-size=\"11\" text-anchor=\"middle\" style=\"fill:var(--text)\">Client</text><line x1=\"106\" y1=\"76\" x2=\"106\" y2=\"106\" stroke-width=\"2\" marker-end=\"url(#sd-sf)\" style=\"stroke:var(--text-dim)\"/><rect x=\"41\" y=\"108\" width=\"130\" height=\"60\" rx=\"6\" stroke-width=\"1.5\" style=\"fill:var(--danger-soft);stroke:var(--danger)\"/><text x=\"106\" y=\"141.84\" font-size=\"12\" text-anchor=\"middle\" style=\"fill:var(--text)\">Monolith</text><rect x=\"220\" y=\"8\" width=\"196\" height=\"224\" rx=\"6\" stroke-width=\"1.5\" stroke-dasharray=\"5 4\" style=\"fill:none;stroke:var(--border)\"/><text x=\"318\" y=\"28\" font-size=\"12\" text-anchor=\"middle\" style=\"fill:var(--text-dim)\">Stage 2 (transition)</text><rect x=\"283\" y=\"40\" width=\"70\" height=\"34\" rx=\"6\" stroke-width=\"1.5\" style=\"fill:var(--bg-elevated);stroke:var(--border)\"/><text x=\"318\" y=\"60.52\" font-size=\"11\" text-anchor=\"middle\" style=\"fill:var(--text)\">Client</text><line x1=\"318\" y1=\"76\" x2=\"318\" y2=\"96\" stroke-width=\"2\" marker-end=\"url(#sd-sf)\" style=\"stroke:var(--text-dim)\"/><rect x=\"258\" y=\"98\" width=\"120\" height=\"40\" rx=\"6\" stroke-width=\"1.5\" style=\"fill:var(--accent-soft);stroke:var(--accent)\"/><text x=\"318\" y=\"121.52\" font-size=\"11\" text-anchor=\"middle\" style=\"fill:var(--text)\">Facade / Proxy</text><path d=\"M318,138 V156 H270 V172\" fill=\"none\" stroke-width=\"2\" marker-end=\"url(#sd-sf)\" style=\"stroke:var(--text-dim)\"/><path d=\"M318,138 V156 H366 V172\" fill=\"none\" stroke-width=\"2\" marker-end=\"url(#sd-sf)\" style=\"stroke:var(--text-dim)\"/><rect x=\"230\" y=\"174\" width=\"80\" height=\"48\" rx=\"6\" stroke-width=\"1.5\" style=\"fill:var(--danger-soft);stroke:var(--danger)\"/><text x=\"270\" y=\"201.2\" font-size=\"10\" text-anchor=\"middle\" style=\"fill:var(--text)\">Monolith</text><rect x=\"326\" y=\"174\" width=\"80\" height=\"48\" rx=\"6\" stroke-width=\"1.5\" style=\"fill:var(--success-soft);stroke:var(--success)\"/><text x=\"366\" y=\"201.2\" font-size=\"10\" text-anchor=\"middle\" style=\"fill:var(--text)\">Service A</text><rect x=\"432\" y=\"8\" width=\"196\" height=\"224\" rx=\"6\" stroke-width=\"1.5\" stroke-dasharray=\"5 4\" style=\"fill:none;stroke:var(--border)\"/><text x=\"530\" y=\"28\" font-size=\"12\" text-anchor=\"middle\" style=\"fill:var(--text-dim)\">Stage 3 (done)</text><rect x=\"495\" y=\"40\" width=\"70\" height=\"34\" rx=\"6\" stroke-width=\"1.5\" style=\"fill:var(--bg-elevated);stroke:var(--border)\"/><text x=\"530\" y=\"60.52\" font-size=\"11\" text-anchor=\"middle\" style=\"fill:var(--text)\">Client</text><line x1=\"530\" y1=\"76\" x2=\"530\" y2=\"96\" stroke-width=\"2\" marker-end=\"url(#sd-sf)\" style=\"stroke:var(--text-dim)\"/><rect x=\"470\" y=\"98\" width=\"120\" height=\"40\" rx=\"6\" stroke-width=\"1.5\" style=\"fill:var(--accent-soft);stroke:var(--accent)\"/><text x=\"530\" y=\"121.52\" font-size=\"11\" text-anchor=\"middle\" style=\"fill:var(--text)\">Facade / Proxy</text><path d=\"M530,138 V156 H482 V172\" fill=\"none\" stroke-width=\"2\" marker-end=\"url(#sd-sf)\" style=\"stroke:var(--text-dim)\"/><path d=\"M530,138 V156 H578 V172\" fill=\"none\" stroke-width=\"2\" marker-end=\"url(#sd-sf)\" style=\"stroke:var(--text-dim)\"/><rect x=\"442\" y=\"174\" width=\"80\" height=\"48\" rx=\"6\" stroke-width=\"1.5\" style=\"fill:var(--success-soft);stroke:var(--success)\"/><text x=\"482\" y=\"201.2\" font-size=\"10\" text-anchor=\"middle\" style=\"fill:var(--text)\">Service A</text><rect x=\"538\" y=\"174\" width=\"80\" height=\"48\" rx=\"6\" stroke-width=\"1.5\" style=\"fill:var(--success-soft);stroke:var(--success)\"/><text x=\"578\" y=\"201.2\" font-size=\"10\" text-anchor=\"middle\" style=\"fill:var(--text)\">Service B</text></svg>"
+          }
+        },
+        {
+          "type": "ol",
+          "items": [
+            { "uz": "Fasad qo'ying va **hech narsani ko'chirmang**: barcha trafik hali ham monolitga boradi, lekin endi u sizning nazoratingizdagi bitta nuqtadan o'tadi. Bu qadam o'z-o'zicha qiymatli — sizda birinchi marta to'liq trafik ko'rinishi paydo bo'ladi.", "en": "Put the facade in place and **move nothing**: all traffic still goes to the monolith, but now it passes through one point you control. This step pays for itself — for the first time you have a complete view of the traffic." },
+            { "uz": "Eng chekkadagi, eng kam bog'liqlikka ega bo'lagini tanlang — odatda o'qishga mo'ljallangan, o'z ma'lumoti nisbatan mustaqil bo'lgan qism. Eng murakkab yadrodan boshlash — bu naqshni buzadigan eng keng tarqalgan xato.", "en": "Pick the most peripheral slice with the fewest dependencies — usually a read-oriented part whose data is relatively self-contained. Starting with the hardest core is the most common way to break this pattern." },
+            { "uz": "Yangi xizmatga trafikning kichik ulushini yo'naltiring va eski hamda yangi javoblarni solishtiring. Farq bo'lsa, siz uni foydalanuvchidan oldin ko'rasiz.", "en": "Route a small share of traffic to the new service and compare the old and new responses. If they differ, you see it before the user does." },
+            { "uz": "Ulushni bosqichma-bosqich oshiring, so'ng eski kodni **o'chiring**. O'chirmaslik — naqshning eng qimmat nosozligi: ikkita tizim yillab birga yashaydi va har bir o'zgarish ikki marta qilinadi.", "en": "Increase the share step by step, then **delete** the old code. Not deleting it is the pattern's most expensive failure: two systems live side by side for years and every change has to be made twice." }
+          ]
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "**Narxi**: migratsiya davom etayotgan vaqtda siz ikkita tizimni birga saqlaysiz, ma'lumotlar ikki joyda bo'ladi va ular orasida sinxronlash kerak bo'ladi. Fasad ning o'zi ham yangi nosozlik nuqtasi. **Qachon ortiqcha**: kichik tizimni to'g'ridan-to'g'ri qayta yozish ko'pincha arzonroq — strangler fig faqat qayta yozish uzoq davom etadigan va shu vaqt ichida tizim ishlashda davom etishi shart bo'lgan holatlar uchun.",
+            "en": "**The cost**: while the migration runs you keep two systems alive, data lives in two places and has to be kept in sync. The facade itself becomes a new point of failure. **When it is over-engineering**: rewriting a small system directly is often cheaper — the strangler fig is for the case where the rewrite will take a long time and the system has to keep serving throughout."
+          }
+        },
+        {
+          "type": "callout",
+          "variant": "warning",
+          "title": {
+            "uz": "Naqshlarni bir vaqtda hammasini qo'shmang",
+            "en": "Do not add all the patterns at once"
+          },
+          "text": {
+            "uz": "Bu darsdagi naqshlarning har biri qo'shimcha holat, sozlama va yangi xato rejimi olib keladi. Yangi tizimga ularning hammasini boshidan kiritish — muhandislik emas, balki kelajakdagi muammolarni taxmin qilish. To'g'ri tartib: avval **timeout** qo'ying (u eng arzon va eng ko'p unutiladigan himoya), so'ng kuzatuv qo'shing va nima aslida yiqilayotganini o'lchang, keyin esa o'lchangan nosozlikka mos keladigan bitta naqshni qo'shing. Har bir qo'shilgan naqsh nima uchun qo'shilganini yozib qo'ying — aks holda bir yildan keyin uni hech kim olib tashlashga jur'at etmaydi.",
+            "en": "Every pattern in this lesson brings extra state, extra configuration and a new way to fail. Putting all of them into a new system up front is not engineering, it is guessing at future problems. The right order: first set **timeouts** (the cheapest and most frequently forgotten protection), then add observability and measure what actually breaks, and only then add the one pattern that matches the failure you measured. Write down why each pattern was added — otherwise, a year later, nobody will dare remove it."
           }
         },
         {
@@ -2144,7 +2436,8 @@
         { "term": { "uz": "Yukni tashlash (load shedding)", "en": "Load shedding" }, "definition": { "uz": "Sig'imdan ortiq yuk kelganda bir qismini ataylab va arzon rad etish, qolganiga to'liq xizmat ko'rsatish uchun.", "en": "Deliberately and cheaply rejecting part of the load when it exceeds capacity, so the rest can be served properly." } },
         { "term": { "uz": "Bosqichma-bosqich degradatsiya", "en": "Graceful degradation" }, "definition": { "uz": "Bir qism yiqilganda butunlay to'xtash o'rniga kamroq funksiya bilan ishlashda davom etish; bu mahsulot qarori.", "en": "Continuing with fewer features instead of stopping entirely when a part fails; a product decision as much as a technical one." } },
         { "term": { "uz": "Saga", "en": "Saga" }, "definition": { "uz": "Xizmatlar bo'ylab mahalliy tranzaksiyalar ketma-ketligi, har biriga kompensatsion amal biriktirilgan (13-dars).", "en": "A sequence of local transactions across services, each paired with a compensating action (lesson 13)." } },
-        { "term": { "uz": "Deadline uzatish", "en": "Deadline propagation" }, "definition": { "uz": "Chaqiruvchining qolgan vaqt byudjetini so'rov bilan birga pastga uzatish; ichki chaqiruv chaqiruvchidan uzoq kutmasligini ta'minlaydi.", "en": "Passing the caller's remaining time budget down with the request, so an inner call never waits longer than its caller." } }
+        { "term": { "uz": "Deadline uzatish", "en": "Deadline propagation" }, "definition": { "uz": "Chaqiruvchining qolgan vaqt byudjetini so'rov bilan birga pastga uzatish; ichki chaqiruv chaqiruvchidan uzoq kutmasligini ta'minlaydi.", "en": "Passing the caller's remaining time budget down with the request, so an inner call never waits longer than its caller." } },
+        { "term": { "uz": "Leader election", "en": "Leader election" }, "definition": { "uz": "Bir necha nusxa orasidan bittasini tanlab, faqat unga ishni bajarishga ruxsat berish; asosiy xavfi — split brain, ya'ni bir vaqtda ikkita yetakchi paydo bo'lishi.", "en": "Choosing one instance among several and letting only that one do the work; its main hazard is split brain, where two leaders run at the same time." } }
       ],
       "exercises": [
         {
@@ -2293,6 +2586,40 @@
           "explanation": {
             "uz": "Strangler Fig eski tizimni bir zarbda emas, balki kichik, qaytarib bo'ladigan qadamlar bilan asta-sekin almashtirish uchun mo'ljallangan.",
             "en": "Strangler Fig is designed to replace a legacy system gradually, in small reversible steps, rather than all at once."
+          }
+        },
+        {
+          "q": {
+            "uz": "To'rt bo'g'inli zanjirning har bir bo'g'inida bitta asl so'rov ustiga ikkita qayta urinish qo'shilgan. Eng chuqurdagi baza normal holatda sekundiga 1000 ta so'rov qabul qiladi. Nosozlik paytida u nechta so'rov ko'radi?",
+            "en": "In a four-hop chain, each hop adds two retries on top of the original request. The database at the bottom normally takes 1,000 requests per second. How many does it see during a failure?"
+          },
+          "options": [
+            { "uz": "3000 ta — zanjir uzunligi ahamiyatsiz", "en": "3,000 — the length of the chain does not matter" },
+            { "uz": "8000 ta — har bir bo'g'in 2000 ta qo'shadi", "en": "8,000 — each hop adds 2,000" },
+            { "uz": "81 000 ta — har bir bo'g'inda yuk uch barobarlanadi", "en": "81,000 — load triples at every hop" },
+            { "uz": "12 000 ta — bo'g'inlar soni yukka ko'paytiriladi", "en": "12,000 — the number of hops multiplies the load" }
+          ],
+          "correct": 2,
+          "explanation": {
+            "uz": "Har bir bo'g'in yukni uch barobarlaydi (1 ta asl + 2 ta qayta urinish), shuning uchun to'rtta bo'g'inda koeffitsient 3 × 3 × 3 × 3 = 81 bo'ladi: 1000 × 81 = 81 000. Aynan shu sabab qayta urinish bitta qatlamda cheklanadi va retry budget bilan chegaralanadi.",
+            "en": "Each hop triples the load (1 original + 2 retries), so over four hops the multiplier is 3 × 3 × 3 × 3 = 81: 1,000 × 81 = 81,000. This is exactly why retries are confined to one layer and capped by a retry budget."
+          }
+        },
+        {
+          "q": {
+            "uz": "Liveness va readiness tekshiruvlari orasidagi asosiy farq nima?",
+            "en": "What is the key difference between a liveness check and a readiness check?"
+          },
+          "options": [
+            { "uz": "Liveness HTTP, readiness esa TCP orqali ishlaydi", "en": "Liveness runs over HTTP and readiness over TCP" },
+            { "uz": "Liveness muvaffaqiyatsiz bo'lsa protsess qayta ishga tushiriladi; readiness muvaffaqiyatsiz bo'lsa nusxa load balancer dan vaqtincha chiqariladi", "en": "A failing liveness check restarts the process; a failing readiness check only removes the instance from the load balancer" },
+            { "uz": "Ikkalasi bir xil, faqat nomlari boshqacha", "en": "They are the same thing under two names" },
+            { "uz": "Readiness faqat ishga tushish paytida, liveness esa faqat o'chirishdan oldin ishlaydi", "en": "Readiness runs only at startup and liveness only before shutdown" }
+          ],
+          "correct": 1,
+          "explanation": {
+            "uz": "Liveness `bu protsess tirikmi` degan savolga javob beradi va arzon bo'lishi, bog'liqliklarga tegmasligi kerak — aks holda baza bir soniya yo'qolganda hamma nusxalar qayta ishga tushadi. Readiness esa `hozir xizmat ko'rsata olamanmi` degan savolga javob beradi va bog'liqliklarni tekshiradi, lekin protsessni o'ldirmaydi.",
+            "en": "Liveness answers \"is this process alive\" and must be cheap and free of dependency checks — otherwise a one-second database blip restarts every instance. Readiness answers \"can I serve right now\", does check dependencies, and never kills the process."
           }
         }
       ]
