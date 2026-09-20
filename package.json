@@ -12,7 +12,9 @@
     "lint": "oxlint",
     "preview": "vite preview",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "check-precache": "node scripts/check-precache.mjs",
+    "postbuild": "npm run check-precache"
   },
   "dependencies": {
     "react": "^19.2.8",

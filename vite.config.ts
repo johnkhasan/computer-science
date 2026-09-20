@@ -31,6 +31,12 @@ export default defineConfig({
         globPatterns: ['**/*.{js,css,html,svg,png,json,webmanifest}'],
         navigateFallback: 'index.html',
         cleanupOutdatedCaches: true,
+        // The whole course must work offline, so every per-module chunk has to
+        // land in the precache. Workbox silently drops any file above this
+        // limit (default 2 MiB) with no build error, which would break offline
+        // for that one module. The largest module chunk is already ~1.05 MB and
+        // the content keeps growing, so the ceiling is raised well clear of it.
+        maximumFileSizeToCacheInBytes: 8 * 1024 * 1024,
       },
       devOptions: {
         enabled: false,
