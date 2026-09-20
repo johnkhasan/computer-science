@@ -864,8 +864,12 @@
         }},
         { "type": "h3", "text": { "uz": "SQL Injection (SQL in'yeksiyasi)", "en": "SQL Injection" } },
         { "type": "p", "text": {
-          "uz": "**Nima u:** Foydalanuvchidan kelgan ishonchsiz ma'lumot to'g'ridan-to'g'ri SQL so'roviga qo'shib yuborilganda, hujumkor ushbu so'rovning mantig'ini o'zgartirib, bazadan ruxsatsiz ma'lumot olishi, o'zgartirishi yoki o'chirishi mumkin bo'lgan zaiflik.\n\n**Qanday himoyalanish:** So'rovlarni hech qachon foydalanuvchi kiritgan matnni to'g'ridan-to'g'ri birlashtirib (string concatenation) qurmang. Buning o'rniga har doim **parametrlashtirilgan so'rovlar (prepared statements)** yoki ishonchli ORM vositalaridan foydalaning — bu holatda kiritilgan ma'lumot hech qachon so'rovning bir qismi sifatida \"bajariladigan kod\" deb talqin qilinmaydi. Bundan tashqari, bazaga ulanuvchi hisobga **eng kam huquq (least privilege)** tamoyili bo'yicha faqat zarur ruxsatlarni bering.",
-          "en": "**What it is:** A vulnerability where untrusted user input is inserted directly into a SQL query, letting an attacker alter the query's logic to read, modify, or delete data without authorization.\n\n**How to defend:** Never build queries by directly concatenating user input into a string. Always use **parameterized queries (prepared statements)** or a trusted ORM — this way, user input is never interpreted as executable part of the query. Also apply the **principle of least privilege** to the database account your app connects with, granting only the permissions it actually needs."
+          "uz": "**Nima u:** Foydalanuvchidan kelgan ishonchsiz ma'lumot to'g'ridan-to'g'ri SQL so'roviga qo'shib yuborilganda, hujumkor ushbu so'rovning mantig'ini o'zgartirib, bazadan ruxsatsiz ma'lumot olishi, o'zgartirishi yoki o'chirishi mumkin bo'lgan zaiflik.",
+          "en": "**What it is:** A vulnerability where untrusted user input is inserted directly into a SQL query, letting an attacker alter the query's logic to read, modify, or delete data without authorization."
+        }},
+        { "type": "p", "text": {
+          "uz": "**Qanday himoyalanish:** So'rovlarni hech qachon foydalanuvchi kiritgan matnni to'g'ridan-to'g'ri birlashtirib (string concatenation) qurmang. Buning o'rniga har doim **parametrlashtirilgan so'rovlar (prepared statements)** yoki ishonchli ORM vositalaridan foydalaning — bu holatda kiritilgan ma'lumot hech qachon so'rovning bir qismi sifatida \"bajariladigan kod\" deb talqin qilinmaydi. Bundan tashqari, bazaga ulanuvchi hisobga **eng kam huquq (least privilege)** tamoyili bo'yicha faqat zarur ruxsatlarni bering.",
+          "en": "**How to defend:** Never build queries by directly concatenating user input into a string. Always use **parameterized queries (prepared statements)** or a trusted ORM — this way, user input is never interpreted as executable part of the query. Also apply the **principle of least privilege** to the database account your app connects with, granting only the permissions it actually needs."
         }},
         {
           "type": "diagram",
@@ -880,8 +884,12 @@
         },
         { "type": "h3", "text": { "uz": "Cross-Site Scripting (XSS)", "en": "Cross-Site Scripting (XSS)" } },
         { "type": "p", "text": {
-          "uz": "**Nima u:** Ishonchsiz foydalanuvchi ma'lumoti sahifada tozalanmasdan (sanitize qilinmasdan) ko'rsatilganda, u boshqa foydalanuvchilarning brauzerida **bajariladigan skript** sifatida ishga tushishi mumkin bo'lgan zaiflik. Bu orqali sessiya cookie'larini o'g'irlash, sahifani buzish yoki foydalanuvchi nomidan amallar bajarish mumkin bo'lib qoladi.\n\n**Qanday himoyalanish:** Foydalanuvchidan kelgan har qanday ma'lumotni sahifaga chiqarishdan oldin to'g'ri **kontekstga mos kodlashtirish (output encoding)** orqali qayta ishlang, zamonaviy frontend freymvorklarning (React, Vue va h.k.) o'rnatilgan ekranlash mexanizmlariga tayaning va **Content Security Policy (CSP)** sarlavhasini sozlab, brauzerga faqat ishonchli manbalardan skript bajarishga ruxsat bering.",
-          "en": "**What it is:** A vulnerability where untrusted user data is rendered on a page without sanitization, letting it run as an **executable script** in other users' browsers. This can be used to steal session cookies, deface a page, or act on a victim's behalf.\n\n**How to defend:** Run any user-supplied data through proper **context-aware output encoding** before rendering it, rely on the built-in escaping mechanisms of modern frontend frameworks (React, Vue, etc.), and configure a **Content Security Policy (CSP)** header to restrict the browser to executing scripts only from trusted sources."
+          "uz": "**Nima u:** Ishonchsiz foydalanuvchi ma'lumoti sahifada tozalanmasdan (sanitize qilinmasdan) ko'rsatilganda, u boshqa foydalanuvchilarning brauzerida **bajariladigan skript** sifatida ishga tushishi mumkin bo'lgan zaiflik. Bu orqali sessiya cookie'larini o'g'irlash, sahifani buzish yoki foydalanuvchi nomidan amallar bajarish mumkin bo'lib qoladi.",
+          "en": "**What it is:** A vulnerability where untrusted user data is rendered on a page without sanitization, letting it run as an **executable script** in other users' browsers. This can be used to steal session cookies, deface a page, or act on a victim's behalf."
+        }},
+        { "type": "p", "text": {
+          "uz": "**Qanday himoyalanish:** Foydalanuvchidan kelgan har qanday ma'lumotni sahifaga chiqarishdan oldin to'g'ri **kontekstga mos kodlashtirish (output encoding)** orqali qayta ishlang, zamonaviy frontend freymvorklarning (React, Vue va h.k.) o'rnatilgan ekranlash mexanizmlariga tayaning va **Content Security Policy (CSP)** sarlavhasini sozlab, brauzerga faqat ishonchli manbalardan skript bajarishga ruxsat bering.",
+          "en": "**How to defend:** Run any user-supplied data through proper **context-aware output encoding** before rendering it, rely on the built-in escaping mechanisms of modern frontend frameworks (React, Vue, etc.), and configure a **Content Security Policy (CSP)** header to restrict the browser to executing scripts only from trusted sources."
         }},
         {
           "type": "diagram",
@@ -896,8 +904,12 @@
         },
         { "type": "h3", "text": { "uz": "CSRF (Cross-Site Request Forgery)", "en": "CSRF (Cross-Site Request Forgery)" } },
         { "type": "p", "text": {
-          "uz": "**Nima u:** Foydalanuvchi allaqachon biror saytga (masalan, bank yoki forum) tizimga kirgan holda, hujumkor tomonidan tuzilgan boshqa (zararli) sahifa fon rejimida foydalanuvchi nomidan so'rov (masalan, \"parolni o'zgartirish\" yoki \"pul o'tkazish\") yuborishga undaydi. Brauzer bu so'rovga avtomatik ravishda foydalanuvchining amaldagi sessiya cookie'sini biriktirib yuboradi, shuning uchun server uni haqiqiy, foydalanuvchi tomonidan yuborilgan so'rov deb qabul qilishi mumkin — aslida foydalanuvchi bu haqda umuman xabardor emas.\n\n**Qanday himoyalanish:** Har bir holat o'zgartiruvchi so'rovga (masalan, POST) bashorat qilib bo'lmaydigan **anti-CSRF token** qo'shing va uni serverda tekshiring, cookie'larni **SameSite** atributi (masalan, `SameSite=Strict` yoki `Lax`) bilan sozlang — bu cookie'ning boshqa saytdan yuborilgan so'rovlarga avtomatik qo'shilishini cheklaydi, va nozik amallar uchun qo'shimcha tasdiqlash (masalan, parolni qayta so'rash) talab qiling.",
-          "en": "**What it is:** While a user is already logged into a site (say, a bank or a forum), a malicious page crafted by an attacker silently triggers a request on the user's behalf (like \"change password\" or \"transfer funds\"). The browser automatically attaches the user's active session cookie to that request, so the server may accept it as a legitimate, user-initiated request — even though the user has no idea it happened.\n\n**How to defend:** Add an unpredictable **anti-CSRF token** to every state-changing request (e.g., POST) and verify it server-side, set the **SameSite** cookie attribute (e.g., `SameSite=Strict` or `Lax`) to restrict cookies from being sent along with cross-site requests, and require extra confirmation (like re-entering a password) for sensitive actions."
+          "uz": "**Nima u:** Foydalanuvchi allaqachon biror saytga (masalan, bank yoki forum) tizimga kirgan holda, hujumkor tomonidan tuzilgan boshqa (zararli) sahifa fon rejimida foydalanuvchi nomidan so'rov (masalan, \"parolni o'zgartirish\" yoki \"pul o'tkazish\") yuborishga undaydi. Brauzer bu so'rovga avtomatik ravishda foydalanuvchining amaldagi sessiya cookie'sini biriktirib yuboradi, shuning uchun server uni haqiqiy, foydalanuvchi tomonidan yuborilgan so'rov deb qabul qilishi mumkin — aslida foydalanuvchi bu haqda umuman xabardor emas.",
+          "en": "**What it is:** While a user is already logged into a site (say, a bank or a forum), a malicious page crafted by an attacker silently triggers a request on the user's behalf (like \"change password\" or \"transfer funds\"). The browser automatically attaches the user's active session cookie to that request, so the server may accept it as a legitimate, user-initiated request — even though the user has no idea it happened."
+        }},
+        { "type": "p", "text": {
+          "uz": "**Qanday himoyalanish:** Har bir holat o'zgartiruvchi so'rovga (masalan, POST) bashorat qilib bo'lmaydigan **anti-CSRF token** qo'shing va uni serverda tekshiring, cookie'larni **SameSite** atributi (masalan, `SameSite=Strict` yoki `Lax`) bilan sozlang — bu cookie'ning boshqa saytdan yuborilgan so'rovlarga avtomatik qo'shilishini cheklaydi, va nozik amallar uchun qo'shimcha tasdiqlash (masalan, parolni qayta so'rash) talab qiling.",
+          "en": "**How to defend:** Add an unpredictable **anti-CSRF token** to every state-changing request (e.g., POST) and verify it server-side, set the **SameSite** cookie attribute (e.g., `SameSite=Strict` or `Lax`) to restrict cookies from being sent along with cross-site requests, and require extra confirmation (like re-entering a password) for sensitive actions."
         }},
         {
           "type": "diagram",
@@ -935,8 +947,12 @@
         }},
         { "type": "h3", "text": { "uz": "Buzilgan autentifikatsiya (Broken Authentication)", "en": "Broken Authentication" } },
         { "type": "p", "text": {
-          "uz": "**Nima u:** Foydalanuvchi identifikatsiyasi va sessiyasini boshqarishdagi zaifliklar — masalan, zaif parol siyosati, xavfsiz bo'lmagan sessiya tokenlari yoki cheksiz login urinishlariga ruxsat berish. Bu hujumkorga boshqa birovning hisobiga kirish imkonini beradi.\n\n**Qanday himoyalanish:** Ko'p faktorli autentifikatsiya (**MFA**)ni joriy qiling, parollarni oldingi darsda ko'rilgan bcrypt/Argon2 kabi algoritmlar bilan xeshlang, sessiya tokenlarini xavfsiz (tasodifiy, yetarlicha uzun, muddati cheklangan) qiling va login urinishlariga **tezlikni cheklash (rate limiting)** qo'llang.",
-          "en": "**What it is:** Weaknesses in how user identity and sessions are managed — for example, weak password policies, insecure session tokens, or allowing unlimited login attempts. This can let an attacker take over someone else's account.\n\n**How to defend:** Implement multi-factor authentication (**MFA**), hash passwords with an algorithm like bcrypt/Argon2 as covered in the previous lesson, make session tokens secure (random, sufficiently long, time-limited), and apply **rate limiting** to login attempts."
+          "uz": "**Nima u:** Foydalanuvchi identifikatsiyasi va sessiyasini boshqarishdagi zaifliklar — masalan, zaif parol siyosati, xavfsiz bo'lmagan sessiya tokenlari yoki cheksiz login urinishlariga ruxsat berish. Bu hujumkorga boshqa birovning hisobiga kirish imkonini beradi.",
+          "en": "**What it is:** Weaknesses in how user identity and sessions are managed — for example, weak password policies, insecure session tokens, or allowing unlimited login attempts. This can let an attacker take over someone else's account."
+        }},
+        { "type": "p", "text": {
+          "uz": "**Qanday himoyalanish:** Ko'p faktorli autentifikatsiya (**MFA**)ni joriy qiling, parollarni oldingi darsda ko'rilgan bcrypt/Argon2 kabi algoritmlar bilan xeshlang, sessiya tokenlarini xavfsiz (tasodifiy, yetarlicha uzun, muddati cheklangan) qiling va login urinishlariga **tezlikni cheklash (rate limiting)** qo'llang.",
+          "en": "**How to defend:** Implement multi-factor authentication (**MFA**), hash passwords with an algorithm like bcrypt/Argon2 as covered in the previous lesson, make session tokens secure (random, sufficiently long, time-limited), and apply **rate limiting** to login attempts."
         }},
         { "type": "h4", "text": { "uz": "Ko'p faktorli autentifikatsiya (MFA) chuqurroq", "en": "Multi-factor authentication (MFA) in more depth" } },
         { "type": "p", "text": {
@@ -958,23 +974,39 @@
         }},
         { "type": "h3", "text": { "uz": "Kriptografik nosozliklar (Cryptographic Failures)", "en": "Cryptographic Failures" } },
         { "type": "p", "text": {
-          "uz": "**Nima u:** Nozik ma'lumotlar (parollar, to'lov ma'lumotlari, shaxsiy ma'lumotlar) uzatilayotganda yoki saqlanayotganda umuman shifrlanmasligi, yoki eskirgan/zaif algoritmlar (masalan, oldingi darsda ko'rilgan MD5) bilan \"himoyalanishi\".\n\n**Qanday himoyalanish:** Barcha aloqalar uchun HTTPS/TLS ni majburiy qiling, nozik ma'lumotlarni saqlashda zamonaviy shifrlash algoritmlaridan (masalan, AES) foydalaning va kriptografik kalitlarni ushbu modulning birinchi darsida ko'rilgan tamoyillarga mos ravishda xavfsiz boshqaring.",
-          "en": "**What it is:** Sensitive data (passwords, payment details, personal information) not being encrypted at all in transit or at rest, or being \"protected\" with outdated or weak algorithms (like MD5, covered in the previous lesson).\n\n**How to defend:** Enforce HTTPS/TLS for all communication, use modern encryption algorithms (like AES) for storing sensitive data, and manage cryptographic keys securely following the principles covered in this module's first lesson."
+          "uz": "**Nima u:** Nozik ma'lumotlar (parollar, to'lov ma'lumotlari, shaxsiy ma'lumotlar) uzatilayotganda yoki saqlanayotganda umuman shifrlanmasligi, yoki eskirgan/zaif algoritmlar (masalan, oldingi darsda ko'rilgan MD5) bilan \"himoyalanishi\".",
+          "en": "**What it is:** Sensitive data (passwords, payment details, personal information) not being encrypted at all in transit or at rest, or being \"protected\" with outdated or weak algorithms (like MD5, covered in the previous lesson)."
+        }},
+        { "type": "p", "text": {
+          "uz": "**Qanday himoyalanish:** Barcha aloqalar uchun HTTPS/TLS ni majburiy qiling, nozik ma'lumotlarni saqlashda zamonaviy shifrlash algoritmlaridan (masalan, AES) foydalaning va kriptografik kalitlarni ushbu modulning birinchi darsida ko'rilgan tamoyillarga mos ravishda xavfsiz boshqaring.",
+          "en": "**How to defend:** Enforce HTTPS/TLS for all communication, use modern encryption algorithms (like AES) for storing sensitive data, and manage cryptographic keys securely following the principles covered in this module's first lesson."
         }},
         { "type": "h3", "text": { "uz": "Buzilgan kirish nazorati (Broken Access Control)", "en": "Broken Access Control" } },
         { "type": "p", "text": {
-          "uz": "**Nima u:** Foydalanuvchi o'ziga ruxsat berilmagan resurs yoki amalga kirish imkoniga ega bo'lishi — masalan, URL manzildagi ID raqamini o'zgartirib, boshqa foydalanuvchining ma'lumotlarini ko'rish.\n\n**Qanday himoyalanish:** Har bir so'rovda **serverda** (mijoz tomonida emas) ruxsatlarni tekshiring, \"standart bo'yicha rad etish (deny by default)\" tamoyilini qo'llang — ya'ni aniq ruxsat berilmagan har qanday amal avtomatik rad etilishi kerak.",
-          "en": "**What it is:** A user being able to access a resource or perform an action they aren't authorized for — for example, changing an ID in a URL to view another user's data.\n\n**How to defend:** Check authorization on the **server side** on every request (never trust the client), and apply a \"deny by default\" principle — any action not explicitly permitted should be automatically denied."
+          "uz": "**Nima u:** Foydalanuvchi o'ziga ruxsat berilmagan resurs yoki amalga kirish imkoniga ega bo'lishi — masalan, URL manzildagi ID raqamini o'zgartirib, boshqa foydalanuvchining ma'lumotlarini ko'rish.",
+          "en": "**What it is:** A user being able to access a resource or perform an action they aren't authorized for — for example, changing an ID in a URL to view another user's data."
+        }},
+        { "type": "p", "text": {
+          "uz": "**Qanday himoyalanish:** Har bir so'rovda **serverda** (mijoz tomonida emas) ruxsatlarni tekshiring, \"standart bo'yicha rad etish (deny by default)\" tamoyilini qo'llang — ya'ni aniq ruxsat berilmagan har qanday amal avtomatik rad etilishi kerak.",
+          "en": "**How to defend:** Check authorization on the **server side** on every request (never trust the client), and apply a \"deny by default\" principle — any action not explicitly permitted should be automatically denied."
         }},
         { "type": "h3", "text": { "uz": "Xavfsizlik noto'g'ri sozlanishi (Security Misconfiguration)", "en": "Security Misconfiguration" } },
         { "type": "p", "text": {
-          "uz": "**Nima u:** Tizimning standart (default) sozlamalari bilan qoldirilishi, keraksiz xizmatlarning yoqilgan holatda qolishi yoki xatoliklar haqida haddan tashqari batafsil ma'lumot (masalan, to'liq stack trace) foydalanuvchiga ko'rsatilishi.\n\n**Qanday himoyalanish:** Serverlarni va freymvorklarni \"qattiqlashtirish (hardening)\" — foydalanilmaydigan xizmatlar va portlarni o'chirish, standart parollarni almashtirish, ishlab chiqarish (production) muhitida batafsil xatolik xabarlarini ko'rsatmaslik va tizimni muntazam yangilab turish.",
-          "en": "**What it is:** Leaving a system at default settings, keeping unnecessary services enabled, or exposing overly detailed error information (like a full stack trace) to end users.\n\n**How to defend:** Harden servers and frameworks — disable unused services and ports, change default credentials, avoid showing detailed error messages in production, and keep the system patched and up to date."
+          "uz": "**Nima u:** Tizimning standart (default) sozlamalari bilan qoldirilishi, keraksiz xizmatlarning yoqilgan holatda qolishi yoki xatoliklar haqida haddan tashqari batafsil ma'lumot (masalan, to'liq stack trace) foydalanuvchiga ko'rsatilishi.",
+          "en": "**What it is:** Leaving a system at default settings, keeping unnecessary services enabled, or exposing overly detailed error information (like a full stack trace) to end users."
+        }},
+        { "type": "p", "text": {
+          "uz": "**Qanday himoyalanish:** Serverlarni va freymvorklarni \"qattiqlashtirish (hardening)\" — foydalanilmaydigan xizmatlar va portlarni o'chirish, standart parollarni almashtirish, ishlab chiqarish (production) muhitida batafsil xatolik xabarlarini ko'rsatmaslik va tizimni muntazam yangilab turish.",
+          "en": "**How to defend:** Harden servers and frameworks — disable unused services and ports, change default credentials, avoid showing detailed error messages in production, and keep the system patched and up to date."
         }},
         { "type": "h3", "text": { "uz": "Zaif va eskirgan komponentlar (Vulnerable and Outdated Components)", "en": "Vulnerable and Outdated Components" } },
         { "type": "p", "text": {
-          "uz": "**Nima u:** Ilova tarkibida ma'lum zaifliklarga ega bo'lgan kutubxonalar, freymvorklar yoki boshqa uchinchi tomon komponentlaridan foydalanish — hatto o'zingizning kodingiz mukammal xavfsiz bo'lsa ham.\n\n**Qanday himoyalanish:** Bog'liqliklarni (dependencies) muntazam skanerlash vositalari bilan tekshiring, yangi zaiflik e'lon qilinganda komponentlarni tezda yangilang va faqat faol qo'llab-quvvatlanadigan kutubxonalardan foydalaning.",
-          "en": "**What it is:** Using libraries, frameworks, or other third-party components with known vulnerabilities in your application — even if your own code is otherwise perfectly secure.\n\n**How to defend:** Regularly scan dependencies with automated tools, update components promptly when a new vulnerability is disclosed, and rely only on actively maintained libraries."
+          "uz": "**Nima u:** Ilova tarkibida ma'lum zaifliklarga ega bo'lgan kutubxonalar, freymvorklar yoki boshqa uchinchi tomon komponentlaridan foydalanish — hatto o'zingizning kodingiz mukammal xavfsiz bo'lsa ham.",
+          "en": "**What it is:** Using libraries, frameworks, or other third-party components with known vulnerabilities in your application — even if your own code is otherwise perfectly secure."
+        }},
+        { "type": "p", "text": {
+          "uz": "**Qanday himoyalanish:** Bog'liqliklarni (dependencies) muntazam skanerlash vositalari bilan tekshiring, yangi zaiflik e'lon qilinganda komponentlarni tezda yangilang va faqat faol qo'llab-quvvatlanadigan kutubxonalardan foydalaning.",
+          "en": "**How to defend:** Regularly scan dependencies with automated tools, update components promptly when a new vulnerability is disclosed, and rely only on actively maintained libraries."
         }},
         { "type": "h3", "text": { "uz": "Boshqa muhim toifalar qisqacha", "en": "Other notable categories, briefly" } },
         { "type": "p", "text": {
