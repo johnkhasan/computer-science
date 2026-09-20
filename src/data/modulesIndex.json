@@ -61,6 +61,20 @@
           "uz": "Dasturchi kabi fikrlash: muammo yechish o'rganiladigan ko'nikma",
           "en": "Thinking Like a Programmer: Problem Solving Is a Learnable Skill"
         }
+      },
+      {
+        "id": "intro-08-tools-of-the-trade",
+        "title": {
+          "uz": "Ish vositalari: muharrir, terminal, hujjatlar",
+          "en": "Tools of the Trade: Editor, Terminal, Documentation"
+        }
+      },
+      {
+        "id": "intro-09-how-to-learn-this-course",
+        "title": {
+          "uz": "Bu kursni qanday o'rganish kerak",
+          "en": "How to Study This Course"
+        }
       }
     ]
   },
