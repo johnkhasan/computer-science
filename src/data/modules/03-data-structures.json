@@ -1629,7 +1629,7 @@
         }},
         { "type": "ul", "items": [
           { "uz": "**Vazifalarni rejalashtirish (task scheduling)** — operatsion tizim eng yuqori ustuvorlikdagi jarayonni birinchi bajaradi.", "en": "**Task/process scheduling** — an operating system runs the highest-priority process first." },
-          { "uz": "**Dijkstra va A* algoritmlari** — eng qisqa yo'lni qidirishda navbatdagi \"eng arzon\" cho'qqini tezda tanlash uchun.", "en": "**Dijkstra's and A* algorithms** — for quickly picking the \"cheapest\" next vertex while searching for shortest paths." },
+          { "uz": "**Dijkstra** va `A*` algoritmlari — eng qisqa yo'lni qidirishda navbatdagi \"eng arzon\" cho'qqini tezda tanlash uchun.", "en": "**Dijkstra's** and `A*` algorithms — for quickly picking the \"cheapest\" next vertex while searching for shortest paths." },
           { "uz": "**Tez tibbiy yordam (triage)** — bemorlar kelish tartibida emas, holatining og'irligiga qarab navbatga qo'yiladi.", "en": "**Emergency room triage** — patients are queued by severity of condition, not arrival order." },
           { "uz": "**Voqealarni simulyatsiya qilish (event simulation)** — voqealar vaqt bo'yicha ustuvorlik tartibida qayta ishlanadi.", "en": "**Event-driven simulation** — events are processed in order of scheduled time, treated as priority." }
         ]},
