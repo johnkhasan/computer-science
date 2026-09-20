@@ -819,6 +819,13 @@
           "uz": "Yana to'rtta xatti-harakat patterni: Chain of Responsibility, Mediator, State, Visitor",
           "en": "Four More Behavioral Patterns: Chain of Responsibility, Mediator, State, Visitor"
         }
+      },
+      {
+        "id": "uml-design-patterns-13-refactoring-to-patterns",
+        "title": {
+          "uz": "Patternlarga refaktoring qilish: hidlar, qadamlar va intizom",
+          "en": "Refactoring to Patterns: Smells, Steps and Discipline"
+        }
       }
     ]
   },
@@ -1160,6 +1167,20 @@
         "title": {
           "uz": "Tarmoq unumdorligi va nosozliklarni aniqlash",
           "en": "Network Performance and Troubleshooting"
+        }
+      },
+      {
+        "id": "networks-16-ipv6-and-modern-addressing",
+        "title": {
+          "uz": "IPv6 va zamonaviy manzillash",
+          "en": "IPv6 and Modern Addressing"
+        }
+      },
+      {
+        "id": "networks-17-what-happens-when-you-type-a-url",
+        "title": {
+          "uz": "URL kiritganingizda nima sodir bo'ladi",
+          "en": "What Happens When You Type a URL"
         }
       }
     ]

@@ -848,9 +848,30 @@
         { "term": { "uz": "Type Object", "en": "Type Object" }, "definition": { "uz": "Yangi klass yozmasdan, yangi \"tur\"ni ma'lumot sifatida qo'shish imkonini beruvchi pattern.", "en": "A pattern that lets a new \"kind\" be added as data, without writing a new class." } }
       ],
       "exercises": [
-        { "prompt": { "uz": "`EmailService`ni to'g'ridan-to'g'ri yaratadigan `NotificationManager` klassini toping (yoki o'zingiz yozing), so'ngra uni Dependency Injection yordamida qayta yozing — endi `NotificationSender` interfeysi konstruktorga in'ektsiya qilinsin.", "en": "Take (or write) a `NotificationManager` class that directly creates an `EmailService`, then rewrite it using Dependency Injection — a `NotificationSender` interface should now be injected via the constructor." }, "hint": { "uz": "OrderService misolidagi \"oldin/keyin\" o'zgarishini aynan takrorlang.", "en": "Mirror exactly the \"before/after\" change shown in the OrderService example." } },
-        { "prompt": { "uz": "`ShoppingCart` klassida `discount` maydoni ba'zan `null` bo'lishi mumkin edi, va har safar `if (discount != null)` tekshirilardi. Buni Null Object pattern yordamida qayta yozing (`NoDiscount` klassi bilan).", "en": "A `ShoppingCart` class has a `discount` field that's sometimes `null`, checked every time with `if (discount != null)`. Rewrite this using the Null Object pattern (a `NoDiscount` class)." } },
-        { "prompt": { "uz": "Type Object patterndan foydalanib, `WeaponType` (nomi, zarari, og'irligi) va `Weapon` klasslarini yozing, so'ngra kod yozmasdan uchinchi qurol turini (masalan, \"Bow\") ma'lumot sifatida qo'shing.", "en": "Using the Type Object pattern, write `WeaponType` (name, damage, weight) and `Weapon` classes, then add a third weapon kind (e.g. \"Bow\") purely as data, without writing new code." }, "hint": { "uz": "MonsterType misolidagi tuzilishga qarang: klass maydonlari ma'lumot, Weapon esa faqat WeaponType'ga ishora qiladi.", "en": "Follow the MonsterType example's structure: the class fields are data, and Weapon just points to a WeaponType." } }
+        {
+          "prompt": { "uz": "`EmailService`ni to'g'ridan-to'g'ri yaratadigan `NotificationManager` klassini toping (yoki o'zingiz yozing), so'ngra uni Dependency Injection yordamida qayta yozing — endi `NotificationSender` interfeysi konstruktorga in'ektsiya qilinsin.", "en": "Take (or write) a `NotificationManager` class that directly creates an `EmailService`, then rewrite it using Dependency Injection — a `NotificationSender` interface should now be injected via the constructor." }, "hint": { "uz": "OrderService misolidagi \"oldin/keyin\" o'zgarishini aynan takrorlang.", "en": "Mirror exactly the \"before/after\" change shown in the OrderService example." },
+          "solution": {
+                        "uz": "Avvalgi holatda `NotificationManager.__init__` ichida `self.sender = EmailService()` turardi. Bu bitta qatorda uchta muammoni yashiradi: klass *qaysi* yuboruvchidan foydalanishni o'zi hal qiladi (siyosat qarori mexanizm ichida), testda haqiqiy email yuborilmasligi uchun uni almashtirib bo'lmaydi, va `EmailService` konstruktori talab qiladigan har bir sozlama (SMTP host, kalit) `NotificationManager` ga ham sudralib kiradi. Qayta yozilgan variantda konstruktor `NotificationSender` interfeysini (Python'da `Protocol` yoki ABC) parametr sifatida qabul qiladi va uni shunchaki saqlaydi. Endi kim aniq implementatsiyani tanlaydi? **Kompozitsiya ildizi (composition root)** — dastur ishga tushadigan yagona joy (`main`, DI konteyner konfiguratsiyasi, veb-freymvork startup fayli). Bu Bog'liqlikni Inversiya Qilish tamoyilining (Dependency Inversion) amaliy shakli: yuqori darajadagi modul abstraksiyaga bog'lanadi, aniq sinfga emas. Foyda testda darhol ko'rinadi: `FakeSender` yozib, `manager.notify(...)` dan keyin `fake.sent` ro'yxatini tekshirasiz — tarmoq, SMTP va kutish yo'q. Tuzoq: DI'ni \"freymvork\" deb tushunish. DI — bu naqsh, konteyner esa ixtiyoriy vosita; ko'p loyihalarda konstruktorga argument uzatishning o'zi yetarli va konteyner qo'shilgan murakkablikni oqlamaydi. Ikkinchi tuzoq: interfeysni juda kengaytirish — `NotificationSender` da faqat `send(to, subject, body)` bo'lsin, `connect_smtp()` bo'lmasin, aks holda abstraksiya bitta implementatsiyaning shaklini oshkor qiladi.",
+                        "en": "Before, `NotificationManager.__init__` contained `self.sender = EmailService()`. That single line hides three problems: the class decides *which* sender to use (a policy decision baked into a mechanism), it cannot be substituted in tests so real email goes out, and every setting `EmailService`'s constructor needs (SMTP host, API key) is dragged into `NotificationManager` too. In the rewritten version the constructor takes a `NotificationSender` interface (a `Protocol` or ABC in Python) as a parameter and simply stores it. So who picks the concrete implementation? The **composition root** — the single place where the program starts up (`main`, the DI container configuration, the web framework's startup file). This is the practical form of the Dependency Inversion principle: the high-level module depends on an abstraction, not on a concrete class. The benefit shows up immediately in tests: write a `FakeSender`, call `manager.notify(...)`, then assert on `fake.sent` — no network, no SMTP, no waiting. The trap: thinking DI means \"a framework\". DI is a pattern; a container is an optional tool, and in many projects passing arguments to a constructor is enough while a container does not repay its complexity. A second trap: making the interface too wide — `NotificationSender` should expose only `send(to, subject, body)`, not `connect_smtp()`, or the abstraction leaks the shape of one implementation."
+                      },
+          "solutionCode": "from typing import Protocol\n\n# BEFORE ------------------------------------------------------------------\nclass NotificationManagerBad:\n    def __init__(self):\n        self.sender = EmailService()          # hidden, hard-wired, untestable\n    def notify(self, user, text):\n        self.sender.send(user.email, \"Notice\", text)\n\n# AFTER -------------------------------------------------------------------\nclass NotificationSender(Protocol):           # narrow interface\n    def send(self, to: str, subject: str, body: str) -> None: ...\n\nclass EmailService:\n    def __init__(self, host: str, api_key: str): ...\n    def send(self, to, subject, body): ...    # real SMTP\n\nclass SmsService:\n    def send(self, to, subject, body): ...    # a second implementation, for free\n\nclass NotificationManager:\n    def __init__(self, sender: NotificationSender):   # dependency is VISIBLE\n        self._sender = sender\n    def notify(self, user, text):\n        self._sender.send(user.email, \"Notice\", text)\n\n# composition root -- the only place that knows the concrete class\nmanager = NotificationManager(EmailService(host=\"smtp...\", api_key=\"...\"))\n\n# test\nclass FakeSender:\n    def __init__(self): self.sent = []\n    def send(self, to, subject, body): self.sent.append((to, subject, body))\n\nfake = FakeSender()\nNotificationManager(fake).notify(user, \"hi\")\nassert fake.sent == [(user.email, \"Notice\", \"hi\")]"
+        },
+        {
+          "prompt": { "uz": "`ShoppingCart` klassida `discount` maydoni ba'zan `null` bo'lishi mumkin edi, va har safar `if (discount != null)` tekshirilardi. Buni Null Object pattern yordamida qayta yozing (`NoDiscount` klassi bilan).", "en": "A `ShoppingCart` class has a `discount` field that's sometimes `null`, checked every time with `if (discount != null)`. Rewrite this using the Null Object pattern (a `NoDiscount` class)." },
+          "solution": {
+                        "uz": "Null Object g'oyasi: `None` ni tekshirish o'rniga, *hech narsa qilmaydigan, lekin to'liq haqiqiy* ob'ekt qo'ying. `NoDiscount` `DiscountStrategy` interfeysini amalga oshiradi va `apply(total)` ichida shunchaki `total` ni qaytaradi. `ShoppingCart` konstruktorida standart qiymat sifatida `NoDiscount()` turadi, shuning uchun `discount` hech qachon `None` bo'lmaydi va `if discount is not None` tekshiruvlari butunlay yo'qoladi. Nega bu yaxshi: `None` tekshiruvi har bir chaqiruv joyida takrorlanadi, va bitta joyda unutilsa — `AttributeError`. Null Object bu qoidani bitta klassda markazlashtiradi. Cheklovi va aniq ogohlantirish: Null Object faqat \"yo'qlik\" **xatolik emas, normal holat** bo'lganda to'g'ri. Agar `None` haqiqatan ham xato bo'lsa (masalan, foydalanuvchi topilmadi), uni jimgina yutib yuborish nosozlikni yashiradi va keyinroq tushunarsiz joyda portlaydi — bunday holatda istisno ko'tarish to'g'riroq. Yana bir tuzoq: Null Object logging yoki hisoblash kabi nojo'ya ta'sirga ega bo'lmasligi kerak, aks holda \"hech narsa qilmaydi\" shartnomasi buziladi. Python'dagi qarindosh idiomalar: `dict.get(key, default)`, `collections.defaultdict`, bo'sh ro'yxat qaytarish (`return []` — `None` emas), va `itertools` dagi bo'sh iteratorlar — ularning barchasi bir xil g'oyaning kichik ko'rinishlari.",
+                        "en": "The Null Object idea: instead of checking for `None`, install an object that *does nothing but is completely real*. `NoDiscount` implements the `DiscountStrategy` interface and its `apply(total)` simply returns `total`. `ShoppingCart`'s constructor defaults to `NoDiscount()`, so `discount` is never `None` and every `if discount is not None` check disappears. Why this is better: a `None` check is repeated at every call site, and forgetting it in one place gives an `AttributeError`. Null Object centralises that rule in a single class. The limit, stated plainly: Null Object is right only when absence is a **normal state, not an error**. If `None` really is a fault (a user was not found, say), swallowing it silently hides the failure and it detonates later somewhere confusing — raising an exception is the correct response there. Another trap: a Null Object must have no side effects such as logging or counting, or the \"does nothing\" contract is broken. Related Python idioms: `dict.get(key, default)`, `collections.defaultdict`, returning an empty list rather than `None`, and the empty iterators in `itertools` — all small instances of the same idea."
+                      },
+          "solutionCode": "from abc import ABC, abstractmethod\n\nclass DiscountStrategy(ABC):\n    @abstractmethod\n    def apply(self, total: float) -> float: ...\n\nclass PercentageDiscount(DiscountStrategy):\n    def __init__(self, percent): self.percent = percent\n    def apply(self, total): return total * (1 - self.percent / 100)\n\nclass NoDiscount(DiscountStrategy):          # the Null Object\n    def apply(self, total): return total     # no side effects, ever\n\n# BEFORE\nclass CartBad:\n    def total(self):\n        s = sum(self._items)\n        if self.discount is not None:        # repeated at every call site\n            s = self.discount.apply(s)\n        return s\n\n# AFTER\nclass Cart:\n    def __init__(self, discount: DiscountStrategy | None = None):\n        self._items = []\n        self._discount = discount or NoDiscount()   # never None from here on\n    def total(self):\n        return self._discount.apply(sum(self._items))"
+        },
+        {
+          "prompt": { "uz": "Type Object patterndan foydalanib, `WeaponType` (nomi, zarari, og'irligi) va `Weapon` klasslarini yozing, so'ngra kod yozmasdan uchinchi qurol turini (masalan, \"Bow\") ma'lumot sifatida qo'shing.", "en": "Using the Type Object pattern, write `WeaponType` (name, damage, weight) and `Weapon` classes, then add a third weapon kind (e.g. \"Bow\") purely as data, without writing new code." }, "hint": { "uz": "MonsterType misolidagi tuzilishga qarang: klass maydonlari ma'lumot, Weapon esa faqat WeaponType'ga ishora qiladi.", "en": "Follow the MonsterType example's structure: the class fields are data, and Weapon just points to a WeaponType." },
+          "solution": {
+                        "uz": "Type Object patternning mohiyati: \"tur\" ni kod (klass) sifatida emas, **ma'lumot** (ob'ekt) sifatida ifodalash. `WeaponType` nomi, zarari va og'irligini saqlaydi; `Weapon` esa o'z turiga havola va faqat o'ziga xos holatni (masalan, hozirgi mustahkamlik) saqlaydi. Uchinchi qurol turini qo'shish uchun yangi klass yozish shart emas — JSON yoki ma'lumotlar bazasiga bitta qator qo'shiladi va o'yin uni ishga tushganda o'qiydi. Qachon bu meros o'rniga tanlanadi: turlar soni ko'p bo'lsa va ular orasidagi farq faqat *qiymatlarda* bo'lsa. Agar farq *xatti-harakatda* bo'lsa (kamon strelani parabola bo'ylab uchiradi, qilich esa yaqin masofada zarba beradi), faqat ma'lumot yetmaydi — o'shanda ikki yondashuv birlashtiriladi: turda xulq identifikatori saqlanadi va u Strategy ob'ektiga moslashtiriladi. Asosiy foyda tezlikda emas, **aylanish tezligida**: dizayner qurollarni muvozanatlash uchun dasturchini kutmaydi va deploy talab qilinmaydi. Tuzoq: ma'lumot endi kompilyator tekshiruvidan o'tmaydi — noto'g'ri yozilgan tur nomi yoki manfiy zarar faqat ishga tushganda ma'lum bo'ladi, shuning uchun yuklashda sxema validatsiyasi kerak. Ikkinchi tuzoq: `WeaponType` ob'ektlari umumiy — ularni o'zgartirish barcha qurollarga ta'sir qiladi, shuning uchun ularni o'zgarmas qilib saqlang (bu, aslida, Flyweight bilan bir xil g'oya: ulashilgan o'zgarmas holat).",
+                        "en": "The essence of the Type Object pattern: express \"kind\" as **data** (an object) rather than as code (a class). `WeaponType` holds the name, damage and weight; `Weapon` holds a reference to its type plus only its own state (current durability, say). Adding a third weapon kind needs no new class — one row is added to a JSON file or a database table and the game reads it at start-up. When to choose this over inheritance: when there are many kinds and they differ only in *values*. If they differ in *behaviour* (a bow arcs an arrow, a sword strikes at close range), data alone is not enough — then the two approaches combine: the type stores a behaviour identifier that maps to a Strategy object. The main payoff is not speed but **iteration speed**: a designer balancing weapons no longer waits for a developer and no deploy is required. The trap: the data no longer passes through the compiler — a misspelled type name or a negative damage value only surfaces at run time, so validate the schema on load. A second trap: `WeaponType` objects are shared, so mutating one affects every weapon using it; keep them immutable (which is, in fact, the same idea as Flyweight: shared immutable state)."
+                      },
+          "solutionCode": "import json\nfrom dataclasses import dataclass\n\n@dataclass(frozen=True)          # shared and immutable\nclass WeaponType:\n    name: str\n    damage: int\n    weight: float\n\nclass Weapon:\n    def __init__(self, wtype: WeaponType):\n        self.type = wtype\n        self.durability = 100     # per-instance state only\n\n    def hit(self):\n        self.durability -= 1\n        return self.type.damage\n\n# Kinds live in DATA, not in code:\nRAW = '''[\n  {\"name\": \"Sword\",  \"damage\": 12, \"weight\": 3.2},\n  {\"name\": \"Axe\",    \"damage\": 17, \"weight\": 5.0},\n  {\"name\": \"Bow\",    \"damage\":  9, \"weight\": 1.4}\n]'''\nTYPES = {t[\"name\"]: WeaponType(**t) for t in json.loads(RAW)}\n\nbow = Weapon(TYPES[\"Bow\"])        # adding \"Bow\" required no new class"
+        }
       ],
       "quiz": [
         {
@@ -981,9 +1002,30 @@
         { "term": { "uz": "Visitor", "en": "Visitor" }, "definition": { "uz": "Element klasslarini o'zgartirmasdan, ularga yangi amal qo'shish imkonini beruvchi pattern, `accept()`/`visit()` juftligiga asoslanadi.", "en": "A pattern that adds new operations to a set of element classes without modifying them, based on an `accept()`/`visit()` pair." } }
       ],
       "exercises": [
-        { "prompt": { "uz": "Chain of Responsibility yordamida qo'llab-quvvatlash so'rovlari uchun zanjir yozing: `JuniorSupport` -> `SeniorSupport` -> `TeamLead`, har biri faqat o'zi hal qila oladigan qiyinlik darajasidagi so'rovni qabul qilsin.", "en": "Using Chain of Responsibility, write a support-ticket chain: `JuniorSupport` -> `SeniorSupport` -> `TeamLead`, each accepting only tickets at a difficulty level it can handle." }, "hint": { "uz": "Approver zanjiridagi tuzilishga qarang: har bir klass `setNext()` orqali bog'lanadi va shartga mos kelmasa keyingisiga uzatadi.", "en": "Follow the Approver chain's structure: each class links via `setNext()` and forwards on if the condition doesn't match." } },
-        { "prompt": { "uz": "Mediator patterndan foydalanib, `AirTrafficControl` (mediator) va bir nechta `Airplane` klasslarini yozing — samolyotlar bir-biriga emas, faqat nazorat markaziga xabar yuborsin, u esa boshqalarga uzatsin.", "en": "Using the Mediator pattern, write an `AirTrafficControl` (mediator) and several `Airplane` classes — planes message only the control tower, which relays to the others." } },
-        { "prompt": { "uz": "State patterndan foydalanib, `TrafficLight` klassi uchun holat mashinasi yozing: `RedState` -> `GreenState` -> `YellowState` -> `RedState` tsiklida almashsin.", "en": "Using the State pattern, write a state machine for a `TrafficLight` class: cycling `RedState` -> `GreenState` -> `YellowState` -> `RedState`." }, "hint": { "uz": "OrderState misolidagi tuzilishni takrorlang, faqat holatlar ketma-ketligini svetofor uchun moslashtiring.", "en": "Mirror the OrderState example's structure, adapting the sequence of states for a traffic light." } }
+        {
+          "prompt": { "uz": "Chain of Responsibility yordamida qo'llab-quvvatlash so'rovlari uchun zanjir yozing: `JuniorSupport` -> `SeniorSupport` -> `TeamLead`, har biri faqat o'zi hal qila oladigan qiyinlik darajasidagi so'rovni qabul qilsin.", "en": "Using Chain of Responsibility, write a support-ticket chain: `JuniorSupport` -> `SeniorSupport` -> `TeamLead`, each accepting only tickets at a difficulty level it can handle." }, "hint": { "uz": "Approver zanjiridagi tuzilishga qarang: har bir klass `setNext()` orqali bog'lanadi va shartga mos kelmasa keyingisiga uzatadi.", "en": "Follow the Approver chain's structure: each class links via `setNext()` and forwards on if the condition doesn't match." },
+          "solution": {
+                        "uz": "Har bir ishlovchi bir xil interfeysni amalga oshiradi (`handle(ticket)`), keyingi ishlovchiga havola saqlaydi va bitta qaror qabul qiladi: \"bu so'rov menikimi?\" Agar ha — hal qiladi va to'xtaydi; agar yo'q — `self._next.handle(ticket)` deb uzatadi. Zanjirning oxirida `None` bo'lsa, ishlanmagan so'rov uchun aniq xulq kerak: yo istisno ko'taring, yo `Escalate` deb loglang — jimgina `None` qaytarish eng yomon variant, chunki yo'qolgan so'rov bilinmaydi. Nimani yutdik: yuboruvchi *kim* javob berishini bilmaydi, shuning uchun yangi darajani (`Manager`) qo'shish yoki tartibni o'zgartirish faqat zanjirni yig'ish joyida o'zgarish talab qiladi. Bu naqsh siz allaqachon ishlatgan joylarda yashaydi: veb-freymvorklardagi **middleware** zanjiri (har bir qatlam so'rovni ko'radi, o'zining ishini qiladi va keyingisiga uzatadi), loglash ierarxiyasi (Python'ning `logging` modulida xabar logger'dan ota-logger'ga ko'tariladi), hodisalarning DOM bo'ylab ko'tarilishi, va tilning `try/except` mexanizmi — istisno uni ushlaydigan blok topilmaguncha stek bo'ylab yuqoriga uzatiladi. Tuzoq: uzun zanjirlarni debug qilish qiyin — \"nega bu so'rov hech kim tomonidan ishlanmadi?\" savoliga javob berish uchun har bir bo'g'inni ko'rish kerak. Shuning uchun har bir uzatishni loglash va zanjir tarkibini bitta joyda, ko'rinadigan qilib yig'ish amaliy ahamiyatga ega.",
+                        "en": "Every handler implements the same interface (`handle(ticket)`), holds a reference to the next handler, and makes one decision: \"is this mine?\" If yes, it resolves the ticket and stops; if no, it forwards with `self._next.handle(ticket)`. When the end of the chain is `None`, unhandled requests need explicit behaviour: either raise, or log an escalation — silently returning `None` is the worst option, because a lost request goes unnoticed. What we gained: the sender does not know *who* will answer, so adding a level (`Manager`) or reordering only changes the place where the chain is assembled. You have already met this pattern in the wild: the **middleware** chain in web frameworks (each layer sees the request, does its bit, passes it on), the logging hierarchy (in Python's `logging` a record propagates from a logger to its parent), event bubbling through the DOM, and the language's own `try/except` — an exception is passed up the stack until a block claims it. The trap: long chains are hard to debug — answering \"why did nobody handle this request?\" means inspecting every link. So logging each hop and assembling the chain in one visible place carries real practical weight."
+                      },
+          "solutionCode": "from abc import ABC, abstractmethod\n\nclass Support(ABC):\n    def __init__(self):\n        self._next: \"Support | None\" = None\n\n    def set_next(self, nxt: \"Support\") -> \"Support\":\n        self._next = nxt\n        return nxt                      # allows a.set_next(b).set_next(c)\n\n    def handle(self, ticket):\n        if self.can_handle(ticket):\n            return self.resolve(ticket)\n        if self._next is None:          # explicit end-of-chain behaviour\n            raise RuntimeError(f\"no handler for ticket {ticket.id}\")\n        return self._next.handle(ticket)\n\n    @abstractmethod\n    def can_handle(self, ticket) -> bool: ...\n    @abstractmethod\n    def resolve(self, ticket): ...\n\nclass JuniorSupport(Support):\n    def can_handle(self, t): return t.difficulty <= 1\n    def resolve(self, t): return f\"junior resolved #{t.id}\"\n\nclass SeniorSupport(Support):\n    def can_handle(self, t): return t.difficulty <= 3\n    def resolve(self, t): return f\"senior resolved #{t.id}\"\n\nclass TeamLead(Support):\n    def can_handle(self, t): return True        # catch-all tail\n    def resolve(self, t): return f\"lead resolved #{t.id}\"\n\njunior = JuniorSupport()\njunior.set_next(SeniorSupport()).set_next(TeamLead())   # chain built in ONE place\nprint(junior.handle(ticket))"
+        },
+        {
+          "prompt": { "uz": "Mediator patterndan foydalanib, `AirTrafficControl` (mediator) va bir nechta `Airplane` klasslarini yozing — samolyotlar bir-biriga emas, faqat nazorat markaziga xabar yuborsin, u esa boshqalarga uzatsin.", "en": "Using the Mediator pattern, write an `AirTrafficControl` (mediator) and several `Airplane` classes — planes message only the control tower, which relays to the others." },
+          "solution": {
+                        "uz": "Mediator patternning maqsadi — **N ta ob'ekt orasidagi N×N bog'lanishni N ta bog'lanishga** aylantirish. Mediatorsiz har bir samolyot boshqa barcha samolyotlarga havola saqlashi kerak va yangi samolyot qo'shilganda hamma ro'yxatlar yangilanishi kerak; `AirTrafficControl` bilan har bir samolyot faqat markazni biladi, markaz esa kimga nima uzatishni hal qiladi. Muhim tafsilot: mediator faqat uzatuvchi emas — u **koordinatsiya mantig'ini** o'zida saqlaydi (\"bu balandlikda boshqa samolyot bor, qo'nishga ruxsat yo'q\"). Aynan shu sababdan mediator qimmatli: ilgari samolyotlar orasiga tarqalgan qoidalar endi bitta o'qilishi mumkin joyda turadi. Va aynan shu sababdan u xavfli: mediator asta-sekin butun tizimning mantiqini yutib yuboradigan **xudo ob'ektiga** aylanishi mumkin. Belgi shundaki, mediator ishtirokchilarning ichki holatini so'rab-surishtira boshlaydi (`if plane.fuel < 10 and plane.altitude > ...`) — bu vaqtda mantiqni ishtirokchilarga qaytarish kerak. Observer bilan farqi: Observer bir tomonlama e'lon (subject kuzatuvchilarni bilmaydi), Mediator esa ikki tomonlama muvofiqlashtirish (mediator ishtirokchilarni biladi va ularga buyruq bera oladi). Amalda siz Mediator'ni murakkab formalarda (bitta katakcha o'zgarganda uchta maydon yoqiladi/o'chiriladi) va chat xonasi mantig'ida uchratasiz.",
+                        "en": "The point of the Mediator pattern is turning **N×N links between objects into N links**. Without a mediator every plane must hold references to all the others, and adding a plane means updating every list; with `AirTrafficControl` each plane knows only the tower, and the tower decides what to relay to whom. An important detail: a mediator is not merely a relay — it holds the **coordination logic** (\"another aircraft is at that altitude, landing is denied\"). That is exactly why a mediator is valuable: rules that used to be scattered across the participants now live in one readable place. And it is exactly why it is dangerous: a mediator can slowly swell into a **god object** that absorbs the whole system's logic. The warning sign is the mediator starting to interrogate participants' internal state (`if plane.fuel < 10 and plane.altitude > ...`) — at that point the logic belongs back with the participants. Difference from Observer: Observer is one-way broadcast (the subject does not know its observers), Mediator is two-way coordination (the mediator knows the participants and can command them). In practice you meet Mediator in complex forms (ticking one checkbox enables and disables three fields) and in chat-room logic."
+                      },
+          "solutionCode": "class AirTrafficControl:\n    def __init__(self):\n        self._planes = []\n\n    def register(self, plane):\n        self._planes.append(plane)\n        plane.tower = self\n\n    def send(self, sender, message):\n        for p in self._planes:\n            if p is not sender:\n                p.receive(sender.callsign, message)\n\n    def request_landing(self, plane) -> bool:\n        # coordination logic lives HERE, not scattered across the planes\n        busy = any(p.state == \"landing\" for p in self._planes if p is not plane)\n        return not busy\n\nclass Airplane:\n    def __init__(self, callsign):\n        self.callsign, self.tower, self.state = callsign, None, \"cruising\"\n    def announce(self, message):\n        self.tower.send(self, message)          # never plane-to-plane\n    def receive(self, sender, message):\n        print(f\"{self.callsign} heard from {sender}: {message}\")\n    def land(self):\n        if self.tower.request_landing(self):\n            self.state = \"landing\"\n            self.announce(\"beginning descent\")\n\ntower = AirTrafficControl()\nfor cs in (\"UZ101\", \"UZ202\", \"UZ303\"):\n    tower.register(Airplane(cs))"
+        },
+        {
+          "prompt": { "uz": "State patterndan foydalanib, `TrafficLight` klassi uchun holat mashinasi yozing: `RedState` -> `GreenState` -> `YellowState` -> `RedState` tsiklida almashsin.", "en": "Using the State pattern, write a state machine for a `TrafficLight` class: cycling `RedState` -> `GreenState` -> `YellowState` -> `RedState`." }, "hint": { "uz": "OrderState misolidagi tuzilishni takrorlang, faqat holatlar ketma-ketligini svetofor uchun moslashtiring.", "en": "Mirror the OrderState example's structure, adapting the sequence of states for a traffic light." },
+          "solution": {
+                        "uz": "Har bir holat alohida klass: `RedState`, `GreenState`, `YellowState`, barchasi `TrafficLightState` interfeysini (`next(light)`) amalga oshiradi. `TrafficLight` joriy holat ob'ektiga havola saqlaydi va `change()` chaqirilganda ishni holatga topshiradi; har bir holat o'zi qaysi holat kelishini biladi va `light.set_state(...)` orqali almashtiradi. Nimani almashtirdik: `if self.color == \"red\": self.color = \"green\" elif ...` zanjirini. Farqi — yangi holat (masalan, tunda chiroq o'chib, sariq miltillashi) qo'shilganda mavjud holat klasslari o'zgarmaydi. Endi eng muhim nuqta: **State va Strategy bir xil UML tuzilishiga ega, lekin niyati butunlay boshqa.** Strategy'da algoritmni *tashqaridan* mijoz tanlaydi va strategiyalar bir-birini bilmaydi; State'da esa o'tishlar *ichkarida* aniqlanadi — holat o'zi keyingi holatni tanlaydi, ya'ni holatlar bir-biriga bog'langan graf hosil qiladi. Shuning uchun State diagrammasi (holat mashinasi) State patternning tabiiy hamkori. Ikkita amaliy maslahat. Birinchisi: o'tish qoidalarini holat klasslari ichiga tarqatish grafni ko'rinmas qiladi — kichik mashinalar uchun `dict[(state, event) -> state]` jadvali ko'pincha o'qishga qulayroq va u diagrammaga bir-birga mos keladi. Ikkinchisi: agar holatlar o'zgaruvchan ma'lumot saqlamasa, ularning bitta nusxasini ulashing (`RED = RedState()`) — har bir o'tishda yangi ob'ekt yaratish keraksiz.",
+                        "en": "Each state becomes its own class: `RedState`, `GreenState`, `YellowState`, all implementing a `TrafficLightState` interface (`next(light)`). `TrafficLight` holds a reference to the current state object and, when `change()` is called, delegates the work to it; each state knows which state comes next and swaps it in via `light.set_state(...)`. What we replaced: the `if self.color == \"red\": self.color = \"green\" elif ...` chain. The difference is that adding a new state (a night mode with a blinking amber, say) leaves the existing state classes untouched. Now the key point: **State and Strategy share the same UML structure but have completely different intent.** In Strategy the client chooses the algorithm from *outside* and the strategies know nothing of each other; in State the transitions are defined *inside* — a state chooses its successor, so the states form a connected graph. That is why a state machine diagram is State's natural companion. Two practical notes. First, scattering the transition rules across state classes hides the graph — for small machines a `dict[(state, event) -> state]` table is often easier to read and maps one-to-one onto the diagram. Second, if states carry no mutable data, share a single instance of each (`RED = RedState()`) rather than allocating a new object on every transition."
+                      },
+          "solutionCode": "from abc import ABC, abstractmethod\n\nclass TrafficLightState(ABC):\n    @abstractmethod\n    def next(self, light: \"TrafficLight\") -> None: ...\n    name: str\n\nclass RedState(TrafficLightState):\n    name = \"RED\"\n    def next(self, light): light.set_state(GREEN)\n\nclass GreenState(TrafficLightState):\n    name = \"GREEN\"\n    def next(self, light): light.set_state(YELLOW)\n\nclass YellowState(TrafficLightState):\n    name = \"YELLOW\"\n    def next(self, light): light.set_state(RED)\n\nRED, GREEN, YELLOW = RedState(), GreenState(), YellowState()   # stateless: share them\n\nclass TrafficLight:\n    def __init__(self): self._state = RED\n    def set_state(self, s): self._state = s\n    def change(self): self._state.next(self)\n    def __str__(self): return self._state.name\n\nlight = TrafficLight()\nfor _ in range(4):\n    print(light); light.change()      # RED GREEN YELLOW RED\n\n# For a small machine, a transition TABLE is often clearer and matches the diagram:\nNEXT = {\"RED\": \"GREEN\", \"GREEN\": \"YELLOW\", \"YELLOW\": \"RED\"}"
+        }
       ],
       "quiz": [
         {
@@ -1031,6 +1073,660 @@
           "explanation": { "uz": "`AreaVisitor` kabi yangi amal alohida klassga yoziladi; `Circle` va `Square` esa o'zgarmaydi, ular faqat `accept(visitor)` orqali to'g'ri `visit...()` metodini chaqiradi.", "en": "A new operation like `AreaVisitor` is written in its own class; `Circle` and `Square` stay unchanged, only calling the right `visit...()` method through `accept(visitor)`." }
         }
       ]
-    }
+    },
+    {
+        "id": "uml-design-patterns-13-refactoring-to-patterns",
+        "title": {"uz": "Patternlarga refaktoring qilish: hidlar, qadamlar va intizom", "en": "Refactoring to Patterns: Smells, Steps and Discipline"},
+        "summary": {
+                     "uz": "Patternni oldindan tanlash emas, og'riq paydo bo'lganda unga *borish*: kod hidlarini nomlash va tanish, har bir hid uchun refaktoring retsepti, testlar nega birinchi bo'lishi kerakligi, va bitta uzun ishlangan misol — iflos koddan toza dizaynga qadam-baqadam, pattern nomi esa faqat u o'zi paydo bo'lganda aytiladi.",
+                     "en": "Not choosing a pattern up front but *arriving* at one when the pain appears: naming and recognising code smells, a refactoring recipe for each, why tests must come first, and one longer worked example taken step by step from smelly code to a clean design — with the pattern named only when it emerges."
+                   },
+        "blocks": [
+          {
+            "type": "p",
+            "text": {
+                      "uz": "Oldingi darslarda siz o'nlab pattern ko'rdingiz. Endi eng muhim savol: **ularni qachon ishlatish kerak?** Eng keng tarqalgan va eng qimmat xato — patternni oldindan tanlash: \"bu yerda kelajakda bir nechta to'lov usuli bo'lishi mumkin, keling darhol Strategy yozamiz\". Odatda kelajak boshqacha bo'ladi, ikkinchi to'lov usuli hech qachon paydo bo'lmaydi, va sizda bitta implementatsiyali interfeys, bitta strategiyali fabrika va uch fayl bo'ylab tarqalgan o'n qator mantiq qoladi.",
+                      "en": "In the previous lessons you saw dozens of patterns. Now the most important question: **when should you use them?** The commonest and most expensive mistake is choosing a pattern up front: \"there might be several payment methods here one day, so let's write a Strategy now\". The future usually turns out different, the second payment method never appears, and you are left with a one-implementation interface, a one-strategy factory and ten lines of logic spread across three files."
+                    }
+          },
+          {
+            "type": "p",
+            "text": {
+                      "uz": "To'g'ri intizom teskari yo'nalishda ishlaydi va uning nomi bor: **patternga refaktoring qilish (refactoring to patterns)**. Siz eng sodda ishlaydigan kodni yozasiz. Keyin o'zgarish talabi keladi va kod qarshilik qiladi — bitta narsani o'zgartirish uchun to'rt joyni tahrirlash kerak bo'ladi, yoki `if` zanjiri uchinchi marta uzayadi. Aynan shu **og'riq** — signal. O'shanda siz kodni kichik, xulqni saqlaydigan qadamlar bilan qayta tuzasiz, va ko'pincha natija allaqachon ma'lum bo'lgan patternga o'xshab qoladi. Pattern nomi — *natija*, maqsad emas.",
+                      "en": "The correct discipline runs the other way round and has a name: **refactoring to patterns**. You write the simplest code that works. Then a change request arrives and the code resists — altering one thing means editing four places, or an `if` chain grows for the third time. That **pain** is the signal. At that point you restructure the code in small, behaviour-preserving steps, and the result often ends up resembling a pattern you already know. The pattern's name is an *outcome*, not a goal."
+                    }
+          },
+          {
+            "type": "callout",
+            "variant": "note",
+            "title": {"uz": "Refaktoring nima emas", "en": "What refactoring is not"},
+            "text": {
+                      "uz": "**Refaktoring — tashqi xulqni o'zgartirmasdan kodning ichki tuzilishini yaxshilash.** Agar siz bir vaqtning o'zida yangi imkoniyat qo'shsangiz yoki xatoni tuzatsangiz, bu refaktoring emas — bu aralash o'zgarish, va u ikki barobar xavfli, chunki nosozlik chiqsa sababi qaysi qismda ekani noma'lum. Ikkita shlyapa: yo siz *funksiya qo'shyapsiz*, yo *refaktoring qilyapsiz*. Hech qachon ikkalasini bir vaqtda kiymang.",
+                      "en": "**Refactoring is improving the internal structure of code without changing its external behaviour.** If you add a feature or fix a bug at the same time, that is not refactoring — it is a mixed change, and it is twice as risky, because when something breaks you cannot tell which half caused it. Two hats: either you are *adding a feature* or you are *refactoring*. Never wear both at once."
+                    }
+          },
+          {"type": "h3", "text": {"uz": "Tsikl: test, kichik qadam, test", "en": "The cycle: test, small step, test"}},
+          {
+            "type": "p",
+            "text": {
+                      "uz": "Refaktoringni xavfsiz qiladigan yagona narsa — **testlar**. Testlarsiz siz refaktoring qilmayapsiz, siz kodni o'zgartirib, eng yaxshisiga umid qilyapsiz. Tartib aniq: (1) hozirgi xulqni qamrab oluvchi testlar yozing (agar yo'q bo'lsa — bu **xarakterizatsiya testi** deyiladi: u kodning *to'g'ri* nima qilishini emas, *hozir* nima qilayotganini qayd etadi); (2) testlar yashil ekaniga ishonch hosil qiling; (3) bitta kichik, nomlangan refaktoring qadamini bajaring; (4) testlarni qayta ishga tushiring; (5) commit qiling. Har bir qadamdan keyin commit qilish muhim — shunda noto'g'ri ketgan joyga qaytish bir buyruq bo'ladi.",
+                      "en": "The one thing that makes refactoring safe is **tests**. Without them you are not refactoring; you are changing code and hoping. The sequence is precise: (1) write tests that pin the current behaviour (if none exist, these are called **characterization tests**: they record what the code *does now*, not what it *should* do); (2) confirm they are green; (3) perform one small, named refactoring step; (4) re-run the tests; (5) commit. Committing after every step matters — then backing out of a wrong turn is a single command."
+                    }
+          },
+          {
+            "type": "p",
+            "text": {
+                      "uz": "\"Kichik qadam\" qanchalik kichik? Odatda bir necha daqiqalik. Metodni ajratish, o'zgaruvchini qayta nomlash, maydonni ko'chirish — har biri alohida qadam. Katta qayta yozish (\"bu modulni butunlay yangidan yozaman\") refaktoring emas va u deyarli har doim rejadan uzoqroq cho'ziladi, chunki eski kodda yozilmagan, lekin haqiqiy bo'lgan xulqlar yashiringan bo'ladi.",
+                      "en": "How small is a \"small step\"? Usually a few minutes. Extract a method, rename a variable, move a field — each is its own step. A big rewrite (\"I'll write this module from scratch\") is not refactoring, and it almost always runs far past its estimate, because the old code hides behaviours that were never written down but are nonetheless real."
+                    }
+          },
+          {
+            "type": "callout",
+            "variant": "warning",
+            "title": {"uz": "Xarakterizatsiya testi noqulay haqiqatni qayd etadi", "en": "A characterization test records the inconvenient truth"},
+            "text": {
+                      "uz": "Eski kod noto'g'ri ishlayotgan bo'lsa ham, testda o'sha noto'g'ri xulqni yozing va uni yashil qiling. Sabab: kimdir allaqachon shu xulqqa tayanayotgan bo'lishi mumkin. Avval tuzilishni tozalang, keyin alohida commit'da xulqni tuzating — va o'shanda test ham o'zgaradi, va diff'da nima o'zgarganini hamma ko'radi.",
+                      "en": "Even when the old code behaves wrongly, write that wrong behaviour into the test and make it green. The reason: somebody may already depend on it. Clean up the structure first, then fix the behaviour in a separate commit — the test changes then too, and the diff shows everyone exactly what changed."
+                    }
+          },
+          {
+            "type": "h3",
+            "text": {"uz": "Kod hidlari: nomlanmagan narsani tuzatib bo'lmaydi", "en": "Code smells: you cannot fix what you cannot name"}
+          },
+          {
+            "type": "p",
+            "text": {
+                      "uz": "**Kod hidi (code smell)** — bu xato emas. Kod ishlaydi, testlar o'tadi. Hid — bu chuqurroq dizayn muammosi borligini *taxmin qildiradigan* sirtqi belgi. Ular \"hid\" deb ataladi, chunki ularni sezish oson, lekin ular har doim ham muammo emas — ba'zan uchta parametrli metod shunchaki uchta parametrga muhtoj. Hidlarning asl qiymati shunda: ular jamoaga **umumiy lug'at** beradi. \"Bu klass menga yoqmadi\" degan fikr muhokama qilib bo'lmaydigan didga o'xshaydi; \"bu yerda feature envy bor\" esa aniq, tekshiriladigan va tuzatish retsepti ma'lum bo'lgan da'vo.",
+                      "en": "A **code smell** is not a bug. The code works and the tests pass. A smell is a surface sign that *suggests* a deeper design problem. They are called smells because they are easy to notice yet are not always problems — sometimes a three-parameter method genuinely needs three parameters. Their real value is that they give a team a **shared vocabulary**. \"I don't like this class\" sounds like taste and cannot be discussed; \"there is feature envy here\" is a specific, checkable claim with a known fix."
+                    }
+          },
+          {
+            "type": "table",
+            "headers": {
+                         "uz": ["Hid", "Ko'rinadigan belgi", "Odatdagi retsept", "Ko'pincha chiqadigan pattern"],
+                         "en": ["Smell", "What you see", "Usual recipe", "Pattern that often emerges"]
+                       },
+            "rows": [
+                      {
+                        "uz": ["Uzun metod (long method)", "50+ qator, ichida izohli bo'limlar", "Extract Method", "—"],
+                        "en": ["Long method", "50+ lines with commented sections inside", "Extract Method", "—"]
+                      },
+                      {
+                        "uz": ["Katta klass (large class)", "20+ maydon, o'zaro bog'liq bo'lmagan guruhlar", "Extract Class", "—"],
+                        "en": ["Large class", "20+ fields in unrelated clusters", "Extract Class", "—"]
+                      },
+                      {
+                        "uz": ["Feature envy", "Metod o'z maydonlaridan ko'ra boshqa ob'ektnikiga murojaat qiladi", "Move Method", "—"],
+                        "en": ["Feature envy", "A method touches another object's data more than its own", "Move Method", "—"]
+                      },
+                      {
+                        "uz": [
+                                "Shotgun surgery",
+                                "Bitta o'zgarish uchun 6 faylni tahrirlash kerak",
+                                "Move Method / Move Field, keyin Inline Class",
+                                "Facade, Mediator"
+                              ],
+                        "en": [
+                                "Shotgun surgery",
+                                "One change requires editing six files",
+                                "Move Method / Move Field, then Inline Class",
+                                "Facade, Mediator"
+                              ]
+                      },
+                      {
+                        "uz": ["Divergent change", "Bitta klass to'rtta turli sababga ko'ra o'zgaradi", "Extract Class", "—"],
+                        "en": ["Divergent change", "One class changes for four unrelated reasons", "Extract Class", "—"]
+                      },
+                      {
+                        "uz": [
+                                "Primitiv obsessiya",
+                                "Pul `float`, telefon `str`, valyuta alohida maydon",
+                                "Replace Primitive with Object",
+                                "Value Object"
+                              ],
+                        "en": [
+                                "Primitive obsession",
+                                "Money is a `float`, phone a `str`, currency a separate field",
+                                "Replace Primitive with Object",
+                                "Value Object"
+                              ]
+                      },
+                      {
+                        "uz": ["Uzun parametr ro'yxati", "`f(a, b, c, d, e, f, g)`", "Introduce Parameter Object", "Builder"],
+                        "en": ["Long parameter list", "`f(a, b, c, d, e, f, g)`", "Introduce Parameter Object", "Builder"]
+                      },
+                      {
+                        "uz": [
+                                "Tur bo'yicha switch",
+                                "`if kind == \"a\" ... elif kind == \"b\"` bir necha joyda",
+                                "Replace Conditional with Polymorphism",
+                                "Strategy, State, Factory"
+                              ],
+                        "en": [
+                                "Switch on type",
+                                "`if kind == \"a\" ... elif kind == \"b\"` in several places",
+                                "Replace Conditional with Polymorphism",
+                                "Strategy, State, Factory"
+                              ]
+                      },
+                      {
+                        "uz": [
+                                "Ma'lumot to'dasi (data clumps)",
+                                "Bir xil 3-4 parametr hamma joyda birga yuradi",
+                                "Extract Class / Parameter Object",
+                                "Value Object"
+                              ],
+                        "en": ["Data clumps", "The same 3-4 parameters always travel together", "Extract Class / Parameter Object", "Value Object"]
+                      },
+                      {
+                        "uz": ["Sehrli son", "`if score > 740:` — 740 nima?", "Replace Magic Number with Constant", "—"],
+                        "en": ["Magic number", "`if score > 740:` — what is 740?", "Replace Magic Number with Constant", "—"]
+                      },
+                      {
+                        "uz": [
+                                "Ma'lumot klassi (data class)",
+                                "Faqat getter/setter, hech qanday qoida yo'q",
+                                "Move Method (xulqni ma'lumotga yaqinlashtirish)",
+                                "Domain model"
+                              ],
+                        "en": ["Data class", "Only getters and setters, no rules at all", "Move Method (bring behaviour to the data)", "Domain model"]
+                      },
+                      {
+                        "uz": [
+                                "Vasiyatnomalik meros (refused bequest)",
+                                "Bola klass ota metodini `raise NotImplementedError` qiladi",
+                                "Replace Inheritance with Delegation",
+                                "Strategy"
+                              ],
+                        "en": [
+                                "Refused bequest",
+                                "A subclass overrides a parent method with `raise NotImplementedError`",
+                                "Replace Inheritance with Delegation",
+                                "Strategy"
+                              ]
+                      }
+                    ]
+          },
+          {
+            "type": "callout",
+            "variant": "tip",
+            "title": {"uz": "Uchlik qoidasi", "en": "The rule of three"},
+            "text": {
+                      "uz": "Birinchi marta — shunchaki yozing. Ikkinchi marta takrorlanganda — noqulaylikni sezing, lekin baribir nusxa ko'chiring. **Uchinchi marta — refaktoring qiling.** Uch nuqta abstraksiyaning to'g'ri shaklini ko'rsatish uchun yetarli ma'lumot beradi; ikkitasi esa ko'pincha noto'g'ri umumlashtirishga olib keladi. Noto'g'ri abstraksiya takrorlanishdan qimmatroq turadi, chunki uni yechish uchun avval uni tushunish kerak.",
+                      "en": "The first time, just write it. The second time you see it repeated, wince — and copy it anyway. **The third time, refactor.** Three data points give enough information to see the right shape of the abstraction; two usually lead to the wrong generalisation. A wrong abstraction costs more than duplication, because undoing it requires first understanding it."
+                    }
+          },
+          {"type": "h4", "text": {"uz": "Uzun metod va Extract Method", "en": "Long method and Extract Method"}},
+          {
+            "type": "p",
+            "text": {
+                      "uz": "Uzun metodning eng ishonchli belgisi — uning ichidagi izohlar: `# 1. validatsiya`, `# 2. narxni hisoblash`, `# 3. chek chop etish`. Har bir izoh aslida ajratilishi kerak bo'lgan metodning nomi. Extract Method — barcha refaktoringlarning ichida eng tez-tez ishlatiladigani, chunki u boshqa hamma narsani osonlashtiradi: ajratilgan metodni ko'chirish, sinash va almashtirish mumkin, uzun blokni esa yo'q.",
+                      "en": "The most reliable sign of a long method is the comments inside it: `# 1. validate`, `# 2. compute the price`, `# 3. print the receipt`. Each comment is in fact the name of a method waiting to be extracted. Extract Method is the most frequently used refactoring of all, because it makes everything else possible: an extracted method can be moved, tested and replaced, while a long block cannot."
+                    }
+          },
+          {
+            "type": "code",
+            "lang": "python",
+            "code": "# SMELL: one method, three jobs, comments acting as section headers\ndef checkout(cart, user):\n    # 1. validate\n    if not cart.items:\n        raise ValueError(\"empty cart\")\n    for item in cart.items:\n        if item.qty <= 0:\n            raise ValueError(\"bad quantity\")\n\n    # 2. price it\n    subtotal = 0\n    for item in cart.items:\n        subtotal += item.price * item.qty\n    if user.is_member:\n        subtotal *= 0.9\n    shipping = 0 if subtotal > 100 else 5\n    total = subtotal + shipping\n\n    # 3. print the receipt\n    lines = [f\"{i.name} x{i.qty}\" for i in cart.items]\n    lines.append(f\"TOTAL {total:.2f}\")\n    return \"\\n\".join(lines)\n\n\n# AFTER Extract Method: each comment became a name\ndef checkout(cart, user):\n    validate(cart)\n    total = compute_total(cart, user)\n    return render_receipt(cart, total)\n\ndef validate(cart):\n    if not cart.items:\n        raise ValueError(\"empty cart\")\n    if any(i.qty <= 0 for i in cart.items):\n        raise ValueError(\"bad quantity\")\n\ndef compute_total(cart, user):\n    subtotal = sum(i.price * i.qty for i in cart.items)\n    if user.is_member:\n        subtotal *= MEMBER_RATE\n    return subtotal + shipping_for(subtotal)\n\ndef shipping_for(subtotal):\n    return 0 if subtotal > FREE_SHIPPING_THRESHOLD else FLAT_SHIPPING\n\ndef render_receipt(cart, total):\n    lines = [f\"{i.name} x{i.qty}\" for i in cart.items]\n    lines.append(f\"TOTAL {total:.2f}\")\n    return \"\\n\".join(lines)\n\nMEMBER_RATE = 0.9                 # Replace Magic Number with Constant\nFREE_SHIPPING_THRESHOLD = 100\nFLAT_SHIPPING = 5"
+          },
+          {
+            "type": "p",
+            "text": {
+                      "uz": "E'tibor bering: hech qanday pattern ishlatilmadi. Ko'p hollarda kerak bo'ladigan narsa shu — nomlash va ajratish. Pattern faqat keyingi qadamda, agar `compute_total` ichidagi qoidalar ko'payib, mijoz turiga qarab tarmoqlana boshlasa, paydo bo'ladi.",
+                      "en": "Notice that no pattern was used. In most cases this is all you need — naming and separating. A pattern only appears at the next step, if the rules inside `compute_total` multiply and start branching on customer type."
+                    }
+          },
+          {"type": "h4", "text": {"uz": "Katta klass, divergent change va Extract Class", "en": "Large class, divergent change and Extract Class"}},
+          {
+            "type": "p",
+            "text": {
+                      "uz": "Katta klassni qator soni bilan emas, **o'zgarish sabablari** bilan o'lchang. `User` klassida `email`, `password_hash`, `street`, `city`, `postcode`, `card_number`, `card_expiry` maydonlari bo'lsa, bu klass kamida uch xil sababga ko'ra o'zgaradi: autentifikatsiya qoidalari o'zgarganda, manzil formati yangi davlatni qo'llab-quvvatlashi kerak bo'lganda, va to'lov provayderi almashganda. Uchta sabab — Yagona Mas'uliyat tamoyilining (Single Responsibility, 05-modul) buzilishi va bu hid **divergent change** deb ataladi: bitta klass turli yo'nalishlarda tortiladi.",
+                      "en": "Measure a large class not by its line count but by its **reasons to change**. If a `User` class has `email`, `password_hash`, `street`, `city`, `postcode`, `card_number` and `card_expiry`, that class changes for at least three different reasons: when the authentication rules change, when the address format must support a new country, and when the payment provider changes. Three reasons is a violation of the Single Responsibility principle (module 05), and the smell has a name — **divergent change**: one class is being pulled in several directions."
+                    }
+          },
+          {
+            "type": "p",
+            "text": {
+                      "uz": "Extract Class retsepti mexanik: (1) birga o'zgaradigan maydonlar guruhini toping — ular ko'pincha nomlarida umumiy prefiksga ega (`card_*`, `street/city/postcode`); (2) yangi klass yarating va maydonlarni unga ko'chiring; (3) faqat o'sha maydonlarga tegadigan metodlarni ham ko'chiring; (4) eski klassda yangi klassga havola qoldiring va vaqtincha uzatuvchi (delegating) metodlarni saqlang, toki barcha chaqiruv joylari yangilanmaguncha; (5) uzatuvchi metodlarni olib tashlang. To'rtinchi qadam muhim — u refaktoringni bir necha commit'ga bo'lishga va katta jamoada boshqalarning ishini buzmaslikka imkon beradi.",
+                      "en": "The Extract Class recipe is mechanical: (1) find the cluster of fields that change together — they often share a naming prefix (`card_*`, `street/city/postcode`); (2) create the new class and move the fields into it; (3) move the methods that touch only those fields too; (4) keep a reference to the new class in the old one and leave temporary delegating methods in place until every call site is updated; (5) remove the delegating methods. Step four matters — it lets you split the refactoring across several commits without breaking other people's work on a large team."
+                    }
+          },
+          {
+            "type": "p",
+            "text": {
+                      "uz": "Shu bilan bog'liq teskari hid ham bor: **shotgun surgery**. Divergent change'da bitta klass ko'p sababga ko'ra o'zgaradi; shotgun surgery'da esa bitta sabab ko'p klassni o'zgartirishga majbur qiladi. Masalan, valyutani qo'shish uchun `Order`, `Invoice`, `Report`, `CsvExporter`, `PdfExporter` va `PriceFormatter` faylini tahrirlash kerak bo'lsa — mantiq juda ko'p joyga sochilgan. Retsept teskari: tarqoq mantiqni bitta joyga yig'ing (Move Method, Move Field, keyin kerak bo'lsa Inline Class). Amalda bu ko'pincha `Money` kabi qiymat ob'ekti yoki `PricingService` kabi yagona kirish nuqtasi paydo bo'lishi bilan tugaydi.",
+                      "en": "There is a mirror-image smell: **shotgun surgery**. In divergent change one class changes for many reasons; in shotgun surgery one reason forces changes in many classes. If adding currency support means editing `Order`, `Invoice`, `Report`, `CsvExporter`, `PdfExporter` and `PriceFormatter`, the logic has been scattered far too widely. The recipe is the reverse: gather the scattered logic into one place (Move Method, Move Field, then Inline Class if needed). In practice this usually ends with a value object such as `Money` or a single entry point such as `PricingService`."
+                    }
+          },
+          {"type": "h4", "text": {"uz": "Feature envy: xulq ma'lumotdan uzoqda", "en": "Feature envy: behaviour living far from its data"}},
+          {
+            "type": "p",
+            "text": {
+                      "uz": "Agar metod o'z klassining maydonlariga bir marta, boshqa ob'ektning maydonlariga esa olti marta murojaat qilsa, u noto'g'ri klassda yashayapti. Bu **feature envy** — metod boshqa klassning ma'lumotiga \"havas qiladi\". Retsept oddiy: metodni o'sha ma'lumot turgan klassga ko'chiring (Move Method). Natija ikki tomonlama foydali: chaqiruvlar zanjiri qisqaradi va inkapsulyatsiya tiklanadi — endi `order.total()` deb yozasiz, `sum(i.price * i.qty for i in order.items)` emas.",
+                      "en": "If a method touches its own class's fields once and another object's fields six times, it is living in the wrong class. That is **feature envy** — the method envies another class's data. The recipe is simple: move the method to the class that owns that data (Move Method). The result pays twice: call chains shorten and encapsulation is restored — you now write `order.total()` instead of `sum(i.price * i.qty for i in order.items)`."
+                    }
+          },
+          {
+            "type": "p",
+            "text": {
+                      "uz": "Feature envy ko'pincha **Demeter qonuni** buzilishi bilan birga keladi: `order.customer.address.city.upper()` kabi uzun zanjirlar. Har bir nuqta — bu bilimning bir bo'lagi: chaqiruvchi kod endi `Order` ning `Customer` ga, `Customer` ning `Address` ga va `Address` ning `City` ga ega ekanini biladi, va bu uch tuzilmaning har biri o'zgarganda chaqiruvchi ham o'zgaradi. Tuzoq shundaki, bu qoidani haddan tashqari qat'iy qo'llash ham zarar keltiradi: har bir daraja uchun uzatuvchi metod yozish klassni shishiradi. Amaliy o'lchov — zanjir *qaror qabul qilish* uchun ishlatilayotganini tekshirish: `if order.customer.address.country == \"UZ\"` yomon (qaror boshqa joyda qabul qilinyapti), `print(order.customer.address.city)` esa odatda zararsiz.",
+                      "en": "Feature envy often arrives together with a violation of the **Law of Demeter**: long chains such as `order.customer.address.city.upper()`. Every dot is a piece of knowledge: the calling code now knows that an `Order` has a `Customer`, a `Customer` has an `Address` and an `Address` has a `City`, and a change in any of those three structures changes the caller too. The trap is that applying the rule too strictly also hurts: writing a delegating method for each level bloats the class. A practical test is whether the chain is used to *make a decision*: `if order.customer.address.country == \"UZ\"` is bad (the decision is being made in the wrong place), while `print(order.customer.address.city)` is usually harmless."
+                    }
+          },
+          {"type": "h4", "text": {"uz": "Primitiv obsessiya va qiymat ob'ekti", "en": "Primitive obsession and the value object"}},
+          {
+            "type": "p",
+            "text": {
+                      "uz": "**Primitiv obsessiya** — tushunchani ifodalash uchun til primitivlaridan foydalanish: pul `float`, telefon raqami `str`, sana `str`, foiz `int`. Kod ishlaydi, lekin uchta narsa yo'qoladi. Birinchisi — **tekshiruv joyi**: telefon raqamining formati o'nta joyda tekshiriladi va o'n birinchisida unutiladi. Ikkinchisi — **turdagi xavfsizlik**: `transfer(amount, account)` va `transfer(account, amount)` ikkalasi ham `(float, str)` bo'lsa, kompilyator ham, odam ham xatoni ko'rmaydi. Uchinchisi — **birlik**: `price` so'mdami, tiyinmi, dollarmi? `float` javob bermaydi, va valyutalarni qo'shib yuborish moliyaviy tizimlardagi klassik nosozlik.",
+                      "en": "**Primitive obsession** is using language primitives to express concepts: money as a `float`, a phone number as a `str`, a date as a `str`, a percentage as an `int`. The code works, but three things are lost. First, a **place to validate**: the phone format is checked in ten places and forgotten in the eleventh. Second, **type safety**: if both `transfer(amount, account)` and `transfer(account, amount)` are `(float, str)`, neither the compiler nor the reader sees the mistake. Third, **units**: is `price` in so'm, in tiyin, in dollars? A `float` does not say, and mixing currencies is a classic failure in financial systems."
+                    }
+          },
+          {
+            "type": "code",
+            "lang": "python",
+            "code": "# SMELL: primitive obsession -- money as a float plus a separate currency string\ndef refund(amount: float, currency: str, account: str):\n    if currency != \"UZS\":\n        amount = amount * rate(currency)      # rounding rules? where?\n    ...\n\n# AFTER: a value object. Immutable, self-validating, with the unit inside it.\nfrom dataclasses import dataclass\n\n@dataclass(frozen=True)\nclass Money:\n    minor_units: int          # store cents/tiyin as an INT -- never float money\n    currency: str\n\n    def __post_init__(self):\n        if len(self.currency) != 3:\n            raise ValueError(\"currency must be an ISO-4217 code\")\n\n    def __add__(self, other: \"Money\") -> \"Money\":\n        if self.currency != other.currency:           # the bug becomes impossible\n            raise ValueError(f\"cannot add {self.currency} to {other.currency}\")\n        return Money(self.minor_units + other.minor_units, self.currency)\n\n    def __str__(self):\n        return f\"{self.minor_units / 100:.2f} {self.currency}\"\n\ndef refund(amount: Money, account: \"AccountId\"):      # now unmixable\n    ..."
+          },
+          {
+            "type": "p",
+            "text": {
+                      "uz": "Qiymat ob'ektining uchta belgisi bor: u **o'zgarmas**, u **qiymati bo'yicha taqqoslanadi** (ikkita `Money(500, \"UZS\")` bir xil hisoblanadi, garchi ular turli ob'ektlar bo'lsa ham), va uning **identifikatori yo'q** — `Order` ning id'si bor, `Money` ning yo'q. Python'da `@dataclass(frozen=True)` uchalasini ham bir qatorda beradi: u `__eq__` va `__hash__` ni yaratadi va maydonlarni o'zgartirishni taqiqlaydi. E'tibor bering, misolda pul `int` tiyinlarda saqlanadi — suzuvchi nuqtali sonlar bilan pul hisoblash klassik xato, chunki `0.1 + 0.2 != 0.3` (sabablari 11-modulda).",
+                      "en": "A value object has three marks: it is **immutable**, it is **compared by value** (two `Money(500, \"UZS\")` count as equal even though they are different objects), and it has **no identity** — an `Order` has an id, `Money` does not. In Python `@dataclass(frozen=True)` gives all three in one line: it generates `__eq__` and `__hash__` and forbids field mutation. Note that the example stores money as `int` minor units — computing money in floating point is a classic bug, because `0.1 + 0.2 != 0.3` (the reasons are in module 11)."
+                    }
+          },
+          {
+            "type": "h4",
+            "text": {"uz": "Uzun parametr ro'yxati va Introduce Parameter Object", "en": "Long parameter list and Introduce Parameter Object"}
+          },
+          {
+            "type": "p",
+            "text": {
+                      "uz": "`create_report(start, end, user_id, format, include_totals, currency, locale, timezone)` — sakkizta parametr. Muammo faqat o'qishda emas: chaqiruv joyida tartibni chalkashtirish oson, yangi parametr qo'shish barcha chaqiruvchilarni o'zgartiradi, va sakkiz parametrdan bir nechtasi doim birga yuradi (`start`, `end` yoki `locale`, `timezone`) — bu **data clumps** hidining o'zi. Retsept: birga yuradigan parametrlarni ob'ektga yig'ing (`DateRange`, `FormatOptions`). Natijada nafaqat imzo qisqaradi, balki *mantiq uchun uy* paydo bo'ladi: `DateRange` endi `start <= end` ekanini tekshira oladi va `days()`, `overlaps()` kabi metodlarga ega bo'ladi — bu mantiq ilgari chaqiruvchilarga sochilgan edi.",
+                      "en": "`create_report(start, end, user_id, format, include_totals, currency, locale, timezone)` — eight parameters. The problem is not only readability: it is easy to swap the order at a call site, adding a parameter changes every caller, and several of the eight always travel together (`start`, `end`, or `locale`, `timezone`) — that is the **data clumps** smell itself. The recipe: gather the parameters that travel together into an object (`DateRange`, `FormatOptions`). That does more than shorten the signature; it creates *a home for logic*: `DateRange` can now check that `start <= end` and can offer `days()` and `overlaps()` — logic previously scattered among the callers."
+                    }
+          },
+          {
+            "type": "p",
+            "text": {
+                      "uz": "Qachon bu refaktoring kerak emas: agar parametrlar haqiqatan ham mustaqil bo'lsa va birga hech qayerda uchramasa, ularni sun'iy ravishda ob'ektga yig'ish faqat qo'shimcha qatlam beradi. Python'da oraliq variant ham bor — majburiy nomlangan argumentlar: `def create_report(*, start, end, user_id, ...)`. Yulduzcha barcha argumentlarni nom bilan uzatishga majbur qiladi, bu tartibni chalkashtirishni imkonsiz qiladi va imzoni o'qilishi mumkin qiladi, hech qanday yangi klass yozmasdan.",
+                      "en": "When this refactoring is not needed: if the parameters really are independent and never appear together, bundling them into an object artificially only adds a layer. Python offers a middle option — keyword-only arguments: `def create_report(*, start, end, user_id, ...)`. The star forces every argument to be passed by name, which makes order mistakes impossible and the signature readable, without writing a new class."
+                    }
+          },
+          {
+            "type": "h4",
+            "text": {
+                      "uz": "Tur bo'yicha switch va Replace Conditional with Polymorphism",
+                      "en": "Switch on type and Replace Conditional with Polymorphism"
+                    }
+          },
+          {
+            "type": "p",
+            "text": {
+                      "uz": "Bu barcha hidlar ichida patternga eng ko'p olib keladigani. Belgi aniq: kodda `kind`, `type`, `status` kabi maydon bor va u bo'yicha bir xil tarmoqlanish **bir necha joyda** takrorlanadi. Bitta `if/elif` zanjiri hali muammo emas — bu shunchaki tarmoqlanish. Muammo *takrorlanish* paydo bo'lganda boshlanadi: `pay()`, `holiday_days()` va `bonus()` metodlarining uchalasi ham bir xil uchta shoxga ega. Endi yangi xodim turini qo'shish uchta metodni tahrirlashni talab qiladi, va bittasini unutish oson — bu shotgun surgery hidining eng keng tarqalgan ko'rinishi.",
+                      "en": "This is the smell that leads to a pattern most often. The sign is unmistakable: the code has a `kind`, `type` or `status` field and the same branching on it repeats **in several places**. A single `if/elif` chain is not yet a problem — that is just branching. The problem starts with *repetition*: `pay()`, `holiday_days()` and `bonus()` all have the same three branches. Adding a new employee kind now means editing three methods, and forgetting one is easy — the commonest form of shotgun surgery."
+                    }
+          },
+          {
+            "type": "diagram",
+            "caption": {
+                         "uz": "Tur maydoni bo'yicha takrorlanuvchi shart zanjirlari polimorfizm bilan almashtiriladi: har bir shox o'z klassiga aylanadi, yangi tur qo'shish esa mavjud kodni tahrirlash o'rniga yangi klass yozishga aylanadi. Bo'sh uchburchak — merosxo'rlik, u doim ota klassga qaraydi.",
+                         "en": "Repeated conditional chains on a type field are replaced by polymorphism: each branch becomes its own class, and adding a new kind turns from editing existing code into writing a new class. The hollow triangle is generalization and always points at the parent."
+                       },
+            "svg": {
+                     "uz": "<svg viewBox=\"0 0 700 330\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Shartni polimorfizm bilan almashtirish\"><defs><marker id=\"uml13-gen\" viewBox=\"0 0 13 13\" refX=\"12\" refY=\"6.5\" markerWidth=\"13\" markerHeight=\"13\" markerUnits=\"userSpaceOnUse\" orient=\"auto-start-reverse\"><path d=\"M1,1 L12,6.5 L1,12 z\" stroke-width=\"1.5\" style=\"fill:var(--bg-elevated);stroke:var(--text-dim)\"/></marker><marker id=\"uml13-arr\" viewBox=\"0 0 11 11\" refX=\"10\" refY=\"5.5\" markerWidth=\"11\" markerHeight=\"11\" markerUnits=\"userSpaceOnUse\" orient=\"auto-start-reverse\"><path d=\"M1,1 L10,5.5 L1,10\" fill=\"none\" stroke-width=\"1.5\" style=\"stroke:var(--text-dim)\"/></marker></defs><text x=\"150\" y=\"20\" font-size=\"12\" text-anchor=\"middle\" font-weight=\"600\" style=\"fill:var(--danger)\">OLDIN</text><rect x=\"30\" y=\"34\" width=\"240\" height=\"120\" rx=\"6\" stroke-width=\"1.5\" style=\"fill:var(--bg-elevated);stroke:var(--danger)\"/><text x=\"150\" y=\"53\" font-size=\"12\" text-anchor=\"middle\" font-weight=\"600\" style=\"fill:var(--text)\">Employee</text><line x1=\"30\" y1=\"62\" x2=\"270\" y2=\"62\" stroke-width=\"1.5\" style=\"stroke:var(--border)\"/><text x=\"40\" y=\"79\" font-size=\"11\" style=\"fill:var(--text-dim)\">- kind: str</text><text x=\"40\" y=\"96\" font-size=\"11\" style=\"fill:var(--text-dim)\">- base: Money</text><line x1=\"30\" y1=\"106\" x2=\"270\" y2=\"106\" stroke-width=\"1.5\" style=\"stroke:var(--border)\"/><text x=\"40\" y=\"123\" font-size=\"11\" style=\"fill:var(--text-dim)\">+ pay(): Money</text><text x=\"40\" y=\"140\" font-size=\"11\" style=\"fill:var(--text-dim)\">+ holiday(): int</text><rect x=\"30\" y=\"176\" width=\"240\" height=\"120\" rx=\"6\" stroke-width=\"1.5\" stroke-dasharray=\"5 4\" style=\"fill:none;stroke:var(--danger)\"/><text x=\"40\" y=\"196\" font-size=\"11\" style=\"fill:var(--danger)\">if kind == \"engineer\": ...</text><text x=\"40\" y=\"214\" font-size=\"11\" style=\"fill:var(--danger)\">elif kind == \"manager\": ...</text><text x=\"40\" y=\"232\" font-size=\"11\" style=\"fill:var(--danger)\">elif kind == \"sales\": ...</text><text x=\"40\" y=\"256\" font-size=\"11\" style=\"fill:var(--text-dim)\">uchta bir xil zanjir</text><text x=\"40\" y=\"274\" font-size=\"11\" style=\"fill:var(--text-dim)\">uchala metodda takrorlanadi</text><path d=\"M282,150 H328\" fill=\"none\" stroke-width=\"2\" marker-end=\"url(#uml13-arr)\" style=\"stroke:var(--text-dim)\"/><text x=\"520\" y=\"20\" font-size=\"12\" text-anchor=\"middle\" font-weight=\"600\" style=\"fill:var(--success)\">KEYIN</text><rect x=\"420\" y=\"34\" width=\"200\" height=\"82\" rx=\"6\" stroke-width=\"1.5\" style=\"fill:var(--accent-soft);stroke:var(--accent)\"/><text x=\"520\" y=\"53\" font-size=\"12\" text-anchor=\"middle\" font-weight=\"600\" style=\"fill:var(--text)\">&lt;&lt;abstract&gt;&gt; Employee</text><line x1=\"420\" y1=\"62\" x2=\"620\" y2=\"62\" stroke-width=\"1.5\" style=\"stroke:var(--border)\"/><text x=\"430\" y=\"79\" font-size=\"11\" style=\"fill:var(--text-dim)\">+ pay(): Money</text><text x=\"430\" y=\"96\" font-size=\"11\" style=\"fill:var(--text-dim)\">+ holiday(): int</text><rect x=\"342\" y=\"196\" width=\"150\" height=\"46\" rx=\"6\" stroke-width=\"1.5\" style=\"fill:var(--bg-elevated);stroke:var(--border)\"/><text x=\"417\" y=\"223\" font-size=\"11\" text-anchor=\"middle\" style=\"fill:var(--text)\">Engineer</text><rect x=\"504\" y=\"196\" width=\"150\" height=\"46\" rx=\"6\" stroke-width=\"1.5\" style=\"fill:var(--bg-elevated);stroke:var(--border)\"/><text x=\"579\" y=\"223\" font-size=\"11\" text-anchor=\"middle\" style=\"fill:var(--text)\">Manager</text><rect x=\"423\" y=\"262\" width=\"150\" height=\"46\" rx=\"6\" stroke-width=\"1.5\" style=\"fill:var(--bg-elevated);stroke:var(--border)\"/><text x=\"498\" y=\"289\" font-size=\"11\" text-anchor=\"middle\" style=\"fill:var(--text)\">SalesPerson</text><path d=\"M417,196 V160 H520 V117\" fill=\"none\" stroke-width=\"1.5\" marker-end=\"url(#uml13-gen)\" style=\"stroke:var(--text-dim)\"/><path d=\"M579,196 V160 H520\" fill=\"none\" stroke-width=\"1.5\" style=\"stroke:var(--text-dim)\"/><path d=\"M498,262 V250 H520 V160\" fill=\"none\" stroke-width=\"1.5\" style=\"stroke:var(--text-dim)\"/></svg>",
+                     "en": "<svg viewBox=\"0 0 700 330\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Replace conditional with polymorphism\"><defs><marker id=\"uml13-gen-en\" viewBox=\"0 0 13 13\" refX=\"12\" refY=\"6.5\" markerWidth=\"13\" markerHeight=\"13\" markerUnits=\"userSpaceOnUse\" orient=\"auto-start-reverse\"><path d=\"M1,1 L12,6.5 L1,12 z\" stroke-width=\"1.5\" style=\"fill:var(--bg-elevated);stroke:var(--text-dim)\"/></marker><marker id=\"uml13-arr-en\" viewBox=\"0 0 11 11\" refX=\"10\" refY=\"5.5\" markerWidth=\"11\" markerHeight=\"11\" markerUnits=\"userSpaceOnUse\" orient=\"auto-start-reverse\"><path d=\"M1,1 L10,5.5 L1,10\" fill=\"none\" stroke-width=\"1.5\" style=\"stroke:var(--text-dim)\"/></marker></defs><text x=\"150\" y=\"20\" font-size=\"12\" text-anchor=\"middle\" font-weight=\"600\" style=\"fill:var(--danger)\">BEFORE</text><rect x=\"30\" y=\"34\" width=\"240\" height=\"120\" rx=\"6\" stroke-width=\"1.5\" style=\"fill:var(--bg-elevated);stroke:var(--danger)\"/><text x=\"150\" y=\"53\" font-size=\"12\" text-anchor=\"middle\" font-weight=\"600\" style=\"fill:var(--text)\">Employee</text><line x1=\"30\" y1=\"62\" x2=\"270\" y2=\"62\" stroke-width=\"1.5\" style=\"stroke:var(--border)\"/><text x=\"40\" y=\"79\" font-size=\"11\" style=\"fill:var(--text-dim)\">- kind: str</text><text x=\"40\" y=\"96\" font-size=\"11\" style=\"fill:var(--text-dim)\">- base: Money</text><line x1=\"30\" y1=\"106\" x2=\"270\" y2=\"106\" stroke-width=\"1.5\" style=\"stroke:var(--border)\"/><text x=\"40\" y=\"123\" font-size=\"11\" style=\"fill:var(--text-dim)\">+ pay(): Money</text><text x=\"40\" y=\"140\" font-size=\"11\" style=\"fill:var(--text-dim)\">+ holiday(): int</text><rect x=\"30\" y=\"176\" width=\"240\" height=\"120\" rx=\"6\" stroke-width=\"1.5\" stroke-dasharray=\"5 4\" style=\"fill:none;stroke:var(--danger)\"/><text x=\"40\" y=\"196\" font-size=\"11\" style=\"fill:var(--danger)\">if kind == \"engineer\": ...</text><text x=\"40\" y=\"214\" font-size=\"11\" style=\"fill:var(--danger)\">elif kind == \"manager\": ...</text><text x=\"40\" y=\"232\" font-size=\"11\" style=\"fill:var(--danger)\">elif kind == \"sales\": ...</text><text x=\"40\" y=\"256\" font-size=\"11\" style=\"fill:var(--text-dim)\">three identical chains</text><text x=\"40\" y=\"274\" font-size=\"11\" style=\"fill:var(--text-dim)\">repeated in every method</text><path d=\"M282,150 H328\" fill=\"none\" stroke-width=\"2\" marker-end=\"url(#uml13-arr-en)\" style=\"stroke:var(--text-dim)\"/><text x=\"520\" y=\"20\" font-size=\"12\" text-anchor=\"middle\" font-weight=\"600\" style=\"fill:var(--success)\">AFTER</text><rect x=\"420\" y=\"34\" width=\"200\" height=\"82\" rx=\"6\" stroke-width=\"1.5\" style=\"fill:var(--accent-soft);stroke:var(--accent)\"/><text x=\"520\" y=\"53\" font-size=\"12\" text-anchor=\"middle\" font-weight=\"600\" style=\"fill:var(--text)\">&lt;&lt;abstract&gt;&gt; Employee</text><line x1=\"420\" y1=\"62\" x2=\"620\" y2=\"62\" stroke-width=\"1.5\" style=\"stroke:var(--border)\"/><text x=\"430\" y=\"79\" font-size=\"11\" style=\"fill:var(--text-dim)\">+ pay(): Money</text><text x=\"430\" y=\"96\" font-size=\"11\" style=\"fill:var(--text-dim)\">+ holiday(): int</text><rect x=\"342\" y=\"196\" width=\"150\" height=\"46\" rx=\"6\" stroke-width=\"1.5\" style=\"fill:var(--bg-elevated);stroke:var(--border)\"/><text x=\"417\" y=\"223\" font-size=\"11\" text-anchor=\"middle\" style=\"fill:var(--text)\">Engineer</text><rect x=\"504\" y=\"196\" width=\"150\" height=\"46\" rx=\"6\" stroke-width=\"1.5\" style=\"fill:var(--bg-elevated);stroke:var(--border)\"/><text x=\"579\" y=\"223\" font-size=\"11\" text-anchor=\"middle\" style=\"fill:var(--text)\">Manager</text><rect x=\"423\" y=\"262\" width=\"150\" height=\"46\" rx=\"6\" stroke-width=\"1.5\" style=\"fill:var(--bg-elevated);stroke:var(--border)\"/><text x=\"498\" y=\"289\" font-size=\"11\" text-anchor=\"middle\" style=\"fill:var(--text)\">SalesPerson</text><path d=\"M417,196 V160 H520 V117\" fill=\"none\" stroke-width=\"1.5\" marker-end=\"url(#uml13-gen-en)\" style=\"stroke:var(--text-dim)\"/><path d=\"M579,196 V160 H520\" fill=\"none\" stroke-width=\"1.5\" style=\"stroke:var(--text-dim)\"/><path d=\"M498,262 V250 H520 V160\" fill=\"none\" stroke-width=\"1.5\" style=\"stroke:var(--text-dim)\"/></svg>"
+                   }
+          },
+          {
+            "type": "code",
+            "lang": "python",
+            "code": "# SMELL: the same three-way chain repeated in three methods\nclass Employee:\n    def __init__(self, kind, base):\n        self.kind, self.base = kind, base\n\n    def pay(self):\n        if self.kind == \"engineer\":  return self.base\n        elif self.kind == \"manager\": return self.base * 1.2\n        elif self.kind == \"sales\":   return self.base + self.commission()\n        raise ValueError(self.kind)\n\n    def holiday_days(self):\n        if self.kind == \"engineer\":  return 24\n        elif self.kind == \"manager\": return 28\n        elif self.kind == \"sales\":   return 24\n        raise ValueError(self.kind)\n\n\n# AFTER: Replace Conditional with Polymorphism.\n# Each branch is now a class; the chain has disappeared entirely.\nfrom abc import ABC, abstractmethod\n\nclass Employee(ABC):\n    def __init__(self, base): self.base = base\n    @abstractmethod\n    def pay(self): ...\n    def holiday_days(self): return 24          # the common default lives once\n\nclass Engineer(Employee):\n    def pay(self): return self.base\n\nclass Manager(Employee):\n    def pay(self): return self.base * 1.2\n    def holiday_days(self): return 28          # only the difference is written\n\nclass SalesPerson(Employee):\n    def pay(self): return self.base + self.commission()"
+          },
+          {
+            "type": "p",
+            "text": {
+                      "uz": "Retsept qadamlari: (1) har bir shox uchun bola klass yarating (yoki Strategy ob'ekti — tanlov quyida); (2) bitta metodni tanlang va uning shoxlarini mos klasslarga ko'chiring, asl metodni abstrakt qiling; (3) testlarni ishga tushiring; (4) keyingi metod uchun takrorlang; (5) `kind` maydonini o'chiring — u endi keraksiz; (6) ob'ektlarni yaratish joyini toping: `kind` qatoridan klassga o'tish hozir bitta joyda kerak bo'ladi va aynan shu yerda **Factory** tabiiy ravishda paydo bo'ladi. E'tibor bering — Factory'ni biz *tanlamadik*, u refaktoringning oxirgi qadamida o'zi paydo bo'ldi.",
+                      "en": "The recipe, step by step: (1) create a subclass for each branch (or a Strategy object — the choice is below); (2) pick one method and move its branches into the matching classes, making the original abstract; (3) run the tests; (4) repeat for the next method; (5) delete the `kind` field — it is now unused; (6) find where the objects are created: mapping a `kind` string to a class is now needed in exactly one place, and that is where a **Factory** naturally appears. Note that we did not *choose* Factory — it emerged at the last step of the refactoring."
+                    }
+          },
+          {
+            "type": "callout",
+            "variant": "warning",
+            "title": {"uz": "Meros yoki kompozitsiya?", "en": "Inheritance or composition?"},
+            "text": {
+                      "uz": "Bola klass yozish — bu refaktoringning eng oson yo'li, lekin har doim ham to'g'ri emas. Agar xodim turi hayot davomida o'zgarishi mumkin bo'lsa (muhandis menejerga aylandi), meros noto'g'ri — Python'da ob'ektning klassini almashtirib bo'lmaydi. Agar ikki o'lchamda o'zgarish bo'lsa (xodim turi × mamlakat qoidalari), meros kombinator portlashga olib keladi. Ikkala holatda ham javob — kompozitsiya: `Employee` ichida `PayPolicy` strategiyasi. Qoida: **meros — \"bu nima\", kompozitsiya — \"bu nima qiladi\"**.",
+                      "en": "Writing a subclass is the easiest refactoring route, but it is not always right. If an employee's kind can change during their life (an engineer becomes a manager), inheritance is wrong — you cannot swap an object's class in Python. If the variation runs along two axes (employee kind × country rules), inheritance explodes combinatorially. In both cases the answer is composition: a `PayPolicy` strategy held inside `Employee`. The rule: **inheritance is \"what it is\", composition is \"what it does\"**."
+                    }
+          },
+          {
+            "type": "p",
+            "text": {
+                      "uz": "Yana bir muhim istisno: agar shartlar *turga* emas, *holatga* asoslangan bo'lsa (`if amount > 1000`, `if user.created_at < cutoff`), polimorfizm yordam bermaydi — bu shunchaki biznes qoidasi va uni `if` bilan yozish to'g'ri. Polimorfizmga o'tish faqat shox **barqaror toifaga** mos kelganda ma'noga ega. Va nihoyat: agar zanjir faqat bitta joyda bo'lsa va u hech qachon o'sishga moyil bo'lmasa, uni o'sha joyda qoldiring — uchta klass o'rniga uchta qator o'qish osonroq.",
+                      "en": "One more important exception: if the conditions are based on *state* rather than *type* (`if amount > 1000`, `if user.created_at < cutoff`), polymorphism does not help — that is simply a business rule and writing it as an `if` is correct. Moving to polymorphism makes sense only when a branch corresponds to a **stable category**. And finally: if the chain exists in exactly one place and shows no tendency to grow, leave it there — three lines are easier to read than three classes."
+                    }
+          },
+          {"type": "h3", "text": {"uz": "Uzun ishlangan misol: to'lovlarni qayta ishlash", "en": "A longer worked example: processing payments"}},
+          {
+            "type": "p",
+            "text": {
+                      "uz": "Endi bitta funksiyani boshidan oxirigacha kuzatamiz. Bu kod haqiqiy loyihalarda uchraydigan shaklda: u bir yil davomida asta-sekin o'sgan, har bir qo'shimcha o'z-o'zidan mantiqiy bo'lgan, va natijada hech kim unga tegishni xohlamaydigan funksiya paydo bo'lgan. Diqqat qiling: biz hech qayerda \"keling, bu yerga Strategy qo'yamiz\" deb boshlamaymiz — har bir qadam faqat aniq bir og'riqqa javob beradi.",
+                      "en": "Now we follow one function from start to finish. This code has the shape it takes in real projects: it grew slowly over a year, every addition made sense on its own, and the result is a function nobody wants to touch. Note carefully: we never begin with \"let's put a Strategy here\" — every step answers one specific pain."
+                    }
+          },
+          {"type": "h4", "text": {"uz": "Qadam 0: boshlang'ich kod", "en": "Step 0: the starting code"}},
+          {
+            "type": "code",
+            "lang": "python",
+            "code": "def process_payment(order, method, card=None, phone=None, wallet_id=None):\n    if not order.items:\n        raise ValueError(\"empty order\")\n    total = 0\n    for it in order.items:\n        total += it.price * it.qty\n    if order.user.is_member:\n        total = total * 0.9\n    if total > 100:\n        total = total          # free shipping\n    else:\n        total = total + 5\n\n    if method == \"card\":\n        if card is None or len(card.number) != 16:\n            raise ValueError(\"bad card\")\n        resp = requests.post(\"https://card-gw/charge\",\n                             json={\"pan\": card.number, \"amount\": total})\n        if resp.status_code != 200:\n            raise PaymentError(resp.text)\n        ref = resp.json()[\"id\"]\n    elif method == \"click\":\n        if phone is None:\n            raise ValueError(\"phone required\")\n        resp = requests.post(\"https://click/api/pay\",\n                             json={\"phone\": phone, \"sum\": total * 100})\n        if resp.json()[\"error\"] != 0:\n            raise PaymentError(resp.json()[\"error_note\"])\n        ref = resp.json()[\"transaction_id\"]\n    elif method == \"wallet\":\n        balance = db.query(\"select balance from wallets where id=?\", wallet_id)\n        if balance < total:\n            raise PaymentError(\"insufficient funds\")\n        db.execute(\"update wallets set balance=balance-? where id=?\", total, wallet_id)\n        ref = f\"W-{wallet_id}-{int(time.time())}\"\n    else:\n        raise ValueError(method)\n\n    order.status = \"paid\"\n    order.payment_ref = ref\n    db.save(order)\n    send_email(order.user.email, \"Your order is paid\", f\"Total: {total}\")\n    sms(order.user.phone, \"Payment received\")\n    analytics.track(\"order_paid\", order.id, total)\n    inventory.reserve(order.items)\n    return ref"
+          },
+          {
+            "type": "p",
+            "text": {
+                      "uz": "Bu kodda kamida beshta hid bor: **uzun metod** (bitta funksiya to'rtta ishni bajaradi); **uzun parametr ro'yxati** va undan ham yomoni — parametrlarning ko'pchiligi ko'p hollarda `None` (`card`, `phone`, `wallet_id` hech qachon birga ishlatilmaydi); **tur bo'yicha switch** (`method` bo'yicha uch shox); **sehrli sonlar** (`0.9`, `100`, `5`, `16`); va **aralash abstraksiya darajalari** — bitta funksiyada biznes qoidasi (`is_member`), HTTP so'rov, SQL so'rov va xabar yuborish yonma-yon turadi. Bundan tashqari, funksiyani sinash amalda imkonsiz: har bir test tarmoq va ma'lumotlar bazasini talab qiladi.",
+                      "en": "This code has at least five smells: a **long method** (one function doing four jobs); a **long parameter list**, and worse — most parameters are `None` most of the time (`card`, `phone` and `wallet_id` are never used together); a **switch on type** (three branches on `method`); **magic numbers** (`0.9`, `100`, `5`, `16`); and **mixed levels of abstraction** — a business rule (`is_member`), an HTTP request, a SQL query and message sending all sit side by side. On top of that, the function is practically untestable: every test needs the network and the database."
+                    }
+          },
+          {"type": "h4", "text": {"uz": "Qadam 1: xarakterizatsiya testlari", "en": "Step 1: characterization tests"}},
+          {
+            "type": "p",
+            "text": {
+                      "uz": "Hech narsaga tegmasdan oldin, hozirgi xulqni qamrab oling. Bu yerda birinchi to'siq paydo bo'ladi: funksiya tashqi dunyoga to'g'ridan-to'g'ri bog'langan, shuning uchun uni sinash uchun avval **seam** — kodni o'zgartirmasdan xulqni almashtirish mumkin bo'lgan joy kerak. Eng arzon usul — `requests`, `db` va `send_email` ni test paytida almashtirish (monkeypatch). Bu chiroyli emas, lekin u vaqtinchalik: maqsad — birinchi yashil testni olish, shundan keyin haqiqiy tozalash boshlanadi.",
+                      "en": "Before touching anything, pin the current behaviour. The first obstacle appears here: the function is wired straight into the outside world, so testing it first needs a **seam** — a place where behaviour can be replaced without changing the code. The cheapest route is to substitute `requests`, `db` and `send_email` during the test (monkeypatching). It is not pretty, but it is temporary: the goal is a first green test, after which the real cleanup starts."
+                    }
+          },
+          {
+            "type": "code",
+            "lang": "python",
+            "code": "def test_card_payment_charges_the_discounted_total(monkeypatch):\n    captured = {}\n    def fake_post(url, json):\n        captured.update(json)\n        return FakeResponse(200, {\"id\": \"REF-1\"})\n    monkeypatch.setattr(requests, \"post\", fake_post)\n    monkeypatch.setattr(db, \"save\", lambda o: None)\n    ...\n    ref = process_payment(order, \"card\", card=Card(\"1234567890123456\"))\n\n    assert ref == \"REF-1\"\n    assert captured[\"amount\"] == 90.0      # 100 * 0.9, free shipping over 100\n    assert order.status == \"paid\""
+          },
+          {"type": "h4", "text": {"uz": "Qadam 2: Extract Method — ishlarni ajratish", "en": "Step 2: Extract Method — separate the jobs"}},
+          {
+            "type": "p",
+            "text": {
+                      "uz": "Birinchi haqiqiy qadam eng zerikarlisi va eng foydalisi: funksiyani nomlangan bo'laklarga bo'lish. `compute_total(order)`, `charge(...)`, `record_payment(order, ref)`, `announce(order)`. Hozircha hech narsa ko'chmaydi va hech qanday klass yaratilmaydi — faqat nomlar paydo bo'ladi. Shundan keyin asosiy funksiya to'rt qatorga qisqaradi va **tuzilish ko'rinadigan bo'ladi**: endi `charge` ning ichida switch borligi, `announce` esa to'rtta mustaqil nojo'ya ta'sirni bajarayotgani yaqqol ko'zga tashlanadi. Bu qadamning maqsadi — muammoni tuzatish emas, uni *ko'rinadigan* qilish.",
+                      "en": "The first real step is the dullest and the most useful: split the function into named pieces. `compute_total(order)`, `charge(...)`, `record_payment(order, ref)`, `announce(order)`. Nothing moves yet and no class is created — only names appear. After that the main function shrinks to four lines and **the structure becomes visible**: it is now obvious that `charge` contains the switch and that `announce` performs four independent side effects. The point of this step is not to fix the problem but to make it *visible*."
+                    }
+          },
+          {"type": "h4", "text": {"uz": "Qadam 3: Extract Class — provayderlarni ajratish", "en": "Step 3: Extract Class — separate the providers"}},
+          {
+            "type": "p",
+            "text": {
+                      "uz": "Endi `charge` ichidagi har bir shox o'z ma'lumotiga ega ekani ko'rinadi: karta shoxi `card` ni ishlatadi, Click shoxi `phone` ni, hamyon shoxi `wallet_id` ni. Bu — klassik **data clump**: parametr va uni ishlatuvchi mantiq birga yuradi. Har bir shoxni o'z klassiga ko'chiring: `CardGateway`, `ClickGateway`, `WalletGateway`, har biri `charge(order_total, details) -> str` metodiga ega. Endi `process_payment` dagi uzun parametr ro'yxati yo'qoladi, chunki har bir provayder o'z ma'lumotini o'zi saqlaydi.",
+                      "en": "Now it becomes visible that each branch of `charge` owns its own data: the card branch uses `card`, the Click branch uses `phone`, the wallet branch uses `wallet_id`. That is a classic **data clump**: a parameter and the logic that uses it travel together. Move each branch into its own class: `CardGateway`, `ClickGateway`, `WalletGateway`, each with a `charge(order_total, details) -> str` method. The long parameter list in `process_payment` now disappears, because each provider holds its own data."
+                    }
+          },
+          {
+            "type": "p",
+            "text": {
+                      "uz": "Aynan shu nuqtada birinchi pattern o'zini ko'rsatadi. Uchta klass bir xil metod imzosiga ega va ular almashtiriladigan bo'ldi — bu **Strategy**. Lekin e'tibor bering: biz uni qidirmadik. Biz shunchaki takrorlanuvchi shoxlarni ajratdik va ular tabiiy ravishda bir xil shaklga keldi. Bundan tashqari, har bir gateway tashqi tizimning notanish API'sini bitta umumiy interfeysga moslashtiradi — bu bir vaqtning o'zida **Adapter**. Bitta klass ikkita patternni gavdalantirishi normal holat: patternlar o'zaro istisno qiluvchi toifalar emas.",
+                      "en": "This is the point where the first pattern shows itself. Three classes share one method signature and have become interchangeable — that is **Strategy**. But notice: we did not go looking for it. We merely separated the repeated branches and they naturally converged on the same shape. Beyond that, each gateway adapts an external system's unfamiliar API to one common interface — which is simultaneously **Adapter**. One class embodying two patterns is normal: patterns are not mutually exclusive categories."
+                    }
+          },
+          {"type": "h4", "text": {"uz": "Qadam 4: yaratish joyi va Factory", "en": "Step 4: the creation site and Factory"}},
+          {
+            "type": "p",
+            "text": {
+                      "uz": "Uchta gateway paydo bo'lgandan keyin savol tug'iladi: `\"card\"` qatoridan `CardGateway` ob'ektiga kim o'tkazadi? Agar buni har bir chaqiruvchi o'zi qilsa, siz switch'ni yo'q qilmadingiz — siz uni ko'paytirdingiz. Shuning uchun o'tkazish bitta joyda bo'lishi kerak. Python'da bu ko'pincha klass emas, oddiy lug'at: `GATEWAYS = {\"card\": CardGateway, \"click\": ClickGateway, \"wallet\": WalletGateway}`. Bu — **Factory** ning eng sodda va amalda eng ko'p uchraydigan shakli. Abstract Factory klassi, registratsiya dekoratorlari va plagin kashfiyoti keyinroq, agar haqiqatan ham kerak bo'lsa, qo'shiladi.",
+                      "en": "Once three gateways exist, a question arises: who turns the string `\"card\"` into a `CardGateway` object? If every caller does it itself, you have not removed the switch — you have multiplied it. So the mapping must live in one place. In Python that is usually not a class but a plain dictionary: `GATEWAYS = {\"card\": CardGateway, \"click\": ClickGateway, \"wallet\": WalletGateway}`. That is the simplest and in practice commonest form of a **Factory**. An Abstract Factory class, registration decorators and plugin discovery come later, if they are ever genuinely needed."
+                    }
+          },
+          {"type": "h4", "text": {"uz": "Qadam 5: nojo'ya ta'sirlar va Observer", "en": "Step 5: side effects and Observer"}},
+          {
+            "type": "p",
+            "text": {
+                      "uz": "Oxirgi to'rt qator — email, SMS, analitika va ombor — bir-biriga bog'liq emas, lekin ularning har biri to'lov kodida turibdi. Ertaga beshinchi reaksiya (sodiqlik ballari) qo'shilsa, to'lov kodi yana o'zgaradi, garchi to'lov mantig'i o'zgarmasa ham. Yechim: to'lov muvaffaqiyatli bo'lganda **hodisa e'lon qiling**, reaksiyalarni esa obunachilarga aylantiring. Bu — **Observer**, va u shu yerda tabiiy, chunki muammo aynan \"bitta fakt, ko'p mustaqil reaksiya\" shaklida. Muhim tafsilot: obunachidagi xato to'lovni bekor qilmasligi kerak — pul allaqachon yechib olingan, va email yuborilmagani buyurtmani to'lanmagan qilmaydi. Shuning uchun har bir obunachini `try/except` ga o'rang va xatoni loglang.",
+                      "en": "The final four lines — email, SMS, analytics and inventory — are unrelated to each other, yet each sits inside the payment code. Tomorrow, when a fifth reaction (loyalty points) is added, the payment code changes again even though the payment logic did not. The fix: **publish an event** when the payment succeeds and turn the reactions into subscribers. That is **Observer**, and it is natural here because the problem has exactly the shape \"one fact, many independent reactions\". An important detail: a failing subscriber must not undo the payment — the money is already taken, and an unsent email does not make the order unpaid. So wrap each subscriber in `try/except` and log the failure."
+                    }
+          },
+          {
+            "type": "code",
+            "lang": "python",
+            "code": "# ---- the design that EMERGED (not the one we planned) -------------------\nfrom typing import Protocol\n\nclass PaymentGateway(Protocol):                     # Strategy + Adapter\n    def charge(self, amount: Money) -> str: ...\n\nclass CardGateway:\n    def __init__(self, http, card: Card): self._http, self._card = http, card\n    def charge(self, amount: Money) -> str:\n        if len(self._card.number) != PAN_LENGTH:\n            raise ValueError(\"bad card\")\n        r = self._http.post(CARD_URL, json={\"pan\": self._card.number,\n                                            \"amount\": amount.minor_units})\n        if r.status_code != 200:\n            raise PaymentError(r.text)\n        return r.json()[\"id\"]\n\nGATEWAYS = {\"card\": CardGateway, \"click\": ClickGateway, \"wallet\": WalletGateway}\n\n\nclass Pricing:                                      # the business rule, alone\n    MEMBER_RATE = 0.9\n    FREE_SHIPPING_OVER = Money(10_000, \"UZS\")\n    FLAT_SHIPPING = Money(500, \"UZS\")\n\n    def total_for(self, order) -> Money: ...\n\n\nclass PaymentService:\n    def __init__(self, pricing: Pricing, orders, events):\n        self._pricing, self._orders, self._events = pricing, orders, events\n\n    def pay(self, order, gateway: PaymentGateway) -> str:\n        if not order.items:\n            raise ValueError(\"empty order\")\n        total = self._pricing.total_for(order)\n        ref = gateway.charge(total)                 # the only I/O in this method\n        order.mark_paid(ref)                        # the rule lives on the object\n        self._orders.save(order)\n        self._events.publish(OrderPaid(order.id, total, ref))   # Observer\n        return ref\n\n\nclass EventBus:\n    def __init__(self): self._subs = {}\n    def subscribe(self, event_type, handler):\n        self._subs.setdefault(event_type, []).append(handler)\n    def publish(self, event):\n        for h in list(self._subs.get(type(event), [])):\n            try:\n                h(event)\n            except Exception:\n                log.exception(\"subscriber failed for %s\", event)   # never re-raise\n\nbus = EventBus()\nbus.subscribe(OrderPaid, send_confirmation_email)\nbus.subscribe(OrderPaid, reserve_inventory)\nbus.subscribe(OrderPaid, track_analytics)"
+          },
+          {
+            "type": "p",
+            "text": {
+                      "uz": "Nima o'zgardi. Narx mantig'i endi tarmoqsiz va bazasiz sinaladi. Yangi to'lov provayderi — bitta yangi klass va lug'atdagi bitta qator; mavjud kod umuman tahrirlanmaydi. Yangi reaksiya — bitta `subscribe` chaqiruvi. `PaymentService.pay` ni o'qib, nima sodir bo'lishini bir qarashda tushunish mumkin. Va nihoyat, uchta pattern — Strategy, Factory, Observer — paydo bo'ldi, lekin ularning hech biri rejalashtirilmagan edi: ularning har biri aniq bir og'riqqa javoban chiqdi.",
+                      "en": "What changed. The pricing logic is now testable without network or database. A new payment provider is one new class and one line in a dictionary; no existing code is edited. A new reaction is one `subscribe` call. `PaymentService.pay` can be read and understood at a glance. And finally, three patterns — Strategy, Factory, Observer — appeared, but none of them was planned: each arrived in answer to a specific pain."
+                    }
+          },
+          {
+            "type": "callout",
+            "variant": "tip",
+            "title": {"uz": "Qayerda to'xtash kerak", "en": "Where to stop"},
+            "text": {
+                      "uz": "Agar loyihada faqat bitta to'lov usuli bo'lsa, yuqoridagi dizayn **haddan tashqari**. Bitta gateway uchun Strategy, Factory va EventBus yozish — bu o'sha oldindan tanlash xatosi, faqat boshqa yo'l bilan. Refaktoringning to'g'ri o'lchovi: *hozirgi* og'riqni yo'qotish, *kelajakdagi* og'riqni emas. Ikkinchi provayder kelganda ikkinchi qadamni ham qilasiz — va o'shanda buni qilish bugun qilgandan qiyinroq bo'lmaydi, chunki testlar bor.",
+                      "en": "If the project has only one payment method, the design above is **too much**. Writing a Strategy, a Factory and an EventBus for a single gateway is the same up-front-choice mistake by another route. The right measure for a refactoring is removing *today's* pain, not tomorrow's. When the second provider arrives you take the second step then — and it will be no harder than doing it today, because the tests exist."
+                    }
+          },
+          {"type": "h3", "text": {"uz": "Refaktoring amalda: qachon vaqt topiladi", "en": "Refactoring in practice: where the time comes from"}},
+          {
+            "type": "p",
+            "text": {
+                      "uz": "Eng ko'p beriladigan savol — \"menejer refaktoringga vaqt bermaydi\". To'g'ri javob shuki, refaktoring alohida vazifa sifatida **kamdan-kam** rejalashtiriladi. U ish jarayonining bir qismi: siz xatoni tuzatish yoki funksiya qo'shish uchun kodning bir qismiga kirasiz, va kirishdan oldin o'sha joyni o'zgartirish oson bo'ladigan holatga keltirasiz. Kent Beck buni shunday ifodalagan: o'zgarishni kiritish qiyin bo'lsa, avval o'zgarishni kiritishni osonlashtiring, keyin oson o'zgarishni kiriting. Bu **tayyorgarlik refaktoringi** deyiladi va u umumiy vaqtni ko'paytirmaydi, chunki tayyorgarliksiz o'zgarish ham vaqt oladi — faqat u nosozlik ko'rinishida keyinroq to'lanadi.",
+                      "en": "The most frequent objection is \"my manager won't give me time to refactor\". The honest answer is that refactoring is **rarely** scheduled as a separate task. It is part of the work: you enter a piece of code to fix a bug or add a feature, and before doing so you put that place into a state where the change is easy. Kent Beck put it as: when a change is hard to make, first make the change easy, then make the easy change. This is called **preparatory refactoring**, and it does not increase the total time, because the unprepared change also costs time — it is merely paid later, in the form of defects."
+                    }
+          },
+          {
+            "type": "p",
+            "text": {
+                      "uz": "Ikkinchi amaliy odat — **skaut qoidasi**: kod bo'lagini siz topganingizdan ozgina toza qoldiring. Bitta o'zgaruvchini qayta nomlash, bitta sehrli sonni konstantaga aylantirish, bitta izohni metod nomiga aylantirish. Bu kichik o'zgarishlar bir yil davomida jamlanib, modulning holatini sezilarli o'zgartiradi, va ularning hech biri alohida commit'da tushuntirishni talab qilmaydi. Muhim cheklov: tozalash o'zgarishlarini funksional o'zgarishlar bilan **bir commit'da aralashtirmang** — kod ko'rib chiqish paytida real o'zgarishni 200 qatorlik formatlash ichidan topish deyarli imkonsiz.",
+                      "en": "The second practical habit is the **boy-scout rule**: leave the code a little cleaner than you found it. Rename one variable, turn one magic number into a constant, turn one comment into a method name. Over a year these small changes compound into a visibly different module, and none of them needs its own explanatory commit. One important constraint: do not mix cleanup with functional changes **in the same commit** — in review, finding the real change inside 200 lines of reformatting is close to impossible."
+                    }
+          },
+          {
+            "type": "p",
+            "text": {
+                      "uz": "Uchinchi savol — qachon refaktoring **qilmaslik** kerak. (1) Agar kod tez orada o'chiriladigan bo'lsa. (2) Agar muddat juda yaqin bo'lsa va xavf oqlanmasa — lekin bu qarorni ongli qabul qiling va qarzni yozib qo'ying, \"keyinroq tuzatamiz\" deb o'ylab emas. (3) Agar testlar yo'q bo'lsa va ularni yozish imkoni ham bo'lmasa — o'shanda avval testlarni yozishga sarmoya kiriting. (4) Agar sizda kodni tushunish yetarli bo'lmasa: tushunmagan kodni \"tozalash\" ko'pincha yozilmagan xulqni buzish bilan tugaydi.",
+                      "en": "The third question is when **not** to refactor. (1) When the code is about to be deleted. (2) When a deadline is close and the risk is not worth it — but make that decision consciously and record the debt, rather than telling yourself you will fix it later. (3) When there are no tests and no way to write them — then invest in the tests first. (4) When you do not understand the code well enough: \"cleaning up\" code you do not understand usually ends in breaking behaviour that was never written down."
+                    }
+          },
+          {
+            "type": "table",
+            "headers": {
+                         "uz": ["Hid paydo bo'lganda", "Avval shuni qiling", "Pattern faqat shunda"],
+                         "en": ["When the smell appears", "Do this first", "Reach for a pattern only when"]
+                       },
+            "rows": [
+                      {
+                        "uz": ["Funksiya uzun", "Extract Method", "hech qachon — bu yetarli"],
+                        "en": ["A long function", "Extract Method", "never — this is enough"]
+                      },
+                      {
+                        "uz": ["Bitta `if` zanjiri", "Uni joyida qoldiring", "zanjir 2-3 metodda takrorlansa -> Strategy/polimorfizm"],
+                        "en": ["A single `if` chain", "Leave it where it is", "the chain repeats across 2-3 methods -> Strategy/polymorphism"]
+                      },
+                      {
+                        "uz": ["Konstruktorda 7 parametr", "Parameter Object yoki keyword-only", "qurish ko'p bosqichli bo'lsa -> Builder"],
+                        "en": ["Seven constructor parameters", "Parameter Object or keyword-only args", "construction is multi-step -> Builder"]
+                      },
+                      {
+                        "uz": [
+                                "Klass tashqi API'ga bog'langan",
+                                "Interfeys ajrating va in'ektsiya qiling",
+                                "ikkinchi implementatsiya kelsa -> Adapter/Strategy"
+                              ],
+                        "en": [
+                                "A class wired to an external API",
+                                "Extract an interface and inject it",
+                                "a second implementation arrives -> Adapter/Strategy"
+                              ]
+                      },
+                      {
+                        "uz": [
+                                "Bitta amaldan keyin 4 ta reaksiya",
+                                "Ularni nomlangan funksiyalarga ajrating",
+                                "reaksiyalar mustaqil o'zgara boshlasa -> Observer"
+                              ],
+                        "en": [
+                                "Four reactions after one action",
+                                "Split them into named functions",
+                                "the reactions start changing independently -> Observer"
+                              ]
+                      },
+                      {
+                        "uz": ["`None` tekshiruvi hamma joyda", "Standart qiymat bering", "yo'qlik xulqqa ega bo'lsa -> Null Object"],
+                        "en": ["`None` checks everywhere", "Provide a default value", "absence carries behaviour -> Null Object"]
+                      },
+                      {
+                        "uz": ["Katta ob'ektni qurish qimmat", "Keshlang", "nusxalar ko'p va ular bir xil bo'lsa -> Flyweight/Prototype"],
+                        "en": ["Building a big object is expensive", "Cache it", "copies are many and identical -> Flyweight/Prototype"]
+                      }
+                    ]
+          },
+          {
+            "type": "p",
+            "text": {
+                      "uz": "Jadvalning o'ng ustuni — bu darsning butun xabari. Chap va o'rta ustunlar amaldagi ishning 90 foizini qoplaydi: nomlash, ajratish, standart qiymat berish. Pattern — bu og'riq ikkinchi yoki uchinchi marta qaytganda ochiladigan quti. Keyingi darsda biz bu fikrni oxirigacha olib boramiz: qanday qilib patternni *tanlamaslik* ko'pincha eng yaxshi dizayn qarori bo'ladi.",
+                      "en": "The right-hand column is the whole message of this lesson. The left and middle columns cover ninety per cent of real work: naming, separating, providing a default. A pattern is a box you open when the pain returns for the second or third time. In the next lesson we take this idea to its conclusion: how *not* choosing a pattern is often the best design decision available."
+                    }
+          }
+        ],
+        "keyTerms": [
+          {
+            "term": {"uz": "Refaktoring (refactoring)", "en": "Refactoring"},
+            "definition": {
+                            "uz": "Kodning tashqi xulqini o'zgartirmasdan uning ichki tuzilishini yaxshilash. Funksiya qo'shish yoki xato tuzatish refaktoring emas — bu alohida ish va alohida commit.",
+                            "en": "Improving the internal structure of code without changing its external behaviour. Adding a feature or fixing a bug is not refactoring — that is separate work and a separate commit."
+                          }
+          },
+          {
+            "term": {"uz": "Kod hidi (code smell)", "en": "Code smell"},
+            "definition": {
+                            "uz": "Chuqurroq dizayn muammosini taxmin qildiradigan sirtqi belgi. Hid xato emas va u har doim ham tuzatishni talab qilmaydi, lekin u jamoaga aniq, muhokama qilinadigan lug'at beradi.",
+                            "en": "A surface sign that suggests a deeper design problem. A smell is not a bug and does not always need fixing, but it gives a team a precise, discussable vocabulary."
+                          }
+          },
+          {
+            "term": {"uz": "Xarakterizatsiya testi", "en": "Characterization test"},
+            "definition": {
+                            "uz": "Kodning *to'g'ri* nima qilishini emas, *hozir* nima qilayotganini qayd etuvchi test. Testsiz eski kodni refaktoring qilishdan oldin yoziladigan birinchi narsa.",
+                            "en": "A test that records what code *currently does* rather than what it *should do*. The first thing to write before refactoring legacy code that has no tests."
+                          }
+          },
+          {
+            "term": {"uz": "Extract Method", "en": "Extract Method"},
+            "definition": {
+                            "uz": "Kod bo'lagini nomlangan metodga ajratish. Eng ko'p ishlatiladigan refaktoring, chunki u qolgan hamma narsani — ko'chirish, sinash, almashtirishni — mumkin qiladi.",
+                            "en": "Pulling a fragment of code out into a named method. The most-used refactoring, because it makes everything else — moving, testing, replacing — possible."
+                          }
+          },
+          {
+            "term": {"uz": "Feature envy", "en": "Feature envy"},
+            "definition": {
+                            "uz": "Metod o'z klassining ma'lumotidan ko'ra boshqa klassning ma'lumotiga ko'proq murojaat qiladigan holat. Retsepti — metodni o'sha ma'lumot turgan klassga ko'chirish.",
+                            "en": "A method that touches another class's data more than its own. The recipe is to move the method to the class that owns the data."
+                          }
+          },
+          {
+            "term": {"uz": "Shotgun surgery", "en": "Shotgun surgery"},
+            "definition": {
+                            "uz": "Bitta mantiqiy o'zgarish uchun ko'p faylni tahrirlash kerak bo'ladigan holat; mantiq juda ko'p joyga sochilgan. Teskarisi — divergent change: bitta klass ko'p sababga ko'ra o'zgaradi.",
+                            "en": "One logical change forcing edits across many files; the logic is scattered too widely. Its mirror image is divergent change: one class changing for many unrelated reasons."
+                          }
+          },
+          {
+            "term": {"uz": "Primitiv obsessiya", "en": "Primitive obsession"},
+            "definition": {
+                            "uz": "Tushunchani til primitivi bilan ifodalash (pul — `float`, telefon — `str`). Natijada tekshiruv joyi, turdagi xavfsizlik va birlik haqidagi ma'lumot yo'qoladi.",
+                            "en": "Expressing a concept with a language primitive (money as a `float`, a phone number as a `str`). The result loses the place to validate, type safety, and information about units."
+                          }
+          },
+          {
+            "term": {"uz": "Qiymat ob'ekti (value object)", "en": "Value object"},
+            "definition": {
+                            "uz": "O'zgarmas, qiymati bo'yicha taqqoslanadigan va identifikatorsiz ob'ekt: `Money`, `DateRange`, `EmailAddress`. Python'da `@dataclass(frozen=True)` uchala xususiyatni beradi.",
+                            "en": "An immutable object compared by value and having no identity: `Money`, `DateRange`, `EmailAddress`. In Python `@dataclass(frozen=True)` provides all three properties."
+                          }
+          },
+          {
+            "term": {"uz": "Replace Conditional with Polymorphism", "en": "Replace Conditional with Polymorphism"},
+            "definition": {
+                            "uz": "Tur maydoni bo'yicha takrorlanuvchi shart zanjirini klasslar ierarxiyasi yoki strategiya ob'ektlari bilan almashtirish. Faqat shox barqaror toifaga mos kelganda ma'noli.",
+                            "en": "Replacing a repeated conditional chain on a type field with a class hierarchy or strategy objects. Meaningful only when each branch corresponds to a stable category."
+                          }
+          },
+          {
+            "term": {"uz": "Tayyorgarlik refaktoringi", "en": "Preparatory refactoring"},
+            "definition": {
+                            "uz": "O'zgarishni kiritishdan oldin o'sha joyni o'zgarish oson bo'ladigan holatga keltirish. Refaktoring uchun vaqt topishning amaliy javobi: u alohida vazifa emas, ishning bir qismi.",
+                            "en": "Putting the code into a shape where the intended change is easy, before making that change. The practical answer to finding time for refactoring: it is not a separate task but part of the work."
+                          }
+          },
+          {
+            "term": {"uz": "Skaut qoidasi", "en": "Boy-scout rule"},
+            "definition": {
+                            "uz": "Kod bo'lagini topganingizdan ozgina toza qoldirish. Kichik tozalashlar yig'ilib modulni o'zgartiradi, lekin ularni funksional o'zgarish bilan bir commit'ga aralashtirmaslik kerak.",
+                            "en": "Leave the code a little cleaner than you found it. Small cleanups compound over time, but they must not be mixed into the same commit as a functional change."
+                          }
+          },
+          {
+            "term": {"uz": "Uchlik qoidasi (rule of three)", "en": "Rule of three"},
+            "definition": {
+                            "uz": "Birinchi marta yozing, ikkinchi marta nusxa ko'chiring, uchinchi marta refaktoring qiling. Uch nuqta abstraksiyaning to'g'ri shaklini ko'rsatish uchun yetarli ma'lumot beradi.",
+                            "en": "Write it the first time, copy it the second, refactor on the third. Three data points give enough information to reveal the right shape of the abstraction."
+                          }
+          }
+        ],
+        "exercises": [
+          {
+            "prompt": {
+                        "uz": "Quyidagi metodda kamida to'rtta kod hidini nomlang va har biri uchun aniq refaktoring retseptini yozing: `def send_report(user_id, start_str, end_str, fmt, email, include_totals, currency):` — funksiya 80 qator, ichida `# 1. fetch`, `# 2. format`, `# 3. send` izohlari bor, `if fmt == \"csv\" ... elif fmt == \"pdf\" ... elif fmt == \"xlsx\"` zanjiri ikki marta uchraydi, va sanalar `str` sifatida uzatilib, uch joyda `strptime` bilan tahlil qilinadi.",
+                        "en": "Name at least four code smells in the following method and give a specific refactoring recipe for each: `def send_report(user_id, start_str, end_str, fmt, email, include_totals, currency):` — the function is 80 lines, contains `# 1. fetch`, `# 2. format`, `# 3. send` comments, has an `if fmt == \"csv\" ... elif fmt == \"pdf\" ... elif fmt == \"xlsx\"` chain appearing twice, and passes dates as `str` parsed with `strptime` in three different places."
+                      },
+            "hint": {
+                      "uz": "Imzoga, izohlarga, takrorlanuvchi zanjirga va parametrlarning turlariga alohida-alohida qarang.",
+                      "en": "Look separately at the signature, the comments, the repeated chain and the parameter types."
+                    },
+            "solution": {
+                          "uz": "To'rtta hid va ularning retseptlari. (1) **Uzun metod** — ichidagi `# 1. fetch`, `# 2. format`, `# 3. send` izohlari ajratilishi kerak bo'lgan metodlarning nomlari; retsept: Extract Method, uchta izohni `fetch_rows`, `format_rows`, `deliver` metodlariga aylantiring. (2) **Uzun parametr ro'yxati va data clump** — `start_str` bilan `end_str` doim birga yuradi, `fmt`, `include_totals`, `currency` esa formatlashga tegishli; retsept: Introduce Parameter Object — `DateRange(start, end)` va `ReportOptions(fmt, include_totals, currency)`. (3) **Primitiv obsessiya** — sana `str` sifatida uzatiladi va uch joyda tahlil qilinadi; retsept: chegarada bir marta `date` ga aylantiring va ichkarida faqat `date` bilan ishlang, shu bilan birga `DateRange` ichida `start <= end` tekshiruvini markazlashtiring. (4) **Tur bo'yicha switch, ikki marta takrorlangan** — `fmt` bo'yicha zanjir; retsept: Replace Conditional with Polymorphism — `CsvFormatter`, `PdfFormatter`, `XlsxFormatter` klasslari va ularni tanlaydigan bitta lug'at. Beshinchi hidni ham ko'rish mumkin: `email` parametri — bu **aralash mas'uliyat**, ya'ni hisobotni *yaratish* va uni *yetkazish* bitta funksiyada. Ularni ajratsangiz, hisobotni faylga saqlash yoki S3'ga yuklash keyinroq yangi kod qo'shmasdan mumkin bo'ladi. Tuzoq: to'rtala refaktoringni bir commit'da qilish. Har birini alohida qadam va alohida commit qiling, har safar testlarni yashil qoldiring.",
+                          "en": "Four smells and their recipes. (1) **Long method** — the `# 1. fetch`, `# 2. format`, `# 3. send` comments are the names of the methods waiting to be extracted; recipe: Extract Method, turning the three comments into `fetch_rows`, `format_rows` and `deliver`. (2) **Long parameter list and data clumps** — `start_str` and `end_str` always travel together, while `fmt`, `include_totals` and `currency` all concern formatting; recipe: Introduce Parameter Object — `DateRange(start, end)` and `ReportOptions(fmt, include_totals, currency)`. (3) **Primitive obsession** — dates arrive as `str` and are parsed in three places; recipe: convert to `date` once at the boundary and work only with `date` inside, centralising the `start <= end` check in `DateRange`. (4) **Switch on type, repeated twice** — the chain on `fmt`; recipe: Replace Conditional with Polymorphism — `CsvFormatter`, `PdfFormatter` and `XlsxFormatter`, selected through a single dictionary. A fifth smell is arguable too: the `email` parameter means **mixed responsibility** — *building* the report and *delivering* it live in one function. Separate them and saving the report to a file or uploading it to S3 becomes possible later without new code in the builder. The trap: doing all four refactorings in one commit. Make each a separate step and a separate commit, leaving the tests green every time."
+                        }
+          },
+          {
+            "prompt": {
+                        "uz": "Sizga testlari yo'q, 400 qatorlik eski modul berildi va undagi bitta xatoni tuzatish kerak. Modul global `db` ulanishidan, joriy vaqtdan (`datetime.now()`) va tashqi HTTP API'dan to'g'ridan-to'g'ri foydalanadi. Qanday tartibda ishlaysiz? Har bir qadamni asoslang.",
+                        "en": "You are handed a 400-line legacy module with no tests and must fix one bug in it. The module uses a global `db` connection, the current time (`datetime.now()`) and an external HTTP API directly. In what order do you work? Justify each step."
+                      },
+            "hint": {
+                      "uz": "Xatoni darhol tuzatishga kirishmang. Avval qanday qilib xulqni tekshira olishingiz haqida o'ylang.",
+                      "en": "Do not start by fixing the bug. First think about how you could check the behaviour at all."
+                    },
+            "solution": {
+                          "uz": "Tartib quyidagicha. **Birinchi:** xatoni ko'rsatadigan testni yozishga urinib ko'ring — bu darhol asosiy to'siqni ochadi: modulni izolyatsiyada ishga tushirib bo'lmaydi, chunki u global `db`, `datetime.now()` va tarmoqqa bog'langan. **Ikkinchi:** eng arzon **seam** (almashtirish nuqtasi) ni yarating. Bu yerda kodni chiroyli qilish maqsad emas — maqsad birinchi yashil testni olish. Amaliy yo'l: uchta bog'liqlikni funksiya parametrlariga chiqarish, standart qiymat bilan (`def run(..., now=None, http=requests, database=db)`), shunda mavjud chaqiruvchilar o'zgarmaydi, test esa soxta qiymat uzatadi. Vaqt uchun bu ayniqsa muhim — `datetime.now()` ga bog'liq kodni sinash mumkin emas, `now()` funksiyasini in'ektsiya qilingan kod esa sinaladi. **Uchinchi:** xarakterizatsiya testlarini yozing — xato xulqni ham qamrab oling, ya'ni hozirgi (noto'g'ri) natijani testga yozing va uni yashil qiling. Bu g'alati tuyuladi, lekin maqsad — keyingi o'zgarishlarda nima buzilganini bilish. **To'rtinchi:** faqat endi xatoni tuzating; test qizil bo'ladi, siz uni kutilgan to'g'ri qiymatga o'zgartirasiz va kodni tuzatasiz. **Beshinchi:** skaut qoidasi bo'yicha, siz tekkan joyni ozgina tozalang va alohida commit qiling. Eng ko'p uchraydigan xato — ikkinchi qadamni o'tkazib yuborib, 400 qatorni \"to'g'ri\" arxitekturaga qayta yozishga urinish: bu refaktoring emas, bu qayta yozish, va u yozilmagan xulqlarni yo'qotadi.",
+                          "en": "The order runs like this. **First:** try to write a test that exposes the bug — this immediately reveals the real obstacle: the module cannot be run in isolation because it is bound to a global `db`, to `datetime.now()` and to the network. **Second:** create the cheapest possible **seam** (a point where behaviour can be substituted). Making the code pretty is not the goal here; getting the first green test is. The practical route is to lift the three dependencies into parameters with defaults (`def run(..., now=None, http=requests, database=db)`), so existing callers do not change while a test can pass fakes. This matters most for time — code that calls `datetime.now()` cannot be tested, while code that receives a `now()` function can. **Third:** write characterization tests, including for the buggy behaviour — record the current (wrong) result and make it green. This feels odd, but the goal is to know what breaks on the next change. **Fourth:** only now fix the bug; the test goes red, you change it to the correct expected value and fix the code. **Fifth:** following the boy-scout rule, tidy the part you touched a little, in a separate commit. The commonest mistake is skipping step two and rewriting all 400 lines into the \"right\" architecture: that is not refactoring, that is a rewrite, and it loses behaviours nobody wrote down."
+                        }
+          },
+          {
+            "prompt": {
+                        "uz": "Quyidagi kodni refaktoring qiling. Bir mijoz \"bu Strategy bo'lishi kerak\" deydi, ikkinchisi \"bu shunchaki qoladi\" deydi. Siz nima qilasiz va nega? `def label(order): return \"URGENT\" if order.total > 1_000_000 else (\"NORMAL\" if order.total > 50_000 else \"SMALL\")` — bu yagona joyda ishlatiladi va bir yildan beri o'zgarmagan.",
+                        "en": "Refactor the following code. One colleague says \"this should be a Strategy\", another says \"leave it\". What do you do and why? `def label(order): return \"URGENT\" if order.total > 1_000_000 else (\"NORMAL\" if order.total > 50_000 else \"SMALL\")` — it is used in exactly one place and has not changed in a year."
+                      },
+            "hint": {
+                      "uz": "Shartlar turga asoslanganmi yoki holatga? Zanjir takrorlanadimi?",
+                      "en": "Are the conditions based on type or on state? Does the chain repeat anywhere?"
+                    },
+            "solution": {
+                          "uz": "To'g'ri javob — **Strategy yozmaslik**, lekin kodni baribir biroz yaxshilash. Ikkita sabab. Birinchisi: shartlar *turga* emas, *holatga* asoslangan — `order.total` bu buyurtmaning barqaror toifasi emas, o'zgaruvchan son. Polimorfizm barqaror toifalar uchun ishlaydi; bu yerda esa shunchaki chegaralar bo'yicha taqqoslash bor va uni `if` bilan yozish to'g'ri. Ikkinchisi: zanjir bitta joyda ishlatiladi va bir yildan beri o'zgarmagan — ya'ni uchlik qoidasining hatto ikkinchi nuqtasi ham yo'q. Strategy qo'shsangiz, siz uchta klass, bitta interfeys va bitta tanlash mexanizmini qo'shasiz, va ularning hammasi bir qatorlik mantiqni o'raydi. Nima qilish kerak: sehrli sonlarni nomlangan konstantalarga aylantiring (`URGENT_THRESHOLD`, `NORMAL_THRESHOLD`) va metodni `Order` klassiga ko'chiring, chunki u faqat `order` ning ma'lumotiga tegadi — bu feature envy'ning kichik ko'rinishi. Natija hamon uch qator, lekin sonlar endi nimani anglatishini ayta oladi va mantiq o'z uyida turadi. Qo'shimcha fikr: agar ertaga marketing \"chegaralar mamlakatga qarab farq qilsin\" desa, o'shanda chegaralarni ma'lumotga chiqarasiz (`THRESHOLDS[country]`) — bu hamon Strategy emas, bu Type Object g'oyasi, va u yana ham arzonroq. Strategy faqat *hisoblash usuli* o'zgarganda, ya'ni turli algoritmlar paydo bo'lganda kerak bo'ladi.",
+                          "en": "The correct answer is **not to write a Strategy**, while still improving the code a little. Two reasons. First, the conditions are based on *state*, not *type* — `order.total` is not a stable category of an order but a changing number. Polymorphism works for stable categories; here there are simply threshold comparisons, and writing them as an `if` is right. Second, the chain is used in exactly one place and has not changed in a year — so even the second data point of the rule of three is missing. Adding a Strategy would add three classes, an interface and a selection mechanism, all wrapping one line of logic. What to do instead: turn the magic numbers into named constants (`URGENT_THRESHOLD`, `NORMAL_THRESHOLD`) and move the function onto the `Order` class, since it touches only order data — a small instance of feature envy. The result is still three lines, but the numbers can now say what they mean and the logic lives at home. A further thought: if marketing asks tomorrow for thresholds that vary by country, you lift the thresholds into data (`THRESHOLDS[country]`) — still not a Strategy, but the Type Object idea, and cheaper again. Strategy is needed only when the *method of computation* varies, that is, when genuinely different algorithms appear."
+                        },
+            "solutionCode": "class Order:\n    URGENT_THRESHOLD = Money(1_000_000_00, \"UZS\")   # named, not magic\n    NORMAL_THRESHOLD = Money(50_000_00, \"UZS\")\n\n    def priority_label(self) -> str:                # moved to where the data is\n        if self.total >= self.URGENT_THRESHOLD:\n            return \"URGENT\"\n        if self.total >= self.NORMAL_THRESHOLD:\n            return \"NORMAL\"\n        return \"SMALL\"\n\n# If thresholds later vary by country, this is enough -- still no Strategy:\nTHRESHOLDS = {\"UZ\": (1_000_000_00, 50_000_00), \"KZ\": (400_000_00, 20_000_00)}"
+          },
+          {
+            "prompt": {
+                        "uz": "`Invoice` klassida `customer_name`, `customer_email`, `customer_tax_id`, `street`, `city`, `postcode`, `country`, `lines`, `issued_at`, `due_at`, `paid_at`, `pdf_bytes`, `smtp_host` maydonlari bor. Extract Class refaktoringini qadamma-qadam bajaring: qaysi guruhlarni ajratasiz, ularni qanday nomlaysiz, va o'tish davrida mavjud chaqiruvchilarni qanday buzmaysiz?",
+                        "en": "An `Invoice` class has the fields `customer_name`, `customer_email`, `customer_tax_id`, `street`, `city`, `postcode`, `country`, `lines`, `issued_at`, `due_at`, `paid_at`, `pdf_bytes`, `smtp_host`. Carry out an Extract Class refactoring step by step: which clusters do you pull out, what do you name them, and how do you avoid breaking existing callers during the transition?"
+                      },
+            "hint": {
+                      "uz": "Birga o'zgaradigan maydonlarni qidiring, keyin \"bu maydon umuman shu klassga tegishlimi?\" deb so'rang.",
+                      "en": "Look for fields that change together, then ask whether each field belongs to this class at all."
+                    },
+            "solution": {
+                          "uz": "Uchta guruh ko'rinadi. (1) `street`, `city`, `postcode`, `country` — bu **Address** qiymat ob'ekti; u o'zgarmas bo'lishi va formatlash mantig'ini (`format_for(country)`) o'z ichiga olishi kerak. (2) `customer_name`, `customer_email`, `customer_tax_id` va `Address` — bu **Customer** (yoki hisob-faktura kontekstida `BillTo`). (3) `issued_at`, `due_at`, `paid_at` — bu **InvoiceDates** yoki, yaxshiroq, `issued_at`/`due_at` juftligi `BillingPeriod` ga aylanadi va `paid_at` alohida qoladi, chunki u to'lov faktining natijasi, hujjatning xususiyati emas. Qolgan ikkita maydon boshqa savol tug'diradi: `pdf_bytes` — bu hujjatning *ko'rinishi*, `Invoice` esa *fakt*; uni umuman klassda saqlamang, balki so'ralganda `InvoiceRenderer` orqali hosil qiling. `smtp_host` esa bu klassda umuman o'rinsiz — bu infratuzilma konfiguratsiyasi va u yetkazish xizmatiga tegishli; uning bu yerda bo'lishi qatlamlar aralashganini ko'rsatadi. O'tish davri uchun retsept: yangi klassni yarating va maydonlarni ko'chiring, lekin `Invoice` da vaqtinchalik **uzatuvchi property**'lar qoldiring (`@property def city(self): return self.bill_to.address.city`), shunda mavjud chaqiruvchilar ishlashda davom etadi. Keyin chaqiruvchilarni bosqichma-bosqich yangilang — har bir bosqich alohida commit. Nihoyat uzatuvchi property'larni o'chiring va shu commit'da qolgan buzilishlarni tuzating. Tuzoq: hammasini bitta katta commit'da qilish; katta jamoada bu merge konfliktlar to'lqinini keltirib chiqaradi va ko'rib chiqishni imkonsiz qiladi.",
+                          "en": "Three clusters stand out. (1) `street`, `city`, `postcode`, `country` — an **Address** value object; it should be immutable and own its formatting logic (`format_for(country)`). (2) `customer_name`, `customer_email`, `customer_tax_id` plus the `Address` — a **Customer** (or, in invoicing terms, `BillTo`). (3) `issued_at`, `due_at`, `paid_at` — an **InvoiceDates** group, or better: `issued_at`/`due_at` become a `BillingPeriod` while `paid_at` stays separate, because it is the consequence of a payment event rather than a property of the document. The remaining two fields raise a different question. `pdf_bytes` is a *rendering* of the invoice while `Invoice` is the *fact*; do not store it on the class at all — produce it on demand through an `InvoiceRenderer`. And `smtp_host` has no business being here at all: it is infrastructure configuration belonging to a delivery service, and its presence signals that layers have been mixed. The transition recipe: create the new class and move the fields, but leave temporary **delegating properties** on `Invoice` (`@property def city(self): return self.bill_to.address.city`) so existing callers keep working. Then update callers in stages, each stage its own commit. Finally delete the delegating properties and fix the remaining breakage in that commit. The trap: doing it all in one large commit; on a big team that produces a wave of merge conflicts and makes review impossible."
+                        }
+          }
+        ],
+        "quiz": []
+      }
   ]
 }
