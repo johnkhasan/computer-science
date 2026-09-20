@@ -761,6 +761,55 @@
           "uz": "SOLID chuqur, 1-qism: SRP va OCP",
           "en": "SOLID in Depth, Part 1: SRP and OCP"
         }
+      },
+      {
+        "id": "oop-10-lsp-isp-dip-deep",
+        "title": {
+          "uz": "SOLID chuqur, 2-qism: LSP, ISP va DIP",
+          "en": "SOLID in Depth, Part 2: LSP, ISP, and DIP"
+        }
+      },
+      {
+        "id": "oop-11-composition-over-inheritance",
+        "title": {
+          "uz": "Kompozitsiya merosdan afzal",
+          "en": "Composition over Inheritance"
+        }
+      },
+      {
+        "id": "oop-12-object-identity-equality-copying",
+        "title": {
+          "uz": "Ob'ekt identifikatsiyasi, tenglik va nusxalash",
+          "en": "Object Identity, Equality, and Copying"
+        }
+      },
+      {
+        "id": "oop-13-typing-interfaces-and-duck-typing",
+        "title": {
+          "uz": "Tiplash, interfeyslar va duck typing",
+          "en": "Typing, Interfaces, and Duck Typing"
+        }
+      },
+      {
+        "id": "oop-14-inheritance-mechanics-deep",
+        "title": {
+          "uz": "Meros mexanikasi chuqur: super(), MRO va olmos",
+          "en": "Inheritance Mechanics in Depth: super(), the MRO, and the Diamond"
+        }
+      },
+      {
+        "id": "oop-15-designing-good-objects",
+        "title": {
+          "uz": "Yaxshi ob'ektlarni loyihalash",
+          "en": "Designing Good Objects"
+        }
+      },
+      {
+        "id": "oop-16-beyond-oop",
+        "title": {
+          "uz": "OOP dan tashqarida: qachon boshqa vosita kerak",
+          "en": "Beyond OOP: When Another Tool Fits Better"
+        }
       }
     ]
   },
@@ -821,10 +870,59 @@
         }
       },
       {
+        "id": "uml-design-patterns-07-class-diagrams-deep",
+        "title": {
+          "uz": "Klass diagrammasi chuqurroq: modulning ishchi notatsiyasi",
+          "en": "Class Diagrams in Depth: The Module's Working Notation"
+        }
+      },
+      {
+        "id": "uml-design-patterns-08-sequence-and-behaviour-diagrams",
+        "title": {
+          "uz": "Ketma-ketlik va xulq diagrammalari",
+          "en": "Sequence and Behaviour Diagrams"
+        }
+      },
+      {
+        "id": "uml-design-patterns-09-creational-deep",
+        "title": {
+          "uz": "Yaratuvchi patternlar chuqurroq: konstruktordan boshlab",
+          "en": "Creational Patterns in Depth: Starting from the Constructor"
+        }
+      },
+      {
+        "id": "uml-design-patterns-10-structural-deep",
+        "title": {
+          "uz": "Strukturaviy patternlar chuqurroq: o'rash san'ati",
+          "en": "Structural Patterns in Depth: The Craft of Wrapping"
+        }
+      },
+      {
+        "id": "uml-design-patterns-11-behavioral-deep",
+        "title": {
+          "uz": "Xulq patternlari chuqurroq: niyat bo'yicha ajratish",
+          "en": "Behavioural Patterns in Depth: Separating Them by Intent"
+        }
+      },
+      {
+        "id": "uml-design-patterns-12-application-architecture",
+        "title": {
+          "uz": "Bitta ilovaning ichki arxitekturasi",
+          "en": "The Internal Architecture of One Application"
+        }
+      },
+      {
         "id": "uml-design-patterns-13-refactoring-to-patterns",
         "title": {
           "uz": "Patternlarga refaktoring qilish: hidlar, qadamlar va intizom",
           "en": "Refactoring to Patterns: Smells, Steps and Discipline"
+        }
+      },
+      {
+        "id": "uml-design-patterns-14-choosing-and-anti-patterns",
+        "title": {
+          "uz": "Patternni tanlash, ortiqcha muhandislik va anti-patternlar",
+          "en": "Choosing a Pattern, Over-Engineering and Anti-Patterns"
         }
       }
     ]
@@ -1059,8 +1157,8 @@
       "en": "Computer Networks"
     },
     "description": {
-      "uz": "Qurilmalar internet orqali qanday muloqot qilishi — OSI/TCP-IP modellaridan tortib IP manzillash va subnetting, TCP/UDP, HTTP(S), DNS va tarmoq xavfsizligi asoslarigacha.",
-      "en": "How devices communicate across the internet — from the OSI/TCP-IP layering models to IP addressing and subnetting, TCP/UDP, HTTP(S), DNS, and the fundamentals of network security."
+      "uz": "Qurilmalar internet orqali qanday muloqot qilishi — OSI/TCP-IP modellari, IP manzillash va subnetting, TCP/UDP va TCP holat mashinasi, HTTP(S), TLS va PKI, HTTP/2 va QUIC, DNS, soketlar, marshrutlash, NAT va firewall, IPv6, unumdorlik va diagnostika, hamda hammasini bog'lovchi yakuniy dars.",
+      "en": "How devices communicate across the internet — the OSI/TCP-IP models, IP addressing and subnetting, TCP/UDP and the TCP state machine, HTTP(S), TLS and PKI, HTTP/2 and QUIC, DNS, sockets, routing, NAT and firewalls, IPv6, performance and troubleshooting, and a capstone that ties it all together."
     },
     "file": "./modules/08-networks.json",
     "lessons": [
@@ -1516,6 +1614,55 @@
         "title": {
           "uz": "Monolit va mikroservis arxitekturalari",
           "en": "Monolith vs Microservices Architecture"
+        }
+      },
+      {
+        "id": "system-design-10-estimation-and-capacity",
+        "title": {
+          "uz": "Taxminiy hisob va sig'im: raqamlar dizaynni qanday tanlaydi",
+          "en": "Estimation and Capacity: How Numbers Choose the Design"
+        }
+      },
+      {
+        "id": "system-design-11-reliability-and-failure",
+        "title": {
+          "uz": "Ishonchlilik va nosozlik: tizim yiqilganda nima bo'ladi",
+          "en": "Reliability and Failure: What Happens When the System Breaks"
+        }
+      },
+      {
+        "id": "system-design-12-observability",
+        "title": {
+          "uz": "Kuzatuvchanlik: ko'rmagan narsangizni boshqara olmaysiz",
+          "en": "Observability: You Cannot Operate What You Cannot See"
+        }
+      },
+      {
+        "id": "system-design-13-data-in-distributed-systems",
+        "title": {
+          "uz": "Taqsimlangan tizimda ma'lumot: do'kon tanlash, outbox va saga",
+          "en": "Data Across Services: Choosing Stores, Outbox and Sagas"
+        }
+      },
+      {
+        "id": "system-design-14-designing-a-url-shortener",
+        "title": {
+          "uz": "To'liq dizayn: URL qisqartirgich",
+          "en": "A Worked Design: A URL Shortener"
+        }
+      },
+      {
+        "id": "system-design-15-designing-a-feed-system",
+        "title": {
+          "uz": "To'liq dizayn: lenta (feed) tizimi",
+          "en": "A Worked Design: A Feed System"
+        }
+      },
+      {
+        "id": "system-design-16-the-design-interview-and-review",
+        "title": {
+          "uz": "Dizayn suhbati va dizayn ko'rigi: takrorlanadigan usul",
+          "en": "The Design Interview and the Design Review: A Repeatable Method"
         }
       }
     ]

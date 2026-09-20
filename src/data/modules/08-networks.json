@@ -4,8 +4,8 @@
   "icon": "🌐",
   "title": { "uz": "Kompyuter tarmoqlari", "en": "Computer Networks" },
   "description": {
-    "uz": "Qurilmalar internet orqali qanday muloqot qilishi — OSI/TCP-IP modellaridan tortib IP manzillash va subnetting, TCP/UDP, HTTP(S), DNS va tarmoq xavfsizligi asoslarigacha.",
-    "en": "How devices communicate across the internet — from the OSI/TCP-IP layering models to IP addressing and subnetting, TCP/UDP, HTTP(S), DNS, and the fundamentals of network security."
+    "uz": "Qurilmalar internet orqali qanday muloqot qilishi — OSI/TCP-IP modellari, IP manzillash va subnetting, TCP/UDP va TCP holat mashinasi, HTTP(S), TLS va PKI, HTTP/2 va QUIC, DNS, soketlar, marshrutlash, NAT va firewall, IPv6, unumdorlik va diagnostika, hamda hammasini bog'lovchi yakuniy dars.",
+    "en": "How devices communicate across the internet — the OSI/TCP-IP models, IP addressing and subnetting, TCP/UDP and the TCP state machine, HTTP(S), TLS and PKI, HTTP/2 and QUIC, DNS, sockets, routing, NAT and firewalls, IPv6, performance and troubleshooting, and a capstone that ties it all together."
   },
   "lessons": [
     {
