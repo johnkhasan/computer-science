@@ -146,6 +146,10 @@ export function generateWeekTasks(week: RoadmapWeek): RoadmapTask[] {
         uz: 'Haftaning mavzularini qayta ko\'rib chiqing va checkpointni to\'ldiring.',
         en: "Go back over the week's topics and fill in the checkpoint.",
       }
+    } else if (slot.type === 'review') {
+      // The mid-week review has no resource of its own; the useful thing to do
+      // is measure yourself against what the week set out to teach.
+      detail = week.goal
     } else if ((slot.type === 'coding' || slot.type === 'exercise') && week.practice?.length) {
       const item = week.practice[practiceCursor % week.practice.length]
       practiceCursor++
