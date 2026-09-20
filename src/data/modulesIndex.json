@@ -47,6 +47,20 @@
           "uz": "CS sohalari va kasblar",
           "en": "Fields and Careers in CS"
         }
+      },
+      {
+        "id": "intro-06-how-a-program-runs",
+        "title": {
+          "uz": "Dastur qanday ishga tushadi: manba koddan protsessorgacha",
+          "en": "How a Program Runs: From Source Code to the Processor"
+        }
+      },
+      {
+        "id": "intro-07-thinking-like-a-programmer",
+        "title": {
+          "uz": "Dasturchi kabi fikrlash: muammo yechish o'rganiladigan ko'nikma",
+          "en": "Thinking Like a Programmer: Problem Solving Is a Learnable Skill"
+        }
       }
     ]
   },
@@ -146,6 +160,20 @@
         "title": {
           "uz": "Fayllar va kirish/chiqish",
           "en": "Files and Input/Output"
+        }
+      },
+      {
+        "id": "programming-13-code-quality-and-testing",
+        "title": {
+          "uz": "Kod sifati va testlash",
+          "en": "Code Quality and Testing"
+        }
+      },
+      {
+        "id": "programming-14-from-problem-to-program",
+        "title": {
+          "uz": "Masaladan dasturgacha",
+          "en": "From Problem to Program"
         }
       }
     ]
@@ -1805,6 +1833,20 @@
         "title": {
           "uz": "Jamoaviy ish oqimlari: branchdan pull request'gacha",
           "en": "Collaboration Workflows: From Branch to Pull Request"
+        }
+      },
+      {
+        "id": "git-13-investigating-history",
+        "title": {
+          "uz": "Tarixni tekshirish: Git nosozlikni topish vositasi sifatida",
+          "en": "Investigating History: Git as a Debugging Tool"
+        }
+      },
+      {
+        "id": "git-14-practical-setup-and-troubleshooting",
+        "title": {
+          "uz": "Amaliy sozlash va nosozliklarni bartaraf etish",
+          "en": "Practical Setup and Troubleshooting"
         }
       }
     ]
