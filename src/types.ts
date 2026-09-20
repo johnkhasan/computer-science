@@ -164,14 +164,14 @@ export interface RoadmapWeek {
   monthId: string
   title: LocalizedText
   /** One sentence: what the learner can do at the end of the week that they could not at the start. */
-  goal?: LocalizedText
+  goal: LocalizedText
   topics: LocalizedText[]
   resources: RoadmapResource[]
   /** Free-form practice notes from the spec ("3 Easy, 2 Medium on LeetCode"). */
   practice?: LocalizedText[]
   project?: RoadmapProject
   /** The concrete thing that has to exist or be true for the week to count as finished. */
-  done?: LocalizedText
+  done: LocalizedText
   hasCheckpoint: boolean
 }
 

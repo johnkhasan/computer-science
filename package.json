@@ -14,8 +14,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "check-precache": "node scripts/check-precache.mjs",
-    "postbuild": "npm run check-precache",
-    "check-roadmap": "node scripts/check-roadmap.mjs"
+    "postbuild": "npm run check-precache && npm run check-roadmap",
+    "check-roadmap": "node scripts/check-roadmap.mjs --strict"
   },
   "dependencies": {
     "react": "^19.2.8",

@@ -17,6 +17,8 @@ function makeWeek(id: string, monthId: string, order: number, withProject = fals
     order,
     monthId,
     title: lt(`Week ${id}`),
+    goal: lt('Be able to do the thing'),
+    done: lt('The thing exists and runs'),
     topics: [lt('Topic A'), lt('Topic B')],
     resources: [
       { title: 'Course', type: 'course', url: 'https://example.com/course', free: true },
@@ -99,6 +101,8 @@ describe('generateWeekTasks', () => {
       order: 1,
       monthId: 'month-99',
       title: lt('Bare'),
+      goal: lt('Be able to do the thing'),
+      done: lt('The thing exists and runs'),
       topics: [],
       resources: [],
       hasCheckpoint: true,
