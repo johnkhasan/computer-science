@@ -112,6 +112,20 @@
           "uz": "Rekursiya",
           "en": "Recursion"
         }
+      },
+      {
+        "id": "programming-08-errors-and-debugging",
+        "title": {
+          "uz": "Xatolar va nosozliklarni tuzatish",
+          "en": "Errors and Debugging"
+        }
+      },
+      {
+        "id": "programming-11-functions-deep",
+        "title": {
+          "uz": "Funksiyalar chuqurroq: argumentlar, scope, closure va dekoratorlar",
+          "en": "Functions in Depth: Arguments, Scope, Closures and Decorators"
+        }
       }
     ]
   },
@@ -183,6 +197,13 @@
         "title": {
           "uz": "Xatolarni aniqlash va tuzatish: parity, checksum, CRC va Hamming kodi",
           "en": "Error Detection and Correction: Parity, Checksums, CRC and the Hamming Code"
+        }
+      },
+      {
+        "id": "bits-encoding-09-compression",
+        "title": {
+          "uz": "Ma'lumotlarni siqish: RLE, Huffman, LZ77 va base64",
+          "en": "Data Compression: RLE, Huffman, LZ77 and base64"
         }
       }
     ]
@@ -1735,6 +1756,13 @@
         "title": {
           "uz": "Rebase: tarixni qayta yozish va merge bilan taqqoslash",
           "en": "Rebase: Rewriting History and Comparing It to Merge"
+        }
+      },
+      {
+        "id": "git-09-object-model",
+        "title": {
+          "uz": "Git obyekt modeli: blob, tree, commit va ref",
+          "en": "The Git Object Model: Blobs, Trees, Commits and Refs"
         }
       }
     ]
