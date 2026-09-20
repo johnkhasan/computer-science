@@ -121,10 +121,31 @@
         }
       },
       {
+        "id": "programming-09-data-types-deep",
+        "title": {
+          "uz": "Ma'lumot turlari chuqurroq",
+          "en": "Data Types in Depth"
+        }
+      },
+      {
+        "id": "programming-10-collections-in-practice",
+        "title": {
+          "uz": "Kolleksiyalar amalda: list, tuple, set, dict",
+          "en": "Collections in Practice: list, tuple, set, dict"
+        }
+      },
+      {
         "id": "programming-11-functions-deep",
         "title": {
           "uz": "Funksiyalar chuqurroq: argumentlar, scope, closure va dekoratorlar",
           "en": "Functions in Depth: Arguments, Scope, Closures and Decorators"
+        }
+      },
+      {
+        "id": "programming-12-files-and-io",
+        "title": {
+          "uz": "Fayllar va kirish/chiqish",
+          "en": "Files and Input/Output"
         }
       }
     ]
@@ -1763,6 +1784,27 @@
         "title": {
           "uz": "Git obyekt modeli: blob, tree, commit va ref",
           "en": "The Git Object Model: Blobs, Trees, Commits and Refs"
+        }
+      },
+      {
+        "id": "git-10-undoing-anything",
+        "title": {
+          "uz": "Har qanday narsani orqaga qaytarish: reset, revert, restore va reflog",
+          "en": "Undoing Anything: reset, revert, restore and the reflog"
+        }
+      },
+      {
+        "id": "git-11-interactive-rebase-and-history",
+        "title": {
+          "uz": "Interaktiv rebase: tarixni bo'lishishdan oldin shakllantirish",
+          "en": "Interactive Rebase: Shaping History Before You Share It"
+        }
+      },
+      {
+        "id": "git-12-collaboration-workflows",
+        "title": {
+          "uz": "Jamoaviy ish oqimlari: branchdan pull request'gacha",
+          "en": "Collaboration Workflows: From Branch to Pull Request"
         }
       }
     ]
