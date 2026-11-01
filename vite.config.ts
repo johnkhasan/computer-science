@@ -28,7 +28,9 @@ export default defineConfig({
         ],
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,svg,png,json,webmanifest}'],
+        // woff2 covers the KaTeX math fonts, which the stat-math section needs
+        // offline; browsers that read woff2 never request the woff/ttf copies.
+        globPatterns: ['**/*.{js,css,html,svg,png,json,webmanifest,woff2}'],
         navigateFallback: 'index.html',
         cleanupOutdatedCaches: true,
         // The whole course must work offline, so every per-module chunk has to

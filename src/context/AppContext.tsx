@@ -7,7 +7,7 @@ import {
   useState,
   type ReactNode,
 } from 'react'
-import { getModulesIndex } from '../data/modules'
+import { getModulesIndex, type Track } from '../data/modules'
 import type { Lang, LastVisited, LessonRef, ModuleIndexEntry, Theme } from '../types'
 
 const STORAGE_LANG = 'cs_lang'
@@ -57,6 +57,18 @@ function readLast(): LastVisited | null {
   }
 }
 
+function percentDone(list: ModuleIndexEntry[], progress: Record<string, true>): number {
+  let total = 0
+  let done = 0
+  list.forEach((m) => {
+    m.lessons.forEach((l) => {
+      total++
+      if (progress[l.id]) done++
+    })
+  })
+  return total ? Math.round((done / total) * 100) : 0
+}
+
 interface AppContextValue {
   lang: Lang
   setLang: (lang: Lang) => void
@@ -65,7 +77,9 @@ interface AppContextValue {
   sidebarCollapsed: boolean
   toggleSidebarCollapsed: () => void
   modules: ModuleIndexEntry[]
-  getModule: (id: string) => ModuleIndexEntry | undefined
+  /** Statistical Theory & Mathematics section — a separate track of modules. */
+  mathModules: ModuleIndexEntry[]
+  getModule: (id: string, track?: Track) => ModuleIndexEntry | undefined
   getLessonRef: (moduleId: string, lessonId: string) => { module: ModuleIndexEntry; lesson: LessonRef } | null
   progress: Record<string, true>
   isDone: (lessonId: string) => boolean
@@ -74,6 +88,7 @@ interface AppContextValue {
   setLast: (moduleId: string, lessonId: string) => void
   moduleProgress: (m: ModuleIndexEntry) => number
   overallProgress: number
+  mathOverallProgress: number
 }
 
 const AppContext = createContext<AppContextValue | null>(null)
@@ -85,7 +100,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [progress, setProgressState] = useState<Record<string, true>>(readProgress)
   const [last, setLastState] = useState<LastVisited | null>(readLast)
 
-  const modules = useMemo(() => getModulesIndex(), [])
+  const modules = useMemo(() => getModulesIndex('cs'), [])
+  const mathModules = useMemo(() => getModulesIndex('math'), [])
 
   const setLang = useCallback((l: Lang) => {
     setLangState(l)
@@ -149,7 +165,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
     }
   }, [])
 
-  const getModule = useCallback((id: string) => modules.find((m) => m.id === id), [modules])
+  const getModule = useCallback(
+    (id: string, track: Track = 'cs') => (track === 'math' ? mathModules : modules).find((m) => m.id === id),
+    [modules, mathModules],
+  )
 
   const getLessonRef = useCallback(
     (moduleId: string, lessonId: string) => {
@@ -171,17 +190,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
     [progress],
   )
 
-  const overallProgress = useMemo(() => {
-    let total = 0
-    let done = 0
-    modules.forEach((m) => {
-      m.lessons.forEach((l) => {
-        total++
-        if (progress[l.id]) done++
-      })
-    })
-    return total ? Math.round((done / total) * 100) : 0
-  }, [modules, progress])
+  const overallProgress = useMemo(() => percentDone(modules, progress), [modules, progress])
+  const mathOverallProgress = useMemo(() => percentDone(mathModules, progress), [mathModules, progress])
 
   const value = useMemo<AppContextValue>(
     () => ({
@@ -192,6 +202,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       sidebarCollapsed,
       toggleSidebarCollapsed,
       modules,
+      mathModules,
       getModule,
       getLessonRef,
       progress,
@@ -201,6 +212,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       setLast,
       moduleProgress,
       overallProgress,
+      mathOverallProgress,
     }),
     [
       lang,
@@ -210,6 +222,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       sidebarCollapsed,
       toggleSidebarCollapsed,
       modules,
+      mathModules,
       getModule,
       getLessonRef,
       progress,
@@ -219,6 +232,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       setLast,
       moduleProgress,
       overallProgress,
+      mathOverallProgress,
     ],
   )
 

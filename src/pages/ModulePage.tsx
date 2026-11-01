@@ -2,12 +2,13 @@ import { useNavigate, useParams, Link } from 'react-router-dom'
 import { useApp } from '../context/AppContext'
 import { t } from '../data/ui'
 import NotFoundPage from './NotFoundPage'
+import { lessonPath, trackHomePath, type Track } from '../data/modules'
 
-export default function ModulePage() {
+export default function ModulePage({ track = 'cs' }: { track?: Track }) {
   const { moduleId } = useParams<{ moduleId: string }>()
   const { lang, getModule, isDone, moduleProgress } = useApp()
   const navigate = useNavigate()
-  const m = moduleId ? getModule(moduleId) : undefined
+  const m = moduleId ? getModule(moduleId, track) : undefined
 
   if (!m) return <NotFoundPage />
 
@@ -16,7 +17,7 @@ export default function ModulePage() {
   return (
     <div>
       <div className="breadcrumb">
-        <Link to="/">{t(lang, 'home')}</Link> / {m.title[lang] || m.title.uz}
+        <Link to={trackHomePath(track)}>{t(lang, track === 'math' ? 'smSection' : 'home')}</Link> / {m.title[lang] || m.title.uz}
       </div>
       <div className="lesson-header">
         <h1>
@@ -34,7 +35,7 @@ export default function ModulePage() {
           <div
             key={l.id}
             className={`lesson-list-item${done ? ' done' : ''}`}
-            onClick={() => navigate(`/lesson/${m.id}/${l.id}`)}
+            onClick={() => navigate(lessonPath(track, m.id, l.id))}
           >
             <div className="num">{idx + 1}</div>
             <div className="title">{l.title[lang] || l.title.uz}</div>

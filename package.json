@@ -14,10 +14,12 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "check-precache": "node scripts/check-precache.mjs",
-    "postbuild": "npm run check-precache && npm run check-roadmap",
-    "check-roadmap": "node scripts/check-roadmap.mjs --strict"
+    "postbuild": "npm run check-precache && npm run check-roadmap && npm run check-statmath",
+    "check-roadmap": "node scripts/check-roadmap.mjs --strict",
+    "check-statmath": "node scripts/check-statmath.mjs"
   },
   "dependencies": {
+    "katex": "^0.16.47",
     "react": "^19.2.8",
     "react-dom": "^19.2.8",
     "react-router-dom": "^7.18.3"

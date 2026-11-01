@@ -1,0 +1,15 @@
+{
+  "id": "sm-09-quadratic-laplacian",
+  "order": 9,
+  "phase": 2,
+  "icon": "Q",
+  "title": {
+    "uz": "Kvadratik forma, Laplas va insidentlik matritsalari",
+    "en": "Quadratic Forms, Laplacian and Incidence Matrices"
+  },
+  "description": {
+    "uz": "Kvadratik forma, musbat aniqlik mezonlari, insidentlik matritsasi, Laplas matritsasi L=D−A va uning xos qiymatlari (29-oktabr).",
+    "en": "Quadratic forms, definiteness tests, the incidence matrix, the Laplacian L=D−A and its eigenvalues (29 October)."
+  },
+  "lessons": []
+}

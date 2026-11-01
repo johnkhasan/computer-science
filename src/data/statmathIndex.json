@@ -1,0 +1,194 @@
+[
+  {
+    "id": "sm-01-algebra-trig",
+    "order": 1,
+    "icon": "ƒ",
+    "title": {
+      "uz": "Algebra, funksiyalar va trigonometriya",
+      "en": "Algebra, Functions and Trigonometry"
+    },
+    "description": {
+      "uz": "Tenglamalar, kvadrat tenglama, ikki noma'lumli sistema, Σ belgisi, exp/log xossalari, birlik aylana, sin/cos/tan va radian — keyingi barcha mavzular shu poydevorga tayanadi.",
+      "en": "Equations, the quadratic formula, 2×2 systems, Σ notation, exp/log rules, the unit circle, sin/cos/tan and radians — every later topic rests on this foundation."
+    },
+    "file": "./statmath/sm-01-algebra-trig.json",
+    "lessons": [],
+    "phase": 1
+  },
+  {
+    "id": "sm-02-calculus",
+    "order": 2,
+    "icon": "∫",
+    "title": {
+      "uz": "Bir o'zgaruvchili hisob",
+      "en": "Single-Variable Calculus"
+    },
+    "description": {
+      "uz": "Limit, hosila qoidalari (ko'paytma, bo'linma, zanjir), exp/log/trig hosilalari, aniq va aniqmas integral, f'(x)=0 orqali min/max.",
+      "en": "Limits, derivative rules (product, quotient, chain), derivatives of exp/log/trig, definite and indefinite integrals, and min/max via f'(x)=0."
+    },
+    "file": "./statmath/sm-02-calculus.json",
+    "lessons": [],
+    "phase": 1
+  },
+  {
+    "id": "sm-03-complex",
+    "order": 3,
+    "icon": "ℂ",
+    "title": {
+      "uz": "Kompleks sonlar",
+      "en": "Complex Numbers"
+    },
+    "description": {
+      "uz": "a+bi shakli, modul va argument, kompleks ildizlar — xos qiymatlar kompleks chiqqanda nima qilish kerakligi uchun.",
+      "en": "The a+bi form, modulus and argument, complex roots — needed for the moment an eigenvalue turns out complex."
+    },
+    "file": "./statmath/sm-03-complex.json",
+    "lessons": [],
+    "phase": 1
+  },
+  {
+    "id": "sm-04-vectors",
+    "order": 4,
+    "icon": "→",
+    "title": {
+      "uz": "Vektorlar",
+      "en": "Vectors"
+    },
+    "description": {
+      "uz": "Skalyar ko'paytma, norma, burchak, proyeksiya, chiziqli bog'liqlik, span va bazis (22 va 24-sentabr ma'ruzalari).",
+      "en": "Dot product, norm, angle, projection, linear dependence, span and basis (lectures of 22 and 24 September)."
+    },
+    "file": "./statmath/sm-04-vectors.json",
+    "lessons": [],
+    "phase": 2
+  },
+  {
+    "id": "sm-05-matrices",
+    "order": 5,
+    "icon": "▦",
+    "title": {
+      "uz": "Matritsalar va chiziqli akslantirishlar",
+      "en": "Matrices and Linear Maps"
+    },
+    "description": {
+      "uz": "Matritsa amallari, transponirlash, teskari matritsa, determinant, rang va matritsa chiziqli akslantirish sifatida (25-sentabr, 1-oktabr).",
+      "en": "Matrix operations, transpose, inverse, determinant, rank, and the matrix as a linear map (25 September, 1 October)."
+    },
+    "file": "./statmath/sm-05-matrices.json",
+    "lessons": [],
+    "phase": 2
+  },
+  {
+    "id": "sm-06-linear-systems",
+    "order": 6,
+    "icon": "≡",
+    "title": {
+      "uz": "Chiziqli sistemalar va ortogonallik",
+      "en": "Linear Systems and Orthogonality"
+    },
+    "description": {
+      "uz": "Gauss usuli, zinapoya shakli, yechimlar soni (Rouché–Capelli), ortogonal bazis va matritsalar, Gram–Shmidt jarayoni (2 va 8-oktabr).",
+      "en": "Gaussian elimination, echelon form, number of solutions (Rouché–Capelli), orthogonal bases and matrices, Gram–Schmidt (2 and 8 October)."
+    },
+    "file": "./statmath/sm-06-linear-systems.json",
+    "lessons": [],
+    "phase": 2
+  },
+  {
+    "id": "sm-07-eigen",
+    "order": 7,
+    "icon": "λ",
+    "title": {
+      "uz": "Xos qiymatlar va xos vektorlar",
+      "en": "Eigenvalues and Eigenvectors"
+    },
+    "description": {
+      "uz": "Xarakteristik ko'phad, diagonallash, simmetrik matritsalar va spektral teorema, qo'llanilishi (9, 15, 16-oktabr) — imtihonda eng muhim mavzu.",
+      "en": "Characteristic polynomial, diagonalization, symmetric matrices and the spectral theorem, applications (9, 15, 16 October) — the most important exam topic."
+    },
+    "file": "./statmath/sm-07-eigen.json",
+    "lessons": [],
+    "phase": 2
+  },
+  {
+    "id": "sm-08-graphs",
+    "order": 8,
+    "icon": "◉",
+    "title": {
+      "uz": "Graflar nazariyasi",
+      "en": "Graph Theory"
+    },
+    "description": {
+      "uz": "Uchlar va qirralar, daraja, qo'shnilik matritsasi, yo'llar va A^k, bog'liqlik, daraxtlar (22 va 23-oktabr).",
+      "en": "Vertices and edges, degree, adjacency matrix, walks and A^k, connectivity, trees (22 and 23 October)."
+    },
+    "file": "./statmath/sm-08-graphs.json",
+    "lessons": [],
+    "phase": 2
+  },
+  {
+    "id": "sm-09-quadratic-laplacian",
+    "order": 9,
+    "icon": "Q",
+    "title": {
+      "uz": "Kvadratik forma, Laplas va insidentlik matritsalari",
+      "en": "Quadratic Forms, Laplacian and Incidence Matrices"
+    },
+    "description": {
+      "uz": "Kvadratik forma, musbat aniqlik mezonlari, insidentlik matritsasi, Laplas matritsasi L=D−A va uning xos qiymatlari (29-oktabr).",
+      "en": "Quadratic forms, definiteness tests, the incidence matrix, the Laplacian L=D−A and its eigenvalues (29 October)."
+    },
+    "file": "./statmath/sm-09-quadratic-laplacian.json",
+    "lessons": [],
+    "phase": 2
+  },
+  {
+    "id": "sm-10-multivariable",
+    "order": 10,
+    "icon": "∇",
+    "title": {
+      "uz": "Ko'p o'zgaruvchili funksiyalar",
+      "en": "Functions of Several Variables"
+    },
+    "description": {
+      "uz": "Xususiy hosilalar, gradient, Gessian, kritik nuqtalar va ikki o'zgaruvchili funksiyaning min/max masalalari (30-oktabr + video darslar).",
+      "en": "Partial derivatives, gradient, Hessian, critical points and min/max problems for functions of two variables (30 October + video lessons)."
+    },
+    "file": "./statmath/sm-10-multivariable.json",
+    "lessons": [],
+    "phase": 2
+  },
+  {
+    "id": "sm-11-dynamical-systems",
+    "order": 11,
+    "icon": "↻",
+    "title": {
+      "uz": "Dinamik sistemalar va 2D differensial tenglamalar",
+      "en": "Dynamical Systems and 2D Differential Equations"
+    },
+    "description": {
+      "uz": "x' = Ax sistemalar, xos qiymatlar orqali yechim va turg'unlik, fazaviy portretlar (tugun, egar, fokus, markaz).",
+      "en": "Systems x' = Ax, solving and classifying stability through eigenvalues, phase portraits (node, saddle, focus, centre)."
+    },
+    "file": "./statmath/sm-11-dynamical-systems.json",
+    "lessons": [],
+    "phase": 2
+  },
+  {
+    "id": "sm-12-probability-math",
+    "order": 12,
+    "icon": "P",
+    "title": {
+      "uz": "Statistika uchun matematika",
+      "en": "Mathematics for Statistics"
+    },
+    "description": {
+      "uz": "To'plamlar, kombinatorika, ehtimollik asoslari, zichlik va kutilma uchun yig'indi/integrallar, maksimal ehtimollik (MLE) uchun log va hosila.",
+      "en": "Sets, combinatorics, probability basics, sums and integrals for densities and expectation, logs and derivatives for maximum likelihood (MLE)."
+    },
+    "file": "./statmath/sm-12-probability-math.json",
+    "lessons": [],
+    "phase": 3
+  }
+]

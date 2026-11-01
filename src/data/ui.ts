@@ -36,6 +36,14 @@ const strings = {
     loading: 'Yuklanmoqda...',
     footerNote: "React + JSON kontent, to'liq offlayn ishlaydi",
 
+    /* --- Statistical Theory & Mathematics section --- */
+    smSection: 'Statistika va Matematika',
+    smSectionNote: 'UniMi 2026/27 · imtihonga tayyorgarlik',
+    smHeroText:
+      "Statistical Theory and Mathematics kursi uchun alohida bo'lim: poydevordan xos qiymatlar, graflar, ko'p o'zgaruvchili funksiyalar va dinamik sistemalargacha — formulalar, rasmlar, yechilgan misollar va test savollari bilan.",
+    smOpen: "Bo'limni ochish",
+    smStart: 'Shu yerdan boshlang',
+
     /* --- Part 2: 24-month roadmap --- */
     rmSection: 'CS Roadmap',
     rmSectionNote: "24 oy · 96 hafta · tashqi resurslar",
@@ -178,6 +186,14 @@ const strings = {
     lessonOf: 'of',
     loading: 'Loading...',
     footerNote: 'React + JSON content, runs fully offline',
+
+    /* --- Statistical Theory & Mathematics section --- */
+    smSection: 'Statistics & Mathematics',
+    smSectionNote: 'UniMi 2026/27 · exam prep',
+    smHeroText:
+      'A separate section for the Statistical Theory and Mathematics course: from the foundations to eigenvalues, graphs, multivariable functions and dynamical systems — with formulas, figures, worked examples and quiz questions.',
+    smOpen: 'Open section',
+    smStart: 'Start here',
 
     /* --- Part 2: 24-month roadmap --- */
     rmSection: 'CS Roadmap',

@@ -1,0 +1,15 @@
+{
+  "id": "sm-06-linear-systems",
+  "order": 6,
+  "phase": 2,
+  "icon": "≡",
+  "title": {
+    "uz": "Chiziqli sistemalar va ortogonallik",
+    "en": "Linear Systems and Orthogonality"
+  },
+  "description": {
+    "uz": "Gauss usuli, zinapoya shakli, yechimlar soni (Rouché–Capelli), ortogonal bazis va matritsalar, Gram–Shmidt jarayoni (2 va 8-oktabr).",
+    "en": "Gaussian elimination, echelon form, number of solutions (Rouché–Capelli), orthogonal bases and matrices, Gram–Schmidt (2 and 8 October)."
+  },
+  "lessons": []
+}

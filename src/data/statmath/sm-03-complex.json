@@ -1,0 +1,15 @@
+{
+  "id": "sm-03-complex",
+  "order": 3,
+  "phase": 1,
+  "icon": "ℂ",
+  "title": {
+    "uz": "Kompleks sonlar",
+    "en": "Complex Numbers"
+  },
+  "description": {
+    "uz": "a+bi shakli, modul va argument, kompleks ildizlar — xos qiymatlar kompleks chiqqanda nima qilish kerakligi uchun.",
+    "en": "The a+bi form, modulus and argument, complex roots — needed for the moment an eigenvalue turns out complex."
+  },
+  "lessons": []
+}

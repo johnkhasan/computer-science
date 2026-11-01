@@ -60,4 +60,21 @@ describe('renderInline', () => {
     expect(out).toContain('<em>')
     expect(out).toContain('<code>')
   })
+
+  // The stat-math section writes inline formulas as \( ... \).
+  it('typesets inline math with KaTeX', () => {
+    const out = html('hosila \\(f\'(x)=2x\\) ga teng')
+    expect(out).toContain('class="katex"')
+    expect(out).not.toContain('\\(')
+  })
+
+  it('does not read * inside math as italic', () => {
+    const out = html('\\(a*b\\) va \\(c*d\\)')
+    expect(out).not.toContain('<em>')
+    expect(out.match(/class="katex"/g)).toHaveLength(2)
+  })
+
+  it('typesets math inside bold', () => {
+    expect(html('**natija: \\(x^2\\)**')).toMatch(/<strong>.*class="katex"/)
+  })
 })

@@ -1,0 +1,15 @@
+{
+  "id": "sm-05-matrices",
+  "order": 5,
+  "phase": 2,
+  "icon": "▦",
+  "title": {
+    "uz": "Matritsalar va chiziqli akslantirishlar",
+    "en": "Matrices and Linear Maps"
+  },
+  "description": {
+    "uz": "Matritsa amallari, transponirlash, teskari matritsa, determinant, rang va matritsa chiziqli akslantirish sifatida (25-sentabr, 1-oktabr).",
+    "en": "Matrix operations, transpose, inverse, determinant, rank, and the matrix as a linear map (25 September, 1 October)."
+  },
+  "lessons": []
+}

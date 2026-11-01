@@ -1,0 +1,15 @@
+{
+  "id": "sm-08-graphs",
+  "order": 8,
+  "phase": 2,
+  "icon": "◉",
+  "title": {
+    "uz": "Graflar nazariyasi",
+    "en": "Graph Theory"
+  },
+  "description": {
+    "uz": "Uchlar va qirralar, daraja, qo'shnilik matritsasi, yo'llar va A^k, bog'liqlik, daraxtlar (22 va 23-oktabr).",
+    "en": "Vertices and edges, degree, adjacency matrix, walks and A^k, connectivity, trees (22 and 23 October)."
+  },
+  "lessons": []
+}

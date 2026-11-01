@@ -1,4 +1,4 @@
-import { renderInline } from '../../utils/inlineText'
+import { renderInline, renderMath } from '../../utils/inlineText'
 import type {
   Block,
   CalloutBlock,
@@ -6,6 +6,7 @@ import type {
   DiagramBlock,
   Lang,
   ListBlock,
+  MathBlock,
   ParagraphBlock,
   TableBlock,
 } from '../../types'
@@ -23,8 +24,10 @@ import type {
  *   { type: "table", headers: {uz:[...], en:[...]}, rows: [{uz:[...], en:[...]}] }
  *   { type: "callout", variant: "tip"|"warning"|"note", title: {uz,en}?, text: {uz,en} }
  *   { type: "diagram", caption: {uz,en}?, svg: {uz,en} }  // raw inline SVG markup
+ *   { type: "math", tex: "\\int_0^1 x^2\\,dx = \\tfrac13", caption: {uz,en}? }  // display formula
  *
- * Text fields support a tiny inline markup: **bold**, *italic*, `code`.
+ * Text fields support a tiny inline markup: **bold**, *italic*, `code`, and
+ * inline TeX written as \\( ... \\) (KaTeX).
  */
 
 function Paragraph({ block, lang }: { block: ParagraphBlock; lang: Lang }) {
@@ -110,6 +113,17 @@ function DiagramBlockView({ block, lang }: { block: DiagramBlock; lang: Lang }) 
   )
 }
 
+function MathBlockView({ block, lang }: { block: MathBlock; lang: Lang }) {
+  return (
+    <figure className="math-figure">
+      <div className="math-display" dangerouslySetInnerHTML={{ __html: renderMath(block.tex, true) }} />
+      {block.caption && (
+        <figcaption className="diagram-caption">{renderInline(block.caption[lang] || block.caption.uz)}</figcaption>
+      )}
+    </figure>
+  )
+}
+
 export default function Blocks({ blocks, lang }: { blocks?: Block[]; lang: Lang }) {
   if (!blocks) return null
   return (
@@ -134,6 +148,8 @@ export default function Blocks({ blocks, lang }: { blocks?: Block[]; lang: Lang 
             return <Callout key={i} block={block} lang={lang} />
           case 'diagram':
             return <DiagramBlockView key={i} block={block} lang={lang} />
+          case 'math':
+            return <MathBlockView key={i} block={block} lang={lang} />
           default:
             return null
         }

@@ -7,6 +7,7 @@ import HomePage from './pages/HomePage'
 import ModulePage from './pages/ModulePage'
 import LessonPage from './pages/LessonPage'
 import NotFoundPage from './pages/NotFoundPage'
+import StatMathPage from './pages/StatMathPage'
 import NotesPage from './pages/roadmap/NotesPage'
 import ProgressPage from './pages/roadmap/ProgressPage'
 import ProjectsPage from './pages/roadmap/ProjectsPage'
@@ -60,6 +61,10 @@ export default function App() {
             <Route path="/" element={<HomePage />} />
             <Route path="/module/:moduleId" element={<ModulePage />} />
             <Route path="/lesson/:moduleId/:lessonId" element={<LessonPage />} />
+            {/* Statistical Theory & Mathematics — a separate lesson track. */}
+            <Route path="/math" element={<StatMathPage />} />
+            <Route path="/math/:moduleId" element={<ModulePage track="math" />} />
+            <Route path="/math/:moduleId/:lessonId" element={<LessonPage track="math" />} />
             {/* Part 2 — the 24-month external-resource roadmap. */}
             <Route path="/roadmap" element={<RoadmapPage />} />
             <Route path="/roadmap/:monthId" element={<RoadmapMonthPage />} />

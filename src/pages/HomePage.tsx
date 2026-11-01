@@ -42,6 +42,19 @@ export default function HomePage() {
         </div>
       </section>
 
+      <section className="panel roadmap-promo sm-promo">
+        <div className="panel-head">
+          <div>
+            <span className="section-tag">{t(lang, 'smSectionNote')}</span>
+            <h2>{t(lang, 'smSection')}</h2>
+            <p className="muted small">{t(lang, 'smHeroText')}</p>
+          </div>
+          <Link className="btn-primary" to="/math">
+            {t(lang, 'smOpen')}
+          </Link>
+        </div>
+      </section>
+
       <h2 style={{ fontSize: '1.05rem', margin: '8px 0 2px' }}>{t(lang, 'modulesHeading')}</h2>
       <div className="module-grid">
         {modules.map((m) => {

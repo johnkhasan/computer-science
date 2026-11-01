@@ -1,0 +1,15 @@
+{
+  "id": "sm-11-dynamical-systems",
+  "order": 11,
+  "phase": 2,
+  "icon": "↻",
+  "title": {
+    "uz": "Dinamik sistemalar va 2D differensial tenglamalar",
+    "en": "Dynamical Systems and 2D Differential Equations"
+  },
+  "description": {
+    "uz": "x' = Ax sistemalar, xos qiymatlar orqali yechim va turg'unlik, fazaviy portretlar (tugun, egar, fokus, markaz).",
+    "en": "Systems x' = Ax, solving and classifying stability through eigenvalues, phase portraits (node, saddle, focus, centre)."
+  },
+  "lessons": []
+}

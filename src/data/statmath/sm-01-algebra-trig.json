@@ -1,0 +1,15 @@
+{
+  "id": "sm-01-algebra-trig",
+  "order": 1,
+  "phase": 1,
+  "icon": "ƒ",
+  "title": {
+    "uz": "Algebra, funksiyalar va trigonometriya",
+    "en": "Algebra, Functions and Trigonometry"
+  },
+  "description": {
+    "uz": "Tenglamalar, kvadrat tenglama, ikki noma'lumli sistema, Σ belgisi, exp/log xossalari, birlik aylana, sin/cos/tan va radian — keyingi barcha mavzular shu poydevorga tayanadi.",
+    "en": "Equations, the quadratic formula, 2×2 systems, Σ notation, exp/log rules, the unit circle, sin/cos/tan and radians — every later topic rests on this foundation."
+  },
+  "lessons": []
+}

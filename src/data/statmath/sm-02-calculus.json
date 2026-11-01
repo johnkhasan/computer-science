@@ -1,0 +1,15 @@
+{
+  "id": "sm-02-calculus",
+  "order": 2,
+  "phase": 1,
+  "icon": "∫",
+  "title": {
+    "uz": "Bir o'zgaruvchili hisob",
+    "en": "Single-Variable Calculus"
+  },
+  "description": {
+    "uz": "Limit, hosila qoidalari (ko'paytma, bo'linma, zanjir), exp/log/trig hosilalari, aniq va aniqmas integral, f'(x)=0 orqali min/max.",
+    "en": "Limits, derivative rules (product, quotient, chain), derivatives of exp/log/trig, definite and indefinite integrals, and min/max via f'(x)=0."
+  },
+  "lessons": []
+}

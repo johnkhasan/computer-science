@@ -20,10 +20,14 @@ if (!existsSync(swPath)) {
 }
 
 const sw = readFileSync(swPath, 'utf8')
-const modulesDir = path.join(__dirname, '..', 'src', 'data', 'modules')
-const expected = readdirSync(modulesDir)
-  .filter((f) => f.endsWith('.json'))
-  .map((f) => f.replace(/\.json$/, ''))
+const expected = ['modules', 'statmath'].flatMap((dir) => {
+  const d = path.join(__dirname, '..', 'src', 'data', dir)
+  return existsSync(d)
+    ? readdirSync(d)
+        .filter((f) => f.endsWith('.json'))
+        .map((f) => f.replace(/\.json$/, ''))
+    : []
+})
 
 const chunks = readdirSync(path.join(dist, 'assets')).filter((f) => f.endsWith('.js'))
 const missing = []

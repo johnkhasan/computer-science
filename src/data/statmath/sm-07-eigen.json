@@ -1,0 +1,15 @@
+{
+  "id": "sm-07-eigen",
+  "order": 7,
+  "phase": 2,
+  "icon": "λ",
+  "title": {
+    "uz": "Xos qiymatlar va xos vektorlar",
+    "en": "Eigenvalues and Eigenvectors"
+  },
+  "description": {
+    "uz": "Xarakteristik ko'phad, diagonallash, simmetrik matritsalar va spektral teorema, qo'llanilishi (9, 15, 16-oktabr) — imtihonda eng muhim mavzu.",
+    "en": "Characteristic polynomial, diagonalization, symmetric matrices and the spectral theorem, applications (9, 15, 16 October) — the most important exam topic."
+  },
+  "lessons": []
+}

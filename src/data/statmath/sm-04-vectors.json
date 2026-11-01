@@ -1,0 +1,15 @@
+{
+  "id": "sm-04-vectors",
+  "order": 4,
+  "phase": 2,
+  "icon": "→",
+  "title": {
+    "uz": "Vektorlar",
+    "en": "Vectors"
+  },
+  "description": {
+    "uz": "Skalyar ko'paytma, norma, burchak, proyeksiya, chiziqli bog'liqlik, span va bazis (22 va 24-sentabr ma'ruzalari).",
+    "en": "Dot product, norm, angle, projection, linear dependence, span and basis (lectures of 22 and 24 September)."
+  },
+  "lessons": []
+}

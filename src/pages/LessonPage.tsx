@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useApp } from '../context/AppContext'
 import { t } from '../data/ui'
-import { getCachedModuleById, loadModuleById } from '../data/modules'
+import { getCachedModuleById, lessonPath, loadModuleById, modulePath, trackHomePath, type Track } from '../data/modules'
 import Blocks from '../components/blocks/Blocks'
 import KeyTerms from '../components/KeyTerms'
 import Exercises from '../components/Exercises'
@@ -10,19 +10,19 @@ import Quiz from '../components/Quiz'
 import NotFoundPage from './NotFoundPage'
 import type { Module } from '../types'
 
-export default function LessonPage() {
+export default function LessonPage({ track = 'cs' }: { track?: Track }) {
   const { moduleId, lessonId } = useParams<{ moduleId: string; lessonId: string }>()
   const { lang, getModule, isDone, setDone, setLast } = useApp()
   const navigate = useNavigate()
 
   const [loadedModule, setLoadedModule] = useState<Module | undefined>(() =>
-    moduleId ? getCachedModuleById(moduleId) : undefined,
+    moduleId ? getCachedModuleById(moduleId, track) : undefined,
   )
   const [notFound, setNotFound] = useState(false)
 
   useEffect(() => {
     if (!moduleId) return
-    const cached = getCachedModuleById(moduleId)
+    const cached = getCachedModuleById(moduleId, track)
     if (cached) {
       setLoadedModule(cached)
       return
@@ -30,7 +30,7 @@ export default function LessonPage() {
     let cancelled = false
     setLoadedModule(undefined)
     setNotFound(false)
-    loadModuleById(moduleId).then((m) => {
+    loadModuleById(moduleId, track).then((m) => {
       if (cancelled) return
       if (!m) setNotFound(true)
       else setLoadedModule(m)
@@ -38,10 +38,11 @@ export default function LessonPage() {
     return () => {
       cancelled = true
     }
-  }, [moduleId])
+  }, [moduleId, track])
 
   useEffect(() => {
-    if (moduleId && lessonId && loadedModule) setLast(moduleId, lessonId)
+    // "Continue where you left off" on the home page belongs to the CS course.
+    if (track === 'cs' && moduleId && lessonId && loadedModule) setLast(moduleId, lessonId)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [moduleId, lessonId, loadedModule])
 
@@ -49,7 +50,7 @@ export default function LessonPage() {
     window.scrollTo({ top: 0 })
   }, [lessonId])
 
-  if (notFound || (moduleId && !getModule(moduleId))) return <NotFoundPage />
+  if (notFound || (moduleId && !getModule(moduleId, track))) return <NotFoundPage />
 
   if (!loadedModule) {
     return (
@@ -69,7 +70,8 @@ export default function LessonPage() {
   return (
     <div>
       <div className="breadcrumb">
-        <Link to="/">{t(lang, 'home')}</Link> / <Link to={`/module/${m.id}`}>{m.title[lang] || m.title.uz}</Link> /{' '}
+        <Link to={trackHomePath(track)}>{t(lang, track === 'math' ? 'smSection' : 'home')}</Link> /{' '}
+        <Link to={modulePath(track, m.id)}>{m.title[lang] || m.title.uz}</Link> /{' '}
         {l.title[lang] || l.title.uz}
       </div>
       <div className="lesson-header">
@@ -104,7 +106,7 @@ export default function LessonPage() {
 
       <div className="lesson-nav">
         {prevLesson ? (
-          <button onClick={() => navigate(`/lesson/${m.id}/${prevLesson.id}`)}>
+          <button onClick={() => navigate(lessonPath(track, m.id, prevLesson.id))}>
             <span className="dir">&larr; {t(lang, 'prev')}</span>
             {prevLesson.title[lang] || prevLesson.title.uz}
           </button>
@@ -114,12 +116,12 @@ export default function LessonPage() {
           </button>
         )}
         {nextLesson ? (
-          <button style={{ textAlign: 'right' }} onClick={() => navigate(`/lesson/${m.id}/${nextLesson.id}`)}>
+          <button style={{ textAlign: 'right' }} onClick={() => navigate(lessonPath(track, m.id, nextLesson.id))}>
             <span className="dir">{t(lang, 'next')} &rarr;</span>
             {nextLesson.title[lang] || nextLesson.title.uz}
           </button>
         ) : (
-          <button style={{ textAlign: 'right' }} onClick={() => navigate(`/module/${m.id}`)}>
+          <button style={{ textAlign: 'right' }} onClick={() => navigate(modulePath(track, m.id))}>
             <span className="dir">{t(lang, 'backToModule')}</span>&mdash;
           </button>
         )}

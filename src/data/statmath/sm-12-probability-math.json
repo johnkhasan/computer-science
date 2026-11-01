@@ -1,0 +1,15 @@
+{
+  "id": "sm-12-probability-math",
+  "order": 12,
+  "phase": 3,
+  "icon": "P",
+  "title": {
+    "uz": "Statistika uchun matematika",
+    "en": "Mathematics for Statistics"
+  },
+  "description": {
+    "uz": "To'plamlar, kombinatorika, ehtimollik asoslari, zichlik va kutilma uchun yig'indi/integrallar, maksimal ehtimollik (MLE) uchun log va hosila.",
+    "en": "Sets, combinatorics, probability basics, sums and integrals for densities and expectation, logs and derivatives for maximum likelihood (MLE)."
+  },
+  "lessons": []
+}

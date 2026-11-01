@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { useApp } from '../context/AppContext'
 import { useRoadmap } from '../context/RoadmapContext'
+import { lessonPath } from '../data/modules'
 import { getWeekNumber } from '../data/roadmap'
 import { t } from '../data/ui'
 import type { UIKey } from '../data/ui'
@@ -24,21 +25,23 @@ export default function Sidebar({
   desktopCollapsed: boolean
   onNavigate?: () => void
 }) {
-  const { lang, modules, isDone, moduleProgress } = useApp()
+  const { lang, modules, mathModules, isDone, moduleProgress } = useApp()
   const { months, monthProgress, currentWeek } = useRoadmap()
   const location = useLocation()
   const navigate = useNavigate()
   const [openModules, setOpenModules] = useState<Record<string, boolean>>({})
   const [openMonths, setOpenMonths] = useState<Record<string, boolean>>({})
 
+  const isMathPath = location.pathname.startsWith('/math/')
   const activeModuleId =
-    location.pathname.startsWith('/module/') || location.pathname.startsWith('/lesson/')
+    location.pathname.startsWith('/module/') || location.pathname.startsWith('/lesson/') || isMathPath
       ? decodeURIComponent(location.pathname.split('/')[2] || '')
       : null
 
-  const activeLessonId = location.pathname.startsWith('/lesson/')
-    ? decodeURIComponent(location.pathname.split('/')[3] || '')
-    : null
+  const activeLessonId =
+    location.pathname.startsWith('/lesson/') || isMathPath
+      ? decodeURIComponent(location.pathname.split('/')[3] || '')
+      : null
 
   const isRoadmapPath = location.pathname.startsWith('/roadmap/')
   const activeMonthId = isRoadmapPath ? decodeURIComponent(location.pathname.split('/')[2] || '') : null
@@ -67,6 +70,38 @@ export default function Sidebar({
     onNavigate?.()
   }
 
+  const renderModuleTree = (list: typeof modules, track: 'cs' | 'math') =>
+    list.map((m) => {
+      const isOpen = !!openModules[m.id]
+      const pct = moduleProgress(m)
+      return (
+        <div className={`nav-module${isOpen ? ' open' : ''}`} key={m.id}>
+          <button className="nav-module-btn" onClick={() => toggle(m.id)}>
+            <span className={`icon${track === 'math' ? ' sm-glyph' : ''}`}>{m.icon || '📘'}</span>
+            <span>{m.title[lang] || m.title.uz}</span>
+            <span className="nav-module-progress">{pct}%</span>
+            <span className="chev">&#9656;</span>
+          </button>
+          <div className="nav-lessons">
+            {m.lessons.map((l) => {
+              const active = activeModuleId === m.id && activeLessonId === l.id
+              const done = isDone(l.id)
+              return (
+                <button
+                  key={l.id}
+                  className={`nav-lesson${active ? ' active' : ''}${done ? ' done' : ''}`}
+                  onClick={() => go(lessonPath(track, m.id, l.id))}
+                >
+                  <span className="dot"></span>
+                  <span>{l.title[lang] || l.title.uz}</span>
+                </button>
+              )
+            })}
+          </div>
+        </div>
+      )
+    })
+
   return (
     <aside className={`sidebar${mobileOpen ? ' mobile-open' : ''}${desktopCollapsed ? ' desktop-collapsed' : ''}`}>
       <Link to="/" className="brand" onClick={() => onNavigate?.()}>
@@ -75,36 +110,28 @@ export default function Sidebar({
       </Link>
       <div className="nav-scroll">
         <h2 className="nav-section-label">{t(lang, 'rmModulesSection')}</h2>
-        {modules.map((m) => {
-          const isOpen = !!openModules[m.id]
-          const pct = moduleProgress(m)
-          return (
-            <div className={`nav-module${isOpen ? ' open' : ''}`} key={m.id}>
-              <button className="nav-module-btn" onClick={() => toggle(m.id)}>
-                <span className="icon">{m.icon || '📘'}</span>
-                <span>{m.title[lang] || m.title.uz}</span>
-                <span className="nav-module-progress">{pct}%</span>
-                <span className="chev">&#9656;</span>
-              </button>
-              <div className="nav-lessons">
-                {m.lessons.map((l) => {
-                  const active = activeModuleId === m.id && activeLessonId === l.id
-                  const done = isDone(l.id)
-                  return (
-                    <button
-                      key={l.id}
-                      className={`nav-lesson${active ? ' active' : ''}${done ? ' done' : ''}`}
-                      onClick={() => go(`/lesson/${m.id}/${l.id}`)}
-                    >
-                      <span className="dot"></span>
-                      <span>{l.title[lang] || l.title.uz}</span>
-                    </button>
-                  )
-                })}
-              </div>
-            </div>
-          )
-        })}
+        {renderModuleTree(modules, 'cs')}
+
+        {/* ---- Statistical Theory & Mathematics: its own lesson track ---- */}
+        <div className="nav-divider" role="separator"></div>
+        <h2 className="nav-section-label">
+          {t(lang, 'smSection')}
+          <span className="nav-section-note">{t(lang, 'smSectionNote')}</span>
+        </h2>
+        <nav className="nav-links" aria-label={t(lang, 'smSection')}>
+          <NavLink
+            to="/math"
+            end
+            className={({ isActive }) => `nav-link${isActive ? ' active' : ''}`}
+            onClick={() => onNavigate?.()}
+          >
+            <span className="icon" aria-hidden="true">
+              Σ
+            </span>
+            <span>{lang === 'uz' ? "Bo'lim paneli" : 'Section overview'}</span>
+          </NavLink>
+        </nav>
+        {renderModuleTree(mathModules, 'math')}
 
         {/* ---- Part 2: the 24-month roadmap, deliberately kept a separate tree ---- */}
         <div className="nav-divider" role="separator"></div>

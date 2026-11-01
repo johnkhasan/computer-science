@@ -1,0 +1,15 @@
+{
+  "id": "sm-10-multivariable",
+  "order": 10,
+  "phase": 2,
+  "icon": "∇",
+  "title": {
+    "uz": "Ko'p o'zgaruvchili funksiyalar",
+    "en": "Functions of Several Variables"
+  },
+  "description": {
+    "uz": "Xususiy hosilalar, gradient, Gessian, kritik nuqtalar va ikki o'zgaruvchili funksiyaning min/max masalalari (30-oktabr + video darslar).",
+    "en": "Partial derivatives, gradient, Hessian, critical points and min/max problems for functions of two variables (30 October + video lessons)."
+  },
+  "lessons": []
+}

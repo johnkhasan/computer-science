@@ -816,3 +816,24 @@ a:hover{text-decoration:underline;}
 .week-goal p, .week-done p{margin:0;}
 .week-goal{border-left:3px solid var(--accent);}
 .week-done{border-left:3px solid var(--success);}
+
+/* ---- Statistical Theory & Mathematics section ---- */
+.math-figure{margin:0 0 16px;padding:12px 14px;border:1px solid var(--border);border-radius:var(--radius);background:var(--bg-elevated);overflow-x:auto;}
+.math-display .katex-display{margin:0;}
+.math-display .katex{font-size:1.12em;}
+.math-inline .katex{font-size:1.04em;}
+.katex{color:inherit;}
+.sm-glyph{font-family:'Times New Roman',Georgia,serif;font-weight:700;color:var(--accent);}
+.sm-progress{display:flex;align-items:center;gap:12px;margin:12px 0 4px;max-width:420px;}
+.sm-progress .mini-bar{flex:1;}
+.sm-info-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;margin:18px 0 6px;}
+.sm-info-grid .panel{margin:0;}
+.sm-h2{font-size:1rem;margin:0 0 8px;}
+.sm-list{margin:0;padding-left:20px;font-size:.88rem;line-height:1.6;}
+.sm-phase{margin:26px 0 8px;}
+.sm-phase-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;}
+.sm-phase-head h2{font-size:1.05rem;margin:0;}
+.sm-phase-text{margin:4px 0 6px;max-width:75ch;}
+.sm-order{margin-top:26px;}
+.sm-order .callout{margin:14px 0 0;}
+.sm-promo{border-left-color:var(--success);}
