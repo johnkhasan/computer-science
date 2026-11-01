@@ -12,7 +12,43 @@
       "en": "Equations, the quadratic formula, 2×2 systems, Σ notation, exp/log rules, the unit circle, sin/cos/tan and radians — every later topic rests on this foundation."
     },
     "file": "./statmath/sm-01-algebra-trig.json",
-    "lessons": [],
+    "lessons": [
+      {
+        "id": "sm-alg-quadratic",
+        "title": {
+          "uz": "Tenglamalar va kvadrat formula",
+          "en": "Equations and the quadratic formula"
+        }
+      },
+      {
+        "id": "sm-alg-systems",
+        "title": {
+          "uz": "Ikki noma'lumli ikki tenglama sistemasi",
+          "en": "Systems of two equations in two unknowns"
+        }
+      },
+      {
+        "id": "sm-alg-sigma",
+        "title": {
+          "uz": "Σ belgisi va yig'indilar",
+          "en": "Σ notation and sums"
+        }
+      },
+      {
+        "id": "sm-alg-exp-log",
+        "title": {
+          "uz": "Funksiyalar, ko'rsatkichli funksiya va logarifm",
+          "en": "Functions, exponentials and logarithms"
+        }
+      },
+      {
+        "id": "sm-alg-trig",
+        "title": {
+          "uz": "Trigonometriya",
+          "en": "Trigonometry"
+        }
+      }
+    ],
     "phase": 1
   },
   {
@@ -28,7 +64,43 @@
       "en": "Limits, derivative rules (product, quotient, chain), derivatives of exp/log/trig, definite and indefinite integrals, and min/max via f'(x)=0."
     },
     "file": "./statmath/sm-02-calculus.json",
-    "lessons": [],
+    "lessons": [
+      {
+        "id": "sm-calc-limits",
+        "title": {
+          "uz": "Limitlar va uzluksizlik",
+          "en": "Limits and continuity"
+        }
+      },
+      {
+        "id": "sm-calc-derivative",
+        "title": {
+          "uz": "Hosila",
+          "en": "The derivative"
+        }
+      },
+      {
+        "id": "sm-calc-rules",
+        "title": {
+          "uz": "Differensiallash qoidalari",
+          "en": "Differentiation rules"
+        }
+      },
+      {
+        "id": "sm-calc-optimization",
+        "title": {
+          "uz": "Bir o'zgaruvchili optimallashtirish",
+          "en": "Optimization in one variable"
+        }
+      },
+      {
+        "id": "sm-calc-integrals",
+        "title": {
+          "uz": "Integrallar",
+          "en": "Integrals"
+        }
+      }
+    ],
     "phase": 1
   },
   {
@@ -60,7 +132,43 @@
       "en": "Dot product, norm, angle, projection, linear dependence, span and basis (lectures of 22 and 24 September)."
     },
     "file": "./statmath/sm-04-vectors.json",
-    "lessons": [],
+    "lessons": [
+      {
+        "id": "sm-vec-basics",
+        "title": {
+          "uz": "Rⁿ dagi vektorlar",
+          "en": "Vectors in Rⁿ"
+        }
+      },
+      {
+        "id": "sm-vec-dot",
+        "title": {
+          "uz": "Skalyar ko'paytma, norma va burchak",
+          "en": "Dot product, norm and angle"
+        }
+      },
+      {
+        "id": "sm-vec-projection",
+        "title": {
+          "uz": "Proyeksiya",
+          "en": "Projection"
+        }
+      },
+      {
+        "id": "sm-vec-independence",
+        "title": {
+          "uz": "Chiziqli bog'liqlik va erklilik",
+          "en": "Linear dependence and independence"
+        }
+      },
+      {
+        "id": "sm-vec-span-basis",
+        "title": {
+          "uz": "Span, bazis va o'lcham",
+          "en": "Span, basis and dimension"
+        }
+      }
+    ],
     "phase": 2
   },
   {
