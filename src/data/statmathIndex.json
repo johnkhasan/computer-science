@@ -331,6 +331,27 @@
           "uz": "Diagonallashtirish",
           "en": "Diagonalization"
         }
+      },
+      {
+        "id": "sm-eig-symmetric",
+        "title": {
+          "uz": "Simmetrik matritsalar va spektral teorema",
+          "en": "Symmetric matrices and the spectral theorem"
+        }
+      },
+      {
+        "id": "sm-eig-applications",
+        "title": {
+          "uz": "Qo'llanilishi: Markov zanjirlari, rekurrensiyalar va dinamik sistemalar",
+          "en": "Applications: Markov chains, recurrences and dynamical systems"
+        }
+      },
+      {
+        "id": "sm-eig-exam",
+        "title": {
+          "uz": "Imtihon ustaxonasi: xos qiymatlar",
+          "en": "Exam workshop: eigenvalues"
+        }
       }
     ],
     "phase": 2
@@ -348,7 +369,43 @@
       "en": "Vertices and edges, degree, adjacency matrix, walks and A^k, connectivity, trees (22 and 23 October)."
     },
     "file": "./statmath/sm-08-graphs.json",
-    "lessons": [],
+    "lessons": [
+      {
+        "id": "sm-gr-basics",
+        "title": {
+          "uz": "Graflar: asosiy tushunchalar va daraja",
+          "en": "Graphs: basic vocabulary and degree"
+        }
+      },
+      {
+        "id": "sm-gr-adjacency",
+        "title": {
+          "uz": "Qo'shnilik matritsasi",
+          "en": "The adjacency matrix"
+        }
+      },
+      {
+        "id": "sm-gr-walks",
+        "title": {
+          "uz": "Yurishlar, yo'llar va A ning darajalari",
+          "en": "Walks, paths and powers of A"
+        }
+      },
+      {
+        "id": "sm-gr-connectivity",
+        "title": {
+          "uz": "Bog'liqlik, komponentlar, Eyler va Gamilton",
+          "en": "Connectivity, components, Euler and Hamilton"
+        }
+      },
+      {
+        "id": "sm-gr-trees",
+        "title": {
+          "uz": "Daraxtlar va minimal qoplovchi daraxt",
+          "en": "Trees and minimum spanning trees"
+        }
+      }
+    ],
     "phase": 2
   },
   {
@@ -380,7 +437,43 @@
       "en": "Partial derivatives, gradient, Hessian, critical points and min/max problems for functions of two variables (30 October + video lessons)."
     },
     "file": "./statmath/sm-10-multivariable.json",
-    "lessons": [],
+    "lessons": [
+      {
+        "id": "sm-mv-functions",
+        "title": {
+          "uz": "Ikki o'zgaruvchili funksiyalar",
+          "en": "Functions of two variables"
+        }
+      },
+      {
+        "id": "sm-mv-partials",
+        "title": {
+          "uz": "Xususiy hosilalar",
+          "en": "Partial derivatives"
+        }
+      },
+      {
+        "id": "sm-mv-gradient",
+        "title": {
+          "uz": "Gradient, yo'nalish bo'yicha hosila va urinma tekislik",
+          "en": "Gradient, directional derivative and tangent plane"
+        }
+      },
+      {
+        "id": "sm-mv-hessian",
+        "title": {
+          "uz": "Kritik nuqtalar va Gessian",
+          "en": "Critical points and the Hessian"
+        }
+      },
+      {
+        "id": "sm-mv-optimization",
+        "title": {
+          "uz": "Ikki o'zgaruvchili optimallashtirish masalalari (imtihon ustaxonasi)",
+          "en": "Optimization problems in two variables (exam workshop)"
+        }
+      }
+    ],
     "phase": 2
   },
   {
