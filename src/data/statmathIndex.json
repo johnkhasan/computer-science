@@ -421,7 +421,43 @@
       "en": "Quadratic forms, definiteness tests, the incidence matrix, the Laplacian L=D−A and its eigenvalues (29 October)."
     },
     "file": "./statmath/sm-09-quadratic-laplacian.json",
-    "lessons": [],
+    "lessons": [
+      {
+        "id": "sm-qf-quadratic-forms",
+        "title": {
+          "uz": "Kvadratik formalar",
+          "en": "Quadratic forms"
+        }
+      },
+      {
+        "id": "sm-qf-definiteness",
+        "title": {
+          "uz": "Aniqlanganlik: musbat, manfiy, noaniq",
+          "en": "Definiteness: positive, negative, indefinite"
+        }
+      },
+      {
+        "id": "sm-qf-incidence",
+        "title": {
+          "uz": "Insidentlik matritsasi",
+          "en": "The incidence matrix"
+        }
+      },
+      {
+        "id": "sm-qf-laplacian",
+        "title": {
+          "uz": "Laplas matritsasi",
+          "en": "The Laplacian matrix"
+        }
+      },
+      {
+        "id": "sm-qf-spectral",
+        "title": {
+          "uz": "Laplas xos qiymatlari va tatbiqlari",
+          "en": "Laplacian eigenvalues and applications"
+        }
+      }
+    ],
     "phase": 2
   },
   {
@@ -489,7 +525,43 @@
       "en": "Systems x' = Ax, solving and classifying stability through eigenvalues, phase portraits (node, saddle, focus, centre)."
     },
     "file": "./statmath/sm-11-dynamical-systems.json",
-    "lessons": [],
+    "lessons": [
+      {
+        "id": "sm-dyn-first-order",
+        "title": {
+          "uz": "Birinchi tartibli chiziqli differensial tenglamalar",
+          "en": "First-order linear differential equations"
+        }
+      },
+      {
+        "id": "sm-dyn-linear-systems",
+        "title": {
+          "uz": "2D chiziqli sistemalar x' = Ax",
+          "en": "Linear systems x' = Ax in 2D"
+        }
+      },
+      {
+        "id": "sm-dyn-real-portraits",
+        "title": {
+          "uz": "Haqiqiy xos qiymatlarda fazaviy portretlar",
+          "en": "Phase portraits with real eigenvalues"
+        }
+      },
+      {
+        "id": "sm-dyn-complex",
+        "title": {
+          "uz": "Kompleks xos qiymatlar: fokus va markaz",
+          "en": "Complex eigenvalues: focus and centre"
+        }
+      },
+      {
+        "id": "sm-dyn-classification",
+        "title": {
+          "uz": "Tasniflash va turg'unlik: ustaxona",
+          "en": "Classification and stability workshop"
+        }
+      }
+    ],
     "phase": 2
   },
   {
@@ -505,7 +577,43 @@
       "en": "Sets, combinatorics, probability basics, sums and integrals for densities and expectation, logs and derivatives for maximum likelihood (MLE)."
     },
     "file": "./statmath/sm-12-probability-math.json",
-    "lessons": [],
+    "lessons": [
+      {
+        "id": "sm-prob-counting",
+        "title": {
+          "uz": "To'plamlar va kombinatorika",
+          "en": "Sets and counting"
+        }
+      },
+      {
+        "id": "sm-prob-basics",
+        "title": {
+          "uz": "Ehtimollik asoslari",
+          "en": "Probability basics"
+        }
+      },
+      {
+        "id": "sm-prob-discrete",
+        "title": {
+          "uz": "Diskret tasodifiy miqdorlar",
+          "en": "Discrete random variables"
+        }
+      },
+      {
+        "id": "sm-prob-continuous",
+        "title": {
+          "uz": "Uzluksiz tasodifiy miqdorlar",
+          "en": "Continuous random variables"
+        }
+      },
+      {
+        "id": "sm-prob-mle",
+        "title": {
+          "uz": "Haqiqatga o'xshashlik va maksimal ehtimollik usuli",
+          "en": "Likelihood and maximum likelihood"
+        }
+      }
+    ],
     "phase": 3
   }
 ]
