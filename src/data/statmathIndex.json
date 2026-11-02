@@ -116,7 +116,29 @@
       "en": "The a+bi form, modulus and argument, complex roots — needed for the moment an eigenvalue turns out complex."
     },
     "file": "./statmath/sm-03-complex.json",
-    "lessons": [],
+    "lessons": [
+      {
+        "id": "sm-cx-basics",
+        "title": {
+          "uz": "Kompleks son a+bi",
+          "en": "The complex number a+bi"
+        }
+      },
+      {
+        "id": "sm-cx-polar",
+        "title": {
+          "uz": "Modul, argument va qutb (ko'rsatkichli) shakl",
+          "en": "Modulus, argument and polar (exponential) form"
+        }
+      },
+      {
+        "id": "sm-cx-roots",
+        "title": {
+          "uz": "Haqiqiy ko'phadlarning kompleks ildizlari va xos qiymatlar",
+          "en": "Complex roots of real polynomials and eigenvalues"
+        }
+      }
+    ],
     "phase": 1
   },
   {
@@ -184,7 +206,43 @@
       "en": "Matrix operations, transpose, inverse, determinant, rank, and the matrix as a linear map (25 September, 1 October)."
     },
     "file": "./statmath/sm-05-matrices.json",
-    "lessons": [],
+    "lessons": [
+      {
+        "id": "sm-mat-operations",
+        "title": {
+          "uz": "Matritsalar va ular ustida amallar",
+          "en": "Matrices and matrix operations"
+        }
+      },
+      {
+        "id": "sm-mat-linear-maps",
+        "title": {
+          "uz": "Matritsa chiziqli akslantirish sifatida",
+          "en": "Matrices as linear maps"
+        }
+      },
+      {
+        "id": "sm-mat-determinant",
+        "title": {
+          "uz": "Determinant",
+          "en": "The determinant"
+        }
+      },
+      {
+        "id": "sm-mat-inverse",
+        "title": {
+          "uz": "Teskari matritsa",
+          "en": "The inverse matrix"
+        }
+      },
+      {
+        "id": "sm-mat-rank",
+        "title": {
+          "uz": "Rang, yadro va tasvir",
+          "en": "Rank, kernel and image"
+        }
+      }
+    ],
     "phase": 2
   },
   {
@@ -200,7 +258,43 @@
       "en": "Gaussian elimination, echelon form, number of solutions (Rouché–Capelli), orthogonal bases and matrices, Gram–Schmidt (2 and 8 October)."
     },
     "file": "./statmath/sm-06-linear-systems.json",
-    "lessons": [],
+    "lessons": [
+      {
+        "id": "sm-sys-intro",
+        "title": {
+          "uz": "Chiziqli sistemalar va Ax = b ko'rinishi",
+          "en": "Linear systems and the matrix form Ax = b"
+        }
+      },
+      {
+        "id": "sm-sys-gauss",
+        "title": {
+          "uz": "Gauss usuli",
+          "en": "Gaussian elimination"
+        }
+      },
+      {
+        "id": "sm-sys-solutions",
+        "title": {
+          "uz": "Yechimlar soni: Rouché–Capelli",
+          "en": "Number of solutions: Rouché–Capelli"
+        }
+      },
+      {
+        "id": "sm-sys-orthogonal",
+        "title": {
+          "uz": "Ortogonal bazislar va ortogonal matritsalar",
+          "en": "Orthogonal bases and orthogonal matrices"
+        }
+      },
+      {
+        "id": "sm-sys-gram-schmidt",
+        "title": {
+          "uz": "Gram–Shmidt jarayoni",
+          "en": "The Gram–Schmidt process"
+        }
+      }
+    ],
     "phase": 2
   },
   {
@@ -216,7 +310,29 @@
       "en": "Characteristic polynomial, diagonalization, symmetric matrices and the spectral theorem, applications (9, 15, 16 October) — the most important exam topic."
     },
     "file": "./statmath/sm-07-eigen.json",
-    "lessons": [],
+    "lessons": [
+      {
+        "id": "sm-eig-intro",
+        "title": {
+          "uz": "Xos qiymat va xos vektor: g'oya",
+          "en": "Eigenvalues and eigenvectors: the idea"
+        }
+      },
+      {
+        "id": "sm-eig-compute",
+        "title": {
+          "uz": "Xos qiymat va xos vektorlarni hisoblash",
+          "en": "Computing eigenvalues and eigenvectors"
+        }
+      },
+      {
+        "id": "sm-eig-diag",
+        "title": {
+          "uz": "Diagonallashtirish",
+          "en": "Diagonalization"
+        }
+      }
+    ],
     "phase": 2
   },
   {
