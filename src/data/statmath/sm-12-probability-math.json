@@ -2466,6 +2466,1585 @@
           }
         }
       ]
+    },
+    {
+      "id": "sm-prob-continuous",
+      "title": {
+        "uz": "Uzluksiz tasodifiy miqdorlar",
+        "en": "Continuous random variables"
+      },
+      "summary": {
+        "uz": "Zichlik va yuza sifatida ehtimollik, CDF va F' = f, integral orqali kutilma va dispersiya, normallovchi konstanta, tekis, eksponensial va normal taqsimotlar, standartlashtirish.",
+        "en": "Density and probability as area, the CDF and F' = f, expectation and variance as integrals, normalizing constants, the uniform, exponential and normal distributions, standardization."
+      },
+      "blocks": [
+        {
+          "type": "p",
+          "text": {
+            "uz": "Vaqt, bo'y, vazn, narx — bunday o'lchovlar intervaldagi istalgan qiymatni qabul qiladi. Ularning har bir aniq qiymati ehtimoli nol, shuning uchun pmf o'rniga **zichlik (density)** ishlatamiz va yig'indilar o'rniga **integrallar** (sm-02) keladi. Statistik nazariyaning deyarli barcha modellari — normal, eksponensial va boshqalar — shu tilda yozilgan.",
+            "en": "Time, height, weight, price — such measurements take any value in an interval. Each exact value has probability zero, so instead of a pmf we use a **density**, and sums are replaced by **integrals** (sm-02). Almost every model in statistical theory — normal, exponential and others — is written in this language."
+          }
+        },
+        {
+          "type": "h3",
+          "text": {
+            "uz": "Zichlik funksiyasi",
+            "en": "The density function"
+          }
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "\\(X\\) **uzluksiz (continuous)** tasodifiy miqdor, agar shunday \\(f\\) funksiya — **ehtimollik zichligi (probability density function, pdf)** — mavjud bo'lsaki, istalgan interval ehtimoli integral bilan berilsa:",
+            "en": "\\(X\\) is a **continuous** random variable if there is a function \\(f\\) — the **probability density function (pdf)** — such that the probability of any interval is an integral:"
+          }
+        },
+        {
+          "type": "math",
+          "tex": "P(a\\le X\\le b)=\\int_a^b f(x)\\,dx,\\qquad f(x)\\ge 0,\\qquad \\int_{-\\infty}^{\\infty}f(x)\\,dx=1"
+        },
+        {
+          "type": "diagram",
+          "caption": {
+            "uz": "Uzluksiz miqdorda ehtimollik — zichlik grafigi ostidagi yuza: \\(P(1<X<3)=\\int_1^3 xe^{-x}\\,dx=2e^{-1}-4e^{-3}\\approx 0.537\\). Egri chiziq ostidagi butun yuza 1 ga teng. Bitta nuqtaning «yuzasi» nol, shuning uchun \\(P(X=2)=0\\).",
+            "en": "For a continuous variable, probability is the area under the density: \\(P(1<X<3)=\\int_1^3 xe^{-x}\\,dx=2e^{-1}-4e^{-3}\\approx 0.537\\). The total area under the curve is 1. A single point has zero “area”, so \\(P(X=2)=0\\)."
+          },
+          "svg": {
+            "uz": "<svg viewBox=\"0 0 600 270\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Zichlik ostidagi yuza = ehtimollik\"><defs><marker id=\"sm-prob-continuous-d1-ar-dim\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerUnits=\"userSpaceOnUse\" markerWidth=\"11\" markerHeight=\"11\" orient=\"auto-start-reverse\"><path d=\"M0,0 L10,5 L0,10 z\" style=\"fill:var(--text-dim)\"/></marker></defs><polygon points=\"122,225 122.0,48.4 123.5,48.5 125.1,48.6 126.6,48.9 128.2,49.2 129.8,49.7 131.3,50.2 132.9,50.8 134.4,51.5 135.9,52.3 137.5,53.1 139.1,54.0 140.6,54.9 142.1,55.9 143.7,57.0 145.2,58.1 146.8,59.3 148.4,60.5 149.9,61.7 151.4,63.0 153.0,64.3 154.6,65.7 156.1,67.1 157.6,68.5 159.2,69.9 160.8,71.4 162.3,72.9 163.9,74.4 165.4,75.9 166.9,77.5 168.5,79.0 170.1,80.6 171.6,82.2 173.1,83.8 174.7,85.4 176.2,87.0 177.8,88.6 179.4,90.2 180.9,91.8 182.4,93.5 184.0,95.1 185.6,96.7 187.1,98.3 188.7,99.9 190.2,101.6 191.8,103.2 193.3,104.8 194.8,106.4 196.4,108.0 198.0,109.6 199.5,111.2 201.0,112.7 202.6,114.3 204.2,115.9 205.7,117.4 207.2,119.0 208.8,120.5 210.3,122.0 211.9,123.5 213.5,125.0 215.0,126.5 216.5,128.0 218.1,129.4 219.7,130.9 221.2,132.3 222.8,133.7 224.3,135.1 225.8,136.5 227.4,137.9 229.0,139.3 230.5,140.6 232.0,142.0 233.6,143.3 235.2,144.6 236.7,145.9 238.2,147.1 239.8,148.4 241.3,149.7 242.9,150.9 244.5,152.1 246.0,153.3 246,225\" style=\"stroke:var(--accent);fill:var(--accent-soft);fill-opacity:0.8\" stroke-width=\"0.8\"/><line x1=\"60\" y1=\"225\" x2=\"574.6\" y2=\"225\" style=\"stroke:var(--text-dim)\" stroke-width=\"1.2\" marker-end=\"url(#sm-prob-continuous-d1-ar-dim)\"/><line x1=\"60\" y1=\"225\" x2=\"60\" y2=\"23.4\" style=\"stroke:var(--text-dim)\" stroke-width=\"1.2\" marker-end=\"url(#sm-prob-continuous-d1-ar-dim)\"/><line x1=\"55.0\" y1=\"177.0\" x2=\"60\" y2=\"177.0\" style=\"stroke:var(--text-dim)\" stroke-width=\"1\"/><text x=\"52\" y=\"181.0\" font-size=\"11\" text-anchor=\"end\" style=\"fill:var(--text-dim)\">0.1</text><line x1=\"55.0\" y1=\"129.0\" x2=\"60\" y2=\"129.0\" style=\"stroke:var(--text-dim)\" stroke-width=\"1\"/><text x=\"52\" y=\"133.0\" font-size=\"11\" text-anchor=\"end\" style=\"fill:var(--text-dim)\">0.2</text><line x1=\"55.0\" y1=\"81.0\" x2=\"60\" y2=\"81.0\" style=\"stroke:var(--text-dim)\" stroke-width=\"1\"/><text x=\"52\" y=\"85.0\" font-size=\"11\" text-anchor=\"end\" style=\"fill:var(--text-dim)\">0.3</text><polyline points=\"60.0,225.0 63.1,202.2 66.2,181.6 69.3,163.0 72.4,146.4 75.5,131.5 78.6,118.3 81.7,106.6 84.8,96.3 87.9,87.3 91.0,79.4 94.1,72.7 97.2,66.9 100.3,62.1 103.4,58.1 106.5,54.9 109.6,52.5 112.7,50.6 115.8,49.4 118.9,48.6 122.0,48.4 125.1,48.6 128.2,49.2 131.3,50.2 134.4,51.5 137.5,53.1 140.6,54.9 143.7,57.0 146.8,59.3 149.9,61.7 153.0,64.3 156.1,67.1 159.2,69.9 162.3,72.9 165.4,75.9 168.5,79.0 171.6,82.2 174.7,85.4 177.8,88.6 180.9,91.8 184.0,95.1 187.1,98.3 190.2,101.6 193.3,104.8 196.4,108.0 199.5,111.2 202.6,114.3 205.7,117.4 208.8,120.5 211.9,123.5 215.0,126.5 218.1,129.4 221.2,132.3 224.3,135.1 227.4,137.9 230.5,140.6 233.6,143.3 236.7,145.9 239.8,148.4 242.9,150.9 246.0,153.3 249.1,155.7 252.2,158.0 255.3,160.2 258.4,162.4 261.5,164.5 264.6,166.6 267.7,168.6 270.8,170.5 273.9,172.4 277.0,174.3 280.1,176.1 283.2,177.8 286.3,179.5 289.4,181.1 292.5,182.7 295.6,184.2 298.7,185.7 301.8,187.1 304.9,188.5 308.0,189.8 311.1,191.1 314.2,192.4 317.3,193.6 320.4,194.8 323.5,195.9 326.6,197.0 329.7,198.1 332.8,199.1 335.9,200.1 339.0,201.0 342.1,201.9 345.2,202.8 348.3,203.7 351.4,204.5 354.5,205.3 357.6,206.0 360.7,206.8 363.8,207.5 366.9,208.2 370.0,208.8 373.1,209.5 376.2,210.1 379.3,210.7 382.4,211.2 385.5,211.8 388.6,212.3 391.7,212.8 394.8,213.3 397.9,213.8 401.0,214.2 404.1,214.6 407.2,215.1 410.3,215.5 413.4,215.8 416.5,216.2 419.6,216.6 422.7,216.9 425.8,217.2 428.9,217.6 432.0,217.9 435.1,218.2 438.2,218.4 441.3,218.7 444.4,219.0 447.5,219.2 450.6,219.4 453.7,219.7 456.8,219.9 459.9,220.1 463.0,220.3 466.1,220.5 469.2,220.7 472.3,220.9 475.4,221.0 478.5,221.2 481.6,221.4 484.7,221.5 487.8,221.7 490.9,221.8 494.0,221.9 497.1,222.1 500.2,222.2 503.3,222.3 506.4,222.4 509.5,222.5 512.6,222.6 515.7,222.7 518.8,222.8 521.9,222.9 525.0,223.0 528.1,223.1 531.2,223.2 534.3,223.3 537.4,223.3 540.5,223.4 543.6,223.5 546.7,223.5 549.8,223.6 552.9,223.7 556.0,223.7\" style=\"stroke:var(--accent);fill:none\" stroke-width=\"2.2\"/><text x=\"122\" y=\"241\" font-size=\"12\" text-anchor=\"middle\" style=\"fill:var(--text-dim)\">1</text><text x=\"184\" y=\"241\" font-size=\"12\" text-anchor=\"middle\" style=\"fill:var(--text-dim)\">2</text><text x=\"246\" y=\"241\" font-size=\"12\" text-anchor=\"middle\" style=\"fill:var(--text-dim)\">3</text><text x=\"308\" y=\"241\" font-size=\"12\" text-anchor=\"middle\" style=\"fill:var(--text-dim)\">4</text><text x=\"370\" y=\"241\" font-size=\"12\" text-anchor=\"middle\" style=\"fill:var(--text-dim)\">5</text><text x=\"432\" y=\"241\" font-size=\"12\" text-anchor=\"middle\" style=\"fill:var(--text-dim)\">6</text><text x=\"494\" y=\"241\" font-size=\"12\" text-anchor=\"middle\" style=\"fill:var(--text-dim)\">7</text><text x=\"556\" y=\"241\" font-size=\"12\" text-anchor=\"middle\" style=\"fill:var(--text-dim)\">8</text><line x1=\"122\" y1=\"225\" x2=\"122\" y2=\"48.4\" style=\"stroke:var(--accent)\" stroke-width=\"1.2\" stroke-dasharray=\"4 3\"/><line x1=\"246\" y1=\"225\" x2=\"246\" y2=\"153.3\" style=\"stroke:var(--accent)\" stroke-width=\"1.2\" stroke-dasharray=\"4 3\"/><text x=\"184\" y=\"167.4\" font-size=\"13\" text-anchor=\"middle\" font-weight=\"bold\" style=\"fill:var(--text)\">P(1 &lt; X &lt; 3)</text><text x=\"184\" y=\"185.4\" font-size=\"13\" text-anchor=\"middle\" font-weight=\"bold\" style=\"fill:var(--text)\">≈ 0.537</text><text x=\"326.6\" y=\"109.8\" font-size=\"13\" text-anchor=\"start\" font-weight=\"bold\" style=\"fill:var(--accent)\">f(x) = x e⁻ˣ,  x ≥ 0</text><text x=\"326.6\" y=\"131.8\" font-size=\"12\" text-anchor=\"start\" style=\"fill:var(--text-dim)\">butun yuza = 1</text><text x=\"574.6\" y=\"217\" font-size=\"12\" text-anchor=\"middle\" style=\"fill:var(--text-dim)\">x</text></svg>",
+            "en": "<svg viewBox=\"0 0 600 270\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Area under the density = probability\"><defs><marker id=\"sm-prob-continuous-d1-ar-dim\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerUnits=\"userSpaceOnUse\" markerWidth=\"11\" markerHeight=\"11\" orient=\"auto-start-reverse\"><path d=\"M0,0 L10,5 L0,10 z\" style=\"fill:var(--text-dim)\"/></marker></defs><polygon points=\"122,225 122.0,48.4 123.5,48.5 125.1,48.6 126.6,48.9 128.2,49.2 129.8,49.7 131.3,50.2 132.9,50.8 134.4,51.5 135.9,52.3 137.5,53.1 139.1,54.0 140.6,54.9 142.1,55.9 143.7,57.0 145.2,58.1 146.8,59.3 148.4,60.5 149.9,61.7 151.4,63.0 153.0,64.3 154.6,65.7 156.1,67.1 157.6,68.5 159.2,69.9 160.8,71.4 162.3,72.9 163.9,74.4 165.4,75.9 166.9,77.5 168.5,79.0 170.1,80.6 171.6,82.2 173.1,83.8 174.7,85.4 176.2,87.0 177.8,88.6 179.4,90.2 180.9,91.8 182.4,93.5 184.0,95.1 185.6,96.7 187.1,98.3 188.7,99.9 190.2,101.6 191.8,103.2 193.3,104.8 194.8,106.4 196.4,108.0 198.0,109.6 199.5,111.2 201.0,112.7 202.6,114.3 204.2,115.9 205.7,117.4 207.2,119.0 208.8,120.5 210.3,122.0 211.9,123.5 213.5,125.0 215.0,126.5 216.5,128.0 218.1,129.4 219.7,130.9 221.2,132.3 222.8,133.7 224.3,135.1 225.8,136.5 227.4,137.9 229.0,139.3 230.5,140.6 232.0,142.0 233.6,143.3 235.2,144.6 236.7,145.9 238.2,147.1 239.8,148.4 241.3,149.7 242.9,150.9 244.5,152.1 246.0,153.3 246,225\" style=\"stroke:var(--accent);fill:var(--accent-soft);fill-opacity:0.8\" stroke-width=\"0.8\"/><line x1=\"60\" y1=\"225\" x2=\"574.6\" y2=\"225\" style=\"stroke:var(--text-dim)\" stroke-width=\"1.2\" marker-end=\"url(#sm-prob-continuous-d1-ar-dim)\"/><line x1=\"60\" y1=\"225\" x2=\"60\" y2=\"23.4\" style=\"stroke:var(--text-dim)\" stroke-width=\"1.2\" marker-end=\"url(#sm-prob-continuous-d1-ar-dim)\"/><line x1=\"55.0\" y1=\"177.0\" x2=\"60\" y2=\"177.0\" style=\"stroke:var(--text-dim)\" stroke-width=\"1\"/><text x=\"52\" y=\"181.0\" font-size=\"11\" text-anchor=\"end\" style=\"fill:var(--text-dim)\">0.1</text><line x1=\"55.0\" y1=\"129.0\" x2=\"60\" y2=\"129.0\" style=\"stroke:var(--text-dim)\" stroke-width=\"1\"/><text x=\"52\" y=\"133.0\" font-size=\"11\" text-anchor=\"end\" style=\"fill:var(--text-dim)\">0.2</text><line x1=\"55.0\" y1=\"81.0\" x2=\"60\" y2=\"81.0\" style=\"stroke:var(--text-dim)\" stroke-width=\"1\"/><text x=\"52\" y=\"85.0\" font-size=\"11\" text-anchor=\"end\" style=\"fill:var(--text-dim)\">0.3</text><polyline points=\"60.0,225.0 63.1,202.2 66.2,181.6 69.3,163.0 72.4,146.4 75.5,131.5 78.6,118.3 81.7,106.6 84.8,96.3 87.9,87.3 91.0,79.4 94.1,72.7 97.2,66.9 100.3,62.1 103.4,58.1 106.5,54.9 109.6,52.5 112.7,50.6 115.8,49.4 118.9,48.6 122.0,48.4 125.1,48.6 128.2,49.2 131.3,50.2 134.4,51.5 137.5,53.1 140.6,54.9 143.7,57.0 146.8,59.3 149.9,61.7 153.0,64.3 156.1,67.1 159.2,69.9 162.3,72.9 165.4,75.9 168.5,79.0 171.6,82.2 174.7,85.4 177.8,88.6 180.9,91.8 184.0,95.1 187.1,98.3 190.2,101.6 193.3,104.8 196.4,108.0 199.5,111.2 202.6,114.3 205.7,117.4 208.8,120.5 211.9,123.5 215.0,126.5 218.1,129.4 221.2,132.3 224.3,135.1 227.4,137.9 230.5,140.6 233.6,143.3 236.7,145.9 239.8,148.4 242.9,150.9 246.0,153.3 249.1,155.7 252.2,158.0 255.3,160.2 258.4,162.4 261.5,164.5 264.6,166.6 267.7,168.6 270.8,170.5 273.9,172.4 277.0,174.3 280.1,176.1 283.2,177.8 286.3,179.5 289.4,181.1 292.5,182.7 295.6,184.2 298.7,185.7 301.8,187.1 304.9,188.5 308.0,189.8 311.1,191.1 314.2,192.4 317.3,193.6 320.4,194.8 323.5,195.9 326.6,197.0 329.7,198.1 332.8,199.1 335.9,200.1 339.0,201.0 342.1,201.9 345.2,202.8 348.3,203.7 351.4,204.5 354.5,205.3 357.6,206.0 360.7,206.8 363.8,207.5 366.9,208.2 370.0,208.8 373.1,209.5 376.2,210.1 379.3,210.7 382.4,211.2 385.5,211.8 388.6,212.3 391.7,212.8 394.8,213.3 397.9,213.8 401.0,214.2 404.1,214.6 407.2,215.1 410.3,215.5 413.4,215.8 416.5,216.2 419.6,216.6 422.7,216.9 425.8,217.2 428.9,217.6 432.0,217.9 435.1,218.2 438.2,218.4 441.3,218.7 444.4,219.0 447.5,219.2 450.6,219.4 453.7,219.7 456.8,219.9 459.9,220.1 463.0,220.3 466.1,220.5 469.2,220.7 472.3,220.9 475.4,221.0 478.5,221.2 481.6,221.4 484.7,221.5 487.8,221.7 490.9,221.8 494.0,221.9 497.1,222.1 500.2,222.2 503.3,222.3 506.4,222.4 509.5,222.5 512.6,222.6 515.7,222.7 518.8,222.8 521.9,222.9 525.0,223.0 528.1,223.1 531.2,223.2 534.3,223.3 537.4,223.3 540.5,223.4 543.6,223.5 546.7,223.5 549.8,223.6 552.9,223.7 556.0,223.7\" style=\"stroke:var(--accent);fill:none\" stroke-width=\"2.2\"/><text x=\"122\" y=\"241\" font-size=\"12\" text-anchor=\"middle\" style=\"fill:var(--text-dim)\">1</text><text x=\"184\" y=\"241\" font-size=\"12\" text-anchor=\"middle\" style=\"fill:var(--text-dim)\">2</text><text x=\"246\" y=\"241\" font-size=\"12\" text-anchor=\"middle\" style=\"fill:var(--text-dim)\">3</text><text x=\"308\" y=\"241\" font-size=\"12\" text-anchor=\"middle\" style=\"fill:var(--text-dim)\">4</text><text x=\"370\" y=\"241\" font-size=\"12\" text-anchor=\"middle\" style=\"fill:var(--text-dim)\">5</text><text x=\"432\" y=\"241\" font-size=\"12\" text-anchor=\"middle\" style=\"fill:var(--text-dim)\">6</text><text x=\"494\" y=\"241\" font-size=\"12\" text-anchor=\"middle\" style=\"fill:var(--text-dim)\">7</text><text x=\"556\" y=\"241\" font-size=\"12\" text-anchor=\"middle\" style=\"fill:var(--text-dim)\">8</text><line x1=\"122\" y1=\"225\" x2=\"122\" y2=\"48.4\" style=\"stroke:var(--accent)\" stroke-width=\"1.2\" stroke-dasharray=\"4 3\"/><line x1=\"246\" y1=\"225\" x2=\"246\" y2=\"153.3\" style=\"stroke:var(--accent)\" stroke-width=\"1.2\" stroke-dasharray=\"4 3\"/><text x=\"184\" y=\"167.4\" font-size=\"13\" text-anchor=\"middle\" font-weight=\"bold\" style=\"fill:var(--text)\">P(1 &lt; X &lt; 3)</text><text x=\"184\" y=\"185.4\" font-size=\"13\" text-anchor=\"middle\" font-weight=\"bold\" style=\"fill:var(--text)\">≈ 0.537</text><text x=\"326.6\" y=\"109.8\" font-size=\"13\" text-anchor=\"start\" font-weight=\"bold\" style=\"fill:var(--accent)\">f(x) = x e⁻ˣ,  x ≥ 0</text><text x=\"326.6\" y=\"131.8\" font-size=\"12\" text-anchor=\"start\" style=\"fill:var(--text-dim)\">total area = 1</text><text x=\"574.6\" y=\"217\" font-size=\"12\" text-anchor=\"middle\" style=\"fill:var(--text-dim)\">x</text></svg>"
+          }
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "Natijalar: (1) \\(P(X=a)=\\int_a^a f=0\\), demak \\(P(a<X<b)=P(a\\le X\\le b)\\) — uzluksiz holatda chegaralar ahamiyatsiz. (2) \\(f(x)\\) — ehtimollik **emas**, balki «birlik uzunlikka ehtimollik»: \\(P(x\\le X\\le x+h)\\approx f(x)\\,h\\). Shuning uchun \\(f(x)>1\\) bo'lishi mumkin (masalan, \\([0,\\frac12]\\) da tekis taqsimot zichligi 2).",
+            "en": "Consequences: (1) \\(P(X=a)=\\int_a^a f=0\\), so \\(P(a<X<b)=P(a\\le X\\le b)\\) — in the continuous case endpoints do not matter. (2) \\(f(x)\\) is **not** a probability but “probability per unit length”: \\(P(x\\le X\\le x+h)\\approx f(x)\\,h\\). Hence \\(f(x)>1\\) is possible (e.g. the uniform density on \\([0,\\frac12]\\) equals 2)."
+          }
+        },
+        {
+          "type": "h3",
+          "text": {
+            "uz": "CDF va zichlik orasidagi bog'lanish",
+            "en": "The CDF and its link to the density"
+          }
+        },
+        {
+          "type": "math",
+          "tex": "F(x)=P(X\\le x)=\\int_{-\\infty}^{x}f(t)\\,dt,\\qquad F'(x)=f(x),\\qquad P(a<X\\le b)=F(b)-F(a)",
+          "caption": {
+            "uz": "F'=f — analizning asosiy teoremasi (sm-02).",
+            "en": "\\(F'=f\\) is the fundamental theorem of calculus (sm-02)."
+          }
+        },
+        {
+          "type": "diagram",
+          "caption": {
+            "uz": "Chapda zichlik \\(f(x)=e^{-x}\\), \\([0,1]\\) ostidagi yuza \\(1-e^{-1}\\approx 0.632\\). O'ngda CDF \\(F(x)=1-e^{-x}\\): uning \\(x=1\\) dagi qiymati aynan shu yuza, \\(x=1\\) dagi urinma qiyaligi esa \\(f(1)=e^{-1}\\). \\(F\\) — yuza, \\(f\\) — \\(F\\) ning o'sish tezligi.",
+            "en": "Left: the density \\(f(x)=e^{-x}\\); the area over \\([0,1]\\) is \\(1-e^{-1}\\approx 0.632\\). Right: the CDF \\(F(x)=1-e^{-x}\\): its value at \\(x=1\\) is exactly that area, and the slope of the tangent at \\(x=1\\) is \\(f(1)=e^{-1}\\). \\(F\\) is an area, \\(f\\) is the rate at which \\(F\\) grows."
+          },
+          "svg": {
+            "uz": "<svg viewBox=\"0 0 640 270\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Eksponensial zichlik va uning CDF i: F'(x) = f(x)\"><defs><marker id=\"sm-prob-continuous-d2-ar-dim\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerUnits=\"userSpaceOnUse\" markerWidth=\"11\" markerHeight=\"11\" orient=\"auto-start-reverse\"><path d=\"M0,0 L10,5 L0,10 z\" style=\"fill:var(--text-dim)\"/></marker></defs><polygon points=\"50,220 50.0,40.0 50.7,42.2 51.4,44.4 52.1,46.6 52.8,48.8 53.4,50.9 54.1,53.0 54.8,55.1 55.5,57.1 56.2,59.2 56.9,61.2 57.6,63.1 58.2,65.1 58.9,67.0 59.6,68.9 60.3,70.8 61.0,72.6 61.7,74.5 62.4,76.3 63.1,78.1 63.8,79.8 64.4,81.6 65.1,83.3 65.8,85.0 66.5,86.7 67.2,88.3 67.9,89.9 68.6,91.6 69.2,93.2 69.9,94.7 70.6,96.3 71.3,97.8 72.0,99.3 72.7,100.8 73.4,102.3 74.1,103.8 74.8,105.2 75.4,106.7 76.1,108.1 76.8,109.5 77.5,110.8 78.2,112.2 78.9,113.5 79.6,114.8 80.2,116.1 80.9,117.4 81.6,118.7 82.3,120.0 83.0,121.2 83.7,122.4 84.4,123.7 85.1,124.8 85.8,126.0 86.4,127.2 87.1,128.4 87.8,129.5 88.5,130.6 89.2,131.7 89.9,132.8 90.6,133.9 91.2,135.0 91.9,136.0 92.6,137.1 93.3,138.1 94.0,139.1 94.7,140.1 95.4,141.1 96.1,142.1 96.8,143.1 97.4,144.0 98.1,145.0 98.8,145.9 99.5,146.8 100.2,147.7 100.9,148.6 101.6,149.5 102.2,150.4 102.9,151.3 103.6,152.1 104.3,152.9 105.0,153.8 105,220\" style=\"stroke:var(--accent);fill:var(--accent-soft);fill-opacity:0.8\" stroke-width=\"0.8\"/><line x1=\"50\" y1=\"220\" x2=\"314.0\" y2=\"220\" style=\"stroke:var(--text-dim)\" stroke-width=\"1.2\" marker-end=\"url(#sm-prob-continuous-d2-ar-dim)\"/><line x1=\"50\" y1=\"220\" x2=\"50\" y2=\"18.4\" style=\"stroke:var(--text-dim)\" stroke-width=\"1.2\" marker-end=\"url(#sm-prob-continuous-d2-ar-dim)\"/><line x1=\"45.6\" y1=\"130.0\" x2=\"50\" y2=\"130.0\" style=\"stroke:var(--text-dim)\" stroke-width=\"1\"/><text x=\"42\" y=\"134.0\" font-size=\"11\" text-anchor=\"end\" style=\"fill:var(--text-dim)\">0.5</text><line x1=\"45.6\" y1=\"40\" x2=\"50\" y2=\"40\" style=\"stroke:var(--text-dim)\" stroke-width=\"1\"/><text x=\"42\" y=\"44\" font-size=\"11\" text-anchor=\"end\" style=\"fill:var(--text-dim)\">1</text><polyline points=\"50.0,40.0 51.6,45.1 53.2,50.1 54.7,54.9 56.3,59.6 57.9,64.1 59.5,68.5 61.1,72.8 62.6,77.0 64.2,81.0 65.8,85.0 67.4,88.8 69.0,92.5 70.6,96.1 72.1,99.6 73.7,103.1 75.3,106.4 76.9,109.6 78.5,112.7 80.0,115.8 81.6,118.7 83.2,121.6 84.8,124.4 86.4,127.1 87.9,129.7 89.5,132.3 91.1,134.8 92.7,137.2 94.3,139.5 95.9,141.8 97.4,144.0 99.0,146.2 100.6,148.3 102.2,150.3 103.8,152.3 105.3,154.2 106.9,156.1 108.5,157.9 110.1,159.6 111.7,161.3 113.2,163.0 114.8,164.6 116.4,166.2 118.0,167.7 119.6,169.2 121.2,170.6 122.7,172.0 124.3,173.4 125.9,174.7 127.5,176.0 129.1,177.2 130.6,178.5 132.2,179.6 133.8,180.8 135.4,181.9 137.0,183.0 138.6,184.0 140.1,185.0 141.7,186.0 143.3,187.0 144.9,187.9 146.5,188.8 148.0,189.7 149.6,190.6 151.2,191.4 152.8,192.2 154.4,193.0 155.9,193.8 157.5,194.5 159.1,195.2 160.7,195.9 162.3,196.6 163.8,197.3 165.4,197.9 167.0,198.6 168.6,199.2 170.2,199.8 171.8,200.3 173.3,200.9 174.9,201.4 176.5,202.0 178.1,202.5 179.7,203.0 181.2,203.4 182.8,203.9 184.4,204.4 186.0,204.8 187.6,205.2 189.1,205.7 190.7,206.1 192.3,206.5 193.9,206.8 195.5,207.2 197.1,207.6 198.6,207.9 200.2,208.3 201.8,208.6 203.4,208.9 205.0,209.2 206.5,209.5 208.1,209.8 209.7,210.1 211.3,210.4 212.9,210.7 214.4,210.9 216.0,211.2 217.6,211.5 219.2,211.7 220.8,211.9 222.4,212.2 223.9,212.4 225.5,212.6 227.1,212.8 228.7,213.0 230.3,213.2 231.8,213.4 233.4,213.6 235.0,213.8 236.6,213.9 238.2,214.1 239.8,214.3 241.3,214.4 242.9,214.6 244.5,214.8 246.1,214.9 247.7,215.1 249.2,215.2 250.8,215.3 252.4,215.5 254.0,215.6 255.6,215.7 257.1,215.8 258.7,216.0 260.3,216.1 261.9,216.2 263.5,216.3 265.0,216.4 266.6,216.5 268.2,216.6 269.8,216.7 271.4,216.8 273.0,216.9 274.5,217.0 276.1,217.1 277.7,217.1 279.3,217.2 280.9,217.3 282.4,217.4 284.0,217.4 285.6,217.5 287.2,217.6 288.8,217.7 290.3,217.7 291.9,217.8 293.5,217.9 295.1,217.9 296.7,218.0 298.3,218.0 299.8,218.1 301.4,218.1 303.0,218.2\" style=\"stroke:var(--accent);fill:none\" stroke-width=\"2.2\"/><text x=\"105\" y=\"236\" font-size=\"12\" text-anchor=\"middle\" style=\"fill:var(--text-dim)\">1</text><text x=\"160\" y=\"236\" font-size=\"12\" text-anchor=\"middle\" style=\"fill:var(--text-dim)\">2</text><text x=\"215\" y=\"236\" font-size=\"12\" text-anchor=\"middle\" style=\"fill:var(--text-dim)\">3</text><text x=\"270\" y=\"236\" font-size=\"12\" text-anchor=\"middle\" style=\"fill:var(--text-dim)\">4</text><text x=\"77.5\" y=\"175.0\" font-size=\"13\" text-anchor=\"middle\" font-weight=\"bold\" style=\"fill:var(--text)\">0.632</text><text x=\"160\" y=\"85.0\" font-size=\"13\" text-anchor=\"start\" font-weight=\"bold\" style=\"fill:var(--accent)\">f(x) = e⁻ˣ</text><text x=\"175\" y=\"22\" font-size=\"13\" text-anchor=\"middle\" font-weight=\"bold\" style=\"fill:var(--text)\">zichlik f</text><line x1=\"370\" y1=\"220\" x2=\"634.0\" y2=\"220\" style=\"stroke:var(--text-dim)\" stroke-width=\"1.2\" marker-end=\"url(#sm-prob-continuous-d2-ar-dim)\"/><line x1=\"370\" y1=\"220\" x2=\"370\" y2=\"18.4\" style=\"stroke:var(--text-dim)\" stroke-width=\"1.2\" marker-end=\"url(#sm-prob-continuous-d2-ar-dim)\"/><line x1=\"365.6\" y1=\"130.0\" x2=\"370\" y2=\"130.0\" style=\"stroke:var(--text-dim)\" stroke-width=\"1\"/><text x=\"362\" y=\"134.0\" font-size=\"11\" text-anchor=\"end\" style=\"fill:var(--text-dim)\">0.5</text><line x1=\"365.6\" y1=\"40\" x2=\"370\" y2=\"40\" style=\"stroke:var(--text-dim)\" stroke-width=\"1\"/><text x=\"362\" y=\"44\" font-size=\"11\" text-anchor=\"end\" style=\"fill:var(--text-dim)\">1</text><line x1=\"370\" y1=\"40\" x2=\"623.0\" y2=\"40\" style=\"stroke:var(--border)\" stroke-width=\"1\" stroke-dasharray=\"4 3\"/><polyline points=\"370.0,220.0 371.6,214.9 373.2,209.9 374.7,205.1 376.3,200.4 377.9,195.9 379.5,191.5 381.1,187.2 382.6,183.0 384.2,179.0 385.8,175.0 387.4,171.2 389.0,167.5 390.6,163.9 392.1,160.4 393.7,156.9 395.3,153.6 396.9,150.4 398.5,147.3 400.0,144.2 401.6,141.3 403.2,138.4 404.8,135.6 406.4,132.9 407.9,130.3 409.5,127.7 411.1,125.2 412.7,122.8 414.3,120.5 415.9,118.2 417.4,116.0 419.0,113.8 420.6,111.7 422.2,109.7 423.8,107.7 425.3,105.8 426.9,103.9 428.5,102.1 430.1,100.4 431.7,98.7 433.2,97.0 434.8,95.4 436.4,93.8 438.0,92.3 439.6,90.8 441.2,89.4 442.7,88.0 444.3,86.6 445.9,85.3 447.5,84.0 449.1,82.8 450.6,81.5 452.2,80.4 453.8,79.2 455.4,78.1 457.0,77.0 458.6,76.0 460.1,75.0 461.7,74.0 463.3,73.0 464.9,72.1 466.5,71.2 468.0,70.3 469.6,69.4 471.2,68.6 472.8,67.8 474.4,67.0 475.9,66.2 477.5,65.5 479.1,64.8 480.7,64.1 482.3,63.4 483.9,62.7 485.4,62.1 487.0,61.4 488.6,60.8 490.2,60.2 491.8,59.7 493.3,59.1 494.9,58.6 496.5,58.0 498.1,57.5 499.7,57.0 501.2,56.6 502.8,56.1 504.4,55.6 506.0,55.2 507.6,54.8 509.1,54.3 510.7,53.9 512.3,53.5 513.9,53.2 515.5,52.8 517.1,52.4 518.6,52.1 520.2,51.7 521.8,51.4 523.4,51.1 525.0,50.8 526.5,50.5 528.1,50.2 529.7,49.9 531.3,49.6 532.9,49.3 534.5,49.1 536.0,48.8 537.6,48.5 539.2,48.3 540.8,48.1 542.4,47.8 543.9,47.6 545.5,47.4 547.1,47.2 548.7,47.0 550.3,46.8 551.8,46.6 553.4,46.4 555.0,46.2 556.6,46.1 558.2,45.9 559.8,45.7 561.3,45.6 562.9,45.4 564.5,45.2 566.1,45.1 567.7,44.9 569.2,44.8 570.8,44.7 572.4,44.5 574.0,44.4 575.6,44.3 577.1,44.2 578.7,44.0 580.3,43.9 581.9,43.8 583.5,43.7 585.0,43.6 586.6,43.5 588.2,43.4 589.8,43.3 591.4,43.2 593.0,43.1 594.5,43.0 596.1,42.9 597.7,42.9 599.3,42.8 600.9,42.7 602.4,42.6 604.0,42.6 605.6,42.5 607.2,42.4 608.8,42.3 610.3,42.3 611.9,42.2 613.5,42.1 615.1,42.1 616.7,42.0 618.3,42.0 619.8,41.9 621.4,41.9 623.0,41.8\" style=\"stroke:var(--success);fill:none\" stroke-width=\"2.2\"/><line x1=\"425\" y1=\"220\" x2=\"425\" y2=\"106.2\" style=\"stroke:var(--danger)\" stroke-width=\"1.3\" stroke-dasharray=\"4 3\"/><line x1=\"370\" y1=\"106.2\" x2=\"425\" y2=\"106.2\" style=\"stroke:var(--danger)\" stroke-width=\"1.3\" stroke-dasharray=\"4 3\"/><circle cx=\"425\" cy=\"106.2\" r=\"4.5\" style=\"fill:var(--danger)\"/><text x=\"362\" y=\"110.2\" font-size=\"11\" text-anchor=\"end\" style=\"fill:var(--danger)\">0.632</text><line x1=\"386.5\" y1=\"152.6\" x2=\"480.0\" y2=\"40.0\" style=\"stroke:var(--accent)\" stroke-width=\"1.4\" stroke-dasharray=\"6 3\"/><text x=\"451.0\" y=\"183.6\" font-size=\"12\" text-anchor=\"start\" style=\"fill:var(--accent)\">qiyalik = f(1) = 0.368</text><text x=\"425\" y=\"236\" font-size=\"12\" text-anchor=\"middle\" style=\"fill:var(--text-dim)\">1</text><text x=\"480\" y=\"236\" font-size=\"12\" text-anchor=\"middle\" style=\"fill:var(--text-dim)\">2</text><text x=\"535\" y=\"236\" font-size=\"12\" text-anchor=\"middle\" style=\"fill:var(--text-dim)\">3</text><text x=\"590\" y=\"236\" font-size=\"12\" text-anchor=\"middle\" style=\"fill:var(--text-dim)\">4</text><text x=\"502.0\" y=\"121.0\" font-size=\"13\" text-anchor=\"start\" font-weight=\"bold\" style=\"fill:var(--success)\">F(x) = 1 − e⁻ˣ</text><text x=\"495\" y=\"22\" font-size=\"13\" text-anchor=\"middle\" font-weight=\"bold\" style=\"fill:var(--text)\">taqsimot funksiyasi F</text></svg>",
+            "en": "<svg viewBox=\"0 0 640 270\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Exponential density and its CDF: F'(x) = f(x)\"><defs><marker id=\"sm-prob-continuous-d2-ar-dim\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerUnits=\"userSpaceOnUse\" markerWidth=\"11\" markerHeight=\"11\" orient=\"auto-start-reverse\"><path d=\"M0,0 L10,5 L0,10 z\" style=\"fill:var(--text-dim)\"/></marker></defs><polygon points=\"50,220 50.0,40.0 50.7,42.2 51.4,44.4 52.1,46.6 52.8,48.8 53.4,50.9 54.1,53.0 54.8,55.1 55.5,57.1 56.2,59.2 56.9,61.2 57.6,63.1 58.2,65.1 58.9,67.0 59.6,68.9 60.3,70.8 61.0,72.6 61.7,74.5 62.4,76.3 63.1,78.1 63.8,79.8 64.4,81.6 65.1,83.3 65.8,85.0 66.5,86.7 67.2,88.3 67.9,89.9 68.6,91.6 69.2,93.2 69.9,94.7 70.6,96.3 71.3,97.8 72.0,99.3 72.7,100.8 73.4,102.3 74.1,103.8 74.8,105.2 75.4,106.7 76.1,108.1 76.8,109.5 77.5,110.8 78.2,112.2 78.9,113.5 79.6,114.8 80.2,116.1 80.9,117.4 81.6,118.7 82.3,120.0 83.0,121.2 83.7,122.4 84.4,123.7 85.1,124.8 85.8,126.0 86.4,127.2 87.1,128.4 87.8,129.5 88.5,130.6 89.2,131.7 89.9,132.8 90.6,133.9 91.2,135.0 91.9,136.0 92.6,137.1 93.3,138.1 94.0,139.1 94.7,140.1 95.4,141.1 96.1,142.1 96.8,143.1 97.4,144.0 98.1,145.0 98.8,145.9 99.5,146.8 100.2,147.7 100.9,148.6 101.6,149.5 102.2,150.4 102.9,151.3 103.6,152.1 104.3,152.9 105.0,153.8 105,220\" style=\"stroke:var(--accent);fill:var(--accent-soft);fill-opacity:0.8\" stroke-width=\"0.8\"/><line x1=\"50\" y1=\"220\" x2=\"314.0\" y2=\"220\" style=\"stroke:var(--text-dim)\" stroke-width=\"1.2\" marker-end=\"url(#sm-prob-continuous-d2-ar-dim)\"/><line x1=\"50\" y1=\"220\" x2=\"50\" y2=\"18.4\" style=\"stroke:var(--text-dim)\" stroke-width=\"1.2\" marker-end=\"url(#sm-prob-continuous-d2-ar-dim)\"/><line x1=\"45.6\" y1=\"130.0\" x2=\"50\" y2=\"130.0\" style=\"stroke:var(--text-dim)\" stroke-width=\"1\"/><text x=\"42\" y=\"134.0\" font-size=\"11\" text-anchor=\"end\" style=\"fill:var(--text-dim)\">0.5</text><line x1=\"45.6\" y1=\"40\" x2=\"50\" y2=\"40\" style=\"stroke:var(--text-dim)\" stroke-width=\"1\"/><text x=\"42\" y=\"44\" font-size=\"11\" text-anchor=\"end\" style=\"fill:var(--text-dim)\">1</text><polyline points=\"50.0,40.0 51.6,45.1 53.2,50.1 54.7,54.9 56.3,59.6 57.9,64.1 59.5,68.5 61.1,72.8 62.6,77.0 64.2,81.0 65.8,85.0 67.4,88.8 69.0,92.5 70.6,96.1 72.1,99.6 73.7,103.1 75.3,106.4 76.9,109.6 78.5,112.7 80.0,115.8 81.6,118.7 83.2,121.6 84.8,124.4 86.4,127.1 87.9,129.7 89.5,132.3 91.1,134.8 92.7,137.2 94.3,139.5 95.9,141.8 97.4,144.0 99.0,146.2 100.6,148.3 102.2,150.3 103.8,152.3 105.3,154.2 106.9,156.1 108.5,157.9 110.1,159.6 111.7,161.3 113.2,163.0 114.8,164.6 116.4,166.2 118.0,167.7 119.6,169.2 121.2,170.6 122.7,172.0 124.3,173.4 125.9,174.7 127.5,176.0 129.1,177.2 130.6,178.5 132.2,179.6 133.8,180.8 135.4,181.9 137.0,183.0 138.6,184.0 140.1,185.0 141.7,186.0 143.3,187.0 144.9,187.9 146.5,188.8 148.0,189.7 149.6,190.6 151.2,191.4 152.8,192.2 154.4,193.0 155.9,193.8 157.5,194.5 159.1,195.2 160.7,195.9 162.3,196.6 163.8,197.3 165.4,197.9 167.0,198.6 168.6,199.2 170.2,199.8 171.8,200.3 173.3,200.9 174.9,201.4 176.5,202.0 178.1,202.5 179.7,203.0 181.2,203.4 182.8,203.9 184.4,204.4 186.0,204.8 187.6,205.2 189.1,205.7 190.7,206.1 192.3,206.5 193.9,206.8 195.5,207.2 197.1,207.6 198.6,207.9 200.2,208.3 201.8,208.6 203.4,208.9 205.0,209.2 206.5,209.5 208.1,209.8 209.7,210.1 211.3,210.4 212.9,210.7 214.4,210.9 216.0,211.2 217.6,211.5 219.2,211.7 220.8,211.9 222.4,212.2 223.9,212.4 225.5,212.6 227.1,212.8 228.7,213.0 230.3,213.2 231.8,213.4 233.4,213.6 235.0,213.8 236.6,213.9 238.2,214.1 239.8,214.3 241.3,214.4 242.9,214.6 244.5,214.8 246.1,214.9 247.7,215.1 249.2,215.2 250.8,215.3 252.4,215.5 254.0,215.6 255.6,215.7 257.1,215.8 258.7,216.0 260.3,216.1 261.9,216.2 263.5,216.3 265.0,216.4 266.6,216.5 268.2,216.6 269.8,216.7 271.4,216.8 273.0,216.9 274.5,217.0 276.1,217.1 277.7,217.1 279.3,217.2 280.9,217.3 282.4,217.4 284.0,217.4 285.6,217.5 287.2,217.6 288.8,217.7 290.3,217.7 291.9,217.8 293.5,217.9 295.1,217.9 296.7,218.0 298.3,218.0 299.8,218.1 301.4,218.1 303.0,218.2\" style=\"stroke:var(--accent);fill:none\" stroke-width=\"2.2\"/><text x=\"105\" y=\"236\" font-size=\"12\" text-anchor=\"middle\" style=\"fill:var(--text-dim)\">1</text><text x=\"160\" y=\"236\" font-size=\"12\" text-anchor=\"middle\" style=\"fill:var(--text-dim)\">2</text><text x=\"215\" y=\"236\" font-size=\"12\" text-anchor=\"middle\" style=\"fill:var(--text-dim)\">3</text><text x=\"270\" y=\"236\" font-size=\"12\" text-anchor=\"middle\" style=\"fill:var(--text-dim)\">4</text><text x=\"77.5\" y=\"175.0\" font-size=\"13\" text-anchor=\"middle\" font-weight=\"bold\" style=\"fill:var(--text)\">0.632</text><text x=\"160\" y=\"85.0\" font-size=\"13\" text-anchor=\"start\" font-weight=\"bold\" style=\"fill:var(--accent)\">f(x) = e⁻ˣ</text><text x=\"175\" y=\"22\" font-size=\"13\" text-anchor=\"middle\" font-weight=\"bold\" style=\"fill:var(--text)\">density f</text><line x1=\"370\" y1=\"220\" x2=\"634.0\" y2=\"220\" style=\"stroke:var(--text-dim)\" stroke-width=\"1.2\" marker-end=\"url(#sm-prob-continuous-d2-ar-dim)\"/><line x1=\"370\" y1=\"220\" x2=\"370\" y2=\"18.4\" style=\"stroke:var(--text-dim)\" stroke-width=\"1.2\" marker-end=\"url(#sm-prob-continuous-d2-ar-dim)\"/><line x1=\"365.6\" y1=\"130.0\" x2=\"370\" y2=\"130.0\" style=\"stroke:var(--text-dim)\" stroke-width=\"1\"/><text x=\"362\" y=\"134.0\" font-size=\"11\" text-anchor=\"end\" style=\"fill:var(--text-dim)\">0.5</text><line x1=\"365.6\" y1=\"40\" x2=\"370\" y2=\"40\" style=\"stroke:var(--text-dim)\" stroke-width=\"1\"/><text x=\"362\" y=\"44\" font-size=\"11\" text-anchor=\"end\" style=\"fill:var(--text-dim)\">1</text><line x1=\"370\" y1=\"40\" x2=\"623.0\" y2=\"40\" style=\"stroke:var(--border)\" stroke-width=\"1\" stroke-dasharray=\"4 3\"/><polyline points=\"370.0,220.0 371.6,214.9 373.2,209.9 374.7,205.1 376.3,200.4 377.9,195.9 379.5,191.5 381.1,187.2 382.6,183.0 384.2,179.0 385.8,175.0 387.4,171.2 389.0,167.5 390.6,163.9 392.1,160.4 393.7,156.9 395.3,153.6 396.9,150.4 398.5,147.3 400.0,144.2 401.6,141.3 403.2,138.4 404.8,135.6 406.4,132.9 407.9,130.3 409.5,127.7 411.1,125.2 412.7,122.8 414.3,120.5 415.9,118.2 417.4,116.0 419.0,113.8 420.6,111.7 422.2,109.7 423.8,107.7 425.3,105.8 426.9,103.9 428.5,102.1 430.1,100.4 431.7,98.7 433.2,97.0 434.8,95.4 436.4,93.8 438.0,92.3 439.6,90.8 441.2,89.4 442.7,88.0 444.3,86.6 445.9,85.3 447.5,84.0 449.1,82.8 450.6,81.5 452.2,80.4 453.8,79.2 455.4,78.1 457.0,77.0 458.6,76.0 460.1,75.0 461.7,74.0 463.3,73.0 464.9,72.1 466.5,71.2 468.0,70.3 469.6,69.4 471.2,68.6 472.8,67.8 474.4,67.0 475.9,66.2 477.5,65.5 479.1,64.8 480.7,64.1 482.3,63.4 483.9,62.7 485.4,62.1 487.0,61.4 488.6,60.8 490.2,60.2 491.8,59.7 493.3,59.1 494.9,58.6 496.5,58.0 498.1,57.5 499.7,57.0 501.2,56.6 502.8,56.1 504.4,55.6 506.0,55.2 507.6,54.8 509.1,54.3 510.7,53.9 512.3,53.5 513.9,53.2 515.5,52.8 517.1,52.4 518.6,52.1 520.2,51.7 521.8,51.4 523.4,51.1 525.0,50.8 526.5,50.5 528.1,50.2 529.7,49.9 531.3,49.6 532.9,49.3 534.5,49.1 536.0,48.8 537.6,48.5 539.2,48.3 540.8,48.1 542.4,47.8 543.9,47.6 545.5,47.4 547.1,47.2 548.7,47.0 550.3,46.8 551.8,46.6 553.4,46.4 555.0,46.2 556.6,46.1 558.2,45.9 559.8,45.7 561.3,45.6 562.9,45.4 564.5,45.2 566.1,45.1 567.7,44.9 569.2,44.8 570.8,44.7 572.4,44.5 574.0,44.4 575.6,44.3 577.1,44.2 578.7,44.0 580.3,43.9 581.9,43.8 583.5,43.7 585.0,43.6 586.6,43.5 588.2,43.4 589.8,43.3 591.4,43.2 593.0,43.1 594.5,43.0 596.1,42.9 597.7,42.9 599.3,42.8 600.9,42.7 602.4,42.6 604.0,42.6 605.6,42.5 607.2,42.4 608.8,42.3 610.3,42.3 611.9,42.2 613.5,42.1 615.1,42.1 616.7,42.0 618.3,42.0 619.8,41.9 621.4,41.9 623.0,41.8\" style=\"stroke:var(--success);fill:none\" stroke-width=\"2.2\"/><line x1=\"425\" y1=\"220\" x2=\"425\" y2=\"106.2\" style=\"stroke:var(--danger)\" stroke-width=\"1.3\" stroke-dasharray=\"4 3\"/><line x1=\"370\" y1=\"106.2\" x2=\"425\" y2=\"106.2\" style=\"stroke:var(--danger)\" stroke-width=\"1.3\" stroke-dasharray=\"4 3\"/><circle cx=\"425\" cy=\"106.2\" r=\"4.5\" style=\"fill:var(--danger)\"/><text x=\"362\" y=\"110.2\" font-size=\"11\" text-anchor=\"end\" style=\"fill:var(--danger)\">0.632</text><line x1=\"386.5\" y1=\"152.6\" x2=\"480.0\" y2=\"40.0\" style=\"stroke:var(--accent)\" stroke-width=\"1.4\" stroke-dasharray=\"6 3\"/><text x=\"451.0\" y=\"183.6\" font-size=\"12\" text-anchor=\"start\" style=\"fill:var(--accent)\">slope = f(1) = 0.368</text><text x=\"425\" y=\"236\" font-size=\"12\" text-anchor=\"middle\" style=\"fill:var(--text-dim)\">1</text><text x=\"480\" y=\"236\" font-size=\"12\" text-anchor=\"middle\" style=\"fill:var(--text-dim)\">2</text><text x=\"535\" y=\"236\" font-size=\"12\" text-anchor=\"middle\" style=\"fill:var(--text-dim)\">3</text><text x=\"590\" y=\"236\" font-size=\"12\" text-anchor=\"middle\" style=\"fill:var(--text-dim)\">4</text><text x=\"502.0\" y=\"121.0\" font-size=\"13\" text-anchor=\"start\" font-weight=\"bold\" style=\"fill:var(--success)\">F(x) = 1 − e⁻ˣ</text><text x=\"495\" y=\"22\" font-size=\"13\" text-anchor=\"middle\" font-weight=\"bold\" style=\"fill:var(--text)\">distribution function F</text></svg>"
+          }
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "Ikki yo'nalish ham kerak: zichlikdan CDF — integrallash, CDF dan zichlik — differensiallash. **Mediana** \\(m\\): \\(F(m)=\\frac12\\); umuman \\(p\\)-**kvantil** \\(x_p\\): \\(F(x_p)=p\\).",
+            "en": "Both directions are needed: density to CDF — integrate; CDF to density — differentiate. The **median** \\(m\\) solves \\(F(m)=\\frac12\\); in general the \\(p\\)-**quantile** \\(x_p\\) solves \\(F(x_p)=p\\)."
+          }
+        },
+        {
+          "type": "h3",
+          "text": {
+            "uz": "Kutilma va dispersiya",
+            "en": "Expectation and variance"
+          }
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "Diskret formulalardagi \\(\\sum\\) o'rniga \\(\\int\\), \\(p(x)\\) o'rniga \\(f(x)\\,dx\\). Chiziqlilik, \\(\\operatorname{Var}=E[X^2]-(E[X])^2\\), \\(\\operatorname{Var}(aX+b)=a^2\\operatorname{Var}(X)\\) — hammasi o'zgarishsiz qoladi.",
+            "en": "Replace \\(\\sum\\) by \\(\\int\\) and \\(p(x)\\) by \\(f(x)\\,dx\\) in the discrete formulas. Linearity, \\(\\operatorname{Var}=E[X^2]-(E[X])^2\\) and \\(\\operatorname{Var}(aX+b)=a^2\\operatorname{Var}(X)\\) all stay unchanged."
+          }
+        },
+        {
+          "type": "math",
+          "tex": "E[X]=\\int_{-\\infty}^{\\infty}x\\,f(x)\\,dx,\\qquad E[g(X)]=\\int_{-\\infty}^{\\infty}g(x)\\,f(x)\\,dx,\\qquad \\operatorname{Var}(X)=E[X^2]-(E[X])^2"
+        },
+        {
+          "type": "h4",
+          "text": {
+            "uz": "1-misol: normallovchi konstanta",
+            "en": "Example 1: the normalizing constant"
+          }
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "\\(f(x)=c\\,x(2-x)\\), \\(0\\le x\\le 2\\) (boshqa joyda 0). \\(c\\) ni toping, so'ng \\(E[X]\\), \\(\\operatorname{Var}(X)\\) va \\(P(X<\\frac12)\\) ni hisoblang. **Retsept:** integral 1 ga teng bo'lishi shartidan \\(c\\) topiladi; \\(c>0\\) ekanini va \\(f\\ge0\\) ni tekshiring.",
+            "en": "\\(f(x)=c\\,x(2-x)\\) for \\(0\\le x\\le 2\\) (0 elsewhere). Find \\(c\\), then compute \\(E[X]\\), \\(\\operatorname{Var}(X)\\) and \\(P(X<\\frac12)\\). **Recipe:** \\(c\\) comes from requiring the integral to equal 1; check \\(c>0\\) and \\(f\\ge0\\)."
+          }
+        },
+        {
+          "type": "math",
+          "tex": "\\begin{aligned}\\int_0^2 c(2x-x^2)\\,dx&=c\\Big[x^2-\\tfrac{x^3}{3}\\Big]_0^2=c\\Big(4-\\tfrac83\\Big)=\\tfrac43c=1\\ \\Rightarrow\\ c=\\tfrac34,\\\\ E[X]&=\\tfrac34\\int_0^2(2x^2-x^3)\\,dx=\\tfrac34\\Big(\\tfrac{16}{3}-4\\Big)=1,\\\\ E[X^2]&=\\tfrac34\\int_0^2(2x^3-x^4)\\,dx=\\tfrac34\\Big(8-\\tfrac{32}{5}\\Big)=\\tfrac65,\\qquad \\operatorname{Var}(X)=\\tfrac65-1=\\tfrac15,\\\\ P(X<\\tfrac12)&=\\tfrac34\\Big[x^2-\\tfrac{x^3}{3}\\Big]_0^{1/2}=\\tfrac34\\Big(\\tfrac14-\\tfrac{1}{24}\\Big)=\\tfrac{5}{32}\\approx0.156.\\end{aligned}"
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "\\(E[X]=1\\) ni integralsiz ham ko'rish mumkin edi: zichlik \\(x=1\\) atrofida simmetrik.",
+            "en": "\\(E[X]=1\\) could be seen without integrating: the density is symmetric about \\(x=1\\)."
+          }
+        },
+        {
+          "type": "h4",
+          "text": {
+            "uz": "2-misol: dum va mavjud bo'lmagan dispersiya",
+            "en": "Example 2: a heavy tail and a non-existent variance"
+          }
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "\\(f(x)=\\frac{c}{x^3}\\), \\(x\\ge1\\). \\(\\int_1^\\infty cx^{-3}dx=c\\big[-\\frac{1}{2x^2}\\big]_1^\\infty=\\frac c2=1\\Rightarrow c=2\\). \\(E[X]=\\int_1^\\infty\\frac{2}{x^2}dx=2\\), lekin \\(E[X^2]=\\int_1^\\infty\\frac{2}{x}dx=\\infty\\) — dispersiya mavjud emas. Kutilma faqat integral yaqinlashsa mavjud; xosmas integrallar (sm-02) shu yerda kerak.",
+            "en": "\\(f(x)=\\frac{c}{x^3}\\), \\(x\\ge1\\). \\(\\int_1^\\infty cx^{-3}dx=c\\big[-\\frac{1}{2x^2}\\big]_1^\\infty=\\frac c2=1\\Rightarrow c=2\\). \\(E[X]=\\int_1^\\infty\\frac{2}{x^2}dx=2\\), but \\(E[X^2]=\\int_1^\\infty\\frac{2}{x}dx=\\infty\\) — the variance does not exist. An expectation exists only if the integral converges; improper integrals (sm-02) are needed here."
+          }
+        },
+        {
+          "type": "h3",
+          "text": {
+            "uz": "Tekis taqsimot",
+            "en": "The uniform distribution"
+          }
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "\\(X\\sim U(a,b)\\): \\([a,b]\\) dagi barcha teng uzunlikdagi intervallar teng ehtimolli. Zichlik o'zgarmas, balandligi \\(\\frac{1}{b-a}\\) (to'g'ri to'rtburchak yuzasi 1).",
+            "en": "\\(X\\sim U(a,b)\\): all subintervals of \\([a,b]\\) of equal length are equally likely. The density is constant with height \\(\\frac{1}{b-a}\\) (the rectangle has area 1)."
+          }
+        },
+        {
+          "type": "math",
+          "tex": "\\begin{aligned}f(x)&=\\frac{1}{b-a},\\ \\ a\\le x\\le b,\\qquad F(x)=\\frac{x-a}{b-a},\\qquad E[X]=\\frac{a+b}{2},\\\\ E[X^2]&=\\frac{1}{b-a}\\cdot\\frac{b^3-a^3}{3}=\\frac{a^2+ab+b^2}{3},\\qquad \\operatorname{Var}(X)=\\frac{a^2+ab+b^2}{3}-\\frac{(a+b)^2}{4}=\\frac{(b-a)^2}{12}.\\end{aligned}"
+        },
+        {
+          "type": "h3",
+          "text": {
+            "uz": "Eksponensial taqsimot",
+            "en": "The exponential distribution"
+          }
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "\\(X\\sim\\text{Exp}(\\lambda)\\) — kutish vaqti, hayot davomiyligi (\\(\\lambda>0\\) — intensivlik, rate). Zichlik \\(f(x)=\\lambda e^{-\\lambda x}\\), \\(x\\ge0\\). Normallanganligi sm-02 dagi \\(\\int_0^\\infty e^{-\\lambda x}dx=\\frac1\\lambda\\) dan kelib chiqadi. CDF va dum:",
+            "en": "\\(X\\sim\\text{Exp}(\\lambda)\\) models waiting times and lifetimes (\\(\\lambda>0\\) is the rate). The density is \\(f(x)=\\lambda e^{-\\lambda x}\\), \\(x\\ge0\\). It integrates to 1 by the sm-02 result \\(\\int_0^\\infty e^{-\\lambda x}dx=\\frac1\\lambda\\). CDF and tail:"
+          }
+        },
+        {
+          "type": "math",
+          "tex": "F(x)=\\int_0^x\\lambda e^{-\\lambda t}dt=1-e^{-\\lambda x},\\qquad P(X>x)=e^{-\\lambda x},\\qquad m=\\frac{\\ln 2}{\\lambda}"
+        },
+        {
+          "type": "h4",
+          "text": {
+            "uz": "3-misol: kutilma bo'laklab integrallash orqali",
+            "en": "Example 3: the mean by integration by parts"
+          }
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "\\(\\int u\\,dv=uv-\\int v\\,du\\) ni \\(u=x\\), \\(dv=\\lambda e^{-\\lambda x}dx\\) (ya'ni \\(v=-e^{-\\lambda x}\\)) bilan qo'llaymiz. \\(xe^{-\\lambda x}\\to0\\) (\\(x\\to\\infty\\)), chunki eksponenta har qanday ko'phaddan tez kamayadi.",
+            "en": "Apply \\(\\int u\\,dv=uv-\\int v\\,du\\) with \\(u=x\\), \\(dv=\\lambda e^{-\\lambda x}dx\\) (so \\(v=-e^{-\\lambda x}\\)). \\(xe^{-\\lambda x}\\to0\\) as \\(x\\to\\infty\\), because the exponential decays faster than any polynomial grows."
+          }
+        },
+        {
+          "type": "math",
+          "tex": "\\begin{aligned}E[X]&=\\int_0^\\infty x\\,\\lambda e^{-\\lambda x}dx=\\Big[-xe^{-\\lambda x}\\Big]_0^\\infty+\\int_0^\\infty e^{-\\lambda x}dx=0+\\frac1\\lambda=\\frac1\\lambda,\\\\ E[X^2]&=\\Big[-x^2e^{-\\lambda x}\\Big]_0^\\infty+\\int_0^\\infty 2x\\,e^{-\\lambda x}dx=\\frac2\\lambda\\cdot E[X]=\\frac{2}{\\lambda^2},\\qquad \\operatorname{Var}(X)=\\frac{2}{\\lambda^2}-\\frac{1}{\\lambda^2}=\\frac{1}{\\lambda^2}.\\end{aligned}"
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "**4-misol.** Lampa o'rtacha 1000 soat ishlaydi: \\(\\lambda=\\frac{1}{1000}\\). \\(P(X>1500)=e^{-1.5}\\approx0.223\\). Lampa 1000 soat ishlagan bo'lsa, yana 1500 soat ishlashi: \\(P(X>2500\\mid X>1000)=\\frac{e^{-2.5}}{e^{-1}}=e^{-1.5}\\) — xuddi shu! Bu **xotirasizlik (memorylessness)** — geometrik taqsimotning uzluksiz analogi.",
+            "en": "**Example 4.** A bulb lasts 1000 hours on average: \\(\\lambda=\\frac{1}{1000}\\). \\(P(X>1500)=e^{-1.5}\\approx0.223\\). Given that it has already lasted 1000 hours, the chance of lasting 1500 more is \\(P(X>2500\\mid X>1000)=\\frac{e^{-2.5}}{e^{-1}}=e^{-1.5}\\) — the same! This is **memorylessness**, the continuous analogue of the geometric distribution."
+          }
+        },
+        {
+          "type": "h3",
+          "text": {
+            "uz": "Normal taqsimot",
+            "en": "The normal distribution"
+          }
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "\\(X\\sim N(\\mu,\\sigma^2)\\) — statistikaning markaziy taqsimoti: o'lchov xatolari, ko'p kichik ta'sirlar yig'indisi, va (markaziy limit teoremasi bo'yicha) tanlanma o'rtachasi. Ikkinchi parametr — **dispersiya** \\(\\sigma^2\\), standart chetlanish emas.",
+            "en": "\\(X\\sim N(\\mu,\\sigma^2)\\) is the central distribution of statistics: measurement errors, sums of many small effects, and (by the central limit theorem) the sample mean. The second parameter is the **variance** \\(\\sigma^2\\), not the standard deviation."
+          }
+        },
+        {
+          "type": "math",
+          "tex": "f(x)=\\frac{1}{\\sigma\\sqrt{2\\pi}}\\exp\\!\\Big(-\\frac{(x-\\mu)^2}{2\\sigma^2}\\Big),\\qquad E[X]=\\mu,\\qquad \\operatorname{Var}(X)=\\sigma^2",
+          "caption": {
+            "uz": "Konstanta 1/(σ√(2π)) Gauss integralidan: ∫ e^(−z²/2) dz = √(2π).",
+            "en": "The constant \\(1/(\\sigma\\sqrt{2\\pi})\\) comes from the Gaussian integral \\(\\int_{-\\infty}^\\infty e^{-z^2/2}dz=\\sqrt{2\\pi}\\)."
+          }
+        },
+        {
+          "type": "diagram",
+          "caption": {
+            "uz": "\\(N(\\mu,\\sigma^2)\\) zichligi — \\(\\mu\\) atrofida simmetrik «qo'ng'iroq»; egilish nuqtalari \\(\\mu\\pm\\sigma\\) da. Taxminan 68% ehtimollik \\(\\mu\\pm\\sigma\\) ichida, 95% \\(\\mu\\pm 2\\sigma\\) ichida, 99.7% \\(\\mu\\pm 3\\sigma\\) ichida (68–95–99.7 qoidasi).",
+            "en": "The \\(N(\\mu,\\sigma^2)\\) density is a bell symmetric about \\(\\mu\\), with inflection points at \\(\\mu\\pm\\sigma\\). About 68% of the probability lies within \\(\\mu\\pm\\sigma\\), 95% within \\(\\mu\\pm 2\\sigma\\), 99.7% within \\(\\mu\\pm 3\\sigma\\) (the 68–95–99.7 rule)."
+          },
+          "svg": {
+            "uz": "<svg viewBox=\"0 0 620 320\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Normal taqsimot: μ ± σ va μ ± 2σ\"><defs><marker id=\"sm-prob-continuous-d3-ar-dim\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerUnits=\"userSpaceOnUse\" markerWidth=\"11\" markerHeight=\"11\" orient=\"auto-start-reverse\"><path d=\"M0,0 L10,5 L0,10 z\" style=\"fill:var(--text-dim)\"/></marker></defs><polygon points=\"166,270 166.0,244.1 169.6,241.4 173.2,238.5 176.8,235.4 180.4,232.1 184.0,228.6 187.6,224.9 191.2,220.9 194.8,216.8 198.4,212.4 202.0,207.8 205.6,203.1 209.2,198.1 212.8,193.0 216.4,187.7 220.0,182.3 223.6,176.8 227.2,171.2 230.8,165.4 234.4,159.7 238.0,153.9 241.6,148.1 245.2,142.3 248.8,136.6 252.4,130.9 256.0,125.5 259.6,120.1 263.2,115.0 266.8,110.1 270.4,105.4 274.0,101.0 277.6,96.9 281.2,93.2 284.8,89.9 288.4,86.9 292.0,84.4 295.6,82.3 299.2,80.6 302.8,79.5 306.4,78.7 310.0,78.5 313.6,78.7 317.2,79.5 320.8,80.6 324.4,82.3 328.0,84.4 331.6,86.9 335.2,89.9 338.8,93.2 342.4,96.9 346.0,101.0 349.6,105.4 353.2,110.1 356.8,115.0 360.4,120.1 364.0,125.5 367.6,130.9 371.2,136.6 374.8,142.3 378.4,148.1 382.0,153.9 385.6,159.7 389.2,165.4 392.8,171.2 396.4,176.8 400.0,182.3 403.6,187.7 407.2,193.0 410.8,198.1 414.4,203.1 418.0,207.8 421.6,212.4 425.2,216.8 428.8,220.9 432.4,224.9 436.0,228.6 439.6,232.1 443.2,235.4 446.8,238.5 450.4,241.4 454.0,244.1 454,270\" style=\"stroke:var(--success);fill:var(--success-soft);fill-opacity:0.9\" stroke-width=\"0.8\"/><polygon points=\"238,270 238.0,153.9 239.8,151.0 241.6,148.1 243.4,145.2 245.2,142.3 247.0,139.4 248.8,136.6 250.6,133.7 252.4,130.9 254.2,128.2 256.0,125.5 257.8,122.8 259.6,120.1 261.4,117.5 263.2,115.0 265.0,112.5 266.8,110.1 268.6,107.7 270.4,105.4 272.2,103.2 274.0,101.0 275.8,98.9 277.6,96.9 279.4,95.0 281.2,93.2 283.0,91.5 284.8,89.9 286.6,88.4 288.4,86.9 290.2,85.6 292.0,84.4 293.8,83.3 295.6,82.3 297.4,81.4 299.2,80.6 301.0,80.0 302.8,79.5 304.6,79.0 306.4,78.7 308.2,78.6 310.0,78.5 311.8,78.6 313.6,78.7 315.4,79.0 317.2,79.5 319.0,80.0 320.8,80.6 322.6,81.4 324.4,82.3 326.2,83.3 328.0,84.4 329.8,85.6 331.6,86.9 333.4,88.4 335.2,89.9 337.0,91.5 338.8,93.2 340.6,95.0 342.4,96.9 344.2,98.9 346.0,101.0 347.8,103.2 349.6,105.4 351.4,107.7 353.2,110.1 355.0,112.5 356.8,115.0 358.6,117.5 360.4,120.1 362.2,122.8 364.0,125.5 365.8,128.2 367.6,130.9 369.4,133.7 371.2,136.6 373.0,139.4 374.8,142.3 376.6,145.2 378.4,148.1 380.2,151.0 382.0,153.9 382,270\" style=\"stroke:var(--accent);fill:var(--accent-soft);fill-opacity:0.95\" stroke-width=\"0.8\"/><line x1=\"29.2\" y1=\"270\" x2=\"594.4\" y2=\"270\" style=\"stroke:var(--text-dim)\" stroke-width=\"1.2\" marker-end=\"url(#sm-prob-continuous-d3-ar-dim)\"/><polyline points=\"36.4,269.9 39.8,269.8 43.2,269.8 46.7,269.8 50.1,269.7 53.5,269.7 56.9,269.6 60.3,269.5 63.8,269.4 67.2,269.4 70.6,269.2 74.0,269.1 77.4,269.0 80.9,268.8 84.3,268.6 87.7,268.4 91.1,268.1 94.5,267.8 98.0,267.5 101.4,267.1 104.8,266.7 108.2,266.2 111.6,265.7 115.1,265.1 118.5,264.4 121.9,263.7 125.3,262.9 128.7,261.9 132.2,260.9 135.6,259.8 139.0,258.6 142.4,257.2 145.8,255.8 149.3,254.2 152.7,252.4 156.1,250.5 159.5,248.4 162.9,246.2 166.4,243.8 169.8,241.3 173.2,238.5 176.6,235.6 180.0,232.4 183.5,229.1 186.9,225.6 190.3,221.9 193.7,218.0 197.1,213.9 200.6,209.7 204.0,205.2 207.4,200.6 210.8,195.8 214.2,190.9 217.7,185.9 221.1,180.7 224.5,175.4 227.9,170.0 231.3,164.6 234.8,159.1 238.2,153.6 241.6,148.1 245.0,142.6 248.4,137.1 251.9,131.8 255.3,126.5 258.7,121.4 262.1,116.5 265.5,111.7 269.0,107.2 272.4,102.9 275.8,98.9 279.2,95.2 282.6,91.8 286.1,88.8 289.5,86.1 292.9,83.8 296.3,81.9 299.7,80.4 303.2,79.4 306.6,78.7 310.0,78.5 313.4,78.7 316.8,79.4 320.3,80.4 323.7,81.9 327.1,83.8 330.5,86.1 333.9,88.8 337.4,91.8 340.8,95.2 344.2,98.9 347.6,102.9 351.0,107.2 354.5,111.7 357.9,116.5 361.3,121.4 364.7,126.5 368.1,131.8 371.6,137.1 375.0,142.6 378.4,148.1 381.8,153.6 385.2,159.1 388.7,164.6 392.1,170.0 395.5,175.4 398.9,180.7 402.3,185.9 405.8,190.9 409.2,195.8 412.6,200.6 416.0,205.2 419.4,209.7 422.9,213.9 426.3,218.0 429.7,221.9 433.1,225.6 436.5,229.1 440.0,232.4 443.4,235.6 446.8,238.5 450.2,241.3 453.6,243.8 457.1,246.2 460.5,248.4 463.9,250.5 467.3,252.4 470.7,254.2 474.2,255.8 477.6,257.2 481.0,258.6 484.4,259.8 487.8,260.9 491.3,261.9 494.7,262.9 498.1,263.7 501.5,264.4 504.9,265.1 508.4,265.7 511.8,266.2 515.2,266.7 518.6,267.1 522.0,267.5 525.5,267.8 528.9,268.1 532.3,268.4 535.7,268.6 539.1,268.8 542.6,269.0 546.0,269.1 549.4,269.2 552.8,269.4 556.2,269.4 559.7,269.5 563.1,269.6 566.5,269.7 569.9,269.7 573.3,269.8 576.8,269.8 580.2,269.8 583.6,269.9\" style=\"stroke:var(--text);fill:none\" stroke-width=\"2.2\"/><line x1=\"94\" y1=\"270\" x2=\"94\" y2=\"275.8\" style=\"stroke:var(--text-dim)\" stroke-width=\"1\"/><text x=\"94\" y=\"287\" font-size=\"12\" text-anchor=\"middle\" style=\"fill:var(--text-dim)\">μ−3σ</text><line x1=\"166\" y1=\"270\" x2=\"166\" y2=\"275.8\" style=\"stroke:var(--text-dim)\" stroke-width=\"1\"/><text x=\"166\" y=\"287\" font-size=\"12\" text-anchor=\"middle\" style=\"fill:var(--text-dim)\">μ−2σ</text><line x1=\"238\" y1=\"270\" x2=\"238\" y2=\"275.8\" style=\"stroke:var(--text-dim)\" stroke-width=\"1\"/><text x=\"238\" y=\"287\" font-size=\"12\" text-anchor=\"middle\" style=\"fill:var(--text-dim)\">μ−σ</text><line x1=\"310\" y1=\"270\" x2=\"310\" y2=\"275.8\" style=\"stroke:var(--text-dim)\" stroke-width=\"1\"/><text x=\"310\" y=\"287\" font-size=\"12\" text-anchor=\"middle\" style=\"fill:var(--text-dim)\">μ</text><line x1=\"382\" y1=\"270\" x2=\"382\" y2=\"275.8\" style=\"stroke:var(--text-dim)\" stroke-width=\"1\"/><text x=\"382\" y=\"287\" font-size=\"12\" text-anchor=\"middle\" style=\"fill:var(--text-dim)\">μ+σ</text><line x1=\"454\" y1=\"270\" x2=\"454\" y2=\"275.8\" style=\"stroke:var(--text-dim)\" stroke-width=\"1\"/><text x=\"454\" y=\"287\" font-size=\"12\" text-anchor=\"middle\" style=\"fill:var(--text-dim)\">μ+2σ</text><line x1=\"526\" y1=\"270\" x2=\"526\" y2=\"275.8\" style=\"stroke:var(--text-dim)\" stroke-width=\"1\"/><text x=\"526\" y=\"287\" font-size=\"12\" text-anchor=\"middle\" style=\"fill:var(--text-dim)\">μ+3σ</text><line x1=\"310\" y1=\"270\" x2=\"310\" y2=\"78.5\" style=\"stroke:var(--text-dim)\" stroke-width=\"1\" stroke-dasharray=\"4 3\"/><text x=\"310\" y=\"193.2\" font-size=\"14\" text-anchor=\"middle\" font-weight=\"bold\" style=\"fill:var(--text)\">68.3%</text><text x=\"202.0\" y=\"253.2\" font-size=\"12\" text-anchor=\"middle\" font-weight=\"bold\" style=\"fill:var(--success)\">13.6%</text><text x=\"418.0\" y=\"253.2\" font-size=\"12\" text-anchor=\"middle\" font-weight=\"bold\" style=\"fill:var(--success)\">13.6%</text><text x=\"122.8\" y=\"255.6\" font-size=\"11\" text-anchor=\"middle\" style=\"fill:var(--text-dim)\">2.3%</text><text x=\"497.2\" y=\"255.6\" font-size=\"11\" text-anchor=\"middle\" style=\"fill:var(--text-dim)\">2.3%</text><line x1=\"166\" y1=\"54.0\" x2=\"454\" y2=\"54.0\" style=\"stroke:var(--success)\" stroke-width=\"1.4\"/><line x1=\"166\" y1=\"61.2\" x2=\"166\" y2=\"46.8\" style=\"stroke:var(--success)\" stroke-width=\"1.4\"/><line x1=\"454\" y1=\"61.2\" x2=\"454\" y2=\"46.8\" style=\"stroke:var(--success)\" stroke-width=\"1.4\"/><text x=\"310\" y=\"48.0\" font-size=\"12\" text-anchor=\"middle\" font-weight=\"bold\" style=\"fill:var(--success)\">95.4% (μ ± 2σ)</text><circle cx=\"238\" cy=\"153.9\" r=\"4\" style=\"fill:var(--danger)\"/><circle cx=\"382\" cy=\"153.9\" r=\"4\" style=\"fill:var(--danger)\"/><text x=\"392\" y=\"149.9\" font-size=\"11\" text-anchor=\"start\" style=\"fill:var(--danger)\">egilish nuqtasi</text></svg>",
+            "en": "<svg viewBox=\"0 0 620 320\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Normal distribution: μ ± σ and μ ± 2σ\"><defs><marker id=\"sm-prob-continuous-d3-ar-dim\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerUnits=\"userSpaceOnUse\" markerWidth=\"11\" markerHeight=\"11\" orient=\"auto-start-reverse\"><path d=\"M0,0 L10,5 L0,10 z\" style=\"fill:var(--text-dim)\"/></marker></defs><polygon points=\"166,270 166.0,244.1 169.6,241.4 173.2,238.5 176.8,235.4 180.4,232.1 184.0,228.6 187.6,224.9 191.2,220.9 194.8,216.8 198.4,212.4 202.0,207.8 205.6,203.1 209.2,198.1 212.8,193.0 216.4,187.7 220.0,182.3 223.6,176.8 227.2,171.2 230.8,165.4 234.4,159.7 238.0,153.9 241.6,148.1 245.2,142.3 248.8,136.6 252.4,130.9 256.0,125.5 259.6,120.1 263.2,115.0 266.8,110.1 270.4,105.4 274.0,101.0 277.6,96.9 281.2,93.2 284.8,89.9 288.4,86.9 292.0,84.4 295.6,82.3 299.2,80.6 302.8,79.5 306.4,78.7 310.0,78.5 313.6,78.7 317.2,79.5 320.8,80.6 324.4,82.3 328.0,84.4 331.6,86.9 335.2,89.9 338.8,93.2 342.4,96.9 346.0,101.0 349.6,105.4 353.2,110.1 356.8,115.0 360.4,120.1 364.0,125.5 367.6,130.9 371.2,136.6 374.8,142.3 378.4,148.1 382.0,153.9 385.6,159.7 389.2,165.4 392.8,171.2 396.4,176.8 400.0,182.3 403.6,187.7 407.2,193.0 410.8,198.1 414.4,203.1 418.0,207.8 421.6,212.4 425.2,216.8 428.8,220.9 432.4,224.9 436.0,228.6 439.6,232.1 443.2,235.4 446.8,238.5 450.4,241.4 454.0,244.1 454,270\" style=\"stroke:var(--success);fill:var(--success-soft);fill-opacity:0.9\" stroke-width=\"0.8\"/><polygon points=\"238,270 238.0,153.9 239.8,151.0 241.6,148.1 243.4,145.2 245.2,142.3 247.0,139.4 248.8,136.6 250.6,133.7 252.4,130.9 254.2,128.2 256.0,125.5 257.8,122.8 259.6,120.1 261.4,117.5 263.2,115.0 265.0,112.5 266.8,110.1 268.6,107.7 270.4,105.4 272.2,103.2 274.0,101.0 275.8,98.9 277.6,96.9 279.4,95.0 281.2,93.2 283.0,91.5 284.8,89.9 286.6,88.4 288.4,86.9 290.2,85.6 292.0,84.4 293.8,83.3 295.6,82.3 297.4,81.4 299.2,80.6 301.0,80.0 302.8,79.5 304.6,79.0 306.4,78.7 308.2,78.6 310.0,78.5 311.8,78.6 313.6,78.7 315.4,79.0 317.2,79.5 319.0,80.0 320.8,80.6 322.6,81.4 324.4,82.3 326.2,83.3 328.0,84.4 329.8,85.6 331.6,86.9 333.4,88.4 335.2,89.9 337.0,91.5 338.8,93.2 340.6,95.0 342.4,96.9 344.2,98.9 346.0,101.0 347.8,103.2 349.6,105.4 351.4,107.7 353.2,110.1 355.0,112.5 356.8,115.0 358.6,117.5 360.4,120.1 362.2,122.8 364.0,125.5 365.8,128.2 367.6,130.9 369.4,133.7 371.2,136.6 373.0,139.4 374.8,142.3 376.6,145.2 378.4,148.1 380.2,151.0 382.0,153.9 382,270\" style=\"stroke:var(--accent);fill:var(--accent-soft);fill-opacity:0.95\" stroke-width=\"0.8\"/><line x1=\"29.2\" y1=\"270\" x2=\"594.4\" y2=\"270\" style=\"stroke:var(--text-dim)\" stroke-width=\"1.2\" marker-end=\"url(#sm-prob-continuous-d3-ar-dim)\"/><polyline points=\"36.4,269.9 39.8,269.8 43.2,269.8 46.7,269.8 50.1,269.7 53.5,269.7 56.9,269.6 60.3,269.5 63.8,269.4 67.2,269.4 70.6,269.2 74.0,269.1 77.4,269.0 80.9,268.8 84.3,268.6 87.7,268.4 91.1,268.1 94.5,267.8 98.0,267.5 101.4,267.1 104.8,266.7 108.2,266.2 111.6,265.7 115.1,265.1 118.5,264.4 121.9,263.7 125.3,262.9 128.7,261.9 132.2,260.9 135.6,259.8 139.0,258.6 142.4,257.2 145.8,255.8 149.3,254.2 152.7,252.4 156.1,250.5 159.5,248.4 162.9,246.2 166.4,243.8 169.8,241.3 173.2,238.5 176.6,235.6 180.0,232.4 183.5,229.1 186.9,225.6 190.3,221.9 193.7,218.0 197.1,213.9 200.6,209.7 204.0,205.2 207.4,200.6 210.8,195.8 214.2,190.9 217.7,185.9 221.1,180.7 224.5,175.4 227.9,170.0 231.3,164.6 234.8,159.1 238.2,153.6 241.6,148.1 245.0,142.6 248.4,137.1 251.9,131.8 255.3,126.5 258.7,121.4 262.1,116.5 265.5,111.7 269.0,107.2 272.4,102.9 275.8,98.9 279.2,95.2 282.6,91.8 286.1,88.8 289.5,86.1 292.9,83.8 296.3,81.9 299.7,80.4 303.2,79.4 306.6,78.7 310.0,78.5 313.4,78.7 316.8,79.4 320.3,80.4 323.7,81.9 327.1,83.8 330.5,86.1 333.9,88.8 337.4,91.8 340.8,95.2 344.2,98.9 347.6,102.9 351.0,107.2 354.5,111.7 357.9,116.5 361.3,121.4 364.7,126.5 368.1,131.8 371.6,137.1 375.0,142.6 378.4,148.1 381.8,153.6 385.2,159.1 388.7,164.6 392.1,170.0 395.5,175.4 398.9,180.7 402.3,185.9 405.8,190.9 409.2,195.8 412.6,200.6 416.0,205.2 419.4,209.7 422.9,213.9 426.3,218.0 429.7,221.9 433.1,225.6 436.5,229.1 440.0,232.4 443.4,235.6 446.8,238.5 450.2,241.3 453.6,243.8 457.1,246.2 460.5,248.4 463.9,250.5 467.3,252.4 470.7,254.2 474.2,255.8 477.6,257.2 481.0,258.6 484.4,259.8 487.8,260.9 491.3,261.9 494.7,262.9 498.1,263.7 501.5,264.4 504.9,265.1 508.4,265.7 511.8,266.2 515.2,266.7 518.6,267.1 522.0,267.5 525.5,267.8 528.9,268.1 532.3,268.4 535.7,268.6 539.1,268.8 542.6,269.0 546.0,269.1 549.4,269.2 552.8,269.4 556.2,269.4 559.7,269.5 563.1,269.6 566.5,269.7 569.9,269.7 573.3,269.8 576.8,269.8 580.2,269.8 583.6,269.9\" style=\"stroke:var(--text);fill:none\" stroke-width=\"2.2\"/><line x1=\"94\" y1=\"270\" x2=\"94\" y2=\"275.8\" style=\"stroke:var(--text-dim)\" stroke-width=\"1\"/><text x=\"94\" y=\"287\" font-size=\"12\" text-anchor=\"middle\" style=\"fill:var(--text-dim)\">μ−3σ</text><line x1=\"166\" y1=\"270\" x2=\"166\" y2=\"275.8\" style=\"stroke:var(--text-dim)\" stroke-width=\"1\"/><text x=\"166\" y=\"287\" font-size=\"12\" text-anchor=\"middle\" style=\"fill:var(--text-dim)\">μ−2σ</text><line x1=\"238\" y1=\"270\" x2=\"238\" y2=\"275.8\" style=\"stroke:var(--text-dim)\" stroke-width=\"1\"/><text x=\"238\" y=\"287\" font-size=\"12\" text-anchor=\"middle\" style=\"fill:var(--text-dim)\">μ−σ</text><line x1=\"310\" y1=\"270\" x2=\"310\" y2=\"275.8\" style=\"stroke:var(--text-dim)\" stroke-width=\"1\"/><text x=\"310\" y=\"287\" font-size=\"12\" text-anchor=\"middle\" style=\"fill:var(--text-dim)\">μ</text><line x1=\"382\" y1=\"270\" x2=\"382\" y2=\"275.8\" style=\"stroke:var(--text-dim)\" stroke-width=\"1\"/><text x=\"382\" y=\"287\" font-size=\"12\" text-anchor=\"middle\" style=\"fill:var(--text-dim)\">μ+σ</text><line x1=\"454\" y1=\"270\" x2=\"454\" y2=\"275.8\" style=\"stroke:var(--text-dim)\" stroke-width=\"1\"/><text x=\"454\" y=\"287\" font-size=\"12\" text-anchor=\"middle\" style=\"fill:var(--text-dim)\">μ+2σ</text><line x1=\"526\" y1=\"270\" x2=\"526\" y2=\"275.8\" style=\"stroke:var(--text-dim)\" stroke-width=\"1\"/><text x=\"526\" y=\"287\" font-size=\"12\" text-anchor=\"middle\" style=\"fill:var(--text-dim)\">μ+3σ</text><line x1=\"310\" y1=\"270\" x2=\"310\" y2=\"78.5\" style=\"stroke:var(--text-dim)\" stroke-width=\"1\" stroke-dasharray=\"4 3\"/><text x=\"310\" y=\"193.2\" font-size=\"14\" text-anchor=\"middle\" font-weight=\"bold\" style=\"fill:var(--text)\">68.3%</text><text x=\"202.0\" y=\"253.2\" font-size=\"12\" text-anchor=\"middle\" font-weight=\"bold\" style=\"fill:var(--success)\">13.6%</text><text x=\"418.0\" y=\"253.2\" font-size=\"12\" text-anchor=\"middle\" font-weight=\"bold\" style=\"fill:var(--success)\">13.6%</text><text x=\"122.8\" y=\"255.6\" font-size=\"11\" text-anchor=\"middle\" style=\"fill:var(--text-dim)\">2.3%</text><text x=\"497.2\" y=\"255.6\" font-size=\"11\" text-anchor=\"middle\" style=\"fill:var(--text-dim)\">2.3%</text><line x1=\"166\" y1=\"54.0\" x2=\"454\" y2=\"54.0\" style=\"stroke:var(--success)\" stroke-width=\"1.4\"/><line x1=\"166\" y1=\"61.2\" x2=\"166\" y2=\"46.8\" style=\"stroke:var(--success)\" stroke-width=\"1.4\"/><line x1=\"454\" y1=\"61.2\" x2=\"454\" y2=\"46.8\" style=\"stroke:var(--success)\" stroke-width=\"1.4\"/><text x=\"310\" y=\"48.0\" font-size=\"12\" text-anchor=\"middle\" font-weight=\"bold\" style=\"fill:var(--success)\">95.4% (μ ± 2σ)</text><circle cx=\"238\" cy=\"153.9\" r=\"4\" style=\"fill:var(--danger)\"/><circle cx=\"382\" cy=\"153.9\" r=\"4\" style=\"fill:var(--danger)\"/><text x=\"392\" y=\"149.9\" font-size=\"11\" text-anchor=\"start\" style=\"fill:var(--danger)\">inflection point</text></svg>"
+          }
+        },
+        {
+          "type": "h4",
+          "text": {
+            "uz": "Standartlashtirish",
+            "en": "Standardization"
+          }
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "Normal integralni elementar funksiyalarda hisoblab bo'lmaydi, shuning uchun har qanday normalni **standart normal** \\(Z\\sim N(0,1)\\) ga keltirib, uning CDF \\(\\Phi\\) jadvalidan foydalanamiz. Chiziqli almashtirish normallikni saqlaydi: \\(aX+b\\sim N(a\\mu+b,\\,a^2\\sigma^2)\\).",
+            "en": "The normal integral has no elementary antiderivative, so we reduce any normal to the **standard normal** \\(Z\\sim N(0,1)\\) and use the table of its CDF \\(\\Phi\\). Linear maps preserve normality: \\(aX+b\\sim N(a\\mu+b,\\,a^2\\sigma^2)\\)."
+          }
+        },
+        {
+          "type": "math",
+          "tex": "Z=\\frac{X-\\mu}{\\sigma}\\sim N(0,1),\\qquad P(X\\le x)=\\Phi\\Big(\\frac{x-\\mu}{\\sigma}\\Big),\\qquad \\Phi(-z)=1-\\Phi(z)"
+        },
+        {
+          "type": "table",
+          "headers": {
+            "uz": [
+              "\\(z\\)",
+              "\\(0.5\\)",
+              "\\(1\\)",
+              "\\(1.5\\)",
+              "\\(1.645\\)",
+              "\\(1.96\\)",
+              "\\(2\\)",
+              "\\(3\\)"
+            ],
+            "en": [
+              "\\(z\\)",
+              "\\(0.5\\)",
+              "\\(1\\)",
+              "\\(1.5\\)",
+              "\\(1.645\\)",
+              "\\(1.96\\)",
+              "\\(2\\)",
+              "\\(3\\)"
+            ]
+          },
+          "rows": [
+            {
+              "uz": [
+                "\\(\\Phi(z)\\)",
+                "0.6915",
+                "0.8413",
+                "0.9332",
+                "0.9500",
+                "0.9750",
+                "0.9772",
+                "0.9987"
+              ],
+              "en": [
+                "\\(\\Phi(z)\\)",
+                "0.6915",
+                "0.8413",
+                "0.9332",
+                "0.9500",
+                "0.9750",
+                "0.9772",
+                "0.9987"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "**5-misol.** Bo'y \\(X\\sim N(170,\\,10^2)\\) sm. (a) \\(P(160<X<185)=\\Phi(\\frac{185-170}{10})-\\Phi(\\frac{160-170}{10})=\\Phi(1.5)-\\Phi(-1)=0.9332-(1-0.8413)=0.7745\\). (b) Eng baland 5% chegarasi: \\(P(X\\le x)=0.95\\Rightarrow\\frac{x-170}{10}=1.645\\Rightarrow x=186.45\\) sm. (c) \\(P(X>190)=1-\\Phi(2)=0.0228\\).",
+            "en": "**Example 5.** Height \\(X\\sim N(170,\\,10^2)\\) cm. (a) \\(P(160<X<185)=\\Phi(\\frac{185-170}{10})-\\Phi(\\frac{160-170}{10})=\\Phi(1.5)-\\Phi(-1)=0.9332-(1-0.8413)=0.7745\\). (b) The cut-off for the tallest 5%: \\(P(X\\le x)=0.95\\Rightarrow\\frac{x-170}{10}=1.645\\Rightarrow x=186.45\\) cm. (c) \\(P(X>190)=1-\\Phi(2)=0.0228\\)."
+          }
+        },
+        {
+          "type": "callout",
+          "variant": "note",
+          "title": {
+            "uz": "Statistikaga ko'prik",
+            "en": "Bridge to statistics"
+          },
+          "text": {
+            "uz": "Mustaqil normallarning yig'indisi ham normal: \\(X_1+X_2\\sim N(\\mu_1+\\mu_2,\\,\\sigma_1^2+\\sigma_2^2)\\). Xususan iid \\(N(\\mu,\\sigma^2)\\) tanlanmaning o'rtachasi \\(\\bar X\\sim N(\\mu,\\,\\sigma^2/n)\\) — ishonch intervallari va testlarning asosi.",
+            "en": "Sums of independent normals are normal: \\(X_1+X_2\\sim N(\\mu_1+\\mu_2,\\,\\sigma_1^2+\\sigma_2^2)\\). In particular the mean of an iid \\(N(\\mu,\\sigma^2)\\) sample is \\(\\bar X\\sim N(\\mu,\\,\\sigma^2/n)\\) — the basis of confidence intervals and tests."
+          }
+        },
+        {
+          "type": "table",
+          "headers": {
+            "uz": [
+              "Taqsimot",
+              "Zichlik",
+              "\\(E[X]\\)",
+              "\\(\\operatorname{Var}(X)\\)"
+            ],
+            "en": [
+              "Distribution",
+              "Density",
+              "\\(E[X]\\)",
+              "\\(\\operatorname{Var}(X)\\)"
+            ]
+          },
+          "rows": [
+            {
+              "uz": [
+                "\\(U(a,b)\\)",
+                "\\(\\frac{1}{b-a}\\) on \\([a,b]\\)",
+                "\\(\\frac{a+b}{2}\\)",
+                "\\(\\frac{(b-a)^2}{12}\\)"
+              ],
+              "en": [
+                "\\(U(a,b)\\)",
+                "\\(\\frac{1}{b-a}\\) on \\([a,b]\\)",
+                "\\(\\frac{a+b}{2}\\)",
+                "\\(\\frac{(b-a)^2}{12}\\)"
+              ]
+            },
+            {
+              "uz": [
+                "\\(\\text{Exp}(\\lambda)\\)",
+                "\\(\\lambda e^{-\\lambda x},\\ x\\ge0\\)",
+                "\\(\\frac1\\lambda\\)",
+                "\\(\\frac{1}{\\lambda^2}\\)"
+              ],
+              "en": [
+                "\\(\\text{Exp}(\\lambda)\\)",
+                "\\(\\lambda e^{-\\lambda x},\\ x\\ge0\\)",
+                "\\(\\frac1\\lambda\\)",
+                "\\(\\frac{1}{\\lambda^2}\\)"
+              ]
+            },
+            {
+              "uz": [
+                "\\(N(\\mu,\\sigma^2)\\)",
+                "\\(\\frac{1}{\\sigma\\sqrt{2\\pi}}e^{-(x-\\mu)^2/(2\\sigma^2)}\\)",
+                "\\(\\mu\\)",
+                "\\(\\sigma^2\\)"
+              ],
+              "en": [
+                "\\(N(\\mu,\\sigma^2)\\)",
+                "\\(\\frac{1}{\\sigma\\sqrt{2\\pi}}e^{-(x-\\mu)^2/(2\\sigma^2)}\\)",
+                "\\(\\mu\\)",
+                "\\(\\sigma^2\\)"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "callout",
+          "variant": "warning",
+          "title": {
+            "uz": "Imtihon tuzoqlari",
+            "en": "Exam traps"
+          },
+          "text": {
+            "uz": "(1) \\(f(x)\\) ehtimollik emas; \\(f>1\\) bo'lishi mumkin, lekin \\(\\int f=1\\) shart. (2) \\(P(X=a)=0\\), shuning uchun \\(<\\) va \\(\\le\\) farqsiz (diskretdan farqli!). (3) \\(N(\\mu,\\sigma^2)\\) da ikkinchi son — dispersiya: \\(N(50,16)\\) da \\(\\sigma=4\\); standartlashtirishda \\(\\sigma\\) ga bo'ling, \\(\\sigma^2\\) ga emas. (4) \\(\\text{Exp}(\\lambda)\\) da kutilma \\(1/\\lambda\\), \\(\\lambda\\) emas — «o'rtacha 5 daqiqa» degani \\(\\lambda=0.2\\). (5) \\(\\Phi(-z)=1-\\Phi(z)\\); \\(\\Phi(-1)\\) ni \\(-0.8413\\) deb yozmang. (6) Normallovchi konstantani topgandan keyin \\(f\\ge0\\) ni tekshiring.",
+            "en": "(1) \\(f(x)\\) is not a probability; \\(f>1\\) is possible, but \\(\\int f=1\\) is required. (2) \\(P(X=a)=0\\), so \\(<\\) and \\(\\le\\) make no difference (unlike the discrete case!). (3) In \\(N(\\mu,\\sigma^2)\\) the second number is the variance: in \\(N(50,16)\\), \\(\\sigma=4\\); standardize by dividing by \\(\\sigma\\), not \\(\\sigma^2\\). (4) For \\(\\text{Exp}(\\lambda)\\) the mean is \\(1/\\lambda\\), not \\(\\lambda\\) — “5 minutes on average” means \\(\\lambda=0.2\\). (5) \\(\\Phi(-z)=1-\\Phi(z)\\); never write \\(\\Phi(-1)=-0.8413\\). (6) After finding a normalizing constant, check \\(f\\ge0\\)."
+          }
+        },
+        {
+          "type": "h3",
+          "text": {
+            "uz": "Xulosa",
+            "en": "Recap"
+          }
+        },
+        {
+          "type": "ul",
+          "items": [
+            {
+              "uz": "\\(P(a<X<b)=\\int_a^bf\\), \\(\\int f=1\\), \\(F'=f\\).",
+              "en": "\\(P(a<X<b)=\\int_a^bf\\), \\(\\int f=1\\), \\(F'=f\\)."
+            },
+            {
+              "uz": "\\(E[X]=\\int xf\\), \\(\\operatorname{Var}=E[X^2]-(E[X])^2\\); normallovchi \\(c\\) — \\(\\int f=1\\) dan.",
+              "en": "\\(E[X]=\\int xf\\), \\(\\operatorname{Var}=E[X^2]-(E[X])^2\\); the normalizing \\(c\\) comes from \\(\\int f=1\\)."
+            },
+            {
+              "uz": "\\(U(a,b)\\): \\(\\frac{a+b}{2},\\frac{(b-a)^2}{12}\\); \\(\\text{Exp}(\\lambda)\\): \\(\\frac1\\lambda,\\frac1{\\lambda^2}\\); \\(N(\\mu,\\sigma^2)\\): \\(\\mu,\\sigma^2\\).",
+              "en": "\\(U(a,b)\\): \\(\\frac{a+b}{2},\\frac{(b-a)^2}{12}\\); \\(\\text{Exp}(\\lambda)\\): \\(\\frac1\\lambda,\\frac1{\\lambda^2}\\); \\(N(\\mu,\\sigma^2)\\): \\(\\mu,\\sigma^2\\)."
+            },
+            {
+              "uz": "\\(Z=(X-\\mu)/\\sigma\\), \\(P(X\\le x)=\\Phi((x-\\mu)/\\sigma)\\); 68–95–99.7.",
+              "en": "\\(Z=(X-\\mu)/\\sigma\\), \\(P(X\\le x)=\\Phi((x-\\mu)/\\sigma)\\); 68–95–99.7."
+            }
+          ]
+        }
+      ],
+      "keyTerms": [
+        {
+          "term": {
+            "uz": "Zichlik (density, pdf)",
+            "en": "Density (pdf)"
+          },
+          "definition": {
+            "uz": "\\(f\\ge0\\), \\(\\int f=1\\), \\(P(a<X<b)=\\int_a^b f\\); o'zi ehtimollik emas.",
+            "en": "\\(f\\ge0\\), \\(\\int f=1\\), \\(P(a<X<b)=\\int_a^b f\\); not itself a probability."
+          }
+        },
+        {
+          "term": {
+            "uz": "Taqsimot funksiyasi (CDF)",
+            "en": "Distribution function (CDF)"
+          },
+          "definition": {
+            "uz": "\\(F(x)=\\int_{-\\infty}^x f\\); uzluksiz holatda \\(F'=f\\).",
+            "en": "\\(F(x)=\\int_{-\\infty}^x f\\); in the continuous case \\(F'=f\\)."
+          }
+        },
+        {
+          "term": {
+            "uz": "Normallovchi konstanta",
+            "en": "Normalizing constant"
+          },
+          "definition": {
+            "uz": "Zichlik formulasidagi \\(c\\): \\(\\int f=1\\) shartidan topiladi.",
+            "en": "The constant \\(c\\) in a density formula, found from \\(\\int f=1\\)."
+          }
+        },
+        {
+          "term": {
+            "uz": "Tekis taqsimot (uniform)",
+            "en": "Uniform distribution"
+          },
+          "definition": {
+            "uz": "\\(U(a,b)\\): \\(f=\\frac{1}{b-a}\\), \\(E=\\frac{a+b}2\\), \\(\\operatorname{Var}=\\frac{(b-a)^2}{12}\\).",
+            "en": "\\(U(a,b)\\): \\(f=\\frac{1}{b-a}\\), \\(E=\\frac{a+b}2\\), \\(\\operatorname{Var}=\\frac{(b-a)^2}{12}\\)."
+          }
+        },
+        {
+          "term": {
+            "uz": "Eksponensial taqsimot",
+            "en": "Exponential distribution"
+          },
+          "definition": {
+            "uz": "\\(f=\\lambda e^{-\\lambda x}\\), \\(E=1/\\lambda\\), \\(\\operatorname{Var}=1/\\lambda^2\\); xotirasiz.",
+            "en": "\\(f=\\lambda e^{-\\lambda x}\\), \\(E=1/\\lambda\\), \\(\\operatorname{Var}=1/\\lambda^2\\); memoryless."
+          }
+        },
+        {
+          "term": {
+            "uz": "Normal taqsimot",
+            "en": "Normal distribution"
+          },
+          "definition": {
+            "uz": "\\(N(\\mu,\\sigma^2)\\): \\(\\mu\\) atrofida simmetrik qo'ng'iroq; 68–95–99.7 qoidasi.",
+            "en": "\\(N(\\mu,\\sigma^2)\\): a bell symmetric about \\(\\mu\\); the 68–95–99.7 rule."
+          }
+        },
+        {
+          "term": {
+            "uz": "Standartlashtirish",
+            "en": "Standardization"
+          },
+          "definition": {
+            "uz": "\\(Z=(X-\\mu)/\\sigma\\sim N(0,1)\\); ehtimolliklar \\(\\Phi\\) jadvalidan.",
+            "en": "\\(Z=(X-\\mu)/\\sigma\\sim N(0,1)\\); probabilities from the \\(\\Phi\\) table."
+          }
+        }
+      ],
+      "exercises": [
+        {
+          "prompt": {
+            "uz": "\\(f(x)=cx^2\\), \\(0\\le x\\le 3\\). \\(c\\), \\(P(1<X<2)\\) va \\(E[X]\\) ni toping.",
+            "en": "\\(f(x)=cx^2\\) for \\(0\\le x\\le 3\\). Find \\(c\\), \\(P(1<X<2)\\) and \\(E[X]\\)."
+          },
+          "hint": {
+            "uz": "\\(\\int_0^3 x^2dx=9\\).",
+            "en": "\\(\\int_0^3 x^2dx=9\\)."
+          },
+          "solution": {
+            "uz": "\\(9c=1\\Rightarrow c=\\frac19\\). \\(P(1<X<2)=\\frac19\\cdot\\frac{8-1}{3}=\\frac{7}{27}\\approx0.259\\). \\(E[X]=\\frac19\\int_0^3x^3dx=\\frac19\\cdot\\frac{81}{4}=\\frac94\\).",
+            "en": "\\(9c=1\\Rightarrow c=\\frac19\\). \\(P(1<X<2)=\\frac19\\cdot\\frac{8-1}{3}=\\frac{7}{27}\\approx0.259\\). \\(E[X]=\\frac19\\int_0^3x^3dx=\\frac19\\cdot\\frac{81}{4}=\\frac94\\)."
+          }
+        },
+        {
+          "prompt": {
+            "uz": "\\(X\\) ning CDF i \\(F(x)=x^3\\), \\(0\\le x\\le1\\). Zichlikni, medianani va \\(E[X]\\) ni toping.",
+            "en": "\\(X\\) has CDF \\(F(x)=x^3\\) for \\(0\\le x\\le1\\). Find the density, the median and \\(E[X]\\)."
+          },
+          "hint": {
+            "uz": "\\(f=F'\\); mediana \\(F(m)=\\frac12\\) dan.",
+            "en": "\\(f=F'\\); the median from \\(F(m)=\\frac12\\)."
+          },
+          "solution": {
+            "uz": "\\(f(x)=3x^2\\). \\(m^3=\\frac12\\Rightarrow m=2^{-1/3}\\approx0.794\\). \\(E[X]=\\int_0^1 3x^3dx=\\frac34\\).",
+            "en": "\\(f(x)=3x^2\\). \\(m^3=\\frac12\\Rightarrow m=2^{-1/3}\\approx0.794\\). \\(E[X]=\\int_0^1 3x^3dx=\\frac34\\)."
+          }
+        },
+        {
+          "prompt": {
+            "uz": "\\(X\\sim U(2,8)\\). \\(P(X>5)\\), \\(P(3<X<4)\\), \\(E[X]\\), \\(\\operatorname{Var}(X)\\) ni toping.",
+            "en": "\\(X\\sim U(2,8)\\). Find \\(P(X>5)\\), \\(P(3<X<4)\\), \\(E[X]\\), \\(\\operatorname{Var}(X)\\)."
+          },
+          "hint": {
+            "uz": "Zichlik \\(\\frac16\\); ehtimollik = uzunlik/6.",
+            "en": "Density \\(\\frac16\\); probability = length/6."
+          },
+          "solution": {
+            "uz": "\\(P(X>5)=\\frac36=\\frac12\\), \\(P(3<X<4)=\\frac16\\), \\(E[X]=5\\), \\(\\operatorname{Var}(X)=\\frac{36}{12}=3\\).",
+            "en": "\\(P(X>5)=\\frac36=\\frac12\\), \\(P(3<X<4)=\\frac16\\), \\(E[X]=5\\), \\(\\operatorname{Var}(X)=\\frac{36}{12}=3\\)."
+          }
+        },
+        {
+          "prompt": {
+            "uz": "Navbatda kutish vaqti eksponensial, o'rtachasi 4 daqiqa. (a) 2 daqiqadan kam kutish, (b) 4 daqiqa kutgan bo'lsangiz, yana kamida 2 daqiqa kutish ehtimoli?",
+            "en": "The waiting time in a queue is exponential with mean 4 minutes. Find the probability of (a) waiting less than 2 minutes, (b) waiting at least 2 more minutes given you have already waited 4."
+          },
+          "hint": {
+            "uz": "\\(\\lambda=1/4\\); (b) uchun xotirasizlik.",
+            "en": "\\(\\lambda=1/4\\); for (b) use memorylessness."
+          },
+          "solution": {
+            "uz": "(a) \\(1-e^{-2/4}=1-e^{-0.5}\\approx0.393\\). (b) \\(P(X>6\\mid X>4)=\\frac{e^{-6/4}}{e^{-4/4}}=e^{-0.5}\\approx0.607\\).",
+            "en": "(a) \\(1-e^{-2/4}=1-e^{-0.5}\\approx0.393\\). (b) \\(P(X>6\\mid X>4)=\\frac{e^{-6/4}}{e^{-4/4}}=e^{-0.5}\\approx0.607\\)."
+          }
+        },
+        {
+          "prompt": {
+            "uz": "\\(X\\sim N(50,16)\\). (a) \\(P(X>58)\\), (b) \\(P(46<X<54)\\), (c) \\(P(X\\le x)=0.975\\) bo'ladigan \\(x\\) ni toping.",
+            "en": "\\(X\\sim N(50,16)\\). Find (a) \\(P(X>58)\\), (b) \\(P(46<X<54)\\), (c) the \\(x\\) with \\(P(X\\le x)=0.975\\)."
+          },
+          "hint": {
+            "uz": "\\(\\sigma=\\sqrt{16}=4\\).",
+            "en": "\\(\\sigma=\\sqrt{16}=4\\)."
+          },
+          "solution": {
+            "uz": "(a) \\(z=\\frac{58-50}{4}=2\\), \\(P=1-\\Phi(2)=0.0228\\). (b) \\(\\Phi(1)-\\Phi(-1)=2\\cdot0.8413-1=0.6826\\). (c) \\(\\frac{x-50}{4}=1.96\\Rightarrow x=57.84\\).",
+            "en": "(a) \\(z=\\frac{58-50}{4}=2\\), \\(P=1-\\Phi(2)=0.0228\\). (b) \\(\\Phi(1)-\\Phi(-1)=2\\cdot0.8413-1=0.6826\\). (c) \\(\\frac{x-50}{4}=1.96\\Rightarrow x=57.84\\)."
+          }
+        },
+        {
+          "prompt": {
+            "uz": "\\(f(x)=xe^{-x}\\), \\(x\\ge0\\) ekanini zichlik ekanini tekshiring va \\(E[X]\\) ni toping.",
+            "en": "Check that \\(f(x)=xe^{-x}\\), \\(x\\ge0\\), is a density and find \\(E[X]\\)."
+          },
+          "hint": {
+            "uz": "Bo'laklab integrallang; \\(\\int_0^\\infty x^ne^{-x}dx=n!\\).",
+            "en": "Integrate by parts; \\(\\int_0^\\infty x^ne^{-x}dx=n!\\)."
+          },
+          "solution": {
+            "uz": "\\(f\\ge0\\). \\(\\int_0^\\infty xe^{-x}dx=[-xe^{-x}]_0^\\infty+\\int_0^\\infty e^{-x}dx=0+1=1\\) — zichlik. \\(E[X]=\\int_0^\\infty x^2e^{-x}dx=[-x^2e^{-x}]_0^\\infty+2\\int_0^\\infty xe^{-x}dx=2\\cdot1=2\\).",
+            "en": "\\(f\\ge0\\). \\(\\int_0^\\infty xe^{-x}dx=[-xe^{-x}]_0^\\infty+\\int_0^\\infty e^{-x}dx=0+1=1\\) — a density. \\(E[X]=\\int_0^\\infty x^2e^{-x}dx=[-x^2e^{-x}]_0^\\infty+2\\int_0^\\infty xe^{-x}dx=2\\cdot1=2\\)."
+          }
+        }
+      ],
+      "quiz": [
+        {
+          "q": {
+            "uz": "\\(f(x)=c\\,e^{-2x}\\), \\(x\\ge0\\) zichlik bo'lishi uchun \\(c\\) nechiga teng?",
+            "en": "For \\(f(x)=c\\,e^{-2x}\\), \\(x\\ge0\\), to be a density, \\(c\\) must be"
+          },
+          "options": [
+            {
+              "uz": "\\(\\frac12\\)",
+              "en": "\\(\\frac12\\)"
+            },
+            {
+              "uz": "\\(2\\)",
+              "en": "\\(2\\)"
+            },
+            {
+              "uz": "\\(1\\)",
+              "en": "\\(1\\)"
+            },
+            {
+              "uz": "\\(e^2\\)",
+              "en": "\\(e^2\\)"
+            }
+          ],
+          "correct": 1,
+          "explanation": {
+            "uz": "\\(\\int_0^\\infty ce^{-2x}dx=\\frac c2=1\\Rightarrow c=2\\) (bu \\(\\text{Exp}(2)\\)). \\(\\frac12\\) — integralni teskari olish xatosi.",
+            "en": "\\(\\int_0^\\infty ce^{-2x}dx=\\frac c2=1\\Rightarrow c=2\\) (this is \\(\\text{Exp}(2)\\)). \\(\\frac12\\) inverts the integral by mistake."
+          }
+        },
+        {
+          "q": {
+            "uz": "\\(X\\) uzluksiz, zichligi \\(f\\), \\(f(3)=0.4\\). \\(P(X=3)\\) nechiga teng?",
+            "en": "\\(X\\) is continuous with density \\(f\\) and \\(f(3)=0.4\\). What is \\(P(X=3)\\)?"
+          },
+          "options": [
+            {
+              "uz": "\\(0.4\\)",
+              "en": "\\(0.4\\)"
+            },
+            {
+              "uz": "\\(0.6\\)",
+              "en": "\\(0.6\\)"
+            },
+            {
+              "uz": "\\(0\\)",
+              "en": "\\(0\\)"
+            },
+            {
+              "uz": "\\(F(3)\\)",
+              "en": "\\(F(3)\\)"
+            }
+          ],
+          "correct": 2,
+          "explanation": {
+            "uz": "Uzluksiz miqdorda har bir nuqta ehtimoli \\(\\int_3^3f=0\\). \\(f(3)\\) — zichlik, ehtimollik emas.",
+            "en": "For a continuous variable every single point has probability \\(\\int_3^3f=0\\). \\(f(3)\\) is a density, not a probability."
+          }
+        },
+        {
+          "q": {
+            "uz": "\\(X\\sim N(100,225)\\). \\(P(X<130)\\) qaysi?",
+            "en": "\\(X\\sim N(100,225)\\). \\(P(X<130)\\) equals"
+          },
+          "options": [
+            {
+              "uz": "\\(\\Phi(30/225)\\)",
+              "en": "\\(\\Phi(30/225)\\)"
+            },
+            {
+              "uz": "\\(1-\\Phi(2)\\)",
+              "en": "\\(1-\\Phi(2)\\)"
+            },
+            {
+              "uz": "\\(\\Phi(30)\\)",
+              "en": "\\(\\Phi(30)\\)"
+            },
+            {
+              "uz": "\\(\\Phi(2)\\approx0.977\\)",
+              "en": "\\(\\Phi(2)\\approx0.977\\)"
+            }
+          ],
+          "correct": 3,
+          "explanation": {
+            "uz": "\\(\\sigma=\\sqrt{225}=15\\), \\(z=\\frac{130-100}{15}=2\\), \\(P=\\Phi(2)\\). \\(\\Phi(30/225)\\) — dispersiyaga bo'lish xatosi; \\(1-\\Phi(2)\\) — bu \\(P(X>130)\\).",
+            "en": "\\(\\sigma=\\sqrt{225}=15\\), \\(z=\\frac{130-100}{15}=2\\), \\(P=\\Phi(2)\\). \\(\\Phi(30/225)\\) divides by the variance; \\(1-\\Phi(2)\\) is \\(P(X>130)\\)."
+          }
+        },
+        {
+          "q": {
+            "uz": "\\(X\\sim U(0,4)\\). \\(\\operatorname{Var}(X)\\)?",
+            "en": "\\(X\\sim U(0,4)\\). \\(\\operatorname{Var}(X)\\)?"
+          },
+          "options": [
+            {
+              "uz": "\\(\\frac43\\)",
+              "en": "\\(\\frac43\\)"
+            },
+            {
+              "uz": "\\(2\\)",
+              "en": "\\(2\\)"
+            },
+            {
+              "uz": "\\(\\frac13\\)",
+              "en": "\\(\\frac13\\)"
+            },
+            {
+              "uz": "\\(\\frac{16}{3}\\)",
+              "en": "\\(\\frac{16}{3}\\)"
+            }
+          ],
+          "correct": 0,
+          "explanation": {
+            "uz": "\\(\\frac{(b-a)^2}{12}=\\frac{16}{12}=\\frac43\\). \\(2\\) — kutilma; \\(\\frac{16}{3}=E[X^2]\\).",
+            "en": "\\(\\frac{(b-a)^2}{12}=\\frac{16}{12}=\\frac43\\). \\(2\\) is the mean; \\(\\frac{16}{3}=E[X^2]\\)."
+          }
+        },
+        {
+          "q": {
+            "uz": "\\(X\\sim\\text{Exp}(2)\\) (zichlik \\(2e^{-2x}\\)). \\(E[X]\\) va \\(\\operatorname{Var}(X)\\)?",
+            "en": "\\(X\\sim\\text{Exp}(2)\\) (density \\(2e^{-2x}\\)). \\(E[X]\\) and \\(\\operatorname{Var}(X)\\)?"
+          },
+          "options": [
+            {
+              "uz": "\\(2\\) va \\(4\\)",
+              "en": "\\(2\\) and \\(4\\)"
+            },
+            {
+              "uz": "\\(\\frac12\\) va \\(\\frac12\\)",
+              "en": "\\(\\frac12\\) and \\(\\frac12\\)"
+            },
+            {
+              "uz": "\\(\\frac12\\) va \\(\\frac14\\)",
+              "en": "\\(\\frac12\\) and \\(\\frac14\\)"
+            },
+            {
+              "uz": "\\(2\\) va \\(\\frac14\\)",
+              "en": "\\(2\\) and \\(\\frac14\\)"
+            }
+          ],
+          "correct": 2,
+          "explanation": {
+            "uz": "\\(E=\\frac1\\lambda=\\frac12\\), \\(\\operatorname{Var}=\\frac1{\\lambda^2}=\\frac14\\). \\(2\\) va \\(4\\) — \\(\\lambda\\) ni kutilma deb olish xatosi.",
+            "en": "\\(E=\\frac1\\lambda=\\frac12\\), \\(\\operatorname{Var}=\\frac1{\\lambda^2}=\\frac14\\). \\(2\\) and \\(4\\) mistake \\(\\lambda\\) for the mean."
+          }
+        },
+        {
+          "q": {
+            "uz": "Quyidagilardan qaysi biri \\([0,2]\\) da zichlik bo'la oladi?",
+            "en": "Which of the following is a valid density on \\([0,2]\\)?"
+          },
+          "options": [
+            {
+              "uz": "\\(f(x)=x\\)",
+              "en": "\\(f(x)=x\\)"
+            },
+            {
+              "uz": "\\(f(x)=\\frac{x}{2}\\)",
+              "en": "\\(f(x)=\\frac{x}{2}\\)"
+            },
+            {
+              "uz": "\\(f(x)=1\\)",
+              "en": "\\(f(x)=1\\)"
+            },
+            {
+              "uz": "\\(f(x)=x-\\frac12\\)",
+              "en": "\\(f(x)=x-\\frac12\\)"
+            }
+          ],
+          "correct": 1,
+          "explanation": {
+            "uz": "\\(\\int_0^2\\frac x2dx=1\\) va \\(f\\ge0\\). \\(x\\) va \\(1\\) ning integrali 2; \\(x-\\frac12\\) integrali 1 bo'lsa ham \\([0,\\frac12)\\) da manfiy.",
+            "en": "\\(\\int_0^2\\frac x2dx=1\\) and \\(f\\ge0\\). Both \\(x\\) and \\(1\\) integrate to 2; \\(x-\\frac12\\) integrates to 1 but is negative on \\([0,\\frac12)\\)."
+          }
+        },
+        {
+          "q": {
+            "uz": "\\(F(x)=1-e^{-3x}\\), \\(x\\ge0\\). Zichlik \\(f(x)\\)?",
+            "en": "\\(F(x)=1-e^{-3x}\\), \\(x\\ge0\\). The density \\(f(x)\\) is"
+          },
+          "options": [
+            {
+              "uz": "\\(e^{-3x}\\)",
+              "en": "\\(e^{-3x}\\)"
+            },
+            {
+              "uz": "\\(-3e^{-3x}\\)",
+              "en": "\\(-3e^{-3x}\\)"
+            },
+            {
+              "uz": "\\(\\frac13e^{-3x}\\)",
+              "en": "\\(\\frac13e^{-3x}\\)"
+            },
+            {
+              "uz": "\\(3e^{-3x}\\)",
+              "en": "\\(3e^{-3x}\\)"
+            }
+          ],
+          "correct": 3,
+          "explanation": {
+            "uz": "\\(f=F'=3e^{-3x}\\). \\(-3e^{-3x}\\) — \\(1-\\) dagi minusni unutish; zichlik manfiy bo'lmaydi.",
+            "en": "\\(f=F'=3e^{-3x}\\). \\(-3e^{-3x}\\) loses the minus sign from \\(1-\\cdot\\); a density is never negative."
+          }
+        }
+      ]
+    },
+    {
+      "id": "sm-prob-mle",
+      "title": {
+        "uz": "Haqiqatga o'xshashlik va maksimal ehtimollik usuli",
+        "en": "Likelihood and maximum likelihood"
+      },
+      "summary": {
+        "uz": "Iid tanlanmaning qo'shma zichligi ko'paytma sifatida, haqiqatga o'xshashlik funksiyasi, nega logarifm olinadi, MLE retsepti; Bernulli, Poisson, eksponensial, normal va U(0, θ) uchun MLE, invariantlik va momentlar usuli.",
+        "en": "The joint density of an iid sample as a product, the likelihood function, why we take logs, the MLE recipe; MLEs for the Bernoulli, Poisson, exponential, normal and U(0, θ) models, invariance and the method of moments."
+      },
+      "blocks": [
+        {
+          "type": "p",
+          "text": {
+            "uz": "Statistikada vaziyat teskari: model oilasi (masalan, Poisson\\((\\lambda)\\)) ma'lum, parametr \\(\\theta\\) noma'lum, lekin ma'lumot \\(x_1,\\dots,x_n\\) qo'limizda. **Maksimal ehtimollik usuli (maximum likelihood, MLE)** savol beradi: qaysi \\(\\theta\\) da kuzatilgan ma'lumot eng ehtimolli bo'lardi? Bu dars avvalgi to'rt darsni va sm-01 (logarifm), sm-02 (hosila, optimallashtirish), sm-10 (ikki o'zgaruvchili optimallashtirish) ni birlashtiradi — Statistical Theory kursining markaziy texnikasi.",
+            "en": "In statistics the situation is reversed: the model family (say Poisson\\((\\lambda)\\)) is known, the parameter \\(\\theta\\) is unknown, but the data \\(x_1,\\dots,x_n\\) are in hand. **Maximum likelihood (MLE)** asks: for which \\(\\theta\\) would the observed data have been most probable? This lesson combines the previous four with sm-01 (logarithms), sm-02 (derivatives, optimization) and sm-10 (two-variable optimization) — the central technique of the Statistical Theory course."
+          }
+        },
+        {
+          "type": "h3",
+          "text": {
+            "uz": "Iid tanlanmaning qo'shma taqsimoti",
+            "en": "The joint distribution of an iid sample"
+          }
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "\\(X_1,\\dots,X_n\\) — iid, har biri pmf yoki zichlik \\(f(x;\\theta)\\) ga ega. Mustaqillik (2-dars) tufayli qo'shma ehtimollik (yoki zichlik) — ko'paytma:",
+            "en": "Let \\(X_1,\\dots,X_n\\) be iid, each with pmf or density \\(f(x;\\theta)\\). By independence (lesson 2) the joint probability (or density) is a product:"
+          }
+        },
+        {
+          "type": "math",
+          "tex": "f(x_1,\\dots,x_n;\\theta)=f(x_1;\\theta)\\,f(x_2;\\theta)\\cdots f(x_n;\\theta)=\\prod_{i=1}^n f(x_i;\\theta)"
+        },
+        {
+          "type": "h3",
+          "text": {
+            "uz": "Haqiqatga o'xshashlik funksiyasi",
+            "en": "The likelihood function"
+          }
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "Xuddi shu formulani endi **ma'lumot qotirilgan, \\(\\theta\\) o'zgaruvchi** deb o'qiymiz. Bu **haqiqatga o'xshashlik funksiyasi (likelihood)**:",
+            "en": "Now read the same formula with **the data fixed and \\(\\theta\\) varying**. This is the **likelihood function**:"
+          }
+        },
+        {
+          "type": "math",
+          "tex": "L(\\theta)=L(\\theta;x_1,\\dots,x_n)=\\prod_{i=1}^n f(x_i;\\theta),\\qquad \\hat\\theta=\\arg\\max_\\theta L(\\theta)"
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "**Misol.** Tanga 10 marta tashlanib, 7 marta gerb tushdi (\\(x_i\\in\\{0,1\\}\\), Bernulli\\((p)\\)). \\(f(x;p)=p^x(1-p)^{1-x}\\), shuning uchun \\(L(p)=p^7(1-p)^3\\). Bir nechta qiymat: \\(L(0.3)\\approx 7.5\\cdot10^{-5}\\), \\(L(0.5)\\approx 9.8\\cdot10^{-4}\\), \\(L(0.7)\\approx 2.2\\cdot10^{-3}\\), \\(L(0.9)\\approx 4.8\\cdot10^{-4}\\). Eng kattasi \\(p=0.7\\) da.",
+            "en": "**Example.** A coin tossed 10 times shows 7 heads (\\(x_i\\in\\{0,1\\}\\), Bernoulli\\((p)\\)). \\(f(x;p)=p^x(1-p)^{1-x}\\), so \\(L(p)=p^7(1-p)^3\\). Some values: \\(L(0.3)\\approx 7.5\\cdot10^{-5}\\), \\(L(0.5)\\approx 9.8\\cdot10^{-4}\\), \\(L(0.7)\\approx 2.2\\cdot10^{-3}\\), \\(L(0.9)\\approx 4.8\\cdot10^{-4}\\). The largest is at \\(p=0.7\\)."
+          }
+        },
+        {
+          "type": "callout",
+          "variant": "note",
+          "title": {
+            "uz": "Muhim nozik joy",
+            "en": "An important subtlety"
+          },
+          "text": {
+            "uz": "\\(L(\\theta)\\) — \\(\\theta\\) ning zichligi **emas**: \\(\\theta\\) bo'yicha integrali 1 bo'lishi shart emas (masalan, \\(\\int_0^1p^7(1-p)^3dp=\\frac{1}{1320}\\)). U faqat turli \\(\\theta\\) larni solishtirish uchun ishlatiladi; shuning uchun \\(\\theta\\) ga bog'liq bo'lmagan ko'paytuvchilarni (masalan \\(\\binom{10}{7}\\)) tashlab yuborish mumkin — maksimum nuqtasi o'zgarmaydi.",
+            "en": "\\(L(\\theta)\\) is **not** a density in \\(\\theta\\): its integral over \\(\\theta\\) need not be 1 (e.g. \\(\\int_0^1p^7(1-p)^3dp=\\frac{1}{1320}\\)). It is only used to compare values of \\(\\theta\\); therefore factors not depending on \\(\\theta\\) (such as \\(\\binom{10}{7}\\)) can be dropped — the maximizer does not change."
+          }
+        },
+        {
+          "type": "h3",
+          "text": {
+            "uz": "Nega logarifm?",
+            "en": "Why take the log?"
+          }
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "**Log-haqiqatga o'xshashlik (log-likelihood)** \\(\\ell(\\theta)=\\ln L(\\theta)\\). Uch sabab: (1) \\(\\ln\\) qat'iy o'suvchi, shuning uchun \\(\\ell\\) va \\(L\\) bir xil nuqtada maksimal; (2) \\(\\ln(ab)=\\ln a+\\ln b\\) (sm-01) ko'paytmani yig'indiga aylantiradi, yig'indini differensiallash esa oson; (3) \\(n\\) katta bo'lsa \\(L\\) juda kichik son (kompyuterda nolga aylanadi), \\(\\ell\\) esa oddiy son.",
+            "en": "The **log-likelihood** is \\(\\ell(\\theta)=\\ln L(\\theta)\\). Three reasons: (1) \\(\\ln\\) is strictly increasing, so \\(\\ell\\) and \\(L\\) peak at the same point; (2) \\(\\ln(ab)=\\ln a+\\ln b\\) (sm-01) turns the product into a sum, and sums are easy to differentiate; (3) for large \\(n\\), \\(L\\) is a tiny number (it underflows to zero on a computer), while \\(\\ell\\) is an ordinary number."
+          }
+        },
+        {
+          "type": "math",
+          "tex": "\\ell(\\theta)=\\ln\\prod_{i=1}^n f(x_i;\\theta)=\\sum_{i=1}^n\\ln f(x_i;\\theta)"
+        },
+        {
+          "type": "diagram",
+          "caption": {
+            "uz": "Chapda haqiqatga o'xshashlik \\(L(p)\\) — juda kichik sonlar (\\(10^{-3}\\) tartibda). O'ngda uning logarifmi \\(\\ell(p)\\): qiymatlar boshqacha, lekin maksimum **o'sha nuqtada**, \\(\\hat p=0.7\\), chunki \\(\\ln\\) qat'iy o'suvchi. Maksimumda urinma gorizontal: \\(\\ell'(\\hat p)=0\\).",
+            "en": "Left: the likelihood \\(L(p)\\) — tiny numbers (of order \\(10^{-3}\\)). Right: its logarithm \\(\\ell(p)\\): the values differ, but the maximum is at **the same point**, \\(\\hat p=0.7\\), because \\(\\ln\\) is strictly increasing. At the maximum the tangent is horizontal: \\(\\ell'(\\hat p)=0\\)."
+          },
+          "svg": {
+            "uz": "<svg viewBox=\"0 0 640 290\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Bernulli: L(p) va ℓ(p) = ln L(p), 10 tadan 7 muvaffaqiyat\"><defs><marker id=\"sm-prob-mle-d1-ar-dim\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerUnits=\"userSpaceOnUse\" markerWidth=\"11\" markerHeight=\"11\" orient=\"auto-start-reverse\"><path d=\"M0,0 L10,5 L0,10 z\" style=\"fill:var(--text-dim)\"/></marker></defs><line x1=\"55\" y1=\"240\" x2=\"322.5\" y2=\"240\" style=\"stroke:var(--text-dim)\" stroke-width=\"1.2\" marker-end=\"url(#sm-prob-mle-d1-ar-dim)\"/><line x1=\"55\" y1=\"240\" x2=\"55\" y2=\"27.5\" style=\"stroke:var(--text-dim)\" stroke-width=\"1.2\" marker-end=\"url(#sm-prob-mle-d1-ar-dim)\"/><line x1=\"52.0\" y1=\"155\" x2=\"55\" y2=\"155\" style=\"stroke:var(--text-dim)\" stroke-width=\"1\"/><text x=\"51\" y=\"159\" font-size=\"10\" text-anchor=\"end\" style=\"fill:var(--text-dim)\">1·10⁻³</text><line x1=\"52.0\" y1=\"70\" x2=\"55\" y2=\"70\" style=\"stroke:var(--text-dim)\" stroke-width=\"1\"/><text x=\"51\" y=\"74\" font-size=\"10\" text-anchor=\"end\" style=\"fill:var(--text-dim)\">2·10⁻³</text><text x=\"105.0\" y=\"256\" font-size=\"11\" text-anchor=\"middle\" style=\"fill:var(--text-dim)\">0.2</text><text x=\"155.0\" y=\"256\" font-size=\"11\" text-anchor=\"middle\" style=\"fill:var(--text-dim)\">0.4</text><text x=\"205.0\" y=\"256\" font-size=\"11\" text-anchor=\"middle\" style=\"fill:var(--text-dim)\">0.6</text><text x=\"255.0\" y=\"256\" font-size=\"11\" text-anchor=\"middle\" style=\"fill:var(--text-dim)\">0.8</text><text x=\"305.0\" y=\"256\" font-size=\"11\" text-anchor=\"middle\" style=\"fill:var(--text-dim)\">1.0</text><polyline points=\"55.0,240.0 56.2,240.0 57.5,240.0 58.8,240.0 60.0,240.0 61.2,240.0 62.5,240.0 63.8,240.0 65.0,240.0 66.2,240.0 67.5,240.0 68.8,240.0 70.0,240.0 71.2,240.0 72.5,240.0 73.8,240.0 75.0,240.0 76.2,240.0 77.5,240.0 78.8,240.0 80.0,240.0 81.2,240.0 82.5,240.0 83.8,240.0 85.0,240.0 86.2,240.0 87.5,240.0 88.8,240.0 90.0,239.9 91.2,239.9 92.5,239.9 93.8,239.9 95.0,239.9 96.2,239.8 97.5,239.8 98.8,239.8 100.0,239.7 101.2,239.7 102.5,239.6 103.8,239.5 105.0,239.4 106.2,239.4 107.5,239.2 108.8,239.1 110.0,239.0 111.2,238.8 112.5,238.7 113.8,238.5 115.0,238.3 116.2,238.1 117.5,237.8 118.8,237.5 120.0,237.2 121.2,236.9 122.5,236.5 123.8,236.1 125.0,235.7 126.2,235.3 127.5,234.8 128.8,234.2 130.0,233.6 131.2,233.0 132.5,232.3 133.8,231.6 135.0,230.8 136.2,230.0 137.5,229.1 138.8,228.2 140.0,227.2 141.2,226.1 142.5,225.0 143.8,223.8 145.0,222.5 146.2,221.2 147.5,219.8 148.8,218.4 150.0,216.8 151.2,215.2 152.5,213.5 153.8,211.8 155.0,209.9 156.2,208.0 157.5,206.0 158.8,203.9 160.0,201.8 161.2,199.5 162.5,197.2 163.8,194.8 165.0,192.3 166.2,189.8 167.5,187.2 168.8,184.4 170.0,181.7 171.2,178.8 172.5,175.9 173.8,172.9 175.0,169.8 176.2,166.7 177.5,163.5 178.8,160.3 180.0,157.0 181.2,153.6 182.5,150.3 183.8,146.8 185.0,143.4 186.2,139.9 187.5,136.3 188.8,132.8 190.0,129.2 191.2,125.7 192.5,122.1 193.8,118.5 195.0,114.9 196.2,111.4 197.5,107.9 198.8,104.4 200.0,101.0 201.2,97.6 202.5,94.2 203.8,90.9 205.0,87.7 206.2,84.6 207.5,81.5 208.8,78.6 210.0,75.7 211.2,73.0 212.5,70.4 213.8,67.9 215.0,65.6 216.2,63.4 217.5,61.3 218.8,59.5 220.0,57.8 221.2,56.2 222.5,54.9 223.8,53.7 225.0,52.7 226.2,52.0 227.5,51.4 228.8,51.1 230.0,51.0 231.2,51.1 232.5,51.5 233.8,52.0 235.0,52.8 236.2,53.9 237.5,55.2 238.8,56.7 240.0,58.5 241.2,60.5 242.5,62.7 243.8,65.2 245.0,67.9 246.2,70.9 247.5,74.0 248.8,77.4 250.0,81.0 251.2,84.8 252.5,88.8 253.8,93.0 255.0,97.4 256.2,101.9 257.5,106.6 258.8,111.5 260.0,116.4 261.2,121.5 262.5,126.7 263.8,131.9 265.0,137.3 266.2,142.6 267.5,148.0 268.8,153.4 270.0,158.8 271.2,164.2 272.5,169.5 273.8,174.8 275.0,180.0 276.2,185.0 277.5,190.0 278.8,194.7 280.0,199.3 281.2,203.8 282.5,208.0 283.8,212.0 285.0,215.7 286.2,219.2 287.5,222.5 288.8,225.4 290.0,228.1 291.2,230.5 292.5,232.6 293.8,234.4 295.0,235.9 296.2,237.2 297.5,238.1 298.8,238.9 300.0,239.4 301.2,239.7 302.5,239.9 303.8,240.0 305.0,240.0\" style=\"stroke:var(--accent);fill:none\" stroke-width=\"2.2\"/><line x1=\"230.0\" y1=\"240\" x2=\"230.0\" y2=\"51.0\" style=\"stroke:var(--danger)\" stroke-width=\"1.4\" stroke-dasharray=\"4 3\"/><circle cx=\"230.0\" cy=\"51.0\" r=\"4.5\" style=\"fill:var(--danger)\"/><text x=\"230.0\" y=\"41.0\" font-size=\"12\" text-anchor=\"middle\" font-weight=\"bold\" style=\"fill:var(--danger)\">p̂ = 0.7</text><text x=\"322.5\" y=\"232\" font-size=\"12\" text-anchor=\"middle\" style=\"fill:var(--text-dim)\">p</text><text x=\"175\" y=\"22\" font-size=\"13\" text-anchor=\"middle\" font-weight=\"bold\" style=\"fill:var(--text)\">L(p) = p⁷(1 − p)³</text><line x1=\"380\" y1=\"240\" x2=\"642.2\" y2=\"240\" style=\"stroke:var(--text-dim)\" stroke-width=\"1.2\" marker-end=\"url(#sm-prob-mle-d1-ar-dim)\"/><line x1=\"380\" y1=\"240\" x2=\"380\" y2=\"33.6\" style=\"stroke:var(--text-dim)\" stroke-width=\"1.2\" marker-end=\"url(#sm-prob-mle-d1-ar-dim)\"/><line x1=\"377.1\" y1=\"216\" x2=\"380\" y2=\"216\" style=\"stroke:var(--text-dim)\" stroke-width=\"1\"/><text x=\"376\" y=\"220\" font-size=\"11\" text-anchor=\"end\" style=\"fill:var(--text-dim)\">−12</text><line x1=\"377.1\" y1=\"168\" x2=\"380\" y2=\"168\" style=\"stroke:var(--text-dim)\" stroke-width=\"1\"/><text x=\"376\" y=\"172\" font-size=\"11\" text-anchor=\"end\" style=\"fill:var(--text-dim)\">−10</text><line x1=\"377.1\" y1=\"120\" x2=\"380\" y2=\"120\" style=\"stroke:var(--text-dim)\" stroke-width=\"1\"/><text x=\"376\" y=\"124\" font-size=\"11\" text-anchor=\"end\" style=\"fill:var(--text-dim)\">−8</text><line x1=\"377.1\" y1=\"72\" x2=\"380\" y2=\"72\" style=\"stroke:var(--text-dim)\" stroke-width=\"1\"/><text x=\"376\" y=\"76\" font-size=\"11\" text-anchor=\"end\" style=\"fill:var(--text-dim)\">−6</text><text x=\"429.0\" y=\"256\" font-size=\"11\" text-anchor=\"middle\" style=\"fill:var(--text-dim)\">0.2</text><text x=\"478.0\" y=\"256\" font-size=\"11\" text-anchor=\"middle\" style=\"fill:var(--text-dim)\">0.4</text><text x=\"527.0\" y=\"256\" font-size=\"11\" text-anchor=\"middle\" style=\"fill:var(--text-dim)\">0.6</text><text x=\"576.0\" y=\"256\" font-size=\"11\" text-anchor=\"middle\" style=\"fill:var(--text-dim)\">0.8</text><text x=\"625.0\" y=\"256\" font-size=\"11\" text-anchor=\"middle\" style=\"fill:var(--text-dim)\">1.0</text><polyline points=\"424.1,230.4 425.1,227.1 426.0,223.8 427.0,220.7 428.0,217.6 429.0,214.5 429.9,211.6 430.9,208.7 431.9,205.9 432.9,203.1 433.8,200.4 434.8,197.8 435.8,195.2 436.8,192.7 437.7,190.2 438.7,187.7 439.7,185.4 440.7,183.0 441.6,180.7 442.6,178.5 443.6,176.3 444.6,174.1 445.5,172.0 446.5,169.9 447.5,167.8 448.4,165.8 449.4,163.8 450.4,161.9 451.4,160.0 452.3,158.1 453.3,156.3 454.3,154.5 455.3,152.7 456.2,151.0 457.2,149.2 458.2,147.6 459.2,145.9 460.1,144.3 461.1,142.7 462.1,141.1 463.1,139.5 464.0,138.0 465.0,136.5 466.0,135.0 467.0,133.6 467.9,132.2 468.9,130.8 469.9,129.4 470.8,128.0 471.8,126.7 472.8,125.4 473.8,124.1 474.7,122.8 475.7,121.6 476.7,120.3 477.7,119.1 478.6,117.9 479.6,116.8 480.6,115.6 481.6,114.5 482.5,113.4 483.5,112.3 484.5,111.2 485.5,110.1 486.4,109.1 487.4,108.1 488.4,107.1 489.3,106.1 490.3,105.1 491.3,104.2 492.3,103.2 493.2,102.3 494.2,101.4 495.2,100.5 496.2,99.6 497.1,98.8 498.1,97.9 499.1,97.1 500.1,96.3 501.0,95.5 502.0,94.7 503.0,94.0 504.0,93.2 504.9,92.5 505.9,91.8 506.9,91.1 507.9,90.4 508.8,89.7 509.8,89.1 510.8,88.4 511.7,87.8 512.7,87.2 513.7,86.6 514.7,86.0 515.6,85.4 516.6,84.8 517.6,84.3 518.6,83.8 519.5,83.3 520.5,82.8 521.5,82.3 522.5,81.8 523.4,81.3 524.4,80.9 525.4,80.5 526.4,80.1 527.3,79.7 528.3,79.3 529.3,78.9 530.3,78.5 531.2,78.2 532.2,77.9 533.2,77.6 534.1,77.3 535.1,77.0 536.1,76.7 537.1,76.5 538.0,76.2 539.0,76.0 540.0,75.8 541.0,75.6 541.9,75.4 542.9,75.3 543.9,75.1 544.9,75.0 545.8,74.9 546.8,74.8 547.8,74.7 548.8,74.7 549.7,74.6 550.7,74.6 551.7,74.6 552.7,74.6 553.6,74.7 554.6,74.7 555.6,74.8 556.5,74.9 557.5,75.0 558.5,75.1 559.5,75.2 560.4,75.4 561.4,75.6 562.4,75.8 563.4,76.0 564.3,76.3 565.3,76.6 566.3,76.9 567.3,77.2 568.2,77.6 569.2,77.9 570.2,78.4 571.2,78.8 572.1,79.2 573.1,79.7 574.1,80.3 575.1,80.8 576.0,81.4 577.0,82.0 578.0,82.6 578.9,83.3 579.9,84.0 580.9,84.8 581.9,85.6 582.8,86.4 583.8,87.3 584.8,88.2 585.8,89.2 586.7,90.2 587.7,91.3 588.7,92.4 589.7,93.6 590.6,94.8 591.6,96.1 592.6,97.5 593.6,98.9 594.5,100.4 595.5,102.0 596.5,103.6 597.4,105.4 598.4,107.2 599.4,109.2 600.4,111.2 601.3,113.4 602.3,115.7 603.3,118.1 604.3,120.7 605.2,123.4 606.2,126.3 607.2,129.4 608.2,132.8 609.1,136.3 610.1,140.2 611.1,144.3 612.1,148.9 613.0,153.8 614.0,159.2 615.0,165.2 616.0,171.8 616.9,179.3 617.9,187.9 618.9,197.9\" style=\"stroke:var(--success);fill:none\" stroke-width=\"2.2\"/><line x1=\"490.2\" y1=\"74.6\" x2=\"580.9\" y2=\"74.6\" style=\"stroke:var(--danger)\" stroke-width=\"1.4\" stroke-dasharray=\"5 3\"/><line x1=\"551.5\" y1=\"240\" x2=\"551.5\" y2=\"74.6\" style=\"stroke:var(--danger)\" stroke-width=\"1.2\" stroke-dasharray=\"4 3\"/><circle cx=\"551.5\" cy=\"74.6\" r=\"4.5\" style=\"fill:var(--danger)\"/><text x=\"551.5\" y=\"64.6\" font-size=\"12\" text-anchor=\"middle\" font-weight=\"bold\" style=\"fill:var(--danger)\">ℓ(0.7) ≈ −6.11</text><circle cx=\"502.5\" cy=\"94.4\" r=\"3.5\" style=\"fill:var(--text)\"/><text x=\"496.5\" y=\"110.4\" font-size=\"11\" text-anchor=\"end\" style=\"fill:var(--text)\">ℓ(0.5) ≈ −6.93</text><text x=\"584.9\" y=\"78.6\" font-size=\"12\" text-anchor=\"start\" style=\"fill:var(--danger)\">ℓ′ = 0</text><text x=\"642.2\" y=\"232\" font-size=\"12\" text-anchor=\"middle\" style=\"fill:var(--text-dim)\">p</text><text x=\"505\" y=\"22\" font-size=\"13\" text-anchor=\"middle\" font-weight=\"bold\" style=\"fill:var(--text)\">ℓ(p) = 7 ln p + 3 ln(1 − p)</text></svg>",
+            "en": "<svg viewBox=\"0 0 640 290\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Bernoulli: L(p) and ℓ(p) = ln L(p), 7 successes out of 10\"><defs><marker id=\"sm-prob-mle-d1-ar-dim\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerUnits=\"userSpaceOnUse\" markerWidth=\"11\" markerHeight=\"11\" orient=\"auto-start-reverse\"><path d=\"M0,0 L10,5 L0,10 z\" style=\"fill:var(--text-dim)\"/></marker></defs><line x1=\"55\" y1=\"240\" x2=\"322.5\" y2=\"240\" style=\"stroke:var(--text-dim)\" stroke-width=\"1.2\" marker-end=\"url(#sm-prob-mle-d1-ar-dim)\"/><line x1=\"55\" y1=\"240\" x2=\"55\" y2=\"27.5\" style=\"stroke:var(--text-dim)\" stroke-width=\"1.2\" marker-end=\"url(#sm-prob-mle-d1-ar-dim)\"/><line x1=\"52.0\" y1=\"155\" x2=\"55\" y2=\"155\" style=\"stroke:var(--text-dim)\" stroke-width=\"1\"/><text x=\"51\" y=\"159\" font-size=\"10\" text-anchor=\"end\" style=\"fill:var(--text-dim)\">1·10⁻³</text><line x1=\"52.0\" y1=\"70\" x2=\"55\" y2=\"70\" style=\"stroke:var(--text-dim)\" stroke-width=\"1\"/><text x=\"51\" y=\"74\" font-size=\"10\" text-anchor=\"end\" style=\"fill:var(--text-dim)\">2·10⁻³</text><text x=\"105.0\" y=\"256\" font-size=\"11\" text-anchor=\"middle\" style=\"fill:var(--text-dim)\">0.2</text><text x=\"155.0\" y=\"256\" font-size=\"11\" text-anchor=\"middle\" style=\"fill:var(--text-dim)\">0.4</text><text x=\"205.0\" y=\"256\" font-size=\"11\" text-anchor=\"middle\" style=\"fill:var(--text-dim)\">0.6</text><text x=\"255.0\" y=\"256\" font-size=\"11\" text-anchor=\"middle\" style=\"fill:var(--text-dim)\">0.8</text><text x=\"305.0\" y=\"256\" font-size=\"11\" text-anchor=\"middle\" style=\"fill:var(--text-dim)\">1.0</text><polyline points=\"55.0,240.0 56.2,240.0 57.5,240.0 58.8,240.0 60.0,240.0 61.2,240.0 62.5,240.0 63.8,240.0 65.0,240.0 66.2,240.0 67.5,240.0 68.8,240.0 70.0,240.0 71.2,240.0 72.5,240.0 73.8,240.0 75.0,240.0 76.2,240.0 77.5,240.0 78.8,240.0 80.0,240.0 81.2,240.0 82.5,240.0 83.8,240.0 85.0,240.0 86.2,240.0 87.5,240.0 88.8,240.0 90.0,239.9 91.2,239.9 92.5,239.9 93.8,239.9 95.0,239.9 96.2,239.8 97.5,239.8 98.8,239.8 100.0,239.7 101.2,239.7 102.5,239.6 103.8,239.5 105.0,239.4 106.2,239.4 107.5,239.2 108.8,239.1 110.0,239.0 111.2,238.8 112.5,238.7 113.8,238.5 115.0,238.3 116.2,238.1 117.5,237.8 118.8,237.5 120.0,237.2 121.2,236.9 122.5,236.5 123.8,236.1 125.0,235.7 126.2,235.3 127.5,234.8 128.8,234.2 130.0,233.6 131.2,233.0 132.5,232.3 133.8,231.6 135.0,230.8 136.2,230.0 137.5,229.1 138.8,228.2 140.0,227.2 141.2,226.1 142.5,225.0 143.8,223.8 145.0,222.5 146.2,221.2 147.5,219.8 148.8,218.4 150.0,216.8 151.2,215.2 152.5,213.5 153.8,211.8 155.0,209.9 156.2,208.0 157.5,206.0 158.8,203.9 160.0,201.8 161.2,199.5 162.5,197.2 163.8,194.8 165.0,192.3 166.2,189.8 167.5,187.2 168.8,184.4 170.0,181.7 171.2,178.8 172.5,175.9 173.8,172.9 175.0,169.8 176.2,166.7 177.5,163.5 178.8,160.3 180.0,157.0 181.2,153.6 182.5,150.3 183.8,146.8 185.0,143.4 186.2,139.9 187.5,136.3 188.8,132.8 190.0,129.2 191.2,125.7 192.5,122.1 193.8,118.5 195.0,114.9 196.2,111.4 197.5,107.9 198.8,104.4 200.0,101.0 201.2,97.6 202.5,94.2 203.8,90.9 205.0,87.7 206.2,84.6 207.5,81.5 208.8,78.6 210.0,75.7 211.2,73.0 212.5,70.4 213.8,67.9 215.0,65.6 216.2,63.4 217.5,61.3 218.8,59.5 220.0,57.8 221.2,56.2 222.5,54.9 223.8,53.7 225.0,52.7 226.2,52.0 227.5,51.4 228.8,51.1 230.0,51.0 231.2,51.1 232.5,51.5 233.8,52.0 235.0,52.8 236.2,53.9 237.5,55.2 238.8,56.7 240.0,58.5 241.2,60.5 242.5,62.7 243.8,65.2 245.0,67.9 246.2,70.9 247.5,74.0 248.8,77.4 250.0,81.0 251.2,84.8 252.5,88.8 253.8,93.0 255.0,97.4 256.2,101.9 257.5,106.6 258.8,111.5 260.0,116.4 261.2,121.5 262.5,126.7 263.8,131.9 265.0,137.3 266.2,142.6 267.5,148.0 268.8,153.4 270.0,158.8 271.2,164.2 272.5,169.5 273.8,174.8 275.0,180.0 276.2,185.0 277.5,190.0 278.8,194.7 280.0,199.3 281.2,203.8 282.5,208.0 283.8,212.0 285.0,215.7 286.2,219.2 287.5,222.5 288.8,225.4 290.0,228.1 291.2,230.5 292.5,232.6 293.8,234.4 295.0,235.9 296.2,237.2 297.5,238.1 298.8,238.9 300.0,239.4 301.2,239.7 302.5,239.9 303.8,240.0 305.0,240.0\" style=\"stroke:var(--accent);fill:none\" stroke-width=\"2.2\"/><line x1=\"230.0\" y1=\"240\" x2=\"230.0\" y2=\"51.0\" style=\"stroke:var(--danger)\" stroke-width=\"1.4\" stroke-dasharray=\"4 3\"/><circle cx=\"230.0\" cy=\"51.0\" r=\"4.5\" style=\"fill:var(--danger)\"/><text x=\"230.0\" y=\"41.0\" font-size=\"12\" text-anchor=\"middle\" font-weight=\"bold\" style=\"fill:var(--danger)\">p̂ = 0.7</text><text x=\"322.5\" y=\"232\" font-size=\"12\" text-anchor=\"middle\" style=\"fill:var(--text-dim)\">p</text><text x=\"175\" y=\"22\" font-size=\"13\" text-anchor=\"middle\" font-weight=\"bold\" style=\"fill:var(--text)\">L(p) = p⁷(1 − p)³</text><line x1=\"380\" y1=\"240\" x2=\"642.2\" y2=\"240\" style=\"stroke:var(--text-dim)\" stroke-width=\"1.2\" marker-end=\"url(#sm-prob-mle-d1-ar-dim)\"/><line x1=\"380\" y1=\"240\" x2=\"380\" y2=\"33.6\" style=\"stroke:var(--text-dim)\" stroke-width=\"1.2\" marker-end=\"url(#sm-prob-mle-d1-ar-dim)\"/><line x1=\"377.1\" y1=\"216\" x2=\"380\" y2=\"216\" style=\"stroke:var(--text-dim)\" stroke-width=\"1\"/><text x=\"376\" y=\"220\" font-size=\"11\" text-anchor=\"end\" style=\"fill:var(--text-dim)\">−12</text><line x1=\"377.1\" y1=\"168\" x2=\"380\" y2=\"168\" style=\"stroke:var(--text-dim)\" stroke-width=\"1\"/><text x=\"376\" y=\"172\" font-size=\"11\" text-anchor=\"end\" style=\"fill:var(--text-dim)\">−10</text><line x1=\"377.1\" y1=\"120\" x2=\"380\" y2=\"120\" style=\"stroke:var(--text-dim)\" stroke-width=\"1\"/><text x=\"376\" y=\"124\" font-size=\"11\" text-anchor=\"end\" style=\"fill:var(--text-dim)\">−8</text><line x1=\"377.1\" y1=\"72\" x2=\"380\" y2=\"72\" style=\"stroke:var(--text-dim)\" stroke-width=\"1\"/><text x=\"376\" y=\"76\" font-size=\"11\" text-anchor=\"end\" style=\"fill:var(--text-dim)\">−6</text><text x=\"429.0\" y=\"256\" font-size=\"11\" text-anchor=\"middle\" style=\"fill:var(--text-dim)\">0.2</text><text x=\"478.0\" y=\"256\" font-size=\"11\" text-anchor=\"middle\" style=\"fill:var(--text-dim)\">0.4</text><text x=\"527.0\" y=\"256\" font-size=\"11\" text-anchor=\"middle\" style=\"fill:var(--text-dim)\">0.6</text><text x=\"576.0\" y=\"256\" font-size=\"11\" text-anchor=\"middle\" style=\"fill:var(--text-dim)\">0.8</text><text x=\"625.0\" y=\"256\" font-size=\"11\" text-anchor=\"middle\" style=\"fill:var(--text-dim)\">1.0</text><polyline points=\"424.1,230.4 425.1,227.1 426.0,223.8 427.0,220.7 428.0,217.6 429.0,214.5 429.9,211.6 430.9,208.7 431.9,205.9 432.9,203.1 433.8,200.4 434.8,197.8 435.8,195.2 436.8,192.7 437.7,190.2 438.7,187.7 439.7,185.4 440.7,183.0 441.6,180.7 442.6,178.5 443.6,176.3 444.6,174.1 445.5,172.0 446.5,169.9 447.5,167.8 448.4,165.8 449.4,163.8 450.4,161.9 451.4,160.0 452.3,158.1 453.3,156.3 454.3,154.5 455.3,152.7 456.2,151.0 457.2,149.2 458.2,147.6 459.2,145.9 460.1,144.3 461.1,142.7 462.1,141.1 463.1,139.5 464.0,138.0 465.0,136.5 466.0,135.0 467.0,133.6 467.9,132.2 468.9,130.8 469.9,129.4 470.8,128.0 471.8,126.7 472.8,125.4 473.8,124.1 474.7,122.8 475.7,121.6 476.7,120.3 477.7,119.1 478.6,117.9 479.6,116.8 480.6,115.6 481.6,114.5 482.5,113.4 483.5,112.3 484.5,111.2 485.5,110.1 486.4,109.1 487.4,108.1 488.4,107.1 489.3,106.1 490.3,105.1 491.3,104.2 492.3,103.2 493.2,102.3 494.2,101.4 495.2,100.5 496.2,99.6 497.1,98.8 498.1,97.9 499.1,97.1 500.1,96.3 501.0,95.5 502.0,94.7 503.0,94.0 504.0,93.2 504.9,92.5 505.9,91.8 506.9,91.1 507.9,90.4 508.8,89.7 509.8,89.1 510.8,88.4 511.7,87.8 512.7,87.2 513.7,86.6 514.7,86.0 515.6,85.4 516.6,84.8 517.6,84.3 518.6,83.8 519.5,83.3 520.5,82.8 521.5,82.3 522.5,81.8 523.4,81.3 524.4,80.9 525.4,80.5 526.4,80.1 527.3,79.7 528.3,79.3 529.3,78.9 530.3,78.5 531.2,78.2 532.2,77.9 533.2,77.6 534.1,77.3 535.1,77.0 536.1,76.7 537.1,76.5 538.0,76.2 539.0,76.0 540.0,75.8 541.0,75.6 541.9,75.4 542.9,75.3 543.9,75.1 544.9,75.0 545.8,74.9 546.8,74.8 547.8,74.7 548.8,74.7 549.7,74.6 550.7,74.6 551.7,74.6 552.7,74.6 553.6,74.7 554.6,74.7 555.6,74.8 556.5,74.9 557.5,75.0 558.5,75.1 559.5,75.2 560.4,75.4 561.4,75.6 562.4,75.8 563.4,76.0 564.3,76.3 565.3,76.6 566.3,76.9 567.3,77.2 568.2,77.6 569.2,77.9 570.2,78.4 571.2,78.8 572.1,79.2 573.1,79.7 574.1,80.3 575.1,80.8 576.0,81.4 577.0,82.0 578.0,82.6 578.9,83.3 579.9,84.0 580.9,84.8 581.9,85.6 582.8,86.4 583.8,87.3 584.8,88.2 585.8,89.2 586.7,90.2 587.7,91.3 588.7,92.4 589.7,93.6 590.6,94.8 591.6,96.1 592.6,97.5 593.6,98.9 594.5,100.4 595.5,102.0 596.5,103.6 597.4,105.4 598.4,107.2 599.4,109.2 600.4,111.2 601.3,113.4 602.3,115.7 603.3,118.1 604.3,120.7 605.2,123.4 606.2,126.3 607.2,129.4 608.2,132.8 609.1,136.3 610.1,140.2 611.1,144.3 612.1,148.9 613.0,153.8 614.0,159.2 615.0,165.2 616.0,171.8 616.9,179.3 617.9,187.9 618.9,197.9\" style=\"stroke:var(--success);fill:none\" stroke-width=\"2.2\"/><line x1=\"490.2\" y1=\"74.6\" x2=\"580.9\" y2=\"74.6\" style=\"stroke:var(--danger)\" stroke-width=\"1.4\" stroke-dasharray=\"5 3\"/><line x1=\"551.5\" y1=\"240\" x2=\"551.5\" y2=\"74.6\" style=\"stroke:var(--danger)\" stroke-width=\"1.2\" stroke-dasharray=\"4 3\"/><circle cx=\"551.5\" cy=\"74.6\" r=\"4.5\" style=\"fill:var(--danger)\"/><text x=\"551.5\" y=\"64.6\" font-size=\"12\" text-anchor=\"middle\" font-weight=\"bold\" style=\"fill:var(--danger)\">ℓ(0.7) ≈ −6.11</text><circle cx=\"502.5\" cy=\"94.4\" r=\"3.5\" style=\"fill:var(--text)\"/><text x=\"496.5\" y=\"110.4\" font-size=\"11\" text-anchor=\"end\" style=\"fill:var(--text)\">ℓ(0.5) ≈ −6.93</text><text x=\"584.9\" y=\"78.6\" font-size=\"12\" text-anchor=\"start\" style=\"fill:var(--danger)\">ℓ′ = 0</text><text x=\"642.2\" y=\"232\" font-size=\"12\" text-anchor=\"middle\" style=\"fill:var(--text-dim)\">p</text><text x=\"505\" y=\"22\" font-size=\"13\" text-anchor=\"middle\" font-weight=\"bold\" style=\"fill:var(--text)\">ℓ(p) = 7 ln p + 3 ln(1 − p)</text></svg>"
+          }
+        },
+        {
+          "type": "h3",
+          "text": {
+            "uz": "MLE retsepti",
+            "en": "The MLE recipe"
+          }
+        },
+        {
+          "type": "ol",
+          "items": [
+            {
+              "uz": "Bitta kuzatuv uchun \\(f(x;\\theta)\\) ni yozing va \\(L(\\theta)=\\prod f(x_i;\\theta)\\) ni tuzing.",
+              "en": "Write \\(f(x;\\theta)\\) for one observation and form \\(L(\\theta)=\\prod f(x_i;\\theta)\\)."
+            },
+            {
+              "uz": "\\(\\ell(\\theta)=\\sum\\ln f(x_i;\\theta)\\) ni soddalashtiring: \\(\\sum x_i\\), \\(\\sum\\ln x_i\\) kabi yig'indilarni ajrating, \\(\\theta\\) siz hadlarni konstanta deb belgilang.",
+              "en": "Simplify \\(\\ell(\\theta)=\\sum\\ln f(x_i;\\theta)\\): collect sums like \\(\\sum x_i\\), \\(\\sum\\ln x_i\\), mark terms without \\(\\theta\\) as a constant."
+            },
+            {
+              "uz": "\\(\\ell'(\\theta)=0\\) tenglamani (score equation) yeching.",
+              "en": "Solve \\(\\ell'(\\theta)=0\\) (the score equation)."
+            },
+            {
+              "uz": "Maksimum ekanini tekshiring: \\(\\ell''(\\hat\\theta)<0\\) (yoki ishora jadvali), shuningdek soha chegaralarini.",
+              "en": "Check it is a maximum: \\(\\ell''(\\hat\\theta)<0\\) (or a sign chart), and also the boundary of the parameter space."
+            },
+            {
+              "uz": "Javobni ma'lumot funksiyasi sifatida yozing: \\(\\hat\\theta=g(x_1,\\dots,x_n)\\) — bu **baholovchi (estimator)**.",
+              "en": "Write the answer as a function of the data: \\(\\hat\\theta=g(x_1,\\dots,x_n)\\) — this is the **estimator**."
+            }
+          ]
+        },
+        {
+          "type": "h4",
+          "text": {
+            "uz": "1-misol: Bernulli",
+            "en": "Example 1: Bernoulli"
+          }
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "\\(x_i\\in\\{0,1\\}\\), \\(k=\\sum x_i\\) — muvaffaqiyatlar soni. sm-02 dagi hisob umumiy holda:",
+            "en": "\\(x_i\\in\\{0,1\\}\\), \\(k=\\sum x_i\\) is the number of successes. The sm-02 computation in general form:"
+          }
+        },
+        {
+          "type": "math",
+          "tex": "\\begin{aligned}L(p)&=\\prod p^{x_i}(1-p)^{1-x_i}=p^{k}(1-p)^{n-k},\\qquad \\ell(p)=k\\ln p+(n-k)\\ln(1-p),\\\\ \\ell'(p)&=\\frac kp-\\frac{n-k}{1-p}=0\\ \\Rightarrow\\ k(1-p)=(n-k)p\\ \\Rightarrow\\ \\hat p=\\frac kn=\\bar x,\\\\ \\ell''(p)&=-\\frac{k}{p^2}-\\frac{n-k}{(1-p)^2}<0\\ \\ (\\text{maximum}).\\end{aligned}"
+        },
+        {
+          "type": "h4",
+          "text": {
+            "uz": "2-misol: Poisson",
+            "en": "Example 2: Poisson"
+          }
+        },
+        {
+          "type": "math",
+          "tex": "\\begin{aligned}L(\\lambda)&=\\prod_{i=1}^n e^{-\\lambda}\\frac{\\lambda^{x_i}}{x_i!}=e^{-n\\lambda}\\,\\lambda^{\\sum x_i}\\prod\\frac{1}{x_i!},\\\\ \\ell(\\lambda)&=-n\\lambda+\\Big(\\sum x_i\\Big)\\ln\\lambda-\\sum\\ln(x_i!),\\\\ \\ell'(\\lambda)&=-n+\\frac{\\sum x_i}{\\lambda}=0\\ \\Rightarrow\\ \\hat\\lambda=\\frac{\\sum x_i}{n}=\\bar x,\\qquad \\ell''(\\lambda)=-\\frac{\\sum x_i}{\\lambda^2}<0.\\end{aligned}"
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "Masalan, soatiga kelgan qo'ng'iroqlar \\(2,4,3,1,5\\): \\(\\hat\\lambda=\\frac{15}{5}=3\\). Oxirgi had \\(\\sum\\ln(x_i!)\\) \\(\\lambda\\) ga bog'liq emas va hosilada yo'qoladi — uni hisoblashga hojat yo'q.",
+            "en": "For example, calls per hour \\(2,4,3,1,5\\): \\(\\hat\\lambda=\\frac{15}{5}=3\\). The last term \\(\\sum\\ln(x_i!)\\) does not depend on \\(\\lambda\\) and vanishes in the derivative — no need to compute it."
+          }
+        },
+        {
+          "type": "h4",
+          "text": {
+            "uz": "3-misol: eksponensial",
+            "en": "Example 3: exponential"
+          }
+        },
+        {
+          "type": "math",
+          "tex": "\\begin{aligned}L(\\lambda)&=\\prod\\lambda e^{-\\lambda x_i}=\\lambda^n e^{-\\lambda\\sum x_i},\\qquad \\ell(\\lambda)=n\\ln\\lambda-\\lambda\\sum x_i,\\\\ \\ell'(\\lambda)&=\\frac n\\lambda-\\sum x_i=0\\ \\Rightarrow\\ \\hat\\lambda=\\frac{n}{\\sum x_i}=\\frac{1}{\\bar x},\\qquad \\ell''(\\lambda)=-\\frac{n}{\\lambda^2}<0.\\end{aligned}"
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "Kutish vaqtlari \\(2,5,1,4\\) daqiqa: \\(\\bar x=3\\), \\(\\hat\\lambda=\\frac13\\) (daqiqasiga). Mantiqan: o'rtacha kutish \\(1/\\lambda\\) edi, uning bahosi \\(\\bar x\\).",
+            "en": "Waiting times \\(2,5,1,4\\) minutes: \\(\\bar x=3\\), \\(\\hat\\lambda=\\frac13\\) per minute. It makes sense: the mean waiting time is \\(1/\\lambda\\), estimated by \\(\\bar x\\)."
+          }
+        },
+        {
+          "type": "h4",
+          "text": {
+            "uz": "4-misol: normal taqsimotda μ (va σ²)",
+            "en": "Example 4: μ (and σ²) of a normal"
+          }
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "\\(X_i\\sim N(\\mu,\\sigma^2)\\). Zichlikning logarifmi: \\(\\ln f(x;\\mu,\\sigma^2)=-\\frac12\\ln(2\\pi\\sigma^2)-\\frac{(x-\\mu)^2}{2\\sigma^2}\\).",
+            "en": "\\(X_i\\sim N(\\mu,\\sigma^2)\\). The log of the density: \\(\\ln f(x;\\mu,\\sigma^2)=-\\frac12\\ln(2\\pi\\sigma^2)-\\frac{(x-\\mu)^2}{2\\sigma^2}\\)."
+          }
+        },
+        {
+          "type": "math",
+          "tex": "\\begin{aligned}\\ell(\\mu,\\sigma^2)&=-\\frac n2\\ln(2\\pi\\sigma^2)-\\frac{1}{2\\sigma^2}\\sum_{i=1}^n(x_i-\\mu)^2,\\\\ \\frac{\\partial\\ell}{\\partial\\mu}&=\\frac{1}{\\sigma^2}\\sum_{i=1}^n(x_i-\\mu)=0\\ \\Rightarrow\\ \\hat\\mu=\\bar x,\\\\ \\frac{\\partial\\ell}{\\partial\\sigma^2}&=-\\frac{n}{2\\sigma^2}+\\frac{1}{2\\sigma^4}\\sum(x_i-\\mu)^2=0\\ \\Rightarrow\\ \\hat\\sigma^2=\\frac1n\\sum_{i=1}^n(x_i-\\bar x)^2.\\end{aligned}"
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "\\(\\mu\\) bo'yicha maksimallashtirish — \\(\\sum(x_i-\\mu)^2\\) ni minimallashtirish, ya'ni eng kichik kvadratlar: sm-02 da ko'rganimizdek, javob \\(\\bar x\\). \\(\\sigma^2\\) uchun ikki o'zgaruvchili kritik nuqta va Gesse matritsasi tekshiruvi sm-10 da bajarilgan. Ma'lumot \\(4.2, 5.1, 5.6, 6.3, 4.8\\) uchun \\(\\hat\\mu=5.2\\), \\(\\hat\\sigma^2=0.508\\). E'tibor bering: MLE \\(n\\) ga bo'ladi, tanlanma dispersiyasi \\(s^2\\) esa \\(n-1\\) ga (\\(0.635\\)); \\(\\hat\\sigma^2\\) biroz siljigan (biased).",
+            "en": "Maximizing over \\(\\mu\\) means minimizing \\(\\sum(x_i-\\mu)^2\\), i.e. least squares: as seen in sm-02, the answer is \\(\\bar x\\). The two-variable critical point and Hessian check for \\(\\sigma^2\\) were done in sm-10. For the data \\(4.2, 5.1, 5.6, 6.3, 4.8\\): \\(\\hat\\mu=5.2\\), \\(\\hat\\sigma^2=0.508\\). Note: the MLE divides by \\(n\\), while the sample variance \\(s^2\\) divides by \\(n-1\\) (\\(0.635\\)); \\(\\hat\\sigma^2\\) is slightly biased."
+          }
+        },
+        {
+          "type": "diagram",
+          "caption": {
+            "uz": "Beshta kuzatuv (qizil) va uchta nomzod \\(N(\\mu,1)\\) zichligi. Har bir \\(\\mu\\) uchun \\(L(\\mu)\\) — kuzatuvlar ustidagi zichlik balandliklari ko'paytmasi (ko'k kesmalar — \\(\\mu=5.2\\) uchun). Egri chiziq ma'lumot markaziga qo'yilganda (\\(\\mu=\\bar x=5.2\\)) barcha balandliklar birga eng katta bo'ladi.",
+            "en": "Five observations (red) and three candidate \\(N(\\mu,1)\\) densities. For each \\(\\mu\\), \\(L(\\mu)\\) is the product of the density heights above the observations (blue segments — for \\(\\mu=5.2\\)). Placing the curve at the centre of the data (\\(\\mu=\\bar x=5.2\\)) makes all the heights jointly largest."
+          },
+          "svg": {
+            "uz": "<svg viewBox=\"0 0 620 320\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Qaysi μ ma'lumotni eng yaxshi tushuntiradi?\"><defs><marker id=\"sm-prob-mle-d2-ar-dim\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerUnits=\"userSpaceOnUse\" markerWidth=\"11\" markerHeight=\"11\" orient=\"auto-start-reverse\"><path d=\"M0,0 L10,5 L0,10 z\" style=\"fill:var(--text-dim)\"/></marker></defs><line x1=\"89.6\" y1=\"280\" x2=\"598\" y2=\"280\" style=\"stroke:var(--text-dim)\" stroke-width=\"1.2\" marker-end=\"url(#sm-prob-mle-d2-ar-dim)\"/><text x=\"102\" y=\"296\" font-size=\"12\" text-anchor=\"middle\" style=\"fill:var(--text-dim)\">1</text><text x=\"164\" y=\"296\" font-size=\"12\" text-anchor=\"middle\" style=\"fill:var(--text-dim)\">2</text><text x=\"226\" y=\"296\" font-size=\"12\" text-anchor=\"middle\" style=\"fill:var(--text-dim)\">3</text><text x=\"288\" y=\"296\" font-size=\"12\" text-anchor=\"middle\" style=\"fill:var(--text-dim)\">4</text><text x=\"350\" y=\"296\" font-size=\"12\" text-anchor=\"middle\" style=\"fill:var(--text-dim)\">5</text><text x=\"412\" y=\"296\" font-size=\"12\" text-anchor=\"middle\" style=\"fill:var(--text-dim)\">6</text><text x=\"474\" y=\"296\" font-size=\"12\" text-anchor=\"middle\" style=\"fill:var(--text-dim)\">7</text><text x=\"536\" y=\"296\" font-size=\"12\" text-anchor=\"middle\" style=\"fill:var(--text-dim)\">8</text><polyline points=\"89.6,279.1 92.2,279.0 94.9,278.8 97.5,278.6 100.1,278.5 102.8,278.3 105.4,278.0 108.0,277.8 110.7,277.5 113.3,277.1 116.0,276.8 118.6,276.4 121.2,275.9 123.9,275.4 126.5,274.9 129.1,274.3 131.8,273.7 134.4,273.0 137.0,272.2 139.7,271.3 142.3,270.4 144.9,269.4 147.6,268.3 150.2,267.2 152.8,265.9 155.5,264.6 158.1,263.1 160.7,261.6 163.4,259.9 166.0,258.1 168.7,256.2 171.3,254.2 173.9,252.1 176.6,249.9 179.2,247.5 181.8,245.0 184.5,242.4 187.1,239.7 189.7,236.8 192.4,233.9 195.0,230.8 197.6,227.6 200.3,224.3 202.9,220.9 205.5,217.4 208.2,213.8 210.8,210.2 213.4,206.4 216.1,202.6 218.7,198.8 221.3,194.9 224.0,191.0 226.6,187.1 229.3,183.2 231.9,179.3 234.5,175.5 237.2,171.7 239.8,167.9 242.4,164.3 245.1,160.7 247.7,157.3 250.3,153.9 253.0,150.8 255.6,147.7 258.2,144.9 260.9,142.2 263.5,139.8 266.1,137.5 268.8,135.5 271.4,133.7 274.1,132.2 276.7,130.9 279.3,129.9 282.0,129.1 284.6,128.6 287.2,128.4 289.9,128.5 292.5,128.8 295.1,129.4 297.8,130.3 300.4,131.4 303.0,132.8 305.7,134.4 308.3,136.3 310.9,138.4 313.6,140.8 316.2,143.3 318.8,146.0 321.5,149.0 324.1,152.1 326.8,155.3 329.4,158.7 332.0,162.2 334.7,165.8 337.3,169.5 339.9,173.2 342.6,177.1 345.2,180.9 347.8,184.8 350.5,188.7 353.1,192.6 355.7,196.5 358.4,200.4 361.0,204.2 363.6,208.0 366.3,211.7 368.9,215.3 371.5,218.8 374.2,222.3 376.8,225.7 379.4,228.9 382.1,232.1 384.7,235.1 387.4,238.0 390.0,240.8 392.6,243.5 395.3,246.1 397.9,248.5 400.5,250.8 403.2,253.0 405.8,255.1 408.4,257.0 411.1,258.9 413.7,260.6 416.3,262.2 419.0,263.7 421.6,265.1 424.2,266.4 426.9,267.7 429.5,268.8 432.2,269.8 434.8,270.8 437.4,271.7 440.1,272.5 442.7,273.3 445.3,273.9 448.0,274.6 450.6,275.1 453.2,275.7 455.9,276.1 458.5,276.5 461.1,276.9 463.8,277.3 466.4,277.6 469.0,277.9 471.7,278.1 474.3,278.3 476.9,278.5 479.6,278.7 482.2,278.9 484.8,279.0 487.5,279.1 490.1,279.3 492.8,279.4 495.4,279.4 498.0,279.5 500.7,279.6 503.3,279.6 505.9,279.7 508.6,279.7 511.2,279.8\" style=\"stroke:var(--text-dim);fill:none\" stroke-width=\"1.5\" stroke-dasharray=\"6 4\"/><polyline points=\"219.8,279.8 222.1,279.7 224.5,279.7 226.8,279.7 229.1,279.6 231.4,279.6 233.8,279.5 236.1,279.4 238.4,279.3 240.7,279.3 243.0,279.2 245.4,279.1 247.7,278.9 250.0,278.8 252.3,278.7 254.7,278.5 257.0,278.3 259.3,278.1 261.6,277.9 264.0,277.7 266.3,277.4 268.6,277.1 270.9,276.8 273.3,276.4 275.6,276.0 277.9,275.6 280.2,275.2 282.6,274.7 284.9,274.1 287.2,273.5 289.6,272.9 291.9,272.2 294.2,271.5 296.5,270.7 298.8,269.8 301.2,268.9 303.5,267.9 305.8,266.9 308.2,265.8 310.5,264.6 312.8,263.3 315.1,261.9 317.4,260.5 319.8,259.0 322.1,257.4 324.4,255.7 326.8,253.9 329.1,252.0 331.4,250.0 333.7,247.9 336.1,245.8 338.4,243.5 340.7,241.1 343.0,238.7 345.3,236.1 347.7,233.5 350.0,230.8 352.3,228.0 354.6,225.1 357.0,222.1 359.3,219.1 361.6,215.9 363.9,212.7 366.3,209.5 368.6,206.2 370.9,202.9 373.2,199.5 375.6,196.1 377.9,192.6 380.2,189.2 382.6,185.8 384.9,182.3 387.2,178.9 389.5,175.5 391.8,172.1 394.2,168.8 396.5,165.6 398.8,162.4 401.1,159.3 403.5,156.3 405.8,153.4 408.1,150.6 410.4,147.9 412.8,145.4 415.1,143.0 417.4,140.8 419.8,138.7 422.1,136.8 424.4,135.1 426.7,133.5 429.1,132.2 431.4,131.0 433.7,130.1 436.0,129.4 438.3,128.8 440.7,128.5 443.0,128.4 445.3,128.5 447.6,128.8 450.0,129.4 452.3,130.1 454.6,131.0 456.9,132.2 459.3,133.5 461.6,135.1 463.9,136.8 466.2,138.7 468.6,140.8 470.9,143.0 473.2,145.4 475.6,147.9 477.9,150.6 480.2,153.4 482.5,156.3 484.9,159.3 487.2,162.4 489.5,165.6 491.8,168.8 494.1,172.1 496.5,175.5 498.8,178.9 501.1,182.3 503.4,185.8 505.8,189.2 508.1,192.6 510.4,196.1 512.8,199.5 515.1,202.9 517.4,206.2 519.7,209.5 522.0,212.7 524.4,215.9 526.7,219.1 529.0,222.1 531.4,225.1 533.7,228.0 536.0,230.8 538.3,233.5 540.6,236.1 543.0,238.7 545.3,241.1 547.6,243.5 550.0,245.8 552.3,247.9 554.6,250.0 556.9,252.0 559.2,253.9 561.6,255.7 563.9,257.4 566.2,259.0 568.6,260.5 570.9,261.9 573.2,263.3 575.5,264.6 577.9,265.8 580.2,266.9 582.5,267.9 584.8,268.9 587.1,269.8 589.5,270.7 591.8,271.5\" style=\"stroke:var(--text-dim);fill:none\" stroke-width=\"1.5\" stroke-dasharray=\"2 3\"/><polyline points=\"139.2,279.8 142.0,279.7 144.8,279.7 147.6,279.6 150.4,279.6 153.2,279.5 155.9,279.4 158.7,279.3 161.5,279.2 164.3,279.1 167.1,278.9 169.9,278.8 172.7,278.6 175.5,278.4 178.3,278.2 181.1,277.9 183.8,277.6 186.6,277.3 189.4,276.9 192.2,276.5 195.0,276.0 197.8,275.5 200.6,275.0 203.4,274.4 206.2,273.7 209.0,272.9 211.7,272.1 214.5,271.2 217.3,270.2 220.1,269.1 222.9,267.9 225.7,266.7 228.5,265.3 231.3,263.8 234.1,262.2 236.9,260.5 239.6,258.7 242.4,256.7 245.2,254.6 248.0,252.4 250.8,250.0 253.6,247.5 256.4,244.9 259.2,242.1 262.0,239.2 264.8,236.1 267.5,233.0 270.3,229.7 273.1,226.2 275.9,222.7 278.7,219.1 281.5,215.3 284.3,211.5 287.1,207.5 289.9,203.5 292.7,199.5 295.4,195.4 298.2,191.3 301.0,187.1 303.8,183.0 306.6,178.9 309.4,174.8 312.2,170.8 315.0,166.9 317.8,163.0 320.6,159.3 323.3,155.7 326.1,152.2 328.9,149.0 331.7,145.9 334.5,143.0 337.3,140.3 340.1,137.9 342.9,135.7 345.7,133.8 348.5,132.2 351.2,130.8 354.0,129.8 356.8,129.0 359.6,128.6 362.4,128.4 365.2,128.6 368.0,129.0 370.8,129.8 373.6,130.8 376.4,132.2 379.1,133.8 381.9,135.7 384.7,137.9 387.5,140.3 390.3,143.0 393.1,145.9 395.9,149.0 398.7,152.2 401.5,155.7 404.2,159.3 407.0,163.0 409.8,166.9 412.6,170.8 415.4,174.8 418.2,178.9 421.0,183.0 423.8,187.1 426.6,191.3 429.4,195.4 432.2,199.5 434.9,203.5 437.7,207.5 440.5,211.5 443.3,215.3 446.1,219.1 448.9,222.7 451.7,226.2 454.5,229.7 457.3,233.0 460.1,236.1 462.8,239.2 465.6,242.1 468.4,244.9 471.2,247.5 474.0,250.0 476.8,252.4 479.6,254.6 482.4,256.7 485.2,258.7 488.0,260.5 490.7,262.2 493.5,263.8 496.3,265.3 499.1,266.7 501.9,267.9 504.7,269.1 507.5,270.2 510.3,271.2 513.1,272.1 515.9,272.9 518.6,273.7 521.4,274.4 524.2,275.0 527.0,275.5 529.8,276.0 532.6,276.5 535.4,276.9 538.2,277.3 541.0,277.6 543.8,277.9 546.5,278.2 549.3,278.4 552.1,278.6 554.9,278.8 557.7,278.9 560.5,279.1 563.3,279.2 566.1,279.3 568.9,279.4 571.7,279.5 574.4,279.6 577.2,279.6 580.0,279.7 582.8,279.7 585.6,279.8\" style=\"stroke:var(--accent);fill:none\" stroke-width=\"2.4\"/><line x1=\"300.4\" y1=\"280\" x2=\"300.4\" y2=\"188.1\" style=\"stroke:var(--accent)\" stroke-width=\"1.6\"/><circle cx=\"300.4\" cy=\"188.1\" r=\"3.5\" style=\"fill:var(--accent)\"/><circle cx=\"300.4\" cy=\"280\" r=\"5\" style=\"fill:var(--danger)\"/><line x1=\"356.2\" y1=\"280\" x2=\"356.2\" y2=\"129.2\" style=\"stroke:var(--accent)\" stroke-width=\"1.6\"/><circle cx=\"356.2\" cy=\"129.2\" r=\"3.5\" style=\"fill:var(--accent)\"/><circle cx=\"356.2\" cy=\"280\" r=\"5\" style=\"fill:var(--danger)\"/><line x1=\"387.2\" y1=\"280\" x2=\"387.2\" y2=\"140.1\" style=\"stroke:var(--accent)\" stroke-width=\"1.6\"/><circle cx=\"387.2\" cy=\"140.1\" r=\"3.5\" style=\"fill:var(--accent)\"/><circle cx=\"387.2\" cy=\"280\" r=\"5\" style=\"fill:var(--danger)\"/><line x1=\"430.6\" y1=\"280\" x2=\"430.6\" y2=\"197.2\" style=\"stroke:var(--accent)\" stroke-width=\"1.6\"/><circle cx=\"430.6\" cy=\"197.2\" r=\"3.5\" style=\"fill:var(--accent)\"/><circle cx=\"430.6\" cy=\"280\" r=\"5\" style=\"fill:var(--danger)\"/><line x1=\"337.6\" y1=\"280\" x2=\"337.6\" y2=\"140.1\" style=\"stroke:var(--accent)\" stroke-width=\"1.6\"/><circle cx=\"337.6\" cy=\"140.1\" r=\"3.5\" style=\"fill:var(--accent)\"/><circle cx=\"337.6\" cy=\"280\" r=\"5\" style=\"fill:var(--danger)\"/><text x=\"600\" y=\"30\" font-size=\"12\" text-anchor=\"end\" font-weight=\"bold\" style=\"fill:var(--accent)\">μ = x̄ = 5.2:  ln L ≈ −5.86</text><text x=\"600\" y=\"52\" font-size=\"12\" text-anchor=\"end\" style=\"fill:var(--text-dim)\">μ = 4:  ln L ≈ −9.46</text><text x=\"600\" y=\"74\" font-size=\"12\" text-anchor=\"end\" style=\"fill:var(--text-dim)\">μ = 6.5:  ln L ≈ −10.09</text><text x=\"600\" y=\"100\" font-size=\"12\" text-anchor=\"end\" style=\"fill:var(--danger)\">qizil nuqtalar — kuzatuvlar</text><text x=\"600\" y=\"120\" font-size=\"11\" text-anchor=\"end\" style=\"fill:var(--text-dim)\">L = ko'k kesmalar balandliklari ko'paytmasi</text></svg>",
+            "en": "<svg viewBox=\"0 0 620 320\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Which μ explains the data best?\"><defs><marker id=\"sm-prob-mle-d2-ar-dim\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerUnits=\"userSpaceOnUse\" markerWidth=\"11\" markerHeight=\"11\" orient=\"auto-start-reverse\"><path d=\"M0,0 L10,5 L0,10 z\" style=\"fill:var(--text-dim)\"/></marker></defs><line x1=\"89.6\" y1=\"280\" x2=\"598\" y2=\"280\" style=\"stroke:var(--text-dim)\" stroke-width=\"1.2\" marker-end=\"url(#sm-prob-mle-d2-ar-dim)\"/><text x=\"102\" y=\"296\" font-size=\"12\" text-anchor=\"middle\" style=\"fill:var(--text-dim)\">1</text><text x=\"164\" y=\"296\" font-size=\"12\" text-anchor=\"middle\" style=\"fill:var(--text-dim)\">2</text><text x=\"226\" y=\"296\" font-size=\"12\" text-anchor=\"middle\" style=\"fill:var(--text-dim)\">3</text><text x=\"288\" y=\"296\" font-size=\"12\" text-anchor=\"middle\" style=\"fill:var(--text-dim)\">4</text><text x=\"350\" y=\"296\" font-size=\"12\" text-anchor=\"middle\" style=\"fill:var(--text-dim)\">5</text><text x=\"412\" y=\"296\" font-size=\"12\" text-anchor=\"middle\" style=\"fill:var(--text-dim)\">6</text><text x=\"474\" y=\"296\" font-size=\"12\" text-anchor=\"middle\" style=\"fill:var(--text-dim)\">7</text><text x=\"536\" y=\"296\" font-size=\"12\" text-anchor=\"middle\" style=\"fill:var(--text-dim)\">8</text><polyline points=\"89.6,279.1 92.2,279.0 94.9,278.8 97.5,278.6 100.1,278.5 102.8,278.3 105.4,278.0 108.0,277.8 110.7,277.5 113.3,277.1 116.0,276.8 118.6,276.4 121.2,275.9 123.9,275.4 126.5,274.9 129.1,274.3 131.8,273.7 134.4,273.0 137.0,272.2 139.7,271.3 142.3,270.4 144.9,269.4 147.6,268.3 150.2,267.2 152.8,265.9 155.5,264.6 158.1,263.1 160.7,261.6 163.4,259.9 166.0,258.1 168.7,256.2 171.3,254.2 173.9,252.1 176.6,249.9 179.2,247.5 181.8,245.0 184.5,242.4 187.1,239.7 189.7,236.8 192.4,233.9 195.0,230.8 197.6,227.6 200.3,224.3 202.9,220.9 205.5,217.4 208.2,213.8 210.8,210.2 213.4,206.4 216.1,202.6 218.7,198.8 221.3,194.9 224.0,191.0 226.6,187.1 229.3,183.2 231.9,179.3 234.5,175.5 237.2,171.7 239.8,167.9 242.4,164.3 245.1,160.7 247.7,157.3 250.3,153.9 253.0,150.8 255.6,147.7 258.2,144.9 260.9,142.2 263.5,139.8 266.1,137.5 268.8,135.5 271.4,133.7 274.1,132.2 276.7,130.9 279.3,129.9 282.0,129.1 284.6,128.6 287.2,128.4 289.9,128.5 292.5,128.8 295.1,129.4 297.8,130.3 300.4,131.4 303.0,132.8 305.7,134.4 308.3,136.3 310.9,138.4 313.6,140.8 316.2,143.3 318.8,146.0 321.5,149.0 324.1,152.1 326.8,155.3 329.4,158.7 332.0,162.2 334.7,165.8 337.3,169.5 339.9,173.2 342.6,177.1 345.2,180.9 347.8,184.8 350.5,188.7 353.1,192.6 355.7,196.5 358.4,200.4 361.0,204.2 363.6,208.0 366.3,211.7 368.9,215.3 371.5,218.8 374.2,222.3 376.8,225.7 379.4,228.9 382.1,232.1 384.7,235.1 387.4,238.0 390.0,240.8 392.6,243.5 395.3,246.1 397.9,248.5 400.5,250.8 403.2,253.0 405.8,255.1 408.4,257.0 411.1,258.9 413.7,260.6 416.3,262.2 419.0,263.7 421.6,265.1 424.2,266.4 426.9,267.7 429.5,268.8 432.2,269.8 434.8,270.8 437.4,271.7 440.1,272.5 442.7,273.3 445.3,273.9 448.0,274.6 450.6,275.1 453.2,275.7 455.9,276.1 458.5,276.5 461.1,276.9 463.8,277.3 466.4,277.6 469.0,277.9 471.7,278.1 474.3,278.3 476.9,278.5 479.6,278.7 482.2,278.9 484.8,279.0 487.5,279.1 490.1,279.3 492.8,279.4 495.4,279.4 498.0,279.5 500.7,279.6 503.3,279.6 505.9,279.7 508.6,279.7 511.2,279.8\" style=\"stroke:var(--text-dim);fill:none\" stroke-width=\"1.5\" stroke-dasharray=\"6 4\"/><polyline points=\"219.8,279.8 222.1,279.7 224.5,279.7 226.8,279.7 229.1,279.6 231.4,279.6 233.8,279.5 236.1,279.4 238.4,279.3 240.7,279.3 243.0,279.2 245.4,279.1 247.7,278.9 250.0,278.8 252.3,278.7 254.7,278.5 257.0,278.3 259.3,278.1 261.6,277.9 264.0,277.7 266.3,277.4 268.6,277.1 270.9,276.8 273.3,276.4 275.6,276.0 277.9,275.6 280.2,275.2 282.6,274.7 284.9,274.1 287.2,273.5 289.6,272.9 291.9,272.2 294.2,271.5 296.5,270.7 298.8,269.8 301.2,268.9 303.5,267.9 305.8,266.9 308.2,265.8 310.5,264.6 312.8,263.3 315.1,261.9 317.4,260.5 319.8,259.0 322.1,257.4 324.4,255.7 326.8,253.9 329.1,252.0 331.4,250.0 333.7,247.9 336.1,245.8 338.4,243.5 340.7,241.1 343.0,238.7 345.3,236.1 347.7,233.5 350.0,230.8 352.3,228.0 354.6,225.1 357.0,222.1 359.3,219.1 361.6,215.9 363.9,212.7 366.3,209.5 368.6,206.2 370.9,202.9 373.2,199.5 375.6,196.1 377.9,192.6 380.2,189.2 382.6,185.8 384.9,182.3 387.2,178.9 389.5,175.5 391.8,172.1 394.2,168.8 396.5,165.6 398.8,162.4 401.1,159.3 403.5,156.3 405.8,153.4 408.1,150.6 410.4,147.9 412.8,145.4 415.1,143.0 417.4,140.8 419.8,138.7 422.1,136.8 424.4,135.1 426.7,133.5 429.1,132.2 431.4,131.0 433.7,130.1 436.0,129.4 438.3,128.8 440.7,128.5 443.0,128.4 445.3,128.5 447.6,128.8 450.0,129.4 452.3,130.1 454.6,131.0 456.9,132.2 459.3,133.5 461.6,135.1 463.9,136.8 466.2,138.7 468.6,140.8 470.9,143.0 473.2,145.4 475.6,147.9 477.9,150.6 480.2,153.4 482.5,156.3 484.9,159.3 487.2,162.4 489.5,165.6 491.8,168.8 494.1,172.1 496.5,175.5 498.8,178.9 501.1,182.3 503.4,185.8 505.8,189.2 508.1,192.6 510.4,196.1 512.8,199.5 515.1,202.9 517.4,206.2 519.7,209.5 522.0,212.7 524.4,215.9 526.7,219.1 529.0,222.1 531.4,225.1 533.7,228.0 536.0,230.8 538.3,233.5 540.6,236.1 543.0,238.7 545.3,241.1 547.6,243.5 550.0,245.8 552.3,247.9 554.6,250.0 556.9,252.0 559.2,253.9 561.6,255.7 563.9,257.4 566.2,259.0 568.6,260.5 570.9,261.9 573.2,263.3 575.5,264.6 577.9,265.8 580.2,266.9 582.5,267.9 584.8,268.9 587.1,269.8 589.5,270.7 591.8,271.5\" style=\"stroke:var(--text-dim);fill:none\" stroke-width=\"1.5\" stroke-dasharray=\"2 3\"/><polyline points=\"139.2,279.8 142.0,279.7 144.8,279.7 147.6,279.6 150.4,279.6 153.2,279.5 155.9,279.4 158.7,279.3 161.5,279.2 164.3,279.1 167.1,278.9 169.9,278.8 172.7,278.6 175.5,278.4 178.3,278.2 181.1,277.9 183.8,277.6 186.6,277.3 189.4,276.9 192.2,276.5 195.0,276.0 197.8,275.5 200.6,275.0 203.4,274.4 206.2,273.7 209.0,272.9 211.7,272.1 214.5,271.2 217.3,270.2 220.1,269.1 222.9,267.9 225.7,266.7 228.5,265.3 231.3,263.8 234.1,262.2 236.9,260.5 239.6,258.7 242.4,256.7 245.2,254.6 248.0,252.4 250.8,250.0 253.6,247.5 256.4,244.9 259.2,242.1 262.0,239.2 264.8,236.1 267.5,233.0 270.3,229.7 273.1,226.2 275.9,222.7 278.7,219.1 281.5,215.3 284.3,211.5 287.1,207.5 289.9,203.5 292.7,199.5 295.4,195.4 298.2,191.3 301.0,187.1 303.8,183.0 306.6,178.9 309.4,174.8 312.2,170.8 315.0,166.9 317.8,163.0 320.6,159.3 323.3,155.7 326.1,152.2 328.9,149.0 331.7,145.9 334.5,143.0 337.3,140.3 340.1,137.9 342.9,135.7 345.7,133.8 348.5,132.2 351.2,130.8 354.0,129.8 356.8,129.0 359.6,128.6 362.4,128.4 365.2,128.6 368.0,129.0 370.8,129.8 373.6,130.8 376.4,132.2 379.1,133.8 381.9,135.7 384.7,137.9 387.5,140.3 390.3,143.0 393.1,145.9 395.9,149.0 398.7,152.2 401.5,155.7 404.2,159.3 407.0,163.0 409.8,166.9 412.6,170.8 415.4,174.8 418.2,178.9 421.0,183.0 423.8,187.1 426.6,191.3 429.4,195.4 432.2,199.5 434.9,203.5 437.7,207.5 440.5,211.5 443.3,215.3 446.1,219.1 448.9,222.7 451.7,226.2 454.5,229.7 457.3,233.0 460.1,236.1 462.8,239.2 465.6,242.1 468.4,244.9 471.2,247.5 474.0,250.0 476.8,252.4 479.6,254.6 482.4,256.7 485.2,258.7 488.0,260.5 490.7,262.2 493.5,263.8 496.3,265.3 499.1,266.7 501.9,267.9 504.7,269.1 507.5,270.2 510.3,271.2 513.1,272.1 515.9,272.9 518.6,273.7 521.4,274.4 524.2,275.0 527.0,275.5 529.8,276.0 532.6,276.5 535.4,276.9 538.2,277.3 541.0,277.6 543.8,277.9 546.5,278.2 549.3,278.4 552.1,278.6 554.9,278.8 557.7,278.9 560.5,279.1 563.3,279.2 566.1,279.3 568.9,279.4 571.7,279.5 574.4,279.6 577.2,279.6 580.0,279.7 582.8,279.7 585.6,279.8\" style=\"stroke:var(--accent);fill:none\" stroke-width=\"2.4\"/><line x1=\"300.4\" y1=\"280\" x2=\"300.4\" y2=\"188.1\" style=\"stroke:var(--accent)\" stroke-width=\"1.6\"/><circle cx=\"300.4\" cy=\"188.1\" r=\"3.5\" style=\"fill:var(--accent)\"/><circle cx=\"300.4\" cy=\"280\" r=\"5\" style=\"fill:var(--danger)\"/><line x1=\"356.2\" y1=\"280\" x2=\"356.2\" y2=\"129.2\" style=\"stroke:var(--accent)\" stroke-width=\"1.6\"/><circle cx=\"356.2\" cy=\"129.2\" r=\"3.5\" style=\"fill:var(--accent)\"/><circle cx=\"356.2\" cy=\"280\" r=\"5\" style=\"fill:var(--danger)\"/><line x1=\"387.2\" y1=\"280\" x2=\"387.2\" y2=\"140.1\" style=\"stroke:var(--accent)\" stroke-width=\"1.6\"/><circle cx=\"387.2\" cy=\"140.1\" r=\"3.5\" style=\"fill:var(--accent)\"/><circle cx=\"387.2\" cy=\"280\" r=\"5\" style=\"fill:var(--danger)\"/><line x1=\"430.6\" y1=\"280\" x2=\"430.6\" y2=\"197.2\" style=\"stroke:var(--accent)\" stroke-width=\"1.6\"/><circle cx=\"430.6\" cy=\"197.2\" r=\"3.5\" style=\"fill:var(--accent)\"/><circle cx=\"430.6\" cy=\"280\" r=\"5\" style=\"fill:var(--danger)\"/><line x1=\"337.6\" y1=\"280\" x2=\"337.6\" y2=\"140.1\" style=\"stroke:var(--accent)\" stroke-width=\"1.6\"/><circle cx=\"337.6\" cy=\"140.1\" r=\"3.5\" style=\"fill:var(--accent)\"/><circle cx=\"337.6\" cy=\"280\" r=\"5\" style=\"fill:var(--danger)\"/><text x=\"600\" y=\"30\" font-size=\"12\" text-anchor=\"end\" font-weight=\"bold\" style=\"fill:var(--accent)\">μ = x̄ = 5.2:  ln L ≈ −5.86</text><text x=\"600\" y=\"52\" font-size=\"12\" text-anchor=\"end\" style=\"fill:var(--text-dim)\">μ = 4:  ln L ≈ −9.46</text><text x=\"600\" y=\"74\" font-size=\"12\" text-anchor=\"end\" style=\"fill:var(--text-dim)\">μ = 6.5:  ln L ≈ −10.09</text><text x=\"600\" y=\"100\" font-size=\"12\" text-anchor=\"end\" style=\"fill:var(--danger)\">red dots — observations</text><text x=\"600\" y=\"120\" font-size=\"11\" text-anchor=\"end\" style=\"fill:var(--text-dim)\">L = product of the blue segment heights</text></svg>"
+          }
+        },
+        {
+          "type": "h3",
+          "text": {
+            "uz": "Hosila yordam bermaganda: U(0, θ)",
+            "en": "When the derivative does not help: U(0, θ)"
+          }
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "\\(f(x;\\theta)=\\frac1\\theta\\), \\(0\\le x\\le\\theta\\). Har bir kuzatuv \\(\\theta\\) dan oshmasligi kerak, aks holda \\(f(x_i;\\theta)=0\\). Demak \\(L(\\theta)=\\theta^{-n}\\) agar \\(\\theta\\ge\\max x_i\\), aks holda 0. \\(\\ell'(\\theta)=-\\frac n\\theta\\) hech qachon nol emas — maksimum soha chegarasida: \\(\\hat\\theta=\\max x_i\\).",
+            "en": "\\(f(x;\\theta)=\\frac1\\theta\\) for \\(0\\le x\\le\\theta\\). Every observation must be at most \\(\\theta\\), otherwise \\(f(x_i;\\theta)=0\\). So \\(L(\\theta)=\\theta^{-n}\\) if \\(\\theta\\ge\\max x_i\\), and 0 otherwise. \\(\\ell'(\\theta)=-\\frac n\\theta\\) is never zero — the maximum is at the boundary: \\(\\hat\\theta=\\max x_i\\)."
+          }
+        },
+        {
+          "type": "diagram",
+          "caption": {
+            "uz": "\\(U(0,\\theta)\\) dan kuzatuvlar \\(1.2,\\ 3.7,\\ 2.5,\\ 0.9\\). \\(\\theta<3.7\\) da kamida bitta kuzatuv imkonsiz, \\(L=0\\); \\(\\theta\\ge 3.7\\) da \\(L(\\theta)=\\theta^{-4}\\) kamayadi. Maksimum sakrash nuqtasida, \\(\\hat\\theta=\\max x_i\\) — bu yerda \\(L'(\\theta)=0\\) tenglama hech qanday yechim bermaydi.",
+            "en": "Observations \\(1.2,\\ 3.7,\\ 2.5,\\ 0.9\\) from \\(U(0,\\theta)\\). For \\(\\theta<3.7\\) at least one observation is impossible, so \\(L=0\\); for \\(\\theta\\ge 3.7\\), \\(L(\\theta)=\\theta^{-4}\\) decreases. The maximum sits at the jump, \\(\\hat\\theta=\\max x_i\\) — here the equation \\(L'(\\theta)=0\\) has no solution at all."
+          },
+          "svg": {
+            "uz": "<svg viewBox=\"0 0 600 260\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"U(0, θ) uchun haqiqatga o'xshashlik: maksimum chegarada\"><defs><marker id=\"sm-prob-mle-d3-ar-dim\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerUnits=\"userSpaceOnUse\" markerWidth=\"11\" markerHeight=\"11\" orient=\"auto-start-reverse\"><path d=\"M0,0 L10,5 L0,10 z\" style=\"fill:var(--text-dim)\"/></marker></defs><line x1=\"60\" y1=\"215\" x2=\"577.5\" y2=\"215\" style=\"stroke:var(--text-dim)\" stroke-width=\"1.2\" marker-end=\"url(#sm-prob-mle-d3-ar-dim)\"/><line x1=\"60\" y1=\"215\" x2=\"60\" y2=\"13.4\" style=\"stroke:var(--text-dim)\" stroke-width=\"1.2\" marker-end=\"url(#sm-prob-mle-d3-ar-dim)\"/><text x=\"135\" y=\"231\" font-size=\"12\" text-anchor=\"middle\" style=\"fill:var(--text-dim)\">1</text><text x=\"210\" y=\"231\" font-size=\"12\" text-anchor=\"middle\" style=\"fill:var(--text-dim)\">2</text><text x=\"285\" y=\"231\" font-size=\"12\" text-anchor=\"middle\" style=\"fill:var(--text-dim)\">3</text><text x=\"360\" y=\"231\" font-size=\"12\" text-anchor=\"middle\" style=\"fill:var(--text-dim)\">4</text><text x=\"435\" y=\"231\" font-size=\"12\" text-anchor=\"middle\" style=\"fill:var(--text-dim)\">5</text><text x=\"510\" y=\"231\" font-size=\"12\" text-anchor=\"middle\" style=\"fill:var(--text-dim)\">6</text><line x1=\"54.0\" y1=\"151\" x2=\"60\" y2=\"151\" style=\"stroke:var(--text-dim)\" stroke-width=\"1\"/><text x=\"56\" y=\"155\" font-size=\"10\" text-anchor=\"end\" style=\"fill:var(--text-dim)\">2·10⁻³</text><line x1=\"54.0\" y1=\"87\" x2=\"60\" y2=\"87\" style=\"stroke:var(--text-dim)\" stroke-width=\"1\"/><text x=\"56\" y=\"91\" font-size=\"10\" text-anchor=\"end\" style=\"fill:var(--text-dim)\">4·10⁻³</text><line x1=\"60\" y1=\"215\" x2=\"337.5\" y2=\"215\" style=\"stroke:var(--accent)\" stroke-width=\"3\"/><polyline points=\"337.5,44.3 339.4,48.8 341.2,53.2 343.1,57.4 345.0,61.5 346.9,65.5 348.8,69.4 350.6,73.1 352.5,76.7 354.4,80.2 356.2,83.5 358.1,86.8 360.0,90.0 361.9,93.1 363.8,96.1 365.6,99.0 367.5,101.8 369.4,104.5 371.2,107.1 373.1,109.7 375.0,112.2 376.9,114.6 378.8,116.9 380.6,119.2 382.5,121.4 384.4,123.5 386.3,125.6 388.1,127.7 390.0,129.6 391.9,131.5 393.8,133.4 395.6,135.2 397.5,137.0 399.4,138.7 401.2,140.3 403.1,142.0 405.0,143.5 406.9,145.1 408.8,146.6 410.6,148.0 412.5,149.4 414.4,150.8 416.2,152.1 418.1,153.4 420.0,154.7 421.9,156.0 423.8,157.2 425.6,158.3 427.5,159.5 429.4,160.6 431.2,161.7 433.1,162.8 435.0,163.8 436.9,164.8 438.8,165.8 440.6,166.8 442.5,167.7 444.4,168.6 446.2,169.5 448.1,170.4 450.0,171.2 451.9,172.1 453.8,172.9 455.6,173.7 457.5,174.4 459.4,175.2 461.2,175.9 463.1,176.7 465.0,177.4 466.9,178.1 468.8,178.7 470.6,179.4 472.5,180.0 474.4,180.7 476.3,181.3 478.1,181.9 480.0,182.5 481.9,183.0 483.8,183.6 485.6,184.1 487.5,184.7 489.4,185.2 491.2,185.7 493.1,186.2 495.0,186.7 496.9,187.2 498.8,187.7 500.6,188.1 502.5,188.6 504.4,189.0 506.2,189.5 508.1,189.9 510.0,190.3 511.9,190.7 513.8,191.1 515.6,191.5 517.5,191.9 519.4,192.3 521.2,192.6 523.1,193.0 525.0,193.3 526.9,193.7 528.8,194.0 530.6,194.4 532.5,194.7 534.4,195.0 536.2,195.3 538.1,195.6 540.0,195.9 541.9,196.2 543.8,196.5 545.6,196.8 547.5,197.1 549.4,197.3 551.2,197.6 553.1,197.9 555.0,198.1 556.9,198.4 558.8,198.6 560.6,198.9 562.5,199.1\" style=\"stroke:var(--accent);fill:none\" stroke-width=\"2.4\"/><line x1=\"337.5\" y1=\"215\" x2=\"337.5\" y2=\"44.3\" style=\"stroke:var(--accent)\" stroke-width=\"1\" stroke-dasharray=\"3 3\"/><circle cx=\"337.5\" cy=\"215\" r=\"4\" style=\"stroke:var(--accent);fill:var(--bg-elevated)\" stroke-width=\"1.6\"/><circle cx=\"337.5\" cy=\"44.3\" r=\"5\" style=\"fill:var(--danger)\"/><text x=\"347.5\" y=\"40.3\" font-size=\"13\" text-anchor=\"start\" font-weight=\"bold\" style=\"fill:var(--danger)\">θ̂ = max xᵢ = 3.7</text><circle cx=\"150.0\" cy=\"215\" r=\"4\" style=\"fill:var(--danger)\"/><circle cx=\"337.5\" cy=\"215\" r=\"4\" style=\"fill:var(--danger)\"/><circle cx=\"247.5\" cy=\"215\" r=\"4\" style=\"fill:var(--danger)\"/><circle cx=\"127.5\" cy=\"215\" r=\"4\" style=\"fill:var(--danger)\"/><text x=\"195.0\" y=\"249\" font-size=\"12\" text-anchor=\"middle\" style=\"fill:var(--danger)\">kuzatuvlar</text><text x=\"195.0\" y=\"131.8\" font-size=\"12\" text-anchor=\"middle\" style=\"fill:var(--text-dim)\">θ &lt; 3.7: L = 0</text><text x=\"382.5\" y=\"67.8\" font-size=\"12\" text-anchor=\"start\" style=\"fill:var(--accent)\">θ ≥ 3.7: L = θ⁻⁴ kamayadi</text><text x=\"577.5\" y=\"207\" font-size=\"12\" text-anchor=\"middle\" style=\"fill:var(--text-dim)\">θ</text></svg>",
+            "en": "<svg viewBox=\"0 0 600 260\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Likelihood for U(0, θ): the maximum is at the boundary\"><defs><marker id=\"sm-prob-mle-d3-ar-dim\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerUnits=\"userSpaceOnUse\" markerWidth=\"11\" markerHeight=\"11\" orient=\"auto-start-reverse\"><path d=\"M0,0 L10,5 L0,10 z\" style=\"fill:var(--text-dim)\"/></marker></defs><line x1=\"60\" y1=\"215\" x2=\"577.5\" y2=\"215\" style=\"stroke:var(--text-dim)\" stroke-width=\"1.2\" marker-end=\"url(#sm-prob-mle-d3-ar-dim)\"/><line x1=\"60\" y1=\"215\" x2=\"60\" y2=\"13.4\" style=\"stroke:var(--text-dim)\" stroke-width=\"1.2\" marker-end=\"url(#sm-prob-mle-d3-ar-dim)\"/><text x=\"135\" y=\"231\" font-size=\"12\" text-anchor=\"middle\" style=\"fill:var(--text-dim)\">1</text><text x=\"210\" y=\"231\" font-size=\"12\" text-anchor=\"middle\" style=\"fill:var(--text-dim)\">2</text><text x=\"285\" y=\"231\" font-size=\"12\" text-anchor=\"middle\" style=\"fill:var(--text-dim)\">3</text><text x=\"360\" y=\"231\" font-size=\"12\" text-anchor=\"middle\" style=\"fill:var(--text-dim)\">4</text><text x=\"435\" y=\"231\" font-size=\"12\" text-anchor=\"middle\" style=\"fill:var(--text-dim)\">5</text><text x=\"510\" y=\"231\" font-size=\"12\" text-anchor=\"middle\" style=\"fill:var(--text-dim)\">6</text><line x1=\"54.0\" y1=\"151\" x2=\"60\" y2=\"151\" style=\"stroke:var(--text-dim)\" stroke-width=\"1\"/><text x=\"56\" y=\"155\" font-size=\"10\" text-anchor=\"end\" style=\"fill:var(--text-dim)\">2·10⁻³</text><line x1=\"54.0\" y1=\"87\" x2=\"60\" y2=\"87\" style=\"stroke:var(--text-dim)\" stroke-width=\"1\"/><text x=\"56\" y=\"91\" font-size=\"10\" text-anchor=\"end\" style=\"fill:var(--text-dim)\">4·10⁻³</text><line x1=\"60\" y1=\"215\" x2=\"337.5\" y2=\"215\" style=\"stroke:var(--accent)\" stroke-width=\"3\"/><polyline points=\"337.5,44.3 339.4,48.8 341.2,53.2 343.1,57.4 345.0,61.5 346.9,65.5 348.8,69.4 350.6,73.1 352.5,76.7 354.4,80.2 356.2,83.5 358.1,86.8 360.0,90.0 361.9,93.1 363.8,96.1 365.6,99.0 367.5,101.8 369.4,104.5 371.2,107.1 373.1,109.7 375.0,112.2 376.9,114.6 378.8,116.9 380.6,119.2 382.5,121.4 384.4,123.5 386.3,125.6 388.1,127.7 390.0,129.6 391.9,131.5 393.8,133.4 395.6,135.2 397.5,137.0 399.4,138.7 401.2,140.3 403.1,142.0 405.0,143.5 406.9,145.1 408.8,146.6 410.6,148.0 412.5,149.4 414.4,150.8 416.2,152.1 418.1,153.4 420.0,154.7 421.9,156.0 423.8,157.2 425.6,158.3 427.5,159.5 429.4,160.6 431.2,161.7 433.1,162.8 435.0,163.8 436.9,164.8 438.8,165.8 440.6,166.8 442.5,167.7 444.4,168.6 446.2,169.5 448.1,170.4 450.0,171.2 451.9,172.1 453.8,172.9 455.6,173.7 457.5,174.4 459.4,175.2 461.2,175.9 463.1,176.7 465.0,177.4 466.9,178.1 468.8,178.7 470.6,179.4 472.5,180.0 474.4,180.7 476.3,181.3 478.1,181.9 480.0,182.5 481.9,183.0 483.8,183.6 485.6,184.1 487.5,184.7 489.4,185.2 491.2,185.7 493.1,186.2 495.0,186.7 496.9,187.2 498.8,187.7 500.6,188.1 502.5,188.6 504.4,189.0 506.2,189.5 508.1,189.9 510.0,190.3 511.9,190.7 513.8,191.1 515.6,191.5 517.5,191.9 519.4,192.3 521.2,192.6 523.1,193.0 525.0,193.3 526.9,193.7 528.8,194.0 530.6,194.4 532.5,194.7 534.4,195.0 536.2,195.3 538.1,195.6 540.0,195.9 541.9,196.2 543.8,196.5 545.6,196.8 547.5,197.1 549.4,197.3 551.2,197.6 553.1,197.9 555.0,198.1 556.9,198.4 558.8,198.6 560.6,198.9 562.5,199.1\" style=\"stroke:var(--accent);fill:none\" stroke-width=\"2.4\"/><line x1=\"337.5\" y1=\"215\" x2=\"337.5\" y2=\"44.3\" style=\"stroke:var(--accent)\" stroke-width=\"1\" stroke-dasharray=\"3 3\"/><circle cx=\"337.5\" cy=\"215\" r=\"4\" style=\"stroke:var(--accent);fill:var(--bg-elevated)\" stroke-width=\"1.6\"/><circle cx=\"337.5\" cy=\"44.3\" r=\"5\" style=\"fill:var(--danger)\"/><text x=\"347.5\" y=\"40.3\" font-size=\"13\" text-anchor=\"start\" font-weight=\"bold\" style=\"fill:var(--danger)\">θ̂ = max xᵢ = 3.7</text><circle cx=\"150.0\" cy=\"215\" r=\"4\" style=\"fill:var(--danger)\"/><circle cx=\"337.5\" cy=\"215\" r=\"4\" style=\"fill:var(--danger)\"/><circle cx=\"247.5\" cy=\"215\" r=\"4\" style=\"fill:var(--danger)\"/><circle cx=\"127.5\" cy=\"215\" r=\"4\" style=\"fill:var(--danger)\"/><text x=\"195.0\" y=\"249\" font-size=\"12\" text-anchor=\"middle\" style=\"fill:var(--danger)\">observations</text><text x=\"195.0\" y=\"131.8\" font-size=\"12\" text-anchor=\"middle\" style=\"fill:var(--text-dim)\">θ &lt; 3.7: L = 0</text><text x=\"382.5\" y=\"67.8\" font-size=\"12\" text-anchor=\"start\" style=\"fill:var(--accent)\">θ ≥ 3.7: L = θ⁻⁴ decreasing</text><text x=\"577.5\" y=\"207\" font-size=\"12\" text-anchor=\"middle\" style=\"fill:var(--text-dim)\">θ</text></svg>"
+          }
+        },
+        {
+          "type": "h3",
+          "text": {
+            "uz": "Invariantlik va momentlar usuli",
+            "en": "Invariance and the method of moments"
+          }
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "**Invariantlik (invariance):** agar \\(\\hat\\theta\\) — \\(\\theta\\) ning MLE si bo'lsa, \\(g(\\theta)\\) ning MLE si \\(g(\\hat\\theta)\\). Masalan, Poisson uchun \\(P(X=0)=e^{-\\lambda}\\) ning MLE si \\(e^{-\\bar x}\\); eksponensial uchun o'rtacha \\(1/\\lambda\\) ning MLE si \\(\\bar x\\); normal uchun \\(\\hat\\sigma=\\sqrt{\\hat\\sigma^2}\\).",
+            "en": "**Invariance:** if \\(\\hat\\theta\\) is the MLE of \\(\\theta\\), then the MLE of \\(g(\\theta)\\) is \\(g(\\hat\\theta)\\). For example, for the Poisson the MLE of \\(P(X=0)=e^{-\\lambda}\\) is \\(e^{-\\bar x}\\); for the exponential the MLE of the mean \\(1/\\lambda\\) is \\(\\bar x\\); for the normal \\(\\hat\\sigma=\\sqrt{\\hat\\sigma^2}\\)."
+          }
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "**Momentlar usuli (method of moments):** nazariy momentlarni tanlanma momentlariga tenglashtiramiz: \\(E[X]=\\bar x\\) (kerak bo'lsa \\(E[X^2]=\\frac1n\\sum x_i^2\\)). Eksponensial: \\(\\frac1\\lambda=\\bar x\\Rightarrow\\tilde\\lambda=\\frac1{\\bar x}\\) — MLE bilan bir xil. \\(U(0,\\theta)\\): \\(\\frac\\theta2=\\bar x\\Rightarrow\\tilde\\theta=2\\bar x\\) — MLE dan farq qiladi. Yuqoridagi ma'lumotda \\(\\tilde\\theta=2\\cdot 2.075=4.15\\), \\(\\hat\\theta=3.7\\).",
+            "en": "**Method of moments:** equate theoretical moments to sample moments: \\(E[X]=\\bar x\\) (and if needed \\(E[X^2]=\\frac1n\\sum x_i^2\\)). Exponential: \\(\\frac1\\lambda=\\bar x\\Rightarrow\\tilde\\lambda=\\frac1{\\bar x}\\) — the same as the MLE. \\(U(0,\\theta)\\): \\(\\frac\\theta2=\\bar x\\Rightarrow\\tilde\\theta=2\\bar x\\) — different from the MLE. For the data above \\(\\tilde\\theta=2\\cdot 2.075=4.15\\), \\(\\hat\\theta=3.7\\)."
+          }
+        },
+        {
+          "type": "h3",
+          "text": {
+            "uz": "Imtihon uslubidagi masala",
+            "en": "An exam-style problem"
+          }
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "\\(f(x;\\theta)=\\theta x^{\\theta-1}\\), \\(0<x<1\\), \\(\\theta>0\\). Kuzatuvlar \\(0.5,\\ 0.8,\\ 0.9\\). \\(\\theta\\) ning MLE sini toping.",
+            "en": "\\(f(x;\\theta)=\\theta x^{\\theta-1}\\), \\(0<x<1\\), \\(\\theta>0\\). Observations \\(0.5,\\ 0.8,\\ 0.9\\). Find the MLE of \\(\\theta\\)."
+          }
+        },
+        {
+          "type": "math",
+          "tex": "\\begin{aligned}\\ell(\\theta)&=\\sum\\big[\\ln\\theta+(\\theta-1)\\ln x_i\\big]=n\\ln\\theta+(\\theta-1)\\sum\\ln x_i,\\\\ \\ell'(\\theta)&=\\frac n\\theta+\\sum\\ln x_i=0\\ \\Rightarrow\\ \\hat\\theta=-\\frac{n}{\\sum\\ln x_i},\\qquad \\ell''(\\theta)=-\\frac{n}{\\theta^2}<0,\\\\ \\sum\\ln x_i&=\\ln(0.5\\cdot0.8\\cdot0.9)=\\ln 0.36\\approx-1.0217\\ \\Rightarrow\\ \\hat\\theta=\\frac{3}{1.0217}\\approx 2.94.\\end{aligned}"
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "\\(0<x_i<1\\) bo'lgani uchun \\(\\ln x_i<0\\), shuning uchun \\(\\hat\\theta>0\\) — javob mantiqiy. Javobni tekshirishning yaxshi usuli — ishorani va parametr sohasini nazorat qilish.",
+            "en": "Since \\(0<x_i<1\\), \\(\\ln x_i<0\\), so \\(\\hat\\theta>0\\) — the answer makes sense. A good habit is to check the sign and the parameter space."
+          }
+        },
+        {
+          "type": "table",
+          "headers": {
+            "uz": [
+              "Model",
+              "\\(\\ell(\\theta)\\) (konstantasiz)",
+              "MLE"
+            ],
+            "en": [
+              "Model",
+              "\\(\\ell(\\theta)\\) (up to a constant)",
+              "MLE"
+            ]
+          },
+          "rows": [
+            {
+              "uz": [
+                "Bernulli\\((p)\\)",
+                "\\(k\\ln p+(n-k)\\ln(1-p)\\)",
+                "\\(\\hat p=\\bar x\\)"
+              ],
+              "en": [
+                "Bernoulli\\((p)\\)",
+                "\\(k\\ln p+(n-k)\\ln(1-p)\\)",
+                "\\(\\hat p=\\bar x\\)"
+              ]
+            },
+            {
+              "uz": [
+                "Poisson\\((\\lambda)\\)",
+                "\\(-n\\lambda+\\sum x_i\\ln\\lambda\\)",
+                "\\(\\hat\\lambda=\\bar x\\)"
+              ],
+              "en": [
+                "Poisson\\((\\lambda)\\)",
+                "\\(-n\\lambda+\\sum x_i\\ln\\lambda\\)",
+                "\\(\\hat\\lambda=\\bar x\\)"
+              ]
+            },
+            {
+              "uz": [
+                "Geometrik\\((p)\\)",
+                "\\(n\\ln p+(\\sum x_i-n)\\ln(1-p)\\)",
+                "\\(\\hat p=1/\\bar x\\)"
+              ],
+              "en": [
+                "Geometric\\((p)\\)",
+                "\\(n\\ln p+(\\sum x_i-n)\\ln(1-p)\\)",
+                "\\(\\hat p=1/\\bar x\\)"
+              ]
+            },
+            {
+              "uz": [
+                "Exp\\((\\lambda)\\)",
+                "\\(n\\ln\\lambda-\\lambda\\sum x_i\\)",
+                "\\(\\hat\\lambda=1/\\bar x\\)"
+              ],
+              "en": [
+                "Exp\\((\\lambda)\\)",
+                "\\(n\\ln\\lambda-\\lambda\\sum x_i\\)",
+                "\\(\\hat\\lambda=1/\\bar x\\)"
+              ]
+            },
+            {
+              "uz": [
+                "\\(N(\\mu,\\sigma^2)\\)",
+                "\\(-\\frac n2\\ln\\sigma^2-\\frac{\\sum(x_i-\\mu)^2}{2\\sigma^2}\\)",
+                "\\(\\hat\\mu=\\bar x,\\ \\hat\\sigma^2=\\frac1n\\sum(x_i-\\bar x)^2\\)"
+              ],
+              "en": [
+                "\\(N(\\mu,\\sigma^2)\\)",
+                "\\(-\\frac n2\\ln\\sigma^2-\\frac{\\sum(x_i-\\mu)^2}{2\\sigma^2}\\)",
+                "\\(\\hat\\mu=\\bar x,\\ \\hat\\sigma^2=\\frac1n\\sum(x_i-\\bar x)^2\\)"
+              ]
+            },
+            {
+              "uz": [
+                "\\(U(0,\\theta)\\)",
+                "\\(-n\\ln\\theta\\), \\(\\theta\\ge\\max x_i\\)",
+                "\\(\\hat\\theta=\\max x_i\\)"
+              ],
+              "en": [
+                "\\(U(0,\\theta)\\)",
+                "\\(-n\\ln\\theta\\), \\(\\theta\\ge\\max x_i\\)",
+                "\\(\\hat\\theta=\\max x_i\\)"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "callout",
+          "variant": "warning",
+          "title": {
+            "uz": "Imtihon tuzoqlari",
+            "en": "Exam traps"
+          },
+          "text": {
+            "uz": "(1) \\(L\\) — ko'paytma, \\(\\ell\\) — yig'indi; \\(\\ln\\prod=\\sum\\ln\\), lekin \\(\\ln\\sum\\ne\\sum\\ln\\). (2) \\(\\theta\\) ga bog'liq bo'lmagan hadlar (\\(\\binom nk\\), \\(\\prod x_i!\\), \\(2\\pi\\)) maksimum nuqtasiga ta'sir qilmaydi — ularni tashlab yuboring, lekin \\(\\theta\\) li hadlarni yo'qotmang. (3) Eksponensial uchun \\(\\hat\\lambda=1/\\bar x\\), \\(\\bar x\\) emas. (4) Normal \\(\\hat\\sigma^2\\) \\(n\\) ga bo'linadi, \\(n-1\\) ga emas. (5) \\(\\ell'=0\\) dan keyin maksimum ekanini tekshiring; soha chegaralangan bo'lsa (\\(U(0,\\theta)\\)), maksimum chegarada bo'lishi mumkin. (6) MLE — tasodifiy miqdor (baholovchi) ham, aniq son (baho) ham: formulasi \\(\\hat\\theta(X_1,\\dots,X_n)\\), qiymati — berilgan ma'lumotda.",
+            "en": "(1) \\(L\\) is a product, \\(\\ell\\) a sum; \\(\\ln\\prod=\\sum\\ln\\), but \\(\\ln\\sum\\ne\\sum\\ln\\). (2) Terms free of \\(\\theta\\) (\\(\\binom nk\\), \\(\\prod x_i!\\), \\(2\\pi\\)) do not affect the maximizer — drop them, but never drop terms containing \\(\\theta\\). (3) For the exponential \\(\\hat\\lambda=1/\\bar x\\), not \\(\\bar x\\). (4) The normal \\(\\hat\\sigma^2\\) divides by \\(n\\), not \\(n-1\\). (5) After \\(\\ell'=0\\) check it is a maximum; on a restricted parameter space (\\(U(0,\\theta)\\)) the maximum may sit on the boundary. (6) An MLE is both a random variable (the estimator) and a number (the estimate): the formula is \\(\\hat\\theta(X_1,\\dots,X_n)\\), the value is for the given data."
+          }
+        },
+        {
+          "type": "h3",
+          "text": {
+            "uz": "Xulosa",
+            "en": "Recap"
+          }
+        },
+        {
+          "type": "ul",
+          "items": [
+            {
+              "uz": "Iid: \\(L(\\theta)=\\prod f(x_i;\\theta)\\), \\(\\ell=\\sum\\ln f(x_i;\\theta)\\); \\(L\\) va \\(\\ell\\) bir xil nuqtada maksimal.",
+              "en": "iid: \\(L(\\theta)=\\prod f(x_i;\\theta)\\), \\(\\ell=\\sum\\ln f(x_i;\\theta)\\); \\(L\\) and \\(\\ell\\) peak at the same point."
+            },
+            {
+              "uz": "Retsept: \\(\\ell\\) → \\(\\ell'=0\\) → yechish → \\(\\ell''<0\\) va chegaralar.",
+              "en": "Recipe: \\(\\ell\\) → \\(\\ell'=0\\) → solve → \\(\\ell''<0\\) and boundaries."
+            },
+            {
+              "uz": "Bernulli, Poisson: \\(\\bar x\\); eksponensial, geometrik: \\(1/\\bar x\\); normal: \\(\\bar x\\) va \\(\\frac1n\\sum(x_i-\\bar x)^2\\); \\(U(0,\\theta)\\): \\(\\max x_i\\).",
+              "en": "Bernoulli, Poisson: \\(\\bar x\\); exponential, geometric: \\(1/\\bar x\\); normal: \\(\\bar x\\) and \\(\\frac1n\\sum(x_i-\\bar x)^2\\); \\(U(0,\\theta)\\): \\(\\max x_i\\)."
+            },
+            {
+              "uz": "Invariantlik: \\(\\widehat{g(\\theta)}=g(\\hat\\theta)\\); momentlar usuli: \\(E[X]=\\bar x\\).",
+              "en": "Invariance: \\(\\widehat{g(\\theta)}=g(\\hat\\theta)\\); method of moments: \\(E[X]=\\bar x\\)."
+            }
+          ]
+        }
+      ],
+      "keyTerms": [
+        {
+          "term": {
+            "uz": "Haqiqatga o'xshashlik (likelihood)",
+            "en": "Likelihood"
+          },
+          "definition": {
+            "uz": "\\(L(\\theta)=\\prod f(x_i;\\theta)\\) — ma'lumot qotirilgan, \\(\\theta\\) ning funksiyasi.",
+            "en": "\\(L(\\theta)=\\prod f(x_i;\\theta)\\) — a function of \\(\\theta\\) with the data fixed."
+          }
+        },
+        {
+          "term": {
+            "uz": "Log-haqiqatga o'xshashlik",
+            "en": "Log-likelihood"
+          },
+          "definition": {
+            "uz": "\\(\\ell(\\theta)=\\ln L(\\theta)=\\sum\\ln f(x_i;\\theta)\\); maksimumi \\(L\\) niki bilan bir joyda.",
+            "en": "\\(\\ell(\\theta)=\\ln L(\\theta)=\\sum\\ln f(x_i;\\theta)\\); maximized at the same point as \\(L\\)."
+          }
+        },
+        {
+          "term": {
+            "uz": "Maksimal ehtimollik usuli (MLE)",
+            "en": "Maximum likelihood estimator (MLE)"
+          },
+          "definition": {
+            "uz": "\\(\\hat\\theta=\\arg\\max L(\\theta)\\): ma'lumotni eng ehtimolli qiluvchi parametr.",
+            "en": "\\(\\hat\\theta=\\arg\\max L(\\theta)\\): the parameter value that makes the data most probable."
+          }
+        },
+        {
+          "term": {
+            "uz": "Score tenglamasi",
+            "en": "Score equation"
+          },
+          "definition": {
+            "uz": "\\(\\ell'(\\theta)=0\\); yechimi MLE nomzodi, \\(\\ell''<0\\) bilan tekshiriladi.",
+            "en": "\\(\\ell'(\\theta)=0\\); its solution is the MLE candidate, checked with \\(\\ell''<0\\)."
+          }
+        },
+        {
+          "term": {
+            "uz": "Iid tanlanma",
+            "en": "iid sample"
+          },
+          "definition": {
+            "uz": "Mustaqil va bir xil taqsimlangan kuzatuvlar; qo'shma zichlik — ko'paytma.",
+            "en": "Independent, identically distributed observations; the joint density is a product."
+          }
+        },
+        {
+          "term": {
+            "uz": "Invariantlik",
+            "en": "Invariance"
+          },
+          "definition": {
+            "uz": "\\(g(\\theta)\\) ning MLE si \\(g(\\hat\\theta)\\).",
+            "en": "The MLE of \\(g(\\theta)\\) is \\(g(\\hat\\theta)\\)."
+          }
+        },
+        {
+          "term": {
+            "uz": "Momentlar usuli",
+            "en": "Method of moments"
+          },
+          "definition": {
+            "uz": "Nazariy momentlarni tanlanma momentlariga tenglashtirib baholash, masalan \\(E[X]=\\bar x\\).",
+            "en": "Estimation by equating theoretical and sample moments, e.g. \\(E[X]=\\bar x\\)."
+          }
+        }
+      ],
+      "exercises": [
+        {
+          "prompt": {
+            "uz": "Geometrik\\((p)\\) (birinchi muvaffaqiyatgacha urinishlar soni) dan kuzatuvlar \\(3,1,4,2\\). \\(p\\) ning MLE sini keltirib chiqaring va hisoblang.",
+            "en": "Observations \\(3,1,4,2\\) from Geometric\\((p)\\) (trials until the first success). Derive and compute the MLE of \\(p\\)."
+          },
+          "hint": {
+            "uz": "\\(L(p)=\\prod(1-p)^{x_i-1}p=p^n(1-p)^{\\sum x_i-n}\\).",
+            "en": "\\(L(p)=\\prod(1-p)^{x_i-1}p=p^n(1-p)^{\\sum x_i-n}\\)."
+          },
+          "solution": {
+            "uz": "\\(\\ell(p)=n\\ln p+(\\sum x_i-n)\\ln(1-p)\\), \\(\\ell'(p)=\\frac np-\\frac{\\sum x_i-n}{1-p}=0\\Rightarrow n(1-p)=(\\sum x_i-n)p\\Rightarrow\\hat p=\\frac{n}{\\sum x_i}=\\frac1{\\bar x}\\). \\(\\ell''<0\\) — ikkala had manfiy. Ma'lumot: \\(\\sum x_i=10\\), \\(n=4\\), \\(\\hat p=0.4\\).",
+            "en": "\\(\\ell(p)=n\\ln p+(\\sum x_i-n)\\ln(1-p)\\), \\(\\ell'(p)=\\frac np-\\frac{\\sum x_i-n}{1-p}=0\\Rightarrow n(1-p)=(\\sum x_i-n)p\\Rightarrow\\hat p=\\frac{n}{\\sum x_i}=\\frac1{\\bar x}\\). \\(\\ell''<0\\) since both terms are negative. Data: \\(\\sum x_i=10\\), \\(n=4\\), \\(\\hat p=0.4\\)."
+          }
+        },
+        {
+          "prompt": {
+            "uz": "Poisson\\((\\lambda)\\) dan kuzatuvlar \\(0,2,1,3,4,2\\). \\(\\hat\\lambda\\) va \\(P(X=0)\\) ning MLE sini toping.",
+            "en": "Observations \\(0,2,1,3,4,2\\) from Poisson\\((\\lambda)\\). Find \\(\\hat\\lambda\\) and the MLE of \\(P(X=0)\\)."
+          },
+          "hint": {
+            "uz": "\\(\\hat\\lambda=\\bar x\\); invariantlik.",
+            "en": "\\(\\hat\\lambda=\\bar x\\); invariance."
+          },
+          "solution": {
+            "uz": "\\(\\bar x=\\frac{12}{6}=2\\), demak \\(\\hat\\lambda=2\\). \\(P(X=0)=e^{-\\lambda}\\), invariantlik bo'yicha MLE \\(e^{-2}\\approx0.135\\).",
+            "en": "\\(\\bar x=\\frac{12}{6}=2\\), so \\(\\hat\\lambda=2\\). \\(P(X=0)=e^{-\\lambda}\\), and by invariance its MLE is \\(e^{-2}\\approx0.135\\)."
+          }
+        },
+        {
+          "prompt": {
+            "uz": "\\(\\text{Exp}(\\lambda)\\) dan \\(n=10\\) kuzatuv, \\(\\sum x_i=25\\). \\(\\hat\\lambda\\) ni toping va bu maksimum ekanini ko'rsating.",
+            "en": "\\(n=10\\) observations from \\(\\text{Exp}(\\lambda)\\) with \\(\\sum x_i=25\\). Find \\(\\hat\\lambda\\) and show it is a maximum."
+          },
+          "hint": {
+            "uz": "\\(\\ell(\\lambda)=n\\ln\\lambda-\\lambda\\sum x_i\\).",
+            "en": "\\(\\ell(\\lambda)=n\\ln\\lambda-\\lambda\\sum x_i\\)."
+          },
+          "solution": {
+            "uz": "\\(\\ell'(\\lambda)=\\frac{10}{\\lambda}-25=0\\Rightarrow\\hat\\lambda=0.4\\). \\(\\ell''(\\lambda)=-\\frac{10}{\\lambda^2}<0\\) barcha \\(\\lambda>0\\) da — \\(\\ell\\) botiq, demak global maksimum.",
+            "en": "\\(\\ell'(\\lambda)=\\frac{10}{\\lambda}-25=0\\Rightarrow\\hat\\lambda=0.4\\). \\(\\ell''(\\lambda)=-\\frac{10}{\\lambda^2}<0\\) for all \\(\\lambda>0\\) — \\(\\ell\\) is concave, so this is the global maximum."
+          }
+        },
+        {
+          "prompt": {
+            "uz": "\\(N(\\mu_0,\\sigma^2)\\), \\(\\mu_0\\) ma'lum. \\(\\sigma^2\\) ning MLE sini keltirib chiqaring. (Ko'rsatma: \\(v=\\sigma^2\\) deb belgilang.)",
+            "en": "\\(N(\\mu_0,\\sigma^2)\\) with \\(\\mu_0\\) known. Derive the MLE of \\(\\sigma^2\\). (Hint: write \\(v=\\sigma^2\\).)"
+          },
+          "hint": {
+            "uz": "\\(\\ell(v)=-\\frac n2\\ln v-\\frac{S}{2v}+\\text{const}\\), \\(S=\\sum(x_i-\\mu_0)^2\\).",
+            "en": "\\(\\ell(v)=-\\frac n2\\ln v-\\frac{S}{2v}+\\text{const}\\), \\(S=\\sum(x_i-\\mu_0)^2\\)."
+          },
+          "solution": {
+            "uz": "\\(\\ell'(v)=-\\frac{n}{2v}+\\frac{S}{2v^2}=0\\Rightarrow\\hat v=\\frac Sn=\\frac1n\\sum(x_i-\\mu_0)^2\\). \\(\\ell''(\\hat v)=\\frac{n}{2\\hat v^2}-\\frac{S}{\\hat v^3}=\\frac{n}{2\\hat v^2}-\\frac{n}{\\hat v^2}=-\\frac{n}{2\\hat v^2}<0\\) — maksimum.",
+            "en": "\\(\\ell'(v)=-\\frac{n}{2v}+\\frac{S}{2v^2}=0\\Rightarrow\\hat v=\\frac Sn=\\frac1n\\sum(x_i-\\mu_0)^2\\). \\(\\ell''(\\hat v)=\\frac{n}{2\\hat v^2}-\\frac{S}{\\hat v^3}=\\frac{n}{2\\hat v^2}-\\frac{n}{\\hat v^2}=-\\frac{n}{2\\hat v^2}<0\\) — a maximum."
+          }
+        },
+        {
+          "prompt": {
+            "uz": "\\(f(x;\\theta)=\\theta x^{\\theta-1}\\), \\(0<x<1\\). Kuzatuvlar \\(0.2,\\ 0.5,\\ 0.6,\\ 0.9\\). \\(\\hat\\theta\\) ni hisoblang.",
+            "en": "\\(f(x;\\theta)=\\theta x^{\\theta-1}\\), \\(0<x<1\\). Observations \\(0.2,\\ 0.5,\\ 0.6,\\ 0.9\\). Compute \\(\\hat\\theta\\)."
+          },
+          "hint": {
+            "uz": "\\(\\hat\\theta=-n/\\sum\\ln x_i\\).",
+            "en": "\\(\\hat\\theta=-n/\\sum\\ln x_i\\)."
+          },
+          "solution": {
+            "uz": "\\(\\sum\\ln x_i=\\ln(0.2\\cdot0.5\\cdot0.6\\cdot0.9)=\\ln 0.054\\approx-2.919\\). \\(\\hat\\theta=\\frac{4}{2.919}\\approx1.37\\).",
+            "en": "\\(\\sum\\ln x_i=\\ln(0.2\\cdot0.5\\cdot0.6\\cdot0.9)=\\ln 0.054\\approx-2.919\\). \\(\\hat\\theta=\\frac{4}{2.919}\\approx1.37\\)."
+          }
+        },
+        {
+          "prompt": {
+            "uz": "\\(U(0,\\theta)\\) dan kuzatuvlar \\(1.2,\\ 3.7,\\ 2.5,\\ 0.9\\). MLE va momentlar usuli baholarini toping. Qaysi biri imkonsiz qiymat bera olishi mumkin?",
+            "en": "Observations \\(1.2,\\ 3.7,\\ 2.5,\\ 0.9\\) from \\(U(0,\\theta)\\). Find the MLE and the method-of-moments estimate. Which one can give an impossible value?"
+          },
+          "hint": {
+            "uz": "\\(L(\\theta)=\\theta^{-4}\\) faqat \\(\\theta\\ge\\max x_i\\) da; \\(E[X]=\\theta/2\\).",
+            "en": "\\(L(\\theta)=\\theta^{-4}\\) only for \\(\\theta\\ge\\max x_i\\); \\(E[X]=\\theta/2\\)."
+          },
+          "solution": {
+            "uz": "MLE: \\(\\hat\\theta=\\max x_i=3.7\\). Momentlar: \\(\\bar x=\\frac{8.3}{4}=2.075\\), \\(\\tilde\\theta=2\\bar x=4.15\\). Momentlar usuli umuman \\(2\\bar x<\\max x_i\\) bersa (masalan, ma'lumot \\(0.1,0.1,3\\): \\(2\\bar x=2.13<3\\)), kuzatilgan qiymatni imkonsiz qiluvchi baho chiqadi; MLE bunday xato qilmaydi.",
+            "en": "MLE: \\(\\hat\\theta=\\max x_i=3.7\\). Moments: \\(\\bar x=\\frac{8.3}{4}=2.075\\), \\(\\tilde\\theta=2\\bar x=4.15\\). The method of moments can give \\(2\\bar x<\\max x_i\\) (e.g. data \\(0.1,0.1,3\\): \\(2\\bar x=2.13<3\\)), an estimate under which an observed value is impossible; the MLE never makes that mistake."
+          }
+        }
+      ],
+      "quiz": [
+        {
+          "q": {
+            "uz": "Nega MLE da \\(L(\\theta)\\) o'rniga \\(\\ln L(\\theta)\\) ni maksimallashtirish mumkin?",
+            "en": "Why can we maximize \\(\\ln L(\\theta)\\) instead of \\(L(\\theta)\\) in MLE?"
+          },
+          "options": [
+            {
+              "uz": "Chunki \\(\\ln\\) qat'iy o'suvchi, maksimum nuqtasi o'zgarmaydi",
+              "en": "Because \\(\\ln\\) is strictly increasing, so the maximizer is unchanged"
+            },
+            {
+              "uz": "Chunki \\(\\ln L(\\theta)=L(\\ln\\theta)\\)",
+              "en": "Because \\(\\ln L(\\theta)=L(\\ln\\theta)\\)"
+            },
+            {
+              "uz": "Chunki \\(\\ln L\\) ning maksimal qiymati \\(L\\) niki bilan teng",
+              "en": "Because the maximum value of \\(\\ln L\\) equals that of \\(L\\)"
+            },
+            {
+              "uz": "Chunki \\(L\\) har doim 1 dan kichik",
+              "en": "Because \\(L\\) is always less than 1"
+            }
+          ],
+          "correct": 0,
+          "explanation": {
+            "uz": "Monoton o'suvchi funksiya tartibni saqlaydi, shuning uchun argmax bir xil; maksimal **qiymatlar** esa har xil (\\(\\ln\\) olingan). \\(L<1\\) har doim ham to'g'ri emas (zichliklar 1 dan katta bo'lishi mumkin).",
+            "en": "A strictly increasing function preserves order, so the argmax is the same; the maximum **values** differ (one is the log of the other). \\(L<1\\) is not always true (densities can exceed 1)."
+          }
+        },
+        {
+          "q": {
+            "uz": "Poisson\\((\\lambda)\\) dan 8 ta kuzatuv yig'indisi 24. \\(\\hat\\lambda\\)?",
+            "en": "8 observations from Poisson\\((\\lambda)\\) sum to 24. \\(\\hat\\lambda\\)?"
+          },
+          "options": [
+            {
+              "uz": "\\(24\\)",
+              "en": "\\(24\\)"
+            },
+            {
+              "uz": "\\(\\frac13\\)",
+              "en": "\\(\\frac13\\)"
+            },
+            {
+              "uz": "\\(3\\)",
+              "en": "\\(3\\)"
+            },
+            {
+              "uz": "\\(e^{-3}\\)",
+              "en": "\\(e^{-3}\\)"
+            }
+          ],
+          "correct": 2,
+          "explanation": {
+            "uz": "\\(\\hat\\lambda=\\bar x=24/8=3\\). \\(\\frac13\\) — eksponensial formulasini (\\(1/\\bar x\\)) noto'g'ri qo'llash.",
+            "en": "\\(\\hat\\lambda=\\bar x=24/8=3\\). \\(\\frac13\\) wrongly uses the exponential formula (\\(1/\\bar x\\))."
+          }
+        },
+        {
+          "q": {
+            "uz": "\\(\\text{Exp}(\\lambda)\\) tanlanmada \\(\\bar x=0.5\\). \\(\\hat\\lambda\\)?",
+            "en": "An \\(\\text{Exp}(\\lambda)\\) sample has \\(\\bar x=0.5\\). \\(\\hat\\lambda\\)?"
+          },
+          "options": [
+            {
+              "uz": "\\(0.5\\)",
+              "en": "\\(0.5\\)"
+            },
+            {
+              "uz": "\\(2\\)",
+              "en": "\\(2\\)"
+            },
+            {
+              "uz": "\\(0.25\\)",
+              "en": "\\(0.25\\)"
+            },
+            {
+              "uz": "\\(e^{-0.5}\\)",
+              "en": "\\(e^{-0.5}\\)"
+            }
+          ],
+          "correct": 1,
+          "explanation": {
+            "uz": "\\(\\hat\\lambda=1/\\bar x=2\\). \\(0.5\\) — o'rtacha \\(1/\\lambda\\) ning bahosi, \\(\\lambda\\) niki emas.",
+            "en": "\\(\\hat\\lambda=1/\\bar x=2\\). \\(0.5\\) estimates the mean \\(1/\\lambda\\), not \\(\\lambda\\)."
+          }
+        },
+        {
+          "q": {
+            "uz": "Bernulli\\((p)\\) dan 5 kuzatuv: \\(1,0,1,1,0\\). Haqiqatga o'xshashlik funksiyasi qaysi?",
+            "en": "Five Bernoulli\\((p)\\) observations: \\(1,0,1,1,0\\). Which is the likelihood?"
+          },
+          "options": [
+            {
+              "uz": "\\(3p+2(1-p)\\)",
+              "en": "\\(3p+2(1-p)\\)"
+            },
+            {
+              "uz": "\\(p^2(1-p)^3\\)",
+              "en": "\\(p^2(1-p)^3\\)"
+            },
+            {
+              "uz": "\\(\\binom53\\)",
+              "en": "\\(\\binom53\\)"
+            },
+            {
+              "uz": "\\(p^3(1-p)^2\\)",
+              "en": "\\(p^3(1-p)^2\\)"
+            }
+          ],
+          "correct": 3,
+          "explanation": {
+            "uz": "\\(L=\\prod p^{x_i}(1-p)^{1-x_i}=p^3(1-p)^2\\) (3 ta bir, 2 ta nol). Yig'indi \\(3p+2(1-p)\\) — ko'paytma o'rniga qo'shish; \\(p^2(1-p)^3\\) — rollar almashgan.",
+            "en": "\\(L=\\prod p^{x_i}(1-p)^{1-x_i}=p^3(1-p)^2\\) (three ones, two zeros). The sum \\(3p+2(1-p)\\) adds instead of multiplying; \\(p^2(1-p)^3\\) swaps the roles."
+          }
+        },
+        {
+          "q": {
+            "uz": "\\(U(0,\\theta)\\) dan kuzatuvlar \\(2.1,\\ 0.7,\\ 4.4,\\ 3.0\\). \\(\\theta\\) ning MLE si?",
+            "en": "Observations \\(2.1,\\ 0.7,\\ 4.4,\\ 3.0\\) from \\(U(0,\\theta)\\). The MLE of \\(\\theta\\) is"
+          },
+          "options": [
+            {
+              "uz": "\\(2.55\\)",
+              "en": "\\(2.55\\)"
+            },
+            {
+              "uz": "\\(5.1\\)",
+              "en": "\\(5.1\\)"
+            },
+            {
+              "uz": "\\(4.4\\)",
+              "en": "\\(4.4\\)"
+            },
+            {
+              "uz": "\\(\\ell'(\\theta)=0\\) yechimi yo'q, MLE mavjud emas",
+              "en": "\\(\\ell'(\\theta)=0\\) has no solution, so no MLE exists"
+            }
+          ],
+          "correct": 2,
+          "explanation": {
+            "uz": "\\(L(\\theta)=\\theta^{-4}\\) (\\(\\theta\\ge4.4\\)) kamayuvchi, maksimum \\(\\hat\\theta=\\max x_i=4.4\\) da. \\(5.1=2\\bar x\\) — momentlar usuli; \\(\\ell'=0\\) yechimsizligi MLE yo'qligini anglatmaydi.",
+            "en": "\\(L(\\theta)=\\theta^{-4}\\) for \\(\\theta\\ge4.4\\) is decreasing, so the maximum is at \\(\\hat\\theta=\\max x_i=4.4\\). \\(5.1=2\\bar x\\) is the method of moments; no solution of \\(\\ell'=0\\) does not mean no MLE."
+          }
+        },
+        {
+          "q": {
+            "uz": "\\(N(\\mu,\\sigma^2)\\) da (ikkala parametr noma'lum) \\(\\sigma^2\\) ning MLE si qaysi?",
+            "en": "For \\(N(\\mu,\\sigma^2)\\) with both parameters unknown, the MLE of \\(\\sigma^2\\) is"
+          },
+          "options": [
+            {
+              "uz": "\\(\\frac{1}{n-1}\\sum(x_i-\\bar x)^2\\)",
+              "en": "\\(\\frac{1}{n-1}\\sum(x_i-\\bar x)^2\\)"
+            },
+            {
+              "uz": "\\(\\frac1n\\sum(x_i-\\bar x)^2\\)",
+              "en": "\\(\\frac1n\\sum(x_i-\\bar x)^2\\)"
+            },
+            {
+              "uz": "\\(\\sqrt{\\frac1n\\sum(x_i-\\bar x)^2}\\)",
+              "en": "\\(\\sqrt{\\frac1n\\sum(x_i-\\bar x)^2}\\)"
+            },
+            {
+              "uz": "\\(\\frac1n\\sum x_i^2\\)",
+              "en": "\\(\\frac1n\\sum x_i^2\\)"
+            }
+          ],
+          "correct": 1,
+          "explanation": {
+            "uz": "MLE \\(n\\) ga bo'ladi; \\(\\frac{1}{n-1}\\) — siljimagan tanlanma dispersiyasi \\(s^2\\), MLE emas. Ildizli variant — \\(\\sigma\\) ning MLE si.",
+            "en": "The MLE divides by \\(n\\); \\(\\frac{1}{n-1}\\) gives the unbiased sample variance \\(s^2\\), not the MLE. The square-root option is the MLE of \\(\\sigma\\)."
+          }
+        },
+        {
+          "q": {
+            "uz": "Log-haqiqatga o'xshashlik \\(\\ell(\\theta)=6\\ln\\theta-2\\theta\\), \\(\\theta>0\\). \\(\\hat\\theta\\)?",
+            "en": "The log-likelihood is \\(\\ell(\\theta)=6\\ln\\theta-2\\theta\\), \\(\\theta>0\\). \\(\\hat\\theta\\)?"
+          },
+          "options": [
+            {
+              "uz": "\\(\\frac13\\)",
+              "en": "\\(\\frac13\\)"
+            },
+            {
+              "uz": "\\(12\\)",
+              "en": "\\(12\\)"
+            },
+            {
+              "uz": "\\(6\\)",
+              "en": "\\(6\\)"
+            },
+            {
+              "uz": "\\(3\\)",
+              "en": "\\(3\\)"
+            }
+          ],
+          "correct": 3,
+          "explanation": {
+            "uz": "\\(\\ell'(\\theta)=\\frac6\\theta-2=0\\Rightarrow\\hat\\theta=3\\); \\(\\ell''=-\\frac{6}{\\theta^2}<0\\) — maksimum. \\(\\frac13\\) — kasr teskari olingan.",
+            "en": "\\(\\ell'(\\theta)=\\frac6\\theta-2=0\\Rightarrow\\hat\\theta=3\\); \\(\\ell''=-\\frac{6}{\\theta^2}<0\\) — a maximum. \\(\\frac13\\) inverts the fraction."
+          }
+        }
+      ]
     }
   ]
 }
