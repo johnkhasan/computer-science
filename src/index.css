@@ -359,7 +359,7 @@ a:hover{text-decoration:underline;}
 .exercise-list{margin:0;padding-left:20px;}
 .exercise-item{margin-bottom:14px;font-size:.9rem;}
 .exercise-item:last-child{margin-bottom:0;}
-.exercise-prompt{margin-bottom:6px;}
+.exercise-prompt{margin-bottom:6px;white-space:pre-line;}
 .hint-toggle{
   background:none;border:1px solid var(--border);border-radius:6px;
   color:var(--accent);font-size:.75rem;padding:4px 9px;cursor:pointer;

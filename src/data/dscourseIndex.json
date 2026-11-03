@@ -54,6 +54,13 @@
           "uz": "Data frame'lar va factor'lar",
           "en": "Data frames and factors"
         }
+      },
+      {
+        "id": "ds-r-environments",
+        "title": {
+          "uz": "Environment'lar va scoping",
+          "en": "Environments and scoping"
+        }
       }
     ],
     "phase": 1
@@ -253,6 +260,13 @@
         "title": {
           "uz": "SQL-DDL: jadvallar, atributlar va domenlar",
           "en": "SQL-DDL: tables, attributes and domains"
+        }
+      },
+      {
+        "id": "ds-db-sql-dml",
+        "title": {
+          "uz": "SQL-DML: INSERT, UPDATE, DELETE",
+          "en": "SQL-DML: INSERT, UPDATE, DELETE"
         }
       }
     ],
