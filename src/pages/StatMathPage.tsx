@@ -127,6 +127,8 @@ export default function StatMathPage() {
         )}
       </div>
 
+      <MathStudyHub lang={lang} />
+
       <div className="sm-info-grid">
         <section className="panel">
           <h2 className="sm-h2">{lang === 'uz' ? 'Imtihon' : 'Exam'}</h2>
@@ -145,8 +147,6 @@ export default function StatMathPage() {
           </ul>
         </section>
       </div>
-
-      <MathStudyHub lang={lang} />
 
       {PHASES.map((ph) => {
         const mods = mathModules.filter((m) => (m.phase ?? 2) === ph.phase)

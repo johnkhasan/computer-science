@@ -76,8 +76,15 @@ export default function LessonPage({ track = 'cs' }: { track?: Track }) {
       </div>
       <div className="lesson-header">
         <h1>{l.title[lang] || l.title.uz}</h1>
-        <div style={{ color: 'var(--text-dim)', fontSize: '.8rem' }}>
-          {idx + 1} {t(lang, 'lessonOf')} {m.lessons.length}
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+          <div style={{ color: 'var(--text-dim)', fontSize: '.8rem' }}>
+            {idx + 1} {t(lang, 'lessonOf')} {m.lessons.length}
+          </div>
+          {(track === 'math' || track === 'ds') && (
+            <Link to={trackHomePath(track)} className="lesson-hub-pill">
+              💡 {lang === 'uz' ? 'Oddiy Tilda Spravka & Kartochkalar' : 'Mental Models & Flashcards'}
+            </Link>
+          )}
         </div>
       </div>
       {l.summary && <p className="lesson-summary">{l.summary[lang] || l.summary.uz}</p>}

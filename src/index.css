@@ -996,4 +996,12 @@ a:hover{text-decoration:underline;}
 .symbols-table .read-cell{font-weight:600;font-size:.84rem;white-space:nowrap;}
 .symbols-table .analogy-cell{font-size:.82rem;color:var(--text-dim);line-height:1.45;}
 
+.lesson-hub-pill{
+  display:inline-flex;align-items:center;gap:6px;padding:3px 10px;
+  background:var(--accent-soft);color:var(--accent);border-radius:20px;
+  font-size:.76rem;font-weight:700;text-decoration:none;
+  transition:all .15s ease;border:1px solid transparent;
+}
+.lesson-hub-pill:hover{border-color:var(--accent);text-decoration:none;}
+
 

@@ -157,6 +157,8 @@ export default function DsCoursePage() {
         )}
       </div>
 
+      <DsStudyHub lang={lang} />
+
       <section className="panel">
         <h2 className="sm-h2">{lang === 'uz' ? 'Yozma imtihon formati' : 'Written exam format'}</h2>
         <div className="table-wrap">
@@ -201,8 +203,6 @@ export default function DsCoursePage() {
           </table>
         </div>
       </section>
-
-      <DsStudyHub lang={lang} />
 
       {UNITS.map((u) => {
         const mods = dsModules.filter((m) => (m.phase ?? 2) === u.phase)
