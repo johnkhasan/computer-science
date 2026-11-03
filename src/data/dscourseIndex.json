@@ -99,6 +99,13 @@
           "uz": "O'z funksiyalaringiz (user-defined functions)",
           "en": "User-defined functions"
         }
+      },
+      {
+        "id": "ds-r-import",
+        "title": {
+          "uz": "Ma'lumotni import va eksport qilish, internetdan ma'lumot, quantmod",
+          "en": "Importing and exporting data, data from the web, quantmod"
+        }
       }
     ],
     "phase": 1
@@ -356,6 +363,13 @@
         "title": {
           "uz": "SELECT asoslari: WHERE, ORDER BY, DISTINCT",
           "en": "SELECT basics: WHERE, ORDER BY, DISTINCT"
+        }
+      },
+      {
+        "id": "ds-sql-joins",
+        "title": {
+          "uz": "Dekart ko'paytmasi va ichki joinlar",
+          "en": "Cartesian product and inner joins"
         }
       }
     ],

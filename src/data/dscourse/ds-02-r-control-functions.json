@@ -11,5 +11,2437 @@
     "uz": "if/else va mantiqiy operatorlar, split(), for va apply/sapply/tapply, o'z funksiyalaringiz, CSV va internetdan ma'lumot o'qish.",
     "en": "if/else and logical operators, split(), for loops and apply/sapply/tapply, user-defined functions, reading CSV and web data."
   },
-  "lessons": []
+  "lessons": [
+    {
+      "id": "ds-r-control",
+      "title": {
+        "uz": "Boshqaruv tuzilmalari, mantiqiy operatorlar va split()",
+        "en": "Control structures, logical operators and split()"
+      },
+      "summary": {
+        "uz": "if va else, vektorlashgan ifelse(), switch() va uning fall-through qoidasi, & va && farqi, any, all, which, xatolar bilan to'xtatish hamda split() orqali ma'lumotni guruhlarga ajratish.",
+        "en": "if and else, the vectorised ifelse(), switch() and its fall-through rule, the difference between & and &&, any, all, which, stopping with errors, and dividing data into groups with split()."
+      },
+      "blocks": [
+        {
+          "type": "callout",
+          "variant": "note",
+          "title": {
+            "uz": "Nega muhim va qanday so'raladi",
+            "en": "Why it matters and how it is examined"
+          },
+          "text": {
+            "uz": "**Nega muhim.** Bu 3-ma'ruza materiali: skript va funksiyalardagi qarorlar, vektorlashgan shartlar va ma'lumotni guruhlarga ajratish. **Imtihonda qanday so'raladi.** \"`ifelse(...)` nima qaytaradi?\", \"`&` va `&&` farqi\", \"mos kelmagan qiymat uchun `switch()` nima qaytaradi?\", \"`split()` natijasi qanday?\"; hamda qiymatlarni sinflarga ajratadigan kod mashqlari.",
+            "en": "**Why it matters.** Lecture 3 material: decisions in scripts and functions, vectorised conditions, and splitting data by groups. **How it is examined.** \"What does `ifelse(...)` return?\", \"`&` versus `&&`\", \"what does `switch()` return for an unmatched value?\", \"what is the output of `split()`?\"; plus code exercises that classify values."
+          }
+        },
+        {
+          "type": "h3",
+          "text": {
+            "uz": "Tushuntirish",
+            "en": "Explanation"
+          }
+        },
+        {
+          "type": "h4",
+          "text": {
+            "uz": "`if` / `else`",
+            "en": "`if` / `else`"
+          }
+        },
+        {
+          "type": "code",
+          "lang": "r",
+          "code": "if (x > 0) {\n  \"positive\"\n} else if (x == 0) {\n  \"zero\"\n} else {\n  \"negative\"\n}"
+        },
+        {
+          "type": "ul",
+          "items": [
+            {
+              "uz": "Shart **bitta** `TRUE`/`FALSE` bo'lishi kerak. Uzunligi 1 dan katta shart xato beradi (R 4.2 dan beri: `the condition has length > 1`); `NA` shart ham xato (`missing value where TRUE/FALSE needed`).",
+              "en": "The condition must be **one** `TRUE`/`FALSE`. A condition of length > 1 is an error (since R 4.2: `the condition has length > 1`); an `NA` condition is an error (`missing value where TRUE/FALSE needed`)."
+            },
+            {
+              "uz": "`if` ifoda (expression) va qiymat qaytaradi: `y <- if (x > 0) \"pos\" else \"neg\"` (JS dagi ternary operatorga o'xshaydi). Shart `FALSE` bo'lsa va `else` yo'q bo'lsa, qiymat `NULL` bo'ladi (ko'rinmas holda, invisible).",
+              "en": "`if` is an expression and returns a value: `y <- if (x > 0) \"pos\" else \"neg\"` (like the JS ternary). If the condition is `FALSE` and there is no `else`, the value is `NULL` (invisible)."
+            },
+            {
+              "uz": "Yuqori darajada (top level, funksiya yoki `{}` tashqarisida) `else` yopuvchi `}` bilan **bir qatorda** turishi shart; aks holda R `if` ni qator oxirida tugatadi va yolg'iz `else` sintaksis xatosi bo'ladi.",
+              "en": "At top level (outside a function or `{}`), `else` must be on the **same line** as the closing `}`; otherwise R finishes the `if` at the end of the line and `else` alone is a syntax error."
+            }
+          ]
+        },
+        {
+          "type": "h4",
+          "text": {
+            "uz": "Mantiqiy operatorlar (logical operators)",
+            "en": "Logical operators"
+          }
+        },
+        {
+          "type": "table",
+          "headers": {
+            "uz": [
+              "Operator",
+              "Nimaga ishlaydi",
+              "Qo'llanishi"
+            ],
+            "en": [
+              "Operator",
+              "Works on",
+              "Use"
+            ]
+          },
+          "rows": [
+            {
+              "uz": [
+                "`&`, `|`, `!`",
+                "vektorlar, element bo'yicha",
+                "filtrlash: `x[x > 1 & x < 5]`"
+              ],
+              "en": [
+                "`&`, `|`, `!`",
+                "vectors, element-wise",
+                "filtering: `x[x > 1 & x < 5]`"
+              ]
+            },
+            {
+              "uz": [
+                "`&&`, `||`",
+                "faqat bitta qiymat, qisqa tutashuv (short-circuit)",
+                "`if()` ichida: `if (!is.null(x) && x > 0)`"
+              ],
+              "en": [
+                "`&&`, `||`",
+                "single values only, short-circuit",
+                "inside `if()`: `if (!is.null(x) && x > 0)`"
+              ]
+            },
+            {
+              "uz": [
+                "`xor(a, b)`",
+                "vektorlar",
+                "istisno qiluvchi yoki (exclusive or)"
+              ],
+              "en": [
+                "`xor(a, b)`",
+                "vectors",
+                "exclusive or"
+              ]
+            },
+            {
+              "uz": [
+                "`any()`, `all()`",
+                "mantiqiy vektor → bitta qiymat",
+                "`if (any(is.na(x)))`"
+              ],
+              "en": [
+                "`any()`, `all()`",
+                "a logical vector → one value",
+                "`if (any(is.na(x)))`"
+              ]
+            },
+            {
+              "uz": [
+                "`isTRUE(x)`, `isFALSE(x)`",
+                "istalgan narsa",
+                "faqat bitta, NA bo'lmagan `TRUE` uchun `TRUE`"
+              ],
+              "en": [
+                "`isTRUE(x)`, `isFALSE(x)`",
+                "anything",
+                "`TRUE` only for a single non-NA `TRUE`"
+              ]
+            },
+            {
+              "uz": [
+                "`which()`",
+                "mantiqiy vektor",
+                "`TRUE` lar o'rinlari (pozitsiyalari)"
+              ],
+              "en": [
+                "`which()`",
+                "logical vector",
+                "positions of `TRUE`"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "R 4.3 dan beri `&&`/`||` ni uzunligi 1 dan katta vektor bilan ishlatish **xato**. Chegaraviy holatlar: `all(logical(0))` `TRUE`, `any(logical(0))` `FALSE`; `any(c(NA, TRUE))` `TRUE`, lekin `any(c(NA, FALSE))` `NA`. `&&` ning qisqa tutashuvi: `!is.null(x) && x > 0` da `x` `NULL` bo'lsa, o'ng tomon umuman hisoblanmaydi (JS dagi `x != null && x > 0` kabi).",
+            "en": "Since R 4.3, `&&`/`||` with a vector of length > 1 is an **error**. Edge cases: `all(logical(0))` is `TRUE`, `any(logical(0))` is `FALSE`; `any(c(NA, TRUE))` is `TRUE` but `any(c(NA, FALSE))` is `NA`. Short-circuit of `&&`: in `!is.null(x) && x > 0`, if `x` is `NULL` the right side is never evaluated (like JS `x != null && x > 0`)."
+          }
+        },
+        {
+          "type": "h4",
+          "text": {
+            "uz": "Vektorlashgan shart: `ifelse()`",
+            "en": "Vectorised conditional: `ifelse()`"
+          }
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "`ifelse(test, yes, no)` butun vektor ustida element bo'yicha ishlaydi (3-ma'ruzadagi \"maxsus shartli operator\"). `test` `NA` bo'lgan joyda natija `NA`. 3 ta sinf uchun uni ichma-ich yozing yoki `cut()` yoki `dplyr::case_when()` dan foydalaning.",
+            "en": "`ifelse(test, yes, no)` works element-wise on a whole vector (the \"special conditional operator\" of lecture 3). Where `test` is `NA` the result is `NA`. Nest it for 3 classes, or use `cut()` or `dplyr::case_when()`."
+          }
+        },
+        {
+          "type": "h4",
+          "text": {
+            "uz": "`switch()`",
+            "en": "`switch()`"
+          }
+        },
+        {
+          "type": "code",
+          "lang": "r",
+          "code": "switch(type,\n       mean   = mean(x),\n       median = median(x),\n       stop(\"unknown type\"))    # unnamed last argument = default"
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "Birinchi argument matn (character) bo'lsa, R mos nomli argument qiymatini qaytaradi. Bo'sh argument keyingisiga \"o'tib ketadi\" (fall-through): `switch(\"a\", a = , b = \"A or B\")` `\"A or B\"` beradi. Mos kelmasa va standart (default) qiymat bo'lmasa, `switch` ko'rinmas holda `NULL` qaytaradi. Birinchi argument *son* `n` bo'lsa, n-argumentni qaytaradi: `switch(2, \"x\", \"y\", \"z\")` `\"y\"`.",
+            "en": "With a character first argument, R returns the value of the matching name. An empty argument falls through to the next one: `switch(\"a\", a = , b = \"A or B\")` gives `\"A or B\"`. Without a match and without a default, `switch` returns `NULL` invisibly. With a *number* `n`, it returns the n-th argument: `switch(2, \"x\", \"y\", \"z\")` is `\"y\"`."
+          }
+        },
+        {
+          "type": "h4",
+          "text": {
+            "uz": "Xato bilan to'xtatish",
+            "en": "Stopping with errors"
+          }
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "`stop(\"message\")` xato (error) chiqaradi va bajarilishni to'xtatadi, `warning(\"message\")` ogohlantirish (warning) beradi, `stopifnot(is.numeric(x), length(x) > 0)` shartlarni tekshiradi va birortasi `TRUE` bo'lmasa xato beradi. Xatolarni ushlash (`tryCatch()`) paketlar va debugging darsida.",
+            "en": "`stop(\"message\")` raises an error and stops execution, `warning(\"message\")` gives a warning, `stopifnot(is.numeric(x), length(x) > 0)` checks conditions and errors if one is not `TRUE`. Catching errors (`tryCatch()`) is in the packages and debugging lesson."
+          }
+        },
+        {
+          "type": "h4",
+          "text": {
+            "uz": "`split()`",
+            "en": "`split()`"
+          }
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "`split(x, f)` vektor yoki data frame `x` ni `f` belgilagan guruhlarning **nomli ro'yxatiga** (named list) ajratadi (`f` faktorga aylantiriladi, shuning uchun guruhlar daraja (level) tartibida, ya'ni alifbo bo'yicha chiqadi). `unsplit()` buni teskari qiladi. Odatiy namuna (split-apply-combine, \"ajrat, qo'lla, birlashtir\"): `sapply(split(df$value, df$group), mean)`.",
+            "en": "`split(x, f)` divides a vector or data frame `x` into a **named list** of groups defined by `f` (converted to a factor, so groups come out in level order, i.e. alphabetically). `unsplit()` reverses it. Typical pattern (split-apply-combine): `sapply(split(df$value, df$group), mean)`."
+          }
+        },
+        {
+          "type": "diagram",
+          "caption": {
+            "uz": "`split()` qiymatlarni guruh belgisi bo'yicha nomli ro'yxatga ajratadi; so'ng `sapply` har bir guruhni bitta songa aylantiradi.",
+            "en": "`split()` sorts the values into a named list by group label; then `sapply` turns each group into one number."
+          },
+          "svg": {
+            "uz": "<svg viewBox=\"0 0 600 290\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"split guruhlarga ajratadi, sapply har bir guruhga funksiya qo'llaydi\"><defs><marker id=\"ds-r-control-arr\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto\"><path d=\"M0,0 L10,5 L0,10 z\" style=\"fill:var(--text-dim)\"/></marker></defs><text x=\"16\" y=\"24\" font-size=\"13\" style=\"fill:var(--text-dim)\">qiymatlar va guruh belgilari (bir xil uzunlikda)</text><rect x=\"16\" y=\"36\" width=\"48\" height=\"34\" rx=\"4\" style=\"fill:var(--accent-soft);stroke:var(--accent)\"/><text x=\"40\" y=\"58\" font-size=\"14\" text-anchor=\"middle\" font-family=\"monospace\" style=\"fill:var(--text)\">10</text><text x=\"40\" y=\"88\" font-size=\"13\" text-anchor=\"middle\" font-family=\"monospace\" style=\"fill:var(--text-dim)\">\"x\"</text><rect x=\"70\" y=\"36\" width=\"48\" height=\"34\" rx=\"4\" style=\"fill:var(--success-soft);stroke:var(--success)\"/><text x=\"94\" y=\"58\" font-size=\"14\" text-anchor=\"middle\" font-family=\"monospace\" style=\"fill:var(--text)\">20</text><text x=\"94\" y=\"88\" font-size=\"13\" text-anchor=\"middle\" font-family=\"monospace\" style=\"fill:var(--text-dim)\">\"y\"</text><rect x=\"124\" y=\"36\" width=\"48\" height=\"34\" rx=\"4\" style=\"fill:var(--accent-soft);stroke:var(--accent)\"/><text x=\"148\" y=\"58\" font-size=\"14\" text-anchor=\"middle\" font-family=\"monospace\" style=\"fill:var(--text)\">30</text><text x=\"148\" y=\"88\" font-size=\"13\" text-anchor=\"middle\" font-family=\"monospace\" style=\"fill:var(--text-dim)\">\"x\"</text><rect x=\"178\" y=\"36\" width=\"48\" height=\"34\" rx=\"4\" style=\"fill:var(--success-soft);stroke:var(--success)\"/><text x=\"202\" y=\"58\" font-size=\"14\" text-anchor=\"middle\" font-family=\"monospace\" style=\"fill:var(--text)\">40</text><text x=\"202\" y=\"88\" font-size=\"13\" text-anchor=\"middle\" font-family=\"monospace\" style=\"fill:var(--text-dim)\">\"y\"</text><rect x=\"232\" y=\"36\" width=\"48\" height=\"34\" rx=\"4\" style=\"fill:var(--accent-soft);stroke:var(--accent)\"/><text x=\"256\" y=\"58\" font-size=\"14\" text-anchor=\"middle\" font-family=\"monospace\" style=\"fill:var(--text)\">50</text><text x=\"256\" y=\"88\" font-size=\"13\" text-anchor=\"middle\" font-family=\"monospace\" style=\"fill:var(--text-dim)\">\"x\"</text><text x=\"300\" y=\"58\" font-size=\"13\" font-family=\"monospace\" style=\"fill:var(--text)\">v</text><text x=\"300\" y=\"88\" font-size=\"13\" font-family=\"monospace\" style=\"fill:var(--text)\">g</text><line x1=\"150\" y1=\"98\" x2=\"150\" y2=\"134\" style=\"stroke:var(--text-dim);stroke-width:1.5\" marker-end=\"url(#ds-r-control-arr)\"/><text x=\"162\" y=\"122\" font-size=\"13\" font-family=\"monospace\" style=\"fill:var(--text)\">split(v, g)</text><text x=\"290\" y=\"122\" font-size=\"12\" style=\"fill:var(--text-dim)\">nomli ro'yxat</text><rect x=\"16\" y=\"142\" width=\"300\" height=\"100\" rx=\"8\" style=\"fill:none;stroke:var(--text-dim);stroke-dasharray:5 3\"/><text x=\"28\" y=\"172\" font-size=\"13\" font-family=\"monospace\" style=\"fill:var(--text)\">$x</text><rect x=\"70\" y=\"152\" width=\"48\" height=\"30\" rx=\"4\" style=\"fill:var(--accent-soft);stroke:var(--accent)\"/><text x=\"94\" y=\"172\" font-size=\"14\" text-anchor=\"middle\" font-family=\"monospace\" style=\"fill:var(--text)\">10</text><rect x=\"124\" y=\"152\" width=\"48\" height=\"30\" rx=\"4\" style=\"fill:var(--accent-soft);stroke:var(--accent)\"/><text x=\"148\" y=\"172\" font-size=\"14\" text-anchor=\"middle\" font-family=\"monospace\" style=\"fill:var(--text)\">30</text><rect x=\"178\" y=\"152\" width=\"48\" height=\"30\" rx=\"4\" style=\"fill:var(--accent-soft);stroke:var(--accent)\"/><text x=\"202\" y=\"172\" font-size=\"14\" text-anchor=\"middle\" font-family=\"monospace\" style=\"fill:var(--text)\">50</text><text x=\"28\" y=\"220\" font-size=\"13\" font-family=\"monospace\" style=\"fill:var(--text)\">$y</text><rect x=\"70\" y=\"200\" width=\"48\" height=\"30\" rx=\"4\" style=\"fill:var(--success-soft);stroke:var(--success)\"/><text x=\"94\" y=\"220\" font-size=\"14\" text-anchor=\"middle\" font-family=\"monospace\" style=\"fill:var(--text)\">20</text><rect x=\"124\" y=\"200\" width=\"48\" height=\"30\" rx=\"4\" style=\"fill:var(--success-soft);stroke:var(--success)\"/><text x=\"148\" y=\"220\" font-size=\"14\" text-anchor=\"middle\" font-family=\"monospace\" style=\"fill:var(--text)\">40</text><line x1=\"322\" y1=\"192\" x2=\"420\" y2=\"192\" style=\"stroke:var(--text-dim);stroke-width:1.5\" marker-end=\"url(#ds-r-control-arr)\"/><text x=\"326\" y=\"182\" font-size=\"12\" font-family=\"monospace\" style=\"fill:var(--text)\">sapply(s, sum)</text><text x=\"326\" y=\"212\" font-size=\"12\" style=\"fill:var(--text-dim)\">har guruhga sum</text><rect x=\"428\" y=\"160\" width=\"150\" height=\"64\" rx=\"6\" style=\"fill:var(--bg-elevated);stroke:var(--border)\"/><text x=\"503\" y=\"186\" font-size=\"14\" text-anchor=\"middle\" font-family=\"monospace\" style=\"fill:var(--text)\"> x   y</text><text x=\"503\" y=\"210\" font-size=\"14\" text-anchor=\"middle\" font-family=\"monospace\" style=\"fill:var(--text)\">90  60</text><text x=\"300\" y=\"272\" font-size=\"12\" text-anchor=\"middle\" style=\"fill:var(--text-dim)\">split - apply - combine: ajrat, qo'lla, birlashtir</text></svg>",
+            "en": "<svg viewBox=\"0 0 600 290\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"split divides into groups, sapply applies a function to each group\"><defs><marker id=\"ds-r-control-arr\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto\"><path d=\"M0,0 L10,5 L0,10 z\" style=\"fill:var(--text-dim)\"/></marker></defs><text x=\"16\" y=\"24\" font-size=\"13\" style=\"fill:var(--text-dim)\">values and group labels (same length)</text><rect x=\"16\" y=\"36\" width=\"48\" height=\"34\" rx=\"4\" style=\"fill:var(--accent-soft);stroke:var(--accent)\"/><text x=\"40\" y=\"58\" font-size=\"14\" text-anchor=\"middle\" font-family=\"monospace\" style=\"fill:var(--text)\">10</text><text x=\"40\" y=\"88\" font-size=\"13\" text-anchor=\"middle\" font-family=\"monospace\" style=\"fill:var(--text-dim)\">\"x\"</text><rect x=\"70\" y=\"36\" width=\"48\" height=\"34\" rx=\"4\" style=\"fill:var(--success-soft);stroke:var(--success)\"/><text x=\"94\" y=\"58\" font-size=\"14\" text-anchor=\"middle\" font-family=\"monospace\" style=\"fill:var(--text)\">20</text><text x=\"94\" y=\"88\" font-size=\"13\" text-anchor=\"middle\" font-family=\"monospace\" style=\"fill:var(--text-dim)\">\"y\"</text><rect x=\"124\" y=\"36\" width=\"48\" height=\"34\" rx=\"4\" style=\"fill:var(--accent-soft);stroke:var(--accent)\"/><text x=\"148\" y=\"58\" font-size=\"14\" text-anchor=\"middle\" font-family=\"monospace\" style=\"fill:var(--text)\">30</text><text x=\"148\" y=\"88\" font-size=\"13\" text-anchor=\"middle\" font-family=\"monospace\" style=\"fill:var(--text-dim)\">\"x\"</text><rect x=\"178\" y=\"36\" width=\"48\" height=\"34\" rx=\"4\" style=\"fill:var(--success-soft);stroke:var(--success)\"/><text x=\"202\" y=\"58\" font-size=\"14\" text-anchor=\"middle\" font-family=\"monospace\" style=\"fill:var(--text)\">40</text><text x=\"202\" y=\"88\" font-size=\"13\" text-anchor=\"middle\" font-family=\"monospace\" style=\"fill:var(--text-dim)\">\"y\"</text><rect x=\"232\" y=\"36\" width=\"48\" height=\"34\" rx=\"4\" style=\"fill:var(--accent-soft);stroke:var(--accent)\"/><text x=\"256\" y=\"58\" font-size=\"14\" text-anchor=\"middle\" font-family=\"monospace\" style=\"fill:var(--text)\">50</text><text x=\"256\" y=\"88\" font-size=\"13\" text-anchor=\"middle\" font-family=\"monospace\" style=\"fill:var(--text-dim)\">\"x\"</text><text x=\"300\" y=\"58\" font-size=\"13\" font-family=\"monospace\" style=\"fill:var(--text)\">v</text><text x=\"300\" y=\"88\" font-size=\"13\" font-family=\"monospace\" style=\"fill:var(--text)\">g</text><line x1=\"150\" y1=\"98\" x2=\"150\" y2=\"134\" style=\"stroke:var(--text-dim);stroke-width:1.5\" marker-end=\"url(#ds-r-control-arr)\"/><text x=\"162\" y=\"122\" font-size=\"13\" font-family=\"monospace\" style=\"fill:var(--text)\">split(v, g)</text><text x=\"290\" y=\"122\" font-size=\"12\" style=\"fill:var(--text-dim)\">a named list</text><rect x=\"16\" y=\"142\" width=\"300\" height=\"100\" rx=\"8\" style=\"fill:none;stroke:var(--text-dim);stroke-dasharray:5 3\"/><text x=\"28\" y=\"172\" font-size=\"13\" font-family=\"monospace\" style=\"fill:var(--text)\">$x</text><rect x=\"70\" y=\"152\" width=\"48\" height=\"30\" rx=\"4\" style=\"fill:var(--accent-soft);stroke:var(--accent)\"/><text x=\"94\" y=\"172\" font-size=\"14\" text-anchor=\"middle\" font-family=\"monospace\" style=\"fill:var(--text)\">10</text><rect x=\"124\" y=\"152\" width=\"48\" height=\"30\" rx=\"4\" style=\"fill:var(--accent-soft);stroke:var(--accent)\"/><text x=\"148\" y=\"172\" font-size=\"14\" text-anchor=\"middle\" font-family=\"monospace\" style=\"fill:var(--text)\">30</text><rect x=\"178\" y=\"152\" width=\"48\" height=\"30\" rx=\"4\" style=\"fill:var(--accent-soft);stroke:var(--accent)\"/><text x=\"202\" y=\"172\" font-size=\"14\" text-anchor=\"middle\" font-family=\"monospace\" style=\"fill:var(--text)\">50</text><text x=\"28\" y=\"220\" font-size=\"13\" font-family=\"monospace\" style=\"fill:var(--text)\">$y</text><rect x=\"70\" y=\"200\" width=\"48\" height=\"30\" rx=\"4\" style=\"fill:var(--success-soft);stroke:var(--success)\"/><text x=\"94\" y=\"220\" font-size=\"14\" text-anchor=\"middle\" font-family=\"monospace\" style=\"fill:var(--text)\">20</text><rect x=\"124\" y=\"200\" width=\"48\" height=\"30\" rx=\"4\" style=\"fill:var(--success-soft);stroke:var(--success)\"/><text x=\"148\" y=\"220\" font-size=\"14\" text-anchor=\"middle\" font-family=\"monospace\" style=\"fill:var(--text)\">40</text><line x1=\"322\" y1=\"192\" x2=\"420\" y2=\"192\" style=\"stroke:var(--text-dim);stroke-width:1.5\" marker-end=\"url(#ds-r-control-arr)\"/><text x=\"326\" y=\"182\" font-size=\"12\" font-family=\"monospace\" style=\"fill:var(--text)\">sapply(s, sum)</text><text x=\"326\" y=\"212\" font-size=\"12\" style=\"fill:var(--text-dim)\">sum per group</text><rect x=\"428\" y=\"160\" width=\"150\" height=\"64\" rx=\"6\" style=\"fill:var(--bg-elevated);stroke:var(--border)\"/><text x=\"503\" y=\"186\" font-size=\"14\" text-anchor=\"middle\" font-family=\"monospace\" style=\"fill:var(--text)\"> x   y</text><text x=\"503\" y=\"210\" font-size=\"14\" text-anchor=\"middle\" font-family=\"monospace\" style=\"fill:var(--text)\">90  60</text><text x=\"300\" y=\"272\" font-size=\"12\" text-anchor=\"middle\" style=\"fill:var(--text-dim)\">split - apply - combine</text></svg>"
+          }
+        },
+        {
+          "type": "h3",
+          "text": {
+            "uz": "Ishlangan misollar",
+            "en": "Worked examples"
+          }
+        },
+        {
+          "type": "code",
+          "lang": "r",
+          "code": "x <- c(-2, 0, 3, NA, 7)\nifelse(x > 0, \"pos\", \"non-pos\")\nifelse(is.na(x), 0, x)\nx > 0 & x < 5\nany(x > 5); all(x > -5); all(x > -5, na.rm = TRUE)\nwhich(x > 0)\nswitch(\"b\", a = \"one\", b = \"two\", \"other\")\nswitch(\"z\", a = \"one\", b = \"two\", \"other\")"
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "[1] \"non-pos\" \"non-pos\" \"pos\"     NA        \"pos\"    \n[1] -2  0  3  0  7\n[1] FALSE FALSE  TRUE    NA FALSE\n[1] TRUE\n[1] NA\n[1] TRUE\n[1] 3 5\n[1] \"two\"\n[1] \"other\""
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "`all(x > -5)` `NA`, chunki `TRUE` bo'lmagan yagona element `NA`: R u `TRUE` bo'lishi-bo'lmasligini bila olmaydi. `any(x > 5)` esa `TRUE`, chunki 7 > 5 natijani allaqachon hal qiladi. `which()` `NA` ni e'tiborsiz qoldiradi.",
+            "en": "`all(x > -5)` is `NA` because the only non-TRUE element is `NA`: R cannot know whether it would be `TRUE`. `any(x > 5)` is `TRUE` because 7 > 5 already decides it. `which()` ignores `NA`."
+          }
+        },
+        {
+          "type": "code",
+          "lang": "r",
+          "code": "split(1:6, c(\"a\", \"b\"))                          # grouping vector recycled\ng <- c(\"x\", \"y\", \"x\", \"y\", \"x\")\nv <- c(10, 20, 30, 40, 50)\ns <- split(v, g)\ns\nsapply(s, sum)"
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "$a\n[1] 1 3 5\n\n$b\n[1] 2 4 6\n\n$x\n[1] 10 30 50\n\n$y\n[1] 20 40\n\n x  y \n90 60 "
+        },
+        {
+          "type": "code",
+          "lang": "r",
+          "code": "v <- c(2, 5)\nif (v > 3) \"big\"\nif (NA) 1\nc(TRUE, FALSE) && TRUE"
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "Error in if (v > 3) \"big\" : the condition has length > 1\nError in if (NA) 1 : missing value where TRUE/FALSE needed\nError in c(TRUE, FALSE) && TRUE : \n  'length = 2' in coercion to 'logical(1)'"
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "Uchta xato xabari ham R 4.6 da tekshirilgan: imtihonda \"nima bo'ladi?\" savoliga to'g'ri javob \"xato\" bo'lishi mumkin.",
+            "en": "All three error messages were checked in R 4.6: in the exam the right answer to \"what happens?\" can be \"an error\"."
+          }
+        },
+        {
+          "type": "h3",
+          "text": {
+            "uz": "Mashqlar uchun kod",
+            "en": "Code for the exercises"
+          }
+        },
+        {
+          "type": "code",
+          "lang": "r",
+          "code": "# Exercise 3\nf <- function(d) switch(d, sat = , sun = \"weekend\", \"weekday\")\nf(\"sat\"); f(\"mon\"); f(\"sun\")\nr <- if (3 > 5) \"yes\"\nis.null(r)"
+        },
+        {
+          "type": "h3",
+          "text": {
+            "uz": "Keng tarqalgan xatolar",
+            "en": "Common mistakes"
+          }
+        },
+        {
+          "type": "ul",
+          "items": [
+            {
+              "uz": "Vektor uchun `ifelse()` o'rniga `if` ishlatish.",
+              "en": "Using `if` on a vector instead of `ifelse()`."
+            },
+            {
+              "uz": "Element bo'yicha filtrlash uchun `&&` ishlatish, yoki vektorlar bilan `if` ichida `&` ishlatish.",
+              "en": "Using `&&` for element-wise filtering, or `&` inside `if` with vectors."
+            },
+            {
+              "uz": "Yuqori darajada `else` ni yangi qatorga yozish.",
+              "en": "Putting `else` on a new line at top level."
+            },
+            {
+              "uz": "`NA` bilan `==` `NA` berishini va bu `if` ni buzishini unutish.",
+              "en": "Forgetting that `==` with `NA` gives `NA`, which breaks `if`."
+            },
+            {
+              "uz": "`split()` guruhlari birinchi uchrash tartibida chiqadi deb kutish: ular saralangan (faktor darajalari) tartibida chiqadi.",
+              "en": "Expecting `split()` groups in order of first appearance: they come in sorted (factor level) order."
+            }
+          ]
+        },
+        {
+          "type": "callout",
+          "variant": "tip",
+          "title": {
+            "uz": "Yodda tuting",
+            "en": "Remember"
+          },
+          "text": {
+            "uz": "`if` bitta, `NA` bo'lmagan mantiqiy qiymat talab qiladi va qiymat qaytaradi. `&` `|` vektorlashgan; `&&` `||` skalyar va qisqa tutashuvli. Vektorlar uchun `ifelse()`; ko'p nomli holatlar uchun `switch()` (fall-through, default). `any`, `all`, `which`; `split(x, g)` → guruhlarning nomli ro'yxati.",
+            "en": "`if` needs one non-NA logical; it returns a value. `&` `|` are vectorised; `&&` `||` are scalar and short-circuit. `ifelse()` for vectors; `switch()` for many named cases (fall-through, default). `any`, `all`, `which`; `split(x, g)` → a named list of groups."
+          }
+        }
+      ],
+      "keyTerms": [
+        {
+          "term": {
+            "uz": "ifelse()",
+            "en": "ifelse()"
+          },
+          "definition": {
+            "uz": "Vektorlashgan shart: `ifelse(test, yes, no)` element bo'yicha hisoblanadi; test `NA` bo'lgan joyda `NA`.",
+            "en": "Vectorised conditional: `ifelse(test, yes, no)` evaluated element by element; `NA` where the test is `NA`."
+          }
+        },
+        {
+          "term": {
+            "uz": "Qisqa tutashuvli operatorlar (short-circuit operators)",
+            "en": "Short-circuit operators"
+          },
+          "definition": {
+            "uz": "`&&` va `||` o'ng tomonni faqat kerak bo'lsa hisoblaydi va faqat uzunligi 1 operandlarni qabul qiladi (R 4.3 dan beri aks holda xato).",
+            "en": "`&&` and `||` evaluate the right side only if needed and accept only length-1 operands (error otherwise since R 4.3)."
+          }
+        },
+        {
+          "term": {
+            "uz": "Element bo'yicha operatorlar (element-wise)",
+            "en": "Element-wise operators"
+          },
+          "definition": {
+            "uz": "`&`, `|`, `!` ikki vektorni juft-juft solishtirib, bir xil uzunlikdagi mantiqiy vektor qaytaradi; filtrlashda ishlatiladi.",
+            "en": "`&`, `|`, `!` combine two vectors pair by pair and return a logical vector of the same length; used for filtering."
+          }
+        },
+        {
+          "term": {
+            "uz": "switch()",
+            "en": "switch()"
+          },
+          "definition": {
+            "uz": "Matn bo'yicha mos nomli argument qiymatini (yoki son bo'yicha n-argumentni) qaytaradi; bo'sh argument keyingisiga o'tadi, nomsiz oxirgi argument default.",
+            "en": "Returns the value of the argument whose name matches a string (or the n-th argument for a number); an empty argument falls through, the unnamed last argument is the default."
+          }
+        },
+        {
+          "term": {
+            "uz": "split()",
+            "en": "split()"
+          },
+          "definition": {
+            "uz": "Vektor yoki data frame ni faktor belgilagan guruhlarning nomli ro'yxatiga ajratadi.",
+            "en": "Divides a vector or data frame into a named list of groups defined by a factor."
+          }
+        },
+        {
+          "term": {
+            "uz": "which()",
+            "en": "which()"
+          },
+          "definition": {
+            "uz": "Mantiqiy vektordagi `TRUE` elementlarning o'rinlarini (indekslarini) qaytaradi; `NA` larni tashlab ketadi.",
+            "en": "Returns the positions (indices) of the `TRUE` elements of a logical vector; skips `NA`s."
+          }
+        }
+      ],
+      "exercises": [
+        {
+          "prompt": {
+            "uz": "[oson] `ifelse(c(4, 9, 1, 6) %% 2 == 0, \"even\", \"odd\")` nima qaytaradi? `ifelse(c(1, NA, 3) > 2, 1, 0)` chi?",
+            "en": "[easy] What does `ifelse(c(4, 9, 1, 6) %% 2 == 0, \"even\", \"odd\")` return? And `ifelse(c(1, NA, 3) > 2, 1, 0)`?"
+          },
+          "solution": {
+            "uz": "`[1] \"even\" \"odd\"  \"odd\"  \"even\"` va `[1]  0 NA  1`. Ikkinchisida o'rtadagi test `NA`, shuning uchun natija ham `NA`.",
+            "en": "`[1] \"even\" \"odd\"  \"odd\"  \"even\"` and `[1]  0 NA  1`. In the second one the middle test is `NA`, so the result is `NA` too."
+          }
+        },
+        {
+          "prompt": {
+            "uz": "[o'rta] `v <- c(2, 5)` uchun nima bo'lishini ayting: (a) `if (v > 3) \"big\"`; (b) `v > 3 & v < 10`; (c) `v > 3 && v < 10`; (d) `if (any(v > 3)) \"some big\"`.",
+            "en": "[medium] For `v <- c(2, 5)`, say what happens: (a) `if (v > 3) \"big\"`; (b) `v > 3 & v < 10`; (c) `v > 3 && v < 10`; (d) `if (any(v > 3)) \"some big\"`."
+          },
+          "solution": {
+            "uz": "(a) xato: `the condition has length > 1` (R 4.2 va undan yangi; eski R faqat birinchi elementni ogohlantirish bilan ishlatardi). (b) `[1] FALSE  TRUE`. (c) R 4.3 va undan yangida xato: `'length = 2' in coercion to 'logical(1)'`. (d) `[1] \"some big\"`.",
+            "en": "(a) error: `the condition has length > 1` (R 4.2 and later; older R used only the first element with a warning). (b) `[1] FALSE  TRUE`. (c) error in R 4.3 and later: `'length = 2' in coercion to 'logical(1)'`. (d) `[1] \"some big\"`."
+          }
+        },
+        {
+          "prompt": {
+            "uz": "[o'rta] \"Mashqlar uchun kod\" bo'limidagi `# Exercise 3` kodi nimani chop etadi?",
+            "en": "[medium] What does the `# Exercise 3` code in \"Code for the exercises\" print?"
+          },
+          "solution": {
+            "uz": "`[1] \"weekend\"`, `[1] \"weekday\"`, `[1] \"weekend\"`, `[1] TRUE`. `sat` qiymati bo'sh, shuning uchun u `sun` ga o'tib ketadi; `mon` hech qaysi nomga mos emas, shuning uchun default `\"weekday\"`. `else` siz va sharti `FALSE` bo'lgan `if` `NULL` qaytaradi.",
+            "en": "`[1] \"weekend\"`, `[1] \"weekday\"`, `[1] \"weekend\"`, `[1] TRUE`. `sat` has an empty value, so it falls through to `sun`; `mon` matches no name, so the default `\"weekday\"` is used. An `if` without `else` whose condition is `FALSE` returns `NULL`."
+          }
+        },
+        {
+          "prompt": {
+            "uz": "[qiyin] `df <- data.frame(team = c(\"A\", \"B\", \"A\", \"C\", \"B\"), pts = c(3, 1, 0, 3, 3))`. `names(split(df$pts, df$team))` va `sapply(split(df$pts, df$team), mean)` nima qaytaradi? `class(split(df, df$team)$A)` nima?",
+            "en": "[hard] `df <- data.frame(team = c(\"A\", \"B\", \"A\", \"C\", \"B\"), pts = c(3, 1, 0, 3, 3))`. What do `names(split(df$pts, df$team))` and `sapply(split(df$pts, df$team), mean)` return? What is `class(split(df, df$team)$A)`?"
+          },
+          "solution": {
+            "uz": "`[1] \"A\" \"B\" \"C\"`, so'ng nomli vektor `A 1.5, B 2.0, C 3.0` (A: (3+0)/2 = 1.5; B: (1+3)/2 = 2; C: 3). Data frame ni ajratish data frame lar ro'yxatini beradi, shuning uchun sinf `\"data.frame\"`.",
+            "en": "`[1] \"A\" \"B\" \"C\"`, then the named vector `A 1.5, B 2.0, C 3.0` (A: (3+0)/2 = 1.5; B: (1+3)/2 = 2; C: 3). Splitting a data frame gives a list of data frames, so the class is `\"data.frame\"`."
+          }
+        },
+        {
+          "prompt": {
+            "uz": "[imtihon] Vektorlashgan (og'irliklar kg va bo'ylar m dagi vektorlar bilan ishlaydigan) `bmi_class(w, h)` funksiyasini yozing: BMI = w / h² bo'lib, BMI < 18.5 bo'lsa \"under\", 18.5 ≤ BMI < 25 bo'lsa \"normal\", aks holda \"over\" qaytarsin. `bmi_class(c(50, 70, 90), c(1.80, 1.75, 1.70))` nima qaytaradi?",
+            "en": "[exam] Write a vectorised function `bmi_class(w, h)` (works on vectors of weights in kg and heights in m) that returns \"under\" if BMI < 18.5, \"normal\" if 18.5 ≤ BMI < 25, \"over\" otherwise, with BMI = w / h². What does `bmi_class(c(50, 70, 90), c(1.80, 1.75, 1.70))` return?"
+          },
+          "solution": {
+            "uz": "`bmi_class <- function(w, h) { bmi <- w / h^2; ifelse(bmi < 18.5, \"under\", ifelse(bmi < 25, \"normal\", \"over\")) }`. Natija: `[1] \"under\"  \"normal\" \"over\"`. BMI lar: 50/3.24 = 15.43, 70/3.0625 = 22.86, 90/2.89 = 31.14. `if` bilan yozilgan variant vektorlarda xato beradi; `ifelse` (yoki `cut(bmi, c(-Inf, 18.5, 25, Inf), right = FALSE, labels = c(\"under\", \"normal\", \"over\"))`, u faktor qaytaradi) kerak.",
+            "en": "`bmi_class <- function(w, h) { bmi <- w / h^2; ifelse(bmi < 18.5, \"under\", ifelse(bmi < 25, \"normal\", \"over\")) }`. Result: `[1] \"under\"  \"normal\" \"over\"`. BMIs: 50/3.24 = 15.43, 70/3.0625 = 22.86, 90/2.89 = 31.14. A version with `if` would fail on vectors; `ifelse` (or `cut(bmi, c(-Inf, 18.5, 25, Inf), right = FALSE, labels = c(\"under\", \"normal\", \"over\"))`, which returns a factor) is required."
+          }
+        }
+      ],
+      "quiz": [
+        {
+          "q": {
+            "uz": "`ifelse(c(3, 8, NA) > 5, \"hi\", \"lo\")` nima qaytaradi?",
+            "en": "What does `ifelse(c(3, 8, NA) > 5, \"hi\", \"lo\")` return?"
+          },
+          "options": [
+            {
+              "uz": "`[1] \"lo\" \"hi\" \"lo\"`",
+              "en": "`[1] \"lo\" \"hi\" \"lo\"`"
+            },
+            {
+              "uz": "xato",
+              "en": "an error"
+            },
+            {
+              "uz": "`[1] \"hi\"`",
+              "en": "`[1] \"hi\"`"
+            },
+            {
+              "uz": "`[1] \"lo\" \"hi\" NA`",
+              "en": "`[1] \"lo\" \"hi\" NA`"
+            }
+          ],
+          "correct": 3,
+          "explanation": {
+            "uz": "`ifelse` element bo'yicha ishlaydi; test `NA` bo'lgan joyda natija `NA`.",
+            "en": "`ifelse` is element-wise; where the test is `NA` the result is `NA`."
+          }
+        },
+        {
+          "q": {
+            "uz": "R 4.3 yoki undan yangisida `c(TRUE, FALSE) && TRUE` bilan nima bo'ladi?",
+            "en": "In R 4.3 or later, what happens with `c(TRUE, FALSE) && TRUE`?"
+          },
+          "options": [
+            {
+              "uz": "`[1] TRUE FALSE`",
+              "en": "`[1] TRUE FALSE`"
+            },
+            {
+              "uz": "`[1] TRUE` (birinchi elementni oladi)",
+              "en": "`[1] TRUE` (uses the first element)"
+            },
+            {
+              "uz": "`[1] FALSE`",
+              "en": "`[1] FALSE`"
+            },
+            {
+              "uz": "xato",
+              "en": "an error"
+            }
+          ],
+          "correct": 3,
+          "explanation": {
+            "uz": "`&&` va `||` uzunligi 1 operand talab qiladi; R 4.3 dan beri uzunroq vektor xato. Vektorlar uchun `&` ishlating.",
+            "en": "`&&` and `||` require length-1 operands; since R 4.3 a longer vector is an error. Use `&` for vectors."
+          }
+        },
+        {
+          "q": {
+            "uz": "`switch(\"c\", a = 1, b = 2, 99)` nima qaytaradi?",
+            "en": "What does `switch(\"c\", a = 1, b = 2, 99)` return?"
+          },
+          "options": [
+            {
+              "uz": "`NULL`",
+              "en": "`NULL`"
+            },
+            {
+              "uz": "xato",
+              "en": "an error"
+            },
+            {
+              "uz": "`[1] 2`",
+              "en": "`[1] 2`"
+            },
+            {
+              "uz": "`[1] 99`",
+              "en": "`[1] 99`"
+            }
+          ],
+          "correct": 3,
+          "explanation": {
+            "uz": "Hech qaysi nom mos kelmaydi, shuning uchun nomsiz oxirgi argument (default) qaytariladi.",
+            "en": "No name matches, so the unnamed last argument (the default) is returned."
+          }
+        },
+        {
+          "q": {
+            "uz": "`split(c(5, 6, 7, 8), c(\"b\", \"a\", \"b\", \"a\"))` nima qaytaradi?",
+            "en": "What does `split(c(5, 6, 7, 8), c(\"b\", \"a\", \"b\", \"a\"))` return?"
+          },
+          "options": [
+            {
+              "uz": "ro'yxat: `$b` = 5 7, `$a` = 6 8",
+              "en": "a list: `$b` = 5 7, `$a` = 6 8"
+            },
+            {
+              "uz": "2×2 matritsa",
+              "en": "a 2×2 matrix"
+            },
+            {
+              "uz": "ro'yxat: `$a` = 6 8, `$b` = 5 7",
+              "en": "a list: `$a` = 6 8, `$b` = 5 7"
+            },
+            {
+              "uz": "`6 8 5 7` vektori",
+              "en": "a vector `6 8 5 7`"
+            }
+          ],
+          "correct": 2,
+          "explanation": {
+            "uz": "Guruhlash vektori faktorga aylantiriladi, uning darajalari saralangan, shuning uchun `a` guruhi birinchi.",
+            "en": "The grouping is converted to a factor, whose levels are sorted, so group `a` comes first."
+          }
+        },
+        {
+          "q": {
+            "uz": "`all(logical(0))` nima?",
+            "en": "What is `all(logical(0))`?"
+          },
+          "options": [
+            {
+              "uz": "`TRUE`",
+              "en": "`TRUE`"
+            },
+            {
+              "uz": "`FALSE`",
+              "en": "`FALSE`"
+            },
+            {
+              "uz": "`NA`",
+              "en": "`NA`"
+            },
+            {
+              "uz": "xato",
+              "en": "an error"
+            }
+          ],
+          "correct": 0,
+          "explanation": {
+            "uz": "\"Bo'sh to'plamning barcha elementlari TRUE\" degan gap bo'shlik sababli to'g'ri (vacuous truth). `any(logical(0))` esa `FALSE`.",
+            "en": "\"All elements of an empty set are TRUE\" is vacuously true. `any(logical(0))` is `FALSE`."
+          }
+        },
+        {
+          "q": {
+            "uz": "`x <- c(1, NA, 4)`. `any(x > 3)` va `all(x > 0)` nima?",
+            "en": "`x <- c(1, NA, 4)`. What are `any(x > 3)` and `all(x > 0)`?"
+          },
+          "options": [
+            {
+              "uz": "`TRUE` va `NA`",
+              "en": "`TRUE` and `NA`"
+            },
+            {
+              "uz": "`NA` va `NA`",
+              "en": "`NA` and `NA`"
+            },
+            {
+              "uz": "`TRUE` va `TRUE`",
+              "en": "`TRUE` and `TRUE`"
+            },
+            {
+              "uz": "`TRUE` va `FALSE`",
+              "en": "`TRUE` and `FALSE`"
+            }
+          ],
+          "correct": 0,
+          "explanation": {
+            "uz": "`any`: 4 > 3 natijani hal qiladi, shuning uchun `TRUE`. `all`: 1 > 0 va 4 > 0 `TRUE`, lekin `NA` ning qiymati noma'lum, shuning uchun `NA` (`na.rm = TRUE` bilan `TRUE` bo'lardi).",
+            "en": "`any`: 4 > 3 decides it, so `TRUE`. `all`: 1 > 0 and 4 > 0 are `TRUE`, but the `NA` is unknown, so `NA` (with `na.rm = TRUE` it would be `TRUE`)."
+          }
+        }
+      ]
+    },
+    {
+      "id": "ds-r-loops-apply",
+      "title": {
+        "uz": "Sikllar va apply oilasi (loop functionals)",
+        "en": "Loops and loop functionals (the apply family)"
+      },
+      "summary": {
+        "uz": "for, while, repeat, break va next; natijani oldindan ajratish (pre-allocation); apply, lapply, sapply, vapply, tapply, mapply, Reduce va Filter qanday ishlaydi va natija qachon vektor, matritsa yoki ro'yxat bo'ladi.",
+        "en": "for, while, repeat, break and next; pre-allocating the result; how apply, lapply, sapply, vapply, tapply, mapply, Reduce and Filter work and when the result is a vector, a matrix or a list."
+      },
+      "blocks": [
+        {
+          "type": "callout",
+          "variant": "note",
+          "title": {
+            "uz": "Nega muhim va qanday so'raladi",
+            "en": "Why it matters and how it is examined"
+          },
+          "text": {
+            "uz": "**Nega muhim.** Sikllar (loops) ishni takrorlaydi; apply oilasi (\"loop functionals\", 4-ma'ruza) xuddi shuni bitta chaqiruvda bajaradi va natijalarni vektor, matritsa yoki ro'yxatga yig'ib qaytaradi. Ular JS dagi `map`/`reduce`/`groupBy` ning R dagi ko'rinishi. **Imtihonda qanday so'raladi.** \"Bu sikl nima chop etadi / sikldan keyin `x` nima?\", \"`apply(m, 1, sum)` nima qaytaradi?\", \"`sapply` natijasi vektormi, matritsami yoki ro'yxatmi?\", hamda kod mashqlari: \"bu siklni `sapply` bilan qayta yozing\" yoki \"`tapply` bilan guruh o'rtachalarini hisoblang\".",
+            "en": "**Why it matters.** Loops repeat work; the apply family (\"loop functionals\", lecture 4) does the same in one call and returns the results collected in a vector, matrix or list. They are the R version of JS `map`/`reduce`/`groupBy`. **How it is examined.** \"What does this loop print / what is `x` after the loop?\", \"what does `apply(m, 1, sum)` return?\", \"is the result of `sapply` a vector, a matrix or a list?\", and code exercises: \"rewrite this loop with `sapply`\" or \"compute group means with `tapply`\"."
+          }
+        },
+        {
+          "type": "h3",
+          "text": {
+            "uz": "Tushuntirish",
+            "en": "Explanation"
+          }
+        },
+        {
+          "type": "h4",
+          "text": {
+            "uz": "Sikllar",
+            "en": "Loops"
+          }
+        },
+        {
+          "type": "code",
+          "lang": "r",
+          "code": "for (i in 1:3) { ... }          # i takes each value of the vector (like JS for...of)\nfor (name in c(\"a\", \"b\")) { ... }\nwhile (cond) { ... }             # repeat while cond is TRUE\nrepeat { ...; if (done) break }  # infinite loop, exit with break\nnext                             # skip to next iteration (JS continue)"
+        },
+        {
+          "type": "ul",
+          "items": [
+            {
+              "uz": "Sikl (yoki funksiya) ichida qiymatlar **avtomatik chop etilmaydi**: `for (i in 1:3) i` hech narsa chiqarmaydi. `print(i)` yoki `cat(i, \"\\n\")` dan foydalaning.",
+              "en": "Inside a loop (or a function), values are **not auto-printed**: `for (i in 1:3) i` prints nothing. Use `print(i)` or `cat(i, \"\\n\")`."
+            },
+            {
+              "uz": "O'rinlar bo'yicha aylanish uchun `seq_along(x)` ishlating (bo'sh `x` uchun xavfsiz; `x` bo'sh bo'lsa `1:length(x)` `1 0` beradi va sikl ikki marta aylanadi).",
+              "en": "Loop over positions with `seq_along(x)` (safe for an empty `x`; `1:length(x)` gives `1 0` when `x` is empty, and the loop runs twice)."
+            },
+            {
+              "uz": "Natijani **oldindan ajrating** (pre-allocate: `res <- numeric(n)`, `vector(\"list\", n)`) va `res[i]` ni to'ldiring; `res <- c(res, val)` bilan o'stirmang (sekin: har safar butun vektor nusxalanadi).",
+              "en": "**Pre-allocate** the result (`res <- numeric(n)`, `vector(\"list\", n)`) and fill `res[i]`, instead of growing with `res <- c(res, val)` (slow: copies the whole vector every time)."
+            },
+            {
+              "uz": "`for` sikli o'zgaruvchini butunlay o'zgartiradi: `for (i in 1:3)` dan keyin `i` 3 ga teng. Sikl ichida ketma-ketlikni o'zgartirish iteratsiyalar sonini o'zgartirmaydi.",
+              "en": "A `for` loop changes the loop variable for good: after `for (i in 1:3)`, `i` is 3. Modifying the sequence inside the loop does not change the iterations."
+            }
+          ]
+        },
+        {
+          "type": "h4",
+          "text": {
+            "uz": "Apply oilasi",
+            "en": "The apply family"
+          }
+        },
+        {
+          "type": "table",
+          "headers": {
+            "uz": [
+              "Funksiya",
+              "Kirish",
+              "Chiqish",
+              "JS g'oyasi"
+            ],
+            "en": [
+              "Function",
+              "Input",
+              "Output",
+              "JS idea"
+            ]
+          },
+          "rows": [
+            {
+              "uz": [
+                "`apply(X, MARGIN, FUN)`",
+                "matritsa/massiv (yoki matritsaga aylantiriladigan data frame); `MARGIN = 1` qatorlar, `2` ustunlar, `c(1, 2)` kataklar",
+                "vektor, yoki FUN uzunligi > 1 natija qaytarsa matritsa (natijalar **ustun** bo'ladi)",
+                "`rows.map(f)`"
+              ],
+              "en": [
+                "`apply(X, MARGIN, FUN)`",
+                "matrix/array (or data frame, converted to matrix); `MARGIN = 1` rows, `2` columns, `c(1, 2)` cells",
+                "vector, or matrix if FUN returns length > 1 (results become **columns**)",
+                "`rows.map(f)`"
+              ]
+            },
+            {
+              "uz": [
+                "`lapply(X, FUN)`",
+                "vektor yoki ro'yxat",
+                "har doim xuddi shu uzunlikdagi **ro'yxat**",
+                "`arr.map(f)`"
+              ],
+              "en": [
+                "`lapply(X, FUN)`",
+                "vector or list",
+                "always a **list** of the same length",
+                "`arr.map(f)`"
+              ]
+            },
+            {
+              "uz": [
+                "`sapply(X, FUN)`",
+                "vektor yoki ro'yxat",
+                "**soddalashtirilgan**: har bir natija uzunligi 1 bo'lsa vektor; hammasi bir xil uzunlikda (> 1) bo'lsa matritsa; aks holda ro'yxat",
+                "`arr.map(f)`"
+              ],
+              "en": [
+                "`sapply(X, FUN)`",
+                "vector or list",
+                "**simplified**: vector if every result has length 1; matrix if all have the same length > 1; otherwise a list",
+                "`arr.map(f)`"
+              ]
+            },
+            {
+              "uz": [
+                "`vapply(X, FUN, FUN.VALUE)`",
+                "vektor yoki ro'yxat",
+                "sapply kabi, lekin natija turi e'lon qilinadi (xavfsizroq)",
+                "turlangan map"
+              ],
+              "en": [
+                "`vapply(X, FUN, FUN.VALUE)`",
+                "vector or list",
+                "like sapply but with a declared result type (safer)",
+                "typed map"
+              ]
+            },
+            {
+              "uz": [
+                "`tapply(X, INDEX, FUN)`",
+                "vektor + guruhlash vektori",
+                "har bir guruh uchun bitta natija (nomli)",
+                "groupBy + reduce"
+              ],
+              "en": [
+                "`tapply(X, INDEX, FUN)`",
+                "a vector + a grouping vector",
+                "one result per group (named)",
+                "groupBy + reduce"
+              ]
+            },
+            {
+              "uz": [
+                "`mapply(FUN, x, y, ...)` / `Map()`",
+                "bir nechta vektor parallel",
+                "sapply kabi soddalashtirilgan / ro'yxat",
+                "zip + map"
+              ],
+              "en": [
+                "`mapply(FUN, x, y, ...)` / `Map()`",
+                "several vectors in parallel",
+                "simplified like sapply / list",
+                "zip + map"
+              ]
+            },
+            {
+              "uz": [
+                "`Reduce(f, x)`, `Filter(f, x)`",
+                "vektor yoki ro'yxat",
+                "bitta yig'ilgan qiymat / `f` `TRUE` bo'lgan elementlar",
+                "`reduce`, `filter`"
+              ],
+              "en": [
+                "`Reduce(f, x)`, `Filter(f, x)`",
+                "vector or list",
+                "a single accumulated value / the elements where `f` is TRUE",
+                "`reduce`, `filter`"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "`FUN` dan keyingi qo'shimcha argumentlar unga uzatiladi: `sapply(lst, mean, na.rm = TRUE)`. Data frame ga qo'llanganda `lapply`/`sapply` **ustunlar** bo'ylab aylanadi (data frame ustunlar ro'yxati). Anonim funksiyalar: `function(x) x^2` yoki qisqa shakli `\\(x) x^2` (R 4.1 va undan yangi), JS dagi arrow function kabi.",
+            "en": "Extra arguments after `FUN` are passed to it: `sapply(lst, mean, na.rm = TRUE)`. Applied to a data frame, `lapply`/`sapply` iterate over the **columns** (a data frame is a list of columns). Anonymous functions: `function(x) x^2`, or the short form `\\(x) x^2` (R 4.1 and later), like a JS arrow function."
+          }
+        },
+        {
+          "type": "diagram",
+          "caption": {
+            "uz": "`apply()` da MARGIN = 1 har bir qatorni, MARGIN = 2 har bir ustunni funksiyaga beradi.",
+            "en": "In `apply()`, MARGIN = 1 passes each row to the function, MARGIN = 2 each column."
+          },
+          "svg": {
+            "uz": "<svg viewBox=\"0 0 600 260\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"apply MARGIN 1 qatorlar, MARGIN 2 ustunlar bo'yicha ishlaydi\"><text x=\"20\" y=\"24\" font-size=\"13\" font-family=\"monospace\" style=\"fill:var(--text)\">m &lt;- matrix(1:6, nrow = 2)</text><rect x=\"32\" y=\"54\" width=\"172\" height=\"32\" rx=\"6\" style=\"fill:var(--accent-soft);stroke:var(--accent)\"/><rect x=\"32\" y=\"94\" width=\"172\" height=\"32\" rx=\"6\" style=\"fill:var(--accent-soft);stroke:var(--accent)\"/><rect x=\"46\" y=\"58\" width=\"40\" height=\"24\" rx=\"3\" style=\"fill:var(--bg-elevated);stroke:var(--border)\"/><text x=\"66.0\" y=\"75.0\" font-size=\"14\" text-anchor=\"middle\" font-family=\"monospace\" style=\"fill:var(--text)\">1</text><rect x=\"98\" y=\"58\" width=\"40\" height=\"24\" rx=\"3\" style=\"fill:var(--bg-elevated);stroke:var(--border)\"/><text x=\"118.0\" y=\"75.0\" font-size=\"14\" text-anchor=\"middle\" font-family=\"monospace\" style=\"fill:var(--text)\">3</text><rect x=\"150\" y=\"58\" width=\"40\" height=\"24\" rx=\"3\" style=\"fill:var(--bg-elevated);stroke:var(--border)\"/><text x=\"170.0\" y=\"75.0\" font-size=\"14\" text-anchor=\"middle\" font-family=\"monospace\" style=\"fill:var(--text)\">5</text><rect x=\"46\" y=\"98\" width=\"40\" height=\"24\" rx=\"3\" style=\"fill:var(--bg-elevated);stroke:var(--border)\"/><text x=\"66.0\" y=\"115.0\" font-size=\"14\" text-anchor=\"middle\" font-family=\"monospace\" style=\"fill:var(--text)\">2</text><rect x=\"98\" y=\"98\" width=\"40\" height=\"24\" rx=\"3\" style=\"fill:var(--bg-elevated);stroke:var(--border)\"/><text x=\"118.0\" y=\"115.0\" font-size=\"14\" text-anchor=\"middle\" font-family=\"monospace\" style=\"fill:var(--text)\">4</text><rect x=\"150\" y=\"98\" width=\"40\" height=\"24\" rx=\"3\" style=\"fill:var(--bg-elevated);stroke:var(--border)\"/><text x=\"170.0\" y=\"115.0\" font-size=\"14\" text-anchor=\"middle\" font-family=\"monospace\" style=\"fill:var(--text)\">6</text><text x=\"216\" y=\"75\" font-size=\"14\" font-family=\"monospace\" style=\"fill:var(--accent)\">→ 9</text><text x=\"216\" y=\"115\" font-size=\"14\" font-family=\"monospace\" style=\"fill:var(--accent)\">→ 12</text><text x=\"20\" y=\"160\" font-size=\"13\" font-family=\"monospace\" style=\"fill:var(--text)\">apply(m, 1, sum)</text><text x=\"20\" y=\"180\" font-size=\"12\" style=\"fill:var(--text-dim)\">MARGIN = 1: har bir qator</text><text x=\"20\" y=\"204\" font-size=\"13\" font-family=\"monospace\" style=\"fill:var(--accent)\">[1]  9 12</text><rect x=\"364\" y=\"44\" width=\"44\" height=\"92\" rx=\"6\" style=\"fill:var(--success-soft);stroke:var(--success)\"/><rect x=\"416\" y=\"44\" width=\"44\" height=\"92\" rx=\"6\" style=\"fill:var(--success-soft);stroke:var(--success)\"/><rect x=\"468\" y=\"44\" width=\"44\" height=\"92\" rx=\"6\" style=\"fill:var(--success-soft);stroke:var(--success)\"/><rect x=\"370\" y=\"58\" width=\"32\" height=\"24\" rx=\"3\" style=\"fill:var(--bg-elevated);stroke:var(--border)\"/><text x=\"386.0\" y=\"75.0\" font-size=\"14\" text-anchor=\"middle\" font-family=\"monospace\" style=\"fill:var(--text)\">1</text><rect x=\"422\" y=\"58\" width=\"32\" height=\"24\" rx=\"3\" style=\"fill:var(--bg-elevated);stroke:var(--border)\"/><text x=\"438.0\" y=\"75.0\" font-size=\"14\" text-anchor=\"middle\" font-family=\"monospace\" style=\"fill:var(--text)\">3</text><rect x=\"474\" y=\"58\" width=\"32\" height=\"24\" rx=\"3\" style=\"fill:var(--bg-elevated);stroke:var(--border)\"/><text x=\"490.0\" y=\"75.0\" font-size=\"14\" text-anchor=\"middle\" font-family=\"monospace\" style=\"fill:var(--text)\">5</text><rect x=\"370\" y=\"98\" width=\"32\" height=\"24\" rx=\"3\" style=\"fill:var(--bg-elevated);stroke:var(--border)\"/><text x=\"386.0\" y=\"115.0\" font-size=\"14\" text-anchor=\"middle\" font-family=\"monospace\" style=\"fill:var(--text)\">2</text><rect x=\"422\" y=\"98\" width=\"32\" height=\"24\" rx=\"3\" style=\"fill:var(--bg-elevated);stroke:var(--border)\"/><text x=\"438.0\" y=\"115.0\" font-size=\"14\" text-anchor=\"middle\" font-family=\"monospace\" style=\"fill:var(--text)\">4</text><rect x=\"474\" y=\"98\" width=\"32\" height=\"24\" rx=\"3\" style=\"fill:var(--bg-elevated);stroke:var(--border)\"/><text x=\"490.0\" y=\"115.0\" font-size=\"14\" text-anchor=\"middle\" font-family=\"monospace\" style=\"fill:var(--text)\">6</text><text x=\"386.0\" y=\"158\" font-size=\"14\" text-anchor=\"middle\" font-family=\"monospace\" style=\"fill:var(--success)\">↓ 3</text><text x=\"438.0\" y=\"158\" font-size=\"14\" text-anchor=\"middle\" font-family=\"monospace\" style=\"fill:var(--success)\">↓ 7</text><text x=\"490.0\" y=\"158\" font-size=\"14\" text-anchor=\"middle\" font-family=\"monospace\" style=\"fill:var(--success)\">↓ 11</text><text x=\"360\" y=\"160\" font-size=\"13\" font-family=\"monospace\" style=\"fill:var(--text)\">apply(m, 2, sum)</text><text x=\"360\" y=\"180\" font-size=\"12\" style=\"fill:var(--text-dim)\">MARGIN = 2: har bir ustun</text><text x=\"360\" y=\"204\" font-size=\"13\" font-family=\"monospace\" style=\"fill:var(--success)\">[1]  3  7 11</text><text x=\"300\" y=\"244\" font-size=\"12\" text-anchor=\"middle\" style=\"fill:var(--text-dim)\">matrix() ustun bo'yicha to'ldiradi: 1, 2 birinchi ustun, 3, 4 ikkinchi ustun</text></svg>",
+            "en": "<svg viewBox=\"0 0 600 260\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"apply with MARGIN 1 works on rows, MARGIN 2 on columns\"><text x=\"20\" y=\"24\" font-size=\"13\" font-family=\"monospace\" style=\"fill:var(--text)\">m &lt;- matrix(1:6, nrow = 2)</text><rect x=\"32\" y=\"54\" width=\"172\" height=\"32\" rx=\"6\" style=\"fill:var(--accent-soft);stroke:var(--accent)\"/><rect x=\"32\" y=\"94\" width=\"172\" height=\"32\" rx=\"6\" style=\"fill:var(--accent-soft);stroke:var(--accent)\"/><rect x=\"46\" y=\"58\" width=\"40\" height=\"24\" rx=\"3\" style=\"fill:var(--bg-elevated);stroke:var(--border)\"/><text x=\"66.0\" y=\"75.0\" font-size=\"14\" text-anchor=\"middle\" font-family=\"monospace\" style=\"fill:var(--text)\">1</text><rect x=\"98\" y=\"58\" width=\"40\" height=\"24\" rx=\"3\" style=\"fill:var(--bg-elevated);stroke:var(--border)\"/><text x=\"118.0\" y=\"75.0\" font-size=\"14\" text-anchor=\"middle\" font-family=\"monospace\" style=\"fill:var(--text)\">3</text><rect x=\"150\" y=\"58\" width=\"40\" height=\"24\" rx=\"3\" style=\"fill:var(--bg-elevated);stroke:var(--border)\"/><text x=\"170.0\" y=\"75.0\" font-size=\"14\" text-anchor=\"middle\" font-family=\"monospace\" style=\"fill:var(--text)\">5</text><rect x=\"46\" y=\"98\" width=\"40\" height=\"24\" rx=\"3\" style=\"fill:var(--bg-elevated);stroke:var(--border)\"/><text x=\"66.0\" y=\"115.0\" font-size=\"14\" text-anchor=\"middle\" font-family=\"monospace\" style=\"fill:var(--text)\">2</text><rect x=\"98\" y=\"98\" width=\"40\" height=\"24\" rx=\"3\" style=\"fill:var(--bg-elevated);stroke:var(--border)\"/><text x=\"118.0\" y=\"115.0\" font-size=\"14\" text-anchor=\"middle\" font-family=\"monospace\" style=\"fill:var(--text)\">4</text><rect x=\"150\" y=\"98\" width=\"40\" height=\"24\" rx=\"3\" style=\"fill:var(--bg-elevated);stroke:var(--border)\"/><text x=\"170.0\" y=\"115.0\" font-size=\"14\" text-anchor=\"middle\" font-family=\"monospace\" style=\"fill:var(--text)\">6</text><text x=\"216\" y=\"75\" font-size=\"14\" font-family=\"monospace\" style=\"fill:var(--accent)\">→ 9</text><text x=\"216\" y=\"115\" font-size=\"14\" font-family=\"monospace\" style=\"fill:var(--accent)\">→ 12</text><text x=\"20\" y=\"160\" font-size=\"13\" font-family=\"monospace\" style=\"fill:var(--text)\">apply(m, 1, sum)</text><text x=\"20\" y=\"180\" font-size=\"12\" style=\"fill:var(--text-dim)\">MARGIN = 1: each row</text><text x=\"20\" y=\"204\" font-size=\"13\" font-family=\"monospace\" style=\"fill:var(--accent)\">[1]  9 12</text><rect x=\"364\" y=\"44\" width=\"44\" height=\"92\" rx=\"6\" style=\"fill:var(--success-soft);stroke:var(--success)\"/><rect x=\"416\" y=\"44\" width=\"44\" height=\"92\" rx=\"6\" style=\"fill:var(--success-soft);stroke:var(--success)\"/><rect x=\"468\" y=\"44\" width=\"44\" height=\"92\" rx=\"6\" style=\"fill:var(--success-soft);stroke:var(--success)\"/><rect x=\"370\" y=\"58\" width=\"32\" height=\"24\" rx=\"3\" style=\"fill:var(--bg-elevated);stroke:var(--border)\"/><text x=\"386.0\" y=\"75.0\" font-size=\"14\" text-anchor=\"middle\" font-family=\"monospace\" style=\"fill:var(--text)\">1</text><rect x=\"422\" y=\"58\" width=\"32\" height=\"24\" rx=\"3\" style=\"fill:var(--bg-elevated);stroke:var(--border)\"/><text x=\"438.0\" y=\"75.0\" font-size=\"14\" text-anchor=\"middle\" font-family=\"monospace\" style=\"fill:var(--text)\">3</text><rect x=\"474\" y=\"58\" width=\"32\" height=\"24\" rx=\"3\" style=\"fill:var(--bg-elevated);stroke:var(--border)\"/><text x=\"490.0\" y=\"75.0\" font-size=\"14\" text-anchor=\"middle\" font-family=\"monospace\" style=\"fill:var(--text)\">5</text><rect x=\"370\" y=\"98\" width=\"32\" height=\"24\" rx=\"3\" style=\"fill:var(--bg-elevated);stroke:var(--border)\"/><text x=\"386.0\" y=\"115.0\" font-size=\"14\" text-anchor=\"middle\" font-family=\"monospace\" style=\"fill:var(--text)\">2</text><rect x=\"422\" y=\"98\" width=\"32\" height=\"24\" rx=\"3\" style=\"fill:var(--bg-elevated);stroke:var(--border)\"/><text x=\"438.0\" y=\"115.0\" font-size=\"14\" text-anchor=\"middle\" font-family=\"monospace\" style=\"fill:var(--text)\">4</text><rect x=\"474\" y=\"98\" width=\"32\" height=\"24\" rx=\"3\" style=\"fill:var(--bg-elevated);stroke:var(--border)\"/><text x=\"490.0\" y=\"115.0\" font-size=\"14\" text-anchor=\"middle\" font-family=\"monospace\" style=\"fill:var(--text)\">6</text><text x=\"386.0\" y=\"158\" font-size=\"14\" text-anchor=\"middle\" font-family=\"monospace\" style=\"fill:var(--success)\">↓ 3</text><text x=\"438.0\" y=\"158\" font-size=\"14\" text-anchor=\"middle\" font-family=\"monospace\" style=\"fill:var(--success)\">↓ 7</text><text x=\"490.0\" y=\"158\" font-size=\"14\" text-anchor=\"middle\" font-family=\"monospace\" style=\"fill:var(--success)\">↓ 11</text><text x=\"360\" y=\"160\" font-size=\"13\" font-family=\"monospace\" style=\"fill:var(--text)\">apply(m, 2, sum)</text><text x=\"360\" y=\"180\" font-size=\"12\" style=\"fill:var(--text-dim)\">MARGIN = 2: each column</text><text x=\"360\" y=\"204\" font-size=\"13\" font-family=\"monospace\" style=\"fill:var(--success)\">[1]  3  7 11</text><text x=\"300\" y=\"244\" font-size=\"12\" text-anchor=\"middle\" style=\"fill:var(--text-dim)\">matrix() fills by column: 1, 2 are the first column, 3, 4 the second</text></svg>"
+          }
+        },
+        {
+          "type": "h3",
+          "text": {
+            "uz": "Ishlangan misollar",
+            "en": "Worked examples"
+          }
+        },
+        {
+          "type": "code",
+          "lang": "r",
+          "code": "total <- 0\nfor (i in 1:5) {\n  if (i %% 2 == 0) next\n  total <- total + i\n}\ntotal\nn <- 1\nwhile (n < 100) n <- n * 3\nn\ni <- 0\nrepeat { i <- i + 1; if (i^2 > 50) break }\ni"
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "[1] 9\n[1] 243\n[1] 8"
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "Birinchi sikl faqat toq sonlarni qo'shadi: 1 + 3 + 5 = 9. `while`: 1 → 3 → 9 → 27 → 81 → 243 (243 ≥ 100 bo'lganda to'xtaydi). `repeat`: 8² = 64 > 50 bo'lgan birinchi `i` 8.",
+            "en": "The first loop adds only the odd numbers: 1 + 3 + 5 = 9. `while`: 1 → 3 → 9 → 27 → 81 → 243 (stops once 243 ≥ 100). `repeat`: the first `i` with `i^2 > 50` is 8 (64)."
+          }
+        },
+        {
+          "type": "code",
+          "lang": "r",
+          "code": "m <- matrix(1:6, nrow = 2)\napply(m, 1, sum)\napply(m, 2, max)\napply(m, 1, function(r) r * 2)    # note: result is transposed (3 x 2)"
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "[1]  9 12\n[1] 2 4 6\n     [,1] [,2]\n[1,]    2    4\n[2,]    6    8\n[3,]   10   12"
+        },
+        {
+          "type": "code",
+          "lang": "r",
+          "code": "lapply(1:2, function(x) x * 10)\nsapply(1:3, function(x) x^2)\nsapply(1:3, function(x) c(x, x^2))\nsapply(c(a = 1, b = 2), function(x) x * 2)\nsapply(c(\"x\", \"yy\", \"zzz\"), nchar)\nsapply(1:3, seq_len)"
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "[[1]]\n[1] 10\n\n[[2]]\n[1] 20\n\n[1] 1 4 9\n     [,1] [,2] [,3]\n[1,]    1    2    3\n[2,]    1    4    9\na b \n2 4 \n  x  yy zzz \n  1   2   3 \n[[1]]\n[1] 1\n\n[[2]]\n[1] 1 2\n\n[[3]]\n[1] 1 2 3"
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "Oxirgi chaqiruvni soddalashtirib bo'lmaydi (natija uzunliklari 1, 2, 3), shuning uchun sapply ro'yxat qaytaradi. Kirish matn (character) bo'lsa, sapply satrlarni nom sifatida ishlatadi (`USE.NAMES = TRUE`).",
+            "en": "The last call cannot be simplified (results of lengths 1, 2, 3), so sapply returns a list. With a character input, sapply uses the strings as names (`USE.NAMES = TRUE`)."
+          }
+        },
+        {
+          "type": "code",
+          "lang": "r",
+          "code": "sales  <- c(10, 20, 30, 40, 50)\nregion <- c(\"N\", \"S\", \"N\", \"S\", \"N\")\ntapply(sales, region, sum)\ntapply(sales, region, length)\nmapply(function(a, b) a * b, 1:3, 4:6)\nmapply(rep, 1:3, 3:1)\nReduce(`+`, 1:4, accumulate = TRUE)\nFilter(function(v) v > 2, c(5, 1, 3))"
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": " N  S \n90 60 \nN S \n3 2 \n[1]  4 10 18\n[[1]]\n[1] 1 1 1\n\n[[2]]\n[1] 2 2\n\n[[3]]\n[1] 3\n\n[1]  1  3  6 10\n[1] 5 3"
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "`mapply(rep, 1:3, 3:1)` `rep(1, 3)`, `rep(2, 2)`, `rep(3, 1)` ni chaqiradi: uzunliklar har xil, shuning uchun ro'yxat. `Reduce` `accumulate = TRUE` bilan oraliq yig'indilarni ham qaytaradi (1, 1+2, 1+2+3, ...).",
+            "en": "`mapply(rep, 1:3, 3:1)` calls `rep(1, 3)`, `rep(2, 2)`, `rep(3, 1)`: the lengths differ, so it returns a list. `Reduce` with `accumulate = TRUE` also returns the running totals (1, 1+2, 1+2+3, ...)."
+          }
+        },
+        {
+          "type": "code",
+          "lang": "r",
+          "code": "x <- integer(0)\n1:length(x)\nseq_along(x)\nsapply(x, function(z) z)"
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "[1] 1 0\ninteger(0)\nlist()"
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "Bo'sh kirish tuzog'i: `1:length(x)` bo'sh vektor uchun `1 0` beradi, `seq_along(x)` esa to'g'ri, bo'sh. Bo'sh kirishda `sapply` vektor emas, `list()` qaytaradi.",
+            "en": "The empty-input trap: `1:length(x)` gives `1 0` for an empty vector, while `seq_along(x)` is correctly empty. On an empty input `sapply` returns `list()`, not a vector."
+          }
+        },
+        {
+          "type": "h3",
+          "text": {
+            "uz": "Mashqlar uchun kod",
+            "en": "Code for the exercises"
+          }
+        },
+        {
+          "type": "code",
+          "lang": "r",
+          "code": "# Exercise 4\ndf <- data.frame(a = c(1, 2, 3), b = c(10, 20, 30))\nsapply(df, mean)\napply(df, 1, sum)\nfor (i in 1:3) i * 2\nres <- for (i in 1:3) i * 2\nis.null(res)"
+        },
+        {
+          "type": "h3",
+          "text": {
+            "uz": "Keng tarqalgan xatolar",
+            "en": "Common mistakes"
+          }
+        },
+        {
+          "type": "ul",
+          "items": [
+            {
+              "uz": "Sikl tanasi qiymatlarni avtomatik chop etadi deb kutish.",
+              "en": "Expecting a loop body to print values automatically."
+            },
+            {
+              "uz": "Vektor qaytaradigan `f` bilan `apply(m, 1, f)` transpozitsiyani (natijalar ustun sifatida) qaytarishini unutish.",
+              "en": "Forgetting that `apply(m, 1, f)` with a vector-valued `f` returns the transpose (results as columns)."
+            },
+            {
+              "uz": "`sapply` har doim vektor qaytaradi deb o'ylash: u matritsa yoki ro'yxat ham qaytarishi mumkin (bo'sh kirishda `list()`). Ishonch uchun `vapply` ishlating.",
+              "en": "Assuming `sapply` always returns a vector: it can return a matrix or a list (and `list()` for an empty input). Use `vapply` to be sure."
+            },
+            {
+              "uz": "Turli turdagi ustunli data frame ga `apply` qo'llash: u avval *character* matritsaga aylantiriladi.",
+              "en": "Using `apply` on a data frame with mixed types: it is converted to a *character* matrix first."
+            },
+            {
+              "uz": "`tapply(X, INDEX, FUN)` da argumentlarni almashtirib yuborish: avval qiymatlar, keyin guruhlar.",
+              "en": "Swapping arguments in `tapply(X, INDEX, FUN)`: values first, groups second."
+            }
+          ]
+        },
+        {
+          "type": "callout",
+          "variant": "tip",
+          "title": {
+            "uz": "Yodda tuting",
+            "en": "Remember"
+          },
+          "text": {
+            "uz": "`for (x in v)`, `while`, `repeat` + `break`, `next`; natijani oldindan ajrating. `apply`: matritsa qatorlari (1) / ustunlari (2). `lapply` → ro'yxat. `sapply` → soddalashtirilgan. `tapply(qiymatlar, guruhlar, FUN)` → har guruhga bitta qiymat. `mapply` → bir nechta vektor bo'ylab parallel. FUN dan keyingi qo'shimcha argumentlar FUN ga boradi (`na.rm = TRUE`).",
+            "en": "`for (x in v)`, `while`, `repeat` + `break`, `next`; pre-allocate. `apply`: matrix rows (1) / columns (2). `lapply` → list. `sapply` → simplified. `tapply(values, groups, FUN)` → one value per group. `mapply` → parallel over several vectors. Extra arguments after FUN go to FUN (`na.rm = TRUE`)."
+          }
+        }
+      ],
+      "keyTerms": [
+        {
+          "term": {
+            "uz": "Sikl funksionali (loop functional)",
+            "en": "Loop functional"
+          },
+          "definition": {
+            "uz": "Boshqa funksiyani obyekt elementlari bo'ylab qo'llaydigan funksiya: `apply`, `lapply`, `sapply`, `vapply`, `tapply`, `mapply`.",
+            "en": "A function that applies another function over the elements of an object: `apply`, `lapply`, `sapply`, `vapply`, `tapply`, `mapply`."
+          }
+        },
+        {
+          "term": {
+            "uz": "sapply soddalashtirishi (simplification)",
+            "en": "sapply simplification"
+          },
+          "definition": {
+            "uz": "sapply har bir natija uzunligi 1 bo'lsa vektor, hammasi bir xil uzunlikda (> 1) bo'lsa matritsa, aks holda ro'yxat qaytaradi.",
+            "en": "sapply returns a vector if every result has length 1, a matrix if all have the same length > 1, otherwise a list."
+          }
+        },
+        {
+          "term": {
+            "uz": "MARGIN",
+            "en": "MARGIN"
+          },
+          "definition": {
+            "uz": "`apply()` argumenti: 1 qatorlar bo'yicha, 2 ustunlar bo'yicha, `c(1, 2)` har bir katak bo'yicha.",
+            "en": "Argument of `apply()`: 1 for rows, 2 for columns, `c(1, 2)` for every cell."
+          }
+        },
+        {
+          "term": {
+            "uz": "Oldindan ajratish (pre-allocation)",
+            "en": "Pre-allocation"
+          },
+          "definition": {
+            "uz": "Natija vektorini sikldan oldin to'liq uzunlikda yaratib (`numeric(n)`), so'ng `res[i]` ni to'ldirish; `c()` bilan o'stirishdan tezroq.",
+            "en": "Creating the result vector at full length before the loop (`numeric(n)`) and then filling `res[i]`; faster than growing it with `c()`."
+          }
+        },
+        {
+          "term": {
+            "uz": "tapply()",
+            "en": "tapply()"
+          },
+          "definition": {
+            "uz": "Qiymatlar vektorini guruhlash vektori bo'yicha guruhlab, har bir guruhga funksiya qo'llaydi; nomli natija qaytaradi.",
+            "en": "Groups a vector of values by a grouping vector and applies a function to each group; returns a named result."
+          }
+        },
+        {
+          "term": {
+            "uz": "Anonim funksiya (anonymous function)",
+            "en": "Anonymous function"
+          },
+          "definition": {
+            "uz": "Nomsiz, joyida yozilgan funksiya: `function(x) x^2` yoki `\\(x) x^2`; ko'pincha apply oilasiga beriladi.",
+            "en": "A function written in place without a name: `function(x) x^2` or `\\(x) x^2`; often passed to the apply family."
+          }
+        }
+      ],
+      "exercises": [
+        {
+          "prompt": {
+            "uz": "[oson] Bu koddan keyin `x` nima? `x <- 0; for (k in c(2, 5, 1)) x <- x * 10 + k`",
+            "en": "[easy] What is `x` after this code? `x <- 0; for (k in c(2, 5, 1)) x <- x * 10 + k`"
+          },
+          "solution": {
+            "uz": "0 → 2 → 25 → 251. `x` 251 ga teng.",
+            "en": "0 → 2 → 25 → 251. `x` is 251."
+          }
+        },
+        {
+          "prompt": {
+            "uz": "[o'rta] Oldindan ajratish bilan dastlabki 10 ta Fibonachchi sonini (1, 1, 2, ...) `fib` ga saqlaydigan sikl yozing. Chop etilgan natijani ayting.",
+            "en": "[medium] Write a loop with pre-allocation that stores the first 10 Fibonacci numbers (1, 1, 2, ...) in `fib`. Give the printed result."
+          },
+          "solution": {
+            "uz": "`fib <- numeric(10); fib[1:2] <- 1; for (i in 3:10) fib[i] <- fib[i - 1] + fib[i - 2]; fib` natijasi `[1]  1  1  2  3  5  8 13 21 34 55` (oldida bo'sh joy bilan). 10 yoki undan ko'p element bo'lsa, R `[10]` belgisi uchun joy qoldiradi, shuning uchun birinchi belgi bo'sh joy bilan ` [1]` deb chiqadi (`1:10` ni sinab ko'ring).",
+            "en": "`fib <- numeric(10); fib[1:2] <- 1; for (i in 3:10) fib[i] <- fib[i - 1] + fib[i - 2]; fib` prints `[1]  1  1  2  3  5  8 13 21 34 55` (with a leading space). With 10 or more elements R reserves room for the label `[10]`, so the first label is printed as ` [1]` with a leading space (try `1:10`)."
+          }
+        },
+        {
+          "prompt": {
+            "uz": "[o'rta] Har bir chaqiruv uchun natija vektor, matritsa yoki ro'yxat ekanini va uning o'lchami/uzunligini ayting: (a) `sapply(1:4, function(i) i %% 2 == 0)`; (b) `sapply(1:4, function(i) c(min = i, max = i * 2))`; (c) `lapply(1:4, sqrt)`; (d) `sapply(1:4, function(i) rep(i, i))`; (e) `apply(matrix(1:12, 3), 2, range)`.",
+            "en": "[medium] For each call say whether the result is a vector, a matrix or a list, and its dimensions/length: (a) `sapply(1:4, function(i) i %% 2 == 0)`; (b) `sapply(1:4, function(i) c(min = i, max = i * 2))`; (c) `lapply(1:4, sqrt)`; (d) `sapply(1:4, function(i) rep(i, i))`; (e) `apply(matrix(1:12, 3), 2, range)`."
+          },
+          "solution": {
+            "uz": "(a) uzunligi 4 mantiqiy vektor: `FALSE TRUE FALSE TRUE`. (b) qator nomlari `min`, `max` bo'lgan 2×4 matritsa. (c) uzunligi 4 ro'yxat. (d) uzunligi 4 ro'yxat (uzunliklar har xil). (e) 2×4 matritsa (har bir ustunning min va max qiymati bitta ustun bo'ladi: `1 3`, `4 6`, `7 9`, `10 12`).",
+            "en": "(a) a logical vector of length 4: `FALSE TRUE FALSE TRUE`. (b) a 2×4 matrix with row names `min`, `max`. (c) a list of length 4. (d) a list of length 4 (different lengths). (e) a 2×4 matrix (each column's min and max become a column: `1 3`, `4 6`, `7 9`, `10 12`)."
+          }
+        },
+        {
+          "prompt": {
+            "uz": "[qiyin] \"Mashqlar uchun kod\" bo'limidagi `# Exercise 4` kodi nimani chop etadi?",
+            "en": "[hard] What does the `# Exercise 4` code in \"Code for the exercises\" print?"
+          },
+          "solution": {
+            "uz": "Nomli vektor `a 2, b 20`, so'ng `[1] 11 22 33`, so'ng `[1] TRUE`. `sapply` ustunlar bo'yicha ishlaydi; `apply(df, 1, sum)` har bir qatorni qo'shadi. Sikl hech narsa chop etmaydi, `for` sikli esa (ko'rinmas holda) `NULL` qaytaradi.",
+            "en": "The named vector `a 2, b 20`, then `[1] 11 22 33`, then `[1] TRUE`. `sapply` runs on the columns; `apply(df, 1, sum)` sums each row. The loop prints nothing, and a `for` loop returns `NULL` (invisibly)."
+          }
+        },
+        {
+          "prompt": {
+            "uz": "[imtihon] `birds` data frame ida `species` (character), `height` (numeric, `NA` bo'lishi mumkin) va `damage` (0/1) ustunlari bor. (a) `tapply` bilan har bir tur (species) uchun yetishmayotgan qiymatlarni hisobga olmay o'rtacha balandlikni hisoblang. (b) `sapply` bilan har bir ustundagi yetishmayotgan qiymatlarni sanang. (c) (a) ni turlar bo'ylab `for` sikli sifatida qayta yozing.",
+            "en": "[exam] A data frame `birds` has columns `species` (character), `height` (numeric, may contain `NA`) and `damage` (0/1). (a) With `tapply`, compute the mean height per species ignoring missing values. (b) With `sapply`, count the missing values in every column. (c) Rewrite (a) as a `for` loop over the species."
+          },
+          "solution": {
+            "uz": "(a) `tapply(birds$height, birds$species, mean, na.rm = TRUE)`. (b) `sapply(birds, function(col) sum(is.na(col)))`. (c) `sp <- sort(unique(birds$species)); res <- numeric(length(sp)); names(res) <- sp; for (s in sp) res[s] <- mean(birds$height[birds$species == s], na.rm = TRUE); res`. Baholash g'oyasi: `tapply` da to'g'ri guruhlash vektori; `na.rm = TRUE` uzatilgan; `sapply` da anonim funksiya; siklda oldindan ajratilgan, nomli natija. Eslatma: biror turda barcha balandliklar `NA` bo'lsa, `mean(..., na.rm = TRUE)` `NaN` beradi (tekshirildi).",
+            "en": "(a) `tapply(birds$height, birds$species, mean, na.rm = TRUE)`. (b) `sapply(birds, function(col) sum(is.na(col)))`. (c) `sp <- sort(unique(birds$species)); res <- numeric(length(sp)); names(res) <- sp; for (s in sp) res[s] <- mean(birds$height[birds$species == s], na.rm = TRUE); res`. Marking idea: correct grouping vector in `tapply`; `na.rm = TRUE` passed through; anonymous function in `sapply`; pre-allocated, named result in the loop. Note: if every height of a species is `NA`, `mean(..., na.rm = TRUE)` gives `NaN` (checked)."
+          }
+        }
+      ],
+      "quiz": [
+        {
+          "q": {
+            "uz": "`m <- matrix(1:6, nrow = 2)`. `apply(m, 2, sum)` nima qaytaradi?",
+            "en": "`m <- matrix(1:6, nrow = 2)`. What does `apply(m, 2, sum)` return?"
+          },
+          "options": [
+            {
+              "uz": "`[1]  9 12`",
+              "en": "`[1]  9 12`"
+            },
+            {
+              "uz": "`[1]  3  7 11`",
+              "en": "`[1]  3  7 11`"
+            },
+            {
+              "uz": "`[1] 21`",
+              "en": "`[1] 21`"
+            },
+            {
+              "uz": "2×3 matritsa",
+              "en": "a 2×3 matrix"
+            }
+          ],
+          "correct": 1,
+          "explanation": {
+            "uz": "MARGIN 2 = ustunlar: (1+2), (3+4), (5+6).",
+            "en": "MARGIN 2 = columns: (1+2), (3+4), (5+6)."
+          }
+        },
+        {
+          "q": {
+            "uz": "`sapply(1:3, function(i) rep(i, 2))` nima qaytaradi?",
+            "en": "What does `sapply(1:3, function(i) rep(i, 2))` return?"
+          },
+          "options": [
+            {
+              "uz": "2×3 matritsa",
+              "en": "a 2×3 matrix"
+            },
+            {
+              "uz": "3 ta vektorli ro'yxat",
+              "en": "a list of 3 vectors"
+            },
+            {
+              "uz": "3×2 matritsa",
+              "en": "a 3×2 matrix"
+            },
+            {
+              "uz": "uzunligi 6 vektor",
+              "en": "a vector of length 6"
+            }
+          ],
+          "correct": 0,
+          "explanation": {
+            "uz": "Har bir natija uzunligi 2, shuning uchun sapply har bir kirish elementi uchun bitta **ustunli** matritsaga soddalashtiradi: 2 qator × 3 ustun.",
+            "en": "Every result has length 2, so sapply simplifies to a matrix with one **column** per input element: 2 rows × 3 columns."
+          }
+        },
+        {
+          "q": {
+            "uz": "`tapply(c(1, 2, 3, 4), c(\"a\", \"b\", \"a\", \"b\"), sum)` nima qaytaradi?",
+            "en": "What does `tapply(c(1, 2, 3, 4), c(\"a\", \"b\", \"a\", \"b\"), sum)` return?"
+          },
+          "options": [
+            {
+              "uz": "nomli vektor: a = 3, b = 7",
+              "en": "a named vector: a = 3, b = 7"
+            },
+            {
+              "uz": "ro'yxat",
+              "en": "a list"
+            },
+            {
+              "uz": "nomli vektor: a = 4, b = 6",
+              "en": "a named vector: a = 4, b = 6"
+            },
+            {
+              "uz": "`[1] 10`",
+              "en": "`[1] 10`"
+            }
+          ],
+          "correct": 2,
+          "explanation": {
+            "uz": "a guruhi: 1 + 3 = 4; b guruhi: 2 + 4 = 6.",
+            "en": "Group a: 1 + 3 = 4; group b: 2 + 4 = 6."
+          }
+        },
+        {
+          "q": {
+            "uz": "`\"x\"` necha marta chop etiladi? `i <- 0`; `while (TRUE) { i <- i + 1; if (i == 2) next; if (i > 4) break; print(\"x\") }`",
+            "en": "How many times is `\"x\"` printed? `i <- 0`; `while (TRUE) { i <- i + 1; if (i == 2) next; if (i > 4) break; print(\"x\") }`"
+          },
+          "options": [
+            {
+              "uz": "4",
+              "en": "4"
+            },
+            {
+              "uz": "3",
+              "en": "3"
+            },
+            {
+              "uz": "2",
+              "en": "2"
+            },
+            {
+              "uz": "5",
+              "en": "5"
+            }
+          ],
+          "correct": 1,
+          "explanation": {
+            "uz": "i = 1 chop etadi, i = 2 `next` bilan o'tkazib yuboriladi, i = 3 va 4 chop etadi, i = 5 da `break`: 3 marta.",
+            "en": "i = 1 prints, i = 2 is skipped by `next`, i = 3 and 4 print, i = 5 breaks: 3 times."
+          }
+        },
+        {
+          "q": {
+            "uz": "Qaysi funksiya **har doim** ro'yxat qaytaradi?",
+            "en": "Which function **always** returns a list?"
+          },
+          "options": [
+            {
+              "uz": "`sapply`",
+              "en": "`sapply`"
+            },
+            {
+              "uz": "`lapply`",
+              "en": "`lapply`"
+            },
+            {
+              "uz": "`apply`",
+              "en": "`apply`"
+            },
+            {
+              "uz": "`vapply`",
+              "en": "`vapply`"
+            }
+          ],
+          "correct": 1,
+          "explanation": {
+            "uz": "`lapply` hech qachon soddalashtirmaydi. `sapply` vektor, matritsa yoki ro'yxat qaytarishi mumkin.",
+            "en": "`lapply` never simplifies. `sapply` may return a vector, a matrix or a list."
+          }
+        },
+        {
+          "q": {
+            "uz": "`x <- c(4, NA, 6)`. `sapply(list(a = x, b = 1:3), mean, na.rm = TRUE)` nima qaytaradi?",
+            "en": "`x <- c(4, NA, 6)`. What does `sapply(list(a = x, b = 1:3), mean, na.rm = TRUE)` return?"
+          },
+          "options": [
+            {
+              "uz": "nomli vektor: a = NA, b = 2",
+              "en": "a named vector: a = NA, b = 2"
+            },
+            {
+              "uz": "nomli vektor: a = 5, b = 2",
+              "en": "a named vector: a = 5, b = 2"
+            },
+            {
+              "uz": "xato: `na.rm` noma'lum argument",
+              "en": "an error: unknown argument `na.rm`"
+            },
+            {
+              "uz": "ro'yxat",
+              "en": "a list"
+            }
+          ],
+          "correct": 1,
+          "explanation": {
+            "uz": "`FUN` dan keyingi `na.rm = TRUE` har bir chaqiruvda `mean` ga uzatiladi: (4 + 6)/2 = 5 va (1 + 2 + 3)/3 = 2. Natijalar uzunligi 1, shuning uchun nomli vektor.",
+            "en": "`na.rm = TRUE` after `FUN` is passed to `mean` in every call: (4 + 6)/2 = 5 and (1 + 2 + 3)/3 = 2. The results have length 1, so a named vector."
+          }
+        }
+      ]
+    },
+    {
+      "id": "ds-r-functions",
+      "title": {
+        "uz": "O'z funksiyalaringiz (user-defined functions)",
+        "en": "User-defined functions"
+      },
+      "summary": {
+        "uz": "Funksiya yozish, qaytariladigan qiymat va return(), argumentlarni moslash tartibi, standart qiymatlar, missing(), dots, dangasa hisoblash (lazy evaluation), closure va funksiya fabrikalari, rekursiya.",
+        "en": "Writing functions, the return value and return(), argument matching order, defaults, missing(), dots, lazy evaluation, closures and function factories, recursion."
+      },
+      "blocks": [
+        {
+          "type": "callout",
+          "variant": "note",
+          "title": {
+            "uz": "Nega muhim va qanday so'raladi",
+            "en": "Why it matters and how it is examined"
+          },
+          "text": {
+            "uz": "**Nega muhim.** 4-ma'ruza va 1-2-laboratoriya (\"funksiyalar va texnik jihatlar\"). Deyarli har bir kod mashqi kichik funksiya yozishni so'raydi; yopiq savollar standart argumentlar, qaytariladigan qiymat va dangasa hisoblashni (lazy evaluation) tekshiradi. **Imtihonda qanday so'raladi.** \"... qiladigan funksiya yozing va uni ... bilan chaqiring\", \"`f(2)` nima qaytaradi?\", \"argument umuman ishlatilmasa nima bo'ladi?\".",
+            "en": "**Why it matters.** Lecture 4 and labs 1-2 (\"functions and technicalities\"). Almost every code exercise asks you to write a small function; closed-form questions test default arguments, return values and lazy evaluation. **How it is examined.** \"Write a function that ... and call it on ...\", \"what does `f(2)` return?\", \"what happens if an argument is never used?\"."
+          }
+        },
+        {
+          "type": "h3",
+          "text": {
+            "uz": "Tushuntirish",
+            "en": "Explanation"
+          }
+        },
+        {
+          "type": "code",
+          "lang": "r",
+          "code": "name <- function(arg1, arg2 = default) {\n  # body\n  result            # the value of the LAST expression is returned\n}"
+        },
+        {
+          "type": "ul",
+          "items": [
+            {
+              "uz": "Funksiya boshqa obyektlar kabi obyekt (JS dagidek birinchi darajali, first-class): uni o'zgaruvchiga berish, `sapply` ga uzatish, boshqa funksiyadan qaytarish mumkin.",
+              "en": "A function is an object like any other (first-class, as in JS): you can assign it, pass it to `sapply`, return it from another function."
+            },
+            {
+              "uz": "**Qaytariladigan qiymat** (return value): oxirgi hisoblangan ifoda. `return(x)` erta chiqadi. Bir nechta narsa qaytarish uchun `list` (yoki nomli vektor) qaytaring. Oxirgi ifoda tayinlash (assignment) bo'lsa, qiymat *ko'rinmas* (invisible) qaytariladi (konsolda chop etilmaydi). `invisible(x)` buni ataylab qiladi.",
+              "en": "**Return value**: the last evaluated expression. `return(x)` exits early. To return several things, return a `list` (or a named vector). If the last expression is an assignment, the value is returned *invisibly* (not printed at the console). `invisible(x)` does the same on purpose."
+            },
+            {
+              "uz": "**Argumentlarni moslash** (argument matching) quyidagi tartibda: aniq nom, so'ng qisman nom (prefiks), so'ng o'rin (pozitsiya). `power(p = 3, x = 2)` istalgan tartibda ishlaydi. `...` dan keyingi argumentlarni faqat to'liq nom bilan moslash mumkin.",
+              "en": "**Argument matching**, in this order: exact name, then partial name (prefix), then position. `power(p = 3, x = 2)` works in any order. Arguments after `...` can only be matched by full name."
+            },
+            {
+              "uz": "**Standart qiymatlar** (defaults) boshqa argumentlarga tayanishi mumkin (`function(x, n = length(x))`). Ular funksiya ichida, birinchi ishlatilgan paytda hisoblanadi.",
+              "en": "**Defaults** can refer to other arguments (`function(x, n = length(x))`). They are evaluated inside the function, at the moment they are first used."
+            },
+            {
+              "uz": "`missing(arg)` chaqiruvchi argumentni berganmi yoki yo'qligini aytadi.",
+              "en": "`missing(arg)` tells you whether the caller supplied an argument."
+            },
+            {
+              "uz": "**`...` (dots, uch nuqta)** istalgan sondagi qo'shimcha argumentlarni yig'adi; ularni uzating (`plot(x, ...)`) yoki ushlab oling (`list(...)`, `...length()`). JS dagi rest/spread `(...args)` kabi.",
+              "en": "**`...` (dots)** collects any number of extra arguments; forward them (`plot(x, ...)`) or capture them (`list(...)`, `...length()`). Like JS rest/spread `(...args)`."
+            }
+          ]
+        },
+        {
+          "type": "callout",
+          "variant": "note",
+          "title": {
+            "uz": "Ta'rif: dangasa hisoblash (lazy evaluation)",
+            "en": "Definition: lazy evaluation"
+          },
+          "text": {
+            "uz": "R argumentni faqat funksiya tanasi uni birinchi marta ishlatganda hisoblaydi (u \"va'da\", promise sifatida uzatiladi). Hech qachon ishlatilmaydigan argument hech qachon hisoblanmaydi, shuning uchun unga berilgan `stop()` ham hech narsa qilmaydi. Standart qiymati yo'q yetishmayotgan argument faqat ishlatilganda xato beradi: `argument \"y\" is missing, with no default`.",
+            "en": "R evaluates an argument only when the function body first uses it (it is passed as a \"promise\"). An argument that is never used is never evaluated, so even `stop()` passed to it does nothing. A missing argument without a default only causes an error when used: `argument \"y\" is missing, with no default`."
+          }
+        },
+        {
+          "type": "callout",
+          "variant": "note",
+          "title": {
+            "uz": "Ta'rif: closure",
+            "en": "Definition: closure"
+          },
+          "text": {
+            "uz": "Boshqa funksiya ichida yaratilgan funksiya o'zi yaratilgan muhitga (environment) kirish huquqini saqlab qoladi (environment lar darsiga qarang). R har bir foydalanuvchi funksiyasini \"closure\" deb ataydi (`typeof(f)` `\"closure\"`). `make_power(p)` kabi funksiya fabrikalari (function factories) shunga asoslanadi.",
+            "en": "A function created inside another function keeps access to the environment where it was created (see the environments lesson). R calls every user function a \"closure\" (`typeof(f)` is `\"closure\"`). Function factories such as `make_power(p)` use this."
+          }
+        },
+        {
+          "type": "diagram",
+          "caption": {
+            "uz": "Funksiya fabrikasi: `make_power()` ning har bir chaqiruvi yangi muhit yaratadi, qaytarilgan funksiya o'sha muhitdagi `p` ni eslab qoladi.",
+            "en": "A function factory: every call of `make_power()` creates a new environment, and the returned function remembers the `p` in it."
+          },
+          "svg": {
+            "uz": "<svg viewBox=\"0 0 600 270\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"closure: har bir funksiya o'z p qiymatli muhitini eslab qoladi\"><defs><marker id=\"ds-r-functions-arr\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto\"><path d=\"M0,0 L10,5 L0,10 z\" style=\"fill:var(--text-dim)\"/></marker></defs><rect x=\"16\" y=\"14\" width=\"568\" height=\"78\" rx=\"8\" style=\"fill:var(--bg-elevated);stroke:var(--border)\"/><text x=\"30\" y=\"36\" font-size=\"12\" style=\"fill:var(--text-dim)\">global muhit (global environment)</text><text x=\"30\" y=\"60\" font-size=\"13\" font-family=\"monospace\" style=\"fill:var(--text)\">make_power &lt;- function(p) function(x) x^p</text><text x=\"30\" y=\"80\" font-size=\"13\" font-family=\"monospace\" style=\"fill:var(--text)\">square &lt;- make_power(2);  cube &lt;- make_power(3)</text><rect x=\"30\" y=\"118\" width=\"250\" height=\"56\" rx=\"6\" style=\"fill:var(--accent-soft);stroke:var(--accent)\"/><text x=\"42\" y=\"138\" font-size=\"12\" style=\"fill:var(--text-dim)\">muhit: make_power(2)</text><text x=\"42\" y=\"160\" font-size=\"14\" font-family=\"monospace\" style=\"fill:var(--text)\">p = 2</text><line x1=\"155\" y1=\"174\" x2=\"155\" y2=\"196\" style=\"stroke:var(--text-dim);stroke-width:1.5\" marker-end=\"url(#ds-r-functions-arr)\"/><rect x=\"30\" y=\"200\" width=\"250\" height=\"34\" rx=\"6\" style=\"fill:var(--success-soft);stroke:var(--success)\"/><text x=\"42\" y=\"222\" font-size=\"13\" font-family=\"monospace\" style=\"fill:var(--text)\">square: x^p  →  square(4) = 16</text><rect x=\"320\" y=\"118\" width=\"250\" height=\"56\" rx=\"6\" style=\"fill:var(--accent-soft);stroke:var(--accent)\"/><text x=\"332\" y=\"138\" font-size=\"12\" style=\"fill:var(--text-dim)\">muhit: make_power(3)</text><text x=\"332\" y=\"160\" font-size=\"14\" font-family=\"monospace\" style=\"fill:var(--text)\">p = 3</text><line x1=\"445\" y1=\"174\" x2=\"445\" y2=\"196\" style=\"stroke:var(--text-dim);stroke-width:1.5\" marker-end=\"url(#ds-r-functions-arr)\"/><rect x=\"320\" y=\"200\" width=\"250\" height=\"34\" rx=\"6\" style=\"fill:var(--success-soft);stroke:var(--success)\"/><text x=\"332\" y=\"222\" font-size=\"13\" font-family=\"monospace\" style=\"fill:var(--text)\">cube: x^p  →  cube(2) = 8</text><text x=\"300\" y=\"258\" font-size=\"12\" text-anchor=\"middle\" style=\"fill:var(--text-dim)\">bir xil kod, lekin har bir closure o'zi yaratilgan muhitdagi p ni ko'radi</text></svg>",
+            "en": "<svg viewBox=\"0 0 600 270\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"closure: each function remembers its own environment with p\"><defs><marker id=\"ds-r-functions-arr\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto\"><path d=\"M0,0 L10,5 L0,10 z\" style=\"fill:var(--text-dim)\"/></marker></defs><rect x=\"16\" y=\"14\" width=\"568\" height=\"78\" rx=\"8\" style=\"fill:var(--bg-elevated);stroke:var(--border)\"/><text x=\"30\" y=\"36\" font-size=\"12\" style=\"fill:var(--text-dim)\">global environment</text><text x=\"30\" y=\"60\" font-size=\"13\" font-family=\"monospace\" style=\"fill:var(--text)\">make_power &lt;- function(p) function(x) x^p</text><text x=\"30\" y=\"80\" font-size=\"13\" font-family=\"monospace\" style=\"fill:var(--text)\">square &lt;- make_power(2);  cube &lt;- make_power(3)</text><rect x=\"30\" y=\"118\" width=\"250\" height=\"56\" rx=\"6\" style=\"fill:var(--accent-soft);stroke:var(--accent)\"/><text x=\"42\" y=\"138\" font-size=\"12\" style=\"fill:var(--text-dim)\">environment of make_power(2)</text><text x=\"42\" y=\"160\" font-size=\"14\" font-family=\"monospace\" style=\"fill:var(--text)\">p = 2</text><line x1=\"155\" y1=\"174\" x2=\"155\" y2=\"196\" style=\"stroke:var(--text-dim);stroke-width:1.5\" marker-end=\"url(#ds-r-functions-arr)\"/><rect x=\"30\" y=\"200\" width=\"250\" height=\"34\" rx=\"6\" style=\"fill:var(--success-soft);stroke:var(--success)\"/><text x=\"42\" y=\"222\" font-size=\"13\" font-family=\"monospace\" style=\"fill:var(--text)\">square: x^p  →  square(4) = 16</text><rect x=\"320\" y=\"118\" width=\"250\" height=\"56\" rx=\"6\" style=\"fill:var(--accent-soft);stroke:var(--accent)\"/><text x=\"332\" y=\"138\" font-size=\"12\" style=\"fill:var(--text-dim)\">environment of make_power(3)</text><text x=\"332\" y=\"160\" font-size=\"14\" font-family=\"monospace\" style=\"fill:var(--text)\">p = 3</text><line x1=\"445\" y1=\"174\" x2=\"445\" y2=\"196\" style=\"stroke:var(--text-dim);stroke-width:1.5\" marker-end=\"url(#ds-r-functions-arr)\"/><rect x=\"320\" y=\"200\" width=\"250\" height=\"34\" rx=\"6\" style=\"fill:var(--success-soft);stroke:var(--success)\"/><text x=\"332\" y=\"222\" font-size=\"13\" font-family=\"monospace\" style=\"fill:var(--text)\">cube: x^p  →  cube(2) = 8</text><text x=\"300\" y=\"258\" font-size=\"12\" text-anchor=\"middle\" style=\"fill:var(--text-dim)\">same code, but each closure sees the p of the environment where it was created</text></svg>"
+          }
+        },
+        {
+          "type": "callout",
+          "variant": "tip",
+          "title": {
+            "uz": "Yaxshi amaliyot",
+            "en": "Good practice"
+          },
+          "text": {
+            "uz": "Kirish ma'lumotlarini boshida tekshiring (`stopifnot(is.numeric(x))` yoki `if (...) stop(\"...\")`), chop etish o'rniga qaytaring, global o'zgaruvchilarni o'zgartirmang, funksiya butun vektorlar bilan ishlashi uchun vektorlashgan tana yozing.",
+            "en": "Check inputs at the start (`stopifnot(is.numeric(x))` or `if (...) stop(\"...\")`), return instead of printing, avoid modifying global variables, write vectorised bodies so the function works on whole vectors."
+          }
+        },
+        {
+          "type": "h3",
+          "text": {
+            "uz": "Ishlangan misollar",
+            "en": "Worked examples"
+          }
+        },
+        {
+          "type": "code",
+          "lang": "r",
+          "code": "power <- function(x, p = 2) x^p\npower(3); power(3, 3); power(p = 3, x = 2); power(1:4)\nf <- function(x, y) if (missing(y)) \"no y\" else x + y\nf(1); f(1, 2)\ng <- function(a, b) a * 2\ng(5, stop(\"never evaluated\"))\nh <- function(x, y = x * 2) { x <- 10; y }\nh(1)"
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "[1] 9\n[1] 27\n[1] 8\n[1]  1  4  9 16\n[1] \"no y\"\n[1] 3\n[1] 10\n[1] 20"
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "`h(1)` 2 emas, 20: standart `y = x * 2` faqat `y` ishlatilganda hisoblanadi, o'sha paytda esa lokal `x` allaqachon 10.",
+            "en": "`h(1)` is 20, not 2: the default `y = x * 2` is evaluated only when `y` is used, and by then the local `x` is 10."
+          }
+        },
+        {
+          "type": "code",
+          "lang": "r",
+          "code": "my_sum <- function(...) sum(...)\ncount_args <- function(...) length(list(...))\nmy_sum(1, 2, 3); count_args(\"a\", 1:10, NULL)\ndescribe <- function(x) list(mean = mean(x), sd = sd(x))\nr <- describe(c(2, 4, 6)); r$mean; r$sd\nset_y <- function(x) { y <- x + 1 }\nset_y(1)          # prints nothing (invisible)\n(set_y(1))\nmake_power <- function(p) function(x) x^p\nsquare <- make_power(2); cube <- make_power(3)\nsquare(4); cube(2)\nfact <- function(n) if (n <= 1) 1 else n * fact(n - 1)\nfact(5)"
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "[1] 6\n[1] 3\n[1] 4\n[1] 2\n[1] 2\n[1] 16\n[1] 8\n[1] 120"
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "`count_args(\"a\", 1:10, NULL)` 3: `list(...)` `NULL` ni ham element sifatida saqlaydi. Qavslar `(set_y(1))` ko'rinmas qiymatni chop etishga majbur qiladi.",
+            "en": "`count_args(\"a\", 1:10, NULL)` is 3: `list(...)` keeps the `NULL` as an element too. The parentheses in `(set_y(1))` force the invisible value to print."
+          }
+        },
+        {
+          "type": "code",
+          "lang": "r",
+          "code": "ff <- function(x, y) x + y\nff(1)\npm <- function(value, verbose = FALSE) value\npm(val = 3)          # partial matching: val -> value\ntypeof(make_power)"
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "Error in ff(1) : argument \"y\" is missing, with no default\n[1] 3\n[1] \"closure\""
+        },
+        {
+          "type": "h3",
+          "text": {
+            "uz": "Mashqlar uchun kod",
+            "en": "Code for the exercises"
+          }
+        },
+        {
+          "type": "code",
+          "lang": "r",
+          "code": "# Exercise 2\nf <- function(x) { x[1] <- 100; x }\nv <- 1:3\nf(v)\nv\nk <- function(n = 5, step) n * 2\nk()\nk(step = stop(\"boom\"))\n\n# Exercise 3\ns <- function(x) {\n  if (x < 0) return(\"negative\")\n  out <- sqrt(x)\n  paste(\"root:\", out)\n}\n\n# Exercise 4\nadders <- lapply(1:3, function(i) function(x) x + i)\nadders[[2]](10)\ncompose <- function(f, g) function(x) g(f(x))\nh <- compose(sqrt, function(z) z * 10)\nh(16)"
+        },
+        {
+          "type": "h3",
+          "text": {
+            "uz": "Keng tarqalgan xatolar",
+            "en": "Common mistakes"
+          }
+        },
+        {
+          "type": "ul",
+          "items": [
+            {
+              "uz": "Natijani qaytarish o'rniga funksiya ichida chop etish (`print(res)`).",
+              "en": "Printing the result inside the function (`print(res)`) instead of returning it."
+            },
+            {
+              "uz": "Tanani tayinlash bilan tugatib, nega hech narsa ko'rinmayotganiga hayron bo'lish.",
+              "en": "Ending the body with an assignment and wondering why nothing is shown."
+            },
+            {
+              "uz": "`return x` deb yozish (JS uslubida). R da `return` funksiya: `return(x)`.",
+              "en": "Writing `return x` (JS style). In R, `return` is a function: `return(x)`."
+            },
+            {
+              "uz": "Funksiya argumentini chaqiruvchida o'zgartiradi deb kutish (copy-on-modify).",
+              "en": "Expecting a function to change its argument in the caller (copy-on-modify)."
+            },
+            {
+              "uz": "Standart qiymatlar funksiya ichida, dangasa hisoblanishini unutish.",
+              "en": "Forgetting that defaults are evaluated lazily, inside the function."
+            }
+          ]
+        },
+        {
+          "type": "callout",
+          "variant": "tip",
+          "title": {
+            "uz": "Yodda tuting",
+            "en": "Remember"
+          },
+          "text": {
+            "uz": "`f <- function(x, y = 1) { ...; value }`; oxirgi qiymat qaytariladi. Avval nom, so'ng qisman nom, so'ng o'rin bo'yicha moslanadi; `...` qo'shimchalarni yig'adi. Dangasa hisoblash: ishlatilmagan argumentlar hech qachon hisoblanmaydi; standart qiymatlar birinchi ishlatilganda hisoblanadi. Closure lar o'zi yaratilgan muhitni eslaydi; bir nechta natija uchun ro'yxat qaytaring.",
+            "en": "`f <- function(x, y = 1) { ...; value }`; the last value is returned. Match by name, partial name, then position; `...` collects extras. Lazy evaluation: unused arguments are never evaluated; defaults are evaluated at first use. Closures remember their defining environment; return a list for multiple outputs."
+          }
+        }
+      ],
+      "keyTerms": [
+        {
+          "term": {
+            "uz": "Dangasa hisoblash (lazy evaluation)",
+            "en": "Lazy evaluation"
+          },
+          "definition": {
+            "uz": "Funksiya argumentlari faqat birinchi ishlatilganda hisoblanadi; ishlatilmagan argumentlar hech qachon hisoblanmaydi.",
+            "en": "Function arguments are evaluated only when first used; unused arguments are never evaluated."
+          }
+        },
+        {
+          "term": {
+            "uz": "Dots (`...`)",
+            "en": "Dots (`...`)"
+          },
+          "definition": {
+            "uz": "Istalgan sondagi qo'shimcha argumentlarni yig'adigan parametr; ular boshqa funksiyaga uzatiladi yoki `list(...)` bilan ushlab olinadi.",
+            "en": "A function parameter that collects any number of extra arguments, to be forwarded or captured with `list(...)`."
+          }
+        },
+        {
+          "term": {
+            "uz": "Closure",
+            "en": "Closure"
+          },
+          "definition": {
+            "uz": "Funksiya va u yaratilgan muhit (environment) birgalikda; u o'sha muhitdagi o'zgaruvchilarni eslab qoladi (masalan, funksiya fabrikalarida).",
+            "en": "A function together with the environment in which it was created; it remembers variables of that environment (e.g. function factories)."
+          }
+        },
+        {
+          "term": {
+            "uz": "Ko'rinmas qaytarish (invisible return)",
+            "en": "Invisible return"
+          },
+          "definition": {
+            "uz": "Avtomatik chop etilmaydigan qaytarilgan qiymat (oxirgi ifoda tayinlash bo'lsa yoki `invisible(x)`).",
+            "en": "A returned value that is not auto-printed (the last expression is an assignment, or `invisible(x)`)."
+          }
+        },
+        {
+          "term": {
+            "uz": "Argumentlarni moslash (argument matching)",
+            "en": "Argument matching"
+          },
+          "definition": {
+            "uz": "Chaqiruvdagi argumentlar avval aniq nom, so'ng qisman nom (prefiks), so'ng o'rin bo'yicha parametrlarga bog'lanadi.",
+            "en": "Arguments in a call are bound to parameters by exact name first, then by partial name (prefix), then by position."
+          }
+        },
+        {
+          "term": {
+            "uz": "Standart argument (default argument)",
+            "en": "Default argument"
+          },
+          "definition": {
+            "uz": "Chaqiruvda berilmasa ishlatiladigan qiymat (`p = 2`); u funksiya ichida, birinchi ishlatilganda hisoblanadi va boshqa argumentlarga tayanishi mumkin.",
+            "en": "The value used when the caller does not supply the argument (`p = 2`); it is evaluated inside the function at first use and may refer to other arguments."
+          }
+        },
+        {
+          "term": {
+            "uz": "Copy-on-modify",
+            "en": "Copy-on-modify"
+          },
+          "definition": {
+            "uz": "Funksiya ichida argument o'zgartirilganda R nusxa oladi, shuning uchun chaqiruvchidagi asl qiymat o'zgarmaydi.",
+            "en": "When an argument is modified inside a function R makes a copy, so the caller's original value does not change."
+          }
+        }
+      ],
+      "exercises": [
+        {
+          "prompt": {
+            "uz": "[oson] `celsius_to_f(c)` funksiyasini yozing (F = C·9/5 + 32). `celsius_to_f(c(0, 100, -40))` nima qaytaradi?",
+            "en": "[easy] Write `celsius_to_f(c)` (F = C·9/5 + 32). What does `celsius_to_f(c(0, 100, -40))` return?"
+          },
+          "solution": {
+            "uz": "`celsius_to_f <- function(c) c * 9 / 5 + 32`; natija `[1]  32 212 -40`. Tana vektorlashgan, shuning uchun sikl kerak emas. (Argumentni `c` deb atash ishlaydi, lekin ichkarida `c()` funksiyasini to'sib qo'yadi; yaxshiroq nom `temp`.)",
+            "en": "`celsius_to_f <- function(c) c * 9 / 5 + 32`; result `[1]  32 212 -40`. The body is vectorised, so no loop is needed. (Naming the argument `c` works but shadows the function `c()` inside; a better name is `temp`.)"
+          }
+        },
+        {
+          "prompt": {
+            "uz": "[o'rta] \"Mashqlar uchun kod\" bo'limidagi `# Exercise 2` kodi nimani chop etadi?",
+            "en": "[medium] What does the `# Exercise 2` code in \"Code for the exercises\" print?"
+          },
+          "solution": {
+            "uz": "`[1] 100   2   3`, `[1] 1 2 3`, `[1] 10`, `[1] 10`. Funksiya lokal nusxani o'zgartiradi, `v` o'zgarmaydi. `step` hech qachon ishlatilmaydi, shuning uchun uning yo'qligi (yoki `stop`) hech qachon hisoblanmaydi.",
+            "en": "`[1] 100   2   3`, `[1] 1 2 3`, `[1] 10`, `[1] 10`. The function modifies a local copy, `v` is unchanged. `step` is never used, so its absence (or the `stop`) is never evaluated."
+          }
+        },
+        {
+          "prompt": {
+            "uz": "[o'rta] \"Mashqlar uchun kod\" bo'limidagi `# Exercise 3` funksiyasi uchun `s(4)` va `s(-1)` nima qaytaradi?",
+            "en": "[medium] For the `# Exercise 3` function in \"Code for the exercises\", what do `s(4)` and `s(-1)` return?"
+          },
+          "solution": {
+            "uz": "`[1] \"root: 2\"` va `[1] \"negative\"`. `return()` manfiy son uchun funksiyadan erta chiqadi; `paste()` so'zlar orasiga bo'sh joy qo'yadi.",
+            "en": "`[1] \"root: 2\"` and `[1] \"negative\"`. `return()` exits early for a negative number; `paste()` puts a space between the pieces."
+          }
+        },
+        {
+          "prompt": {
+            "uz": "[qiyin] \"Mashqlar uchun kod\" bo'limidagi `# Exercise 4` kodi nimani chop etadi?",
+            "en": "[hard] What does the `# Exercise 4` code in \"Code for the exercises\" print?"
+          },
+          "solution": {
+            "uz": "`[1] 12` va `[1] 40`. Har bir ichki funksiya o'z `i` sini eslaydi (R 3.2.0 dan beri `lapply` argumentni majburan hisoblaydi, shuning uchun `adders[[2]]` da i = 2). `h(16)` = `10 * sqrt(16)` = 40.",
+            "en": "`[1] 12` and `[1] 40`. Each inner function remembers its own `i` (since R 3.2.0 `lapply` forces the argument, so `adders[[2]]` has i = 2). `h(16)` = `10 * sqrt(16)` = 40."
+          }
+        },
+        {
+          "prompt": {
+            "uz": "[imtihon] `summary_stats(x, na.rm = TRUE)` funksiyasini yozing: `x` son bo'lmasa xato bilan to'xtasin, aks holda `n` (yetishmayotgan bo'lmagan qiymatlar soni), `mean` va `sd` dan iborat nomli sonli vektor qaytarsin. Uni `c(2, 4, 4, 4, 5, 5, 7, 9, NA)` bilan chaqiring.",
+            "en": "[exam] Write `summary_stats(x, na.rm = TRUE)` that stops with an error if `x` is not numeric and otherwise returns a named numeric vector with `n` (number of non-missing values), `mean` and `sd`. Show the call on `c(2, 4, 4, 4, 5, 5, 7, 9, NA)`."
+          },
+          "solution": {
+            "uz": "`summary_stats <- function(x, na.rm = TRUE) { if (!is.numeric(x)) stop(\"x must be numeric\"); if (na.rm) x <- x[!is.na(x)]; c(n = length(x), mean = mean(x), sd = sd(x)) }`. Natija: nomlar `n mean sd`, qiymatlar `8.00000 5.00000 2.13809`. Sonli vektorning barcha elementlari bitta formatda chop etiladi, shuning uchun 8 va 5 ham sd \\(\\sqrt{32/7} \\approx 2.13809\\) kabi 5 xona kasr bilan chiqadi. `summary_stats(\"a\")` `Error in summary_stats(\"a\") : x must be numeric` beradi. Baholash g'oyasi: kirishni tekshirish, NA bilan ishlash, nomli qaytarish, funksiya ichida chop etmaslik.",
+            "en": "`summary_stats <- function(x, na.rm = TRUE) { if (!is.numeric(x)) stop(\"x must be numeric\"); if (na.rm) x <- x[!is.na(x)]; c(n = length(x), mean = mean(x), sd = sd(x)) }`. Result: names `n mean sd`, values `8.00000 5.00000 2.13809`. All elements of a numeric vector share one format, so 8 and 5 are printed with 5 decimals like the sd \\(\\sqrt{32/7} \\approx 2.13809\\). `summary_stats(\"a\")` gives `Error in summary_stats(\"a\") : x must be numeric`. Marking idea: input check, NA handling, named return value, no printing inside the function."
+          }
+        }
+      ],
+      "quiz": [
+        {
+          "q": {
+            "uz": "`f <- function(x, y = x + 1) { x <- x * 10; y }`. `f(3)` nima qaytaradi?",
+            "en": "`f <- function(x, y = x + 1) { x <- x * 10; y }`. What does `f(3)` return?"
+          },
+          "options": [
+            {
+              "uz": "`[1] 4`",
+              "en": "`[1] 4`"
+            },
+            {
+              "uz": "`[1] 30`",
+              "en": "`[1] 30`"
+            },
+            {
+              "uz": "xato",
+              "en": "an error"
+            },
+            {
+              "uz": "`[1] 31`",
+              "en": "`[1] 31`"
+            }
+          ],
+          "correct": 3,
+          "explanation": {
+            "uz": "Dangasa hisoblash: standart `y = x + 1` `y` birinchi ishlatilganda, `x` 30 ga aylangandan keyin hisoblanadi.",
+            "en": "Lazy evaluation: the default `y = x + 1` is computed when `y` is first used, after `x` became 30."
+          }
+        },
+        {
+          "q": {
+            "uz": "`g <- function(a, b) a^2`. `g(3)` nima qaytaradi?",
+            "en": "`g <- function(a, b) a^2`. What does `g(3)` return?"
+          },
+          "options": [
+            {
+              "uz": "xato: argument \"b\" is missing",
+              "en": "an error: argument \"b\" is missing"
+            },
+            {
+              "uz": "`[1] 9`",
+              "en": "`[1] 9`"
+            },
+            {
+              "uz": "`NA`",
+              "en": "`NA`"
+            },
+            {
+              "uz": "`[1] 6`",
+              "en": "`[1] 6`"
+            }
+          ],
+          "correct": 1,
+          "explanation": {
+            "uz": "`b` hech qachon ishlatilmaydi, shuning uchun hisoblanmaydi va xato bo'lmaydi.",
+            "en": "`b` is never used, so it is never evaluated and no error occurs."
+          }
+        },
+        {
+          "q": {
+            "uz": "`h <- function(x) { y <- x * 2 }`. `h(5)` konsolda nimani chop etadi?",
+            "en": "`h <- function(x) { y <- x * 2 }`. What is printed at the console by `h(5)`?"
+          },
+          "options": [
+            {
+              "uz": "`[1] 10`",
+              "en": "`[1] 10`"
+            },
+            {
+              "uz": "`NULL`",
+              "en": "`NULL`"
+            },
+            {
+              "uz": "`[1] 5`",
+              "en": "`[1] 5`"
+            },
+            {
+              "uz": "hech narsa",
+              "en": "nothing"
+            }
+          ],
+          "correct": 3,
+          "explanation": {
+            "uz": "Oxirgi ifoda tayinlash, uning qiymati (10) ko'rinmas holda qaytariladi. `z <- h(5)` 10 ni saqlaydi.",
+            "en": "The last expression is an assignment, whose value (10) is returned invisibly. `z <- h(5)` would store 10."
+          }
+        },
+        {
+          "q": {
+            "uz": "`k <- function(...) length(list(...))`. `k(1:5, \"a\")` nima?",
+            "en": "`k <- function(...) length(list(...))`. What is `k(1:5, \"a\")`?"
+          },
+          "options": [
+            {
+              "uz": "`[1] 6`",
+              "en": "`[1] 6`"
+            },
+            {
+              "uz": "`[1] 1`",
+              "en": "`[1] 1`"
+            },
+            {
+              "uz": "`[1] 2`",
+              "en": "`[1] 2`"
+            },
+            {
+              "uz": "xato",
+              "en": "an error"
+            }
+          ],
+          "correct": 2,
+          "explanation": {
+            "uz": "Dots orqali ikkita argument uzatiladi: 1:5 vektori va \"a\".",
+            "en": "Two arguments are passed through the dots: the vector 1:5 and \"a\"."
+          }
+        },
+        {
+          "q": {
+            "uz": "`mk <- function(n) function(x) x * n; tri <- mk(3)`. `tri(5)` nima?",
+            "en": "`mk <- function(n) function(x) x * n; tri <- mk(3)`. What is `tri(5)`?"
+          },
+          "options": [
+            {
+              "uz": "`[1] 15`",
+              "en": "`[1] 15`"
+            },
+            {
+              "uz": "`[1] 8`",
+              "en": "`[1] 8`"
+            },
+            {
+              "uz": "xato: object 'n' not found",
+              "en": "an error: object 'n' not found"
+            },
+            {
+              "uz": "`[1] 5`",
+              "en": "`[1] 5`"
+            }
+          ],
+          "correct": 0,
+          "explanation": {
+            "uz": "Ichki funksiya closure: u o'zi yaratilgan muhitdagi `n = 3` ni eslab qoladi.",
+            "en": "The inner function is a closure that remembers `n = 3` from the environment where it was created."
+          }
+        },
+        {
+          "q": {
+            "uz": "`v <- c(1, 2); inc <- function(x) { x <- x + 1; x }; inc(v)` dan keyin `v` nima?",
+            "en": "After `v <- c(1, 2); inc <- function(x) { x <- x + 1; x }; inc(v)`, what is `v`?"
+          },
+          "options": [
+            {
+              "uz": "`[1] 2 3`",
+              "en": "`[1] 2 3`"
+            },
+            {
+              "uz": "`[1] 1 2`",
+              "en": "`[1] 1 2`"
+            },
+            {
+              "uz": "`NULL`",
+              "en": "`NULL`"
+            },
+            {
+              "uz": "xato",
+              "en": "an error"
+            }
+          ],
+          "correct": 1,
+          "explanation": {
+            "uz": "Copy-on-modify: funksiya ichidagi `x` lokal nusxa. `v` ni yangilash uchun natijani qayta tayinlash kerak: `v <- inc(v)`.",
+            "en": "Copy-on-modify: the `x` inside the function is a local copy. To update `v` you must reassign the result: `v <- inc(v)`."
+          }
+        }
+      ]
+    },
+    {
+      "id": "ds-r-import",
+      "title": {
+        "uz": "Ma'lumotni import va eksport qilish, internetdan ma'lumot, quantmod",
+        "en": "Importing and exporting data, data from the web, quantmod"
+      },
+      "summary": {
+        "uz": "read.csv, read.csv2 va read.table argumentlari, na.strings, URL dan o'qish, write.csv va qator nomlari tuzog'i, RDS va RData formatlari farqi, quantmod bilan moliyaviy qatorlarni yuklab olish.",
+        "en": "read.csv, read.csv2 and read.table and their arguments, na.strings, reading from a URL, write.csv and the row-names trap, the difference between RDS and RData, downloading financial series with quantmod."
+      },
+      "blocks": [
+        {
+          "type": "callout",
+          "variant": "note",
+          "title": {
+            "uz": "Nega muhim va qanday so'raladi",
+            "en": "Why it matters and how it is examined"
+          },
+          "text": {
+            "uz": "**Nega muhim.** Har bir laboratoriya CSV o'qishdan boshlanadi (birds_aircraft_database.csv, diabetes_dataset.csv). 4-ma'ruzada CSV va boshqa formatlar, URL dan o'qish va `quantmod` bilan moliyaviy qatorlarni yuklab olish o'tilgan. **Imtihonda qanday so'raladi.** To'g'ri argumentlar (`header`, `sep`, `na.strings`) bilan import qatorini yozish, `write.csv` nima yozishini bilish (qator nomlari!), hamda `.csv`, `.rds` va `.RData` farqi.",
+            "en": "**Why it matters.** Every lab starts by reading a CSV (birds_aircraft_database.csv, diabetes_dataset.csv). Lecture 4 covered CSV and other formats, reading from a URL, and downloading financial series with `quantmod`. **How it is examined.** Writing the import line with the right arguments (`header`, `sep`, `na.strings`), knowing what `write.csv` writes (row names!), and the difference between `.csv`, `.rds` and `.RData`."
+          }
+        },
+        {
+          "type": "h3",
+          "text": {
+            "uz": "Tushuntirish",
+            "en": "Explanation"
+          }
+        },
+        {
+          "type": "h4",
+          "text": {
+            "uz": "Matnli fayllar",
+            "en": "Text files"
+          }
+        },
+        {
+          "type": "table",
+          "headers": {
+            "uz": [
+              "Funksiya",
+              "Standart qiymatlar",
+              "Nima uchun"
+            ],
+            "en": [
+              "Function",
+              "Defaults",
+              "Use for"
+            ]
+          },
+          "rows": [
+            {
+              "uz": [
+                "`read.csv(file)`",
+                "`header = TRUE, sep = \",\", dec = \".\"`",
+                "standart CSV"
+              ],
+              "en": [
+                "`read.csv(file)`",
+                "`header = TRUE, sep = \",\", dec = \".\"`",
+                "standard CSV"
+              ]
+            },
+            {
+              "uz": [
+                "`read.csv2(file)`",
+                "`sep = \";\", dec = \",\"`",
+                "Italiya/Yevropa Excel CSV (`3,5` o'nlik kasr sifatida)"
+              ],
+              "en": [
+                "`read.csv2(file)`",
+                "`sep = \";\", dec = \",\"`",
+                "Italian/European Excel CSV (`3,5` as decimal)"
+              ]
+            },
+            {
+              "uz": [
+                "`read.table(file, header = FALSE, sep = \"\")`",
+                "bo'sh joy bilan ajratilgan, standart holda sarlavhasiz",
+                "umumiy matnli jadvallar, TSV uchun `sep = \"\\t\"`"
+              ],
+              "en": [
+                "`read.table(file, header = FALSE, sep = \"\")`",
+                "whitespace separated, no header by default",
+                "generic text tables, `sep = \"\\t\"` for TSV"
+              ]
+            },
+            {
+              "uz": [
+                "`readr::read_csv(file)`",
+                "tidyverse; tibble qaytaradi, tezroq, ustun turlarini chop etadi",
+                "tidyverse ish jarayoni"
+              ],
+              "en": [
+                "`readr::read_csv(file)`",
+                "tidyverse; returns a tibble, faster, prints column types",
+                "tidyverse workflow"
+              ]
+            },
+            {
+              "uz": [
+                "`readxl::read_excel(\"f.xlsx\", sheet = 1)`",
+                "readxl paketi",
+                "Excel fayllar"
+              ],
+              "en": [
+                "`readxl::read_excel(\"f.xlsx\", sheet = 1)`",
+                "package readxl",
+                "Excel files"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "Muhim argumentlar: `na.strings = c(\"\", \"NA\", \"?\")` (qaysi satrlar yetishmayotgan qiymat, missing value hisoblanadi), `stringsAsFactors` (R 4.0 dan beri standart `FALSE`), `skip` (o'tkazib yuboriladigan qatorlar), `nrows`, `colClasses`, `encoding`/`fileEncoding`. `file` ishchi katalogga (working directory) nisbatan yo'l, absolyut yo'l yoki **URL** bo'lishi mumkin: `read.csv(\"https://.../data.csv\")` to'g'ridan-to'g'ri internetdan o'qiydi. `download.file(url, destfile)` avval nusxasini saqlaydi. `file.choose()` fayl tanlash oynasini ochadi.",
+            "en": "Important arguments: `na.strings = c(\"\", \"NA\", \"?\")` (which strings mean missing), `stringsAsFactors` (default `FALSE` since R 4.0), `skip` (lines to skip), `nrows`, `colClasses`, `encoding`/`fileEncoding`. The `file` can be a path relative to the working directory, an absolute path, or a **URL**: `read.csv(\"https://.../data.csv\")` reads directly from the web. `download.file(url, destfile)` saves a copy first. `file.choose()` opens a dialog."
+          }
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "O'qigandan keyin har doim tekshiring: `str(df)`, `head(df)`, `summary(df)`, `dim(df)`, `colSums(is.na(df))`.",
+            "en": "After reading, always inspect: `str(df)`, `head(df)`, `summary(df)`, `dim(df)`, `colSums(is.na(df))`."
+          }
+        },
+        {
+          "type": "h4",
+          "text": {
+            "uz": "Yozish",
+            "en": "Writing"
+          }
+        },
+        {
+          "type": "ul",
+          "items": [
+            {
+              "uz": "`write.csv(df, \"out.csv\", row.names = FALSE)`. Standart holda `row.names = TRUE`: qator nomlari (1, 2, 3...) sarlavhasi bo'sh qo'shimcha birinchi ustun sifatida yoziladi va `read.csv` bilan qayta o'qilganda `X` nomli ustun bo'lib qaytadi.",
+              "en": "`write.csv(df, \"out.csv\", row.names = FALSE)`. By default `row.names = TRUE`: the row names (1, 2, 3...) are written as an extra first column with an empty header, which comes back as a column named `X` when you re-read with `read.csv`."
+            },
+            {
+              "uz": "`write.table(df, \"out.txt\", sep = \"\\t\", quote = FALSE)`; `readr::write_csv(df, \"out.csv\")` (qator nomlarini hech qachon yozmaydi).",
+              "en": "`write.table(df, \"out.txt\", sep = \"\\t\", quote = FALSE)`; `readr::write_csv(df, \"out.csv\")` (never writes row names)."
+            }
+          ]
+        },
+        {
+          "type": "diagram",
+          "caption": {
+            "uz": "`write.csv` ning standart `row.names = TRUE` qiymati: qator nomlari nomsiz ustun bo'lib yoziladi va `X` ustuni bo'lib qaytadi.",
+            "en": "The default `row.names = TRUE` of `write.csv`: the row names are written as an unnamed column and come back as column `X`."
+          },
+          "svg": {
+            "uz": "<svg viewBox=\"0 0 620 250\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"write.csv qator nomlarini yozadi va ular qayta o'qilganda X ustuni bo'ladi\"><defs><marker id=\"ds-r-import-arr\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto\"><path d=\"M0,0 L10,5 L0,10 z\" style=\"fill:var(--text-dim)\"/></marker></defs><text x=\"16\" y=\"24\" font-size=\"12\" style=\"fill:var(--text-dim)\">data frame (2 ustun)</text><rect x=\"16\" y=\"34\" width=\"150\" height=\"92\" rx=\"6\" style=\"fill:var(--bg-elevated);stroke:var(--border)\"/><text x=\"26\" y=\"60\" font-size=\"13\" font-family=\"monospace\" style=\"fill:var(--text)\" xml:space=\"preserve\">   id score</text><text x=\"26\" y=\"84\" font-size=\"13\" font-family=\"monospace\" style=\"fill:var(--text)\" xml:space=\"preserve\">1   1   7.5</text><text x=\"26\" y=\"108\" font-size=\"13\" font-family=\"monospace\" style=\"fill:var(--text)\" xml:space=\"preserve\">2   2   8.0</text><line x1=\"172\" y1=\"80\" x2=\"222\" y2=\"80\" style=\"stroke:var(--text-dim);stroke-width:1.5\" marker-end=\"url(#ds-r-import-arr)\"/><text x=\"176\" y=\"70\" font-size=\"11\" font-family=\"monospace\" style=\"fill:var(--text)\">write.csv</text><text x=\"228\" y=\"24\" font-size=\"12\" style=\"fill:var(--text-dim)\">scores.csv (birinchi ustun nomsiz)</text><rect x=\"228\" y=\"34\" width=\"170\" height=\"92\" rx=\"6\" style=\"fill:var(--code-bg);stroke:var(--border)\"/><rect x=\"234\" y=\"44\" width=\"28\" height=\"74\" rx=\"3\" style=\"fill:var(--danger-soft);stroke:var(--danger)\"/><text x=\"238\" y=\"60\" font-size=\"13\" font-family=\"monospace\" style=\"fill:var(--text)\">\"\",\"id\",\"score\"</text><text x=\"238\" y=\"84\" font-size=\"13\" font-family=\"monospace\" style=\"fill:var(--text)\">\"1\",1,7.5</text><text x=\"238\" y=\"108\" font-size=\"13\" font-family=\"monospace\" style=\"fill:var(--text)\">\"2\",2,8</text><line x1=\"404\" y1=\"80\" x2=\"444\" y2=\"80\" style=\"stroke:var(--text-dim);stroke-width:1.5\" marker-end=\"url(#ds-r-import-arr)\"/><text x=\"404\" y=\"70\" font-size=\"11\" font-family=\"monospace\" style=\"fill:var(--text)\">read.csv</text><text x=\"450\" y=\"24\" font-size=\"12\" style=\"fill:var(--text-dim)\">qayta o'qilganda: 3 ustun</text><rect x=\"450\" y=\"34\" width=\"154\" height=\"92\" rx=\"6\" style=\"fill:var(--bg-elevated);stroke:var(--border)\"/><rect x=\"472\" y=\"42\" width=\"22\" height=\"76\" rx=\"3\" style=\"fill:var(--danger-soft);stroke:var(--danger)\"/><text x=\"458\" y=\"60\" font-size=\"13\" font-family=\"monospace\" style=\"fill:var(--text)\" xml:space=\"preserve\">  X id score</text><text x=\"458\" y=\"84\" font-size=\"13\" font-family=\"monospace\" style=\"fill:var(--text)\" xml:space=\"preserve\">1 1  1   7.5</text><text x=\"458\" y=\"108\" font-size=\"13\" font-family=\"monospace\" style=\"fill:var(--text)\" xml:space=\"preserve\">2 2  2   8.0</text><rect x=\"16\" y=\"150\" width=\"588\" height=\"78\" rx=\"6\" style=\"fill:var(--success-soft);stroke:var(--success)\"/><text x=\"30\" y=\"174\" font-size=\"13\" style=\"fill:var(--text)\">Tuzatish: yozishda qator nomlarini o'chiring yoki o'qishda birinchi ustunni qator nomi qiling</text><text x=\"30\" y=\"198\" font-size=\"13\" font-family=\"monospace\" style=\"fill:var(--text)\">write.csv(df, \"scores.csv\", row.names = FALSE)</text><text x=\"30\" y=\"218\" font-size=\"13\" font-family=\"monospace\" style=\"fill:var(--text)\">read.csv(\"scores.csv\", row.names = 1)</text></svg>",
+            "en": "<svg viewBox=\"0 0 620 250\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"write.csv writes row names, which come back as column X\"><defs><marker id=\"ds-r-import-arr\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto\"><path d=\"M0,0 L10,5 L0,10 z\" style=\"fill:var(--text-dim)\"/></marker></defs><text x=\"16\" y=\"24\" font-size=\"12\" style=\"fill:var(--text-dim)\">data frame (2 columns)</text><rect x=\"16\" y=\"34\" width=\"150\" height=\"92\" rx=\"6\" style=\"fill:var(--bg-elevated);stroke:var(--border)\"/><text x=\"26\" y=\"60\" font-size=\"13\" font-family=\"monospace\" style=\"fill:var(--text)\" xml:space=\"preserve\">   id score</text><text x=\"26\" y=\"84\" font-size=\"13\" font-family=\"monospace\" style=\"fill:var(--text)\" xml:space=\"preserve\">1   1   7.5</text><text x=\"26\" y=\"108\" font-size=\"13\" font-family=\"monospace\" style=\"fill:var(--text)\" xml:space=\"preserve\">2   2   8.0</text><line x1=\"172\" y1=\"80\" x2=\"222\" y2=\"80\" style=\"stroke:var(--text-dim);stroke-width:1.5\" marker-end=\"url(#ds-r-import-arr)\"/><text x=\"176\" y=\"70\" font-size=\"11\" font-family=\"monospace\" style=\"fill:var(--text)\">write.csv</text><text x=\"228\" y=\"24\" font-size=\"12\" style=\"fill:var(--text-dim)\">scores.csv (first column unnamed)</text><rect x=\"228\" y=\"34\" width=\"170\" height=\"92\" rx=\"6\" style=\"fill:var(--code-bg);stroke:var(--border)\"/><rect x=\"234\" y=\"44\" width=\"28\" height=\"74\" rx=\"3\" style=\"fill:var(--danger-soft);stroke:var(--danger)\"/><text x=\"238\" y=\"60\" font-size=\"13\" font-family=\"monospace\" style=\"fill:var(--text)\">\"\",\"id\",\"score\"</text><text x=\"238\" y=\"84\" font-size=\"13\" font-family=\"monospace\" style=\"fill:var(--text)\">\"1\",1,7.5</text><text x=\"238\" y=\"108\" font-size=\"13\" font-family=\"monospace\" style=\"fill:var(--text)\">\"2\",2,8</text><line x1=\"404\" y1=\"80\" x2=\"444\" y2=\"80\" style=\"stroke:var(--text-dim);stroke-width:1.5\" marker-end=\"url(#ds-r-import-arr)\"/><text x=\"404\" y=\"70\" font-size=\"11\" font-family=\"monospace\" style=\"fill:var(--text)\">read.csv</text><text x=\"450\" y=\"24\" font-size=\"12\" style=\"fill:var(--text-dim)\">read back: 3 columns</text><rect x=\"450\" y=\"34\" width=\"154\" height=\"92\" rx=\"6\" style=\"fill:var(--bg-elevated);stroke:var(--border)\"/><rect x=\"472\" y=\"42\" width=\"22\" height=\"76\" rx=\"3\" style=\"fill:var(--danger-soft);stroke:var(--danger)\"/><text x=\"458\" y=\"60\" font-size=\"13\" font-family=\"monospace\" style=\"fill:var(--text)\" xml:space=\"preserve\">  X id score</text><text x=\"458\" y=\"84\" font-size=\"13\" font-family=\"monospace\" style=\"fill:var(--text)\" xml:space=\"preserve\">1 1  1   7.5</text><text x=\"458\" y=\"108\" font-size=\"13\" font-family=\"monospace\" style=\"fill:var(--text)\" xml:space=\"preserve\">2 2  2   8.0</text><rect x=\"16\" y=\"150\" width=\"588\" height=\"78\" rx=\"6\" style=\"fill:var(--success-soft);stroke:var(--success)\"/><text x=\"30\" y=\"174\" font-size=\"13\" style=\"fill:var(--text)\">Fix: drop the row names when writing, or use the first column as row names when reading</text><text x=\"30\" y=\"198\" font-size=\"13\" font-family=\"monospace\" style=\"fill:var(--text)\">write.csv(df, \"scores.csv\", row.names = FALSE)</text><text x=\"30\" y=\"218\" font-size=\"13\" font-family=\"monospace\" style=\"fill:var(--text)\">read.csv(\"scores.csv\", row.names = 1)</text></svg>"
+          }
+        },
+        {
+          "type": "h4",
+          "text": {
+            "uz": "R ning ikkilik (binary) formatlari",
+            "en": "R binary formats"
+          }
+        },
+        {
+          "type": "table",
+          "headers": {
+            "uz": [
+              "Format",
+              "Yozish",
+              "O'qish",
+              "Izoh"
+            ],
+            "en": [
+              "Format",
+              "Write",
+              "Read",
+              "Note"
+            ]
+          },
+          "rows": [
+            {
+              "uz": [
+                "`.rds` (bitta obyekt)",
+                "`saveRDS(obj, \"f.rds\")`",
+                "`x <- readRDS(\"f.rds\")`",
+                "nomni o'qishda o'zingiz tanlaysiz; turlar, faktorlar, atributlar saqlanadi"
+              ],
+              "en": [
+                "`.rds` (one object)",
+                "`saveRDS(obj, \"f.rds\")`",
+                "`x <- readRDS(\"f.rds\")`",
+                "you choose the name when reading; keeps types, factors, attributes"
+              ]
+            },
+            {
+              "uz": [
+                "`.RData`/`.rda` (bir nechta obyekt)",
+                "`save(a, b, file = \"f.RData\")`, `save.image()`",
+                "`load(\"f.RData\")`",
+                "obyektlarni **asl nomlari bilan** tiklaydi (mavjudlarini ustidan yozib yuborishi mumkin)"
+              ],
+              "en": [
+                "`.RData`/`.rda` (several objects)",
+                "`save(a, b, file = \"f.RData\")`, `save.image()`",
+                "`load(\"f.RData\")`",
+                "restores objects **with their original names** (can overwrite existing ones)"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "Boshqa formatlar paketlar orqali: `haven` (SPSS, Stata, SAS), `jsonlite::fromJSON()`, ma'lumotlar bazalari uchun `DBI`.",
+            "en": "Other formats via packages: `haven` (SPSS, Stata, SAS), `jsonlite::fromJSON()`, `DBI` for databases."
+          }
+        },
+        {
+          "type": "h4",
+          "text": {
+            "uz": "Internetdan moliyaviy ma'lumot: `quantmod`",
+            "en": "Financial data from the web: `quantmod`"
+          }
+        },
+        {
+          "type": "code",
+          "lang": "r",
+          "code": "library(quantmod)\ngetSymbols(\"AAPL\", src = \"yahoo\", from = \"2024-01-01\", to = \"2024-12-31\")\n# creates an object called AAPL in the workspace (auto.assign = TRUE)\nclass(AAPL)          # \"xts\" \"zoo\": a time series indexed by date\nhead(AAPL)           # columns AAPL.Open AAPL.High AAPL.Low AAPL.Close AAPL.Volume AAPL.Adjusted\nclose <- Cl(AAPL)    # also Op(), Hi(), Lo(), Vo(), Ad()\nret <- dailyReturn(AAPL)\nchartSeries(AAPL)    # financial chart\nx <- getSymbols(\"MSFT\", auto.assign = FALSE)   # return the data instead"
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "`getSymbols()` ning o'zi faqat belgi *nomini* (`\"AAPL\"`) qaytaradi va yon ta'sir (side effect) sifatida obyektni yaratadi. Ma'lumot uchun internet kerak; manbalar (Yahoo, FRED: `src = \"FRED\"`) o'zgarishi mumkin, shuning uchun aniq ustunlar farq qilishi mumkin.",
+            "en": "`getSymbols()` itself returns the *name* of the symbol (`\"AAPL\"`) and, as a side effect, creates the object. The data requires an internet connection; sources (Yahoo, FRED: `src = \"FRED\"`) may change, so the exact columns can differ."
+          }
+        },
+        {
+          "type": "callout",
+          "variant": "warning",
+          "title": {
+            "uz": "Kurs bilan tekshiring",
+            "en": "Check with the course"
+          },
+          "text": {
+            "uz": "`quantmod` kodi bu yerda ishga tushirilmagan (internet va paket kerak), u hujjatlar asosida o'qib tekshirilgan. Ustun nomlari va manbani 4-ma'ruza kodi bilan solishtiring.",
+            "en": "The `quantmod` code was not run here (it needs the internet and the package); it was checked by reading against the documentation. Compare the column names and the source with the lecture 4 code."
+          }
+        },
+        {
+          "type": "h3",
+          "text": {
+            "uz": "Ishlangan misollar",
+            "en": "Worked examples"
+          }
+        },
+        {
+          "type": "code",
+          "lang": "r",
+          "code": "df <- data.frame(id = 1:2, score = c(7.5, 8))\nwrite.csv(df, \"scores.csv\")                 # row names written too\nback <- read.csv(\"scores.csv\")\nnames(back)\nwrite.csv(df, \"scores.csv\", row.names = FALSE)\nnames(read.csv(\"scores.csv\"))\nsaveRDS(df, \"scores.rds\")\nsame <- readRDS(\"scores.rds\")\nidentical(df, same)"
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "[1] \"X\"     \"id\"    \"score\"\n[1] \"id\"    \"score\"\n[1] TRUE"
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "Birinchi `write.csv` yozgan fayl shunday ko'rinadi:",
+            "en": "The file written by the first `write.csv` looks like this:"
+          }
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "\"\",\"id\",\"score\"\n\"1\",1,7.5\n\"2\",2,8"
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "Quyidagi misollar uchun ikkita kichik fayl: `sales.csv` (nuqtali vergul va o'nlik vergul) va `diabetes_dataset.csv` (yetishmayotgan qiymatlar `?`, bo'sh va `NA` bilan belgilangan).",
+            "en": "Two small files for the next examples: `sales.csv` (semicolons and decimal commas) and `diabetes_dataset.csv` (missing values written as `?`, empty and `NA`)."
+          }
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "id;price;city\n1;12,50;Milano\n2;3,75;Roma"
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "id,age,glucose\n1,50,?\n2,,120\n3,61,NA"
+        },
+        {
+          "type": "code",
+          "lang": "r",
+          "code": "sales <- read.csv2(\"sales.csv\")\nstr(sales)\nwrong <- read.csv(\"sales.csv\")    # wrong function for this file\nwrong"
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "'data.frame':\t2 obs. of  3 variables:\n $ id   : int  1 2\n $ price: num  12.5 3.75\n $ city : chr  \"Milano\" \"Roma\"\n     id.price.city\n1;12     50;Milano\n2;3        75;Roma"
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "`read.csv` vergulni ajratuvchi deb oladi: sarlavhada vergul yo'q, shuning uchun **bitta ustun** (`id.price.city`) hosil bo'ladi; ma'lumot qatorlarida esa o'nlik vergul tufayli bittadan ortiq maydon bor, shuning uchun R birinchi qismni (`1;12`) qator nomi qilib oladi. Natija ma'nosiz, ammo xato ham, ogohlantirish ham yo'q: shuning uchun har doim `str()` bilan tekshiring.",
+            "en": "`read.csv` takes the comma as separator: the header has no comma, so you get **one single column** (`id.price.city`); the data lines have one extra field because of the decimal comma, so R uses the first piece (`1;12`) as row names. The result is meaningless, yet there is no error and no warning: always check with `str()`."
+          }
+        },
+        {
+          "type": "code",
+          "lang": "r",
+          "code": "# Lab-style import (file in the working directory, \"?\" used for missing values)\ndiab <- read.csv(\"diabetes_dataset.csv\", na.strings = c(\"\", \"NA\", \"?\"))\nstr(diab)\ncolSums(is.na(diab))\nstr(read.csv(\"diabetes_dataset.csv\"))   # without na.strings"
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "'data.frame':\t3 obs. of  3 variables:\n $ id     : int  1 2 3\n $ age    : int  50 NA 61\n $ glucose: int  NA 120 NA\n     id     age glucose \n      0       1       2 \n'data.frame':\t3 obs. of  3 variables:\n $ id     : int  1 2 3\n $ age    : int  50 NA 61\n $ glucose: chr  \"?\" \"120\" NA"
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "`na.strings` siz `\"?\"` butun `glucose` ustunini matnga (`chr`) aylantiradi. Sonli ustundagi bo'sh katak standart holda ham `NA` bo'ladi (`age`).",
+            "en": "Without `na.strings`, the `\"?\"` turns the whole `glucose` column into text (`chr`). An empty cell in a numeric column becomes `NA` even by default (`age`)."
+          }
+        },
+        {
+          "type": "h3",
+          "text": {
+            "uz": "Mashqlar uchun kod",
+            "en": "Code for the exercises"
+          }
+        },
+        {
+          "type": "code",
+          "lang": "r",
+          "code": "# Exercise 3\n# A\nsave(df, file = \"d.RData\"); rm(df); load(\"d.RData\")\n# B\nsaveRDS(df, \"d.rds\"); rm(df); data2 <- readRDS(\"d.rds\")"
+        },
+        {
+          "type": "h3",
+          "text": {
+            "uz": "Keng tarqalgan xatolar",
+            "en": "Common mistakes"
+          }
+        },
+        {
+          "type": "ul",
+          "items": [
+            {
+              "uz": "Fayl topilmadi: fayl ishchi katalogda emas. `getwd()` va `list.files()` ni tekshiring.",
+              "en": "File not found: the file is not in the working directory. Check `getwd()` and `list.files()`."
+            },
+            {
+              "uz": "Nuqtali vergulli faylga `read.csv` ishlatish: bitta ustun chiqadi. `read.csv2` dan foydalaning.",
+              "en": "Using `read.csv` on a semicolon file: you get one single column. Use `read.csv2`."
+            },
+            {
+              "uz": "`\"?\"` yoki `\"\"` bilan belgilangan yetishmayotgan qiymatlar sonli ustunni matnga aylantiradi. `na.strings` dan foydalaning.",
+              "en": "Missing values coded as `\"?\"` or `\"\"` make a numeric column character. Use `na.strings`."
+            },
+            {
+              "uz": "`write.csv` da `row.names = FALSE` ni unutish.",
+              "en": "Forgetting `row.names = FALSE` in `write.csv`."
+            },
+            {
+              "uz": "`x <- load(\"f.RData\")` deb yozish: `load` faqat yuklangan obyektlarning *nomlarini* qaytaradi.",
+              "en": "Writing `x <- load(\"f.RData\")`: `load` returns only the *names* of the loaded objects."
+            }
+          ]
+        },
+        {
+          "type": "callout",
+          "variant": "tip",
+          "title": {
+            "uz": "Yodda tuting",
+            "en": "Remember"
+          },
+          "text": {
+            "uz": "`read.csv` (vergul), `read.csv2` (nuqtali vergul, o'nlik vergul), `read.table`; URL lar fayl nomi sifatida ishlaydi. `write.csv(df, file, row.names = FALSE)`. `saveRDS`/`readRDS` bitta obyekt; `save`/`load` bir nechta obyekt nomlari bilan. `quantmod::getSymbols(\"TICKER\")` tiker nomli xts obyektini yaratadi.",
+            "en": "`read.csv` (comma), `read.csv2` (semicolon, decimal comma), `read.table`; URLs work as file names. `write.csv(df, file, row.names = FALSE)`. `saveRDS`/`readRDS` one object; `save`/`load` many objects with names. `quantmod::getSymbols(\"TICKER\")` creates an xts object named after the ticker."
+          }
+        }
+      ],
+      "keyTerms": [
+        {
+          "term": {
+            "uz": "RDS / RData",
+            "en": "RDS / RData"
+          },
+          "definition": {
+            "uz": "R ning ikkilik formatlari: `saveRDS`/`readRDS` bitta obyektni saqlaydi; `save`/`load` bir nechta obyektni nomlari bilan saqlaydi.",
+            "en": "R binary formats: `saveRDS`/`readRDS` store one object; `save`/`load` store several objects with their names."
+          }
+        },
+        {
+          "term": {
+            "uz": "Ishchi katalog (working directory)",
+            "en": "Working directory"
+          },
+          "definition": {
+            "uz": "Nisbiy fayl yo'llari hisoblanadigan papka; `getwd()` ko'rsatadi, `setwd()` o'zgartiradi.",
+            "en": "The folder that relative file paths are resolved against; `getwd()` shows it, `setwd()` changes it."
+          }
+        },
+        {
+          "term": {
+            "uz": "na.strings",
+            "en": "na.strings"
+          },
+          "definition": {
+            "uz": "`read.csv` argumenti: qaysi matnlar yetishmayotgan qiymat (`NA`) deb o'qilishini belgilaydi, masalan `c(\"\", \"NA\", \"?\")`.",
+            "en": "Argument of `read.csv`: which strings are read as missing (`NA`), e.g. `c(\"\", \"NA\", \"?\")`."
+          }
+        },
+        {
+          "term": {
+            "uz": "read.csv2()",
+            "en": "read.csv2()"
+          },
+          "definition": {
+            "uz": "Yevropa formatidagi CSV uchun o'qish funksiyasi: ajratuvchi `;`, o'nlik belgisi `,`.",
+            "en": "Reader for European-style CSV: separator `;`, decimal mark `,`."
+          }
+        },
+        {
+          "term": {
+            "uz": "Qator nomlari (row names)",
+            "en": "Row names"
+          },
+          "definition": {
+            "uz": "Data frame qatorlarining nomlari (standart holda \"1\", \"2\", ...); `write.csv` ularni standart holda nomsiz birinchi ustun sifatida yozadi.",
+            "en": "The names of a data frame's rows (by default \"1\", \"2\", ...); `write.csv` writes them by default as an unnamed first column."
+          }
+        },
+        {
+          "term": {
+            "uz": "xts",
+            "en": "xts"
+          },
+          "definition": {
+            "uz": "Sana bo'yicha indekslangan vaqt qatori (time series) sinfi; `quantmod::getSymbols()` shu sinfdagi obyekt yaratadi.",
+            "en": "A time-series class indexed by date; `quantmod::getSymbols()` creates objects of this class."
+          }
+        }
+      ],
+      "exercises": [
+        {
+          "prompt": {
+            "uz": "[oson] Qiymatlari nuqtali vergul bilan ajratilgan va o'nlik kasrlarida vergul ishlatilgan (`12,50`) `sales.csv` faylini o'qiydigan qatorni yozing.",
+            "en": "[easy] Write the line to read `sales.csv`, where values are separated by semicolons and decimals use a comma (`12,50`)."
+          },
+          "solution": {
+            "uz": "`sales <- read.csv2(\"sales.csv\")`, yoki teng kuchli: `read.csv(\"sales.csv\", sep = \";\", dec = \",\")`. Ikkalasi ham `price` ni `num 12.5 3.75` sifatida o'qiydi (tekshirildi).",
+            "en": "`sales <- read.csv2(\"sales.csv\")`, or equivalently `read.csv(\"sales.csv\", sep = \";\", dec = \",\")`. Both read `price` as `num 12.5 3.75` (checked)."
+          }
+        },
+        {
+          "prompt": {
+            "uz": "[o'rta] Hamkasbingiz 3 ustunli `df` bilan `write.csv(df, \"a.csv\")` va so'ng `df2 <- read.csv(\"a.csv\")` ni bajaradi. `ncol(df2)` nima? Buni yozishda va o'qishda qanday tuzatasiz?",
+            "en": "[medium] A colleague runs `write.csv(df, \"a.csv\")` then `df2 <- read.csv(\"a.csv\")`, with `df` having 3 columns. What is `ncol(df2)`? How do you fix it on writing and on reading?"
+          },
+          "solution": {
+            "uz": "`ncol(df2)` 4 (eski qator nomlari bilan qo'shimcha `X` ustuni). Yozishda tuzatish: `row.names = FALSE`. O'qishda tuzatish: `read.csv(\"a.csv\", row.names = 1)` (birinchi ustunni qator nomi qilish) yoki uni o'chirish: `df2$X <- NULL`.",
+            "en": "`ncol(df2)` is 4 (the extra column `X` with the old row names). Fix when writing: `row.names = FALSE`. Fix when reading: `read.csv(\"a.csv\", row.names = 1)` (use the first column as row names) or drop it: `df2$X <- NULL`."
+          }
+        },
+        {
+          "prompt": {
+            "uz": "[o'rta] \"Mashqlar uchun kod\" bo'limidagi `# Exercise 3` ning A va B skriptlari o'rtasida, keyin qaysi obyektlar mavjud bo'lishi jihatidan, qanday farq bor?",
+            "en": "[medium] In `# Exercise 3` of \"Code for the exercises\", what is the difference between scripts A and B in terms of which objects exist afterwards?"
+          },
+          "solution": {
+            "uz": "A dan keyin `df` nomli obyekt yana mavjud (`load` asl nomlarni tiklaydi; uning qaytargan qiymati `\"df\"` nomi). B dan keyin ma'lumot `data2` da, `df` esa yo'q. (Ehtiyot bo'ling: `exists(\"df\")` baribir `TRUE` beradi, chunki `stats` paketida F taqsimotining zichlik funksiyasi `df()` bor; buni R 4.6 da tekshirdik.)",
+            "en": "After A, an object named `df` exists again (`load` restores the original names; its return value is the name `\"df\"`). After B, the data is in `data2` and there is no `df`. (Careful: `exists(\"df\")` still gives `TRUE`, because the `stats` package has the F-density function `df()`; we checked this in R 4.6.)"
+          }
+        },
+        {
+          "prompt": {
+            "uz": "[imtihon] Kod yozing: `https://example.org/birds.csv` ni to'g'ridan-to'g'ri data frame ga yuklab olsin (bo'sh satrlar yetishmayotgan qiymat), faqat `SPECIES` yetishmayotgan bo'lmagan qatorlarni qoldirsin va natijani qator nomlarisiz `birds_clean.csv` hamda `birds_clean.rds` sifatida saqlasin.",
+            "en": "[exam] Write code that downloads `https://example.org/birds.csv` directly into a data frame (empty strings are missing), keeps only rows where `SPECIES` is not missing, and saves the result as `birds_clean.csv` without row names and as `birds_clean.rds`."
+          },
+          "solution": {
+            "uz": "`birds <- read.csv(\"https://example.org/birds.csv\", na.strings = c(\"\", \"NA\")); birds <- birds[!is.na(birds$SPECIES), ]; write.csv(birds, \"birds_clean.csv\", row.names = FALSE); saveRDS(birds, \"birds_clean.rds\")`. Qatorlarni tanlashda verguldan keyingi bo'sh joy muhim: `birds[qatorlar, ]` barcha ustunlarni saqlaydi.",
+            "en": "`birds <- read.csv(\"https://example.org/birds.csv\", na.strings = c(\"\", \"NA\")); birds <- birds[!is.na(birds$SPECIES), ]; write.csv(birds, \"birds_clean.csv\", row.names = FALSE); saveRDS(birds, \"birds_clean.rds\")`. When selecting rows the empty slot after the comma matters: `birds[rows, ]` keeps all columns."
+          }
+        }
+      ],
+      "quiz": [
+        {
+          "q": {
+            "uz": "Maydonlari `;` bilan ajratilgan va o'nlik kasrlarida vergul ishlatilgan faylni qaysi chaqiruv o'qiydi?",
+            "en": "Which call reads a file where fields are separated by `;` and decimals use a comma?"
+          },
+          "options": [
+            {
+              "uz": "`read.csv(\"f.csv\")`",
+              "en": "`read.csv(\"f.csv\")`"
+            },
+            {
+              "uz": "`read.csv2(\"f.csv\")`",
+              "en": "`read.csv2(\"f.csv\")`"
+            },
+            {
+              "uz": "`read.table(\"f.csv\")`",
+              "en": "`read.table(\"f.csv\")`"
+            },
+            {
+              "uz": "`readRDS(\"f.csv\")`",
+              "en": "`readRDS(\"f.csv\")`"
+            }
+          ],
+          "correct": 1,
+          "explanation": {
+            "uz": "`read.csv2` ning standart qiymatlari `sep = \";\"` va `dec = \",\"`.",
+            "en": "`read.csv2` has defaults `sep = \";\"` and `dec = \",\"`."
+          }
+        },
+        {
+          "q": {
+            "uz": "3 ustunli `df` bilan `write.csv(df, \"a.csv\")`, so'ng `ncol(read.csv(\"a.csv\"))` nima beradi?",
+            "en": "`write.csv(df, \"a.csv\")` with a 3-column `df`, then `ncol(read.csv(\"a.csv\"))` gives:"
+          },
+          "options": [
+            {
+              "uz": "3",
+              "en": "3"
+            },
+            {
+              "uz": "2",
+              "en": "2"
+            },
+            {
+              "uz": "4",
+              "en": "4"
+            },
+            {
+              "uz": "xato",
+              "en": "an error"
+            }
+          ],
+          "correct": 2,
+          "explanation": {
+            "uz": "Qator nomlari standart holda nomsiz birinchi ustun sifatida yoziladi va `X` ustuni bo'lib o'qiladi. `row.names = FALSE` dan foydalaning.",
+            "en": "Row names are written by default as an unnamed first column, read back as column `X`. Use `row.names = FALSE`."
+          }
+        },
+        {
+          "q": {
+            "uz": "Qaysi juftlik **bitta** obyektni saqlab, uni o'qishda o'zingiz tanlagan nom bilan tiklaydi?",
+            "en": "Which pair saves and restores **one** object under a name you choose when reading?"
+          },
+          "options": [
+            {
+              "uz": "`save` / `load`",
+              "en": "`save` / `load`"
+            },
+            {
+              "uz": "`saveRDS` / `readRDS`",
+              "en": "`saveRDS` / `readRDS`"
+            },
+            {
+              "uz": "`write.csv` / `load`",
+              "en": "`write.csv` / `load`"
+            },
+            {
+              "uz": "`save.image` / `source`",
+              "en": "`save.image` / `source`"
+            }
+          ],
+          "correct": 1,
+          "explanation": {
+            "uz": "`x <- readRDS(\"f.rds\")`. `load()` obyektlarni asl nomlari bilan tiklaydi.",
+            "en": "`x <- readRDS(\"f.rds\")`. `load()` restores objects with their original names."
+          }
+        },
+        {
+          "q": {
+            "uz": "`library(quantmod); getSymbols(\"AAPL\")` (standart argumentlar) dan keyin ma'lumot qayerda?",
+            "en": "After `library(quantmod); getSymbols(\"AAPL\")` (default arguments), where is the data?"
+          },
+          "options": [
+            {
+              "uz": "Faqat konsolda chop etiladi",
+              "en": "Only printed on the console"
+            },
+            {
+              "uz": "Workspace dagi yangi `AAPL` obyektida",
+              "en": "In a new object called `AAPL` in the workspace"
+            },
+            {
+              "uz": "AAPL.csv faylida",
+              "en": "In a file AAPL.csv"
+            },
+            {
+              "uz": "Faqat qaytarilgan qiymatda",
+              "en": "In the return value only"
+            }
+          ],
+          "correct": 1,
+          "explanation": {
+            "uz": "`auto.assign = TRUE` (standart) bilan getSymbols tiker nomli xts obyektini yaratadi va faqat nomni qaytaradi.",
+            "en": "With `auto.assign = TRUE` (default), getSymbols creates an xts object named after the ticker and returns just the name."
+          }
+        },
+        {
+          "q": {
+            "uz": "CSV faylda yetishmayotgan qiymatlar `?` bilan yozilgan. `read.csv` ni `na.strings` siz ishlatsangiz, sonli `glucose` ustuni bilan nima bo'ladi?",
+            "en": "In a CSV file missing values are written as `?`. If you use `read.csv` without `na.strings`, what happens to the numeric `glucose` column?"
+          },
+          "options": [
+            {
+              "uz": "`?` lar avtomatik `NA` bo'ladi",
+              "en": "the `?`s become `NA` automatically"
+            },
+            {
+              "uz": "xato beradi",
+              "en": "an error"
+            },
+            {
+              "uz": "ustun matn (character) bo'lib qoladi",
+              "en": "the column becomes character"
+            },
+            {
+              "uz": "`?` qatorlari tashlab yuboriladi",
+              "en": "the `?` rows are dropped"
+            }
+          ],
+          "correct": 2,
+          "explanation": {
+            "uz": "`\"?\"` son emas, shuning uchun butun ustun `chr` bo'ladi (tekshirildi). `na.strings = c(\"\", \"NA\", \"?\")` uni `int` va `NA` lar qilib o'qiydi.",
+            "en": "`\"?\"` is not a number, so the whole column becomes `chr` (checked). `na.strings = c(\"\", \"NA\", \"?\")` reads it as `int` with `NA`s."
+          }
+        }
+      ]
+    }
+  ]
 }
