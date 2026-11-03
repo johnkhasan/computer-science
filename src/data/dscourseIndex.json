@@ -168,6 +168,34 @@
           "uz": "Tasodifiy sonlar va d/p/q/r taqsimot funksiyalari",
           "en": "Random numbers and the d/p/q/r distribution functions"
         }
+      },
+      {
+        "id": "ds-r-packages-debug",
+        "title": {
+          "uz": "R paketlarini yaratish va debugging",
+          "en": "Building R packages and debugging"
+        }
+      },
+      {
+        "id": "ds-r-inference-quarto",
+        "title": {
+          "uz": "R da statistik xulosa va Quarto / R Markdown hisobotlari",
+          "en": "Inference in R, and reports with Quarto / R Markdown"
+        }
+      },
+      {
+        "id": "ds-r-cheatsheet",
+        "title": {
+          "uz": "R cheat sheet",
+          "en": "R cheat sheet"
+        }
+      },
+      {
+        "id": "ds-r-mock-exam",
+        "title": {
+          "uz": "R mock imtihon (30 daqiqa)",
+          "en": "R mock exam (30 min)"
+        }
       }
     ],
     "phase": 1
@@ -334,7 +362,15 @@
       "en": "Classification, clustering and metrics, Streamlit and coding with LLMs, the Python project, the Python cheat sheet and a mock exam."
     },
     "file": "./dscourse/ds-08-py-ml-project.json",
-    "lessons": [],
+    "lessons": [
+      {
+        "id": "ds-py-sklearn",
+        "title": {
+          "uz": "scikit-learn: tasniflash, klasterlash, metrikalar",
+          "en": "scikit-learn: classification, clustering, metrics"
+        }
+      }
+    ],
     "phase": 2
   },
   {
@@ -482,7 +518,29 @@
       "en": "NoSQL models, MongoDB find and operators, the aggregation pipeline, the Data Management cheat sheet and a 60-minute mock exam."
     },
     "file": "./dscourse/ds-11-mongodb-exam.json",
-    "lessons": [],
+    "lessons": [
+      {
+        "id": "ds-mongo-nosql",
+        "title": {
+          "uz": "NoSQL: ma'lumot modellari va hujjat modeli",
+          "en": "NoSQL: data models and the document model"
+        }
+      },
+      {
+        "id": "ds-mongo-find",
+        "title": {
+          "uz": "MongoDB: find so'rovlari va operatorlar",
+          "en": "MongoDB: find queries and operators"
+        }
+      },
+      {
+        "id": "ds-mongo-aggregation",
+        "title": {
+          "uz": "MongoDB: aggregation pipeline",
+          "en": "MongoDB: the aggregation pipeline"
+        }
+      }
+    ],
     "phase": 3
   }
 ]
