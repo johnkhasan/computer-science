@@ -11,5 +11,2418 @@
     "uz": "Klasslar va magic metodlar, meros, istisnolar, fayllar va modullar, shell, Git va GitHub.",
     "en": "Classes and magic methods, inheritance, exceptions, files and modules, the shell, Git and GitHub."
   },
-  "lessons": []
+  "lessons": [
+    {
+      "id": "ds-py-oop",
+      "title": {
+        "uz": "OOP: klasslar, atributlar, sehrli metodlar",
+        "en": "OOP: classes, attributes, magic methods"
+      },
+      "summary": {
+        "uz": "Klass va nusxa, self, klass va nusxa atributlari, __str__ va __repr__, __len__, __eq__, __del__, dataclass, property va classmethod.",
+        "en": "Class and instance, self, class vs instance attributes, __str__ vs __repr__, __len__, __eq__, __del__, dataclass, property and classmethod."
+      },
+      "blocks": [
+        {
+          "type": "callout",
+          "variant": "note",
+          "title": {
+            "uz": "Bu dars nima uchun kerak",
+            "en": "Why this lesson matters"
+          },
+          "text": {
+            "uz": "**Nima uchun muhim.** OOP 26-oktabr ma'ruzasining mavzusi bo'lgan: klass (class), obyekt (object), nusxa (instance), atribut (attribute), metod (method), `__init__`, `__str__`, `__len__`, `__del__` kabi sehrli metodlar (magic methods) va meros (inheritance). Loyiha ham docstring'li klasslarni talab qiladi. **Qanday tekshiriladi.** Natijani bashorat qilish parchalari: klass va nusxa atributlari, `print(obj)` nima chiqaradi, `len(obj)`, `__del__` qachon ishlaydi, ikki obyekt orasidagi `==`.",
+            "en": "**Why it matters.** OOP was the topic of the Oct 26 lecture (class, object, instance, attribute, method, magic methods `__init__`, `__str__`, `__len__`, `__del__`, inheritance). The project also asks for classes with docstrings. **How it is examined.** Predict-the-output fragments: class vs instance attributes, what `print(obj)` shows, `len(obj)`, when `__del__` runs, `==` between objects."
+          }
+        },
+        {
+          "type": "h3",
+          "text": {
+            "uz": "Tushuntirish",
+            "en": "Explanation"
+          }
+        },
+        {
+          "type": "callout",
+          "variant": "note",
+          "title": {
+            "uz": "Ta'riflar",
+            "en": "Definitions"
+          },
+          "text": {
+            "uz": "**Klass** (class) — andoza, yangi tur (type). **Obyekt / nusxa** (object / instance) — klassdan yaratilgan aniq qiymat: `p = Point(1, 2)` (`new` kalit so'zi yo'q). **Atribut** (attribute) — obyektga (`p.x`) yoki klassga bog'langan o'zgaruvchi. **Metod** (method) — klass ichida aniqlangan funksiya; uning birinchi parametri nusxaning o'zi, odatda `self` deb ataladi (JS'dagi `this`dan farqli ravishda u aniq yoziladi). **Sehrli (dunder) metodlar** (magic methods) — Python siz uchun o'zi chaqiradigan, ikki pastki chiziqli metodlar: `__init__` (boshlang'ich sozlovchi, `constructor` kabi), `__str__` (`print`/`str` ishlatadi), `__repr__` (dasturchi uchun ko'rinish, REPL va ro'yxat ichida ishlatiladi), `__len__` (`len(obj)`), `__eq__` (`==`), `__del__` (obyekt yo'q qilinish arafasida chaqiriladi).",
+            "en": "**Class**: a blueprint (a new type). **Object / instance**: a concrete value created from a class: `p = Point(1, 2)` (no `new` keyword). **Attribute**: a variable attached to an object (`p.x`) or to the class. **Method**: a function defined in the class; its first parameter is the instance, by convention `self` (explicit, unlike JS `this`). **Magic (dunder) methods**: methods with double underscores that Python calls for you: `__init__` (initialiser, like `constructor`), `__str__` (used by `print`/`str`), `__repr__` (developer representation, used in the REPL and inside lists), `__len__` (`len(obj)`), `__eq__` (`==`), `__del__` (called when the object is about to be destroyed)."
+          }
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "code": "class Dog:\n    species = \"Canis familiaris\"          # class attribute: shared by all dogs\n\n    def __init__(self, name, tricks=None):\n        self.name = name                  # instance attributes\n        self.tricks = tricks if tricks is not None else []\n\n    def learn(self, trick):\n        self.tricks.append(trick)\n        return self                       # allows chaining\n\n    def __str__(self):\n        return f\"Dog {self.name} ({len(self)} tricks)\"\n\n    def __len__(self):\n        return len(self.tricks)\n\nrex = Dog(\"Rex\")\nrex.learn(\"sit\").learn(\"roll\")\nprint(rex)\nprint(len(rex), rex.species, Dog.species, rex.tricks)\nprint(Dog.learn(rex, \"jump\") is rex, len(rex))   # rex.learn(x) == Dog.learn(rex, x)"
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "Dog Rex (2 tricks)\n2 Canis familiaris Canis familiaris ['sit', 'roll']\nTrue 3"
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "`learn` `self`ni qaytargani uchun chaqiruvlarni zanjir qilish mumkin. Oxirgi qator `rex.learn(x)` aslida `Dog.learn(rex, x)` ekanini ko'rsatadi: Python nusxani birinchi argument sifatida o'zi uzatadi. `tricks=None` va ichkarida yangi ro'yxat yaratish — o'zgaruvchan standart argument (mutable default argument) tuzog'idan qochish usuli.",
+            "en": "Because `learn` returns `self`, calls can be chained. The last line shows that `rex.learn(x)` really is `Dog.learn(rex, x)`: Python passes the instance as the first argument for you. `tricks=None` plus creating a new list inside avoids the mutable default argument trap."
+          }
+        },
+        {
+          "type": "h4",
+          "text": {
+            "uz": "Klass atributlari va nusxa atributlari",
+            "en": "Class attributes vs instance attributes"
+          }
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "`obj.attr` **o'qilganda** avval nusxadan, keyin klassdan qidiriladi. `obj.attr = v` **qiymat berish** esa har doim **nusxa** atributini yaratadi yoki o'zgartiradi, va u klassdagisini *yashiradi* (shadows). Lekin o'zgaruvchan (mutable) klass atributini nusxa orqali **o'zgartirish** (masalan, `append`) umumiy obyektning o'zini o'zgartiradi.",
+            "en": "**Reading** `obj.attr` looks first in the instance, then in the class. **Assigning** `obj.attr = v` always creates/changes an **instance** attribute, which then *shadows* the class one. But **mutating** a mutable class attribute through an instance (e.g. `append`) changes the shared object."
+          }
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "code": "class Counter:\n    count = 0\n    shared = []\n    def __init__(self):\n        Counter.count += 1          # update the class attribute\n\na, b = Counter(), Counter()\na.count = 100                       # new instance attribute on a only\na.shared.append(\"x\")                # mutates the ONE shared list\nprint(Counter.count, a.count, b.count)\nprint(b.shared, a.__dict__, b.__dict__)"
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "2 100 2\n['x'] {'count': 100} {}"
+        },
+        {
+          "type": "diagram",
+          "caption": {
+            "uz": "`a.count = 100` faqat `a`ning `__dict__`iga yoziladi va klassdagi `count`ni yashiradi. `b`da o'z atributlari yo'q, shuning uchun `b.count` va `b.shared` klassdan o'qiladi. `shared` ro'yxati bitta va hammaga umumiy.",
+            "en": "`a.count = 100` writes only into `a.__dict__` and shadows the class `count`. `b` has no own attributes, so `b.count` and `b.shared` are read from the class. There is one `shared` list, common to all."
+          },
+          "svg": {
+            "uz": "<svg viewBox=\"0 0 600 260\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Atributni qidirish: avval obyekt, keyin klass\">\n<defs><marker id=\"ds-py-oop-arr\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\"><path d=\"M0 0L10 5L0 10z\" style=\"fill:var(--text-dim)\"/></marker></defs>\n<rect x=\"200\" y=\"14\" width=\"200\" height=\"92\" rx=\"8\" style=\"fill:var(--accent-soft);stroke:var(--accent)\"/>\n<text x=\"300\" y=\"34\" text-anchor=\"middle\" font-size=\"13\" style=\"fill:var(--text);font-family:monospace\">class Counter</text>\n<text x=\"300\" y=\"56\" text-anchor=\"middle\" font-size=\"13\" style=\"fill:var(--text);font-family:monospace\">count = 2</text>\n<text x=\"300\" y=\"76\" text-anchor=\"middle\" font-size=\"13\" style=\"fill:var(--text);font-family:monospace\">shared = ['x']</text>\n<text x=\"300\" y=\"96\" text-anchor=\"middle\" font-size=\"11\" style=\"fill:var(--text-dim)\">klass atributlari (umumiy)</text>\n<rect x=\"40\" y=\"160\" width=\"200\" height=\"74\" rx=\"8\" style=\"fill:var(--bg-elevated);stroke:var(--border)\"/>\n<text x=\"140\" y=\"180\" text-anchor=\"middle\" font-size=\"13\" style=\"fill:var(--text);font-family:monospace\">a.__dict__</text>\n<text x=\"140\" y=\"202\" text-anchor=\"middle\" font-size=\"13\" style=\"fill:var(--text);font-family:monospace\">{'count': 100}</text>\n<text x=\"140\" y=\"222\" text-anchor=\"middle\" font-size=\"11\" style=\"fill:var(--danger)\">count klassdagini yashiradi</text>\n<rect x=\"360\" y=\"160\" width=\"200\" height=\"74\" rx=\"8\" style=\"fill:var(--bg-elevated);stroke:var(--border)\"/>\n<text x=\"460\" y=\"180\" text-anchor=\"middle\" font-size=\"13\" style=\"fill:var(--text);font-family:monospace\">b.__dict__</text>\n<text x=\"460\" y=\"202\" text-anchor=\"middle\" font-size=\"13\" style=\"fill:var(--text);font-family:monospace\">{}</text>\n<text x=\"460\" y=\"222\" text-anchor=\"middle\" font-size=\"11\" style=\"fill:var(--text-dim)\">o'z atributi yo'q</text>\n<path d=\"M150 158 L230 108\" style=\"stroke:var(--text-dim);fill:none;stroke-dasharray:4 3\" marker-end=\"url(#ds-py-oop-arr)\"/>\n<path d=\"M450 158 L370 108\" style=\"stroke:var(--accent);fill:none\" marker-end=\"url(#ds-py-oop-arr)\"/>\n<text x=\"120\" y=\"130\" font-size=\"11\" style=\"fill:var(--text-dim)\">a.shared: klassdan</text>\n<text x=\"410\" y=\"130\" font-size=\"11\" style=\"fill:var(--text-dim)\">b.count, b.shared: klassdan</text>\n<text x=\"300\" y=\"252\" text-anchor=\"middle\" font-size=\"12\" style=\"fill:var(--text)\">obj.attr o'qilganda: 1) obyektning __dict__ 2) klass</text>\n</svg>",
+            "en": "<svg viewBox=\"0 0 600 260\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Attribute lookup: instance first, then class\">\n<defs><marker id=\"ds-py-oop-arr\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\"><path d=\"M0 0L10 5L0 10z\" style=\"fill:var(--text-dim)\"/></marker></defs>\n<rect x=\"200\" y=\"14\" width=\"200\" height=\"92\" rx=\"8\" style=\"fill:var(--accent-soft);stroke:var(--accent)\"/>\n<text x=\"300\" y=\"34\" text-anchor=\"middle\" font-size=\"13\" style=\"fill:var(--text);font-family:monospace\">class Counter</text>\n<text x=\"300\" y=\"56\" text-anchor=\"middle\" font-size=\"13\" style=\"fill:var(--text);font-family:monospace\">count = 2</text>\n<text x=\"300\" y=\"76\" text-anchor=\"middle\" font-size=\"13\" style=\"fill:var(--text);font-family:monospace\">shared = ['x']</text>\n<text x=\"300\" y=\"96\" text-anchor=\"middle\" font-size=\"11\" style=\"fill:var(--text-dim)\">class attributes (shared)</text>\n<rect x=\"40\" y=\"160\" width=\"200\" height=\"74\" rx=\"8\" style=\"fill:var(--bg-elevated);stroke:var(--border)\"/>\n<text x=\"140\" y=\"180\" text-anchor=\"middle\" font-size=\"13\" style=\"fill:var(--text);font-family:monospace\">a.__dict__</text>\n<text x=\"140\" y=\"202\" text-anchor=\"middle\" font-size=\"13\" style=\"fill:var(--text);font-family:monospace\">{'count': 100}</text>\n<text x=\"140\" y=\"222\" text-anchor=\"middle\" font-size=\"11\" style=\"fill:var(--danger)\">count shadows the class one</text>\n<rect x=\"360\" y=\"160\" width=\"200\" height=\"74\" rx=\"8\" style=\"fill:var(--bg-elevated);stroke:var(--border)\"/>\n<text x=\"460\" y=\"180\" text-anchor=\"middle\" font-size=\"13\" style=\"fill:var(--text);font-family:monospace\">b.__dict__</text>\n<text x=\"460\" y=\"202\" text-anchor=\"middle\" font-size=\"13\" style=\"fill:var(--text);font-family:monospace\">{}</text>\n<text x=\"460\" y=\"222\" text-anchor=\"middle\" font-size=\"11\" style=\"fill:var(--text-dim)\">no own attributes</text>\n<path d=\"M150 158 L230 108\" style=\"stroke:var(--text-dim);fill:none;stroke-dasharray:4 3\" marker-end=\"url(#ds-py-oop-arr)\"/>\n<path d=\"M450 158 L370 108\" style=\"stroke:var(--accent);fill:none\" marker-end=\"url(#ds-py-oop-arr)\"/>\n<text x=\"120\" y=\"130\" font-size=\"11\" style=\"fill:var(--text-dim)\">a.shared: from the class</text>\n<text x=\"410\" y=\"130\" font-size=\"11\" style=\"fill:var(--text-dim)\">b.count, b.shared: from the class</text>\n<text x=\"300\" y=\"252\" text-anchor=\"middle\" font-size=\"12\" style=\"fill:var(--text)\">reading obj.attr: 1) the instance __dict__ 2) the class</text>\n</svg>"
+          }
+        },
+        {
+          "type": "h4",
+          "text": {
+            "uz": "__str__ va __repr__, __eq__",
+            "en": "__str__ vs __repr__, __eq__"
+          }
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "code": "class Point:\n    def __init__(self, x, y):\n        self.x, self.y = x, y\n    def __repr__(self):\n        return f\"Point({self.x}, {self.y})\"\n    def __str__(self):\n        return f\"({self.x}, {self.y})\"\n\np, q = Point(1, 2), Point(1, 2)\nprint(p, [p], str(p), repr(p))\nprint(p == q, p is q)          # no __eq__: == falls back to identity\n\nclass Point2(Point):\n    def __eq__(self, other):\n        return (self.x, self.y) == (other.x, other.y)\nprint(Point2(1, 2) == Point2(1, 2))"
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "(1, 2) [Point(1, 2)] (1, 2) Point(1, 2)\nFalse False\nTrue"
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "Ro'yxat ichida Python elementlar uchun `__repr__`ni ishlatadi. `__str__` bo'lmasa, `print` `__repr__`ga qaytadi (fallback); ikkalasi ham bo'lmasa, `<__main__.Point object at 0x...>` kabi narsa chiqadi. E'tibor bering: `__hash__`siz `__eq__` aniqlash nusxalarni xeshlanmaydigan (unhashable) qiladi — ular lug'at kaliti yoki to'plam elementi bo'la olmaydi.",
+            "en": "Inside a list, Python uses `__repr__` for the elements. Without `__str__`, `print` falls back to `__repr__`; without both, you get something like `<__main__.Point object at 0x...>`. Note: defining `__eq__` without `__hash__` makes instances unhashable (cannot be dict keys or set elements)."
+          }
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "code": "class Point2:\n    def __init__(self, x, y):\n        self.x, self.y = x, y\n    def __eq__(self, other):\n        return (self.x, self.y) == (other.x, other.y)\n\nprint(Point2.__hash__)\n{Point2(1, 2)}"
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "None\nTraceback (most recent call last):\n  ...\nTypeError: unhashable type: 'Point2'"
+        },
+        {
+          "type": "h4",
+          "text": {
+            "uz": "__del__",
+            "en": "__del__"
+          }
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "`__del__` obyektga havolalar soni (reference count) nolga tushganda chaqiriladi (CPython'da odatda darhol). `del x` faqat `x` *nomini* o'chiradi; agar obyektga boshqa nom hali ham ishora qilsa, `__del__` hozircha ishlamaydi.",
+            "en": "`__del__` is called when the object's reference count drops to zero (in CPython, usually immediately). `del x` only removes the *name* `x`; if another name still refers to the object, `__del__` does not run yet."
+          }
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "code": "class Resource:\n    def __init__(self, name):\n        self.name = name\n        print(\"open\", name)\n    def __del__(self):\n        print(\"close\", self.name)\n\nr = Resource(\"A\")\nalias = r\ndel r\nprint(\"after del r\")\ndel alias\nprint(\"end\")"
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "open A\nafter del r\nclose A\nend"
+        },
+        {
+          "type": "callout",
+          "variant": "tip",
+          "title": {
+            "uz": "Maslahat: uchrashi mumkin bo'lgan boshqa klass vositalari",
+            "en": "Tip: other class tools you may meet"
+          },
+          "text": {
+            "uz": "`@property` (atribut kabi o'qiladigan metod), `@staticmethod` (`self`siz), `@classmethod` (klassning o'zini `cls` sifatida oladi, ko'pincha muqobil konstruktor sifatida ishlatiladi) va `@dataclass` (`__init__`, `__repr__`, `__eq__`ni avtomatik yaratadi). Boshidagi bitta pastki chiziq `_x` \"kelishuv bo'yicha yopiq\" (private by convention) degani; Python'da haqiqiy yopiq atributlar yo'q (`__x` faqat nom o'zgartirishni — name mangling — ishga tushiradi).",
+            "en": "`@property` (a method read like an attribute), `@staticmethod` (no `self`), `@classmethod` (receives the class `cls`, often used as alternative constructor), and `@dataclass` (auto-generates `__init__`, `__repr__`, `__eq__`). A leading underscore `_x` means \"private by convention\"; Python has no real private attributes (`__x` only triggers name mangling)."
+          }
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "code": "from dataclasses import dataclass\n\n@dataclass\nclass Movie:\n    title: str\n    year: int\n    rating: float = 0.0\n\n    @property\n    def decade(self):\n        return self.year // 10 * 10\n\n    @classmethod\n    def from_csv_line(cls, line):\n        t, y, r = line.split(\",\")\n        return cls(t, int(y), float(r))\n\nm = Movie.from_csv_line(\"Alien,1979,8.5\")\nprint(m, m.decade, m == Movie(\"Alien\", 1979, 8.5))"
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "Movie(title='Alien', year=1979, rating=8.5) 1970 True"
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "`m.decade` qavssiz yoziladi — `@property` metodni atribut kabi o'qish imkonini beradi. `@dataclass` avtomatik `__eq__` yaratgani uchun `==` maydonlarni solishtiradi va `True` beradi.",
+            "en": "`m.decade` is written without parentheses: `@property` lets a method be read like an attribute. Because `@dataclass` generates `__eq__`, `==` compares the fields and gives `True`."
+          }
+        },
+        {
+          "type": "h3",
+          "text": {
+            "uz": "Ishlangan misollar",
+            "en": "Worked examples"
+          }
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "Kursdagilarga o'xshash, tekshiruv (validation) va bir nechta sehrli metodli kichik klass:",
+            "en": "A small class like those in the course, with validation and several magic methods:"
+          }
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "code": "class Playlist:\n    \"\"\"A named, ordered collection of song titles.\"\"\"\n    def __init__(self, name, songs=None):\n        self.name = name\n        self.songs = list(songs) if songs else []\n    def add(self, song):\n        if song in self.songs:\n            raise ValueError(f\"{song!r} already in playlist\")\n        self.songs.append(song)\n    def __len__(self):\n        return len(self.songs)\n    def __str__(self):\n        return f\"{self.name}: \" + \", \".join(self.songs)\n    def __getitem__(self, i):            # enables pl[i] and for-loops\n        return self.songs[i]\n\npl = Playlist(\"Road\", [\"A\", \"B\"])\npl.add(\"C\")\nprint(pl, len(pl), pl[-1], [s.lower() for s in pl])\npl.add(\"A\")"
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "Road: A, B, C 3 C ['a', 'b', 'c']\nTraceback (most recent call last):\n  ...\nValueError: 'A' already in playlist"
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "`__getitem__` bo'lgani uchun `pl[-1]` ishlaydi, va `__iter__` bo'lmasa ham `for s in pl` ham ishlaydi (Python 0, 1, 2, ... indekslarni `IndexError`gacha sinab ko'radi). `{song!r}` qiymatning `repr`ini qo'yadi, shuning uchun xabarda `'A'` qo'shtirnoq bilan chiqadi.",
+            "en": "Because of `__getitem__`, `pl[-1]` works, and `for s in pl` works too even without `__iter__` (Python tries indexes 0, 1, 2, ... until `IndexError`). `{song!r}` inserts the `repr` of the value, so the message shows `'A'` with quotes."
+          }
+        },
+        {
+          "type": "h3",
+          "text": {
+            "uz": "Mashqlar uchun kod",
+            "en": "Code for the exercises"
+          }
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "Quyidagi parchalar pastdagi mashqlarga tegishli. Avval natijani o'zingiz bashorat qiling.",
+            "en": "The fragments below belong to the exercises at the end. Predict the output yourself first."
+          }
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "code": "# Exercise 3: predict the output\nclass A:\n    items = []\n    n = 0\n    def add(self, x):\n        self.items.append(x)\n        self.n += 1\na1, a2 = A(), A()\na1.add(1); a2.add(2)\nprint(A.items, A.n, a1.n, a2.n)"
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "code": "# Exercise 4: predict the output\nclass Box:\n    def __init__(self, items):\n        self.items = items\n    def __len__(self):\n        return len(self.items)\n    def __repr__(self):\n        return f\"Box{self.items}\"\nb = Box([1, 2])\nc = Box(b.items)\nc.items.append(3)\nprint(len(b), [b], bool(Box([])))"
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "2-mashqning yechimi (avval o'zingiz yozib ko'ring):",
+            "en": "Solution of exercise 2 (try writing it yourself first):"
+          }
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "code": "# Exercise 2: one possible solution\nclass BankAccount:\n    \"\"\"A simple bank account.\"\"\"\n    def __init__(self, owner, balance=0):\n        self.owner = owner\n        self.balance = balance\n    def deposit(self, amount):\n        self.balance += amount\n    def withdraw(self, amount):\n        if amount > self.balance:\n            raise ValueError(\"insufficient funds\")\n        self.balance -= amount\n    def __str__(self):\n        return f\"{self.owner}: {self.balance:.2f} EUR\"\n\nacc = BankAccount(\"Ann\")\nacc.deposit(100); acc.withdraw(30)\nprint(acc)\ntry:\n    acc.withdraw(500)\nexcept ValueError as e:\n    print(\"error:\", e)"
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "Ann: 70.00 EUR\nerror: insufficient funds"
+        },
+        {
+          "type": "h3",
+          "text": {
+            "uz": "Keng tarqalgan xatolar",
+            "en": "Common mistakes"
+          }
+        },
+        {
+          "type": "ul",
+          "items": [
+            {
+              "uz": "Metod ta'rifida `self`ni unutish (`TypeError: ... takes 0 positional arguments but 1 was given`) yoki `self.name` o'rniga `name` yozish.",
+              "en": "Forgetting `self` in the method definition (`TypeError: ... takes 0 positional arguments but 1 was given`) or writing `name` instead of `self.name`."
+            },
+            {
+              "uz": "Har bir nusxaga o'z ro'yxati kerak bo'lganda o'zgaruvchan klass atributidan (`items = []`) foydalanish.",
+              "en": "Using a mutable class attribute (`items = []`) when each instance needs its own list."
+            },
+            {
+              "uz": "`__str__` satrni **qaytarishi** (return) kerak, chop etmasligi kerak.",
+              "en": "`__str__` must **return** a string, not print it."
+            },
+            {
+              "uz": "`del x` har doim `__del__`ni chaqiradi deb o'ylash: faqat oxirgi havola yo'qolganda chaqiriladi.",
+              "en": "Thinking `del x` always calls `__del__`: only when the last reference disappears."
+            },
+            {
+              "uz": "`__eq__` aniqlamasdan `==` atributlarni solishtiradi deb kutish.",
+              "en": "Expecting `==` to compare attributes without defining `__eq__`."
+            }
+          ]
+        },
+        {
+          "type": "callout",
+          "variant": "tip",
+          "title": {
+            "uz": "Esda tuting",
+            "en": "Remember"
+          },
+          "text": {
+            "uz": "`obj.method(x)` = `Class.method(obj, x)`. Qidiruv: avval nusxa, keyin klass; `self` orqali qiymat berish nusxa atributini yaratadi. `print` → `__str__` (bo'lmasa `__repr__`); ro'yxatlar `__repr__`ni ko'rsatadi; `len` → `__len__`; `__bool__` bo'lmasa `bool(obj)` `__len__`dan foydalanadi. `__del__` havolalar soni nolga yetganda ishlaydi.",
+            "en": "`obj.method(x)` = `Class.method(obj, x)`. Lookup: instance first, then class; assignment through `self` creates an instance attribute. `print` → `__str__` (fallback `__repr__`); lists show `__repr__`; `len` → `__len__`; without `__bool__`, `bool(obj)` uses `__len__`. `__del__` runs when the reference count reaches zero."
+          }
+        }
+      ],
+      "keyTerms": [
+        {
+          "term": {
+            "uz": "Klass (class)",
+            "en": "Class"
+          },
+          "definition": {
+            "uz": "Yangi turni belgilovchi andoza: uning atributlari va metodlari. Nusxalar klassni chaqirib yaratiladi: `Dog(\"Rex\")`.",
+            "en": "A blueprint that defines a new type: its attributes and methods. Instances are created by calling it: `Dog(\"Rex\")`."
+          }
+        },
+        {
+          "term": {
+            "uz": "Nusxa (instance)",
+            "en": "Instance"
+          },
+          "definition": {
+            "uz": "Klassdan yaratilgan aniq obyekt (object deb ham ataladi).",
+            "en": "A concrete object created from a class (also called object)."
+          }
+        },
+        {
+          "term": {
+            "uz": "Klass atributi (class attribute)",
+            "en": "Class attribute"
+          },
+          "definition": {
+            "uz": "Klass tanasida aniqlangan, barcha nusxalarga umumiy o'zgaruvchi. Nusxa orqali qiymat berish uni yashiradigan alohida nusxa atributini yaratadi.",
+            "en": "A variable defined in the class body, shared by all instances. Assigning through an instance creates a separate instance attribute that shadows it."
+          }
+        },
+        {
+          "term": {
+            "uz": "Nusxa atributi (instance attribute)",
+            "en": "Instance attribute"
+          },
+          "definition": {
+            "uz": "Bitta obyektda saqlanadigan o'zgaruvchi, odatda `__init__`da `self.x = ...` ko'rinishida beriladi.",
+            "en": "A variable stored on one object, usually set in `__init__` as `self.x = ...`."
+          }
+        },
+        {
+          "term": {
+            "uz": "Metod (method)",
+            "en": "Method"
+          },
+          "definition": {
+            "uz": "Klassda aniqlangan funksiya; birinchi parametri (`self`) nusxani qabul qiladi.",
+            "en": "A function defined in a class; its first parameter (`self`) receives the instance."
+          }
+        },
+        {
+          "term": {
+            "uz": "Sehrli (dunder) metod (magic method)",
+            "en": "Magic (dunder) method"
+          },
+          "definition": {
+            "uz": "Python o'zi chaqiradigan ikki pastki chiziqli metod: `__init__`, `__str__`, `__repr__`, `__len__`, `__eq__`, `__del__`...",
+            "en": "A method with double underscores that Python calls implicitly: `__init__`, `__str__`, `__repr__`, `__len__`, `__eq__`, `__del__`..."
+          }
+        },
+        {
+          "term": {
+            "uz": "__str__ / __repr__",
+            "en": "__str__ / __repr__"
+          },
+          "definition": {
+            "uz": "`__str__`: `print` ishlatadigan o'qiladigan matn. `__repr__`: dasturchi uchun ko'rinish, konteynerlar ichida va zaxira (fallback) sifatida ishlatiladi.",
+            "en": "`__str__`: readable text used by `print`. `__repr__`: developer representation, used inside containers and as fallback."
+          }
+        },
+        {
+          "term": {
+            "uz": "__del__",
+            "en": "__del__"
+          },
+          "definition": {
+            "uz": "Obyekt yo'q qilinish arafasida, ya'ni oxirgi havolasi yo'qolganda chaqiriladi (`del x` paytida bo'lishi shart emas).",
+            "en": "Called when an object is about to be destroyed, i.e. when its last reference disappears (not necessarily at `del x`)."
+          }
+        }
+      ],
+      "exercises": [
+        {
+          "prompt": {
+            "uz": "(oson) Klass va nusxa o'rtasidagi farq nima? Nusxa atributi bilan klass atributi orasidagi farq-chi?",
+            "en": "(easy) What is the difference between a class and an instance? Between an instance attribute and a class attribute?"
+          },
+          "solution": {
+            "uz": "Klass — andoza/tur; nusxa — undan qurilgan bitta obyekt. Nusxa atributlari (`self.x = ...`, odatda `__init__`da) bitta obyektga tegishli; klass atributlari (klass tanasida beriladi) barcha nusxalarga umumiy va `ClassName.attr` orqali yoki, yashirilmagan bo'lsa, nusxa orqali o'qiladi.",
+            "en": "A class is the template/type; an instance is one object built from it. Instance attributes (`self.x = ...`, usually in `__init__`) belong to one object; class attributes (assigned in the class body) are shared by all instances and accessed as `ClassName.attr` or through an instance if not shadowed."
+          }
+        },
+        {
+          "prompt": {
+            "uz": "(o'rta) `BankAccount` klassini yozing: `owner`, `balance` (standart qiymati 0), `deposit(amount)` va `withdraw(amount)` metodlari (balans yetmasa `ValueError` ko'tarsin) hamda `__str__`.",
+            "en": "(medium) Write a class `BankAccount` with `owner`, `balance` (default 0), methods `deposit(amount)` and `withdraw(amount)` (raise `ValueError` if the balance is insufficient), and a `__str__`."
+          },
+          "hint": {
+            "uz": "`__str__` chop etmasin, satr qaytarsin.",
+            "en": "`__str__` must return a string, not print it."
+          },
+          "solution": {
+            "uz": "To'liq kod yuqorida «Exercise 2» blokida. Asosiysi: `__init__(self, owner, balance=0)`; `withdraw` ichida `if amount > self.balance: raise ValueError(\"insufficient funds\")`, aks holda `self.balance -= amount`; `__str__` `return f\"{self.owner}: {self.balance:.2f} EUR\"`. 100 qo'yib 30 yechilsa `Ann: 70.00 EUR` chiqadi, 500 yechishga urinish `error: insufficient funds` beradi.",
+            "en": "Full code in the \"Exercise 2\" block above. The core: `__init__(self, owner, balance=0)`; in `withdraw`, `if amount > self.balance: raise ValueError(\"insufficient funds\")`, otherwise `self.balance -= amount`; `__str__` does `return f\"{self.owner}: {self.balance:.2f} EUR\"`. Depositing 100 and withdrawing 30 prints `Ann: 70.00 EUR`; trying to withdraw 500 prints `error: insufficient funds`."
+          }
+        },
+        {
+          "prompt": {
+            "uz": "(o'rta) Yuqoridagi «Exercise 3» kodining natijasini bashorat qiling.",
+            "en": "(medium) Predict the output of the \"Exercise 3\" code above."
+          },
+          "solution": {
+            "uz": "Natija: `[1, 2] 0 1 1`. `self.items.append` umumiy klass ro'yxatini o'zgartiradi. `self.n += 1` — bu `self.n = self.n + 1`: u klassdagi 0 qiymatni o'qiydi va 1 qiymatli nusxa atributini yaratadi, `A.n` esa 0 bo'lib qoladi.",
+            "en": "Output: `[1, 2] 0 1 1`. `self.items.append` mutates the shared class list. `self.n += 1` means `self.n = self.n + 1`: it reads the class value 0 and creates an instance attribute 1, leaving `A.n` at 0."
+          }
+        },
+        {
+          "prompt": {
+            "uz": "(imtihon) Yuqoridagi «Exercise 4» kodining natijasini bashorat qiling.",
+            "en": "(exam) Predict the output of the \"Exercise 4\" code above."
+          },
+          "solution": {
+            "uz": "Natija: `3 [Box[1, 2, 3]] False`. `b` va `c` bitta ro'yxatni bo'lishadi (aliasing). Ro'yxat ichida `__repr__` ishlatiladi. `__bool__` bo'lmasa `bool(obj)` `__len__`dan foydalanadi: uzunlik 0 → `False`.",
+            "en": "Output: `3 [Box[1, 2, 3]] False`. `b` and `c` share the same list (aliasing). Inside a list `__repr__` is used. `bool(obj)` uses `__len__` when there is no `__bool__`: length 0 → `False`."
+          }
+        }
+      ],
+      "quiz": [
+        {
+          "q": {
+            "uz": "`class C:` `n = 0`; `def __init__(self): C.n += 1; self.id = C.n` — so'ng `a, b = C(), C()`; `a.n = 10`; `print(C.n, a.n, b.n, b.id)`. Nima chiqadi?",
+            "en": "`class C:` `n = 0`; `def __init__(self): C.n += 1; self.id = C.n` — then `a, b = C(), C()`; `a.n = 10`; `print(C.n, a.n, b.n, b.id)`. What is printed?"
+          },
+          "options": [
+            {
+              "uz": "`2 10 10 2`",
+              "en": "`2 10 10 2`"
+            },
+            {
+              "uz": "`10 10 10 2`",
+              "en": "`10 10 10 2`"
+            },
+            {
+              "uz": "`2 10 2 2`",
+              "en": "`2 10 2 2`"
+            },
+            {
+              "uz": "`2 10 2 1`",
+              "en": "`2 10 2 1`"
+            }
+          ],
+          "correct": 2,
+          "explanation": {
+            "uz": "`a.n = 10` faqat `a`da nusxa atributini yaratadi. `b.n` hali ham klass atributi 2 ni o'qiydi; `b` ikkinchi yaratilgan, shuning uchun `b.id` = 2.",
+            "en": "`a.n = 10` creates an instance attribute on `a` only. `b.n` still reads the class attribute 2; `b` was created second, so `b.id` is 2."
+          }
+        },
+        {
+          "q": {
+            "uz": "Klass `P`da `__repr__` `\"R\"`, `__str__` esa `\"S\"` qaytaradi. `p = P()`; `print(p, [p], str([p]))` nima chiqaradi?",
+            "en": "Class `P` has `__repr__` returning `\"R\"` and `__str__` returning `\"S\"`. `p = P()`; what does `print(p, [p], str([p]))` print?"
+          },
+          "options": [
+            {
+              "uz": "`S [S] [S]`",
+              "en": "`S [S] [S]`"
+            },
+            {
+              "uz": "`S [R] [R]`",
+              "en": "`S [R] [R]`"
+            },
+            {
+              "uz": "`R [R] [R]`",
+              "en": "`R [R] [R]`"
+            },
+            {
+              "uz": "`S [R] S`",
+              "en": "`S [R] S`"
+            }
+          ],
+          "correct": 1,
+          "explanation": {
+            "uz": "`print(obj)` `__str__`ni ishlatadi; konteynerlar esa elementlarini `__repr__` bilan ko'rsatadi, hatto `str(list)` ichida ham.",
+            "en": "`print(obj)` uses `__str__`; containers show their elements with `__repr__`, even inside `str(list)`."
+          }
+        },
+        {
+          "q": {
+            "uz": "Klass `Bag`da `__init__(self, items)` va `__len__` (`len(self.items)`) bor, `__bool__` yo'q. `b = Bag([])`; `print(len(Bag([1, 2])), bool(b), \"empty\" if not b else \"full\")` nima chiqaradi?",
+            "en": "Class `Bag` has `__init__(self, items)` and `__len__` (`len(self.items)`), no `__bool__`. `b = Bag([])`; what does `print(len(Bag([1, 2])), bool(b), \"empty\" if not b else \"full\")` print?"
+          },
+          "options": [
+            {
+              "uz": "`2 True full`",
+              "en": "`2 True full`"
+            },
+            {
+              "uz": "`2 False empty`",
+              "en": "`2 False empty`"
+            },
+            {
+              "uz": "`TypeError`",
+              "en": "`TypeError`"
+            },
+            {
+              "uz": "`2 False full`",
+              "en": "`2 False full`"
+            }
+          ],
+          "correct": 1,
+          "explanation": {
+            "uz": "`__bool__` bo'lmasa, rostlik (truthiness) `__len__` orqali aniqlanadi: uzunlik 0 — yolg'on (falsy).",
+            "en": "Without `__bool__`, truthiness uses `__len__`: length 0 is falsy."
+          }
+        },
+        {
+          "q": {
+            "uz": "Klass `T`da `__del__` `\"bye\"` chop etadi. `a = T()`; `b = a`; `del a`; `print(\"x\")`; `del b`; `print(\"y\")`. Qatorlar qanday tartibda chiqadi?",
+            "en": "Class `T` has `__del__` printing `\"bye\"`. `a = T()`; `b = a`; `del a`; `print(\"x\")`; `del b`; `print(\"y\")`. In which order are the lines printed?"
+          },
+          "options": [
+            {
+              "uz": "`bye`, `x`, `y`",
+              "en": "`bye`, `x`, `y`"
+            },
+            {
+              "uz": "`x`, `y`, `bye`",
+              "en": "`x`, `y`, `bye`"
+            },
+            {
+              "uz": "`x`, `bye`, `y`",
+              "en": "`x`, `bye`, `y`"
+            },
+            {
+              "uz": "`x`, `y` (`bye` hech qachon chiqmaydi)",
+              "en": "`x`, `y` (`bye` is never printed)"
+            }
+          ],
+          "correct": 2,
+          "explanation": {
+            "uz": "`del a` faqat bitta nomni o'chiradi; obyektga hali `b` ishora qiladi. `__del__` oxirgi havola yo'qolganda (`del b` da) ishlaydi. Har bir so'z alohida qatorda.",
+            "en": "`del a` removes one name; the object is still referenced by `b`. `__del__` runs when the last reference disappears (at `del b`). Each word is on its own line."
+          }
+        },
+        {
+          "q": {
+            "uz": "`class S:` `tags = []`; `def add(self, t): self.tags.append(t)` — so'ng `s1, s2 = S(), S()`; `s1.add(\"a\")`; `print(s2.tags, S.tags is s1.tags)`. Nima chiqadi?",
+            "en": "`class S:` `tags = []`; `def add(self, t): self.tags.append(t)` — then `s1, s2 = S(), S()`; `s1.add(\"a\")`; `print(s2.tags, S.tags is s1.tags)`. What is printed?"
+          },
+          "options": [
+            {
+              "uz": "`[] False`",
+              "en": "`[] False`"
+            },
+            {
+              "uz": "`['a'] True`",
+              "en": "`['a'] True`"
+            },
+            {
+              "uz": "`[] True`",
+              "en": "`[] True`"
+            },
+            {
+              "uz": "`['a'] False`",
+              "en": "`['a'] False`"
+            }
+          ],
+          "correct": 1,
+          "explanation": {
+            "uz": "`self.tags.append` klassda saqlangan yagona ro'yxatni o'zgartiradi — u barcha nusxalarga umumiy. Buning o'rniga `__init__`da `self.tags = []` yozing.",
+            "en": "`self.tags.append` mutates the single list stored on the class, shared by all instances. Define `self.tags = []` in `__init__` instead."
+          }
+        },
+        {
+          "q": {
+            "uz": "`@dataclass` bilan yozilgan `class M: x: int` uchun `print(M(1) == M(1), M(1) is M(1))` nima chiqaradi?",
+            "en": "For `@dataclass class M: x: int`, what does `print(M(1) == M(1), M(1) is M(1))` print?"
+          },
+          "options": [
+            {
+              "uz": "`False False`",
+              "en": "`False False`"
+            },
+            {
+              "uz": "`True True`",
+              "en": "`True True`"
+            },
+            {
+              "uz": "`True False`",
+              "en": "`True False`"
+            },
+            {
+              "uz": "`TypeError`",
+              "en": "`TypeError`"
+            }
+          ],
+          "correct": 2,
+          "explanation": {
+            "uz": "`@dataclass` maydonlarni solishtiradigan `__eq__` yaratadi, shuning uchun `==` `True`. Lekin bu ikki alohida obyekt, shuning uchun `is` `False`.",
+            "en": "`@dataclass` generates an `__eq__` that compares the fields, so `==` is `True`. But they are two separate objects, so `is` is `False`."
+          }
+        }
+      ]
+    },
+    {
+      "id": "ds-py-inheritance",
+      "title": {
+        "uz": "Meros, super(), qayta aniqlash va MRO",
+        "en": "Inheritance, super(), overriding and MRO"
+      },
+      "summary": {
+        "uz": "Bola klass ota klassdan meros oladi, metodlarni qayta aniqlaydi va super() bilan kengaytiradi; super().__init__ ni unutish, polimorfizm, ko'p meros va MRO, abstrakt klasslar.",
+        "en": "A child class inherits from a parent, overrides methods and extends them with super(); forgetting super().__init__, polymorphism, multiple inheritance and the MRO, abstract classes."
+      },
+      "blocks": [
+        {
+          "type": "callout",
+          "variant": "note",
+          "title": {
+            "uz": "Bu dars nima uchun kerak",
+            "en": "Why this lesson matters"
+          },
+          "text": {
+            "uz": "**Nima uchun muhim.** Meros (inheritance) 26-oktabrdagi OOP ma'ruzasini yakunlagan. Test parchalari metodning qaysi versiyasi ishlashini va bola klass (child) ota klassning (parent) `__init__`ini chaqirishni unutsa nima bo'lishini so'rashni yaxshi ko'radi. **Qanday tekshiriladi.** Qayta aniqlangan (overridden) metodlar, `super()` chaqiruvlari, bola klassda qayta berilgan klass atributlari, `isinstance` va ko'p merosli (multiple inheritance) tartib bilan natijani bashorat qilish.",
+            "en": "**Why it matters.** Inheritance closed the Oct 26 OOP lecture. Quiz fragments love to ask which version of a method runs, and what happens when a child forgets to call the parent's `__init__`. **How it is examined.** Predict-the-output with overridden methods, `super()` calls, class attributes redefined in subclasses, `isinstance`, multiple inheritance order."
+          }
+        },
+        {
+          "type": "h3",
+          "text": {
+            "uz": "Tushuntirish",
+            "en": "Explanation"
+          }
+        },
+        {
+          "type": "callout",
+          "variant": "note",
+          "title": {
+            "uz": "Ta'rif: meros (inheritance)",
+            "en": "Definition: Inheritance"
+          },
+          "text": {
+            "uz": "`class Child(Parent):` `Parent`ning barcha atributlari va metodlarini **meros qilib oladigan** (inherits) quyi klass (subclass) yaratadi. Bola klass yangi metodlar **qo'shishi** va mavjudlarini **qayta aniqlashi** (override) mumkin. `super().method(...)` ota klassdagi versiyani chaqiradi. Har bir klass oxir-oqibat `object`dan meros oladi.",
+            "en": "`class Child(Parent):` creates a subclass that **inherits** all attributes and methods of `Parent`. The child can **add** new methods and **override** (redefine) existing ones. `super().method(...)` calls the parent's version. Every class ultimately inherits from `object`."
+          }
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "Metod qidirish dinamik: ota klass metodi ichidagi `self.speak()`, agar obyekt bola klassdan bo'lsa, *bolaning* `speak`ini chaqiradi (**polimorfizm**, polymorphism — JS klasslaridagi kabi).",
+            "en": "Method lookup is dynamic: `self.speak()` inside a parent method calls the *child's* `speak` if the object is a child (**polymorphism**, same as JS classes)."
+          }
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "code": "class Animal:\n    sound = \"...\"\n    def __init__(self, name):\n        self.name = name\n    def speak(self):\n        return f\"{self.name} says {self.sound}\"\n    def describe(self):\n        return \"I am an animal. \" + self.speak()\n\nclass Cat(Animal):\n    sound = \"meow\"                         # overrides the class attribute\n\nclass Dog(Animal):\n    def __init__(self, name, breed):\n        super().__init__(name)             # run the parent initialiser\n        self.breed = breed\n    def speak(self):                       # override\n        return super().speak().upper() + \"!\"\n\nfor a in [Animal(\"x\"), Cat(\"Tom\"), Dog(\"Rex\", \"lab\")]:\n    print(a.describe())\nprint(isinstance(Dog(\"a\", \"b\"), Animal), issubclass(Cat, Dog), type(Cat(\"t\")).__name__)"
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "I am an animal. x says ...\nI am an animal. Tom says meow\nI am an animal. REX SAYS ...!\nTrue False Cat"
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "`Cat` faqat `sound`ni qayta beradi: meros qilingan `speak` ichidagi `self.sound` avval nusxadan, keyin `Cat`dan, so'ng `Animal`dan qidiriladi. `Dog` `sound`ni o'zgartirmagan, shuning uchun u `...` ni katta harfga o'tkazadi.",
+            "en": "`Cat` only redefines `sound`: `self.sound` inside the inherited `speak` is searched in the instance, then `Cat`, then `Animal`. `Dog` did not change `sound`, so it upper-cases `...`."
+          }
+        },
+        {
+          "type": "h4",
+          "text": {
+            "uz": "super().__init__ ni unutish",
+            "en": "Forgetting super().__init__"
+          }
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "Agar bola klass o'z `__init__`ini aniqlasa, ota klassning `__init__`i avtomatik **chaqirilmaydi** (JS'dan farqli: u yerda hosila konstruktorda `this`dan oldin `super()` majburiy). Natijada ota klass beradigan atributlar yo'q bo'ladi:",
+            "en": "If a child defines `__init__`, the parent's `__init__` is **not** called automatically (unlike JS, where `super()` is mandatory in a derived constructor before using `this`). Attributes set by the parent are then missing:"
+          }
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "code": "class Base:\n    def __init__(self):\n        self.ready = True\nclass Child(Base):\n    def __init__(self):\n        self.extra = 1          # no super().__init__()\nc = Child()\nprint(c.extra)\nprint(c.ready)"
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "1\nTraceback (most recent call last):\n  ...\nAttributeError: 'Child' object has no attribute 'ready'"
+        },
+        {
+          "type": "h4",
+          "text": {
+            "uz": "Ko'p merosli klasslar va MRO",
+            "en": "Multiple inheritance and the MRO"
+          }
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "Klassning bir nechta ota klassi bo'lishi mumkin: `class C(A, B)`. Python metodlarni **metodlarni aniqlash tartibi** (Method Resolution Order, MRO) bo'yicha qidiradi; u C3 algoritmi bilan hisoblanadi: avval klassning o'zi, keyin ota klasslar chapdan o'ngga, har bir klass o'z ota klasslaridan oldin keladi. Uni `C.__mro__` yoki `C.mro()` bilan ko'rish mumkin. `super()` \"MRO'dagi keyingi klass\" degani, oddiygina \"mening otam\" emas.",
+            "en": "A class can have several parents: `class C(A, B)`. Python searches methods in the **Method Resolution Order** (MRO), computed with the C3 algorithm: the class itself, then parents left to right, with each class appearing before its own parents. See it with `C.__mro__` or `C.mro()`. `super()` means \"next class in the MRO\", not simply \"my parent\"."
+          }
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "code": "class A:\n    def who(self): return \"A\"\nclass B(A):\n    def who(self): return \"B\" + super().who()\nclass C(A):\n    def who(self): return \"C\" + super().who()\nclass D(B, C):\n    def who(self): return \"D\" + super().who()\n\nprint(D().who())\nprint([k.__name__ for k in D.__mro__])"
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "DBCA\n['D', 'B', 'C', 'A', 'object']"
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "`B.who` ichida `super()` `A`ga emas, `C`ga (D'ning MRO'sidagi keyingi klassga) o'tadi. Shuning uchun natija `DBCA`.",
+            "en": "In `B.who`, `super()` goes to `C` (the next in D's MRO), not to `A`. That is why the result is `DBCA`."
+          }
+        },
+        {
+          "type": "diagram",
+          "caption": {
+            "uz": "Olmos (diamond) shaklidagi meros: `D(B, C)`, `B(A)`, `C(A)`. MRO chapdan o'ngga yuradi va `A`ni ikkala bolasidan keyin qo'yadi, shuning uchun `B` ichidagi `super()` `C`ga olib boradi.",
+            "en": "Diamond inheritance: `D(B, C)`, `B(A)`, `C(A)`. The MRO goes left to right and puts `A` after both of its children, so `super()` inside `B` leads to `C`."
+          },
+          "svg": {
+            "uz": "<svg viewBox=\"0 0 600 270\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"class D(B, C) uchun meros daraxti va MRO\">\n<defs><marker id=\"ds-py-inheritance-arr\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\"><path d=\"M0 0L10 5L0 10z\" style=\"fill:var(--text-dim)\"/></marker></defs>\n<text x=\"160\" y=\"22\" text-anchor=\"middle\" font-size=\"12\" style=\"fill:var(--text-dim)\">meros daraxti (strelka: ota-klassga)</text>\n<rect x=\"115\" y=\"40\" width=\"90\" height=\"36\" rx=\"8\" style=\"fill:var(--bg-elevated);stroke:var(--border)\"/><text x=\"160\" y=\"63\" text-anchor=\"middle\" font-size=\"14\" style=\"fill:var(--text);font-family:monospace\">object</text>\n<rect x=\"115\" y=\"100\" width=\"90\" height=\"36\" rx=\"8\" style=\"fill:var(--accent-soft);stroke:var(--accent)\"/><text x=\"160\" y=\"123\" text-anchor=\"middle\" font-size=\"14\" style=\"fill:var(--text);font-family:monospace\">A</text>\n<rect x=\"40\" y=\"160\" width=\"90\" height=\"36\" rx=\"8\" style=\"fill:var(--accent-soft);stroke:var(--accent)\"/><text x=\"85\" y=\"183\" text-anchor=\"middle\" font-size=\"14\" style=\"fill:var(--text);font-family:monospace\">B</text>\n<rect x=\"190\" y=\"160\" width=\"90\" height=\"36\" rx=\"8\" style=\"fill:var(--accent-soft);stroke:var(--accent)\"/><text x=\"235\" y=\"183\" text-anchor=\"middle\" font-size=\"14\" style=\"fill:var(--text);font-family:monospace\">C</text>\n<rect x=\"115\" y=\"220\" width=\"90\" height=\"36\" rx=\"8\" style=\"fill:var(--accent-soft);stroke:var(--accent)\"/><text x=\"160\" y=\"243\" text-anchor=\"middle\" font-size=\"14\" style=\"fill:var(--text);font-family:monospace\">D</text>\n<path d=\"M150 220 L95 198\" style=\"stroke:var(--text-dim);fill:none\" marker-end=\"url(#ds-py-inheritance-arr)\"/>\n<path d=\"M170 220 L225 198\" style=\"stroke:var(--text-dim);fill:none\" marker-end=\"url(#ds-py-inheritance-arr)\"/>\n<path d=\"M85 160 L150 138\" style=\"stroke:var(--text-dim);fill:none\" marker-end=\"url(#ds-py-inheritance-arr)\"/>\n<path d=\"M235 160 L180 138\" style=\"stroke:var(--text-dim);fill:none\" marker-end=\"url(#ds-py-inheritance-arr)\"/>\n<path d=\"M160 100 L160 78\" style=\"stroke:var(--text-dim);fill:none\" marker-end=\"url(#ds-py-inheritance-arr)\"/>\n<text x=\"300\" y=\"22\" font-size=\"12\" style=\"fill:var(--text-dim)\">D.__mro__ (qidiruv tartibi)</text>\n<circle cx=\"320\" cy=\"55\" r=\"10\" style=\"fill:var(--success-soft);stroke:var(--success)\"/><text x=\"320\" y=\"59\" text-anchor=\"middle\" font-size=\"12\" style=\"fill:var(--text)\">1</text><text x=\"340\" y=\"60\" font-size=\"13\" style=\"fill:var(--text);font-family:monospace\">D</text>\n<circle cx=\"320\" cy=\"95\" r=\"10\" style=\"fill:var(--success-soft);stroke:var(--success)\"/><text x=\"320\" y=\"99\" text-anchor=\"middle\" font-size=\"12\" style=\"fill:var(--text)\">2</text><text x=\"340\" y=\"100\" font-size=\"13\" style=\"fill:var(--text);font-family:monospace\">B</text>\n<circle cx=\"320\" cy=\"135\" r=\"10\" style=\"fill:var(--success-soft);stroke:var(--success)\"/><text x=\"320\" y=\"139\" text-anchor=\"middle\" font-size=\"12\" style=\"fill:var(--text)\">3</text><text x=\"340\" y=\"140\" font-size=\"13\" style=\"fill:var(--text);font-family:monospace\">C</text>\n<circle cx=\"320\" cy=\"175\" r=\"10\" style=\"fill:var(--success-soft);stroke:var(--success)\"/><text x=\"320\" y=\"179\" text-anchor=\"middle\" font-size=\"12\" style=\"fill:var(--text)\">4</text><text x=\"340\" y=\"180\" font-size=\"13\" style=\"fill:var(--text);font-family:monospace\">A</text>\n<circle cx=\"320\" cy=\"215\" r=\"10\" style=\"fill:var(--success-soft);stroke:var(--success)\"/><text x=\"320\" y=\"219\" text-anchor=\"middle\" font-size=\"12\" style=\"fill:var(--text)\">5</text><text x=\"340\" y=\"220\" font-size=\"13\" style=\"fill:var(--text);font-family:monospace\">object</text>\n<text x=\"400\" y=\"100\" font-size=\"12\" style=\"fill:var(--text-dim)\">B ichida super() →</text>\n<text x=\"400\" y=\"116\" font-size=\"12\" style=\"fill:var(--text-dim)\">C ga o'tadi, A ga emas</text>\n<text x=\"400\" y=\"180\" font-size=\"12\" style=\"fill:var(--text-dim)\">A faqat B va C dan</text>\n<text x=\"400\" y=\"196\" font-size=\"12\" style=\"fill:var(--text-dim)\">keyin keladi</text>\n<text x=\"300\" y=\"258\" font-size=\"13\" style=\"fill:var(--text);font-family:monospace\">D().who() == \"DBCA\"</text>\n</svg>",
+            "en": "<svg viewBox=\"0 0 600 270\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Inheritance tree and MRO for class D(B, C)\">\n<defs><marker id=\"ds-py-inheritance-arr\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\"><path d=\"M0 0L10 5L0 10z\" style=\"fill:var(--text-dim)\"/></marker></defs>\n<text x=\"160\" y=\"22\" text-anchor=\"middle\" font-size=\"12\" style=\"fill:var(--text-dim)\">inheritance tree (arrow: to the parent)</text>\n<rect x=\"115\" y=\"40\" width=\"90\" height=\"36\" rx=\"8\" style=\"fill:var(--bg-elevated);stroke:var(--border)\"/><text x=\"160\" y=\"63\" text-anchor=\"middle\" font-size=\"14\" style=\"fill:var(--text);font-family:monospace\">object</text>\n<rect x=\"115\" y=\"100\" width=\"90\" height=\"36\" rx=\"8\" style=\"fill:var(--accent-soft);stroke:var(--accent)\"/><text x=\"160\" y=\"123\" text-anchor=\"middle\" font-size=\"14\" style=\"fill:var(--text);font-family:monospace\">A</text>\n<rect x=\"40\" y=\"160\" width=\"90\" height=\"36\" rx=\"8\" style=\"fill:var(--accent-soft);stroke:var(--accent)\"/><text x=\"85\" y=\"183\" text-anchor=\"middle\" font-size=\"14\" style=\"fill:var(--text);font-family:monospace\">B</text>\n<rect x=\"190\" y=\"160\" width=\"90\" height=\"36\" rx=\"8\" style=\"fill:var(--accent-soft);stroke:var(--accent)\"/><text x=\"235\" y=\"183\" text-anchor=\"middle\" font-size=\"14\" style=\"fill:var(--text);font-family:monospace\">C</text>\n<rect x=\"115\" y=\"220\" width=\"90\" height=\"36\" rx=\"8\" style=\"fill:var(--accent-soft);stroke:var(--accent)\"/><text x=\"160\" y=\"243\" text-anchor=\"middle\" font-size=\"14\" style=\"fill:var(--text);font-family:monospace\">D</text>\n<path d=\"M150 220 L95 198\" style=\"stroke:var(--text-dim);fill:none\" marker-end=\"url(#ds-py-inheritance-arr)\"/>\n<path d=\"M170 220 L225 198\" style=\"stroke:var(--text-dim);fill:none\" marker-end=\"url(#ds-py-inheritance-arr)\"/>\n<path d=\"M85 160 L150 138\" style=\"stroke:var(--text-dim);fill:none\" marker-end=\"url(#ds-py-inheritance-arr)\"/>\n<path d=\"M235 160 L180 138\" style=\"stroke:var(--text-dim);fill:none\" marker-end=\"url(#ds-py-inheritance-arr)\"/>\n<path d=\"M160 100 L160 78\" style=\"stroke:var(--text-dim);fill:none\" marker-end=\"url(#ds-py-inheritance-arr)\"/>\n<text x=\"300\" y=\"22\" font-size=\"12\" style=\"fill:var(--text-dim)\">D.__mro__ (lookup order)</text>\n<circle cx=\"320\" cy=\"55\" r=\"10\" style=\"fill:var(--success-soft);stroke:var(--success)\"/><text x=\"320\" y=\"59\" text-anchor=\"middle\" font-size=\"12\" style=\"fill:var(--text)\">1</text><text x=\"340\" y=\"60\" font-size=\"13\" style=\"fill:var(--text);font-family:monospace\">D</text>\n<circle cx=\"320\" cy=\"95\" r=\"10\" style=\"fill:var(--success-soft);stroke:var(--success)\"/><text x=\"320\" y=\"99\" text-anchor=\"middle\" font-size=\"12\" style=\"fill:var(--text)\">2</text><text x=\"340\" y=\"100\" font-size=\"13\" style=\"fill:var(--text);font-family:monospace\">B</text>\n<circle cx=\"320\" cy=\"135\" r=\"10\" style=\"fill:var(--success-soft);stroke:var(--success)\"/><text x=\"320\" y=\"139\" text-anchor=\"middle\" font-size=\"12\" style=\"fill:var(--text)\">3</text><text x=\"340\" y=\"140\" font-size=\"13\" style=\"fill:var(--text);font-family:monospace\">C</text>\n<circle cx=\"320\" cy=\"175\" r=\"10\" style=\"fill:var(--success-soft);stroke:var(--success)\"/><text x=\"320\" y=\"179\" text-anchor=\"middle\" font-size=\"12\" style=\"fill:var(--text)\">4</text><text x=\"340\" y=\"180\" font-size=\"13\" style=\"fill:var(--text);font-family:monospace\">A</text>\n<circle cx=\"320\" cy=\"215\" r=\"10\" style=\"fill:var(--success-soft);stroke:var(--success)\"/><text x=\"320\" y=\"219\" text-anchor=\"middle\" font-size=\"12\" style=\"fill:var(--text)\">5</text><text x=\"340\" y=\"220\" font-size=\"13\" style=\"fill:var(--text);font-family:monospace\">object</text>\n<text x=\"400\" y=\"100\" font-size=\"12\" style=\"fill:var(--text-dim)\">super() inside B →</text>\n<text x=\"400\" y=\"116\" font-size=\"12\" style=\"fill:var(--text-dim)\">goes to C, not to A</text>\n<text x=\"400\" y=\"180\" font-size=\"12\" style=\"fill:var(--text-dim)\">A comes only after</text>\n<text x=\"400\" y=\"196\" font-size=\"12\" style=\"fill:var(--text-dim)\">both B and C</text>\n<text x=\"300\" y=\"258\" font-size=\"13\" style=\"fill:var(--text);font-family:monospace\">D().who() == \"DBCA\"</text>\n</svg>"
+          }
+        },
+        {
+          "type": "h3",
+          "text": {
+            "uz": "Ishlangan misollar",
+            "en": "Worked examples"
+          }
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "code": "class Shape:\n    def area(self):\n        raise NotImplementedError(\"subclasses must implement area\")\n    def __str__(self):\n        return f\"{type(self).__name__} with area {self.area():.2f}\"\n\nclass Rect(Shape):\n    def __init__(self, w, h):\n        self.w, self.h = w, h\n    def area(self):\n        return self.w * self.h\n\nclass Square(Rect):\n    def __init__(self, side):\n        super().__init__(side, side)\n\nclass Circle(Shape):\n    def __init__(self, r):\n        self.r = r\n    def area(self):\n        return 3.14159 * self.r ** 2\n\nshapes = [Rect(2, 3), Square(2), Circle(1)]\nfor s in shapes:\n    print(s)\nprint(sum(s.area() for s in shapes))\nprint(Shape().area())"
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "Rect with area 6.00\nSquare with area 4.00\nCircle with area 3.14\n13.14159\nTraceback (most recent call last):\n  ...\nNotImplementedError: subclasses must implement area"
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "`__str__` faqat `Shape`da yozilgan, lekin `type(self).__name__` va `self.area()` haqiqiy obyekt klassidan olinadi. `Square` o'z `area`siga ega emas: u `Rect`nikini meros qiladi va faqat `__init__`ni moslashtiradi.",
+            "en": "`__str__` is written only in `Shape`, but `type(self).__name__` and `self.area()` come from the real object's class. `Square` has no `area` of its own: it inherits `Rect`'s and only adapts `__init__`."
+          }
+        },
+        {
+          "type": "callout",
+          "variant": "tip",
+          "title": {
+            "uz": "Maslahat: abstrakt bazaviy klasslar (abstract base classes)",
+            "en": "Tip: abstract base classes"
+          },
+          "text": {
+            "uz": "Haqiqiy \"albatta amalga oshirilishi kerak\" shartnomasi uchun `from abc import ABC, abstractmethod` dan foydalaning: `@abstractmethod`li klassdan nusxa yaratib bo'lmaydi (`TypeError`). TypeScript'dagi abstrakt klassga o'xshaydi.",
+            "en": "For a real \"must implement\" contract use `from abc import ABC, abstractmethod`: a class with an `@abstractmethod` cannot be instantiated (`TypeError`). Similar to an abstract class in TypeScript."
+          }
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "code": "from abc import ABC, abstractmethod\n\nclass Shape(ABC):\n    @abstractmethod\n    def area(self): ...\n\nclass Sq(Shape):\n    def __init__(self, s):\n        self.s = s\n    def area(self):\n        return self.s ** 2\n\nprint(Sq(3).area())\nShape()"
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "9\nTraceback (most recent call last):\n  ...\nTypeError: Can't instantiate abstract class Shape without an implementation for abstract method 'area'"
+        },
+        {
+          "type": "h3",
+          "text": {
+            "uz": "Mashqlar uchun kod",
+            "en": "Code for the exercises"
+          }
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "Quyidagi parchalar pastdagi mashqlarga tegishli. Avval natijani o'zingiz bashorat qiling.",
+            "en": "The fragments below belong to the exercises at the end. Predict the output yourself first."
+          }
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "code": "# Exercise 3: predict the output\nclass P:\n    def __init__(self):\n        self.v = self.init_value()\n    def init_value(self):\n        return 1\nclass Q(P):\n    def init_value(self):\n        return 2\nprint(P().v, Q().v)"
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "code": "# Exercise 4: predict the output\nclass X:\n    tag = \"x\"\n    def show(self):\n        return self.tag\nclass Y(X):\n    tag = \"y\"\nclass Z(Y):\n    def show(self):\n        return \"z\" + super().show()\nz = Z()\nz.tag = \"i\"\nprint(X().show(), Y().show(), Z().show(), z.show())"
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "2-mashqning yechimi (avval o'zingiz yozib ko'ring):",
+            "en": "Solution of exercise 2 (try writing it yourself first):"
+          }
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "code": "# Exercise 2: one possible solution\nclass Employee:\n    def __init__(self, name, salary):\n        self.name, self.salary = name, salary\n    def annual(self):\n        return 12 * self.salary\n\nclass Manager(Employee):\n    def __init__(self, name, salary, bonus):\n        super().__init__(name, salary)\n        self.bonus = bonus\n    def annual(self):\n        return super().annual() + self.bonus\n\nprint(Employee(\"A\", 2000).annual(), Manager(\"B\", 3000, 5000).annual())"
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "24000 41000"
+        },
+        {
+          "type": "h3",
+          "text": {
+            "uz": "Keng tarqalgan xatolar",
+            "en": "Common mistakes"
+          }
+        },
+        {
+          "type": "ul",
+          "items": [
+            {
+              "uz": "`__init__`ni qayta aniqlab, `super().__init__(...)`ni unutish.",
+              "en": "Overriding `__init__` and forgetting `super().__init__(...)`."
+            },
+            {
+              "uz": "`super().__init__(self, ...)` deb yozish: `self` avtomatik uzatiladi.",
+              "en": "Calling `super().__init__(self, ...)`: `self` is passed automatically."
+            },
+            {
+              "uz": "Ota klass metodi har doim boshqa metodlarning ota versiyasini chaqiradi deb o'ylash (dinamik yuborish, dynamic dispatch, obyektning klassidan foydalanadi).",
+              "en": "Thinking a parent method always calls the parent's version of other methods (dynamic dispatch uses the object's class)."
+            },
+            {
+              "uz": "Ko'p merosda `super()` = bevosita ota klass deb hisoblash (u MRO'ga ergashadi).",
+              "en": "Assuming `super()` = direct parent in multiple inheritance (it follows the MRO)."
+            }
+          ]
+        },
+        {
+          "type": "callout",
+          "variant": "tip",
+          "title": {
+            "uz": "Esda tuting",
+            "en": "Remember"
+          },
+          "text": {
+            "uz": "`class Child(Parent)`; qayta aniqlab override qilinadi; `super().method()` bilan kengaytiriladi. Bola klassning `__init__`i, `super().__init__` chaqirilmasa, otanikini almashtiradi. MRO: klass, keyin ota klasslar chapdan o'ngga, har biri o'z ota klasslaridan oldin; `Class.__mro__`. Quyi klass nusxalari uchun `isinstance(obj, Parent)` `True`.",
+            "en": "`class Child(Parent)`; override by redefining; extend with `super().method()`. The child's `__init__` replaces the parent's unless you call `super().__init__`. MRO: class, then parents left to right, each before its parents; `Class.__mro__`. `isinstance(obj, Parent)` is True for subclass instances."
+          }
+        }
+      ],
+      "keyTerms": [
+        {
+          "term": {
+            "uz": "Meros (inheritance)",
+            "en": "Inheritance"
+          },
+          "definition": {
+            "uz": "`class Child(Parent)`: bola klass ota klassning barcha atributlari va metodlarini oladi, ularga qo'shishi yoki qayta aniqlashi mumkin.",
+            "en": "`class Child(Parent)`: the child gets all attributes and methods of the parent and can add or override them."
+          }
+        },
+        {
+          "term": {
+            "uz": "Qayta aniqlash (overriding)",
+            "en": "Overriding"
+          },
+          "definition": {
+            "uz": "Ota klassda mavjud metodni quyi klassda qaytadan aniqlash.",
+            "en": "Redefining in a subclass a method that exists in a parent class."
+          }
+        },
+        {
+          "term": {
+            "uz": "super()",
+            "en": "super()"
+          },
+          "definition": {
+            "uz": "MRO'dagi keyingi klassni chaqiradigan proksi qaytaradi, masalan ota klass sozlovchisini ishga tushirish uchun `super().__init__(...)`.",
+            "en": "Returns a proxy that calls the next class in the MRO, e.g. `super().__init__(...)` to run the parent initialiser."
+          }
+        },
+        {
+          "term": {
+            "uz": "MRO (metodlarni aniqlash tartibi)",
+            "en": "MRO (Method Resolution Order)"
+          },
+          "definition": {
+            "uz": "Python metodni qidiradigan klasslar tartibi: klassning o'zi, keyin ota klasslar chapdan o'ngga, har biri o'z ota klasslaridan oldin (C3). `Class.__mro__`da ko'rinadi.",
+            "en": "The order in which Python searches classes for a method: the class, then parents left to right, each before its own parents (C3). See `Class.__mro__`."
+          }
+        },
+        {
+          "term": {
+            "uz": "Polimorfizm (polymorphism)",
+            "en": "Polymorphism"
+          },
+          "definition": {
+            "uz": "Bir xil chaqiruv (`self.speak()`) obyektning haqiqiy klassiga qarab turli metodni ishga tushiradi.",
+            "en": "The same call (`self.speak()`) runs a different method depending on the object's actual class."
+          }
+        },
+        {
+          "term": {
+            "uz": "isinstance / issubclass",
+            "en": "isinstance / issubclass"
+          },
+          "definition": {
+            "uz": "`isinstance(obj, K)` — obyekt K yoki uning quyi klassi nusxasimi; `issubclass(A, B)` — A klass B ning quyi klassimi.",
+            "en": "`isinstance(obj, K)`: is the object an instance of K or of a subclass; `issubclass(A, B)`: is class A a subclass of B."
+          }
+        }
+      ],
+      "exercises": [
+        {
+          "prompt": {
+            "uz": "(oson) Qayta aniqlash (overriding) nima? `super()` nima qaytaradi?",
+            "en": "(easy) What is overriding? What does `super()` return?"
+          },
+          "solution": {
+            "uz": "Qayta aniqlash — quyi klass ota klassdagi metod bilan bir xil nomli metod yozib, uni o'z obyektlari uchun almashtirishi. `super()` metod chaqiruvlarini MRO'dagi keyingi klassga yo'naltiradigan proksi obyekt qaytaradi (oddiy merosda — ota klassga).",
+            "en": "Overriding = a subclass defines a method with the same name as one in a parent, replacing it for the subclass's objects. `super()` returns a proxy object that forwards method calls to the next class in the MRO (for single inheritance, the parent)."
+          }
+        },
+        {
+          "prompt": {
+            "uz": "(o'rta) `Employee(name, salary)` klassini yarating, uning `annual()` metodi `12 * salary` qaytarsin; `Manager(name, salary, bonus)` esa `annual()`ni qayta aniqlab, otanikidan foydalangan holda bonusni qo'shsin.",
+            "en": "(medium) Create `Employee(name, salary)` with `annual()` returning `12 * salary`, and `Manager(name, salary, bonus)` overriding `annual()` to add the bonus, reusing the parent's method."
+          },
+          "solution": {
+            "uz": "To'liq kod yuqorida «Exercise 2» blokida. `Manager.__init__` `super().__init__(name, salary)`ni chaqirib, so'ng `self.bonus = bonus` beradi; `Manager.annual` esa `return super().annual() + self.bonus`. `Employee(\"A\", 2000).annual()` = 24000, `Manager(\"B\", 3000, 5000).annual()` = 41000.",
+            "en": "Full code in the \"Exercise 2\" block above. `Manager.__init__` calls `super().__init__(name, salary)` then sets `self.bonus = bonus`; `Manager.annual` does `return super().annual() + self.bonus`. `Employee(\"A\", 2000).annual()` = 24000, `Manager(\"B\", 3000, 5000).annual()` = 41000."
+          }
+        },
+        {
+          "prompt": {
+            "uz": "(o'rta) Yuqoridagi «Exercise 3» kodining natijasini bashorat qiling.",
+            "en": "(medium) Predict the output of the \"Exercise 3\" code above."
+          },
+          "solution": {
+            "uz": "Natija: `1 2`. `Q()` uchun `P.__init__` ishlaydi, lekin `self.init_value()` haqiqiy obyektda — `Q`da — qidiriladi.",
+            "en": "Output: `1 2`. `P.__init__` runs for `Q()`, but `self.init_value()` is looked up on the actual object, a `Q`."
+          }
+        },
+        {
+          "prompt": {
+            "uz": "(imtihon) Yuqoridagi «Exercise 4» kodining natijasini bashorat qiling.",
+            "en": "(exam) Predict the output of the \"Exercise 4\" code above."
+          },
+          "solution": {
+            "uz": "Natija: `x y zy zi`. `Z` `tag = \"y\"`ni `Y`dan meros qiladi. `z` uchun esa nusxa atributi `\"i\"` uni yashiradi.",
+            "en": "Output: `x y zy zi`. `Z` inherits `tag = \"y\"` from `Y`. For `z`, the instance attribute `\"i\"` shadows it."
+          }
+        }
+      ],
+      "quiz": [
+        {
+          "q": {
+            "uz": "`class A:` `def hi(self): return \"A\" + self.name()`; `def name(self): return \"a\"` — `class B(A):` `def name(self): return \"b\"`. `print(A().hi(), B().hi())` nima chiqaradi?",
+            "en": "`class A:` `def hi(self): return \"A\" + self.name()`; `def name(self): return \"a\"` — `class B(A):` `def name(self): return \"b\"`. What does `print(A().hi(), B().hi())` print?"
+          },
+          "options": [
+            {
+              "uz": "`Aa Aa`",
+              "en": "`Aa Aa`"
+            },
+            {
+              "uz": "`Aa Ab`",
+              "en": "`Aa Ab`"
+            },
+            {
+              "uz": "`Aa Bb`",
+              "en": "`Aa Bb`"
+            },
+            {
+              "uz": "`AttributeError`",
+              "en": "`AttributeError`"
+            }
+          ],
+          "correct": 1,
+          "explanation": {
+            "uz": "`B` `hi`ni meros qiladi; uning ichida `self.name()` haqiqiy obyektda — `B`da — qidiriladi (polimorfizm).",
+            "en": "`B` inherits `hi`; inside it, `self.name()` is looked up on the actual object, a `B` (polymorphism)."
+          }
+        },
+        {
+          "q": {
+            "uz": "`class Base:` `__init__`da `self.x = 1`. `class Kid(Base):` `__init__`da faqat `self.y = 2` (super chaqirilmaydi). `k = Kid()`; `print(k.y, k.x)` — nima bo'ladi?",
+            "en": "`class Base:` sets `self.x = 1` in `__init__`. `class Kid(Base):` sets only `self.y = 2` in `__init__` (no super call). `k = Kid()`; `print(k.y, k.x)` — what happens?"
+          },
+          "options": [
+            {
+              "uz": "`2 1`",
+              "en": "`2 1`"
+            },
+            {
+              "uz": "`2` chiqadi, keyin xato",
+              "en": "`2` is printed, then an error"
+            },
+            {
+              "uz": "`AttributeError`, hech narsa chiqmaydi",
+              "en": "`AttributeError`, nothing printed"
+            },
+            {
+              "uz": "`2 None`",
+              "en": "`2 None`"
+            }
+          ],
+          "correct": 2,
+          "explanation": {
+            "uz": "`Kid.__init__` `Base.__init__`ni almashtiradi va `super().__init__()`ni chaqirmaydi, shuning uchun `x` umuman paydo bo'lmaydi. `print` ishlashidan oldin barcha argumentlar hisoblanadi, shuning uchun hech narsa chiqmaydi.",
+            "en": "`Kid.__init__` replaces `Base.__init__` and does not call `super().__init__()`, so `x` never exists. All arguments are evaluated before `print` runs, so nothing is printed."
+          }
+        },
+        {
+          "q": {
+            "uz": "`A`, `B(A)`, `C(A)` har biri `f` ni qaytaradi (`\"A\"`, `\"B\"`, `\"C\"`); `class D(C, B): pass`. `print(D().f(), [k.__name__ for k in D.__mro__][1:3])` nima chiqaradi?",
+            "en": "`A`, `B(A)`, `C(A)` each define `f` returning `\"A\"`, `\"B\"`, `\"C\"`; `class D(C, B): pass`. What does `print(D().f(), [k.__name__ for k in D.__mro__][1:3])` print?"
+          },
+          "options": [
+            {
+              "uz": "`B ['B', 'C']`",
+              "en": "`B ['B', 'C']`"
+            },
+            {
+              "uz": "`C ['C', 'B']`",
+              "en": "`C ['C', 'B']`"
+            },
+            {
+              "uz": "`A ['C', 'A']`",
+              "en": "`A ['C', 'A']`"
+            },
+            {
+              "uz": "`TypeError`",
+              "en": "`TypeError`"
+            }
+          ],
+          "correct": 1,
+          "explanation": {
+            "uz": "D'ning MRO'si: D, C, B, A, object (ota klasslar chapdan o'ngga, har biri o'z ota klassidan oldin). Birinchi topilgan `f` — C'niki.",
+            "en": "MRO of D: D, C, B, A, object (parents left to right, each before its own parents). The first `f` found is C's."
+          }
+        },
+        {
+          "q": {
+            "uz": "`class P:` `__init__(self, v)`: `self.v = v`. `class Q(P):` `__init__(self, v)`: `super().__init__(v * 2)`; `self.v += 1`. `print(Q(5).v, isinstance(Q(1), P), issubclass(P, Q))` nima chiqaradi?",
+            "en": "`class P:` `__init__(self, v)`: `self.v = v`. `class Q(P):` `__init__(self, v)`: `super().__init__(v * 2)`; `self.v += 1`. What does `print(Q(5).v, isinstance(Q(1), P), issubclass(P, Q))` print?"
+          },
+          "options": [
+            {
+              "uz": "`6 True False`",
+              "en": "`6 True False`"
+            },
+            {
+              "uz": "`11 True False`",
+              "en": "`11 True False`"
+            },
+            {
+              "uz": "`11 True True`",
+              "en": "`11 True True`"
+            },
+            {
+              "uz": "`10 False False`",
+              "en": "`10 False False`"
+            }
+          ],
+          "correct": 1,
+          "explanation": {
+            "uz": "Ota klass `v = 10` beradi, keyin bola 1 qo'shadi. Q — bu P, lekin P Q ning quyi klassi emas.",
+            "en": "The parent sets `v = 10`, then the child adds 1. A Q is a P, but P is not a subclass of Q."
+          }
+        },
+        {
+          "q": {
+            "uz": "`class A:` `x = 1`; `class B(A): pass`; `B.x = 2`; `print(A.x, B.x, A().x)` nima chiqaradi?",
+            "en": "`class A:` `x = 1`; `class B(A): pass`; `B.x = 2`; what does `print(A.x, B.x, A().x)` print?"
+          },
+          "options": [
+            {
+              "uz": "`2 2 2`",
+              "en": "`2 2 2`"
+            },
+            {
+              "uz": "`1 2 1`",
+              "en": "`1 2 1`"
+            },
+            {
+              "uz": "`1 2 2`",
+              "en": "`1 2 2`"
+            },
+            {
+              "uz": "`AttributeError`",
+              "en": "`AttributeError`"
+            }
+          ],
+          "correct": 1,
+          "explanation": {
+            "uz": "`B.x = 2` `B` klassida yangi atribut yaratadi va `A.x`ni yashiradi; `A`ning o'zi o'zgarmaydi. Nusxalarda bo'lgani kabi, qiymat berish faqat o'sha joyga yoziladi.",
+            "en": "`B.x = 2` creates a new attribute on class `B` that shadows `A.x`; `A` itself is unchanged. As with instances, assignment writes only to that one place."
+          }
+        }
+      ]
+    },
+    {
+      "id": "ds-py-errors-files",
+      "title": {
+        "uz": "Istisnolar, fayllar va modullar",
+        "en": "Exceptions, files and modules"
+      },
+      "summary": {
+        "uz": "try, except, else va finally; asosiy istisno turlari va raise; with open bilan fayllar, csv va json; toza yuklovchi; modullar, paketlar va __name__ == __main__.",
+        "en": "try, except, else and finally; the common exception types and raise; files with with open, csv and json; a clean loader; modules, packages and __name__ == __main__."
+      },
+      "blocks": [
+        {
+          "type": "callout",
+          "variant": "note",
+          "title": {
+            "uz": "Bu dars nima uchun kerak",
+            "en": "Why this lesson matters"
+          },
+          "text": {
+            "uz": "**Nima uchun muhim.** Loyihaning Kiritish/Chiqarish (Input/Output) mezoni aniq \"yuklash xatolarini toza qayta ishlash\"ni (handle loading errors cleanly) talab qiladi, tashkil etish mezoni esa notebook/ilova *import* qiladigan modullarni so'raydi. Istisnolar (exceptions) testlarda ham uchraydi (\"qaysi xato ko'tariladi?\", \"`finally` nima chiqaradi?\"). **Qanday tekshiriladi.** `try/except/else/finally` bloklari natijasini bashorat qilish; istisno turini aytish; loyiha muhokamasida kodingiz ma'lumotni qanday yuklashi va modullarga qanday bo'linganini tushuntirish.",
+            "en": "**Why it matters.** The project's Input/Output criterion explicitly asks you to \"handle loading errors cleanly\", and the organisation criterion asks for modules that the notebook/app *imports*. Exceptions also appear in quizzes (\"which error is raised?\", \"what does `finally` print?\"). **How it is examined.** Predict the output of `try/except/else/finally` blocks; name the exception type; project discussion on how your code loads data and is split into modules."
+          }
+        },
+        {
+          "type": "h3",
+          "text": {
+            "uz": "Tushuntirish",
+            "en": "Explanation"
+          }
+        },
+        {
+          "type": "h4",
+          "text": {
+            "uz": "Istisnolar (exceptions)",
+            "en": "Exceptions"
+          }
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "code": "def safe_div(a, b):\n    try:\n        result = a / b\n    except ZeroDivisionError:\n        print(\"division by zero\")\n        return None\n    except TypeError as e:\n        print(\"bad types:\", e)\n        return None\n    else:                 # runs only if NO exception happened in try\n        print(\"ok\")\n        return result\n    finally:              # ALWAYS runs, even after return\n        print(\"done\")\n\nprint(safe_div(6, 3))\nprint(safe_div(1, 0))\nprint(safe_div(\"a\", 2))"
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "ok\ndone\n2.0\ndivision by zero\ndone\nNone\nbad types: unsupported operand type(s) for /: 'str' and 'int'\ndone\nNone"
+        },
+        {
+          "type": "diagram",
+          "caption": {
+            "uz": "`try` ichida xato bo'lsa — mos `except`, bo'lmasa — `else` ishlaydi. Ikkala yo'l ham `finally`dan o'tadi, hatto blok ichida `return` bo'lsa ham.",
+            "en": "If `try` raises, the matching `except` runs; otherwise `else` runs. Both paths go through `finally`, even when the block contains a `return`."
+          },
+          "svg": {
+            "uz": "<svg viewBox=\"0 0 600 250\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"try, except, else va finally bloklarining bajarilish yo'llari\">\n<defs><marker id=\"ds-py-errors-files-arr\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\"><path d=\"M0 0L10 5L0 10z\" style=\"fill:var(--text-dim)\"/></marker></defs>\n<rect x=\"20\" y=\"100\" width=\"120\" height=\"46\" rx=\"8\" style=\"fill:var(--accent-soft);stroke:var(--accent)\"/><text x=\"80.0\" y=\"120\" text-anchor=\"middle\" font-size=\"13\" style=\"fill:var(--text);font-family:monospace\">try:</text><text x=\"80.0\" y=\"137\" text-anchor=\"middle\" font-size=\"11\" style=\"fill:var(--text-dim)\">xavfli kod</text>\n<rect x=\"240\" y=\"20\" width=\"150\" height=\"46\" rx=\"8\" style=\"fill:var(--danger-soft);stroke:var(--danger)\"/><text x=\"315.0\" y=\"40\" text-anchor=\"middle\" font-size=\"13\" style=\"fill:var(--text);font-family:monospace\">except E:</text><text x=\"315.0\" y=\"57\" text-anchor=\"middle\" font-size=\"11\" style=\"fill:var(--text-dim)\">mos xato bo'lsa</text>\n<rect x=\"240\" y=\"180\" width=\"150\" height=\"46\" rx=\"8\" style=\"fill:var(--success-soft);stroke:var(--success)\"/><text x=\"315.0\" y=\"200\" text-anchor=\"middle\" font-size=\"13\" style=\"fill:var(--text);font-family:monospace\">else:</text><text x=\"315.0\" y=\"217\" text-anchor=\"middle\" font-size=\"11\" style=\"fill:var(--text-dim)\">xato bo'lmasa</text>\n<rect x=\"460\" y=\"100\" width=\"120\" height=\"46\" rx=\"8\" style=\"fill:var(--bg-elevated);stroke:var(--border)\"/><text x=\"520.0\" y=\"120\" text-anchor=\"middle\" font-size=\"13\" style=\"fill:var(--text);font-family:monospace\">finally:</text><text x=\"520.0\" y=\"137\" text-anchor=\"middle\" font-size=\"11\" style=\"fill:var(--text-dim)\">har doim</text>\n<path d=\"M140 112 L238 48\" style=\"stroke:var(--danger);fill:none\" marker-end=\"url(#ds-py-errors-files-arr)\"/>\n<text x=\"130\" y=\"66\" font-size=\"11\" style=\"fill:var(--danger)\">xato ko'tarildi</text>\n<path d=\"M140 134 L238 200\" style=\"stroke:var(--success);fill:none\" marker-end=\"url(#ds-py-errors-files-arr)\"/>\n<text x=\"140\" y=\"186\" font-size=\"11\" style=\"fill:var(--success)\">xatosiz tugadi</text>\n<path d=\"M390 44 L458 112\" style=\"stroke:var(--text-dim);fill:none\" marker-end=\"url(#ds-py-errors-files-arr)\"/>\n<path d=\"M390 202 L458 136\" style=\"stroke:var(--text-dim);fill:none\" marker-end=\"url(#ds-py-errors-files-arr)\"/>\n<path d=\"M520 146 L520 220\" style=\"stroke:var(--text-dim);fill:none\" marker-end=\"url(#ds-py-errors-files-arr)\"/>\n<text x=\"520\" y=\"236\" text-anchor=\"middle\" font-size=\"11\" style=\"fill:var(--text-dim)\">return'dan oldin ham</text>\n</svg>",
+            "en": "<svg viewBox=\"0 0 600 250\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Execution paths of try, except, else and finally\">\n<defs><marker id=\"ds-py-errors-files-arr\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\"><path d=\"M0 0L10 5L0 10z\" style=\"fill:var(--text-dim)\"/></marker></defs>\n<rect x=\"20\" y=\"100\" width=\"120\" height=\"46\" rx=\"8\" style=\"fill:var(--accent-soft);stroke:var(--accent)\"/><text x=\"80.0\" y=\"120\" text-anchor=\"middle\" font-size=\"13\" style=\"fill:var(--text);font-family:monospace\">try:</text><text x=\"80.0\" y=\"137\" text-anchor=\"middle\" font-size=\"11\" style=\"fill:var(--text-dim)\">risky code</text>\n<rect x=\"240\" y=\"20\" width=\"150\" height=\"46\" rx=\"8\" style=\"fill:var(--danger-soft);stroke:var(--danger)\"/><text x=\"315.0\" y=\"40\" text-anchor=\"middle\" font-size=\"13\" style=\"fill:var(--text);font-family:monospace\">except E:</text><text x=\"315.0\" y=\"57\" text-anchor=\"middle\" font-size=\"11\" style=\"fill:var(--text-dim)\">if a matching error</text>\n<rect x=\"240\" y=\"180\" width=\"150\" height=\"46\" rx=\"8\" style=\"fill:var(--success-soft);stroke:var(--success)\"/><text x=\"315.0\" y=\"200\" text-anchor=\"middle\" font-size=\"13\" style=\"fill:var(--text);font-family:monospace\">else:</text><text x=\"315.0\" y=\"217\" text-anchor=\"middle\" font-size=\"11\" style=\"fill:var(--text-dim)\">only if no error</text>\n<rect x=\"460\" y=\"100\" width=\"120\" height=\"46\" rx=\"8\" style=\"fill:var(--bg-elevated);stroke:var(--border)\"/><text x=\"520.0\" y=\"120\" text-anchor=\"middle\" font-size=\"13\" style=\"fill:var(--text);font-family:monospace\">finally:</text><text x=\"520.0\" y=\"137\" text-anchor=\"middle\" font-size=\"11\" style=\"fill:var(--text-dim)\">always</text>\n<path d=\"M140 112 L238 48\" style=\"stroke:var(--danger);fill:none\" marker-end=\"url(#ds-py-errors-files-arr)\"/>\n<text x=\"130\" y=\"66\" font-size=\"11\" style=\"fill:var(--danger)\">error raised</text>\n<path d=\"M140 134 L238 200\" style=\"stroke:var(--success);fill:none\" marker-end=\"url(#ds-py-errors-files-arr)\"/>\n<text x=\"140\" y=\"186\" font-size=\"11\" style=\"fill:var(--success)\">finished cleanly</text>\n<path d=\"M390 44 L458 112\" style=\"stroke:var(--text-dim);fill:none\" marker-end=\"url(#ds-py-errors-files-arr)\"/>\n<path d=\"M390 202 L458 136\" style=\"stroke:var(--text-dim);fill:none\" marker-end=\"url(#ds-py-errors-files-arr)\"/>\n<path d=\"M520 146 L520 220\" style=\"stroke:var(--text-dim);fill:none\" marker-end=\"url(#ds-py-errors-files-arr)\"/>\n<text x=\"520\" y=\"236\" text-anchor=\"middle\" font-size=\"11\" style=\"fill:var(--text-dim)\">even before a return</text>\n</svg>"
+          }
+        },
+        {
+          "type": "table",
+          "headers": {
+            "uz": [
+              "Istisno",
+              "Odatiy sababi"
+            ],
+            "en": [
+              "Exception",
+              "Typical cause"
+            ]
+          },
+          "rows": [
+            {
+              "uz": [
+                "`ZeroDivisionError`",
+                "`1 / 0`, `1 // 0`, `1 % 0`"
+              ],
+              "en": [
+                "`ZeroDivisionError`",
+                "`1 / 0`, `1 // 0`, `1 % 0`"
+              ]
+            },
+            {
+              "uz": [
+                "`TypeError`",
+                "noto'g'ri tur: `\"a\" + 1`, funksiyani noto'g'ri sondagi argument bilan chaqirish"
+              ],
+              "en": [
+                "`TypeError`",
+                "wrong type: `\"a\" + 1`, calling with wrong number of arguments"
+              ]
+            },
+            {
+              "uz": [
+                "`ValueError`",
+                "tur to'g'ri, qiymat yaroqsiz: `int(\"abc\")`"
+              ],
+              "en": [
+                "`ValueError`",
+                "right type, bad value: `int(\"abc\")`"
+              ]
+            },
+            {
+              "uz": [
+                "`IndexError` / `KeyError`",
+                "ro'yxat indeksi chegaradan tashqarida / lug'atda kalit yo'q"
+              ],
+              "en": [
+                "`IndexError` / `KeyError`",
+                "list index out of range / missing dict key"
+              ]
+            },
+            {
+              "uz": [
+                "`AttributeError`",
+                "`[1].push(2)` (bunday atribut/metod yo'q)"
+              ],
+              "en": [
+                "`AttributeError`",
+                "`[1].push(2)` (no such attribute/method)"
+              ]
+            },
+            {
+              "uz": [
+                "`NameError`",
+                "aniqlanmagan o'zgaruvchi"
+              ],
+              "en": [
+                "`NameError`",
+                "undefined variable"
+              ]
+            },
+            {
+              "uz": [
+                "`FileNotFoundError`",
+                "mavjud bo'lmagan faylni ochish (`OSError`ning quyi klassi)"
+              ],
+              "en": [
+                "`FileNotFoundError`",
+                "opening a file that does not exist (subclass of `OSError`)"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "O'z xatongizni `raise ValueError(\"message\")` bilan ko'taring (JS: `throw new Error()`). `except Exception` deyarli hamma narsani ushlaydi; **aniq** istisnoni ushlash yaxshiroq amaliyot. Birinchi mos kelgan `except` ishlaydi, shuning uchun quyi klasslarni ota klasslardan oldin yozing. O'z xato turingizni `class MyError(Exception): pass` bilan yaratasiz.",
+            "en": "Raise your own with `raise ValueError(\"message\")` (JS: `throw new Error()`). `except Exception` catches almost everything; catching a **specific** exception is better practice. The first matching `except` wins, so put subclasses before parents. Define custom errors with `class MyError(Exception): pass`."
+          }
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "code": "class DataError(Exception):\n    pass\n\ndef check_row(row):\n    if \"id\" not in row:\n        raise DataError(f\"row without id: {row}\")\n    return row[\"id\"]\n\ntry:\n    check_row({\"name\": \"x\"})\nexcept LookupError:                 # KeyError's parent: does not match\n    print(\"lookup\")\nexcept DataError as e:\n    print(\"caught:\", e)\n\ntry:\n    {\"a\": 1}[\"b\"]\nexcept LookupError as e:            # a parent class catches its subclasses\n    print(type(e).__name__, isinstance(e, LookupError))"
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "caught: row without id: {'name': 'x'}\nKeyError True"
+        },
+        {
+          "type": "h4",
+          "text": {
+            "uz": "Fayllar",
+            "en": "Files"
+          }
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "`with open(path, mode, encoding=\"utf-8\") as f:` ishlating; `with` bloki (**kontekst menejeri**, context manager) faylni avtomatik yopadi, hatto xatodan keyin ham. Rejimlar (modes): `\"r\"` o'qish (standart), `\"w\"` yozish (faylni bo'shatadi!), `\"a\"` oxiriga qo'shish (append), `\"x\"` faqat yangi fayl yaratish; ikkilik (binary) uchun `\"b\"` qo'shiladi.",
+            "en": "Use `with open(path, mode, encoding=\"utf-8\") as f:`; the `with` block (a **context manager**) closes the file automatically, even after an error. Modes: `\"r\"` read (default), `\"w\"` write (truncates!), `\"a\"` append, `\"x\"` create-only, add `\"b\"` for binary."
+          }
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "code": "with open(\"notes.txt\", \"w\", encoding=\"utf-8\") as f:\n    f.write(\"line one\\n\")\n    f.write(\"line two\\n\")\nwith open(\"notes.txt\", \"a\", encoding=\"utf-8\") as f:\n    print(\"line three\", file=f)\n\nwith open(\"notes.txt\", encoding=\"utf-8\") as f:\n    for i, line in enumerate(f, 1):\n        print(i, line.rstrip(\"\\n\"))\nwith open(\"notes.txt\") as f:\n    print(f.readlines())"
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "1 line one\n2 line two\n3 line three\n['line one\\n', 'line two\\n', 'line three\\n']"
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "Fayl obyekti bo'ylab `for` qatorma-qator yuradi va har bir qator oxiridagi `\\n` saqlanadi — shuning uchun `rstrip(\"\\n\")`. `print(..., file=f)` qator oxiriga `\\n`ni o'zi qo'shadi, `f.write` esa qo'shmaydi.",
+            "en": "A `for` over a file object goes line by line and each line keeps its trailing `\\n`, hence `rstrip(\"\\n\")`. `print(..., file=f)` adds the `\\n` itself, `f.write` does not."
+          }
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "Standart kutubxona (standard library) bilan CSV va JSON (loyihada asosan pandas ishlatiladi):",
+            "en": "CSV and JSON with the standard library (in the project you will mostly use pandas):"
+          }
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "code": "import csv, json\nrows = [{\"city\": \"Milan\", \"temp\": 14.5}, {\"city\": \"Rome\", \"temp\": 18.0}]\nwith open(\"cities.csv\", \"w\", newline=\"\") as f:\n    w = csv.DictWriter(f, fieldnames=[\"city\", \"temp\"])\n    w.writeheader()\n    w.writerows(rows)\nwith open(\"cities.csv\") as f:\n    back = list(csv.DictReader(f))\nprint(back[0], type(back[0][\"temp\"]))      # csv gives strings!\n\nwith open(\"cities.json\", \"w\") as f:\n    json.dump(rows, f, indent=2)\nwith open(\"cities.json\") as f:\n    data = json.load(f)\nprint(data[1][\"temp\"] + 1, json.dumps({\"a\": None, \"b\": True}))"
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "{'city': 'Milan', 'temp': '14.5'} <class 'str'>\n19.0 {\"a\": null, \"b\": true}"
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "Loyiha uchun toza yuklovchi (\"yuklash xatolarini toza qayta ishlash\"):",
+            "en": "A clean loader for the project (\"handle loading errors cleanly\"):"
+          }
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "code": "from pathlib import Path\nimport json\n\ndef load_config(path):\n    \"\"\"Load a JSON file; return an empty dict if it is missing or invalid.\"\"\"\n    path = Path(path)\n    try:\n        with path.open(encoding=\"utf-8\") as f:\n            return json.load(f)\n    except FileNotFoundError:\n        print(f\"Warning: {path} not found, using defaults\")\n    except json.JSONDecodeError as e:\n        print(f\"Warning: {path} is not valid JSON ({e.msg})\")\n    return {}\n\nPath(\"bad.json\").write_text(\"{oops\")\nprint(load_config(\"missing.json\"), load_config(\"bad.json\"), load_config(\"cities.json\")[0])"
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "Warning: missing.json not found, using defaults\nWarning: bad.json is not valid JSON (Expecting property name enclosed in double quotes)\n{} {} {'city': 'Milan', 'temp': 14.5}"
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "Bu kod oldingi misolda yaratilgan `cities.json`dan foydalanadi. Ikkala ogohlantirish `print` qatoridan *oldin* chiqadi: `print` o'z argumentlarini (uchala chaqiruvni) avval hisoblaydi.",
+            "en": "This code uses the `cities.json` created in the previous example. Both warnings appear *before* the `print` line: `print` evaluates its arguments (all three calls) first."
+          }
+        },
+        {
+          "type": "h4",
+          "text": {
+            "uz": "Modullar va paketlar",
+            "en": "Modules and packages"
+          }
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "**Modul** (module) — har qanday `.py` fayl; **paket** (package) — modullar papkasi (odatda `__init__.py` bilan). Import usullari: `import math`, `import numpy as np`, `from math import sqrt`. `from x import *` dan qoching. ES modullaridagi kabi, modulning yuqori darajadagi kodi bir marta, birinchi import paytida ishlaydi.",
+            "en": "A **module** is any `.py` file; a **package** is a folder of modules (usually with an `__init__.py`). Import styles: `import math`, `import numpy as np`, `from math import sqrt`. Avoid `from x import *`. Like ES modules, a module's top-level code runs once, on the first import."
+          }
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "code": "# file: src/weather/stats.py\ndef mean(values):\n    \"\"\"Return the arithmetic mean of a non-empty list.\"\"\"\n    return sum(values) / len(values)\n\nprint(\"stats loaded as\", __name__)\n\nif __name__ == \"__main__\":       # True only when run as: python stats.py\n    print(mean([1, 2, 3]))       # quick manual test, NOT run on import"
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "`__name__` fayl to'g'ridan-to'g'ri ishga tushirilganda `\"__main__\"`, import qilinganda esa modul nomi (masalan, `\"weather.stats\"`) bo'ladi. Uni `src` papkasida ikki usulda ishga tushirib ko'ramiz:",
+            "en": "`__name__` is `\"__main__\"` when the file is executed directly, and the module's name (e.g. `\"weather.stats\"`) when it is imported. Let us run it both ways from the `src` folder:"
+          }
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "code": "python weather/stats.py\npython -c \"from weather.stats import mean; import weather.stats; print(mean([4, 6]))\""
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "stats loaded as __main__\n2.0\nstats loaded as weather.stats\n5.0"
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "Ikkinchi buyruqda modul ikki marta import qilinadi, lekin `stats loaded` faqat bir marta chiqadi: modul bir marta yuklanadi va keshlanadi (`sys.modules`). Notebook'da: `from weather.stats import mean`. Loyiha qoidasidagi \"notebook loyiha kodini import qiladi va ishlatadi\" aynan shu.",
+            "en": "In the second command the module is imported twice, but `stats loaded` appears only once: a module is loaded once and cached (`sys.modules`). In your notebook: `from weather.stats import mean`. This is how \"the notebook imports and uses the project code\" (project rule)."
+          }
+        },
+        {
+          "type": "h3",
+          "text": {
+            "uz": "Ishlangan misollar",
+            "en": "Worked examples"
+          }
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "code": "def parse_ages(items):\n    good, bad = [], []\n    for x in items:\n        try:\n            age = int(x)\n            if age < 0:\n                raise ValueError(f\"negative age {age}\")\n        except ValueError as e:\n            bad.append((x, str(e)))\n        else:\n            good.append(age)\n    return good, bad\n\nprint(parse_ages([\"31\", \"abc\", \"-4\", \"7\"]))"
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "([31, 7], [('abc', \"invalid literal for int() with base 10: 'abc'\"), ('-4', 'negative age -4')])"
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "Bitta `except` ikkala holatni ushlaydi: `int(\"abc\")` ko'targan `ValueError`ni ham, o'zimiz `raise` qilganini ham. `else` faqat xato bo'lmaganda yaxshi qiymatni qo'shadi.",
+            "en": "One `except` catches both cases: the `ValueError` raised by `int(\"abc\")` and the one we `raise` ourselves. `else` adds the good value only when there was no error."
+          }
+        },
+        {
+          "type": "h3",
+          "text": {
+            "uz": "Mashqlar uchun kod",
+            "en": "Code for the exercises"
+          }
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "Quyidagi parchalar pastdagi mashqlarga tegishli. Avval natijani o'zingiz bashorat qiling.",
+            "en": "The fragments below belong to the exercises at the end. Predict the output yourself first."
+          }
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "code": "# Exercise 2: predict the output\ndef f():\n    try:\n        return \"try\"\n    finally:\n        print(\"finally\")\nprint(f())"
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "code": "# Exercise 4: predict the output\nout = []\nfor x in [1, 0, \"2\"]:\n    try:\n        out.append(10 // x)\n    except ZeroDivisionError:\n        out.append(\"Z\")\n    except Exception as e:\n        out.append(type(e).__name__)\n    finally:\n        out.append(\"|\")\nprint(\"\".join(map(str, out)))"
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "3-mashqning yechimi (avval o'zingiz yozib ko'ring):",
+            "en": "Solution of exercise 3 (try writing it yourself first):"
+          }
+        },
+        {
+          "type": "code",
+          "lang": "python",
+          "code": "# Exercise 3: one possible solution\ndef count_words(path):\n    try:\n        with open(path, encoding=\"utf-8\") as f:\n            return len(f.read().split())\n    except FileNotFoundError:\n        return -1\n\nwith open(\"t.txt\", \"w\") as f:\n    f.write(\"to be or\\nnot to be\")\nprint(count_words(\"t.txt\"), count_words(\"nope.txt\"))"
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "6 -1"
+        },
+        {
+          "type": "h3",
+          "text": {
+            "uz": "Keng tarqalgan xatolar",
+            "en": "Common mistakes"
+          }
+        },
+        {
+          "type": "ul",
+          "items": [
+            {
+              "uz": "Haqiqiy xatolarni (va hatto Ctrl-C ni) yashiradigan yalang'och `except:`. Aniq xatolarni ushlang.",
+              "en": "A bare `except:` that hides real bugs (and even Ctrl-C). Catch specific errors."
+            },
+            {
+              "uz": "`\"a\"` nazarda tutilganda `\"w\"` bilan ochish: fayl bo'shatib yuboriladi.",
+              "en": "Opening with `\"w\"` when you meant `\"a\"`: the file is emptied."
+            },
+            {
+              "uz": "`csv` hamma narsani satr sifatida o'qishini unutish.",
+              "en": "Forgetting that `csv` reads everything as strings."
+            },
+            {
+              "uz": "Test kodini `if __name__ == \"__main__\":` ostiga emas, modulning yuqori darajasiga yozish — u har importda ishlaydi.",
+              "en": "Putting test code at module top level instead of under `if __name__ == \"__main__\":`, so it runs on every import."
+            },
+            {
+              "uz": "Loyihada mutlaq yo'llarni (`/Users/me/...`) qattiq yozib qo'yish: nisbiy yo'llar yoki `pathlib` ishlating.",
+              "en": "Hard-coding absolute paths (`/Users/me/...`) in the project: use relative paths or `pathlib`."
+            }
+          ]
+        },
+        {
+          "type": "callout",
+          "variant": "tip",
+          "title": {
+            "uz": "Esda tuting",
+            "en": "Remember"
+          },
+          "text": {
+            "uz": "`try / except E as e / else (xato yo'q) / finally (har doim)`. `with open(..., encoding=\"utf-8\") as f` faylni o'zi yopadi. Modul = `.py` fayl; `if __name__ == \"__main__\":` faqat skript sifatida ishlashi kerak bo'lgan kodni himoya qiladi.",
+            "en": "`try / except E as e / else (no error) / finally (always)`. `with open(..., encoding=\"utf-8\") as f` closes the file for you. Module = `.py` file; `if __name__ == \"__main__\":` guards script-only code."
+          }
+        }
+      ],
+      "keyTerms": [
+        {
+          "term": {
+            "uz": "Istisno (exception)",
+            "en": "Exception"
+          },
+          "definition": {
+            "uz": "Ishlash vaqtida ko'tariladigan xato obyekti; `try/except/else/finally` bilan qayta ishlanadi, `raise` bilan ko'tariladi.",
+            "en": "An error object raised at run time; handled with `try/except/else/finally`, raised with `raise`."
+          }
+        },
+        {
+          "term": {
+            "uz": "finally",
+            "en": "finally"
+          },
+          "definition": {
+            "uz": "`try` blokining har doim — xato bo'lsa ham, `return`dan oldin ham — ishlaydigan qismi; resurslarni tozalash uchun.",
+            "en": "The part of a `try` statement that always runs, even after an error or before a `return`; used for clean-up."
+          }
+        },
+        {
+          "term": {
+            "uz": "Kontekst menejeri (context manager)",
+            "en": "Context manager"
+          },
+          "definition": {
+            "uz": "`with` bilan ishlatiladigan, resursni tayyorlab, keyin tozalaydigan obyekt; masalan `with open(...) as f` faylni avtomatik yopadi.",
+            "en": "An object used with `with` that sets up and cleans up a resource, e.g. `with open(...) as f` closes the file automatically."
+          }
+        },
+        {
+          "term": {
+            "uz": "Fayl rejimi (file mode)",
+            "en": "File mode"
+          },
+          "definition": {
+            "uz": "`open` ning ikkinchi argumenti: `\"r\"` o'qish, `\"w\"` yozish (bo'shatadi), `\"a\"` qo'shish, `\"x\"` faqat yaratish, `\"b\"` ikkilik.",
+            "en": "The second argument of `open`: `\"r\"` read, `\"w\"` write (truncates), `\"a\"` append, `\"x\"` create-only, `\"b\"` binary."
+          }
+        },
+        {
+          "term": {
+            "uz": "Modul / paket (module / package)",
+            "en": "Module / package"
+          },
+          "definition": {
+            "uz": "Modul — `.py` fayl; paket — modullar papkasi. `if __name__ == \"__main__\":` faqat skript sifatida ishlashi kerak bo'lgan kodni himoya qiladi.",
+            "en": "A module is a `.py` file; a package is a folder of modules. `if __name__ == \"__main__\":` guards code that should run only as a script."
+          }
+        },
+        {
+          "term": {
+            "uz": "__name__",
+            "en": "__name__"
+          },
+          "definition": {
+            "uz": "Har bir modulda bor o'zgaruvchi: to'g'ridan-to'g'ri ishga tushirilganda `\"__main__\"`, import qilinganda modul nomi.",
+            "en": "A variable present in every module: `\"__main__\"` when the file is run directly, the module's name when it is imported."
+          }
+        }
+      ],
+      "exercises": [
+        {
+          "prompt": {
+            "uz": "(oson) Istisnoni ayting: `int(\"3.5\")`, `[1, 2][2]`, `{\"a\": 1}[\"b\"]`, `None + 1`.",
+            "en": "(easy) Name the exception: `int(\"3.5\")`, `[1, 2][2]`, `{\"a\": 1}[\"b\"]`, `None + 1`."
+          },
+          "solution": {
+            "uz": "`ValueError`, `IndexError`, `KeyError`, `TypeError`. (`int()` satrni qabul qiladi, lekin `\"3.5\"` butun son emas — bu qiymat xatosi; `float(\"3.5\")` ishlardi.)",
+            "en": "`ValueError`, `IndexError`, `KeyError`, `TypeError`. (`int()` accepts a string, but `\"3.5\"` is not an integer, so it is a value error; `float(\"3.5\")` would work.)"
+          }
+        },
+        {
+          "prompt": {
+            "uz": "(o'rta) Yuqoridagi «Exercise 2» kodining natijasini bashorat qiling.",
+            "en": "(medium) Predict the output of the \"Exercise 2\" code above."
+          },
+          "solution": {
+            "uz": "Natija ikki qatorda: avval `finally`, keyin `try`. `finally` funksiya haqiqatan qaytishidan oldin ishlaydi; qaytgan `\"try\"`ni esa tashqi `print` keyin chiqaradi.",
+            "en": "Output on two lines: first `finally`, then `try`. `finally` runs before the function actually returns; the outer `print` then prints the returned `\"try\"`."
+          }
+        },
+        {
+          "prompt": {
+            "uz": "(o'rta) Matn faylidagi so'zlar sonini qaytaradigan, fayl mavjud bo'lmasa `-1` qaytaradigan `count_words(path)` funksiyasini yozing.",
+            "en": "(medium) Write a function `count_words(path)` that returns the number of words in a text file, or `-1` if the file does not exist."
+          },
+          "hint": {
+            "uz": "`split()` argumentsiz har qanday bo'shliq (shu jumladan `\\n`) bo'yicha bo'ladi.",
+            "en": "`split()` without arguments splits on any whitespace (including `\\n`)."
+          },
+          "solution": {
+            "uz": "To'liq kod yuqorida «Exercise 3» blokida: `try:` ichida `with open(path, encoding=\"utf-8\") as f: return len(f.read().split())`, `except FileNotFoundError: return -1`. `\"to be or\\nnot to be\"` yozilgan fayl uchun natija `6 -1`.",
+            "en": "Full code in the \"Exercise 3\" block above: inside `try:`, `with open(path, encoding=\"utf-8\") as f: return len(f.read().split())`, then `except FileNotFoundError: return -1`. For a file containing `\"to be or\\nnot to be\"` the output is `6 -1`."
+          }
+        },
+        {
+          "prompt": {
+            "uz": "(imtihon) Yuqoridagi «Exercise 4» kodining natijasini bashorat qiling.",
+            "en": "(exam) Predict the output of the \"Exercise 4\" code above."
+          },
+          "solution": {
+            "uz": "Natija: `10|Z|TypeError|`. `10 // 1` = 10; `10 // 0` — `ZeroDivisionError` → `\"Z\"`; `10 // \"2\"` — `TypeError`, uni `except Exception` ushlaydi va nomini yozadi. `finally` har iteratsiyada `\"|\"` qo'shadi.",
+            "en": "Output: `10|Z|TypeError|`. `10 // 1` = 10; `10 // 0` raises `ZeroDivisionError` → `\"Z\"`; `10 // \"2\"` raises `TypeError`, caught by `except Exception`, which appends its name. `finally` appends `\"|\"` on every iteration."
+          }
+        }
+      ],
+      "quiz": [
+        {
+          "q": {
+            "uz": "`def f(x):` `try: r = 10 / x` `except ZeroDivisionError: return \"Z\"` `else: return \"E\"` `finally: print(\"F\", end=\" \")`. `print(f(0), f(2))` nima chiqaradi?",
+            "en": "`def f(x):` `try: r = 10 / x` `except ZeroDivisionError: return \"Z\"` `else: return \"E\"` `finally: print(\"F\", end=\" \")`. What does `print(f(0), f(2))` print?"
+          },
+          "options": [
+            {
+              "uz": "`Z F E F`",
+              "en": "`Z F E F`"
+            },
+            {
+              "uz": "`F F Z E`",
+              "en": "`F F Z E`"
+            },
+            {
+              "uz": "`Z E`",
+              "en": "`Z E`"
+            },
+            {
+              "uz": "`F Z F E`",
+              "en": "`F Z F E`"
+            }
+          ],
+          "correct": 1,
+          "explanation": {
+            "uz": "Ikkala chaqiruv tashqi `print` ularning natijasini olishidan oldin ishlaydi (va `finally` har doim ishlagani uchun `F` chiqaradi).",
+            "en": "Both calls run (and print `F`, since `finally` always runs) before the outer `print` receives their results."
+          }
+        },
+        {
+          "q": {
+            "uz": "`int(\"abc\")` qaysi istisnoni ko'taradi?",
+            "en": "Which exception does `int(\"abc\")` raise?"
+          },
+          "options": [
+            {
+              "uz": "`TypeError`",
+              "en": "`TypeError`"
+            },
+            {
+              "uz": "`ValueError`",
+              "en": "`ValueError`"
+            },
+            {
+              "uz": "`SyntaxError`",
+              "en": "`SyntaxError`"
+            },
+            {
+              "uz": "`NameError`",
+              "en": "`NameError`"
+            }
+          ],
+          "correct": 1,
+          "explanation": {
+            "uz": "Tur (str) `int()` uchun maqbul, lekin qiymatni o'girib bo'lmaydi: `ValueError`. `int(None)` esa `TypeError` bo'lardi.",
+            "en": "The type (str) is acceptable for `int()`, but the value cannot be converted: `ValueError`. `int(None)` would be a `TypeError`."
+          }
+        },
+        {
+          "q": {
+            "uz": "`try:` `d = {\"a\": 1}`; `print(d[\"b\"])` `except (IndexError, KeyError) as e:` `print(type(e).__name__, e)`. Nima chiqadi?",
+            "en": "`try:` `d = {\"a\": 1}`; `print(d[\"b\"])` `except (IndexError, KeyError) as e:` `print(type(e).__name__, e)`. What is printed?"
+          },
+          "options": [
+            {
+              "uz": "`KeyError b`",
+              "en": "`KeyError b`"
+            },
+            {
+              "uz": "`KeyError 'b'`",
+              "en": "`KeyError 'b'`"
+            },
+            {
+              "uz": "`IndexError 'b'`",
+              "en": "`IndexError 'b'`"
+            },
+            {
+              "uz": "`None`",
+              "en": "`None`"
+            }
+          ],
+          "correct": 1,
+          "explanation": {
+            "uz": "Lug'atda yo'q kalit `KeyError` ko'taradi; uning xabari kalitning repr'i, ya'ni qo'shtirnoqli `'b'`.",
+            "en": "A missing dict key raises `KeyError`; its message is the repr of the key, `'b'` with quotes."
+          }
+        },
+        {
+          "q": {
+            "uz": "`tools.py` fayli `if __name__ == \"__main__\": print(\"test\")` bilan tugaydi. Notebook `import tools`ni bajaradi. Nima bo'ladi?",
+            "en": "File `tools.py` ends with `if __name__ == \"__main__\": print(\"test\")`. A notebook runs `import tools`. What happens?"
+          },
+          "options": [
+            {
+              "uz": "\"test\" chiqadi",
+              "en": "\"test\" is printed"
+            },
+            {
+              "uz": "Hech narsa chiqmaydi: import qilinganda `__name__` `\"tools\"` bo'ladi",
+              "en": "Nothing is printed: when imported, `__name__` is `\"tools\"`"
+            },
+            {
+              "uz": "`ImportError`",
+              "en": "`ImportError`"
+            },
+            {
+              "uz": "\"test\" faqat ikkinchi marta chiqadi",
+              "en": "\"test\" is printed only the second time"
+            }
+          ],
+          "correct": 1,
+          "explanation": {
+            "uz": "`__name__` faqat fayl to'g'ridan-to'g'ri ishga tushirilganda (`python tools.py`) `\"__main__\"` bo'ladi.",
+            "en": "`__name__` is `\"__main__\"` only when the file is run directly (`python tools.py`)."
+          }
+        },
+        {
+          "q": {
+            "uz": "`with open(path) as f:`ning `f = open(path)`dan asosiy afzalligi nima?",
+            "en": "What is the main advantage of `with open(path) as f:` over `f = open(path)`?"
+          },
+          "options": [
+            {
+              "uz": "Tezroq o'qiydi",
+              "en": "It reads faster"
+            },
+            {
+              "uz": "Fayl avtomatik yopiladi, hatto istisno yuz bersa ham",
+              "en": "The file is closed automatically, even if an exception occurs"
+            },
+            {
+              "uz": "Fayl yo'q bo'lsa, uni yaratadi",
+              "en": "It creates the file if missing"
+            },
+            {
+              "uz": "CSV'ni avtomatik dekodlaydi",
+              "en": "It decodes CSV automatically"
+            }
+          ],
+          "correct": 1,
+          "explanation": {
+            "uz": "`with` blok oxirida faylni har qanday holatda yopadigan kontekst menejeridan foydalanadi.",
+            "en": "`with` uses a context manager that closes the file at the end of the block in all cases."
+          }
+        },
+        {
+          "q": {
+            "uz": "`try:` `raise KeyError(\"k\")` `except LookupError:` `print(\"L\")` `except KeyError:` `print(\"K\")`. Nima chiqadi?",
+            "en": "`try:` `raise KeyError(\"k\")` `except LookupError:` `print(\"L\")` `except KeyError:` `print(\"K\")`. What is printed?"
+          },
+          "options": [
+            {
+              "uz": "`K`",
+              "en": "`K`"
+            },
+            {
+              "uz": "`L`",
+              "en": "`L`"
+            },
+            {
+              "uz": "`L` va `K`",
+              "en": "`L` and `K`"
+            },
+            {
+              "uz": "`KeyError: 'k'`",
+              "en": "`KeyError: 'k'`"
+            }
+          ],
+          "correct": 1,
+          "explanation": {
+            "uz": "`KeyError` — `LookupError`ning quyi klassi va birinchi mos `except` g'olib bo'ladi, shuning uchun ikkinchi blokka hech qachon yetib bo'lmaydi. Quyi klasslarni oldinroq yozing.",
+            "en": "`KeyError` is a subclass of `LookupError` and the first matching `except` wins, so the second block is never reached. Put subclasses first."
+          }
+        }
+      ]
+    },
+    {
+      "id": "ds-py-shell-git",
+      "title": {
+        "uz": "Shell, Git va GitHub",
+        "en": "Shell, Git and GitHub"
+      },
+      "summary": {
+        "uz": "Shell buyruqlari va virtual muhit, Git'ning uch maydoni, asosiy buyruqlar, .gitignore, atomar commit'lar va loyihani GitHub orqali topshirish.",
+        "en": "Shell commands and virtual environments, Git's three areas, the core commands, .gitignore, atomic commits and submitting the project via GitHub."
+      },
+      "blocks": [
+        {
+          "type": "callout",
+          "variant": "note",
+          "title": {
+            "uz": "Bu dars nima uchun kerak",
+            "en": "Why this lesson matters"
+          },
+          "text": {
+            "uz": "**Nima uchun muhim.** Amaliy mashg'ulotlar shell'dan boshlangan, loyiha laboratoriyalari ketma-ketligi esa Git/GitHub bilan loyihani tashkil etishni o'z ichiga oladi. Loyihaning 1-mezoni — **GitHub'dan foydalanish** (README, `.gitignore`, tez-tez qilinadigan, tavsifli xabarli atomar commit'lar), muddat esa sizning **oxirgi commit'ingiz** bilan belgilanadi. **Qanday tekshiriladi.** Asosan loyihani baholashda (tarixingiz ko'rib chiqiladi; buyruq nima qilishini so'rashlari mumkin). Yozma imtihonda konseptual test savollari bo'lishi mumkin (kurs bilan tekshiring: Git yozma modulda bo'lishi aytilmagan).",
+            "en": "**Why it matters.** The exercise classes started with the shell, and the project lab sequence covers project organisation with Git/GitHub. Criterion 1 of the project is **GitHub usage** (README, `.gitignore`, frequent atomic commits with descriptive messages), and the deadline is defined by your **last commit**. **How it is examined.** Mostly in the project evaluation (your history is inspected; you may be asked what a command does). Possible conceptual quiz questions in the written exam (check with the course: it is not stated whether Git appears in the written module)."
+          }
+        },
+        {
+          "type": "h3",
+          "text": {
+            "uz": "Tushuntirish",
+            "en": "Explanation"
+          }
+        },
+        {
+          "type": "h4",
+          "text": {
+            "uz": "Shell asoslari",
+            "en": "Shell essentials"
+          }
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "Dasturchi sifatida bularning ko'pini allaqachon bilasiz; kursda dasturlarni topish va ishga tushirish, fayl tizimida harakatlanish va papkalar yaratish ko'rib chiqilgan.",
+            "en": "As a developer you already know most of this; the course covered finding and running programs, navigating the file system and creating directories."
+          }
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "code": "pwd                      # print working directory\nls -la                   # list files (including hidden ones like .gitignore)\ncd projects/weather      # change directory; cd .. goes up; cd ~ goes home\nmkdir -p data/raw        # create directories (with parents)\nwhich python3            # where is the program that runs?\npython3 --version\npython3 -m venv .venv            # create a virtual environment\nsource .venv/bin/activate        # activate it (Windows: .venv\\Scripts\\activate)\npip install pandas numpy matplotlib\npip freeze > requirements.txt    # pin installed versions\npython -m src.weather.stats      # run a module of your package"
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "`pip freeze` faol muhitdagi har bir paket uchun `paket==versiya` qatorini yozadi, masalan (versiyalar sizda boshqacha bo'ladi):",
+            "en": "`pip freeze` writes one `package==version` line for each package in the active environment, for example (your versions will differ):"
+          }
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "matplotlib==3.11.2\nnumpy==2.5.4\npandas==3.1.0"
+        },
+        {
+          "type": "callout",
+          "variant": "tip",
+          "title": {
+            "uz": "Maslahat: venv ≈ node_modules",
+            "en": "Tip: venv ≈ node_modules"
+          },
+          "text": {
+            "uz": "Virtual muhit (virtual environment) — loyihaga xos o'rnatilgan paketlar papkasi, `node_modules` kabi; `requirements.txt` esa `package.json` + lockfile rolini o'ynaydi. `.venv/`ni hech qachon commit qilmang, xuddi `node_modules/`ni commit qilmaganingiz kabi.",
+            "en": "A virtual environment is a per-project folder of installed packages, like `node_modules`; `requirements.txt` plays the role of `package.json` + lockfile. Never commit `.venv/`, just like you never commit `node_modules/`."
+          }
+        },
+        {
+          "type": "h4",
+          "text": {
+            "uz": "Git modeli",
+            "en": "Git model"
+          }
+        },
+        {
+          "type": "callout",
+          "variant": "note",
+          "title": {
+            "uz": "Ta'rif: uchta maydon",
+            "en": "Definition: The three areas"
+          },
+          "text": {
+            "uz": "**Ishchi papka** (working directory — sizning fayllaringiz) → `git add` → **staging maydoni** (staging area — keyingi commit'ga nima kiradi) → `git commit` → **repozitoriy** (repository — snapshot'lar tarixi). `git push` commit'larni **masofaviy** (remote) repozitoriyga (GitHub) yuboradi; `git pull` masofaviy commit'larni olib keladi va birlashtiradi (merge).",
+            "en": "**Working directory** (your files) → `git add` → **staging area** (what goes into the next commit) → `git commit` → **repository** (history of snapshots). `git push` sends commits to a **remote** (GitHub); `git pull` fetches and merges remote commits."
+          }
+        },
+        {
+          "type": "diagram",
+          "caption": {
+            "uz": "O'zgarish ishchi papkadan `add` bilan staging'ga, `commit` bilan tarixga, `push` bilan GitHub'ga o'tadi. `clone` (birinchi marta) va `pull` (keyin) masofaviy commit'larni olib keladi.",
+            "en": "A change moves from the working directory to staging with `add`, into history with `commit`, and to GitHub with `push`. `clone` (the first time) and `pull` (afterwards) bring remote commits back."
+          },
+          "svg": {
+            "uz": "<svg viewBox=\"0 0 620 200\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Git: ishchi papka, staging, repozitoriy va GitHub\">\n<defs><marker id=\"ds-py-shell-git-arr\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\"><path d=\"M0 0L10 5L0 10z\" style=\"fill:var(--accent)\"/></marker></defs>\n<text x=\"235\" y=\"24\" text-anchor=\"middle\" font-size=\"12\" style=\"fill:var(--text-dim)\">sizning kompyuteringiz</text>\n<rect x=\"6\" y=\"34\" width=\"458\" height=\"112\" rx=\"10\" style=\"fill:none;stroke:var(--border);stroke-dasharray:5 4\"/>\n<rect x=\"14\" y=\"60\" width=\"120\" height=\"60\" rx=\"8\" style=\"fill:var(--bg-elevated);stroke:var(--border)\"/><text x=\"74\" y=\"86\" text-anchor=\"middle\" font-size=\"13\" style=\"fill:var(--text)\">ishchi papka</text><text x=\"74\" y=\"106\" text-anchor=\"middle\" font-size=\"11\" style=\"fill:var(--text-dim)\">sizning fayllar</text>\n<rect x=\"174\" y=\"60\" width=\"120\" height=\"60\" rx=\"8\" style=\"fill:var(--accent-soft);stroke:var(--accent)\"/><text x=\"234\" y=\"86\" text-anchor=\"middle\" font-size=\"13\" style=\"fill:var(--text)\">staging</text><text x=\"234\" y=\"106\" text-anchor=\"middle\" font-size=\"11\" style=\"fill:var(--text-dim)\">keyingi commit</text>\n<rect x=\"334\" y=\"60\" width=\"120\" height=\"60\" rx=\"8\" style=\"fill:var(--success-soft);stroke:var(--success)\"/><text x=\"394\" y=\"86\" text-anchor=\"middle\" font-size=\"13\" style=\"fill:var(--text)\">repozitoriy</text><text x=\"394\" y=\"106\" text-anchor=\"middle\" font-size=\"11\" style=\"fill:var(--text-dim)\">snapshotlar tarixi</text>\n<rect x=\"492\" y=\"60\" width=\"120\" height=\"60\" rx=\"8\" style=\"fill:var(--bg-elevated);stroke:var(--border)\"/><text x=\"552\" y=\"86\" text-anchor=\"middle\" font-size=\"13\" style=\"fill:var(--text)\">GitHub</text><text x=\"552\" y=\"106\" text-anchor=\"middle\" font-size=\"11\" style=\"fill:var(--text-dim)\">masofaviy (remote)</text>\n<path d=\"M134 80 L172 80\" style=\"stroke:var(--accent);fill:none\" marker-end=\"url(#ds-py-shell-git-arr)\"/><text x=\"153.0\" y=\"72\" text-anchor=\"middle\" font-size=\"12\" style=\"fill:var(--text);font-family:monospace\">add</text>\n<path d=\"M294 80 L332 80\" style=\"stroke:var(--accent);fill:none\" marker-end=\"url(#ds-py-shell-git-arr)\"/><text x=\"313.0\" y=\"72\" text-anchor=\"middle\" font-size=\"12\" style=\"fill:var(--text);font-family:monospace\">commit</text>\n<path d=\"M454 80 L490 80\" style=\"stroke:var(--accent);fill:none\" marker-end=\"url(#ds-py-shell-git-arr)\"/><text x=\"472.0\" y=\"72\" text-anchor=\"middle\" font-size=\"12\" style=\"fill:var(--text);font-family:monospace\">push</text>\n<path d=\"M552 120 L552 170 L74 170 L74 122\" style=\"stroke:var(--text-dim);fill:none;stroke-dasharray:4 3\" marker-end=\"url(#ds-py-shell-git-arr)\"/>\n<text x=\"313\" y=\"188\" text-anchor=\"middle\" font-size=\"12\" style=\"fill:var(--text);font-family:monospace\">pull / clone</text>\n</svg>",
+            "en": "<svg viewBox=\"0 0 620 200\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Git: working directory, staging area, repository and GitHub\">\n<defs><marker id=\"ds-py-shell-git-arr\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto-start-reverse\"><path d=\"M0 0L10 5L0 10z\" style=\"fill:var(--accent)\"/></marker></defs>\n<text x=\"235\" y=\"24\" text-anchor=\"middle\" font-size=\"12\" style=\"fill:var(--text-dim)\">your computer</text>\n<rect x=\"6\" y=\"34\" width=\"458\" height=\"112\" rx=\"10\" style=\"fill:none;stroke:var(--border);stroke-dasharray:5 4\"/>\n<rect x=\"14\" y=\"60\" width=\"120\" height=\"60\" rx=\"8\" style=\"fill:var(--bg-elevated);stroke:var(--border)\"/><text x=\"74\" y=\"86\" text-anchor=\"middle\" font-size=\"13\" style=\"fill:var(--text)\">working dir</text><text x=\"74\" y=\"106\" text-anchor=\"middle\" font-size=\"11\" style=\"fill:var(--text-dim)\">your files</text>\n<rect x=\"174\" y=\"60\" width=\"120\" height=\"60\" rx=\"8\" style=\"fill:var(--accent-soft);stroke:var(--accent)\"/><text x=\"234\" y=\"86\" text-anchor=\"middle\" font-size=\"13\" style=\"fill:var(--text)\">staging area</text><text x=\"234\" y=\"106\" text-anchor=\"middle\" font-size=\"11\" style=\"fill:var(--text-dim)\">the next commit</text>\n<rect x=\"334\" y=\"60\" width=\"120\" height=\"60\" rx=\"8\" style=\"fill:var(--success-soft);stroke:var(--success)\"/><text x=\"394\" y=\"86\" text-anchor=\"middle\" font-size=\"13\" style=\"fill:var(--text)\">repository</text><text x=\"394\" y=\"106\" text-anchor=\"middle\" font-size=\"11\" style=\"fill:var(--text-dim)\">history of snapshots</text>\n<rect x=\"492\" y=\"60\" width=\"120\" height=\"60\" rx=\"8\" style=\"fill:var(--bg-elevated);stroke:var(--border)\"/><text x=\"552\" y=\"86\" text-anchor=\"middle\" font-size=\"13\" style=\"fill:var(--text)\">GitHub</text><text x=\"552\" y=\"106\" text-anchor=\"middle\" font-size=\"11\" style=\"fill:var(--text-dim)\">the remote</text>\n<path d=\"M134 80 L172 80\" style=\"stroke:var(--accent);fill:none\" marker-end=\"url(#ds-py-shell-git-arr)\"/><text x=\"153.0\" y=\"72\" text-anchor=\"middle\" font-size=\"12\" style=\"fill:var(--text);font-family:monospace\">add</text>\n<path d=\"M294 80 L332 80\" style=\"stroke:var(--accent);fill:none\" marker-end=\"url(#ds-py-shell-git-arr)\"/><text x=\"313.0\" y=\"72\" text-anchor=\"middle\" font-size=\"12\" style=\"fill:var(--text);font-family:monospace\">commit</text>\n<path d=\"M454 80 L490 80\" style=\"stroke:var(--accent);fill:none\" marker-end=\"url(#ds-py-shell-git-arr)\"/><text x=\"472.0\" y=\"72\" text-anchor=\"middle\" font-size=\"12\" style=\"fill:var(--text);font-family:monospace\">push</text>\n<path d=\"M552 120 L552 170 L74 170 L74 122\" style=\"stroke:var(--text-dim);fill:none;stroke-dasharray:4 3\" marker-end=\"url(#ds-py-shell-git-arr)\"/>\n<text x=\"313\" y=\"188\" text-anchor=\"middle\" font-size=\"12\" style=\"fill:var(--text);font-family:monospace\">pull / clone</text>\n</svg>"
+          }
+        },
+        {
+          "type": "table",
+          "headers": {
+            "uz": [
+              "Buyruq",
+              "Nima qiladi"
+            ],
+            "en": [
+              "Command",
+              "What it does"
+            ]
+          },
+          "rows": [
+            {
+              "uz": [
+                "`git init` / `git clone URL`",
+                "repozitoriy yaratadi / masofaviy repozitoriydan nusxa oladi"
+              ],
+              "en": [
+                "`git init` / `git clone URL`",
+                "create a repo / copy a remote repo"
+              ]
+            },
+            {
+              "uz": [
+                "`git status`, `git diff`",
+                "nima o'zgardi (staging'ga qo'shilmagan); qo'shilgani uchun `git diff --staged`"
+              ],
+              "en": [
+                "`git status`, `git diff`",
+                "what changed (unstaged); `git diff --staged` for staged"
+              ]
+            },
+            {
+              "uz": [
+                "`git add file` / `git add -p`",
+                "faylni staging'ga qo'shadi / tanlangan bo'laklarni (hunks) qo'shadi (atomar commit'lar uchun)"
+              ],
+              "en": [
+                "`git add file` / `git add -p`",
+                "stage a file / stage chosen hunks (for atomic commits)"
+              ]
+            },
+            {
+              "uz": [
+                "`git commit -m \"msg\"`",
+                "snapshot'ni yozib qo'yadi"
+              ],
+              "en": [
+                "`git commit -m \"msg\"`",
+                "record a snapshot"
+              ]
+            },
+            {
+              "uz": [
+                "`git log --oneline`",
+                "tarix"
+              ],
+              "en": [
+                "`git log --oneline`",
+                "history"
+              ]
+            },
+            {
+              "uz": [
+                "`git branch x`, `git switch x`",
+                "tarmoq (branch) yaratadi / unga o'tadi"
+              ],
+              "en": [
+                "`git branch x`, `git switch x`",
+                "create / move to a branch"
+              ]
+            },
+            {
+              "uz": [
+                "`git remote add origin URL`, `git push -u origin main`",
+                "GitHub'ga ulaydi va push qiladi"
+              ],
+              "en": [
+                "`git remote add origin URL`, `git push -u origin main`",
+                "connect to GitHub and push"
+              ]
+            },
+            {
+              "uz": [
+                "`git restore file`, `git rm --cached file`",
+                "lokal o'zgarishlarni bekor qiladi / faylni kuzatishni to'xtatadi, lekin diskda qoldiradi"
+              ],
+              "en": [
+                "`git restore file`, `git rm --cached file`",
+                "discard local changes / stop tracking a file but keep it on disk"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "h3",
+          "text": {
+            "uz": "Ishlangan misollar",
+            "en": "Worked examples"
+          }
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "Loyiha repozitoriysini boshlash (haqiqiy ishga tushirish natijasi):",
+            "en": "Starting a project repo (output from a real run):"
+          }
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "code": "git init -b main\nmkdir -p data src\necho \"x\" > data/big.csv\necho \"print(1)\" > src/main.py\nprintf \"data/\\n__pycache__/\\n.venv/\\n\" > .gitignore\ngit status --short --untracked-files=all"
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "?? .gitignore\n?? src/main.py"
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "`data/big.csv` ko'rinmaydi: u e'tiborsiz qoldirilgan (ignored). `??` — kuzatilmayotgan (untracked) fayl. Keyin:",
+            "en": "`data/big.csv` does not appear: it is ignored. `??` marks an untracked file. Then:"
+          }
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "code": "git add .\ngit commit -m \"Add project skeleton\"\ngit log --oneline"
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "f14bfe3 Add project skeleton"
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "Commit xeshi (hash) har safar boshqacha bo'ladi (u muallif, vaqt va mazmundan hisoblanadi).",
+            "en": "The commit hash will be different every time (it is computed from the author, the time and the content)."
+          }
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "code": "echo \"print(2)\" >> src/main.py\ngit status --short\ngit add src/main.py\ngit status --short"
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": " M src/main.py\nM  src/main.py"
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "Qisqa formatda ikki ustun bor: chapdagisi — staging, o'ngdagisi — ishchi papka. ` M` (bo'shliq + M) o'zgarish hali qo'shilmaganini, `M ` (M + bo'shliq) esa u staging'da, keyingi commit'ga tayyor ekanini bildiradi.",
+            "en": "The short format has two columns: the left one is the staging area, the right one the working directory. ` M` (space + M) means the change is not staged yet; `M ` (M + space) means it is staged, ready for the next commit."
+          }
+        },
+        {
+          "type": "h4",
+          "text": {
+            "uz": "Yaxshi commit'lar (1-mezon)",
+            "en": "Good commits (criterion 1)"
+          }
+        },
+        {
+          "type": "ul",
+          "items": [
+            {
+              "uz": "**Atomar** (atomic): bitta commit'da bitta mantiqiy o'zgarish (\"Add loader for OWID CSV with error handling\"), \"update\" yoki \"final version 3\" emas.",
+              "en": "**Atomic**: one logical change per commit (\"Add loader for OWID CSV with error handling\"), not \"update\" or \"final version 3\"."
+            },
+            {
+              "uz": "**Tez-tez**: har bir ishlaydigan qadamni commit qiling; 30-noyabrdagi bitta ulkan commit'li tarix yomon ko'rinadi va ko'chirilgan kodga shubha uyg'otadi.",
+              "en": "**Frequent**: commit every working step; a history with one giant commit on Nov 30 looks bad and suggests copied code."
+            },
+            {
+              "uz": "Xabar uslubi: buyruq mayli (imperative mood), qisqa birinchi qator (taxminan 50 belgi), ixtiyoriy tanasida *nima uchun* tushuntiriladi.",
+              "en": "Message style: imperative mood, short first line (about 50 characters), optional body explaining *why*."
+            },
+            {
+              "uz": "Hech qachon maxfiy ma'lumotlarni (API kalitlari) yoki katta ma'lumotlarni commit qilmang: ularni `.gitignore`ga qo'shing va ma'lumotni qanday yuklab olishni hujjatlashtiring.",
+              "en": "Never commit secrets (API keys) or large data: put them in `.gitignore` and document how to download the data."
+            }
+          ]
+        },
+        {
+          "type": "callout",
+          "variant": "warning",
+          "title": {
+            "uz": "Kurs bilan tekshiring",
+            "en": "Check with the course"
+          },
+          "text": {
+            "uz": "Topshirish: repozitoriy yopiq (private) bo'lishi mumkin, lekin GitHub'da **o'qituvchini hamkor (collaborator) sifatida taklif qilishingiz** shart (Settings → Collaborators). O'qituvchining GitHub foydalanuvchi nomi kurs qisqacha bayonida yo'q: kurs sahifasi / laboratoriya slaydlari bilan tekshiring.",
+            "en": "Submission: the repo may be private, but you must **invite the instructor as a collaborator** on GitHub (Settings → Collaborators). The instructor's GitHub username is not in the brief: check the course page / lab slides."
+          }
+        },
+        {
+          "type": "h3",
+          "text": {
+            "uz": "Mashqlar uchun kod",
+            "en": "Code for the exercises"
+          }
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "2-mashq yechimining haqiqiy ishga tushirilishi: `ratings.csv` allaqachon commit qilingan, keyin `.gitignore`ga qo'shilgan.",
+            "en": "A real run of the solution to exercise 2: `ratings.csv` was already committed, then added to `.gitignore`."
+          }
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "code": "# Exercise 2: ratings.csv is tracked, then listed in .gitignore\necho \"c\" >> ratings.csv\ngit status --short            # still tracked: .gitignore does not help\ngit rm --cached ratings.csv\ngit status --short\nls ratings.csv                # still on disk"
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": " M ratings.csv\nrm 'ratings.csv'\nD  ratings.csv\nratings.csv"
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "`D ` staging'da \"o'chirildi\" degani: keyingi commit faylni repozitoriydan olib tashlaydi, lekin u diskda qoladi va endi e'tiborsiz qoldiriladi.",
+            "en": "`D ` in the staging column means \"deleted\": the next commit removes the file from the repository, but it stays on disk and is now ignored."
+          }
+        },
+        {
+          "type": "h3",
+          "text": {
+            "uz": "Keng tarqalgan xatolar",
+            "en": "Common mistakes"
+          }
+        },
+        {
+          "type": "ul",
+          "items": [
+            {
+              "uz": "`.venv/`, `__pycache__/`, `.ipynb_checkpoints/`, katta ma'lumotlar yoki API kalitlarini commit qilish.",
+              "en": "Committing `.venv/`, `__pycache__/`, `.ipynb_checkpoints/`, large data or API keys."
+            },
+            {
+              "uz": "Allaqachon kuzatilayotgan yo'lni `.gitignore`ga qo'shish (yana `git rm --cached` kerak).",
+              "en": "Adding a path to `.gitignore` after it is already tracked (you also need `git rm --cached`)."
+            },
+            {
+              "uz": "\"fix\", \"wip\", \"asdf\" kabi xabarlar.",
+              "en": "Messages like \"fix\", \"wip\", \"asdf\"."
+            },
+            {
+              "uz": "Push qilishni unutish (o'qituvchi faqat GitHub'ni ko'radi).",
+              "en": "Forgetting to push (the instructor sees only GitHub)."
+            }
+          ]
+        },
+        {
+          "type": "callout",
+          "variant": "tip",
+          "title": {
+            "uz": "Esda tuting",
+            "en": "Remember"
+          },
+          "text": {
+            "uz": "Ishchi papka → `add` → staging → `commit` → GitHub'ga `push`. `.gitignore`: ma'lumotlar, venv, keshlar, maxfiy ma'lumotlar. Kichik, tez-tez, tavsifli commit'lar; o'qituvchini taklif qiling; erta push qiling.",
+            "en": "working dir → `add` → staging → `commit` → `push` to GitHub. `.gitignore`: data, venv, caches, secrets. Small, frequent, descriptive commits; invite the instructor; push early."
+          }
+        }
+      ],
+      "keyTerms": [
+        {
+          "term": {
+            "uz": "Virtual muhit (virtual environment)",
+            "en": "Virtual environment"
+          },
+          "definition": {
+            "uz": "Loyihaga xos, alohida o'rnatilgan paketlar to'plami (`python -m venv .venv`) — `node_modules`ning Python'dagi analogi.",
+            "en": "An isolated per-project set of installed packages (`python -m venv .venv`), the Python analogue of `node_modules`."
+          }
+        },
+        {
+          "term": {
+            "uz": "Staging maydoni (staging area)",
+            "en": "Staging area"
+          },
+          "definition": {
+            "uz": "Git'da `git add` bilan tanlangan, keyingi commit'ga kiradigan o'zgarishlar to'plami.",
+            "en": "In Git, the set of changes selected with `git add` that will go into the next commit."
+          }
+        },
+        {
+          "term": {
+            "uz": "Commit",
+            "en": "Commit"
+          },
+          "definition": {
+            "uz": "Staging'dagi holatning tarixga yozilgan snapshot'i; xesh, muallif, sana va xabarga ega.",
+            "en": "A snapshot of the staged state recorded in history, with a hash, author, date and message."
+          }
+        },
+        {
+          "term": {
+            "uz": "Atomar commit (atomic commit)",
+            "en": "Atomic commit"
+          },
+          "definition": {
+            "uz": "Bitta mantiqiy o'zgarishni tavsifli xabar bilan o'z ichiga olgan commit (loyihaning 1-mezoni).",
+            "en": "A commit that contains one logical change with a descriptive message (project criterion 1)."
+          }
+        },
+        {
+          "term": {
+            "uz": ".gitignore",
+            "en": ".gitignore"
+          },
+          "definition": {
+            "uz": "Git kuzatmasligi kerak bo'lgan yo'llar ro'yxati: ma'lumotlar, virtual muhitlar, keshlar, maxfiy ma'lumotlar. U allaqachon commit qilingan fayllarni kuzatuvdan chiqarmaydi.",
+            "en": "A file listing paths Git should not track: data, virtual environments, caches, secrets. It does not untrack files already committed."
+          }
+        },
+        {
+          "term": {
+            "uz": "Masofaviy repozitoriy (remote)",
+            "en": "Remote"
+          },
+          "definition": {
+            "uz": "Boshqa joydagi (masalan, GitHub'dagi) repozitoriy nusxasi, odatda `origin` deb ataladi; `push` unga yuboradi, `pull` undan oladi.",
+            "en": "A copy of the repository elsewhere (e.g. on GitHub), usually named `origin`; `push` sends to it, `pull` fetches from it."
+          }
+        }
+      ],
+      "exercises": [
+        {
+          "prompt": {
+            "uz": "(oson) `loader.py` va `plots.py`ni ikki xil, bog'liq bo'lmagan sabab bilan o'zgartirdingiz. Qanday qilib ikkita atomar commit qilasiz?",
+            "en": "(easy) You edited `loader.py` and `plots.py` for two unrelated reasons. How do you make two atomic commits?"
+          },
+          "solution": {
+            "uz": "Har bir faylni alohida staging'ga qo'shib, alohida commit qiling: `git add loader.py`; `git commit -m \"Handle missing values in loader\"`; `git add plots.py`; `git commit -m \"Add monthly temperature line plot\"`. (Bitta fayl ichidagi ikki o'zgarish uchun `git add -p`.)",
+            "en": "Stage and commit each file separately: `git add loader.py`; `git commit -m \"Handle missing values in loader\"`; `git add plots.py`; `git commit -m \"Add monthly temperature line plot\"`. (For two changes inside one file, use `git add -p`.)"
+          }
+        },
+        {
+          "prompt": {
+            "uz": "(o'rta) Siz tasodifan `data/ratings.csv`ni (500 MB) commit qilib qo'ydingiz. Uni lokal o'chirmasdan qanday qilib kuzatishni to'xtatasiz?",
+            "en": "(medium) You accidentally committed `data/ratings.csv` (500 MB). How do you stop tracking it without deleting it locally?"
+          },
+          "solution": {
+            "uz": "`echo \"data/\" >> .gitignore`; `git rm --cached data/ratings.csv`; `git commit -m \"Stop tracking raw data; document download in README\"` (yuqoridagi «Exercise 2» ishga tushirilishiga qarang). Diqqat: fayl *eski* commit'larda qoladi. Agar u hali push qilinmagan bo'lsa, commit'ni amend/reset qilish osonroq; agar GitHub push'ni rad etgan bo'lsa (100 MB dan katta fayllar qabul qilinmaydi), tarixni qayta yozish kerak (masalan, o'sha commit'dan oldingi holatga `git reset`, keyin faylsiz qayta commit).",
+            "en": "`echo \"data/\" >> .gitignore`; `git rm --cached data/ratings.csv`; `git commit -m \"Stop tracking raw data; document download in README\"` (see the \"Exercise 2\" run above). Note: the file is still in the *old* commits. If it was never pushed, it is simpler to amend/reset the commit; if GitHub rejected the push (files over 100 MB are refused), you must rewrite history (e.g. `git reset` to before the commit, then recommit without the file)."
+          }
+        },
+        {
+          "prompt": {
+            "uz": "(o'rta) `git pull` va `git clone` o'rtasidagi farq nima? `git add` bilan `git commit` orasidagi farq-chi?",
+            "en": "(medium) What is the difference between `git pull` and `git clone`? Between `git add` and `git commit`?"
+          },
+          "solution": {
+            "uz": "`clone` masofaviy repozitoriyni birinchi marta nusxalaydi; `pull` mavjud lokal repozitoriyni yangi masofaviy commit'lar bilan yangilaydi. `add` o'zgarishlarni staging'ga qo'yadi; `commit` staging'dagi snapshot'ni tarixga yozadi.",
+            "en": "`clone` copies a remote repo the first time; `pull` updates an existing local repo with new remote commits. `add` stages changes; `commit` records the staged snapshot in history."
+          }
+        },
+        {
+          "prompt": {
+            "uz": "(imtihon) Loyiha muddati — oxirgi commit, 2026-yil 30-noyabr 23:59 CET dan oldin. Siz lokal ravishda 23:50 da commit qilasiz, lekin 00:10 da push qilasiz. Xavfni tushuntiring.",
+            "en": "(exam) The deadline is the last commit before 30 Nov 2026 23:59 CET. You make a commit at 23:50 locally but push at 00:10. Explain the risk."
+          },
+          "solution": {
+            "uz": "Commit sanasi commit paytida *sizning* kompyuteringizda belgilanadi va Git sanalarini tahrirlash mumkin, shuning uchun o'qituvchi kod GitHub'ga qachon yetib kelganiga ham qarashi mumkin. Qoidaga ko'ra muddatdan keyingi yangilanishlar hisobga olinmaydi; chegarani sinab ko'rmang. Muddatdan ancha oldin push qiling (taxmin: 29-noyabr kechqurunini mo'ljallang) va github.com'da oxirgi commit ko'rinayotganini tekshiring.",
+            "en": "A commit's date is set on *your* machine when you commit, and Git dates can be edited, so the instructor may also look at when the code reached GitHub. The rule says updates after the deadline are ignored; do not test the edge. Push well before the deadline (assumption: aim for the evening of Nov 29), and verify on github.com that the last commit is visible."
+          }
+        }
+      ],
+      "quiz": [
+        {
+          "q": {
+            "uz": "`git add notes.py` nima qiladi?",
+            "en": "What does `git add notes.py` do?"
+          },
+          "options": [
+            {
+              "uz": "notes.py ni GitHub'ga yuklaydi",
+              "en": "Uploads notes.py to GitHub"
+            },
+            {
+              "uz": "Commit yozadi",
+              "en": "Records a commit"
+            },
+            {
+              "uz": "notes.py ning joriy o'zgarishlarini keyingi commit uchun staging'ga qo'yadi",
+              "en": "Stages the current changes of notes.py for the next commit"
+            },
+            {
+              "uz": "notes.py ni .gitignore ga qo'shadi",
+              "en": "Adds notes.py to .gitignore"
+            }
+          ],
+          "correct": 2,
+          "explanation": {
+            "uz": "Ishchi papka → `add` → staging → `commit` → `push`.",
+            "en": "Working directory → `add` → staging area → `commit` → `push`."
+          }
+        },
+        {
+          "q": {
+            "uz": "`data/big.csv` o'tgan hafta commit qilingan. Bugun `data/`ni `.gitignore`ga qo'shib commit qildingiz. `big.csv` bilan nima bo'ladi?",
+            "en": "`data/big.csv` was committed last week. Today you add `data/` to `.gitignore` and commit. What happens to `big.csv`?"
+          },
+          "options": [
+            {
+              "uz": "U repozitoriydan o'chiriladi",
+              "en": "It is deleted from the repo"
+            },
+            {
+              "uz": "U kuzatilishda qoladi: .gitignore faqat kuzatilmayotgan fayllarga ta'sir qiladi; `git rm --cached` ishlating",
+              "en": "It stays tracked: .gitignore only affects untracked files; use `git rm --cached`"
+            },
+            {
+              "uz": "U diskingizdan o'chiriladi",
+              "en": "It is deleted from your disk"
+            },
+            {
+              "uz": "Git commit'ni rad etadi",
+              "en": "Git refuses the commit"
+            }
+          ],
+          "correct": 1,
+          "explanation": {
+            "uz": "E'tiborsiz qoldirish kuzatuvdan chiqarmaydi. `git rm --cached data/big.csv` uni indeksdan olib tashlaydi, lekin diskda qoldiradi.",
+            "en": "Ignoring does not untrack. `git rm --cached data/big.csv` removes it from the index but keeps it on disk."
+          }
+        },
+        {
+          "q": {
+            "uz": "Qaysi commit xabari loyihaning GitHub mezoniga eng mos keladi?",
+            "en": "Which commit message best fits the project's GitHub criterion?"
+          },
+          "options": [
+            {
+              "uz": "\"update\"",
+              "en": "\"update\""
+            },
+            {
+              "uz": "\"final version FINAL\"",
+              "en": "\"final version FINAL\""
+            },
+            {
+              "uz": "\"Add CSV loader with FileNotFoundError handling\"",
+              "en": "\"Add CSV loader with FileNotFoundError handling\""
+            },
+            {
+              "uz": "\"fixed stuff + plots + readme + cleaning\"",
+              "en": "\"fixed stuff + plots + readme + cleaning\""
+            }
+          ],
+          "correct": 2,
+          "explanation": {
+            "uz": "Atomar (bitta o'zgarish), tavsifli, buyruq maylida.",
+            "en": "Atomic (one change), descriptive, imperative mood."
+          }
+        },
+        {
+          "q": {
+            "uz": "`pip freeze > requirements.txt` nima hosil qiladi?",
+            "en": "What does `pip freeze > requirements.txt` produce?"
+          },
+          "options": [
+            {
+              "uz": "O'rnatilgan paketlar ro'yxati, aniq versiyalari bilan",
+              "en": "A list of installed packages with exact versions"
+            },
+            {
+              "uz": "Virtual muhitning muzlatilgan nusxasi",
+              "en": "A frozen copy of the virtual environment"
+            },
+            {
+              "uz": "Yangilanishlarni taqiqlaydigan lockfile",
+              "en": "A lockfile that prevents upgrades"
+            },
+            {
+              "uz": "Kodingizdagi import'lar ro'yxati",
+              "en": "A list of the imports in your code"
+            }
+          ],
+          "correct": 0,
+          "explanation": {
+            "uz": "U faol muhitda o'rnatilgan hamma narsa uchun `package==version` qatorlarini yozadi (ishlatmaydiganlaringizni olib tashlang).",
+            "en": "It writes `package==version` lines for everything installed in the active environment (prune what you do not use)."
+          }
+        },
+        {
+          "q": {
+            "uz": "`git status --short` `M  src/main.py` (M, keyin bo'shliq) ko'rsatadi. Bu nimani bildiradi?",
+            "en": "`git status --short` shows `M  src/main.py` (M, then a space). What does it mean?"
+          },
+          "options": [
+            {
+              "uz": "Fayl o'zgargan, lekin hali staging'ga qo'shilmagan",
+              "en": "The file changed but is not staged yet"
+            },
+            {
+              "uz": "O'zgarish staging'da, keyingi commit'ga kiradi",
+              "en": "The change is staged and will go into the next commit"
+            },
+            {
+              "uz": "Fayl kuzatilmayapti",
+              "en": "The file is untracked"
+            },
+            {
+              "uz": "Fayl GitHub'ga push qilingan",
+              "en": "The file has been pushed to GitHub"
+            }
+          ],
+          "correct": 1,
+          "explanation": {
+            "uz": "Chap ustun — staging, o'ng ustun — ishchi papka. `M ` — staging'da; ` M` — o'zgargan, lekin qo'shilmagan; `??` — kuzatilmayotgan.",
+            "en": "Left column = staging area, right column = working directory. `M ` is staged; ` M` is modified but unstaged; `??` is untracked."
+          }
+        }
+      ]
+    }
+  ]
 }

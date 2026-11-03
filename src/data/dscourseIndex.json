@@ -85,6 +85,20 @@
           "uz": "Boshqaruv tuzilmalari, mantiqiy operatorlar va split()",
           "en": "Control structures, logical operators and split()"
         }
+      },
+      {
+        "id": "ds-r-loops-apply",
+        "title": {
+          "uz": "Sikllar va apply oilasi (loop functionals)",
+          "en": "Loops and loop functionals (the apply family)"
+        }
+      },
+      {
+        "id": "ds-r-functions",
+        "title": {
+          "uz": "O'z funksiyalaringiz (user-defined functions)",
+          "en": "User-defined functions"
+        }
       }
     ],
     "phase": 1
@@ -207,6 +221,20 @@
           "uz": "Meros, super(), qayta aniqlash va MRO",
           "en": "Inheritance, super(), overriding and MRO"
         }
+      },
+      {
+        "id": "ds-py-errors-files",
+        "title": {
+          "uz": "Istisnolar, fayllar va modullar",
+          "en": "Exceptions, files and modules"
+        }
+      },
+      {
+        "id": "ds-py-shell-git",
+        "title": {
+          "uz": "Shell, Git va GitHub",
+          "en": "Shell, Git and GitHub"
+        }
       }
     ],
     "phase": 2
@@ -322,7 +350,15 @@
       "en": "SELECT basics, joins and outer joins, aggregates and GROUP BY/HAVING, nested queries, set operators, PostgreSQL from Python."
     },
     "file": "./dscourse/ds-10-sql-queries.json",
-    "lessons": [],
+    "lessons": [
+      {
+        "id": "ds-sql-select",
+        "title": {
+          "uz": "SELECT asoslari: WHERE, ORDER BY, DISTINCT",
+          "en": "SELECT basics: WHERE, ORDER BY, DISTINCT"
+        }
+      }
+    ],
     "phase": 3
   },
   {
