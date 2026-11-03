@@ -4,6 +4,7 @@ import { lessonPath, modulePath } from '../data/modules'
 import { t } from '../data/ui'
 import type { Lang, LocalizedText } from '../types'
 import { renderInline } from '../utils/inlineText'
+import MathStudyHub from '../components/math/MathStudyHub'
 
 /*
  * Landing page of the Statistical Theory & Mathematics section (UniMi,
@@ -144,6 +145,8 @@ export default function StatMathPage() {
           </ul>
         </section>
       </div>
+
+      <MathStudyHub lang={lang} />
 
       {PHASES.map((ph) => {
         const mods = mathModules.filter((m) => (m.phase ?? 2) === ph.phase)

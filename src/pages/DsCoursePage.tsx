@@ -4,6 +4,7 @@ import { lessonPath, modulePath } from '../data/modules'
 import { t } from '../data/ui'
 import type { Lang, LocalizedText } from '../types'
 import { renderInline } from '../utils/inlineText'
+import DsStudyHub from '../components/ds/DsStudyHub'
 
 /*
  * Landing page of the Coding for Data Science and Data Management section
@@ -200,6 +201,8 @@ export default function DsCoursePage() {
           </table>
         </div>
       </section>
+
+      <DsStudyHub lang={lang} />
 
       {UNITS.map((u) => {
         const mods = dsModules.filter((m) => (m.phase ?? 2) === u.phase)
