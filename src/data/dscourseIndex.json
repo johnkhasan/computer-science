@@ -161,7 +161,15 @@
       "en": "Random numbers and distributions, building packages and debugging, inference and Quarto, the R cheat sheet and a 30-minute mock exam."
     },
     "file": "./dscourse/ds-04-r-advanced-exam.json",
-    "lessons": [],
+    "lessons": [
+      {
+        "id": "ds-r-random",
+        "title": {
+          "uz": "Tasodifiy sonlar va d/p/q/r taqsimot funksiyalari",
+          "en": "Random numbers and the d/p/q/r distribution functions"
+        }
+      }
+    ],
     "phase": 1
   },
   {
@@ -301,6 +309,13 @@
         "title": {
           "uz": "pandas bilan ishlov berish: groupby, merge, apply, pivot/melt",
           "en": "pandas wrangling: groupby, merge, apply, pivot/melt"
+        }
+      },
+      {
+        "id": "ds-py-analysis-viz",
+        "title": {
+          "uz": "Ma'lumotlar tahlili va vizualizatsiya (describe, matplotlib, seaborn)",
+          "en": "Data analysis and visualisation (describe, matplotlib, seaborn)"
         }
       }
     ],
