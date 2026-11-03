@@ -5,16 +5,20 @@ interface DsStudyHubProps {
   lang: Lang
 }
 
-type DsTab = 'cheatsheets' | 'interactive' | 'traps'
+type DsTab = 'intuition' | 'flashcards' | 'interactive' | 'cheatsheets' | 'traps'
 type JoinType = 'inner' | 'left' | 'right' | 'full'
 
 export default function DsStudyHub({ lang }: DsStudyHubProps) {
-  const [activeTab, setActiveTab] = useState<DsTab>('interactive')
+  const [activeTab, setActiveTab] = useState<DsTab>('intuition')
   const [joinType, setJoinType] = useState<JoinType>('inner')
   const [cheatSection, setCheatSection] = useState<'r' | 'py' | 'sql' | 'mongo'>('sql')
 
+  // Flashcards state
+  const [flashcardIdx, setFlashcardIdx] = useState(0)
+  const [isFlipped, setIsFlipped] = useState(false)
+
   // R Vector Recycling simulator state
-  const [vBLen, setVBLen] = useState<number>(2) // 2 or 3
+  const [vBLen, setVBLen] = useState<number>(2)
 
   // Mongo Pipeline stage
   const [pipelineStage, setPipelineStage] = useState<number>(0)
@@ -54,7 +58,6 @@ export default function DsStudyHub({ lang }: DsStudyHubProps) {
         { id: 'NULL', name: 'NULL', course: 'R Lang', note: lang === 'uz' ? 'Talabasi yo‘q (NULL bilan to‘ldirildi)' : 'No student found (padded with NULL)', matchType: 'right-null' },
       ]
     }
-    // full outer
     return [
       { id: 1, name: 'Ali', course: 'Python', note: lang === 'uz' ? 'Mos keldi' : 'Matched', matchType: 'match' },
       { id: 2, name: 'Vali', course: 'SQL', note: lang === 'uz' ? 'Mos keldi' : 'Matched', matchType: 'match' },
@@ -64,6 +67,110 @@ export default function DsStudyHub({ lang }: DsStudyHubProps) {
   }
 
   const joinRows = getJoinResults()
+
+  // DS Flashcards
+  const dsFlashcards = [
+    {
+      q: lang === 'uz' ? 'R tilida x[-1] nima natija beradi?' : 'What does x[-1] do in R?',
+      a: lang === 'uz' ? '1-elementni O‘CHIRIB, qolgan hamma elementlarni qaytaradi!' : 'DROPS the first element and returns the rest!',
+      note: lang === 'uz'
+        ? 'Python da x[-1] eng oxirgi elementni oladi. Lekin R da manfiy indeks "shu o‘rindagi elementni olib tashlash" degan ma’noni anglatadi!'
+        : 'In Python x[-1] gets the last element; in R it excludes the first element.'
+    },
+    {
+      q: lang === 'uz' ? 'R tilida c(1, 2) + c(10, 20, 30, 40) nima bo‘ladi?' : 'What is c(1, 2) + c(10, 20, 30, 40) in R?',
+      a: lang === 'uz' ? 'c(11, 22, 31, 42) (Vektor recycling qoidasi)' : 'c(11, 22, 31, 42) (Vector recycling)',
+      note: lang === 'uz'
+        ? 'Qisqa vektor c(1, 2) uzun vektor uzunligigacha takrorlanadi: c(1, 2, 1, 2). 4 soni 2 ga karrali bo‘lgani uchun ogohlantirish ham chiqmaydi!'
+        : 'The short vector repeats to match the long vector: (1+10, 2+20, 1+30, 2+40).'
+    },
+    {
+      q: lang === 'uz' ? 'Python da b = a va b = a.copy() o‘rtasidagi farq nima?' : 'What is the difference between b = a and b = a.copy() in Python?',
+      a: lang === 'uz' ? 'b = a bitta ro‘yxatga havola (aliasing); a.copy() esa mustaqil yangi nusxa yaratadi' : 'b = a creates an alias to the same object; a.copy() creates a real independent clone',
+      note: lang === 'uz'
+        ? 'Agar b = a deb, b[0] = 99 qilsangiz, a ham 99 ga aylanadi! Imtihon testlarida juda ko‘p chalg‘itishadi.'
+        : 'Mutating b will mutate a if b = a is used.'
+    },
+    {
+      q: lang === 'uz' ? 'pandas da .loc[] va .iloc[] ning asosiy farqi nima?' : 'What is the key difference between .loc[] and .iloc[] in pandas?',
+      a: lang === 'uz' ? '.loc[] nom/label bo‘yicha (oxiri kiradi!); .iloc[] butun sonli pozitsiya bo‘yicha (oxiri kirmaydi!)' : '.loc[] is label-based (endpoint inclusive); .iloc[] is integer-based (endpoint exclusive)',
+      note: lang === 'uz'
+        ? 'df.loc["a":"c"] "c" ni ham oladi. df.iloc[0:2] esa faqat 0 va 1 indekslarni oladi (2 kirmaydi).'
+        : '.loc is inclusive of bounds; .iloc behaves like standard Python slice where stop is excluded.'
+    },
+    {
+      q: lang === 'uz' ? 'SQL da COUNT(*) bilan COUNT(ustun) farqi nima?' : 'What is the difference between COUNT(*) and COUNT(col) in SQL?',
+      a: lang === 'uz' ? 'COUNT(*) NULL qatorlarni ham sanaydi; COUNT(col) faqat NULL bo‘lmagan qiymatlarni sanaydi' : 'COUNT(*) counts all rows including NULLs; COUNT(col) ignores NULLs',
+      note: lang === 'uz'
+        ? 'Agar jadvalda 5 ta qator bo‘lib, 2 tasida telefon raqami NULL bo‘lsa: COUNT(*) = 5, lekin COUNT(telefon) = 3 bo‘ladi!'
+        : 'NULLs are ignored by column aggregates but preserved by COUNT(*).'
+    },
+    {
+      q: lang === 'uz' ? 'SQL da WHERE va HAVING qachon ishlatiladi?' : 'When do you use WHERE vs HAVING in SQL?',
+      a: lang === 'uz' ? 'WHERE guruhlashdan oldin (qatorlar bo‘yicha); HAVING esa GROUP BY dan keyin (guruhlar bo‘yicha)' : 'WHERE filters rows before grouping; HAVING filters aggregated groups',
+      note: lang === 'uz'
+        ? 'WHERE da COUNT(x) > 5 yozib bo‘lmaydi — buni albatta HAVING ga yozish shart!'
+        : 'Aggregate functions cannot be used in WHERE, only in HAVING.'
+    },
+    {
+      q: lang === 'uz' ? 'MongoDB da $unwind operatori nima qiladi?' : 'What does $unwind do in MongoDB aggregation pipeline?',
+      a: lang === 'uz' ? 'Hujjat ichidagi massivning har bir elementi uchun alohida nusxa hujjat yaratadi' : 'Deconstructs an array field from the input documents to output a document for each element',
+      note: lang === 'uz'
+        ? 'Agar kinoda genres: ["Action", "Sci-Fi"] bo‘lsa, $unwind dan keyin 2 ta hujjat hosil bo‘ladi: biri Action, ikkinchisi Sci-Fi.'
+        : 'Crucial before grouping by array items in MongoDB.'
+    },
+    {
+      q: lang === 'uz' ? 'R da lapply() va sapply() qanday farq qiladi?' : 'How do lapply() and sapply() differ in R?',
+      a: lang === 'uz' ? 'lapply() doimo list qaytaradi; sapply() esa vektor yoki matritsaga soddalashtiradi' : 'lapply() always returns a list; sapply() simplifies to vector/matrix if possible',
+      note: lang === 'uz'
+        ? '"l" = list apply, "s" = simplify apply. Agar har bir element bitta sondan iborat bo‘lsa, sapply qulay vektor beradi.'
+        : 'lapply preserves list type; sapply simplifies output when lengths match.'
+    },
+    {
+      q: lang === 'uz' ? 'Scikit-learn da fit() va predict() farqi nima?' : 'What is the distinction between fit() and predict() in scikit-learn?',
+      a: lang === 'uz' ? 'fit() modelni o‘rgatadi (parametr hisoblaydi); predict() o‘rganilgan qoida bilan yangi sinfni topadi' : 'fit() learns weights/parameters; predict() infers labels on new data',
+      note: lang === 'uz'
+        ? 'Test ma’lumotlarida hech qachon fit() chaqirmang — "data leakage" (ma’lumot sizib chiqishi) xatosi bo‘ladi!'
+        : 'Never call fit() on test data — only predict().'
+    },
+    {
+      q: lang === 'uz' ? 'SQL so‘rovining mantiqiy bajarilish tartibida 1-qadam qaysi?' : 'What is the first step in SQL logical query execution order?',
+      a: lang === 'uz' ? 'FROM va JOIN bosqichi (SELECT emas!)' : 'FROM and JOIN (not SELECT!)',
+      note: lang === 'uz'
+        ? 'Shuning uchun SELECT da berilgan yangi alias nomini WHERE shartida ishlatib bo‘lmaydi, chunki WHERE 2-qadamda, SELECT esa 5-qadamda bajariladi!'
+        : 'Why SELECT aliases cannot be referenced in WHERE.'
+    }
+  ]
+
+  // Mental models list
+  const dsMentalModels = [
+    {
+      title: lang === 'uz' ? '1. R Tili: Nega hamma narsa vektor?' : '1. R: Why is everything a vector?',
+      analogy: lang === 'uz'
+        ? 'R statistlar tomonidan yaratilgan. Unda bitta son (masalan x = 5) degan tushuncha yo‘q — bu ham uzunligi 1 bo‘lgan vektor! Shuning uchun R da for-tsikl yozish shart emas: x * 2 desangiz, butun ro‘yxatdagi barcha sonlar bir onda 2 ga ko‘payadi. Indekslash esa 1 dan boshlanadi (matematikadagi x₁ kabi).'
+        : 'R is vector-first. Even a scalar is a length-1 vector. No need for loops: vectorized arithmetic executes instantaneously. Indexing starts at 1.'
+    },
+    {
+      title: lang === 'uz' ? '2. Python Data Science Steki: Kim nima ish qiladi?' : '2. Python Data Science Stack: Who does what?',
+      analogy: lang === 'uz'
+        ? 'Tasavvur qiling: NumPy — bu super-tez hisoblovchi kalkulyator dvijogi (C tilida yozilgan). pandas — bu kod bilan boshqariladigan aqlli Excel (ustun nomlari va qatorlari bor DataFrame). scikit-learn esa — tayyor sun’iy intellekt robotlari (klasterlash, tasniflash). Hammasi birgalikda ishlaydi.'
+        : 'NumPy is the low-level C array engine. pandas is programmable Excel on steroids. scikit-learn is the plug-and-play machine learning toolkit.'
+    },
+    {
+      title: lang === 'uz' ? '3. SQL va Relyatsion Model: Nega jadvallar ko‘p?' : '3. Relational SQL: Why normalize into many tables?',
+      analogy: lang === 'uz'
+        ? 'Bitta katta jadvalda hamma narsani (talaba, o‘qituvchi, baho, xona) yozsangiz, talabaning ismi o‘zgarsa 100 ta joyda o‘zgartirish kerak bo‘ladi. SQL da ma’lumotlar alohida toza jadvallarga bo‘linadi (Talabalar, Kurslar) va id kaliti orqali JOIN qilinadi. Bitta joyda o‘zgartirsangiz — hamma yerda to‘g‘ri bo‘ladi!'
+        : 'Normalization avoids data duplication and anomalies. Tables link via Foreign Keys and recombine dynamically via JOIN.'
+    },
+    {
+      title: lang === 'uz' ? '4. MongoDB (NoSQL): Nega JOIN kerak emas?' : '4. MongoDB: Why no JOINs?',
+      analogy: lang === 'uz'
+        ? 'MongoDB da har bir hujjat — bu xuddi bitta papkadagi fayl (JSON/BSON). Agar kinoning janrlari yoki aktyorlari bo‘lsa, ularni boshqa jadvalga olib o‘tib JOIN qilish shart emas: shunchaki bitta hujjat ichiga massiv genres: ["Action", "Sci-Fi"] qilib joylab qo‘yiladi. Juda tez o‘qiladi!'
+        : 'Embed related items directly as subdocuments and arrays inside a single document for fast read performance without complex joins.'
+    }
+  ]
+
+  const currentDsCard = dsFlashcards[flashcardIdx]
 
   return (
     <div className="study-hub panel">
@@ -78,24 +185,36 @@ export default function DsStudyHub({ lang }: DsStudyHubProps) {
             </h3>
             <p style={{ margin: '2px 0 0', fontSize: '.84rem', color: 'var(--text-dim)' }}>
               {lang === 'uz'
-                ? 'R, Python, SQL va MongoDB bo‘yicha interaktiv simulyatorlar, vizual diagrammalar va shpargalkalar'
-                : 'Interactive simulators, visual diagrams and cheatsheets for R, Python, SQL, and MongoDB'}
+                ? 'R, Python, SQL va MongoDB bo‘yicha oddiy tushuntirishlar, interaktiv simulyatorlar va yodlash kartochkalari'
+                : 'Mental models, interactive simulators, flashcards and cheatsheets for R, Python, SQL, and MongoDB'}
             </p>
           </div>
         </div>
 
         <div className="hub-tabs">
           <button
+            className={`hub-tab-btn ${activeTab === 'intuition' ? 'active' : ''}`}
+            onClick={() => setActiveTab('intuition')}
+          >
+            {lang === 'uz' ? '💡 Oddiy Tilda' : '💡 Intuition'}
+          </button>
+          <button
+            className={`hub-tab-btn ${activeTab === 'flashcards' ? 'active' : ''}`}
+            onClick={() => setActiveTab('flashcards')}
+          >
+            {lang === 'uz' ? '🗂️ Yodlash Kartochkalari' : '🗂️ Flashcards'}
+          </button>
+          <button
             className={`hub-tab-btn ${activeTab === 'interactive' ? 'active' : ''}`}
             onClick={() => setActiveTab('interactive')}
           >
-            {lang === 'uz' ? '⚡ Interaktiv Vizualizator' : '⚡ Interactive Tools'}
+            {lang === 'uz' ? '⚡ Simulyatorlar' : '⚡ Simulators'}
           </button>
           <button
             className={`hub-tab-btn ${activeTab === 'cheatsheets' ? 'active' : ''}`}
             onClick={() => setActiveTab('cheatsheets')}
           >
-            {lang === 'uz' ? '💡 Vizual Shpargalkalar' : '💡 Cheatsheets'}
+            {lang === 'uz' ? '📋 Shpargalkalar' : '📋 Cheatsheets'}
           </button>
           <button
             className={`hub-tab-btn ${activeTab === 'traps' ? 'active' : ''}`}
@@ -106,6 +225,89 @@ export default function DsStudyHub({ lang }: DsStudyHubProps) {
         </div>
       </div>
 
+      {/* TAB 1: INTUITION */}
+      {activeTab === 'intuition' && (
+        <div className="hub-content">
+          <div className="callout callout-tip" style={{ marginBottom: 16 }}>
+            <strong>{lang === 'uz' ? 'Dasturlash va Ma’lumotlar Bazasini oddiy tilda tushunish:' : 'Understanding DS Concepts:'}</strong>{' '}
+            {lang === 'uz'
+              ? 'R, Python, SQL va MongoDB bir-birini to‘ldiradi. R va Python — hisoblash va modellashtirish uchun, SQL va MongoDB esa ma’lumotlarni xavfsiz saqlash va chaqirib olish uchun ishlatiladi.'
+              : 'R & Python handle computation and modeling; SQL & MongoDB manage persistence and querying.'}
+          </div>
+
+          <div className="mental-models-grid">
+            {dsMentalModels.map((m, i) => (
+              <div key={i} className="hub-card mental-model-card">
+                <h4>{m.title}</h4>
+                <p className="mental-model-text">{m.analogy}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* TAB 2: FLASHCARDS */}
+      {activeTab === 'flashcards' && (
+        <div className="hub-content">
+          <div className="flashcard-wrapper">
+            <div className="flashcard-counter">
+              <span>
+                {lang === 'uz' ? 'Kartochka:' : 'Card:'} {flashcardIdx + 1} / {dsFlashcards.length}
+              </span>
+              <span className="flashcard-hint-text">
+                {lang === 'uz' ? '(Javobni ko‘rish uchun kartochkani bosing)' : '(Click card to reveal answer)'}
+              </span>
+            </div>
+
+            <div
+              className={`flashcard-box ${isFlipped ? 'flipped' : ''}`}
+              onClick={() => setIsFlipped(!isFlipped)}
+            >
+              <div className="flashcard-inner">
+                <div className="flashcard-front">
+                  <span className="flashcard-tag">{lang === 'uz' ? 'DS SAVOLI' : 'DS QUESTION'}</span>
+                  <p className="flashcard-q">{currentDsCard.q}</p>
+                  <span className="flashcard-action-btn">
+                    {lang === 'uz' ? 'Javobni ochish ➔' : 'Flip to see answer ➔'}
+                  </span>
+                </div>
+
+                <div className="flashcard-back">
+                  <span className="flashcard-tag answer-tag">{lang === 'uz' ? 'TO‘G‘RI JAVOB' : 'ANSWER'}</span>
+                  <p className="flashcard-a">{currentDsCard.a}</p>
+                  <div className="flashcard-note">
+                    <strong>{lang === 'uz' ? '💡 Eslab qolish usuli:' : '💡 Memory Trick:'}</strong> {currentDsCard.note}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div className="flashcard-nav-row">
+              <button
+                className="hub-btn"
+                disabled={flashcardIdx === 0}
+                onClick={() => {
+                  setIsFlipped(false)
+                  setFlashcardIdx((prev) => Math.max(0, prev - 1))
+                }}
+              >
+                &larr; {lang === 'uz' ? 'Oldingisi' : 'Previous'}
+              </button>
+              <button
+                className="hub-btn primary"
+                onClick={() => {
+                  setIsFlipped(false)
+                  setFlashcardIdx((prev) => (prev + 1) % dsFlashcards.length)
+                }}
+              >
+                {lang === 'uz' ? 'Keyingisi' : 'Next'} &rarr;
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* TAB 3: SIMULATORS */}
       {activeTab === 'interactive' && (
         <div className="hub-content">
           <div className="interactive-grid">
@@ -142,7 +344,6 @@ export default function DsStudyHub({ lang }: DsStudyHubProps) {
               </div>
 
               <div className="join-tables-container">
-                {/* Source Table 1 */}
                 <div className="source-table-card">
                   <span className="source-table-title">TABLE students (Left)</span>
                   <table className="mini-data-table">
@@ -162,7 +363,6 @@ export default function DsStudyHub({ lang }: DsStudyHubProps) {
 
                 <div className="join-arrow-symbol">⟕ ➔ ⟖</div>
 
-                {/* Source Table 2 */}
                 <div className="source-table-card">
                   <span className="source-table-title">TABLE enrollments (Right)</span>
                   <table className="mini-data-table">
@@ -181,7 +381,6 @@ export default function DsStudyHub({ lang }: DsStudyHubProps) {
                 </div>
               </div>
 
-              {/* Join Result Table */}
               <div className="join-result-wrapper">
                 <div className="join-result-header">
                   <strong>{lang === 'uz' ? 'Natijaviy jadval (Output Table):' : 'Result Table (Output):'}</strong>
@@ -368,7 +567,7 @@ export default function DsStudyHub({ lang }: DsStudyHubProps) {
                     <pre className="pipeline-snippet">
 {`[
   { _id: "Action", count: 1 },
-  { _id: "Sci-Fi", count: 2 },      // Ikkala kinoda ham Sci-Fi bor
+  { _id: "Sci-Fi", count: 2 },
   { _id: "Adventure", count: 1 }
 ]`}
                     </pre>
@@ -380,6 +579,7 @@ export default function DsStudyHub({ lang }: DsStudyHubProps) {
         </div>
       )}
 
+      {/* TAB 4: CHEATSHEETS */}
       {activeTab === 'cheatsheets' && (
         <div className="hub-content">
           <div className="sub-hub-tabs">
@@ -478,6 +678,7 @@ export default function DsStudyHub({ lang }: DsStudyHubProps) {
         </div>
       )}
 
+      {/* TAB 5: TRAPS */}
       {activeTab === 'traps' && (
         <div className="hub-content">
           <div className="traps-list">

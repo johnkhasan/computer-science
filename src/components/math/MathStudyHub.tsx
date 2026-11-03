@@ -6,10 +6,14 @@ interface MathStudyHubProps {
   lang: Lang
 }
 
-type MathTab = 'formulas' | 'interactive' | 'traps'
+type MathTab = 'intuition' | 'flashcards' | 'symbols' | 'formulas' | 'interactive' | 'traps'
 
 export default function MathStudyHub({ lang }: MathStudyHubProps) {
-  const [activeTab, setActiveTab] = useState<MathTab>('formulas')
+  const [activeTab, setActiveTab] = useState<MathTab>('intuition')
+
+  // Flashcards state
+  const [flashcardIdx, setFlashcardIdx] = useState(0)
+  const [isFlipped, setIsFlipped] = useState(false)
 
   // Matrix calculator state
   const [mA, setMA] = useState(2)
@@ -51,7 +55,7 @@ export default function MathStudyHub({ lang }: MathStudyHubProps) {
   } else if (discriminant === 0) {
     const l = trace / 2
     lambda1Str = lambda2Str = Number.isInteger(l) ? `${l}` : l.toFixed(2)
-    matrixType = lang === 'uz' ? "Karrali xos qiymat (Degenerate node)" : 'Repeated eigenvalue'
+    matrixType = lang === 'uz' ? 'Karrali xos qiymat (Degenerate node)' : 'Repeated eigenvalue'
     matrixBadgeClass = 'badge-info'
   } else {
     const alpha = trace / 2
@@ -111,6 +115,174 @@ export default function MathStudyHub({ lang }: MathStudyHubProps) {
         : 'Second derivative test fails when det(H) = 0. Higher-order terms or direct analysis are required.'
   }
 
+  // Flashcards collection
+  const flashcards = [
+    {
+      q: lang === 'uz' ? "det(c · A) nimaniga teng? (A — n×n matritsa)" : "What is det(c · A)? (A is n×n matrix)",
+      a: lang === 'uz' ? "cⁿ · det(A)" : "cⁿ · det(A)",
+      note: lang === 'uz'
+        ? "Sababi: har bir qator c ga ko'payadi. Agar matritsa 3×3 bo'lsa, det(2A) = 2³ det(A) = 8 det(A) bo'ladi. Eng ko'p xato qilinadigan savol!"
+        : "Because every row is multiplied by c. For 3×3: det(2A) = 8 det(A)."
+    },
+    {
+      q: lang === 'uz' ? "det(A) = 0 nimani anglatadi?" : "What does det(A) = 0 mean geometrically and algebraically?",
+      a: lang === 'uz' ? "Matritsa teskarilanmaydi, kamida bitta xos qiymat λ = 0, fazo pastki o'lchamga ezilgan" : "A is not invertible, at least one eigenvalue λ = 0, volume collapsed to zero",
+      note: lang === 'uz'
+        ? "Agar 2D tekislikda det = 0 bo'lsa, u bitta to'g'ri chiziqqa aylanib qolgan. Orqaga qaytarib bo'lmaydi (A⁻¹ mavjud emas)."
+        : "The transformation crushes 2D space into a 1D line or point."
+    },
+    {
+      q: lang === 'uz' ? "Matritsaning izi tr(A) va determinanti det(A) xos qiymatlar bilan qanday bog'langan?" : "How are trace tr(A) and det(A) related to eigenvalues?",
+      a: lang === 'uz' ? "tr(A) = ∑ λᵢ (yig'indisi),  det(A) = ∏ λᵢ (ko'paytmasi)" : "tr(A) = ∑ λᵢ (sum),  det(A) = ∏ λᵢ (product)",
+      note: lang === 'uz'
+        ? "Imtihonda xos qiymatlarni hisoblagach, ularni qo'shib va ko'paytirib darhol javobingiz to'g'riligini tekshirib olishingiz mumkin!"
+        : "Use this to immediately check your calculated eigenvalues on exams!"
+    },
+    {
+      q: lang === 'uz' ? "Gessian matritsasida det(H) < 0 bo'lsa nima deyiladi?" : "In the Hessian test, what if det(H) < 0?",
+      a: lang === 'uz' ? "Darhol EGAR NUQTA (Saddle point)! f_xx ni tekshirish shart emas." : "Immediately a SADDLE POINT! No need to check f_xx.",
+      note: lang === 'uz'
+        ? "Ko'p talabalar f_xx ga qarab chalg'iydi. det(H) < 0 bo'lsa, f_xx musbatmi yoki manfiymi qat'i nazar bu egar nuqtadir."
+        : "If det(H) < 0, the Hessian is indefinite. It is a saddle point unconditionally."
+    },
+    {
+      q: lang === 'uz' ? "Laplas matritsasi L = D - A ning eng kichik xos qiymati har doim nechchi?" : "What is the smallest eigenvalue of the Graph Laplacian L = D - A?",
+      a: lang === 'uz' ? "Har doim λ₁ = 0 bo'ladi" : "Always λ₁ = 0",
+      note: lang === 'uz'
+        ? "Chunki L ning har bir qator yig'indisi 0 ga teng, va v = (1, 1, ..., 1)ᵀ doimo L ning xos vektoridir (L · 1 = 0)."
+        : "Because row sums are always 0, giving L · 1 = 0."
+    },
+    {
+      q: lang === 'uz' ? "Grafda nechta alohida bog'langan orollar (komponentalar) borligini L ning nimasi aytadi?" : "What property of L tells the number of connected components?",
+      a: lang === 'uz' ? "λ = 0 xos qiymatining karraliligi (multiplicity)" : "The multiplicity of eigenvalue λ = 0",
+      note: lang === 'uz'
+        ? "Agar λ = 0 bitta bo'lsa — graf yaxlit bog'langan. Agar ikkita bo'lsa (0, 0, 2, 4) — graf 2 ta alohida orolga bo'lingan!"
+        : "If λ = 0 has multiplicity k, the graph has k disconnected components."
+    },
+    {
+      q: lang === 'uz' ? "Gradient ∇f(x₀, y₀) sath chizig'iga qanday burchak ostida bo'ladi?" : "At what angle is the gradient ∇f relative to the level curve?",
+      a: lang === 'uz' ? "Doimo 90° perpendikulyar (ortogonal)" : "Always orthogonal (90° perpendicular)",
+      note: lang === 'uz'
+        ? "Gradient doimo eng tik ko'tarilish (tepaga chiqish) yo'nalishini ko'rsatadi, sath chizig'i bo'ylab esa balandlik o'zgarmaydi."
+        : "Gradient points in the direction of steepest ascent, orthogonal to the tangent."
+    },
+    {
+      q: lang === 'uz' ? "Simmetrik matritsaning (A = Aᵀ) xos qiymatlari qanday xususiyatga ega?" : "What special properties do symmetric matrices (A = Aᵀ) have?",
+      a: lang === 'uz' ? "Barcha xos qiymatlari doimo haqiqiy sonlardir (kompleks bo'lmaydi) va xos vektorlari o'zaro ortogonaldir" : "All eigenvalues are real (never complex), and eigenvectors are orthogonal",
+      note: lang === 'uz'
+        ? "Bu Spektral teorema deyiladi: A = Q Λ Qᵀ ko'rinishida ortogonal matritsa bilan diagonallanadi."
+        : "Spectral Theorem: A = Q Λ Qᵀ where Q is orthogonal."
+    },
+    {
+      q: lang === 'uz' ? "Ortogonal matritsa Q ning teskarisi (Q⁻¹) nima?" : "What is the inverse of an orthogonal matrix Q?",
+      a: lang === 'uz' ? "Q⁻¹ = Qᵀ (uning transponirlangani!)" : "Q⁻¹ = Qᵀ (simply its transpose!)",
+      note: lang === 'uz'
+        ? "Chunki Qᵀ Q = I. Matritsa inversiyasini hisoblab o'tirish shart emas — shunchaki qatorlarni ustunga aylantirib qo'yasiz."
+        : "Since Qᵀ Q = I, computing the inverse is free — just transpose."
+    },
+    {
+      q: lang === 'uz' ? "2×2 matritsaning xarakteristik tenglamasini 5 soniyada yozish formulasi qanday?" : "What is the 5-second characteristic equation shortcut for 2×2?",
+      a: lang === 'uz' ? "λ² - tr(A)·λ + det(A) = 0" : "λ² - tr(A)·λ + det(A) = 0",
+      note: lang === 'uz'
+        ? "Determinant (A - λI) ochib o'tirmasdan, darhol bosh diagonal yig'indisi (tr) va determinantni qo'yib yozasiz."
+        : "Instant shortcut: no need to expand det(A - λI) step by step."
+    }
+  ]
+
+  // Symbols list
+  const symbols = [
+    {
+      sym: '∇f',
+      read: lang === 'uz' ? '"Nabla f" yoki "Gradient f"' : '"Nabla f" or "Gradient of f"',
+      meaning: lang === 'uz' ? 'Funksiyaning eng tez o‘sish yo‘nalishi va tezligi vektori' : 'Vector pointing in the direction of steepest ascent',
+      analogy: lang === 'uz' ? '3D tog‘da turibsiz, eng tik cho‘qqiga olib boruvchi kompas strelkasi' : 'Compass pointing straight uphill on a 3D terrain'
+    },
+    {
+      sym: '∂f / ∂x',
+      read: lang === 'uz' ? '"Dyu f bo‘yicha dyu x" (Xususiy hosila)' : '"Partial of f with respect to x"',
+      meaning: lang === 'uz' ? 'Boshqa barcha o‘zgaruvchilarni (y, z) o‘zgarmas (son) deb qarab, faqat x bo‘yicha olingan hosila' : 'Derivative with respect to x holding all other variables constant',
+      analogy: lang === 'uz' ? 'Faqat sharqqa yursangiz balandlik qanday o‘zgarishini ko‘rish' : 'Walking strictly east and measuring the slope'
+    },
+    {
+      sym: 'H',
+      read: lang === 'uz' ? 'Gessian matritsasi (Hessian matrix)' : 'Hessian matrix',
+      meaning: lang === 'uz' ? 'Barcha 2-tartibli xususiy hosilalardan tuzilgan simmetrik matritsa' : 'Matrix of second-order partial derivatives',
+      analogy: lang === 'uz' ? 'Siz turgan nuqtadagi yer relyefi: chuqurlikmi (min), cho‘qqimi (max) yoki egarmi?' : 'Curvature of the surface: bowl (min), dome (max), or saddle'
+    },
+    {
+      sym: 'λ (Lambda)',
+      read: lang === 'uz' ? '"Lambda" (Xos qiymat)' : '"Lambda" (Eigenvalue)',
+      meaning: lang === 'uz' ? 'Matritsa xos vektorni necha barobarga cho‘zishini bildiruvchi masshtab koeffitsiyenti' : 'Scale factor by which an eigenvector is stretched',
+      analogy: lang === 'uz' ? 'Agar λ = 3 bo‘lsa, shu o‘q bo‘ylab hamma narsa 3 barobar uzayadi' : 'Stretch multiplier along the eigen-axis'
+    },
+    {
+      sym: 'det(A)',
+      read: lang === 'uz' ? 'Determinant' : 'Determinant',
+      meaning: lang === 'uz' ? 'Matritsa fazodagi maydon yoki hajmni necha barobar kattalashtirishi' : 'Scaling factor of area or volume under transformation',
+      analogy: lang === 'uz' ? 'det = 0 bo‘lsa, 2D rasm 1D chiziqqa ezildi (orqaga qaytarib bo‘lmaydi!)' : 'If det = 0, 2D area collapses into 1D line (irreversible)'
+    },
+    {
+      sym: 'tr(A)',
+      read: lang === 'uz' ? '"Treys" yoki "Iz" (Trace)' : 'Trace of A',
+      meaning: lang === 'uz' ? 'Matritsaning bosh diagonalidagi sonlar yig‘indisi' : 'Sum of main diagonal elements',
+      analogy: lang === 'uz' ? 'Barcha xos qiymatlar yig‘indisiga teng: tr(A) = λ₁ + λ₂ + ...' : 'Always equals the sum of all eigenvalues'
+    },
+    {
+      sym: 'L = D - A',
+      read: lang === 'uz' ? 'Graf Laplas matritsasi' : 'Graph Laplacian matrix',
+      meaning: lang === 'uz' ? 'Darajalar matritsasi (D) ayirilgan Qo‘shnilik matritsasi (A)' : 'Degree matrix D minus Adjacency matrix A',
+      analogy: lang === 'uz' ? 'Tarmoqda ma’lumot tarqalishi va orollar (komponentalar) sonini aniqlovchi xarita' : 'Diffusion map and connectivity indicator of a network'
+    },
+    {
+      sym: 'v ⟂ w',
+      read: lang === 'uz' ? '"v va w ortogonal" (Perpendikulyar)' : '"v and w are orthogonal"',
+      meaning: lang === 'uz' ? 'Oralaridagi burchak 90°, skalyar ko‘paytmasi v · w = 0' : 'Angle between them is 90°, dot product is 0',
+      analogy: lang === 'uz' ? 'Toza x va y o‘qlari kabi bir-biriga mutlaqo bog‘liq bo‘lmagan yo‘nalishlar' : 'Completely independent directions, like Cartesian X and Y'
+    },
+    {
+      sym: '||v||',
+      read: lang === 'uz' ? 'Vektor normasi (Norm / Length)' : 'Vector norm (length)',
+      meaning: lang === 'uz' ? 'Vektorning geometrik uzunligi: √(v₁² + v₂² + ...)' : 'Euclidean length of vector',
+      analogy: lang === 'uz' ? 'Pifagor teoremasi bo‘yicha strelkaning haqiqiy uzunligi' : 'Pythagorean length of the arrow'
+    }
+  ]
+
+  // Mental models list
+  const mentalModels = [
+    {
+      title: lang === 'uz' ? '1. Vektor va Matritsani qanday tasavvur qilish kerak?' : '1. How to visualize Vectors and Matrices?',
+      analogy: lang === 'uz'
+        ? 'Vektor — bu fazodagi strelka (yoki bitta obyektning xususiyatlari, masalan: [yoshi, oyligi]). Matritsa esa fazoni o‘zgartiruvchi "mashina". Siz vektorga matritsani ko‘paytirsangiz (A·v), matritsa bu vektorni buradi, cho‘zadi yoki ezadi.'
+        : 'A vector is an arrow (or a feature vector: [age, salary]). A matrix is a transformation machine. Multiplying A·v stretches, rotates or shears the vector.'
+    },
+    {
+      title: lang === 'uz' ? '2. Determinant: nega u "0" bo‘lsa yomon?' : '2. Determinant: why is det = 0 so important?',
+      analogy: lang === 'uz'
+        ? 'Determinant — bu maydon (yoki hajm) necha marta kattalashganini ko‘rsatadi. det(A) = 2 bo‘lsa, har bir kvadrat 2 marta kattalashadi. Agar det(A) = 0 bo‘lsa, butun 2D tekislik ezilib 1D chiziqqa aylanadi! Chiziqdan esa orqaga tekislikni tiklab bo‘lmaydi — shuning uchun det = 0 bo‘lganda teskari matritsa (A⁻¹) mavjud emas!'
+        : 'Determinant measures area scaling. If det = 0, 2D space collapses to a 1D line — information is lost, so no inverse matrix can undo it.'
+    },
+    {
+      title: lang === 'uz' ? '3. Xos vektor (Eigenvector) va Xos qiymat (Eigenvalue) siri' : '3. The intuition of Eigenvalues and Eigenvectors',
+      analogy: lang === 'uz'
+        ? 'Tasavvur qiling, siz rezina choyshabni ikki tomonga tortdingiz. Ko‘pchilik chiziqlar burilib ketadi. Lekin aynan bitta o‘q bor — u O‘Z YO‘NALISHINI O‘ZGARTIRMAYDI, faqat uzayadi! Shu yo‘nalish — Xos vektor (v). U necha marta uzaygani esa — Xos qiymat (λ). Avtomatlashtirish, dinamika va PCA aynan shuning ustiga qurilgan!'
+        : 'When stretching a rubber sheet, most directions rotate. But along specific axes, vectors keep their direction and only stretch! That axis is the eigenvector; the stretch factor is the eigenvalue.'
+    },
+    {
+      title: lang === 'uz' ? '4. Gradient (∇f) va Gessian (H): 3D xarita' : '4. Gradient and Hessian: 3D Topography',
+      analogy: lang === 'uz'
+        ? 'Gradient (∇f) — siz turgan joydagi kompas. U "eng tik tepaga yurish uchun mana bu tomonga yuring" deydi. Kritik nuqtada gradient 0 bo‘ladi (tepalik tekislanadi). Gessian (H) esa siz chuqurlikdami (lokal min), cho‘qqidami (lokal max) yoki ot egaridami (bir tomonga tepaga, bir tomonga pastga) ekanligingizni aytadi.'
+        : 'Gradient is a compass pointing to steepest ascent. Hessian classifies the curvature at stationary points: local bowl (min), local dome (max), or saddle pass.'
+    },
+    {
+      title: lang === 'uz' ? '5. Laplas matritsasi (L = D - A): Grafning yuragi' : '5. Graph Laplacian: Network Connectivity',
+      analogy: lang === 'uz'
+        ? 'Grafdagi har bir tugun bir-biriga quvurlar bilan ulangan deb tasavvur qiling. Bir tugunga issiqlik bersangiz, u qo‘shnilariga tarqaladi. L = D - A matritsasi aynan shu oqimni hisoblaydi. Agar grafda 2 ta alohida orol bo‘lsa, u darhol ikkita λ = 0 xos qiymatini beradi.'
+        : 'Represents diffusion across a graph. The multiplicity of λ = 0 precisely equals the number of disconnected subgraphs.'
+    }
+  ]
+
+  const currentCard = flashcards[flashcardIdx]
+
   return (
     <div className="study-hub panel">
       <div className="study-hub-header">
@@ -122,24 +294,42 @@ export default function MathStudyHub({ lang }: MathStudyHubProps) {
             </h3>
             <p style={{ margin: '2px 0 0', fontSize: '.84rem', color: 'var(--text-dim)' }}>
               {lang === 'uz'
-                ? 'Imtihonga tayyorlanish uchun tezkor formulalar, interaktiv kalkulyatorlar va asosiy tushunchalar'
-                : 'Rapid formulas, interactive calculators and core concepts for exam success'}
+                ? '5-6 yillik tanaffusdan keyin formulalarni oddiy tilda tushunish, yodlash va imtihonga tayyorlanish'
+                : 'Rapid mental models, interactive flashcards, formula sheets and calculators for exam success'}
             </p>
           </div>
         </div>
 
         <div className="hub-tabs">
           <button
+            className={`hub-tab-btn ${activeTab === 'intuition' ? 'active' : ''}`}
+            onClick={() => setActiveTab('intuition')}
+          >
+            {lang === 'uz' ? '💡 Oddiy Tilda' : '💡 Intuition'}
+          </button>
+          <button
+            className={`hub-tab-btn ${activeTab === 'flashcards' ? 'active' : ''}`}
+            onClick={() => setActiveTab('flashcards')}
+          >
+            {lang === 'uz' ? '🗂️ Yodlash Kartochkalari' : '🗂️ Flashcards'}
+          </button>
+          <button
+            className={`hub-tab-btn ${activeTab === 'symbols' ? 'active' : ''}`}
+            onClick={() => setActiveTab('symbols')}
+          >
+            {lang === 'uz' ? '📖 Belgilar Lug‘ati' : '📖 Symbols Glossary'}
+          </button>
+          <button
             className={`hub-tab-btn ${activeTab === 'formulas' ? 'active' : ''}`}
             onClick={() => setActiveTab('formulas')}
           >
-            {lang === 'uz' ? '📐 Formulalar to‘plami' : '📐 Formula Sheet'}
+            {lang === 'uz' ? '📐 Formulalar' : '📐 Formulas'}
           </button>
           <button
             className={`hub-tab-btn ${activeTab === 'interactive' ? 'active' : ''}`}
             onClick={() => setActiveTab('interactive')}
           >
-            {lang === 'uz' ? '⚡ Interaktiv Vizualizator' : '⚡ Interactive Tools'}
+            {lang === 'uz' ? '⚡ Kalkulyator' : '⚡ Tools'}
           </button>
           <button
             className={`hub-tab-btn ${activeTab === 'traps' ? 'active' : ''}`}
@@ -150,6 +340,124 @@ export default function MathStudyHub({ lang }: MathStudyHubProps) {
         </div>
       </div>
 
+      {/* TAB 1: INTUITION & MENTAL MODELS */}
+      {activeTab === 'intuition' && (
+        <div className="hub-content">
+          <div className="callout callout-tip" style={{ marginBottom: 16 }}>
+            <strong>{lang === 'uz' ? '5-6 yillik tanaffusdan keyin qanday o‘rganish kerak?' : 'How to study after a long break:'}</strong>{' '}
+            {lang === 'uz'
+              ? 'Matematikada qiyin narsa yo‘q — hamma narsa tasavvurga tayanadi. Formulalarni yodlashdan oldin ularning hayotiy yoki vizual ma’nosini tushunib oling. Quyidagi 5 ta asosiy tasavvurni o‘qib chiqsangiz, keyingi darslar 10 barobar osonlashadi!'
+              : 'Before memorizing formulas, internalize their geometric and physical mental models below.'}
+          </div>
+
+          <div className="mental-models-grid">
+            {mentalModels.map((m, i) => (
+              <div key={i} className="hub-card mental-model-card">
+                <h4>{m.title}</h4>
+                <p className="mental-model-text">{m.analogy}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* TAB 2: FLASHCARDS (Active Recall) */}
+      {activeTab === 'flashcards' && (
+        <div className="hub-content">
+          <div className="flashcard-wrapper">
+            <div className="flashcard-counter">
+              <span>
+                {lang === 'uz' ? 'Kartochka:' : 'Card:'} {flashcardIdx + 1} / {flashcards.length}
+              </span>
+              <span className="flashcard-hint-text">
+                {lang === 'uz' ? '(Javobni ko‘rish uchun kartochkani bosing)' : '(Click card to reveal answer)'}
+              </span>
+            </div>
+
+            <div
+              className={`flashcard-box ${isFlipped ? 'flipped' : ''}`}
+              onClick={() => setIsFlipped(!isFlipped)}
+            >
+              <div className="flashcard-inner">
+                {/* Front Side */}
+                <div className="flashcard-front">
+                  <span className="flashcard-tag">{lang === 'uz' ? 'SAVOL / FORMULA' : 'QUESTION'}</span>
+                  <p className="flashcard-q">{currentCard.q}</p>
+                  <span className="flashcard-action-btn">
+                    {lang === 'uz' ? 'Javobni ochish ➔' : 'Flip to see answer ➔'}
+                  </span>
+                </div>
+
+                {/* Back Side */}
+                <div className="flashcard-back">
+                  <span className="flashcard-tag answer-tag">{lang === 'uz' ? 'TO‘G‘RI JAVOB' : 'ANSWER'}</span>
+                  <p className="flashcard-a">{currentCard.a}</p>
+                  <div className="flashcard-note">
+                    <strong>{lang === 'uz' ? '💡 Eslab qolish usuli:' : '💡 Memory Trick:'}</strong> {currentCard.note}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div className="flashcard-nav-row">
+              <button
+                className="hub-btn"
+                disabled={flashcardIdx === 0}
+                onClick={() => {
+                  setIsFlipped(false)
+                  setFlashcardIdx((prev) => Math.max(0, prev - 1))
+                }}
+              >
+                &larr; {lang === 'uz' ? 'Oldingisi' : 'Previous'}
+              </button>
+              <button
+                className="hub-btn primary"
+                onClick={() => {
+                  setIsFlipped(false)
+                  setFlashcardIdx((prev) => (prev + 1) % flashcards.length)
+                }}
+              >
+                {lang === 'uz' ? 'Keyingisi' : 'Next'} &rarr;
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* TAB 3: SYMBOLS GLOSSARY */}
+      {activeTab === 'symbols' && (
+        <div className="hub-content">
+          <p style={{ fontSize: '.86rem', color: 'var(--text-dim)', margin: '0 0 14px' }}>
+            {lang === 'uz'
+              ? 'Matematik kitob va konspektlardagi qo‘rqinchli belgilarning oddiy tildagi tarjimoni:'
+              : 'Plain-language translations for intimidating mathematical symbols and notation:'}
+          </p>
+          <div className="symbols-table-wrap">
+            <table className="mini-data-table symbols-table">
+              <thead>
+                <tr>
+                  <th>{lang === 'uz' ? 'Belgi' : 'Symbol'}</th>
+                  <th>{lang === 'uz' ? 'Qanday o‘qiladi' : 'Pronunciation'}</th>
+                  <th>{lang === 'uz' ? 'Oddiy ma’nosi' : 'Plain Meaning'}</th>
+                  <th>{lang === 'uz' ? 'Hayotiy analogiya' : 'Analogy / Example'}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {symbols.map((s, i) => (
+                  <tr key={i}>
+                    <td className="symbol-cell">{s.sym}</td>
+                    <td className="read-cell">{s.read}</td>
+                    <td>{s.meaning}</td>
+                    <td className="analogy-cell">{s.analogy}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+
+      {/* TAB 4: FORMULAS */}
       {activeTab === 'formulas' && (
         <div className="hub-content">
           <div className="formula-category-grid">
@@ -288,6 +596,7 @@ export default function MathStudyHub({ lang }: MathStudyHubProps) {
         </div>
       )}
 
+      {/* TAB 5: INTERACTIVE CALCULATOR */}
       {activeTab === 'interactive' && (
         <div className="hub-content">
           <div className="interactive-grid">
@@ -500,6 +809,7 @@ export default function MathStudyHub({ lang }: MathStudyHubProps) {
         </div>
       )}
 
+      {/* TAB 6: TRAPS */}
       {activeTab === 'traps' && (
         <div className="hub-content">
           <div className="traps-list">
