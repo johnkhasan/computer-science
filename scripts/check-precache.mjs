@@ -20,7 +20,7 @@ if (!existsSync(swPath)) {
 }
 
 const sw = readFileSync(swPath, 'utf8')
-const expected = ['modules', 'statmath'].flatMap((dir) => {
+const expected = ['modules', 'statmath', 'dscourse'].flatMap((dir) => {
   const d = path.join(__dirname, '..', 'src', 'data', dir)
   return existsSync(d)
     ? readdirSync(d)

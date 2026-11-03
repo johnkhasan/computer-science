@@ -55,6 +55,19 @@ export default function HomePage() {
         </div>
       </section>
 
+      <section className="panel roadmap-promo ds-promo">
+        <div className="panel-head">
+          <div>
+            <span className="section-tag">{t(lang, 'dsSectionNote')}</span>
+            <h2>{t(lang, 'dsSection')}</h2>
+            <p className="muted small">{t(lang, 'dsHeroText')}</p>
+          </div>
+          <Link className="btn-primary" to="/ds">
+            {t(lang, 'smOpen')}
+          </Link>
+        </div>
+      </section>
+
       <h2 style={{ fontSize: '1.05rem', margin: '8px 0 2px' }}>{t(lang, 'modulesHeading')}</h2>
       <div className="module-grid">
         {modules.map((m) => {

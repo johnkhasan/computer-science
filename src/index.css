@@ -295,6 +295,12 @@ a:hover{text-decoration:underline;}
   margin:0 0 14px;
   font-size:.85rem;
 }
+.lesson-body pre[data-lang]{position:relative;padding-top:24px;}
+.lesson-body pre[data-lang]::before{
+  content:attr(data-lang);position:absolute;top:5px;right:10px;
+  font-size:.66rem;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--text-dim);
+}
+.lesson-body pre.code-output{background:var(--bg);border-style:dashed;}
 .lesson-body code{
   background:var(--code-bg);
   padding:2px 5px;border-radius:5px;
@@ -461,6 +467,10 @@ a:hover{text-decoration:underline;}
   display:flex;flex-direction:column;gap:2px;
 }
 .nav-section-note{font-size:.62rem;font-weight:500;letter-spacing:.02em;text-transform:none;opacity:.8;}
+.nav-tabs{display:flex;gap:4px;margin:0 0 14px;padding:3px;border:1px solid var(--border);border-radius:9px;background:var(--bg);position:sticky;top:-18px;z-index:2;}
+.nav-tab{flex:1;padding:6px 0;border:0;border-radius:6px;background:transparent;color:var(--text-dim);font:inherit;font-size:.8rem;font-weight:600;cursor:pointer;}
+.nav-tab:hover{color:var(--text);}
+.nav-tab.active{background:var(--accent-soft);color:var(--accent);}
 .nav-divider{height:1px;background:var(--border);margin:18px 4px 16px;}
 .nav-links{display:flex;flex-direction:column;gap:1px;margin-bottom:14px;}
 .nav-link{
@@ -837,3 +847,5 @@ a:hover{text-decoration:underline;}
 .sm-order{margin-top:26px;}
 .sm-order .callout{margin:14px 0 0;}
 .sm-promo{border-left-color:var(--success);}
+.ds-promo{border-left-color:var(--danger);}
+.ds-dates td:first-child{white-space:nowrap;font-weight:600;}

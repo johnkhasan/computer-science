@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useApp } from '../context/AppContext'
-import { t } from '../data/ui'
+import { t, TRACK_LABEL } from '../data/ui'
 import { getCachedModuleById, lessonPath, loadModuleById, modulePath, trackHomePath, type Track } from '../data/modules'
 import Blocks from '../components/blocks/Blocks'
 import KeyTerms from '../components/KeyTerms'
@@ -70,7 +70,7 @@ export default function LessonPage({ track = 'cs' }: { track?: Track }) {
   return (
     <div>
       <div className="breadcrumb">
-        <Link to={trackHomePath(track)}>{t(lang, track === 'math' ? 'smSection' : 'home')}</Link> /{' '}
+        <Link to={trackHomePath(track)}>{t(lang, TRACK_LABEL[track])}</Link> /{' '}
         <Link to={modulePath(track, m.id)}>{m.title[lang] || m.title.uz}</Link> /{' '}
         {l.title[lang] || l.title.uz}
       </div>

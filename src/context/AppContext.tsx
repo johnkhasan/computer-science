@@ -79,6 +79,8 @@ interface AppContextValue {
   modules: ModuleIndexEntry[]
   /** Statistical Theory & Mathematics section — a separate track of modules. */
   mathModules: ModuleIndexEntry[]
+  /** Coding for Data Science & Data Management — the third lesson track. */
+  dsModules: ModuleIndexEntry[]
   getModule: (id: string, track?: Track) => ModuleIndexEntry | undefined
   getLessonRef: (moduleId: string, lessonId: string) => { module: ModuleIndexEntry; lesson: LessonRef } | null
   progress: Record<string, true>
@@ -89,6 +91,7 @@ interface AppContextValue {
   moduleProgress: (m: ModuleIndexEntry) => number
   overallProgress: number
   mathOverallProgress: number
+  dsOverallProgress: number
 }
 
 const AppContext = createContext<AppContextValue | null>(null)
@@ -102,6 +105,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   const modules = useMemo(() => getModulesIndex('cs'), [])
   const mathModules = useMemo(() => getModulesIndex('math'), [])
+  const dsModules = useMemo(() => getModulesIndex('ds'), [])
 
   const setLang = useCallback((l: Lang) => {
     setLangState(l)
@@ -166,8 +170,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const getModule = useCallback(
-    (id: string, track: Track = 'cs') => (track === 'math' ? mathModules : modules).find((m) => m.id === id),
-    [modules, mathModules],
+    (id: string, track: Track = 'cs') =>
+      (track === 'math' ? mathModules : track === 'ds' ? dsModules : modules).find((m) => m.id === id),
+    [modules, mathModules, dsModules],
   )
 
   const getLessonRef = useCallback(
@@ -192,6 +197,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   const overallProgress = useMemo(() => percentDone(modules, progress), [modules, progress])
   const mathOverallProgress = useMemo(() => percentDone(mathModules, progress), [mathModules, progress])
+  const dsOverallProgress = useMemo(() => percentDone(dsModules, progress), [dsModules, progress])
 
   const value = useMemo<AppContextValue>(
     () => ({
@@ -203,6 +209,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       toggleSidebarCollapsed,
       modules,
       mathModules,
+      dsModules,
       getModule,
       getLessonRef,
       progress,
@@ -213,6 +220,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       moduleProgress,
       overallProgress,
       mathOverallProgress,
+      dsOverallProgress,
     }),
     [
       lang,
@@ -223,6 +231,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       toggleSidebarCollapsed,
       modules,
       mathModules,
+      dsModules,
       getModule,
       getLessonRef,
       progress,
@@ -233,6 +242,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       moduleProgress,
       overallProgress,
       mathOverallProgress,
+      dsOverallProgress,
     ],
   )
 

@@ -1,0 +1,15 @@
+{
+  "id": "ds-11-mongodb-exam",
+  "order": 11,
+  "phase": 3,
+  "icon": "{ }",
+  "title": {
+    "uz": "NoSQL, MongoDB va imtihon mashqi",
+    "en": "NoSQL, MongoDB and exam practice"
+  },
+  "description": {
+    "uz": "NoSQL modellari, MongoDB find va operatorlar, aggregation pipeline, Data Management cheat sheet va 60 daqiqalik mock imtihon.",
+    "en": "NoSQL models, MongoDB find and operators, the aggregation pipeline, the Data Management cheat sheet and a 60-minute mock exam."
+  },
+  "lessons": []
+}

@@ -1,0 +1,178 @@
+[
+  {
+    "id": "ds-01-r-foundations",
+    "order": 1,
+    "icon": "R",
+    "title": {
+      "uz": "R asoslari: RStudio, turlar va ma'lumot tuzilmalari",
+      "en": "R foundations: RStudio, types and data structures"
+    },
+    "description": {
+      "uz": "R va RStudio, paketlar, asosiy turlar va coercion, vektorlar, matritsalar, ro'yxatlar, data frame'lar, environment'lar.",
+      "en": "R and RStudio, packages, basic types and coercion, vectors, matrices, lists, data frames, environments."
+    },
+    "file": "./dscourse/ds-01-r-foundations.json",
+    "lessons": [],
+    "phase": 1
+  },
+  {
+    "id": "ds-02-r-control-functions",
+    "order": 2,
+    "icon": "R",
+    "title": {
+      "uz": "R: boshqaruv, apply oilasi, funksiyalar, import",
+      "en": "R: control flow, the apply family, functions, import"
+    },
+    "description": {
+      "uz": "if/else va mantiqiy operatorlar, split(), for va apply/sapply/tapply, o'z funksiyalaringiz, CSV va internetdan ma'lumot o'qish.",
+      "en": "if/else and logical operators, split(), for loops and apply/sapply/tapply, user-defined functions, reading CSV and web data."
+    },
+    "file": "./dscourse/ds-02-r-control-functions.json",
+    "lessons": [],
+    "phase": 1
+  },
+  {
+    "id": "ds-03-r-graphics-tidyverse",
+    "order": 3,
+    "icon": "R",
+    "title": {
+      "uz": "R: grafika va tidyverse",
+      "en": "R: graphics and the tidyverse"
+    },
+    "description": {
+      "uz": "Base grafika, tidyverse va dplyr, ggplot2 va patchwork.",
+      "en": "Base graphics, the tidyverse and dplyr, ggplot2 and patchwork."
+    },
+    "file": "./dscourse/ds-03-r-graphics-tidyverse.json",
+    "lessons": [],
+    "phase": 1
+  },
+  {
+    "id": "ds-04-r-advanced-exam",
+    "order": 4,
+    "icon": "R",
+    "title": {
+      "uz": "R: tasodifiy sonlar, paketlar va imtihon mashqi",
+      "en": "R: random numbers, packages and exam practice"
+    },
+    "description": {
+      "uz": "Tasodifiy sonlar va taqsimotlar, paket yaratish va debugging, inferensiya va Quarto, R cheat sheet va 30 daqiqalik mock imtihon.",
+      "en": "Random numbers and distributions, building packages and debugging, inference and Quarto, the R cheat sheet and a 30-minute mock exam."
+    },
+    "file": "./dscourse/ds-04-r-advanced-exam.json",
+    "lessons": [],
+    "phase": 1
+  },
+  {
+    "id": "ds-05-py-basics",
+    "order": 5,
+    "icon": "Py",
+    "title": {
+      "uz": "Python asoslari",
+      "en": "Python basics"
+    },
+    "description": {
+      "uz": "Turlar va I/O, boshqaruv oqimi, satrlar va slicing, list va tuple, dict va set, funksiyalar va scope.",
+      "en": "Types and I/O, control flow, strings and slicing, lists and tuples, dicts and sets, functions and scope."
+    },
+    "file": "./dscourse/ds-05-py-basics.json",
+    "lessons": [],
+    "phase": 2
+  },
+  {
+    "id": "ds-06-py-oop-tools",
+    "order": 6,
+    "icon": "Py",
+    "title": {
+      "uz": "Python: OOP, xatolar, shell va Git",
+      "en": "Python: OOP, errors, the shell and Git"
+    },
+    "description": {
+      "uz": "Klasslar va magic metodlar, meros, istisnolar, fayllar va modullar, shell, Git va GitHub.",
+      "en": "Classes and magic methods, inheritance, exceptions, files and modules, the shell, Git and GitHub."
+    },
+    "file": "./dscourse/ds-06-py-oop-tools.json",
+    "lessons": [],
+    "phase": 2
+  },
+  {
+    "id": "ds-07-py-data",
+    "order": 7,
+    "icon": "Py",
+    "title": {
+      "uz": "NumPy, pandas va vizualizatsiya",
+      "en": "NumPy, pandas and visualisation"
+    },
+    "description": {
+      "uz": "NumPy massivlari, pandas Series va DataFrame, groupby/merge/reshape, ma'lumotlar tahlili va grafiklar.",
+      "en": "NumPy arrays, pandas Series and DataFrame, groupby/merge/reshape, data analysis and plots."
+    },
+    "file": "./dscourse/ds-07-py-data.json",
+    "lessons": [],
+    "phase": 2
+  },
+  {
+    "id": "ds-08-py-ml-project",
+    "order": 8,
+    "icon": "Py",
+    "title": {
+      "uz": "scikit-learn, Streamlit, loyiha va imtihon mashqi",
+      "en": "scikit-learn, Streamlit, the project and exam practice"
+    },
+    "description": {
+      "uz": "Tasniflash, klasterlash va metrikalar, Streamlit va LLM bilan ishlash, Python loyihasi, Python cheat sheet va mock imtihon.",
+      "en": "Classification, clustering and metrics, Streamlit and coding with LLMs, the Python project, the Python cheat sheet and a mock exam."
+    },
+    "file": "./dscourse/ds-08-py-ml-project.json",
+    "lessons": [],
+    "phase": 2
+  },
+  {
+    "id": "ds-09-relational",
+    "order": 9,
+    "icon": "DB",
+    "title": {
+      "uz": "Relyatsion model, kalitlar va tranzaksiyalar",
+      "en": "The relational model, keys and transactions"
+    },
+    "description": {
+      "uz": "DBMS va IMDB misoli, relyatsion model, cheklovlar va kalitlar, SQL-DDL va DML, foreign key'lar, ACID tranzaksiyalar.",
+      "en": "DBMS and the IMDB example, the relational model, constraints and keys, SQL-DDL and DML, foreign keys, ACID transactions."
+    },
+    "file": "./dscourse/ds-09-relational.json",
+    "lessons": [],
+    "phase": 3
+  },
+  {
+    "id": "ds-10-sql-queries",
+    "order": 10,
+    "icon": "SQL",
+    "title": {
+      "uz": "SQL so'rovlari",
+      "en": "SQL queries"
+    },
+    "description": {
+      "uz": "SELECT asoslari, JOIN va outer join, agregatlar va GROUP BY/HAVING, ichki so'rovlar, set operatorlari, Python'dan PostgreSQL.",
+      "en": "SELECT basics, joins and outer joins, aggregates and GROUP BY/HAVING, nested queries, set operators, PostgreSQL from Python."
+    },
+    "file": "./dscourse/ds-10-sql-queries.json",
+    "lessons": [],
+    "phase": 3
+  },
+  {
+    "id": "ds-11-mongodb-exam",
+    "order": 11,
+    "icon": "{ }",
+    "title": {
+      "uz": "NoSQL, MongoDB va imtihon mashqi",
+      "en": "NoSQL, MongoDB and exam practice"
+    },
+    "description": {
+      "uz": "NoSQL modellari, MongoDB find va operatorlar, aggregation pipeline, Data Management cheat sheet va 60 daqiqalik mock imtihon.",
+      "en": "NoSQL models, MongoDB find and operators, the aggregation pipeline, the Data Management cheat sheet and a 60-minute mock exam."
+    },
+    "file": "./dscourse/ds-11-mongodb-exam.json",
+    "lessons": [],
+    "phase": 3
+  }
+]

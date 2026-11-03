@@ -1,0 +1,15 @@
+{
+  "id": "ds-10-sql-queries",
+  "order": 10,
+  "phase": 3,
+  "icon": "SQL",
+  "title": {
+    "uz": "SQL so'rovlari",
+    "en": "SQL queries"
+  },
+  "description": {
+    "uz": "SELECT asoslari, JOIN va outer join, agregatlar va GROUP BY/HAVING, ichki so'rovlar, set operatorlari, Python'dan PostgreSQL.",
+    "en": "SELECT basics, joins and outer joins, aggregates and GROUP BY/HAVING, nested queries, set operators, PostgreSQL from Python."
+  },
+  "lessons": []
+}

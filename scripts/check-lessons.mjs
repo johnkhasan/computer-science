@@ -1,23 +1,35 @@
-// Validates the Statistical Theory & Mathematics content (src/data/statmath).
+// Validates the exam-prep lesson tracks: Statistical Theory & Mathematics
+// (src/data/statmath, ids `sm-`) and Coding for Data Science (src/data/dscourse,
+// ids `ds-`).
 //
 // Beyond JSON validity it checks the things that have silently broken lesson
 // content before: missing translations, prose that renderInline cannot render
 // (newlines, stray `*`, markdown tables), TeX that KaTeX cannot parse, and SVG
 // diagrams that would not re-colour with the theme or whose markers dangle.
 //
-//   node scripts/check-statmath.mjs            # all modules
-//   node scripts/check-statmath.mjs sm-07-eigen # one module (file name prefix)
-import { readdirSync, readFileSync } from 'node:fs'
+//   node scripts/check-lessons.mjs              # all modules of both tracks
+//   node scripts/check-lessons.mjs sm-07-eigen  # one module (file name prefix)
+//   node scripts/check-lessons.mjs ds-          # one whole track
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import path from 'node:path'
 import katex from 'katex'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
-const dir = path.join(__dirname, '..', 'src', 'data', 'statmath')
 const only = process.argv[2]
-const files = readdirSync(dir)
-  .filter((f) => f.endsWith('.json') && (!only || f.startsWith(only)))
-  .sort()
+const TRACKS = [
+  { dir: 'statmath', prefix: 'sm-' },
+  { dir: 'dscourse', prefix: 'ds-' },
+]
+const files = TRACKS.flatMap(({ dir, prefix }) => {
+  const full = path.join(__dirname, '..', 'src', 'data', dir)
+  if (!existsSync(full)) return []
+  return readdirSync(full)
+    .filter((f) => f.endsWith('.json') && (!only || f.startsWith(only)))
+    .sort()
+    .map((f) => ({ file: f, full: path.join(full, f), prefix }))
+})
+const CODE_LANGS = new Set(['python', 'r', 'sql', 'javascript', 'bash', 'text', 'markdown', 'json', 'toml'])
 
 const BLOCK_TYPES = new Set(['p', 'h3', 'h4', 'ul', 'ol', 'code', 'table', 'callout', 'diagram', 'math'])
 const LESSON_KEYS = ['id', 'title', 'summary', 'blocks', 'keyTerms', 'exercises', 'quiz']
@@ -113,10 +125,10 @@ function checkSvg(where, svg) {
   if (stack.length) err(where, `unclosed tags: ${stack.join(',')}`)
 }
 
-for (const file of files) {
+for (const { file, full, prefix } of files) {
   let mod
   try {
-    mod = JSON.parse(readFileSync(path.join(dir, file), 'utf8'))
+    mod = JSON.parse(readFileSync(full, 'utf8'))
   } catch (e) {
     err(file, `invalid JSON: ${e.message}`)
     continue
@@ -132,7 +144,7 @@ for (const file of files) {
     const expected = LESSON_KEYS.filter((k) => keys.includes(k))
     if (keys.join() !== expected.join() || keys.some((k) => !LESSON_KEYS.includes(k)))
       err(w, `key order must be ${LESSON_KEYS.join(',')} — got ${keys.join(',')}`)
-    if (!/^sm-[a-z0-9-]+$/.test(l.id || '')) err(w, 'lesson id must match ^sm-[a-z0-9-]+$')
+    if (!new RegExp(`^${prefix}[a-z0-9-]+$`).test(l.id || '')) err(w, `lesson id must match ^${prefix}[a-z0-9-]+$`)
     if (seenIds.has(l.id)) err(w, 'duplicate lesson id')
     seenIds.add(l.id)
     loc(`${w}.title`, l.title)
@@ -151,6 +163,8 @@ for (const file of files) {
       else if (b.type === 'ul' || b.type === 'ol') (b.items || []).forEach((it, i) => loc(`${wb}[${i}]`, it))
       else if (b.type === 'code') {
         if (typeof b.code !== 'string' || !b.code) err(wb, 'empty code')
+        else if (/&(lt|gt|amp|quot);/.test(b.code)) err(wb, 'HTML entity in code block (write the raw character)')
+        if (b.lang && !CODE_LANGS.has(b.lang)) err(wb, `unknown code lang "${b.lang}"`)
       } else if (b.type === 'table') {
         const hu = b.headers?.uz || []
         const he = b.headers?.en || []
@@ -198,11 +212,11 @@ for (const file of files) {
 }
 
 if (errors.length) {
-  console.error(`check-statmath FAILED — ${errors.length} problem(s):`)
+  console.error(`check-lessons FAILED — ${errors.length} problem(s):`)
   for (const e of errors.slice(0, 200)) console.error('  - ' + e)
   if (errors.length > 200) console.error(`  … and ${errors.length - 200} more`)
   process.exit(1)
 }
 console.log(
-  `check-statmath: ${files.length} modules, ${lessons} lessons, ${diagrams} diagrams, ${formulas} formulas, ${(uzChars / 1000).toFixed(0)}k uz chars — OK`,
+  `check-lessons: ${files.length} modules, ${lessons} lessons, ${diagrams} diagrams, ${formulas} formulas, ${(uzChars / 1000).toFixed(0)}k uz chars — OK`,
 )

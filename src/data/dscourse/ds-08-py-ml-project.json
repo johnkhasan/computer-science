@@ -1,0 +1,15 @@
+{
+  "id": "ds-08-py-ml-project",
+  "order": 8,
+  "phase": 2,
+  "icon": "Py",
+  "title": {
+    "uz": "scikit-learn, Streamlit, loyiha va imtihon mashqi",
+    "en": "scikit-learn, Streamlit, the project and exam practice"
+  },
+  "description": {
+    "uz": "Tasniflash, klasterlash va metrikalar, Streamlit va LLM bilan ishlash, Python loyihasi, Python cheat sheet va mock imtihon.",
+    "en": "Classification, clustering and metrics, Streamlit and coding with LLMs, the Python project, the Python cheat sheet and a mock exam."
+  },
+  "lessons": []
+}

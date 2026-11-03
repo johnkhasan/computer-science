@@ -1,0 +1,15 @@
+{
+  "id": "ds-07-py-data",
+  "order": 7,
+  "phase": 2,
+  "icon": "Py",
+  "title": {
+    "uz": "NumPy, pandas va vizualizatsiya",
+    "en": "NumPy, pandas and visualisation"
+  },
+  "description": {
+    "uz": "NumPy massivlari, pandas Series va DataFrame, groupby/merge/reshape, ma'lumotlar tahlili va grafiklar.",
+    "en": "NumPy arrays, pandas Series and DataFrame, groupby/merge/reshape, data analysis and plots."
+  },
+  "lessons": []
+}

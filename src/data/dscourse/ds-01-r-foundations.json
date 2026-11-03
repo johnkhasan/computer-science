@@ -1,0 +1,15 @@
+{
+  "id": "ds-01-r-foundations",
+  "order": 1,
+  "phase": 1,
+  "icon": "R",
+  "title": {
+    "uz": "R asoslari: RStudio, turlar va ma'lumot tuzilmalari",
+    "en": "R foundations: RStudio, types and data structures"
+  },
+  "description": {
+    "uz": "R va RStudio, paketlar, asosiy turlar va coercion, vektorlar, matritsalar, ro'yxatlar, data frame'lar, environment'lar.",
+    "en": "R and RStudio, packages, basic types and coercion, vectors, matrices, lists, data frames, environments."
+  },
+  "lessons": []
+}

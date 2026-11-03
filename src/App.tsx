@@ -8,6 +8,7 @@ import ModulePage from './pages/ModulePage'
 import LessonPage from './pages/LessonPage'
 import NotFoundPage from './pages/NotFoundPage'
 import StatMathPage from './pages/StatMathPage'
+import DsCoursePage from './pages/DsCoursePage'
 import NotesPage from './pages/roadmap/NotesPage'
 import ProgressPage from './pages/roadmap/ProgressPage'
 import ProjectsPage from './pages/roadmap/ProjectsPage'
@@ -65,6 +66,10 @@ export default function App() {
             <Route path="/math" element={<StatMathPage />} />
             <Route path="/math/:moduleId" element={<ModulePage track="math" />} />
             <Route path="/math/:moduleId/:lessonId" element={<LessonPage track="math" />} />
+            {/* Coding for Data Science & Data Management — the third track. */}
+            <Route path="/ds" element={<DsCoursePage />} />
+            <Route path="/ds/:moduleId" element={<ModulePage track="ds" />} />
+            <Route path="/ds/:moduleId/:lessonId" element={<LessonPage track="ds" />} />
             {/* Part 2 — the 24-month external-resource roadmap. */}
             <Route path="/roadmap" element={<RoadmapPage />} />
             <Route path="/roadmap/:monthId" element={<RoadmapMonthPage />} />

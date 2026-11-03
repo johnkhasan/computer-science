@@ -49,9 +49,20 @@ function ListBlockView({ block, lang, ordered }: { block: ListBlock; lang: Lang;
   )
 }
 
-function CodeBlockView({ block }: { block: CodeBlock }) {
+// A small corner label tells R, Python, SQL and MongoDB snippets apart, and
+// marks `text` blocks as program output.
+const CODE_LABELS: Record<string, string> = {
+  python: 'Python',
+  r: 'R',
+  sql: 'SQL',
+  javascript: 'MongoDB / JS',
+  bash: 'shell',
+}
+
+function CodeBlockView({ block, lang }: { block: CodeBlock; lang: Lang }) {
+  const label = block.lang === 'text' ? (lang === 'uz' ? 'natija' : 'output') : CODE_LABELS[block.lang || '']
   return (
-    <pre>
+    <pre className={block.lang === 'text' ? 'code-output' : undefined} data-lang={label}>
       <code>{block.code}</code>
     </pre>
   )
@@ -141,7 +152,7 @@ export default function Blocks({ blocks, lang }: { blocks?: Block[]; lang: Lang 
           case 'ol':
             return <ListBlockView key={i} block={block} lang={lang} ordered />
           case 'code':
-            return <CodeBlockView key={i} block={block} />
+            return <CodeBlockView key={i} block={block} lang={lang} />
           case 'table':
             return <TableBlockView key={i} block={block} lang={lang} />
           case 'callout':

@@ -10,10 +10,12 @@ import path from 'node:path'
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 // The same summary is generated for each lesson track: the CS course
 // (src/data/modules -> modulesIndex.json) and the Statistical Theory &
-// Mathematics section (src/data/statmath -> statmathIndex.json).
+// Mathematics section (src/data/statmath -> statmathIndex.json) and Coding for
+// Data Science (src/data/dscourse -> dscourseIndex.json).
 const TRACKS = [
   { dir: 'modules', out: 'modulesIndex.json' },
   { dir: 'statmath', out: 'statmathIndex.json' },
+  { dir: 'dscourse', out: 'dscourseIndex.json' },
 ]
 
 for (const { dir, out } of TRACKS) {

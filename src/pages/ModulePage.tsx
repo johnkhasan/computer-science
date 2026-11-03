@@ -1,6 +1,6 @@
 import { useNavigate, useParams, Link } from 'react-router-dom'
 import { useApp } from '../context/AppContext'
-import { t } from '../data/ui'
+import { t, TRACK_LABEL } from '../data/ui'
 import NotFoundPage from './NotFoundPage'
 import { lessonPath, trackHomePath, type Track } from '../data/modules'
 
@@ -17,7 +17,7 @@ export default function ModulePage({ track = 'cs' }: { track?: Track }) {
   return (
     <div>
       <div className="breadcrumb">
-        <Link to={trackHomePath(track)}>{t(lang, track === 'math' ? 'smSection' : 'home')}</Link> / {m.title[lang] || m.title.uz}
+        <Link to={trackHomePath(track)}>{t(lang, TRACK_LABEL[track])}</Link> / {m.title[lang] || m.title.uz}
       </div>
       <div className="lesson-header">
         <h1>

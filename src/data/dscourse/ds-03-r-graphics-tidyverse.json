@@ -1,0 +1,15 @@
+{
+  "id": "ds-03-r-graphics-tidyverse",
+  "order": 3,
+  "phase": 1,
+  "icon": "R",
+  "title": {
+    "uz": "R: grafika va tidyverse",
+    "en": "R: graphics and the tidyverse"
+  },
+  "description": {
+    "uz": "Base grafika, tidyverse va dplyr, ggplot2 va patchwork.",
+    "en": "Base graphics, the tidyverse and dplyr, ggplot2 and patchwork."
+  },
+  "lessons": []
+}

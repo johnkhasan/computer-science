@@ -1,0 +1,15 @@
+{
+  "id": "ds-02-r-control-functions",
+  "order": 2,
+  "phase": 1,
+  "icon": "R",
+  "title": {
+    "uz": "R: boshqaruv, apply oilasi, funksiyalar, import",
+    "en": "R: control flow, the apply family, functions, import"
+  },
+  "description": {
+    "uz": "if/else va mantiqiy operatorlar, split(), for va apply/sapply/tapply, o'z funksiyalaringiz, CSV va internetdan ma'lumot o'qish.",
+    "en": "if/else and logical operators, split(), for loops and apply/sapply/tapply, user-defined functions, reading CSV and web data."
+  },
+  "lessons": []
+}

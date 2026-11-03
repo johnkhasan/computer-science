@@ -1,0 +1,15 @@
+{
+  "id": "ds-04-r-advanced-exam",
+  "order": 4,
+  "phase": 1,
+  "icon": "R",
+  "title": {
+    "uz": "R: tasodifiy sonlar, paketlar va imtihon mashqi",
+    "en": "R: random numbers, packages and exam practice"
+  },
+  "description": {
+    "uz": "Tasodifiy sonlar va taqsimotlar, paket yaratish va debugging, inferensiya va Quarto, R cheat sheet va 30 daqiqalik mock imtihon.",
+    "en": "Random numbers and distributions, building packages and debugging, inference and Quarto, the R cheat sheet and a 30-minute mock exam."
+  },
+  "lessons": []
+}

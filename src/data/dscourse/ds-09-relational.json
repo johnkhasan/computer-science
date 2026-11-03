@@ -1,0 +1,15 @@
+{
+  "id": "ds-09-relational",
+  "order": 9,
+  "phase": 3,
+  "icon": "DB",
+  "title": {
+    "uz": "Relyatsion model, kalitlar va tranzaksiyalar",
+    "en": "The relational model, keys and transactions"
+  },
+  "description": {
+    "uz": "DBMS va IMDB misoli, relyatsion model, cheklovlar va kalitlar, SQL-DDL va DML, foreign key'lar, ACID tranzaksiyalar.",
+    "en": "DBMS and the IMDB example, the relational model, constraints and keys, SQL-DDL and DML, foreign keys, ACID transactions."
+  },
+  "lessons": []
+}

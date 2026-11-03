@@ -44,6 +44,16 @@ const strings = {
     smOpen: "Bo'limni ochish",
     smStart: 'Shu yerdan boshlang',
 
+    /* --- Coding for Data Science & Data Management section --- */
+    dsSection: 'Coding for Data Science',
+    dsSectionNote: 'UniMi 2026/27 · R · Python · SQL · MongoDB',
+    dsHeroText:
+      "Coding for Data Science and Data Management kursi uchun alohida bo'lim: R, Python (NumPy, pandas, scikit-learn), relyatsion model va SQL, MongoDB — ishlaydigan kod misollari, imtihon uslubidagi mashqlar va Python loyihasi bo'yicha yo'riqnoma bilan.",
+    tabCs: 'CS',
+    tabMath: 'Math',
+    tabDs: 'DS',
+    sectionOverview: "Bo'lim paneli",
+
     /* --- Part 2: 24-month roadmap --- */
     rmSection: 'CS Roadmap',
     rmSectionNote: "24 oy · 96 hafta · tashqi resurslar",
@@ -195,6 +205,16 @@ const strings = {
     smOpen: 'Open section',
     smStart: 'Start here',
 
+    /* --- Coding for Data Science & Data Management section --- */
+    dsSection: 'Coding for Data Science',
+    dsSectionNote: 'UniMi 2026/27 · R · Python · SQL · MongoDB',
+    dsHeroText:
+      'A separate section for the Coding for Data Science and Data Management course: R, Python (NumPy, pandas, scikit-learn), the relational model and SQL, MongoDB — with runnable code, exam-style exercises and a guide to the Python project.',
+    tabCs: 'CS',
+    tabMath: 'Math',
+    tabDs: 'DS',
+    sectionOverview: 'Section overview',
+
     /* --- Part 2: 24-month roadmap --- */
     rmSection: 'CS Roadmap',
     rmSectionNote: '24 months · 96 weeks · external resources',
@@ -307,6 +327,12 @@ const strings = {
 export const UI = strings
 
 export type UIKey = keyof typeof strings.uz
+
+/** Breadcrumb root label for each lesson track. */
+export const TRACK_LABEL = { cs: 'home', math: 'smSection', ds: 'dsSection' } as const satisfies Record<
+  'cs' | 'math' | 'ds',
+  UIKey
+>
 
 export function t(lang: Lang, key: UIKey): string {
   return strings[lang]?.[key] ?? strings.uz[key] ?? key

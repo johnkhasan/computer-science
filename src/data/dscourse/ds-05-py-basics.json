@@ -1,0 +1,15 @@
+{
+  "id": "ds-05-py-basics",
+  "order": 5,
+  "phase": 2,
+  "icon": "Py",
+  "title": {
+    "uz": "Python asoslari",
+    "en": "Python basics"
+  },
+  "description": {
+    "uz": "Turlar va I/O, boshqaruv oqimi, satrlar va slicing, list va tuple, dict va set, funksiyalar va scope.",
+    "en": "Types and I/O, control flow, strings and slicing, lists and tuples, dicts and sets, functions and scope."
+  },
+  "lessons": []
+}

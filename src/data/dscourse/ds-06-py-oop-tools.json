@@ -1,0 +1,15 @@
+{
+  "id": "ds-06-py-oop-tools",
+  "order": 6,
+  "phase": 2,
+  "icon": "Py",
+  "title": {
+    "uz": "Python: OOP, xatolar, shell va Git",
+    "en": "Python: OOP, errors, the shell and Git"
+  },
+  "description": {
+    "uz": "Klasslar va magic metodlar, meros, istisnolar, fayllar va modullar, shell, Git va GitHub.",
+    "en": "Classes and magic methods, inheritance, exceptions, files and modules, the shell, Git and GitHub."
+  },
+  "lessons": []
+}
