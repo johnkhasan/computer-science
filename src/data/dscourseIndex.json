@@ -369,6 +369,27 @@
           "uz": "scikit-learn: tasniflash, klasterlash, metrikalar",
           "en": "scikit-learn: classification, clustering, metrics"
         }
+      },
+      {
+        "id": "ds-py-streamlit-llm",
+        "title": {
+          "uz": "Streamlit dashboardlari va LLM bilan kod yozish",
+          "en": "Streamlit dashboards and coding with LLMs"
+        }
+      },
+      {
+        "id": "ds-py-project",
+        "title": {
+          "uz": "Python loyihasi: qoidalar, mezonlar, shablonlar, takliflar, taqdimot",
+          "en": "The Python project: rules, criteria, templates, proposals, presentation"
+        }
+      },
+      {
+        "id": "ds-py-cheatsheet",
+        "title": {
+          "uz": "Python / pandas shpargalkasi (cheat sheet)",
+          "en": "Python / pandas cheat sheet"
+        }
       }
     ],
     "phase": 2
@@ -538,6 +559,20 @@
         "title": {
           "uz": "MongoDB: aggregation pipeline",
           "en": "MongoDB: the aggregation pipeline"
+        }
+      },
+      {
+        "id": "ds-db-cheatsheet",
+        "title": {
+          "uz": "Data Management konspekti (SQL va MongoDB)",
+          "en": "Data Management cheat sheet (SQL & MongoDB)"
+        }
+      },
+      {
+        "id": "ds-db-mock-exam",
+        "title": {
+          "uz": "Data Management mock imtihoni (60 daqiqa)",
+          "en": "Data Management mock exam (60 min)"
         }
       }
     ],
