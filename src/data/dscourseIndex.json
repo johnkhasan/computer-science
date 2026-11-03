@@ -390,6 +390,13 @@
           "uz": "Python / pandas shpargalkasi (cheat sheet)",
           "en": "Python / pandas cheat sheet"
         }
+      },
+      {
+        "id": "ds-py-mock-exam",
+        "title": {
+          "uz": "Python mock imtihoni (30 daqiqa)",
+          "en": "Python mock exam (30 min)"
+        }
       }
     ],
     "phase": 2
