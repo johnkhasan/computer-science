@@ -12,7 +12,50 @@
       "en": "R and RStudio, packages, basic types and coercion, vectors, matrices, lists, data frames, environments."
     },
     "file": "./dscourse/ds-01-r-foundations.json",
-    "lessons": [],
+    "lessons": [
+      {
+        "id": "ds-r-intro",
+        "title": {
+          "uz": "R va RStudio: yordam, workspace, nomlar, paketlar",
+          "en": "R and RStudio: help, workspace, naming, packages"
+        }
+      },
+      {
+        "id": "ds-r-types",
+        "title": {
+          "uz": "Asosiy ma'lumot turlari va coercion",
+          "en": "Basic data types and coercion"
+        }
+      },
+      {
+        "id": "ds-r-vectors",
+        "title": {
+          "uz": "Vektorlar: yaratish, indekslash, recycling, NA",
+          "en": "Vectors: creation, indexing, recycling, NA"
+        }
+      },
+      {
+        "id": "ds-r-matrices",
+        "title": {
+          "uz": "Matritsalar va massivlar (arrays)",
+          "en": "Matrices and arrays"
+        }
+      },
+      {
+        "id": "ds-r-lists",
+        "title": {
+          "uz": "Ro'yxatlar (lists)",
+          "en": "Lists"
+        }
+      },
+      {
+        "id": "ds-r-dataframes",
+        "title": {
+          "uz": "Data frame'lar va factor'lar",
+          "en": "Data frames and factors"
+        }
+      }
+    ],
     "phase": 1
   },
   {
@@ -76,7 +119,50 @@
       "en": "Types and I/O, control flow, strings and slicing, lists and tuples, dicts and sets, functions and scope."
     },
     "file": "./dscourse/ds-05-py-basics.json",
-    "lessons": [],
+    "lessons": [
+      {
+        "id": "ds-py-basics",
+        "title": {
+          "uz": "Hisoblash tafakkuri, I/O, o'zgaruvchilar va turlar",
+          "en": "Computational thinking, I/O, variables and types"
+        }
+      },
+      {
+        "id": "ds-py-control-flow",
+        "title": {
+          "uz": "Boshqaruv oqimi: if, sikllar, range, rostlik",
+          "en": "Control flow: if, loops, range, truthiness"
+        }
+      },
+      {
+        "id": "ds-py-strings",
+        "title": {
+          "uz": "Satrlar va slicing",
+          "en": "Strings and slicing"
+        }
+      },
+      {
+        "id": "ds-py-lists-tuples",
+        "title": {
+          "uz": "Ro'yxatlar va tuple'lar: o'zgaruvchanlik, taxallus, nusxalar",
+          "en": "Lists and tuples: mutability, aliasing, copies"
+        }
+      },
+      {
+        "id": "ds-py-dicts-sets",
+        "title": {
+          "uz": "Lug'atlar va to'plamlar",
+          "en": "Dictionaries and sets"
+        }
+      },
+      {
+        "id": "ds-py-functions",
+        "title": {
+          "uz": "Funksiyalar: argumentlar, ko'lam, lambda'lar",
+          "en": "Functions: arguments, scope, lambdas"
+        }
+      }
+    ],
     "phase": 2
   },
   {
@@ -140,7 +226,36 @@
       "en": "DBMS and the IMDB example, the relational model, constraints and keys, SQL-DDL and DML, foreign keys, ACID transactions."
     },
     "file": "./dscourse/ds-09-relational.json",
-    "lessons": [],
+    "lessons": [
+      {
+        "id": "ds-db-dbms",
+        "title": {
+          "uz": "Ma'lumotlar bazasi, DBMS va IMDB misoli",
+          "en": "Databases, DBMS and the IMDB example"
+        }
+      },
+      {
+        "id": "ds-db-relational-model",
+        "title": {
+          "uz": "Relyatsion model: sxema va instansiya",
+          "en": "The relational model: schema vs instance"
+        }
+      },
+      {
+        "id": "ds-db-keys-constraints",
+        "title": {
+          "uz": "Yaxlitlik cheklovlari va kalitlar",
+          "en": "Integrity constraints and keys"
+        }
+      },
+      {
+        "id": "ds-db-sql-ddl",
+        "title": {
+          "uz": "SQL-DDL: jadvallar, atributlar va domenlar",
+          "en": "SQL-DDL: tables, attributes and domains"
+        }
+      }
+    ],
     "phase": 3
   },
   {
