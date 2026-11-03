@@ -123,7 +123,29 @@
       "en": "Base graphics, the tidyverse and dplyr, ggplot2 and patchwork."
     },
     "file": "./dscourse/ds-03-r-graphics-tidyverse.json",
-    "lessons": [],
+    "lessons": [
+      {
+        "id": "ds-r-base-plots",
+        "title": {
+          "uz": "Base grafika: `plot()`, qatlamlar, layoutlar, gistogrammalar",
+          "en": "Base graphics: `plot()`, layers, layouts, histograms"
+        }
+      },
+      {
+        "id": "ds-r-tidyverse",
+        "title": {
+          "uz": "Tidyverse: tibble'lar, dplyr fe'llari va pipe'lar",
+          "en": "Tidyverse: tibbles, dplyr verbs and pipes"
+        }
+      },
+      {
+        "id": "ds-r-ggplot",
+        "title": {
+          "uz": "ggplot2: estetik moslashlar, geom'lar, facet'lar va patchwork",
+          "en": "ggplot2: aesthetic mappings, geoms, facets and patchwork"
+        }
+      }
+    ],
     "phase": 1
   },
   {
@@ -259,7 +281,29 @@
       "en": "NumPy arrays, pandas Series and DataFrame, groupby/merge/reshape, data analysis and plots."
     },
     "file": "./dscourse/ds-07-py-data.json",
-    "lessons": [],
+    "lessons": [
+      {
+        "id": "ds-py-numpy",
+        "title": {
+          "uz": "NumPy: massivlar, dtype, broadcasting, ko'rinishlar, axis",
+          "en": "NumPy: arrays, dtype, broadcasting, views, axis"
+        }
+      },
+      {
+        "id": "ds-py-pandas-basics",
+        "title": {
+          "uz": "pandas asoslari: Series, DataFrame, tanlash, yo'qolgan ma'lumotlar, CSV",
+          "en": "pandas basics: Series, DataFrame, selection, missing data, CSV"
+        }
+      },
+      {
+        "id": "ds-py-pandas-wrangling",
+        "title": {
+          "uz": "pandas bilan ishlov berish: groupby, merge, apply, pivot/melt",
+          "en": "pandas wrangling: groupby, merge, apply, pivot/melt"
+        }
+      }
+    ],
     "phase": 2
   },
   {
@@ -370,6 +414,41 @@
         "title": {
           "uz": "Dekart ko'paytmasi va ichki joinlar",
           "en": "Cartesian product and inner joins"
+        }
+      },
+      {
+        "id": "ds-sql-outer-joins",
+        "title": {
+          "uz": "Tashqi joinlar: LEFT, RIGHT, FULL",
+          "en": "Outer joins: LEFT, RIGHT, FULL"
+        }
+      },
+      {
+        "id": "ds-sql-aggregates",
+        "title": {
+          "uz": "Agregat funksiyalar, GROUP BY va HAVING",
+          "en": "Aggregate functions, GROUP BY and HAVING"
+        }
+      },
+      {
+        "id": "ds-sql-subqueries",
+        "title": {
+          "uz": "Ichki so'rovlar: IN, EXISTS, ANY/ALL, korrelyatsiyalangan",
+          "en": "Nested queries: IN, EXISTS, ANY/ALL, correlated"
+        }
+      },
+      {
+        "id": "ds-sql-set-ops",
+        "title": {
+          "uz": "Set operatorlari: UNION, INTERSECT, EXCEPT",
+          "en": "Set operators: UNION, INTERSECT, EXCEPT"
+        }
+      },
+      {
+        "id": "ds-sql-python",
+        "title": {
+          "uz": "Python dan PostgreSQL: driverlar, pandas, Streamlit",
+          "en": "PostgreSQL from Python: drivers, pandas, Streamlit"
         }
       }
     ],

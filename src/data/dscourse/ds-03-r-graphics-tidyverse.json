@@ -11,5 +11,2178 @@
     "uz": "Base grafika, tidyverse va dplyr, ggplot2 va patchwork.",
     "en": "Base graphics, the tidyverse and dplyr, ggplot2 and patchwork."
   },
-  "lessons": []
+  "lessons": [
+    {
+      "id": "ds-r-base-plots",
+      "title": {
+        "uz": "Base grafika: `plot()`, qatlamlar, layoutlar, gistogrammalar",
+        "en": "Base graphics: `plot()`, layers, layouts, histograms"
+      },
+      "summary": {
+        "uz": "Yuqori va past darajali chizish funksiyalari, plot() argumentlari (type, pch, col, lty), abline va legend bilan qatlam qo'shish, par(mfrow) to'ri, gistogramma va zichlik egri chizig'i, boxplot, barplot, Q-Q grafik va faylga saqlash.",
+        "en": "High-level and low-level plotting functions, plot() arguments (type, pch, col, lty), adding layers with abline and legend, the par(mfrow) grid, histograms with a density curve, boxplots, barplots, Q-Q plots and saving to a file."
+      },
+      "blocks": [
+        {
+          "type": "callout",
+          "variant": "note",
+          "title": {
+            "uz": "Nega muhim va qanday so'raladi",
+            "en": "Why it matters and how it is examined"
+          },
+          "text": {
+            "uz": "**Nega muhim.** 5-ma'ruza va 2-laboratoriya: ma'lumotni o'rganish uchun tezkor grafiklar (ishlab chiqarishning vaqt qatori, diabet o'zgaruvchilarining taqsimotlari). **Imtihonda qanday so'raladi.** Yozma imtihonda chizib bo'lmaydi, shuning uchun savollar kod haqida: \"qaysi funksiya mavjud grafikka chiziq qo'shadi?\", \"`par(mfrow = c(2, 3))` nima qiladi?\", \"zichlik egri chizig'i bilan gistogramma chizadigan kodni to'ldiring\", \"`type = \"l\"` nimani bildiradi?\".",
+            "en": "**Why it matters.** Lecture 5 and lab 2: quick plots to explore data (time series of production, distributions of diabetes variables). **How it is examined.** You cannot draw on a written exam, so questions are about code: \"which function adds a line to an existing plot?\", \"what does `par(mfrow = c(2, 3))` do?\", \"complete the code to draw a histogram with a density curve\", \"what does `type = \"l\"` mean?\"."
+          }
+        },
+        {
+          "type": "h3",
+          "text": {
+            "uz": "Tushuntirish",
+            "en": "Explanation"
+          }
+        },
+        {
+          "type": "callout",
+          "variant": "note",
+          "title": {
+            "uz": "Ta'rif: yuqori va past darajali chizish funksiyalari",
+            "en": "Definition: high-level vs low-level plotting functions"
+          },
+          "text": {
+            "uz": "**Yuqori darajali** (high-level) funksiya *yangi* grafik ochadi (o'qlar, shkalalar bilan): `plot()`, `hist()`, `boxplot()`, `barplot()`, `pairs()`, `qqnorm()`, `curve()`. **Past darajali** (low-level) funksiya joriy grafikka *qo'shadi*: `points()`, `lines()`, `abline()`, `text()`, `legend()`, `title()`, `axis()`, `qqline()`, `rug()`. Ochiq grafik yo'q paytda past darajali funksiyani chaqirish `plot.new has not been called yet` xatosini beradi. Base grafika rasm chizishga o'xshaydi: bir marta chizilgan narsani o'chirib bo'lmaydi, faqat qaytadan chizish mumkin.",
+            "en": "A **high-level** function opens a *new* plot (axes, scales): `plot()`, `hist()`, `boxplot()`, `barplot()`, `pairs()`, `qqnorm()`, `curve()`. A **low-level** function *adds* to the current plot: `points()`, `lines()`, `abline()`, `text()`, `legend()`, `title()`, `axis()`, `qqline()`, `rug()`. Calling a low-level function with no open plot gives the error `plot.new has not been called yet`. Base graphics work like painting: you cannot remove something once drawn, only redraw."
+          }
+        },
+        {
+          "type": "h4",
+          "text": {
+            "uz": "`plot()` va uning asosiy argumentlari",
+            "en": "`plot()` and its main arguments"
+          }
+        },
+        {
+          "type": "table",
+          "headers": {
+            "uz": [
+              "Argument",
+              "Ma'nosi"
+            ],
+            "en": [
+              "Argument",
+              "Meaning"
+            ]
+          },
+          "rows": [
+            {
+              "uz": [
+                "`type`",
+                "`\"p\"` nuqtalar (standart), `\"l\"` chiziqlar, `\"b\"` ikkalasi, `\"o\"` ustma-ust, `\"h\"` vertikal tayoqchalar, `\"s\"` zinapoya, `\"n\"` hech narsa (bo'sh ramka)"
+              ],
+              "en": [
+                "`type`",
+                "`\"p\"` points (default), `\"l\"` lines, `\"b\"` both, `\"o\"` overplotted, `\"h\"` vertical bars, `\"s\"` steps, `\"n\"` nothing (empty frame)"
+              ]
+            },
+            {
+              "uz": [
+                "`main`, `xlab`, `ylab`, `sub`",
+                "sarlavha va o'q nomlari"
+              ],
+              "en": [
+                "`main`, `xlab`, `ylab`, `sub`",
+                "title and axis labels"
+              ]
+            },
+            {
+              "uz": [
+                "`xlim = c(0, 10)`, `ylim`",
+                "o'qlar oralig'i"
+              ],
+              "en": [
+                "`xlim = c(0, 10)`, `ylim`",
+                "axis ranges"
+              ]
+            },
+            {
+              "uz": [
+                "`col`",
+                "rang: nomi (`\"red\"`), raqam, `rgb()`, hex `\"#1f77b4\"`"
+              ],
+              "en": [
+                "`col`",
+                "colour: name (`\"red\"`), number, `rgb()`, hex `\"#1f77b4\"`"
+              ]
+            },
+            {
+              "uz": [
+                "`pch`",
+                "nuqta belgisi (0-25; 16 = to'ldirilgan doira, 19 = qalin to'ldirilgan doira)"
+              ],
+              "en": [
+                "`pch`",
+                "point symbol (0-25; 16 = filled circle, 19 = solid circle)"
+              ]
+            },
+            {
+              "uz": [
+                "`cex`",
+                "nuqta/matn o'lchami ko'paytuvchisi"
+              ],
+              "en": [
+                "`cex`",
+                "size multiplier of points/text"
+              ]
+            },
+            {
+              "uz": [
+                "`lty`, `lwd`",
+                "chiziq turi (1 to'liq, 2 punktir, 3 nuqtali) va qalinligi"
+              ],
+              "en": [
+                "`lty`, `lwd`",
+                "line type (1 solid, 2 dashed, 3 dotted) and width"
+              ]
+            },
+            {
+              "uz": [
+                "`log = \"y\"`",
+                "logarifmik o'q"
+              ],
+              "en": [
+                "`log = \"y\"`",
+                "logarithmic axis"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "`plot()` umumiy (generic) funksiya, natija argument turiga bog'liq: `plot(x, y)` nuqtali diagramma (scatterplot); `plot(y)` qiymatlarni 1..n indeksga qarshi chizadi; `plot(y ~ x, data = df)` formula interfeysi; sonli data frame uchun `plot(df)` nuqtali diagrammalar matritsasini beradi; `plot(factor)` ustunli diagramma (bar chart); `plot(ts_object)` vaqt qatori chizig'i.",
+            "en": "`plot()` is generic, the result depends on the argument type: `plot(x, y)` scatterplot; `plot(y)` values against index 1..n; `plot(y ~ x, data = df)` formula interface; `plot(df)` for a numeric data frame gives a scatterplot matrix; `plot(factor)` gives a bar chart; `plot(ts_object)` a time-series line."
+          }
+        },
+        {
+          "type": "h4",
+          "text": {
+            "uz": "Qatlamlar qo'shish",
+            "en": "Adding layers"
+          }
+        },
+        {
+          "type": "ul",
+          "items": [
+            {
+              "uz": "`points(x, y, col = \"red\")`, `lines(x, y, lty = 2)`",
+              "en": "`points(x, y, col = \"red\")`, `lines(x, y, lty = 2)`"
+            },
+            {
+              "uz": "`abline(h = 0)` gorizontal, `abline(v = 5)` vertikal, `abline(a = 1, b = 2)` \\(y = a + bx\\) chiziq, `abline(lm(y ~ x))` regressiya chizig'i",
+              "en": "`abline(h = 0)` horizontal, `abline(v = 5)` vertical, `abline(a = 1, b = 2)` the line \\(y = a + bx\\), `abline(lm(y ~ x))` regression line"
+            },
+            {
+              "uz": "`text(x, y, labels)`, `legend(\"topright\", legend = c(\"A\", \"B\"), col = c(\"black\", \"red\"), lty = 1)`",
+              "en": "`text(x, y, labels)`, `legend(\"topright\", legend = c(\"A\", \"B\"), col = c(\"black\", \"red\"), lty = 1)`"
+            }
+          ]
+        },
+        {
+          "type": "h4",
+          "text": {
+            "uz": "Bir nechta grafikni joylashtirish (layout)",
+            "en": "Multi-plot layouts"
+          }
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "`par()` grafik parametrlarini o'rnatadi. `par(mfrow = c(2, 3))` qurilmani (device) 2 qator × 3 ustunga bo'ladi va panellar **qator bo'yicha** to'ldiriladi (`mfcol` ustun bo'yicha to'ldiradi). Sozlama o'zgartirilguncha saqlanib qoladi, shuning uchun eskisini saqlab, keyin tiklang: `old <- par(mfrow = c(1, 2)); ...; par(old)`. `layout(matrix(...))` har xil o'lchamli panellarga imkon beradi. Boshqa `par` parametrlari: `mar` (chekkalar, margins), `bg` (fon), `las` (o'q yozuvlari yo'nalishi).",
+            "en": "`par()` sets graphical parameters. `par(mfrow = c(2, 3))` splits the device into 2 rows × 3 columns, filled **row by row** (`mfcol` fills column by column). Settings persist until changed, so save and restore: `old <- par(mfrow = c(1, 2)); ...; par(old)`. `layout(matrix(...))` allows unequal panels. Other `par` options: `mar` (margins), `bg` (background), `las` (axis label orientation)."
+          }
+        },
+        {
+          "type": "diagram",
+          "caption": {
+            "uz": "`mfrow` va `mfcol`: bir xil 2×3 to'r, lekin panellar boshqa tartibda to'ldiriladi. 6 tadan keyingi 7-grafik yangi sahifani yuqori chapdan boshlaydi.",
+            "en": "`mfrow` vs `mfcol`: the same 2×3 grid, filled in a different order. A 7th plot after 6 starts a new page at the top-left."
+          },
+          "svg": {
+            "uz": "<svg viewBox=\"0 0 620 235\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"par(mfrow = c(2, 3)) qatorlar bo'yicha, mfcol ustunlar bo'yicha to'ldiradi\"><text x=\"20\" y=\"24\" font-size=\"13\" font-family=\"monospace\" style=\"fill:var(--text)\">par(mfrow = c(2, 3))</text><text x=\"20\" y=\"42\" font-size=\"12\" style=\"fill:var(--text-dim)\">qator bo'yicha to'ldiradi</text><rect x=\"20\" y=\"56\" width=\"84\" height=\"64\" rx=\"4\" style=\"fill:var(--accent-soft);stroke:var(--accent)\"/><text x=\"62\" y=\"95\" font-size=\"15\" text-anchor=\"middle\" style=\"fill:var(--text)\">1</text><rect x=\"112\" y=\"56\" width=\"84\" height=\"64\" rx=\"4\" style=\"fill:var(--accent-soft);stroke:var(--accent)\"/><text x=\"154\" y=\"95\" font-size=\"15\" text-anchor=\"middle\" style=\"fill:var(--text)\">2</text><rect x=\"204\" y=\"56\" width=\"84\" height=\"64\" rx=\"4\" style=\"fill:var(--accent-soft);stroke:var(--accent)\"/><text x=\"246\" y=\"95\" font-size=\"15\" text-anchor=\"middle\" style=\"fill:var(--text)\">3</text><rect x=\"20\" y=\"128\" width=\"84\" height=\"64\" rx=\"4\" style=\"fill:var(--bg-elevated);stroke:var(--border)\"/><text x=\"62\" y=\"167\" font-size=\"15\" text-anchor=\"middle\" style=\"fill:var(--text)\">4</text><rect x=\"112\" y=\"128\" width=\"84\" height=\"64\" rx=\"4\" style=\"fill:var(--bg-elevated);stroke:var(--border)\"/><text x=\"154\" y=\"167\" font-size=\"15\" text-anchor=\"middle\" style=\"fill:var(--text)\">5</text><rect x=\"204\" y=\"128\" width=\"84\" height=\"64\" rx=\"4\" style=\"fill:var(--bg-elevated);stroke:var(--border)\"/><text x=\"246\" y=\"167\" font-size=\"15\" text-anchor=\"middle\" style=\"fill:var(--text)\">6</text><text x=\"330\" y=\"24\" font-size=\"13\" font-family=\"monospace\" style=\"fill:var(--text)\">par(mfcol = c(2, 3))</text><text x=\"330\" y=\"42\" font-size=\"12\" style=\"fill:var(--text-dim)\">ustun bo'yicha to'ldiradi</text><rect x=\"330\" y=\"56\" width=\"84\" height=\"64\" rx=\"4\" style=\"fill:var(--accent-soft);stroke:var(--accent)\"/><text x=\"372\" y=\"95\" font-size=\"15\" text-anchor=\"middle\" style=\"fill:var(--text)\">1</text><rect x=\"422\" y=\"56\" width=\"84\" height=\"64\" rx=\"4\" style=\"fill:var(--accent-soft);stroke:var(--accent)\"/><text x=\"464\" y=\"95\" font-size=\"15\" text-anchor=\"middle\" style=\"fill:var(--text)\">3</text><rect x=\"514\" y=\"56\" width=\"84\" height=\"64\" rx=\"4\" style=\"fill:var(--bg-elevated);stroke:var(--border)\"/><text x=\"556\" y=\"95\" font-size=\"15\" text-anchor=\"middle\" style=\"fill:var(--text)\">5</text><rect x=\"330\" y=\"128\" width=\"84\" height=\"64\" rx=\"4\" style=\"fill:var(--accent-soft);stroke:var(--accent)\"/><text x=\"372\" y=\"167\" font-size=\"15\" text-anchor=\"middle\" style=\"fill:var(--text)\">2</text><rect x=\"422\" y=\"128\" width=\"84\" height=\"64\" rx=\"4\" style=\"fill:var(--bg-elevated);stroke:var(--border)\"/><text x=\"464\" y=\"167\" font-size=\"15\" text-anchor=\"middle\" style=\"fill:var(--text)\">4</text><rect x=\"514\" y=\"128\" width=\"84\" height=\"64\" rx=\"4\" style=\"fill:var(--bg-elevated);stroke:var(--border)\"/><text x=\"556\" y=\"167\" font-size=\"15\" text-anchor=\"middle\" style=\"fill:var(--text)\">6</text><text x=\"20\" y=\"222\" font-size=\"12\" style=\"fill:var(--text-dim)\">raqam = chizilish tartibi (1-chi high-level chaqiruv, 2-chi ...)</text></svg>",
+            "en": "<svg viewBox=\"0 0 620 235\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"par(mfrow = c(2, 3)) fills by row, mfcol fills by column\"><text x=\"20\" y=\"24\" font-size=\"13\" font-family=\"monospace\" style=\"fill:var(--text)\">par(mfrow = c(2, 3))</text><text x=\"20\" y=\"42\" font-size=\"12\" style=\"fill:var(--text-dim)\">fills row by row</text><rect x=\"20\" y=\"56\" width=\"84\" height=\"64\" rx=\"4\" style=\"fill:var(--accent-soft);stroke:var(--accent)\"/><text x=\"62\" y=\"95\" font-size=\"15\" text-anchor=\"middle\" style=\"fill:var(--text)\">1</text><rect x=\"112\" y=\"56\" width=\"84\" height=\"64\" rx=\"4\" style=\"fill:var(--accent-soft);stroke:var(--accent)\"/><text x=\"154\" y=\"95\" font-size=\"15\" text-anchor=\"middle\" style=\"fill:var(--text)\">2</text><rect x=\"204\" y=\"56\" width=\"84\" height=\"64\" rx=\"4\" style=\"fill:var(--accent-soft);stroke:var(--accent)\"/><text x=\"246\" y=\"95\" font-size=\"15\" text-anchor=\"middle\" style=\"fill:var(--text)\">3</text><rect x=\"20\" y=\"128\" width=\"84\" height=\"64\" rx=\"4\" style=\"fill:var(--bg-elevated);stroke:var(--border)\"/><text x=\"62\" y=\"167\" font-size=\"15\" text-anchor=\"middle\" style=\"fill:var(--text)\">4</text><rect x=\"112\" y=\"128\" width=\"84\" height=\"64\" rx=\"4\" style=\"fill:var(--bg-elevated);stroke:var(--border)\"/><text x=\"154\" y=\"167\" font-size=\"15\" text-anchor=\"middle\" style=\"fill:var(--text)\">5</text><rect x=\"204\" y=\"128\" width=\"84\" height=\"64\" rx=\"4\" style=\"fill:var(--bg-elevated);stroke:var(--border)\"/><text x=\"246\" y=\"167\" font-size=\"15\" text-anchor=\"middle\" style=\"fill:var(--text)\">6</text><text x=\"330\" y=\"24\" font-size=\"13\" font-family=\"monospace\" style=\"fill:var(--text)\">par(mfcol = c(2, 3))</text><text x=\"330\" y=\"42\" font-size=\"12\" style=\"fill:var(--text-dim)\">fills column by column</text><rect x=\"330\" y=\"56\" width=\"84\" height=\"64\" rx=\"4\" style=\"fill:var(--accent-soft);stroke:var(--accent)\"/><text x=\"372\" y=\"95\" font-size=\"15\" text-anchor=\"middle\" style=\"fill:var(--text)\">1</text><rect x=\"422\" y=\"56\" width=\"84\" height=\"64\" rx=\"4\" style=\"fill:var(--accent-soft);stroke:var(--accent)\"/><text x=\"464\" y=\"95\" font-size=\"15\" text-anchor=\"middle\" style=\"fill:var(--text)\">3</text><rect x=\"514\" y=\"56\" width=\"84\" height=\"64\" rx=\"4\" style=\"fill:var(--bg-elevated);stroke:var(--border)\"/><text x=\"556\" y=\"95\" font-size=\"15\" text-anchor=\"middle\" style=\"fill:var(--text)\">5</text><rect x=\"330\" y=\"128\" width=\"84\" height=\"64\" rx=\"4\" style=\"fill:var(--accent-soft);stroke:var(--accent)\"/><text x=\"372\" y=\"167\" font-size=\"15\" text-anchor=\"middle\" style=\"fill:var(--text)\">2</text><rect x=\"422\" y=\"128\" width=\"84\" height=\"64\" rx=\"4\" style=\"fill:var(--bg-elevated);stroke:var(--border)\"/><text x=\"464\" y=\"167\" font-size=\"15\" text-anchor=\"middle\" style=\"fill:var(--text)\">4</text><rect x=\"514\" y=\"128\" width=\"84\" height=\"64\" rx=\"4\" style=\"fill:var(--bg-elevated);stroke:var(--border)\"/><text x=\"556\" y=\"167\" font-size=\"15\" text-anchor=\"middle\" style=\"fill:var(--text)\">6</text><text x=\"20\" y=\"222\" font-size=\"12\" style=\"fill:var(--text-dim)\">number = drawing order (1st high-level call, 2nd ...)</text></svg>"
+          }
+        },
+        {
+          "type": "h4",
+          "text": {
+            "uz": "Taqsimotlar va klassik statistik grafiklar",
+            "en": "Distributions and classical statistical plots"
+          }
+        },
+        {
+          "type": "table",
+          "headers": {
+            "uz": [
+              "Kod",
+              "Nimani ko'rsatadi"
+            ],
+            "en": [
+              "Code",
+              "Shows"
+            ]
+          },
+          "rows": [
+            {
+              "uz": [
+                "`hist(x, breaks = 20, main = \"\", col = \"grey\")`",
+                "hisoblar (counts) gistogrammasi; `breaks` = taklif qilinadigan ustunlar (bin) soni yoki chegara nuqtalari vektori"
+              ],
+              "en": [
+                "`hist(x, breaks = 20, main = \"\", col = \"grey\")`",
+                "histogram of counts; `breaks` = suggested number of bins or a vector of break points"
+              ]
+            },
+            {
+              "uz": [
+                "`hist(x, freq = FALSE)` yoki `probability = TRUE`",
+                "zichlik shkalasi (umumiy yuza 1), zichlik egri chizig'ini qo'shishdan oldin kerak"
+              ],
+              "en": [
+                "`hist(x, freq = FALSE)` or `probability = TRUE`",
+                "density scale (total area 1), needed before adding a density curve"
+              ]
+            },
+            {
+              "uz": [
+                "`lines(density(x))`",
+                "ustiga yadroviy zichlik bahosi (kernel density estimate): `density()` hisoblaydi, `lines()` chizadi; `plot(density(x))` yolg'iz o'zi ham ishlaydi"
+              ],
+              "en": [
+                "`lines(density(x))`",
+                "kernel density estimate on top (`density()` computes, `lines()` draws; `plot(density(x))` alone also works)"
+              ]
+            },
+            {
+              "uz": [
+                "`curve(dnorm(x, mean(v), sd(v)), add = TRUE)`",
+                "nazariy normal zichlikni ustiga chizish"
+              ],
+              "en": [
+                "`curve(dnorm(x, mean(v), sd(v)), add = TRUE)`",
+                "overlay a theoretical normal density"
+              ]
+            },
+            {
+              "uz": [
+                "`boxplot(x)`, `boxplot(y ~ group, data = df)`",
+                "mediana, kvartillar, mo'ylovlar (whiskers, 1.5 IQR), chetlangan qiymatlar (outliers); har guruhga bitta quti"
+              ],
+              "en": [
+                "`boxplot(x)`, `boxplot(y ~ group, data = df)`",
+                "median, quartiles, whiskers (1.5 IQR), outliers; one box per group"
+              ]
+            },
+            {
+              "uz": [
+                "`barplot(table(f))`",
+                "kategorik o'zgaruvchi hisoblarining ustunli diagrammasi (`barplot` xom ma'lumotni emas, hisoblarni oladi)"
+              ],
+              "en": [
+                "`barplot(table(f))`",
+                "bar chart of counts of a categorical variable (`barplot` needs the counts, not raw data)"
+              ]
+            },
+            {
+              "uz": [
+                "`pie(table(f))`",
+                "doiraviy diagramma (pie chart, kamdan-kam tavsiya qilinadi)"
+              ],
+              "en": [
+                "`pie(table(f))`",
+                "pie chart (rarely recommended)"
+              ]
+            },
+            {
+              "uz": [
+                "`qqnorm(x); qqline(x)`",
+                "normallikni tekshirish uchun normal Q-Q grafik"
+              ],
+              "en": [
+                "`qqnorm(x); qqline(x)`",
+                "normal Q-Q plot to check normality"
+              ]
+            },
+            {
+              "uz": [
+                "`pairs(df[, 1:4])`",
+                "nuqtali diagrammalar matritsasi"
+              ],
+              "en": [
+                "`pairs(df[, 1:4])`",
+                "scatterplot matrix"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "diagram",
+          "caption": {
+            "uz": "Zichlik egri chizig'ining qiymatlari kichik (taxminan 0.2). Hisob shkalasidagi gistogrammada (chapda) u pastda yassilanib qoladi; `freq = FALSE` bilan (o'ngda) ustunlar va egri chiziq bir shkalada bo'ladi. Shakl bir xil, faqat y o'qi o'zgaradi.",
+            "en": "Density values are small (about 0.2). On a count-scale histogram (left) the curve is flattened at the bottom; with `freq = FALSE` (right) the bars and the curve share one scale. The shape is the same, only the y axis changes."
+          },
+          "svg": {
+            "uz": "<svg viewBox=\"0 0 640 280\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Hisob shkalasidagi va zichlik shkalasidagi gistogramma ustidagi zichlik egri chizig'i\"><text x=\"30\" y=\"34\" font-size=\"12\" font-family=\"monospace\" style=\"fill:var(--text)\">hist(v)  — hisob (count) o'qi</text><line x1=\"40\" y1=\"50\" x2=\"40\" y2=\"220\" style=\"stroke:var(--text-dim);stroke-width:1\"/><line x1=\"40\" y1=\"220\" x2=\"290\" y2=\"220\" style=\"stroke:var(--text-dim);stroke-width:1\"/><line x1=\"36\" y1=\"220.0\" x2=\"40\" y2=\"220.0\" style=\"stroke:var(--text-dim);stroke-width:1\"/><text x=\"33\" y=\"224.0\" font-size=\"11\" text-anchor=\"end\" style=\"fill:var(--text-dim)\">0</text><line x1=\"36\" y1=\"166.66666666666669\" x2=\"40\" y2=\"166.66666666666669\" style=\"stroke:var(--text-dim);stroke-width:1\"/><text x=\"33\" y=\"170.66666666666669\" font-size=\"11\" text-anchor=\"end\" style=\"fill:var(--text-dim)\">10</text><line x1=\"36\" y1=\"113.33333333333334\" x2=\"40\" y2=\"113.33333333333334\" style=\"stroke:var(--text-dim);stroke-width:1\"/><text x=\"33\" y=\"117.33333333333334\" font-size=\"11\" text-anchor=\"end\" style=\"fill:var(--text-dim)\">20</text><line x1=\"36\" y1=\"60.0\" x2=\"40\" y2=\"60.0\" style=\"stroke:var(--text-dim);stroke-width:1\"/><text x=\"33\" y=\"64.0\" font-size=\"11\" text-anchor=\"end\" style=\"fill:var(--text-dim)\">30</text><rect x=\"45\" y=\"209.3\" width=\"24\" height=\"10.7\" rx=\"0\" style=\"fill:var(--accent-soft);stroke:var(--accent)\"/><rect x=\"69\" y=\"188.0\" width=\"24\" height=\"32.0\" rx=\"0\" style=\"fill:var(--accent-soft);stroke:var(--accent)\"/><rect x=\"93\" y=\"161.3\" width=\"24\" height=\"58.7\" rx=\"0\" style=\"fill:var(--accent-soft);stroke:var(--accent)\"/><rect x=\"117\" y=\"118.7\" width=\"24\" height=\"101.3\" rx=\"0\" style=\"fill:var(--accent-soft);stroke:var(--accent)\"/><rect x=\"141\" y=\"76.0\" width=\"24\" height=\"144.0\" rx=\"0\" style=\"fill:var(--accent-soft);stroke:var(--accent)\"/><rect x=\"165\" y=\"92.0\" width=\"24\" height=\"128.0\" rx=\"0\" style=\"fill:var(--accent-soft);stroke:var(--accent)\"/><rect x=\"189\" y=\"134.7\" width=\"24\" height=\"85.3\" rx=\"0\" style=\"fill:var(--accent-soft);stroke:var(--accent)\"/><rect x=\"213\" y=\"172.0\" width=\"24\" height=\"48.0\" rx=\"0\" style=\"fill:var(--accent-soft);stroke:var(--accent)\"/><rect x=\"237\" y=\"198.7\" width=\"24\" height=\"21.3\" rx=\"0\" style=\"fill:var(--accent-soft);stroke:var(--accent)\"/><rect x=\"261\" y=\"209.3\" width=\"24\" height=\"10.7\" rx=\"0\" style=\"fill:var(--accent-soft);stroke:var(--accent)\"/><polyline points=\"45.0,217.9 47.4,217.9 49.8,217.9 52.2,217.9 54.6,217.9 57.0,217.9 59.4,217.9 61.8,217.8 64.2,217.8 66.6,217.8 69.0,217.8 71.4,217.7 73.8,217.7 76.2,217.7 78.6,217.6 81.0,217.6 83.4,217.5 85.8,217.5 88.2,217.4 90.6,217.4 93.0,217.3 95.4,217.3 97.8,217.2 100.2,217.1 102.6,217.0 105.0,217.0 107.4,216.9 109.8,216.8 112.2,216.7 114.6,216.7 117.0,216.6 119.4,216.5 121.8,216.4 124.2,216.4 126.6,216.3 129.0,216.2 131.4,216.1 133.8,216.1 136.2,216.0 138.6,216.0 141.0,215.9 143.4,215.9 145.8,215.9 148.2,215.8 150.6,215.8 153.0,215.8 155.4,215.8 157.8,215.8 160.2,215.8 162.6,215.8 165.0,215.9 167.4,215.9 169.8,215.9 172.2,216.0 174.6,216.0 177.0,216.1 179.4,216.1 181.8,216.2 184.2,216.3 186.6,216.4 189.0,216.4 191.4,216.5 193.8,216.6 196.2,216.7 198.6,216.7 201.0,216.8 203.4,216.9 205.8,217.0 208.2,217.0 210.6,217.1 213.0,217.2 215.4,217.3 217.8,217.3 220.2,217.4 222.6,217.4 225.0,217.5 227.4,217.5 229.8,217.6 232.2,217.6 234.6,217.7 237.0,217.7 239.4,217.7 241.8,217.8 244.2,217.8 246.6,217.8 249.0,217.8 251.4,217.9 253.8,217.9 256.2,217.9 258.6,217.9 261.0,217.9 263.4,217.9 265.8,217.9 268.2,218.0 270.6,218.0 273.0,218.0 275.4,218.0 277.8,218.0 280.2,218.0 282.6,218.0 285.0,218.0\" style=\"fill:none;stroke:var(--danger);stroke-width:2.5\"/><text x=\"40\" y=\"246\" font-size=\"12\" style=\"fill:var(--danger)\">egri chiziq pastda yassilanib qolgan</text><text x=\"350\" y=\"34\" font-size=\"12\" font-family=\"monospace\" style=\"fill:var(--text)\">hist(v, freq = FALSE)  — zichlik o'qi</text><line x1=\"360\" y1=\"50\" x2=\"360\" y2=\"220\" style=\"stroke:var(--text-dim);stroke-width:1\"/><line x1=\"360\" y1=\"220\" x2=\"610\" y2=\"220\" style=\"stroke:var(--text-dim);stroke-width:1\"/><line x1=\"356\" y1=\"220.0\" x2=\"360\" y2=\"220.0\" style=\"stroke:var(--text-dim);stroke-width:1\"/><text x=\"353\" y=\"224.0\" font-size=\"11\" text-anchor=\"end\" style=\"fill:var(--text-dim)\">0</text><line x1=\"356\" y1=\"166.66666666666669\" x2=\"360\" y2=\"166.66666666666669\" style=\"stroke:var(--text-dim);stroke-width:1\"/><text x=\"353\" y=\"170.66666666666669\" font-size=\"11\" text-anchor=\"end\" style=\"fill:var(--text-dim)\">0.1</text><line x1=\"356\" y1=\"113.33333333333334\" x2=\"360\" y2=\"113.33333333333334\" style=\"stroke:var(--text-dim);stroke-width:1\"/><text x=\"353\" y=\"117.33333333333334\" font-size=\"11\" text-anchor=\"end\" style=\"fill:var(--text-dim)\">0.2</text><line x1=\"356\" y1=\"60.0\" x2=\"360\" y2=\"60.0\" style=\"stroke:var(--text-dim);stroke-width:1\"/><text x=\"353\" y=\"64.0\" font-size=\"11\" text-anchor=\"end\" style=\"fill:var(--text-dim)\">0.3</text><rect x=\"365\" y=\"209.3\" width=\"24\" height=\"10.7\" rx=\"0\" style=\"fill:var(--accent-soft);stroke:var(--accent)\"/><rect x=\"389\" y=\"188.0\" width=\"24\" height=\"32.0\" rx=\"0\" style=\"fill:var(--accent-soft);stroke:var(--accent)\"/><rect x=\"413\" y=\"161.3\" width=\"24\" height=\"58.7\" rx=\"0\" style=\"fill:var(--accent-soft);stroke:var(--accent)\"/><rect x=\"437\" y=\"118.7\" width=\"24\" height=\"101.3\" rx=\"0\" style=\"fill:var(--accent-soft);stroke:var(--accent)\"/><rect x=\"461\" y=\"76.0\" width=\"24\" height=\"144.0\" rx=\"0\" style=\"fill:var(--accent-soft);stroke:var(--accent)\"/><rect x=\"485\" y=\"92.0\" width=\"24\" height=\"128.0\" rx=\"0\" style=\"fill:var(--accent-soft);stroke:var(--accent)\"/><rect x=\"509\" y=\"134.7\" width=\"24\" height=\"85.3\" rx=\"0\" style=\"fill:var(--accent-soft);stroke:var(--accent)\"/><rect x=\"533\" y=\"172.0\" width=\"24\" height=\"48.0\" rx=\"0\" style=\"fill:var(--accent-soft);stroke:var(--accent)\"/><rect x=\"557\" y=\"198.7\" width=\"24\" height=\"21.3\" rx=\"0\" style=\"fill:var(--accent-soft);stroke:var(--accent)\"/><rect x=\"581\" y=\"209.3\" width=\"24\" height=\"10.7\" rx=\"0\" style=\"fill:var(--accent-soft);stroke:var(--accent)\"/><polyline points=\"365.0,216.4 367.4,215.8 369.8,215.1 372.2,214.3 374.6,213.4 377.0,212.4 379.4,211.3 381.8,210.0 384.2,208.6 386.6,207.0 389.0,205.3 391.4,203.3 393.8,201.2 396.2,198.9 398.6,196.4 401.0,193.7 403.4,190.8 405.8,187.6 408.2,184.3 410.6,180.7 413.0,176.9 415.4,173.0 417.8,168.8 420.2,164.5 422.6,160.0 425.0,155.3 427.4,150.6 429.8,145.7 432.2,140.8 434.6,135.9 437.0,131.0 439.4,126.0 441.8,121.2 444.2,116.5 446.6,111.9 449.0,107.5 451.4,103.4 453.8,99.5 456.2,95.9 458.6,92.6 461.0,89.7 463.4,87.2 465.8,85.1 468.2,83.5 470.6,82.3 473.0,81.6 475.4,81.3 477.8,81.6 480.2,82.3 482.6,83.5 485.0,85.1 487.4,87.2 489.8,89.7 492.2,92.6 494.6,95.9 497.0,99.5 499.4,103.4 501.8,107.5 504.2,111.9 506.6,116.5 509.0,121.2 511.4,126.0 513.8,131.0 516.2,135.9 518.6,140.8 521.0,145.7 523.4,150.6 525.8,155.3 528.2,160.0 530.6,164.5 533.0,168.8 535.4,173.0 537.8,176.9 540.2,180.7 542.6,184.3 545.0,187.6 547.4,190.8 549.8,193.7 552.2,196.4 554.6,198.9 557.0,201.2 559.4,203.3 561.8,205.3 564.2,207.0 566.6,208.6 569.0,210.0 571.4,211.3 573.8,212.4 576.2,213.4 578.6,214.3 581.0,215.1 583.4,215.8 585.8,216.4 588.2,217.0 590.6,217.4 593.0,217.8 595.4,218.2 597.8,218.5 600.2,218.7 602.6,218.9 605.0,219.1\" style=\"fill:none;stroke:var(--success);stroke-width:2.5\"/><polyline points=\"365.0,213.1 367.4,212.2 369.8,211.3 372.2,210.2 374.6,209.1 377.0,207.8 379.4,206.5 381.8,205.0 384.2,203.4 386.6,201.7 389.0,199.8 391.4,197.8 393.8,195.7 396.2,193.5 398.6,191.1 401.0,188.6 403.4,185.9 405.8,183.1 408.2,180.2 410.6,177.1 413.0,174.0 415.4,170.7 417.8,167.3 420.2,163.8 422.6,160.3 425.0,156.7 427.4,153.0 429.8,149.3 432.2,145.6 434.6,141.9 437.0,138.2 439.4,134.5 441.8,130.9 444.2,127.4 446.6,124.0 449.0,120.7 451.4,117.5 453.8,114.6 456.2,111.7 458.6,109.1 461.0,106.8 463.4,104.6 465.8,102.7 468.2,101.1 470.6,99.8 473.0,98.7 475.4,97.9 477.8,97.5 480.2,97.3 482.6,97.5 485.0,97.9 487.4,98.7 489.8,99.8 492.2,101.1 494.6,102.7 497.0,104.6 499.4,106.8 501.8,109.1 504.2,111.7 506.6,114.6 509.0,117.5 511.4,120.7 513.8,124.0 516.2,127.4 518.6,130.9 521.0,134.5 523.4,138.2 525.8,141.9 528.2,145.6 530.6,149.3 533.0,153.0 535.4,156.7 537.8,160.3 540.2,163.8 542.6,167.3 545.0,170.7 547.4,174.0 549.8,177.1 552.2,180.2 554.6,183.1 557.0,185.9 559.4,188.6 561.8,191.1 564.2,193.5 566.6,195.7 569.0,197.8 571.4,199.8 573.8,201.7 576.2,203.4 578.6,205.0 581.0,206.5 583.4,207.8 585.8,209.1 588.2,210.2 590.6,211.3 593.0,212.2 595.4,213.1 597.8,213.9 600.2,214.6 602.6,215.2 605.0,215.8\" style=\"fill:none;stroke:var(--text);stroke-width:1.5;stroke-dasharray:5 4\"/><text x=\"360\" y=\"246\" font-size=\"12\" font-family=\"monospace\" style=\"fill:var(--success)\">lines(density(v)) to'g'ri tushadi</text><text x=\"360\" y=\"264\" font-size=\"12\" font-family=\"monospace\" style=\"fill:var(--text-dim)\">curve(dnorm(...), add = TRUE)  (- - -)</text></svg>",
+            "en": "<svg viewBox=\"0 0 640 280\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Density curve on a count-scale and on a density-scale histogram\"><text x=\"30\" y=\"34\" font-size=\"12\" font-family=\"monospace\" style=\"fill:var(--text)\">hist(v)  — count axis</text><line x1=\"40\" y1=\"50\" x2=\"40\" y2=\"220\" style=\"stroke:var(--text-dim);stroke-width:1\"/><line x1=\"40\" y1=\"220\" x2=\"290\" y2=\"220\" style=\"stroke:var(--text-dim);stroke-width:1\"/><line x1=\"36\" y1=\"220.0\" x2=\"40\" y2=\"220.0\" style=\"stroke:var(--text-dim);stroke-width:1\"/><text x=\"33\" y=\"224.0\" font-size=\"11\" text-anchor=\"end\" style=\"fill:var(--text-dim)\">0</text><line x1=\"36\" y1=\"166.66666666666669\" x2=\"40\" y2=\"166.66666666666669\" style=\"stroke:var(--text-dim);stroke-width:1\"/><text x=\"33\" y=\"170.66666666666669\" font-size=\"11\" text-anchor=\"end\" style=\"fill:var(--text-dim)\">10</text><line x1=\"36\" y1=\"113.33333333333334\" x2=\"40\" y2=\"113.33333333333334\" style=\"stroke:var(--text-dim);stroke-width:1\"/><text x=\"33\" y=\"117.33333333333334\" font-size=\"11\" text-anchor=\"end\" style=\"fill:var(--text-dim)\">20</text><line x1=\"36\" y1=\"60.0\" x2=\"40\" y2=\"60.0\" style=\"stroke:var(--text-dim);stroke-width:1\"/><text x=\"33\" y=\"64.0\" font-size=\"11\" text-anchor=\"end\" style=\"fill:var(--text-dim)\">30</text><rect x=\"45\" y=\"209.3\" width=\"24\" height=\"10.7\" rx=\"0\" style=\"fill:var(--accent-soft);stroke:var(--accent)\"/><rect x=\"69\" y=\"188.0\" width=\"24\" height=\"32.0\" rx=\"0\" style=\"fill:var(--accent-soft);stroke:var(--accent)\"/><rect x=\"93\" y=\"161.3\" width=\"24\" height=\"58.7\" rx=\"0\" style=\"fill:var(--accent-soft);stroke:var(--accent)\"/><rect x=\"117\" y=\"118.7\" width=\"24\" height=\"101.3\" rx=\"0\" style=\"fill:var(--accent-soft);stroke:var(--accent)\"/><rect x=\"141\" y=\"76.0\" width=\"24\" height=\"144.0\" rx=\"0\" style=\"fill:var(--accent-soft);stroke:var(--accent)\"/><rect x=\"165\" y=\"92.0\" width=\"24\" height=\"128.0\" rx=\"0\" style=\"fill:var(--accent-soft);stroke:var(--accent)\"/><rect x=\"189\" y=\"134.7\" width=\"24\" height=\"85.3\" rx=\"0\" style=\"fill:var(--accent-soft);stroke:var(--accent)\"/><rect x=\"213\" y=\"172.0\" width=\"24\" height=\"48.0\" rx=\"0\" style=\"fill:var(--accent-soft);stroke:var(--accent)\"/><rect x=\"237\" y=\"198.7\" width=\"24\" height=\"21.3\" rx=\"0\" style=\"fill:var(--accent-soft);stroke:var(--accent)\"/><rect x=\"261\" y=\"209.3\" width=\"24\" height=\"10.7\" rx=\"0\" style=\"fill:var(--accent-soft);stroke:var(--accent)\"/><polyline points=\"45.0,217.9 47.4,217.9 49.8,217.9 52.2,217.9 54.6,217.9 57.0,217.9 59.4,217.9 61.8,217.8 64.2,217.8 66.6,217.8 69.0,217.8 71.4,217.7 73.8,217.7 76.2,217.7 78.6,217.6 81.0,217.6 83.4,217.5 85.8,217.5 88.2,217.4 90.6,217.4 93.0,217.3 95.4,217.3 97.8,217.2 100.2,217.1 102.6,217.0 105.0,217.0 107.4,216.9 109.8,216.8 112.2,216.7 114.6,216.7 117.0,216.6 119.4,216.5 121.8,216.4 124.2,216.4 126.6,216.3 129.0,216.2 131.4,216.1 133.8,216.1 136.2,216.0 138.6,216.0 141.0,215.9 143.4,215.9 145.8,215.9 148.2,215.8 150.6,215.8 153.0,215.8 155.4,215.8 157.8,215.8 160.2,215.8 162.6,215.8 165.0,215.9 167.4,215.9 169.8,215.9 172.2,216.0 174.6,216.0 177.0,216.1 179.4,216.1 181.8,216.2 184.2,216.3 186.6,216.4 189.0,216.4 191.4,216.5 193.8,216.6 196.2,216.7 198.6,216.7 201.0,216.8 203.4,216.9 205.8,217.0 208.2,217.0 210.6,217.1 213.0,217.2 215.4,217.3 217.8,217.3 220.2,217.4 222.6,217.4 225.0,217.5 227.4,217.5 229.8,217.6 232.2,217.6 234.6,217.7 237.0,217.7 239.4,217.7 241.8,217.8 244.2,217.8 246.6,217.8 249.0,217.8 251.4,217.9 253.8,217.9 256.2,217.9 258.6,217.9 261.0,217.9 263.4,217.9 265.8,217.9 268.2,218.0 270.6,218.0 273.0,218.0 275.4,218.0 277.8,218.0 280.2,218.0 282.6,218.0 285.0,218.0\" style=\"fill:none;stroke:var(--danger);stroke-width:2.5\"/><text x=\"40\" y=\"246\" font-size=\"12\" style=\"fill:var(--danger)\">the curve is flattened at the bottom</text><text x=\"350\" y=\"34\" font-size=\"12\" font-family=\"monospace\" style=\"fill:var(--text)\">hist(v, freq = FALSE)  — density axis</text><line x1=\"360\" y1=\"50\" x2=\"360\" y2=\"220\" style=\"stroke:var(--text-dim);stroke-width:1\"/><line x1=\"360\" y1=\"220\" x2=\"610\" y2=\"220\" style=\"stroke:var(--text-dim);stroke-width:1\"/><line x1=\"356\" y1=\"220.0\" x2=\"360\" y2=\"220.0\" style=\"stroke:var(--text-dim);stroke-width:1\"/><text x=\"353\" y=\"224.0\" font-size=\"11\" text-anchor=\"end\" style=\"fill:var(--text-dim)\">0</text><line x1=\"356\" y1=\"166.66666666666669\" x2=\"360\" y2=\"166.66666666666669\" style=\"stroke:var(--text-dim);stroke-width:1\"/><text x=\"353\" y=\"170.66666666666669\" font-size=\"11\" text-anchor=\"end\" style=\"fill:var(--text-dim)\">0.1</text><line x1=\"356\" y1=\"113.33333333333334\" x2=\"360\" y2=\"113.33333333333334\" style=\"stroke:var(--text-dim);stroke-width:1\"/><text x=\"353\" y=\"117.33333333333334\" font-size=\"11\" text-anchor=\"end\" style=\"fill:var(--text-dim)\">0.2</text><line x1=\"356\" y1=\"60.0\" x2=\"360\" y2=\"60.0\" style=\"stroke:var(--text-dim);stroke-width:1\"/><text x=\"353\" y=\"64.0\" font-size=\"11\" text-anchor=\"end\" style=\"fill:var(--text-dim)\">0.3</text><rect x=\"365\" y=\"209.3\" width=\"24\" height=\"10.7\" rx=\"0\" style=\"fill:var(--accent-soft);stroke:var(--accent)\"/><rect x=\"389\" y=\"188.0\" width=\"24\" height=\"32.0\" rx=\"0\" style=\"fill:var(--accent-soft);stroke:var(--accent)\"/><rect x=\"413\" y=\"161.3\" width=\"24\" height=\"58.7\" rx=\"0\" style=\"fill:var(--accent-soft);stroke:var(--accent)\"/><rect x=\"437\" y=\"118.7\" width=\"24\" height=\"101.3\" rx=\"0\" style=\"fill:var(--accent-soft);stroke:var(--accent)\"/><rect x=\"461\" y=\"76.0\" width=\"24\" height=\"144.0\" rx=\"0\" style=\"fill:var(--accent-soft);stroke:var(--accent)\"/><rect x=\"485\" y=\"92.0\" width=\"24\" height=\"128.0\" rx=\"0\" style=\"fill:var(--accent-soft);stroke:var(--accent)\"/><rect x=\"509\" y=\"134.7\" width=\"24\" height=\"85.3\" rx=\"0\" style=\"fill:var(--accent-soft);stroke:var(--accent)\"/><rect x=\"533\" y=\"172.0\" width=\"24\" height=\"48.0\" rx=\"0\" style=\"fill:var(--accent-soft);stroke:var(--accent)\"/><rect x=\"557\" y=\"198.7\" width=\"24\" height=\"21.3\" rx=\"0\" style=\"fill:var(--accent-soft);stroke:var(--accent)\"/><rect x=\"581\" y=\"209.3\" width=\"24\" height=\"10.7\" rx=\"0\" style=\"fill:var(--accent-soft);stroke:var(--accent)\"/><polyline points=\"365.0,216.4 367.4,215.8 369.8,215.1 372.2,214.3 374.6,213.4 377.0,212.4 379.4,211.3 381.8,210.0 384.2,208.6 386.6,207.0 389.0,205.3 391.4,203.3 393.8,201.2 396.2,198.9 398.6,196.4 401.0,193.7 403.4,190.8 405.8,187.6 408.2,184.3 410.6,180.7 413.0,176.9 415.4,173.0 417.8,168.8 420.2,164.5 422.6,160.0 425.0,155.3 427.4,150.6 429.8,145.7 432.2,140.8 434.6,135.9 437.0,131.0 439.4,126.0 441.8,121.2 444.2,116.5 446.6,111.9 449.0,107.5 451.4,103.4 453.8,99.5 456.2,95.9 458.6,92.6 461.0,89.7 463.4,87.2 465.8,85.1 468.2,83.5 470.6,82.3 473.0,81.6 475.4,81.3 477.8,81.6 480.2,82.3 482.6,83.5 485.0,85.1 487.4,87.2 489.8,89.7 492.2,92.6 494.6,95.9 497.0,99.5 499.4,103.4 501.8,107.5 504.2,111.9 506.6,116.5 509.0,121.2 511.4,126.0 513.8,131.0 516.2,135.9 518.6,140.8 521.0,145.7 523.4,150.6 525.8,155.3 528.2,160.0 530.6,164.5 533.0,168.8 535.4,173.0 537.8,176.9 540.2,180.7 542.6,184.3 545.0,187.6 547.4,190.8 549.8,193.7 552.2,196.4 554.6,198.9 557.0,201.2 559.4,203.3 561.8,205.3 564.2,207.0 566.6,208.6 569.0,210.0 571.4,211.3 573.8,212.4 576.2,213.4 578.6,214.3 581.0,215.1 583.4,215.8 585.8,216.4 588.2,217.0 590.6,217.4 593.0,217.8 595.4,218.2 597.8,218.5 600.2,218.7 602.6,218.9 605.0,219.1\" style=\"fill:none;stroke:var(--success);stroke-width:2.5\"/><polyline points=\"365.0,213.1 367.4,212.2 369.8,211.3 372.2,210.2 374.6,209.1 377.0,207.8 379.4,206.5 381.8,205.0 384.2,203.4 386.6,201.7 389.0,199.8 391.4,197.8 393.8,195.7 396.2,193.5 398.6,191.1 401.0,188.6 403.4,185.9 405.8,183.1 408.2,180.2 410.6,177.1 413.0,174.0 415.4,170.7 417.8,167.3 420.2,163.8 422.6,160.3 425.0,156.7 427.4,153.0 429.8,149.3 432.2,145.6 434.6,141.9 437.0,138.2 439.4,134.5 441.8,130.9 444.2,127.4 446.6,124.0 449.0,120.7 451.4,117.5 453.8,114.6 456.2,111.7 458.6,109.1 461.0,106.8 463.4,104.6 465.8,102.7 468.2,101.1 470.6,99.8 473.0,98.7 475.4,97.9 477.8,97.5 480.2,97.3 482.6,97.5 485.0,97.9 487.4,98.7 489.8,99.8 492.2,101.1 494.6,102.7 497.0,104.6 499.4,106.8 501.8,109.1 504.2,111.7 506.6,114.6 509.0,117.5 511.4,120.7 513.8,124.0 516.2,127.4 518.6,130.9 521.0,134.5 523.4,138.2 525.8,141.9 528.2,145.6 530.6,149.3 533.0,153.0 535.4,156.7 537.8,160.3 540.2,163.8 542.6,167.3 545.0,170.7 547.4,174.0 549.8,177.1 552.2,180.2 554.6,183.1 557.0,185.9 559.4,188.6 561.8,191.1 564.2,193.5 566.6,195.7 569.0,197.8 571.4,199.8 573.8,201.7 576.2,203.4 578.6,205.0 581.0,206.5 583.4,207.8 585.8,209.1 588.2,210.2 590.6,211.3 593.0,212.2 595.4,213.1 597.8,213.9 600.2,214.6 602.6,215.2 605.0,215.8\" style=\"fill:none;stroke:var(--text);stroke-width:1.5;stroke-dasharray:5 4\"/><text x=\"360\" y=\"246\" font-size=\"12\" font-family=\"monospace\" style=\"fill:var(--success)\">lines(density(v)) fits the bars</text><text x=\"360\" y=\"264\" font-size=\"12\" font-family=\"monospace\" style=\"fill:var(--text-dim)\">curve(dnorm(...), add = TRUE)  (- - -)</text></svg>"
+          }
+        },
+        {
+          "type": "diagram",
+          "caption": {
+            "uz": "Boxplot qanday o'qiladi. Mo'ylovlar qutidan 1.5·IQR masofagacha bo'lgan eng chekka *haqiqiy* kuzatuvgacha boradi; undan tashqaridagi nuqtalar alohida doiracha bo'lib chiziladi.",
+            "en": "How to read a boxplot. The whiskers reach the most extreme *actual* observation within 1.5·IQR of the box; points beyond that are drawn as separate circles."
+          },
+          "svg": {
+            "uz": "<svg viewBox=\"0 0 620 285\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Boxplot tuzilishi: mediana, kvartillar, mo'ylovlar va chetlanganlar\"><circle cx=\"150\" cy=\"40\" r=\"5\" style=\"fill:none;stroke:var(--danger);stroke-width:2\"/><line x1=\"125\" y1=\"70\" x2=\"175\" y2=\"70\" style=\"stroke:var(--text);stroke-width:2\"/><line x1=\"150\" y1=\"70\" x2=\"150\" y2=\"120\" style=\"stroke:var(--text);stroke-width:1.5;stroke-dasharray:5 4\"/><rect x=\"105.0\" y=\"120\" width=\"90\" height=\"65\" rx=\"0\" style=\"fill:var(--accent-soft);stroke:var(--accent)\"/><line x1=\"105.0\" y1=\"150\" x2=\"195.0\" y2=\"150\" style=\"stroke:var(--text);stroke-width:4\"/><line x1=\"150\" y1=\"185\" x2=\"150\" y2=\"230\" style=\"stroke:var(--text);stroke-width:1.5;stroke-dasharray:5 4\"/><line x1=\"125\" y1=\"230\" x2=\"175\" y2=\"230\" style=\"stroke:var(--text);stroke-width:2\"/><line x1=\"200\" y1=\"40\" x2=\"234\" y2=\"40\" style=\"stroke:var(--border);stroke-width:1;stroke-dasharray:2 3\"/><text x=\"240\" y=\"44\" font-size=\"13\" style=\"fill:var(--danger)\">chetlangan qiymat (outlier)</text><line x1=\"200\" y1=\"70\" x2=\"234\" y2=\"70\" style=\"stroke:var(--border);stroke-width:1;stroke-dasharray:2 3\"/><text x=\"240\" y=\"74\" font-size=\"13\" style=\"fill:var(--text)\">mo'ylov: 1.5·IQR ichidagi eng katta qiymat</text><line x1=\"200\" y1=\"120\" x2=\"234\" y2=\"120\" style=\"stroke:var(--border);stroke-width:1;stroke-dasharray:2 3\"/><text x=\"240\" y=\"124\" font-size=\"13\" style=\"fill:var(--text)\">Q3 (75-persentil)</text><line x1=\"200\" y1=\"150\" x2=\"234\" y2=\"150\" style=\"stroke:var(--border);stroke-width:1;stroke-dasharray:2 3\"/><text x=\"240\" y=\"154\" font-size=\"13\" style=\"fill:var(--text)\">mediana (qalin chiziq)</text><line x1=\"200\" y1=\"185\" x2=\"234\" y2=\"185\" style=\"stroke:var(--border);stroke-width:1;stroke-dasharray:2 3\"/><text x=\"240\" y=\"189\" font-size=\"13\" style=\"fill:var(--text)\">Q1 (25-persentil)</text><line x1=\"200\" y1=\"230\" x2=\"234\" y2=\"230\" style=\"stroke:var(--border);stroke-width:1;stroke-dasharray:2 3\"/><text x=\"240\" y=\"234\" font-size=\"13\" style=\"fill:var(--text)\">mo'ylov: 1.5·IQR ichidagi eng kichik qiymat</text><line x1=\"70\" y1=\"120\" x2=\"70\" y2=\"185\" style=\"stroke:var(--accent);stroke-width:2\"/><line x1=\"70\" y1=\"120\" x2=\"78\" y2=\"120\" style=\"stroke:var(--accent);stroke-width:2\"/><line x1=\"70\" y1=\"185\" x2=\"78\" y2=\"185\" style=\"stroke:var(--accent);stroke-width:2\"/><text x=\"62\" y=\"156.5\" font-size=\"12\" text-anchor=\"end\" style=\"fill:var(--accent)\">IQR</text><text x=\"20\" y=\"270\" font-size=\"12\" style=\"fill:var(--text-dim)\">IQR = Q3 − Q1 (quti);  boxplot(len ~ supp, data = ToothGrowth): har guruhga bitta quti</text></svg>",
+            "en": "<svg viewBox=\"0 0 620 285\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Boxplot anatomy: median, quartiles, whiskers and outliers\"><circle cx=\"150\" cy=\"40\" r=\"5\" style=\"fill:none;stroke:var(--danger);stroke-width:2\"/><line x1=\"125\" y1=\"70\" x2=\"175\" y2=\"70\" style=\"stroke:var(--text);stroke-width:2\"/><line x1=\"150\" y1=\"70\" x2=\"150\" y2=\"120\" style=\"stroke:var(--text);stroke-width:1.5;stroke-dasharray:5 4\"/><rect x=\"105.0\" y=\"120\" width=\"90\" height=\"65\" rx=\"0\" style=\"fill:var(--accent-soft);stroke:var(--accent)\"/><line x1=\"105.0\" y1=\"150\" x2=\"195.0\" y2=\"150\" style=\"stroke:var(--text);stroke-width:4\"/><line x1=\"150\" y1=\"185\" x2=\"150\" y2=\"230\" style=\"stroke:var(--text);stroke-width:1.5;stroke-dasharray:5 4\"/><line x1=\"125\" y1=\"230\" x2=\"175\" y2=\"230\" style=\"stroke:var(--text);stroke-width:2\"/><line x1=\"200\" y1=\"40\" x2=\"234\" y2=\"40\" style=\"stroke:var(--border);stroke-width:1;stroke-dasharray:2 3\"/><text x=\"240\" y=\"44\" font-size=\"13\" style=\"fill:var(--danger)\">outlier</text><line x1=\"200\" y1=\"70\" x2=\"234\" y2=\"70\" style=\"stroke:var(--border);stroke-width:1;stroke-dasharray:2 3\"/><text x=\"240\" y=\"74\" font-size=\"13\" style=\"fill:var(--text)\">whisker: largest value within 1.5·IQR</text><line x1=\"200\" y1=\"120\" x2=\"234\" y2=\"120\" style=\"stroke:var(--border);stroke-width:1;stroke-dasharray:2 3\"/><text x=\"240\" y=\"124\" font-size=\"13\" style=\"fill:var(--text)\">Q3 (75th percentile)</text><line x1=\"200\" y1=\"150\" x2=\"234\" y2=\"150\" style=\"stroke:var(--border);stroke-width:1;stroke-dasharray:2 3\"/><text x=\"240\" y=\"154\" font-size=\"13\" style=\"fill:var(--text)\">median (thick line)</text><line x1=\"200\" y1=\"185\" x2=\"234\" y2=\"185\" style=\"stroke:var(--border);stroke-width:1;stroke-dasharray:2 3\"/><text x=\"240\" y=\"189\" font-size=\"13\" style=\"fill:var(--text)\">Q1 (25th percentile)</text><line x1=\"200\" y1=\"230\" x2=\"234\" y2=\"230\" style=\"stroke:var(--border);stroke-width:1;stroke-dasharray:2 3\"/><text x=\"240\" y=\"234\" font-size=\"13\" style=\"fill:var(--text)\">whisker: smallest value within 1.5·IQR</text><line x1=\"70\" y1=\"120\" x2=\"70\" y2=\"185\" style=\"stroke:var(--accent);stroke-width:2\"/><line x1=\"70\" y1=\"120\" x2=\"78\" y2=\"120\" style=\"stroke:var(--accent);stroke-width:2\"/><line x1=\"70\" y1=\"185\" x2=\"78\" y2=\"185\" style=\"stroke:var(--accent);stroke-width:2\"/><text x=\"62\" y=\"156.5\" font-size=\"12\" text-anchor=\"end\" style=\"fill:var(--accent)\">IQR</text><text x=\"20\" y=\"270\" font-size=\"12\" style=\"fill:var(--text-dim)\">IQR = Q3 − Q1 (the box);  boxplot(len ~ supp, data = ToothGrowth): one box per group</text></svg>"
+          }
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "Faylga saqlash: qurilmani oching, chizing, yoping: `png(\"plot.png\", width = 800, height = 600); plot(x); dev.off()` (shuningdek `pdf()`, `jpeg()`).",
+            "en": "Saving to a file: open a device, plot, close it: `png(\"plot.png\", width = 800, height = 600); plot(x); dev.off()` (also `pdf()`, `jpeg()`)."
+          }
+        },
+        {
+          "type": "h3",
+          "text": {
+            "uz": "Ishlangan misollar",
+            "en": "Worked examples"
+          }
+        },
+        {
+          "type": "code",
+          "lang": "r",
+          "code": "x <- 1:10\ny <- x^2\nplot(x, y, type = \"b\", pch = 19, col = \"blue\",\n     main = \"Square vs cube\", xlab = \"x\", ylab = \"value\")\nlines(x, x^1.5, lty = 2, col = \"red\")\nabline(h = 50, col = \"grey\")\nlegend(\"topleft\", legend = c(\"x^2\", \"x^1.5\"),\n       col = c(\"blue\", \"red\"), lty = c(1, 2), pch = c(19, NA))"
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "`plot()` ramkani va ko'k nuqta-chiziqni ochadi; qolgan uchtasi (`lines`, `abline`, `legend`) shu ramkaga qo'shadi. `legend` dagi `pch = c(19, NA)`: birinchi yozuvda nuqta belgisi bor, ikkinchisida yo'q (u faqat punktir chiziq). Sarlavha \"Square vs cube\" bo'lsa ham, chizilgan egri chiziqlar \\(x^2\\) va \\(x^{1.5}\\) (manbadagi nom shunday qoldirilgan).",
+            "en": "`plot()` opens the frame and the blue points-and-line; the other three (`lines`, `abline`, `legend`) add to that frame. `pch = c(19, NA)` in `legend`: the first entry has a point symbol, the second has none (it is only a dashed line). Although the title says \"Square vs cube\", the curves drawn are \\(x^2\\) and \\(x^{1.5}\\) (the source kept that name)."
+          }
+        },
+        {
+          "type": "code",
+          "lang": "r",
+          "code": "set.seed(1)\nv <- rnorm(200, mean = 10, sd = 2)\nold <- par(mfrow = c(1, 3))          # 1 row, 3 panels\nhist(v, freq = FALSE, breaks = 15, main = \"Histogram + density\")\nlines(density(v), lwd = 2)\ncurve(dnorm(x, 10, 2), add = TRUE, lty = 2)\nboxplot(len ~ supp, data = ToothGrowth, main = \"Boxplot by group\")\nqqnorm(v); qqline(v)\npar(old)                              # restore the layout"
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "Natija: bitta qatorda uchta panel: chapda zichlik shkalasidagi gistogramma, ustida qalin zichlik egri chizig'i va punktir nazariy normal egri chiziq; o'rtada `OJ` va `VC` guruhlari uchun ikki quti; o'ngda Q-Q grafik (nuqtalar `qqline` to'g'ri chizig'i atrofida, demak taqsimot normalga yaqin). `curve()` ichida `x` maxsus nom: `curve` uni o'zi o'q bo'ylab o'zgartiradi. `ToothGrowth` R ga o'rnatilgan ma'lumotlar to'plami (ustunlari `len`, `supp`, `dose`), xuddi `mtcars`, `iris`, `airquality` kabi.",
+            "en": "Result: three panels in one row: on the left a density-scale histogram with a thick density curve and a dashed theoretical normal curve on top; in the middle two boxes for the groups `OJ` and `VC`; on the right a Q-Q plot (the points lie around the `qqline` straight line, so the distribution is close to normal). Inside `curve()`, `x` is a special name: `curve` varies it along the axis itself. `ToothGrowth` is a built-in dataset (columns `len`, `supp`, `dose`), like `mtcars`, `iris`, `airquality`."
+          }
+        },
+        {
+          "type": "h3",
+          "text": {
+            "uz": "Mashqlar uchun kod",
+            "en": "Code for the exercises"
+          }
+        },
+        {
+          "type": "code",
+          "lang": "r",
+          "code": "# Exercise 2\nlines(density(mtcars$mpg))\nhist(mtcars$mpg)"
+        },
+        {
+          "type": "h3",
+          "text": {
+            "uz": "Keng tarqalgan xatolar",
+            "en": "Common mistakes"
+          }
+        },
+        {
+          "type": "ul",
+          "items": [
+            {
+              "uz": "`points()`/`lines()` ni `plot()` dan oldin chaqirish (xato: `plot.new has not been called yet`).",
+              "en": "Calling `points()`/`lines()` before `plot()` (error: `plot.new has not been called yet`)."
+            },
+            {
+              "uz": "Zichlik egri chizig'ini hisob shkalasidagi gistogrammaga qo'shish.",
+              "en": "Adding a density curve on a count-scale histogram."
+            },
+            {
+              "uz": "Xom satrlar ustida `barplot(df$city)` chaqirish (xato: `non-numeric argument to binary operator`), to'g'risi `barplot(table(df$city))`.",
+              "en": "Calling `barplot(df$city)` on raw strings (error: `non-numeric argument to binary operator`) instead of `barplot(table(df$city))`."
+            },
+            {
+              "uz": "`par(mfrow)` ni qayta tiklashni unutish: keyingi grafiklar ham to'rda qoladi.",
+              "en": "Forgetting to reset `par(mfrow)`: later plots stay in the grid."
+            },
+            {
+              "uz": "`png()`/`pdf()` dan keyin `dev.off()` ni unutish: fayl bo'sh qoladi.",
+              "en": "Forgetting `dev.off()` after `png()`/`pdf()`: the file stays empty."
+            }
+          ]
+        },
+        {
+          "type": "callout",
+          "variant": "tip",
+          "title": {
+            "uz": "Yodda tuting",
+            "en": "Remember"
+          },
+          "text": {
+            "uz": "Yuqori darajali (`plot`, `hist`, `boxplot`, `barplot`) grafikni boshlaydi; past darajali (`points`, `lines`, `abline`, `legend`, `text`) unga qo'shadi. Asosiy argumentlar: `type`, `pch`, `col`, `lty`, `lwd`, `main`, `xlab`, `xlim`. `par(mfrow = c(r, c))` qator bo'yicha to'r; `par(old)` bilan tiklang. Gistogramma + zichlik: `hist(x, freq = FALSE); lines(density(x))`.",
+            "en": "High-level (`plot`, `hist`, `boxplot`, `barplot`) start a plot; low-level (`points`, `lines`, `abline`, `legend`, `text`) add to it. Main arguments: `type`, `pch`, `col`, `lty`, `lwd`, `main`, `xlab`, `xlim`. `par(mfrow = c(r, c))` is a grid filled by rows; restore with `par(old)`. Histogram + density: `hist(x, freq = FALSE); lines(density(x))`."
+          }
+        }
+      ],
+      "keyTerms": [
+        {
+          "term": {
+            "uz": "Yuqori / past darajali chizish funksiyasi",
+            "en": "High-level / low-level plot function"
+          },
+          "definition": {
+            "uz": "Yuqori darajali funksiyalar (`plot`, `hist`, `boxplot`) yangi grafik boshlaydi; past darajalilari (`points`, `lines`, `abline`, `legend`) mavjud grafikka qo'shadi.",
+            "en": "High-level functions (`plot`, `hist`, `boxplot`) start a new plot; low-level ones (`points`, `lines`, `abline`, `legend`) add to an existing one."
+          }
+        },
+        {
+          "term": {
+            "uz": "par(mfrow)",
+            "en": "par(mfrow)"
+          },
+          "definition": {
+            "uz": "Chizish qurilmasini qatorlar × ustunlar to'riga bo'ladigan va uni qator bo'yicha to'ldiradigan grafik parametri.",
+            "en": "Graphical parameter that splits the plotting device into a grid of rows × columns, filled by row."
+          }
+        },
+        {
+          "term": {
+            "uz": "Yadroviy zichlik bahosi (kernel density estimate)",
+            "en": "Kernel density estimate"
+          },
+          "definition": {
+            "uz": "Taqsimot zichligining silliq bahosi, `density(x)`; gistogramma ustiga `freq = FALSE` bilan chiziladi.",
+            "en": "A smooth estimate of a distribution's density, `density(x)`; drawn on a histogram with `freq = FALSE`."
+          }
+        },
+        {
+          "term": {
+            "uz": "Boxplot (quti diagrammasi)",
+            "en": "Boxplot"
+          },
+          "definition": {
+            "uz": "Mediana, Q1 va Q3 (quti), 1.5·IQR gacha mo'ylovlar va chetlangan qiymatlarni ko'rsatadi; `boxplot(y ~ g, data = df)` guruh bo'yicha.",
+            "en": "Shows the median, Q1 and Q3 (the box), whiskers up to 1.5·IQR and outliers; `boxplot(y ~ g, data = df)` by group."
+          }
+        },
+        {
+          "term": {
+            "uz": "Grafik qurilmasi (graphics device)",
+            "en": "Graphics device"
+          },
+          "definition": {
+            "uz": "Grafik chiziladigan joy: ekran oynasi yoki `png()`, `pdf()` bilan ochilgan fayl; `dev.off()` bilan yopiladi.",
+            "en": "Where a plot is drawn: a screen window or a file opened with `png()`, `pdf()`; closed with `dev.off()`."
+          }
+        }
+      ],
+      "exercises": [
+        {
+          "prompt": {
+            "uz": "[oson] Moslang: (1) `type = \"l\"`, (2) `pch`, (3) `lty = 2`, (4) `abline(v = 3)`, (5) `par(mfrow = c(2, 2))` bilan: (a) punktir chiziq, (b) grafiklarning 2×2 to'ri, (c) nuqtalar o'rniga chiziq chizish, (d) x = 3 dagi vertikal chiziq, (e) nuqta belgisi.",
+            "en": "[easy] Match: (1) `type = \"l\"`, (2) `pch`, (3) `lty = 2`, (4) `abline(v = 3)`, (5) `par(mfrow = c(2, 2))` with: (a) dashed line, (b) 2×2 grid of plots, (c) draw lines instead of points, (d) vertical line at x = 3, (e) point symbol."
+          },
+          "solution": {
+            "uz": "1-c, 2-e, 3-a, 4-d, 5-b.",
+            "en": "1-c, 2-e, 3-a, 4-d, 5-b."
+          }
+        },
+        {
+          "prompt": {
+            "uz": "[o'rta] Bu kod xato beradi yoki zichlik egri chizig'ini to'g'ri ko'rsatmaydi. Ikki muammoni toping. Kod darsdagi \"Mashqlar uchun kod\" bo'limida (`# Exercise 2`).",
+            "en": "[medium] This code fails or does not show the density curve properly. Find the two problems. The code is in the lesson section \"Code for the exercises\" (`# Exercise 2`)."
+          },
+          "solution": {
+            "uz": "(1) `lines()` past darajali: unga mavjud grafik kerak, shuning uchun avval `hist()` ni chaqiring (aks holda: `plot.new has not been called yet`, R da tekshirildi). (2) Gistogramma zichlik shkalasida bo'lishi kerak (`freq = FALSE`), aks holda zichlik egri chizig'i (`mpg` uchun eng katta qiymati taxminan 0.068) hisob o'qining pastida yassilanib qoladi. To'g'risi: `hist(mtcars$mpg, freq = FALSE); lines(density(mtcars$mpg))`.",
+            "en": "(1) `lines()` is low-level: it needs an existing plot, so call `hist()` first (else: `plot.new has not been called yet`, checked in R). (2) The histogram must be on the density scale (`freq = FALSE`), otherwise the density curve (largest value about 0.068 for `mpg`) is flattened at the bottom of a count axis. Correct: `hist(mtcars$mpg, freq = FALSE); lines(density(mtcars$mpg))`."
+          }
+        },
+        {
+          "prompt": {
+            "uz": "[o'rta] `par(mfrow = c(2, 2))` dan keyin `hist(a); hist(b); plot(a, b)` chaqirasiz. Har bir grafik qayerda turadi va beshinchi grafik qayerga tushadi?",
+            "en": "[medium] After `par(mfrow = c(2, 2))` you call `hist(a); hist(b); plot(a, b)`. Where is each plot, and where would a fifth plot go?"
+          },
+          "solution": {
+            "uz": "`hist(a)` yuqori chapda, `hist(b)` yuqori o'ngda, `plot(a, b)` pastki chapda (qator bo'yicha to'ldiriladi). Pastki o'ng 4-grafikkacha bo'sh qoladi; 5-yuqori darajali grafik yangi sahifani yuqori chapdan boshlaydi.",
+            "en": "`hist(a)` top-left, `hist(b)` top-right, `plot(a, b)` bottom-left (filled by rows). The bottom-right stays empty until the 4th plot; a 5th high-level plot starts a new page at top-left."
+          }
+        },
+        {
+          "prompt": {
+            "uz": "[imtihon] O'rnatilgan `airquality` data frame (ustunlari `Ozone`, `Temp`, `Month`) yordamida yonma-yon ikkita grafik chizadigan kod yozing: (a) Ozone ning Temp ga qarshi nuqtali diagrammasi, to'ldirilgan qizil nuqtalar, sarlavha va o'q nomlari hamda eng kichik kvadratlar chizig'i bilan; (b) oylar (Month) bo'yicha Temp boxplotlari.",
+            "en": "[exam] Using the built-in `airquality` data frame (columns `Ozone`, `Temp`, `Month`), write code that draws side by side: (a) a scatterplot of Ozone against Temp with filled red points, title and axis labels, and the least-squares line; (b) boxplots of Temp by Month."
+          },
+          "solution": {
+            "uz": "Bir qatorda: `old <- par(mfrow = c(1, 2)); plot(Ozone ~ Temp, data = airquality, pch = 16, col = \"red\", main = \"Ozone vs temperature\", xlab = \"Temp (F)\", ylab = \"Ozone (ppb)\"); abline(lm(Ozone ~ Temp, data = airquality), lwd = 2); boxplot(Temp ~ Month, data = airquality, main = \"Temperature by month\"); par(old)`. `Ozone` i `NA` bo'lgan qatorlarni formula interfeysi va `lm()` avtomatik tashlab yuboradi (R da xatosiz ishladi).",
+            "en": "In one line: `old <- par(mfrow = c(1, 2)); plot(Ozone ~ Temp, data = airquality, pch = 16, col = \"red\", main = \"Ozone vs temperature\", xlab = \"Temp (F)\", ylab = \"Ozone (ppb)\"); abline(lm(Ozone ~ Temp, data = airquality), lwd = 2); boxplot(Temp ~ Month, data = airquality, main = \"Temperature by month\"); par(old)`. Rows with `NA` Ozone are dropped automatically by the formula interface and by `lm()` (ran without error in R)."
+          }
+        }
+      ],
+      "quiz": [
+        {
+          "q": {
+            "uz": "Qaysi funksiya yangi grafik boshlamaydi, balki mavjud grafikka **qo'shadi**?",
+            "en": "Which function **adds** to an existing plot rather than starting a new one?"
+          },
+          "options": [
+            {
+              "uz": "`hist()`",
+              "en": "`hist()`"
+            },
+            {
+              "uz": "`boxplot()`",
+              "en": "`boxplot()`"
+            },
+            {
+              "uz": "`plot()`",
+              "en": "`plot()`"
+            },
+            {
+              "uz": "`lines()`",
+              "en": "`lines()`"
+            }
+          ],
+          "correct": 3,
+          "explanation": {
+            "uz": "`lines`, `points`, `abline`, `text`, `legend` past darajali funksiyalar.",
+            "en": "`lines`, `points`, `abline`, `text`, `legend` are low-level functions."
+          }
+        },
+        {
+          "q": {
+            "uz": "`par(mfrow = c(2, 3))` nimani yaratadi?",
+            "en": "`par(mfrow = c(2, 3))` creates:"
+          },
+          "options": [
+            {
+              "uz": "2 ustun × 3 qator, ustun bo'yicha to'ldiriladi",
+              "en": "2 columns × 3 rows, filled by column"
+            },
+            {
+              "uz": "sonlardan iborat 2×3 matritsa",
+              "en": "a 2×3 matrix of numbers"
+            },
+            {
+              "uz": "2 qator × 3 ustun, qator bo'yicha to'ldiriladi",
+              "en": "2 rows × 3 columns, filled by row"
+            },
+            {
+              "uz": "6 ta alohida oyna",
+              "en": "6 separate windows"
+            }
+          ],
+          "correct": 2,
+          "explanation": {
+            "uz": "`mfrow` = qatorlar × ustunlar, qator bo'yicha to'ldiriladi (`mfcol` ustun bo'yicha to'ldiradi).",
+            "en": "`mfrow` = rows × columns, filled row by row (`mfcol` fills by column)."
+          }
+        },
+        {
+          "q": {
+            "uz": "`lines(density(x))` ni gistogramma ustiga to'g'ri chizish uchun avval nimani chaqirish kerak?",
+            "en": "To overlay `lines(density(x))` on a histogram correctly you should call:"
+          },
+          "options": [
+            {
+              "uz": "`hist(x)`",
+              "en": "`hist(x)`"
+            },
+            {
+              "uz": "`hist(x, freq = FALSE)`",
+              "en": "`hist(x, freq = FALSE)`"
+            },
+            {
+              "uz": "`hist(x, breaks = 0)`",
+              "en": "`hist(x, breaks = 0)`"
+            },
+            {
+              "uz": "`barplot(x)`",
+              "en": "`barplot(x)`"
+            }
+          ],
+          "correct": 1,
+          "explanation": {
+            "uz": "Zichlik egri chizig'i ostidagi yuza 1 ga teng, shuning uchun gistogramma ham zichlik shkalasida bo'lishi kerak.",
+            "en": "The density curve integrates to 1, so the histogram must be on the density scale."
+          }
+        },
+        {
+          "q": {
+            "uz": "`abline(h = 0)` nimani chizadi?",
+            "en": "What does `abline(h = 0)` draw?"
+          },
+          "options": [
+            {
+              "uz": "x = 0 dagi vertikal chiziq",
+              "en": "a vertical line at x = 0"
+            },
+            {
+              "uz": "y = x chizig'i",
+              "en": "the line y = x"
+            },
+            {
+              "uz": "y = 0 dagi gorizontal chiziq",
+              "en": "a horizontal line at y = 0"
+            },
+            {
+              "uz": "regressiya chizig'i",
+              "en": "the regression line"
+            }
+          ],
+          "correct": 2,
+          "explanation": {
+            "uz": "`h` = gorizontal, `v` = vertikal, `a`/`b` = kesishish nuqtasi (intercept) va qiyalik (slope).",
+            "en": "`h` = horizontal, `v` = vertical, `a`/`b` = intercept/slope."
+          }
+        },
+        {
+          "q": {
+            "uz": "`plot(x, y, type = \"l\")` nimani chizadi?",
+            "en": "What does `plot(x, y, type = \"l\")` draw?"
+          },
+          "options": [
+            {
+              "uz": "faqat nuqtalar",
+              "en": "points only"
+            },
+            {
+              "uz": "nuqtalarni tutashtiruvchi chiziq, nuqtalarsiz",
+              "en": "a line connecting the points, without points"
+            },
+            {
+              "uz": "bo'sh ramka",
+              "en": "an empty frame"
+            },
+            {
+              "uz": "vertikal tayoqchalar",
+              "en": "vertical bars"
+            }
+          ],
+          "correct": 1,
+          "explanation": {
+            "uz": "`\"l\"` = lines. `\"p\"` nuqtalar (standart), `\"b\"` ikkalasi, `\"n\"` hech narsa, `\"h\"` vertikal tayoqchalar.",
+            "en": "`\"l\"` = lines. `\"p\"` points (default), `\"b\"` both, `\"n\"` nothing, `\"h\"` vertical bars."
+          }
+        },
+        {
+          "q": {
+            "uz": "`city` matnli ustun. Shaharlar sonini ustunli diagrammada ko'rsatishning to'g'ri usuli qaysi?",
+            "en": "`city` is a character column. Which is the correct way to show the count per city as a bar chart?"
+          },
+          "options": [
+            {
+              "uz": "`barplot(df$city)`",
+              "en": "`barplot(df$city)`"
+            },
+            {
+              "uz": "`hist(df$city)`",
+              "en": "`hist(df$city)`"
+            },
+            {
+              "uz": "`barplot(table(df$city))`",
+              "en": "`barplot(table(df$city))`"
+            },
+            {
+              "uz": "`plot(df$city, type = \"h\")`",
+              "en": "`plot(df$city, type = \"h\")`"
+            }
+          ],
+          "correct": 2,
+          "explanation": {
+            "uz": "`barplot` balandliklarni (hisoblarni) oladi, `table()` ularni hisoblaydi. Xom satrlar bilan `barplot` xato beradi; `hist` faqat sonli vektor bilan ishlaydi.",
+            "en": "`barplot` takes heights (counts), and `table()` computes them. `barplot` on raw strings errors; `hist` needs a numeric vector."
+          }
+        },
+        {
+          "q": {
+            "uz": "`png(\"a.png\"); plot(1:10)` yozildi, lekin `a.png` bo'sh qoldi. Nima yetishmayapti?",
+            "en": "You ran `png(\"a.png\"); plot(1:10)` but `a.png` stays empty. What is missing?"
+          },
+          "options": [
+            {
+              "uz": "`dev.off()`",
+              "en": "`dev.off()`"
+            },
+            {
+              "uz": "`print()`",
+              "en": "`print()`"
+            },
+            {
+              "uz": "`par(old)`",
+              "en": "`par(old)`"
+            },
+            {
+              "uz": "`ggsave()`",
+              "en": "`ggsave()`"
+            }
+          ],
+          "correct": 0,
+          "explanation": {
+            "uz": "Fayl qurilmasi `dev.off()` bilan yopilgandagina fayl yozib tugatiladi.",
+            "en": "A file device is only finished when it is closed with `dev.off()`."
+          }
+        }
+      ]
+    },
+    {
+      "id": "ds-r-tidyverse",
+      "title": {
+        "uz": "Tidyverse: tibble'lar, dplyr fe'llari va pipe'lar",
+        "en": "Tidyverse: tibbles, dplyr verbs and pipes"
+      },
+      "summary": {
+        "uz": "Tidyverse paketlari va tartibli ma'lumot, tibble va data frame farqlari, |> va %>% pipe'lari, dplyr fe'llari (filter, select, mutate, arrange, group_by, summarise, count), case_when va tidyr bilan shaklni o'zgartirish.",
+        "en": "The tidyverse packages and tidy data, tibble versus data frame, the |> and %>% pipes, the dplyr verbs (filter, select, mutate, arrange, group_by, summarise, count), case_when and reshaping with tidyr."
+      },
+      "blocks": [
+        {
+          "type": "callout",
+          "variant": "note",
+          "title": {
+            "uz": "Nega muhim va qanday so'raladi",
+            "en": "Why it matters and how it is examined"
+          },
+          "text": {
+            "uz": "**Nega muhim.** 6-ma'ruzada tidyverse va tibble'lar kiritilgan; \"R bilan ma'lumotlarni qayta ishlash\" (data manipulation) rasmiy dastur bandi (asosiy kitob: *R for Data Science*). dplyr jadval amallarini xuddi SQL yoki JS dagi zanjirli massiv metodlari kabi o'qiladigan qiladi. **Imtihonda qanday so'raladi.** \"Tibble yoki data frame: `x[, 1]` nima qaytaradi?\", \"bu pipeline nima qaytaradi (nechta qator/ustun, qaysi qiymatlar)?\", \"filtrlaydigan, guruhlaydigan va yig'adigan pipeline yozing\".",
+            "en": "**Why it matters.** Lecture 6 introduced the tidyverse and tibbles; \"data manipulation with R\" is an official syllabus item (the book *R for Data Science* is the reference). dplyr makes table operations readable, like SQL or chained JS array methods. **How it is examined.** \"Tibble or data frame: what does `x[, 1]` return?\", \"what does this pipeline return (how many rows/columns, which values)?\", \"write a pipeline that filters, groups and summarises\"."
+          }
+        },
+        {
+          "type": "h3",
+          "text": {
+            "uz": "Tushuntirish",
+            "en": "Explanation"
+          }
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "`library(tidyverse)` asosiy paketlarni ulaydi: **ggplot2** (grafiklar), **dplyr** (qayta ishlash), **tidyr** (shaklni o'zgartirish, reshaping), **readr** (import), **tibble**, **purrr** (funksional dasturlash, `map()`), **stringr** (satrlar), **forcats** (faktorlar) va tidyverse 2.0 dan beri **lubridate** (sanalar). \"Tartibli ma'lumot\" (tidy data): har bir o'zgaruvchi alohida ustun, har bir kuzatuv alohida qator, har bir qiymat alohida katak.",
+            "en": "`library(tidyverse)` attaches the core packages: **ggplot2** (plots), **dplyr** (manipulation), **tidyr** (reshaping), **readr** (import), **tibble**, **purrr** (functional programming, `map()`), **stringr** (strings), **forcats** (factors) and, since tidyverse 2.0, **lubridate** (dates). \"Tidy data\": each variable a column, each observation a row, each value a cell."
+          }
+        },
+        {
+          "type": "h4",
+          "text": {
+            "uz": "Tibble va data frame",
+            "en": "Tibbles versus data frames"
+          }
+        },
+        {
+          "type": "table",
+          "headers": {
+            "uz": [
+              "Xatti-harakat",
+              "`data.frame`",
+              "`tibble`"
+            ],
+            "en": [
+              "Behaviour",
+              "`data.frame`",
+              "`tibble`"
+            ]
+          },
+          "rows": [
+            {
+              "uz": [
+                "Chop etish",
+                "barcha qatorlar (chegaragacha), turlarsiz",
+                "birinchi 10 qator, faqat sig'adigan ustunlar, ustun turlari (`<chr>`, `<dbl>`, `<int>`, `<lgl>`, `<fct>`), o'lchamlar"
+              ],
+              "en": [
+                "Printing",
+                "all rows (up to a limit), no types",
+                "first 10 rows, only the columns that fit, column types (`<chr>`, `<dbl>`, `<int>`, `<lgl>`, `<fct>`), dimensions"
+              ]
+            },
+            {
+              "uz": [
+                "`x[, \"col\"]` (bitta ustun)",
+                "vektor (`drop = TRUE`)",
+                "tibble (hech qachon tushirmaydi)"
+              ],
+              "en": [
+                "`x[, \"col\"]` (one column)",
+                "a vector (`drop = TRUE`)",
+                "a tibble (never drops)"
+              ]
+            },
+            {
+              "uz": [
+                "`x$co` (qisman nom)",
+                "qisman moslash (partial matching): `x$col` ni qaytaradi",
+                "`NULL` + ogohlantirish `Unknown or uninitialised column`"
+              ],
+              "en": [
+                "`x$co` (partial name)",
+                "partial matching: returns `x$col`",
+                "`NULL` + warning `Unknown or uninitialised column`"
+              ]
+            },
+            {
+              "uz": [
+                "Yaratishda takrorlash (recycling)",
+                "uzunliklar karrali bo'lsa takrorlaydi",
+                "faqat uzunligi 1 bo'lgan qiymatlar takrorlanadi"
+              ],
+              "en": [
+                "Recycling at creation",
+                "recycles if lengths are multiples",
+                "only length-1 values are recycled"
+              ]
+            },
+            {
+              "uz": [
+                "Endigina yaratilgan ustunga murojaat",
+                "yo'q",
+                "ha: `tibble(x = 1:3, y = x * 2)`"
+              ],
+              "en": [
+                "Refer to a column just created",
+                "no",
+                "yes: `tibble(x = 1:3, y = x * 2)`"
+              ]
+            },
+            {
+              "uz": [
+                "Qator nomlari (row names)",
+                "bor",
+                "yo'q (ustundan foydalaning)"
+              ],
+              "en": [
+                "Row names",
+                "yes",
+                "no (use a column)"
+              ]
+            },
+            {
+              "uz": [
+                "Sintaktik bo'lmagan nomlar",
+                "o'zgartiriladi (`my var` → `my.var`)",
+                "saqlanadi (chop etishda teskari tirnoq ichida ko'rinadi)"
+              ],
+              "en": [
+                "Non-syntactic names",
+                "changed (`my var` → `my.var`)",
+                "kept (printed inside backticks)"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "Aylantirish: `as_tibble(df)` va `as.data.frame(tb)`. `readr::read_csv()` tibble qaytaradi. Tibble'dan bitta ustunni vektor sifatida olish: `tb$col`, `tb[[\"col\"]]` yoki `pull(tb, col)`.",
+            "en": "Convert with `as_tibble(df)` and `as.data.frame(tb)`. `readr::read_csv()` returns a tibble. Extracting one column as a vector from a tibble: `tb$col`, `tb[[\"col\"]]` or `pull(tb, col)`."
+          }
+        },
+        {
+          "type": "h4",
+          "text": {
+            "uz": "Pipe'lar",
+            "en": "Pipes"
+          }
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "`x |> f(y)` degani `f(x, y)`: chap tomon **birinchi argument** bo'ladi. `|>` tabiiy (native) pipe (R ≥ 4.1); `%>%` tidyverse bilan yuklanadigan magrittr pipe'i (u `.` ni joy egallovchi (placeholder) sifatida ham qabul qiladi: `x %>% lm(y ~ z, data = .)`; native pipe'ning placeholder'i `_`, u nomli argument bilan ishlatilishi shart, R ≥ 4.2). Pipe'ni \"keyin\" deb o'qing. JS o'xshashi: `arr.filter(...).map(...)`.",
+            "en": "`x |> f(y)` means `f(x, y)`: the left side becomes the **first argument**. `|>` is the native pipe (R ≥ 4.1); `%>%` is the magrittr pipe loaded with the tidyverse (it also accepts `.` as a placeholder: `x %>% lm(y ~ z, data = .)`; the native pipe's placeholder is `_`, must be used with a named argument, R ≥ 4.2). Read a pipe as \"then\". JS analogy: `arr.filter(...).map(...)`."
+          }
+        },
+        {
+          "type": "h4",
+          "text": {
+            "uz": "dplyr ning asosiy fe'llari (verbs)",
+            "en": "The main dplyr verbs"
+          }
+        },
+        {
+          "type": "table",
+          "headers": {
+            "uz": [
+              "Fe'l",
+              "Nima qiladi",
+              "SQL / JS o'xshashi"
+            ],
+            "en": [
+              "Verb",
+              "Does",
+              "SQL / JS analogy"
+            ]
+          },
+          "rows": [
+            {
+              "uz": [
+                "`filter(df, cond1, cond2)`",
+                "qatorlarni qoldiradi (vergul = AND); sharti `NA` bo'lgan qatorlar tashlab yuboriladi",
+                "`WHERE` / `.filter`"
+              ],
+              "en": [
+                "`filter(df, cond1, cond2)`",
+                "keep rows (commas = AND); rows where the condition is `NA` are dropped",
+                "`WHERE` / `.filter`"
+              ]
+            },
+            {
+              "uz": [
+                "`select(df, a, b)`, `select(-c)`, `starts_with(\"x\")`, `a:c`",
+                "ustunlarni qoldirish/olib tashlash/tartiblash",
+                "`SELECT a, b`"
+              ],
+              "en": [
+                "`select(df, a, b)`, `select(-c)`, `starts_with(\"x\")`, `a:c`",
+                "keep/drop/reorder columns",
+                "`SELECT a, b`"
+              ]
+            },
+            {
+              "uz": [
+                "`mutate(df, new = expr)`",
+                "ustun qo'shish yoki o'zgartirish",
+                "hisoblangan ustun / `.map`"
+              ],
+              "en": [
+                "`mutate(df, new = expr)`",
+                "add or modify columns",
+                "computed column / `.map`"
+              ]
+            },
+            {
+              "uz": [
+                "`arrange(df, a, desc(b))`",
+                "qatorlarni saralash",
+                "`ORDER BY` / `.sort`"
+              ],
+              "en": [
+                "`arrange(df, a, desc(b))`",
+                "sort rows",
+                "`ORDER BY` / `.sort`"
+              ]
+            },
+            {
+              "uz": [
+                "`summarise(df, m = mean(x), n = n())`",
+                "bitta qatorga yig'ish (har guruhga)",
+                "agregatsiya / `.reduce`"
+              ],
+              "en": [
+                "`summarise(df, m = mean(x), n = n())`",
+                "collapse to one row (per group)",
+                "aggregate / `.reduce`"
+              ]
+            },
+            {
+              "uz": [
+                "`group_by(df, g)` (+ `ungroup()`)",
+                "keyingi fe'llar har guruh uchun alohida ishlaydi",
+                "`GROUP BY`"
+              ],
+              "en": [
+                "`group_by(df, g)` (+ `ungroup()`)",
+                "following verbs work per group",
+                "`GROUP BY`"
+              ]
+            },
+            {
+              "uz": [
+                "`count(df, g)`",
+                "har guruhdagi qatorlar soni (`n` ustuni)",
+                "`COUNT(*) ... GROUP BY`"
+              ],
+              "en": [
+                "`count(df, g)`",
+                "number of rows per group (column `n`)",
+                "`COUNT(*) ... GROUP BY`"
+              ]
+            },
+            {
+              "uz": [
+                "`rename(df, new = old)`, `distinct()`, `slice(1:3)`, `slice_max(x, n = 2)`, `pull(x)`",
+                "boshqalar",
+                "—"
+              ],
+              "en": [
+                "`rename(df, new = old)`, `distinct()`, `slice(1:3)`, `slice_max(x, n = 2)`, `pull(x)`",
+                "misc",
+                "—"
+              ]
+            },
+            {
+              "uz": [
+                "`left_join(x, y, by = \"id\")`, `inner_join`, `full_join`, `anti_join`",
+                "birlashtirishlar (joins)",
+                "`LEFT JOIN`"
+              ],
+              "en": [
+                "`left_join(x, y, by = \"id\")`, `inner_join`, `full_join`, `anti_join`",
+                "joins",
+                "`LEFT JOIN`"
+              ]
+            },
+            {
+              "uz": [
+                "`if_else(cond, a, b)`, `case_when(c1 ~ v1, c2 ~ v2, .default = v3)`",
+                "`mutate` ichidagi vektorlashgan shartlar",
+                "ternary / `CASE WHEN`"
+              ],
+              "en": [
+                "`if_else(cond, a, b)`, `case_when(c1 ~ v1, c2 ~ v2, .default = v3)`",
+                "vectorised conditionals inside `mutate`",
+                "ternary / `CASE WHEN`"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "Fe'llar ichida ustun nomlarini to'g'ridan-to'g'ri yozasiz, `df$` siz va tirnoqsiz (\"data masking\"). dplyr kirish sinfini saqlaydi: `data.frame` kirsa, `data.frame` chiqadi (lekin `group_by` guruhlangan tibble yaratadi). tidyr shaklni o'zgartiradi: `pivot_longer(df, cols = c(a, b), names_to = \"var\", values_to = \"val\")` (keng → uzun) va `pivot_wider()` (uzun → keng); `drop_na()` `NA` bor qatorlarni olib tashlaydi. `library(dplyr)` ulanganda R `stats::filter` va `stats::lag` niqoblanganini (masking) aytadi: shundan keyin `filter` dplyr versiyasi bo'ladi.",
+            "en": "Inside the verbs you write column names directly, without `df$` and without quotes (\"data masking\"). dplyr keeps the input class: a `data.frame` in gives a `data.frame` out (but `group_by` creates a grouped tibble). tidyr reshapes: `pivot_longer(df, cols = c(a, b), names_to = \"var\", values_to = \"val\")` (wide → long) and `pivot_wider()` (long → wide); `drop_na()` removes rows with `NA`. When `library(dplyr)` is attached R reports that `stats::filter` and `stats::lag` are masked: from then on `filter` is the dplyr version."
+          }
+        },
+        {
+          "type": "diagram",
+          "caption": {
+            "uz": "`group_by` qatorlarni o'zgartirmaydi, faqat ularni guruhlarga belgilaydi (chop etishda `# Groups:   dept [2]` qatori paydo bo'ladi); `summarise` har guruhni bitta qatorga yig'adi. Guruhlar alifbo tartibida chiqadi (HR, IT).",
+            "en": "`group_by` does not change the rows, it only tags them with groups (printing shows a `# Groups:   dept [2]` line); `summarise` collapses each group to one row. Groups come out in alphabetical order (HR, IT)."
+          },
+          "svg": {
+            "uz": "<svg viewBox=\"0 0 630 240\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"group_by qatorlarni guruhlarga belgilaydi, summarise har guruhni bitta qatorga yig'adi\"><defs><marker id=\"ds-r-tidyverse-arr\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto\"><path d=\"M0,0 L10,5 L0,10 z\" style=\"fill:var(--text-dim)\"/></marker></defs><text x=\"16\" y=\"22\" font-size=\"12\" style=\"fill:var(--text-dim)\">emp (5 qator)</text><text x=\"16\" y=\"46\" font-size=\"13\" font-family=\"monospace\" xml:space=\"preserve\" style=\"fill:var(--text)\">name  dept  salary</text><rect x=\"12\" y=\"56\" width=\"170\" height=\"24\" rx=\"3\" style=\"fill:var(--bg-elevated);stroke:var(--border)\"/><text x=\"16\" y=\"73\" font-size=\"13\" font-family=\"monospace\" xml:space=\"preserve\" style=\"fill:var(--text)\">Ann   IT    3000</text><rect x=\"12\" y=\"84\" width=\"170\" height=\"24\" rx=\"3\" style=\"fill:var(--bg-elevated);stroke:var(--border)\"/><text x=\"16\" y=\"101\" font-size=\"13\" font-family=\"monospace\" xml:space=\"preserve\" style=\"fill:var(--text)\">Bob   HR    2500</text><rect x=\"12\" y=\"112\" width=\"170\" height=\"24\" rx=\"3\" style=\"fill:var(--bg-elevated);stroke:var(--border)\"/><text x=\"16\" y=\"129\" font-size=\"13\" font-family=\"monospace\" xml:space=\"preserve\" style=\"fill:var(--text)\">Cy    IT    3500</text><rect x=\"12\" y=\"140\" width=\"170\" height=\"24\" rx=\"3\" style=\"fill:var(--bg-elevated);stroke:var(--border)\"/><text x=\"16\" y=\"157\" font-size=\"13\" font-family=\"monospace\" xml:space=\"preserve\" style=\"fill:var(--text)\">Dan   HR    2800</text><rect x=\"12\" y=\"168\" width=\"170\" height=\"24\" rx=\"3\" style=\"fill:var(--bg-elevated);stroke:var(--border)\"/><text x=\"16\" y=\"185\" font-size=\"13\" font-family=\"monospace\" xml:space=\"preserve\" style=\"fill:var(--text)\">Eve   IT    4000</text><line x1=\"188\" y1=\"125\" x2=\"222\" y2=\"125\" style=\"stroke:var(--text-dim);stroke-width:1.5\" marker-end=\"url(#ds-r-tidyverse-arr)\"/><text x=\"230\" y=\"22\" font-size=\"12\" style=\"fill:var(--text-dim)\">group_by(dept): qatorlar o'zgarmaydi, faqat guruh belgisi</text><rect x=\"228\" y=\"56\" width=\"170\" height=\"24\" rx=\"3\" style=\"fill:var(--success-soft);stroke:var(--success)\"/><text x=\"232\" y=\"73\" font-size=\"13\" font-family=\"monospace\" xml:space=\"preserve\" style=\"fill:var(--text)\">Bob   HR    2500</text><rect x=\"228\" y=\"84\" width=\"170\" height=\"24\" rx=\"3\" style=\"fill:var(--success-soft);stroke:var(--success)\"/><text x=\"232\" y=\"101\" font-size=\"13\" font-family=\"monospace\" xml:space=\"preserve\" style=\"fill:var(--text)\">Dan   HR    2800</text><rect x=\"228\" y=\"120\" width=\"170\" height=\"24\" rx=\"3\" style=\"fill:var(--accent-soft);stroke:var(--accent)\"/><text x=\"232\" y=\"137\" font-size=\"13\" font-family=\"monospace\" xml:space=\"preserve\" style=\"fill:var(--text)\">Ann   IT    3000</text><rect x=\"228\" y=\"148\" width=\"170\" height=\"24\" rx=\"3\" style=\"fill:var(--accent-soft);stroke:var(--accent)\"/><text x=\"232\" y=\"165\" font-size=\"13\" font-family=\"monospace\" xml:space=\"preserve\" style=\"fill:var(--text)\">Cy    IT    3500</text><rect x=\"228\" y=\"176\" width=\"170\" height=\"24\" rx=\"3\" style=\"fill:var(--accent-soft);stroke:var(--accent)\"/><text x=\"232\" y=\"193\" font-size=\"13\" font-family=\"monospace\" xml:space=\"preserve\" style=\"fill:var(--text)\">Eve   IT    4000</text><line x1=\"404\" y1=\"125\" x2=\"438\" y2=\"125\" style=\"stroke:var(--text-dim);stroke-width:1.5\" marker-end=\"url(#ds-r-tidyverse-arr)\"/><text x=\"444\" y=\"40\" font-size=\"12\" style=\"fill:var(--text-dim)\">summarise(...): har guruhga 1 qator</text><text x=\"448\" y=\"66\" font-size=\"13\" font-family=\"monospace\" xml:space=\"preserve\" style=\"fill:var(--text)\">dept   n   avg</text><rect x=\"444\" y=\"76\" width=\"170\" height=\"26\" rx=\"3\" style=\"fill:var(--success-soft);stroke:var(--success)\"/><text x=\"448\" y=\"94\" font-size=\"13\" font-family=\"monospace\" xml:space=\"preserve\" style=\"fill:var(--text)\">HR     2  2650</text><rect x=\"444\" y=\"136\" width=\"170\" height=\"26\" rx=\"3\" style=\"fill:var(--accent-soft);stroke:var(--accent)\"/><text x=\"448\" y=\"154\" font-size=\"13\" font-family=\"monospace\" xml:space=\"preserve\" style=\"fill:var(--text)\">IT     3  3500</text><text x=\"16\" y=\"222\" font-size=\"13\" font-family=\"monospace\" xml:space=\"preserve\" style=\"fill:var(--text)\">emp |&gt; group_by(dept) |&gt; summarise(n = n(), avg = mean(salary))</text></svg>",
+            "en": "<svg viewBox=\"0 0 630 240\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"group_by tags rows with groups, summarise collapses each group to one row\"><defs><marker id=\"ds-r-tidyverse-arr\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto\"><path d=\"M0,0 L10,5 L0,10 z\" style=\"fill:var(--text-dim)\"/></marker></defs><text x=\"16\" y=\"22\" font-size=\"12\" style=\"fill:var(--text-dim)\">emp (5 rows)</text><text x=\"16\" y=\"46\" font-size=\"13\" font-family=\"monospace\" xml:space=\"preserve\" style=\"fill:var(--text)\">name  dept  salary</text><rect x=\"12\" y=\"56\" width=\"170\" height=\"24\" rx=\"3\" style=\"fill:var(--bg-elevated);stroke:var(--border)\"/><text x=\"16\" y=\"73\" font-size=\"13\" font-family=\"monospace\" xml:space=\"preserve\" style=\"fill:var(--text)\">Ann   IT    3000</text><rect x=\"12\" y=\"84\" width=\"170\" height=\"24\" rx=\"3\" style=\"fill:var(--bg-elevated);stroke:var(--border)\"/><text x=\"16\" y=\"101\" font-size=\"13\" font-family=\"monospace\" xml:space=\"preserve\" style=\"fill:var(--text)\">Bob   HR    2500</text><rect x=\"12\" y=\"112\" width=\"170\" height=\"24\" rx=\"3\" style=\"fill:var(--bg-elevated);stroke:var(--border)\"/><text x=\"16\" y=\"129\" font-size=\"13\" font-family=\"monospace\" xml:space=\"preserve\" style=\"fill:var(--text)\">Cy    IT    3500</text><rect x=\"12\" y=\"140\" width=\"170\" height=\"24\" rx=\"3\" style=\"fill:var(--bg-elevated);stroke:var(--border)\"/><text x=\"16\" y=\"157\" font-size=\"13\" font-family=\"monospace\" xml:space=\"preserve\" style=\"fill:var(--text)\">Dan   HR    2800</text><rect x=\"12\" y=\"168\" width=\"170\" height=\"24\" rx=\"3\" style=\"fill:var(--bg-elevated);stroke:var(--border)\"/><text x=\"16\" y=\"185\" font-size=\"13\" font-family=\"monospace\" xml:space=\"preserve\" style=\"fill:var(--text)\">Eve   IT    4000</text><line x1=\"188\" y1=\"125\" x2=\"222\" y2=\"125\" style=\"stroke:var(--text-dim);stroke-width:1.5\" marker-end=\"url(#ds-r-tidyverse-arr)\"/><text x=\"230\" y=\"22\" font-size=\"12\" style=\"fill:var(--text-dim)\">group_by(dept): same rows, only a group tag</text><rect x=\"228\" y=\"56\" width=\"170\" height=\"24\" rx=\"3\" style=\"fill:var(--success-soft);stroke:var(--success)\"/><text x=\"232\" y=\"73\" font-size=\"13\" font-family=\"monospace\" xml:space=\"preserve\" style=\"fill:var(--text)\">Bob   HR    2500</text><rect x=\"228\" y=\"84\" width=\"170\" height=\"24\" rx=\"3\" style=\"fill:var(--success-soft);stroke:var(--success)\"/><text x=\"232\" y=\"101\" font-size=\"13\" font-family=\"monospace\" xml:space=\"preserve\" style=\"fill:var(--text)\">Dan   HR    2800</text><rect x=\"228\" y=\"120\" width=\"170\" height=\"24\" rx=\"3\" style=\"fill:var(--accent-soft);stroke:var(--accent)\"/><text x=\"232\" y=\"137\" font-size=\"13\" font-family=\"monospace\" xml:space=\"preserve\" style=\"fill:var(--text)\">Ann   IT    3000</text><rect x=\"228\" y=\"148\" width=\"170\" height=\"24\" rx=\"3\" style=\"fill:var(--accent-soft);stroke:var(--accent)\"/><text x=\"232\" y=\"165\" font-size=\"13\" font-family=\"monospace\" xml:space=\"preserve\" style=\"fill:var(--text)\">Cy    IT    3500</text><rect x=\"228\" y=\"176\" width=\"170\" height=\"24\" rx=\"3\" style=\"fill:var(--accent-soft);stroke:var(--accent)\"/><text x=\"232\" y=\"193\" font-size=\"13\" font-family=\"monospace\" xml:space=\"preserve\" style=\"fill:var(--text)\">Eve   IT    4000</text><line x1=\"404\" y1=\"125\" x2=\"438\" y2=\"125\" style=\"stroke:var(--text-dim);stroke-width:1.5\" marker-end=\"url(#ds-r-tidyverse-arr)\"/><text x=\"444\" y=\"40\" font-size=\"12\" style=\"fill:var(--text-dim)\">summarise(...): 1 row per group</text><text x=\"448\" y=\"66\" font-size=\"13\" font-family=\"monospace\" xml:space=\"preserve\" style=\"fill:var(--text)\">dept   n   avg</text><rect x=\"444\" y=\"76\" width=\"170\" height=\"26\" rx=\"3\" style=\"fill:var(--success-soft);stroke:var(--success)\"/><text x=\"448\" y=\"94\" font-size=\"13\" font-family=\"monospace\" xml:space=\"preserve\" style=\"fill:var(--text)\">HR     2  2650</text><rect x=\"444\" y=\"136\" width=\"170\" height=\"26\" rx=\"3\" style=\"fill:var(--accent-soft);stroke:var(--accent)\"/><text x=\"448\" y=\"154\" font-size=\"13\" font-family=\"monospace\" xml:space=\"preserve\" style=\"fill:var(--text)\">IT     3  3500</text><text x=\"16\" y=\"222\" font-size=\"13\" font-family=\"monospace\" xml:space=\"preserve\" style=\"fill:var(--text)\">emp |&gt; group_by(dept) |&gt; summarise(n = n(), avg = mean(salary))</text></svg>"
+          }
+        },
+        {
+          "type": "diagram",
+          "caption": {
+            "uz": "`pivot_longer` ikki ustunni (`a`, `b`) nom-qiymat juftlariga aylantiradi: 2×3 jadval 4×3 bo'ladi. `pivot_wider` aynan teskarisini qiladi (R da tekshirilgan).",
+            "en": "`pivot_longer` turns two columns (`a`, `b`) into name-value pairs: a 2×3 table becomes 4×3. `pivot_wider` does exactly the reverse (checked in R)."
+          },
+          "svg": {
+            "uz": "<svg viewBox=\"0 0 520 190\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"pivot_longer keng jadvalni uzun jadvalga, pivot_wider esa qaytarib aylantiradi\"><defs><marker id=\"ds-r-tidyverse-arr2\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto\"><path d=\"M0,0 L10,5 L0,10 z\" style=\"fill:var(--text-dim)\"/></marker></defs><text x=\"16\" y=\"24\" font-size=\"12\" style=\"fill:var(--text-dim)\">keng (wide)</text><rect x=\"12\" y=\"34\" width=\"120\" height=\"24\" rx=\"3\" style=\"fill:var(--code-bg);stroke:var(--border)\"/><text x=\"16\" y=\"51\" font-size=\"13\" font-family=\"monospace\" xml:space=\"preserve\" style=\"fill:var(--text)\"> id  a  b</text><rect x=\"12\" y=\"62\" width=\"120\" height=\"24\" rx=\"3\" style=\"fill:var(--bg-elevated);stroke:var(--border)\"/><text x=\"16\" y=\"79\" font-size=\"13\" font-family=\"monospace\" xml:space=\"preserve\" style=\"fill:var(--text)\">  1  5  7</text><rect x=\"12\" y=\"90\" width=\"120\" height=\"24\" rx=\"3\" style=\"fill:var(--bg-elevated);stroke:var(--border)\"/><text x=\"16\" y=\"107\" font-size=\"13\" font-family=\"monospace\" xml:space=\"preserve\" style=\"fill:var(--text)\">  2  6  8</text><line x1=\"146\" y1=\"62\" x2=\"352\" y2=\"62\" style=\"stroke:var(--text-dim);stroke-width:1.5\" marker-end=\"url(#ds-r-tidyverse-arr2)\"/><text x=\"150\" y=\"52\" font-size=\"11\" font-family=\"monospace\" style=\"fill:var(--text)\">pivot_longer(cols = c(a, b),</text><text x=\"150\" y=\"82\" font-size=\"11\" font-family=\"monospace\" style=\"fill:var(--text)\">names_to = \"var\",</text><text x=\"150\" y=\"98\" font-size=\"11\" font-family=\"monospace\" style=\"fill:var(--text)\">values_to = \"val\")</text><line x1=\"352\" y1=\"140\" x2=\"146\" y2=\"140\" style=\"stroke:var(--text-dim);stroke-width:1.5\" marker-end=\"url(#ds-r-tidyverse-arr2)\"/><text x=\"150\" y=\"160\" font-size=\"11\" font-family=\"monospace\" style=\"fill:var(--text)\">pivot_wider(names_from = var,</text><text x=\"150\" y=\"176\" font-size=\"11\" font-family=\"monospace\" style=\"fill:var(--text)\">values_from = val)</text><text x=\"370\" y=\"24\" font-size=\"12\" style=\"fill:var(--text-dim)\">uzun (long)</text><rect x=\"366\" y=\"34\" width=\"130\" height=\"24\" rx=\"3\" style=\"fill:var(--code-bg);stroke:var(--border)\"/><text x=\"370\" y=\"51\" font-size=\"13\" font-family=\"monospace\" xml:space=\"preserve\" style=\"fill:var(--text)\"> id var val</text><rect x=\"366\" y=\"62\" width=\"130\" height=\"24\" rx=\"3\" style=\"fill:var(--accent-soft);stroke:var(--border)\"/><text x=\"370\" y=\"79\" font-size=\"13\" font-family=\"monospace\" xml:space=\"preserve\" style=\"fill:var(--text)\">  1 a     5</text><rect x=\"366\" y=\"90\" width=\"130\" height=\"24\" rx=\"3\" style=\"fill:var(--success-soft);stroke:var(--border)\"/><text x=\"370\" y=\"107\" font-size=\"13\" font-family=\"monospace\" xml:space=\"preserve\" style=\"fill:var(--text)\">  1 b     7</text><rect x=\"366\" y=\"118\" width=\"130\" height=\"24\" rx=\"3\" style=\"fill:var(--accent-soft);stroke:var(--border)\"/><text x=\"370\" y=\"135\" font-size=\"13\" font-family=\"monospace\" xml:space=\"preserve\" style=\"fill:var(--text)\">  2 a     6</text><rect x=\"366\" y=\"146\" width=\"130\" height=\"24\" rx=\"3\" style=\"fill:var(--success-soft);stroke:var(--border)\"/><text x=\"370\" y=\"163\" font-size=\"13\" font-family=\"monospace\" xml:space=\"preserve\" style=\"fill:var(--text)\">  2 b     8</text></svg>",
+            "en": "<svg viewBox=\"0 0 520 190\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"pivot_longer turns a wide table into a long one, pivot_wider turns it back\"><defs><marker id=\"ds-r-tidyverse-arr2\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto\"><path d=\"M0,0 L10,5 L0,10 z\" style=\"fill:var(--text-dim)\"/></marker></defs><text x=\"16\" y=\"24\" font-size=\"12\" style=\"fill:var(--text-dim)\">wide</text><rect x=\"12\" y=\"34\" width=\"120\" height=\"24\" rx=\"3\" style=\"fill:var(--code-bg);stroke:var(--border)\"/><text x=\"16\" y=\"51\" font-size=\"13\" font-family=\"monospace\" xml:space=\"preserve\" style=\"fill:var(--text)\"> id  a  b</text><rect x=\"12\" y=\"62\" width=\"120\" height=\"24\" rx=\"3\" style=\"fill:var(--bg-elevated);stroke:var(--border)\"/><text x=\"16\" y=\"79\" font-size=\"13\" font-family=\"monospace\" xml:space=\"preserve\" style=\"fill:var(--text)\">  1  5  7</text><rect x=\"12\" y=\"90\" width=\"120\" height=\"24\" rx=\"3\" style=\"fill:var(--bg-elevated);stroke:var(--border)\"/><text x=\"16\" y=\"107\" font-size=\"13\" font-family=\"monospace\" xml:space=\"preserve\" style=\"fill:var(--text)\">  2  6  8</text><line x1=\"146\" y1=\"62\" x2=\"352\" y2=\"62\" style=\"stroke:var(--text-dim);stroke-width:1.5\" marker-end=\"url(#ds-r-tidyverse-arr2)\"/><text x=\"150\" y=\"52\" font-size=\"11\" font-family=\"monospace\" style=\"fill:var(--text)\">pivot_longer(cols = c(a, b),</text><text x=\"150\" y=\"82\" font-size=\"11\" font-family=\"monospace\" style=\"fill:var(--text)\">names_to = \"var\",</text><text x=\"150\" y=\"98\" font-size=\"11\" font-family=\"monospace\" style=\"fill:var(--text)\">values_to = \"val\")</text><line x1=\"352\" y1=\"140\" x2=\"146\" y2=\"140\" style=\"stroke:var(--text-dim);stroke-width:1.5\" marker-end=\"url(#ds-r-tidyverse-arr2)\"/><text x=\"150\" y=\"160\" font-size=\"11\" font-family=\"monospace\" style=\"fill:var(--text)\">pivot_wider(names_from = var,</text><text x=\"150\" y=\"176\" font-size=\"11\" font-family=\"monospace\" style=\"fill:var(--text)\">values_from = val)</text><text x=\"370\" y=\"24\" font-size=\"12\" style=\"fill:var(--text-dim)\">long</text><rect x=\"366\" y=\"34\" width=\"130\" height=\"24\" rx=\"3\" style=\"fill:var(--code-bg);stroke:var(--border)\"/><text x=\"370\" y=\"51\" font-size=\"13\" font-family=\"monospace\" xml:space=\"preserve\" style=\"fill:var(--text)\"> id var val</text><rect x=\"366\" y=\"62\" width=\"130\" height=\"24\" rx=\"3\" style=\"fill:var(--accent-soft);stroke:var(--border)\"/><text x=\"370\" y=\"79\" font-size=\"13\" font-family=\"monospace\" xml:space=\"preserve\" style=\"fill:var(--text)\">  1 a     5</text><rect x=\"366\" y=\"90\" width=\"130\" height=\"24\" rx=\"3\" style=\"fill:var(--success-soft);stroke:var(--border)\"/><text x=\"370\" y=\"107\" font-size=\"13\" font-family=\"monospace\" xml:space=\"preserve\" style=\"fill:var(--text)\">  1 b     7</text><rect x=\"366\" y=\"118\" width=\"130\" height=\"24\" rx=\"3\" style=\"fill:var(--accent-soft);stroke:var(--border)\"/><text x=\"370\" y=\"135\" font-size=\"13\" font-family=\"monospace\" xml:space=\"preserve\" style=\"fill:var(--text)\">  2 a     6</text><rect x=\"366\" y=\"146\" width=\"130\" height=\"24\" rx=\"3\" style=\"fill:var(--success-soft);stroke:var(--border)\"/><text x=\"370\" y=\"163\" font-size=\"13\" font-family=\"monospace\" xml:space=\"preserve\" style=\"fill:var(--text)\">  2 b     8</text></svg>"
+          }
+        },
+        {
+          "type": "h3",
+          "text": {
+            "uz": "Ishlangan misollar",
+            "en": "Worked examples"
+          }
+        },
+        {
+          "type": "code",
+          "lang": "r",
+          "code": "library(dplyr)\nemp <- tibble(name   = c(\"Ann\", \"Bob\", \"Cy\", \"Dan\", \"Eve\"),\n              dept   = c(\"IT\", \"HR\", \"IT\", \"HR\", \"IT\"),\n              salary = c(3000, 2500, 3500, 2800, 4000))\nemp |> filter(dept == \"IT\", salary > 3200) |> select(name, salary)"
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "Attaching package: ‘dplyr’\n\nThe following objects are masked from ‘package:stats’:\n\n    filter, lag\n\nThe following objects are masked from ‘package:base’:\n\n    intersect, setdiff, setequal, union\n\n# A tibble: 2 × 2\n  name  salary\n  <chr>  <dbl>\n1 Cy      3500\n2 Eve     4000"
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "Birinchi qism `library(dplyr)` ning niqoblash xabari (u stderr ga chiqadi, bir marta). `tibble()` funksiyasi dplyr orqali ham mavjud (dplyr uni qayta eksport qiladi).",
+            "en": "The first part is the masking message of `library(dplyr)` (it goes to stderr, once). `tibble()` is available through dplyr too (dplyr re-exports it)."
+          }
+        },
+        {
+          "type": "code",
+          "lang": "r",
+          "code": "emp |>\n  group_by(dept) |>\n  summarise(n = n(), avg = mean(salary))"
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "# A tibble: 2 × 3\n  dept      n   avg\n  <chr> <int> <dbl>\n1 HR        2  2650\n2 IT        3  3500"
+        },
+        {
+          "type": "code",
+          "lang": "r",
+          "code": "emp |>\n  mutate(bonus = salary * 0.1) |>\n  arrange(desc(salary)) |>\n  slice(1:2)"
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "# A tibble: 2 × 4\n  name  dept  salary bonus\n  <chr> <chr>  <dbl> <dbl>\n1 Eve   IT      4000   400\n2 Cy    IT      3500   350"
+        },
+        {
+          "type": "code",
+          "lang": "r",
+          "code": "emp[, \"salary\"]                 # still a tibble (5 x 1)\nas.data.frame(emp)[, \"salary\"]  # a plain vector\nemp |> mutate(level = case_when(salary >= 3500 ~ \"high\",\n                                 salary >= 2800 ~ \"mid\",\n                                 .default = \"low\")) |> pull(level)"
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "# A tibble: 5 × 1\n  salary\n   <dbl>\n1   3000\n2   2500\n3   3500\n4   2800\n5   4000\n[1] 3000 2500 3500 2800 4000\n[1] \"mid\"  \"low\"  \"high\" \"mid\"  \"high\""
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "`case_when` shartlarni yuqoridan pastga tekshiradi va birinchi `TRUE` ni oladi: 3500 ham `>= 2800` ga mos, lekin u avval `\"high\"` bo'ladi. Xuddi shu guruh xulosasi base R da: `aggregate(salary ~ dept, data = emp, FUN = mean)` yoki `tapply(emp$salary, emp$dept, mean)`. (`case_when` dagi `.default` dplyr ≥ 1.1 ni talab qiladi; eski kodda `TRUE ~ \"low\"` yoziladi.)",
+            "en": "`case_when` checks the conditions top to bottom and takes the first `TRUE`: 3500 also satisfies `>= 2800`, but it becomes `\"high\"` first. The same group summary in base R: `aggregate(salary ~ dept, data = emp, FUN = mean)` or `tapply(emp$salary, emp$dept, mean)`. (`.default` in `case_when` needs dplyr ≥ 1.1; older code writes `TRUE ~ \"low\"`.)"
+          }
+        },
+        {
+          "type": "code",
+          "lang": "r",
+          "code": "tibble(x = 1:3, y = x * 2)       # y uses the x just created\nemp |> count(dept)\nemp |> filter(dept = \"IT\")       # = instead of =="
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "# A tibble: 3 × 2\n      x     y\n  <int> <dbl>\n1     1     2\n2     2     4\n3     3     6\n# A tibble: 2 × 2\n  dept      n\n  <chr> <int>\n1 HR        2\n2 IT        3\nError in `filter()`:\n! We detected a named input.\nℹ This usually means that you've used `=` instead of `==`.\nℹ Did you mean `dept == \"IT\"`?"
+        },
+        {
+          "type": "h3",
+          "text": {
+            "uz": "Mashqlar uchun kod",
+            "en": "Code for the exercises"
+          }
+        },
+        {
+          "type": "code",
+          "lang": "r",
+          "code": "# Exercise 3\nt1 <- tibble(x = c(1, NA, 3, 4), g = c(\"a\", \"a\", \"b\", \"b\"))\nt1 |> filter(x > 1) |> nrow()\nt1 |> group_by(g) |> summarise(s = sum(x)) |> pull(s)\nt1 |> group_by(g) |> summarise(s = sum(x, na.rm = TRUE)) |> pull(s)"
+        },
+        {
+          "type": "h3",
+          "text": {
+            "uz": "Keng tarqalgan xatolar",
+            "en": "Common mistakes"
+          }
+        },
+        {
+          "type": "ul",
+          "items": [
+            {
+              "uz": "dplyr fe'llari ichida `df$col` yozish (ishlaydi, lekin ma'nosini yo'qotadi va guruhlar bilan buziladi).",
+              "en": "Writing `df$col` inside dplyr verbs (works but defeats the purpose and breaks with groups)."
+            },
+            {
+              "uz": "`filter()` da `==` o'rniga `=` ishlatish: xato `We detected a named input`.",
+              "en": "Using `=` instead of `==` in `filter()`: error `We detected a named input`."
+            },
+            {
+              "uz": "Natijani saqlashni unutish: pipeline `df` ni joyida o'zgartirmaydi (`df <- df |> ...`).",
+              "en": "Forgetting to assign the result: pipelines do not modify `df` in place (`df <- df |> ...`)."
+            },
+            {
+              "uz": "dplyr qadamlari orasida pipe o'rniga `+` ishlatish (`+` ggplot2 qatlamlari uchun).",
+              "en": "Using `+` instead of a pipe between dplyr steps (the `+` is for ggplot2 layers)."
+            },
+            {
+              "uz": "`tb[, 1]` vektor bo'ladi deb kutish.",
+              "en": "Expecting `tb[, 1]` to be a vector."
+            }
+          ]
+        },
+        {
+          "type": "callout",
+          "variant": "tip",
+          "title": {
+            "uz": "Yodda tuting",
+            "en": "Remember"
+          },
+          "text": {
+            "uz": "Tibble: tushirish (drop) yo'q, qisman moslash yo'q, qat'iy takrorlash, turlar va 10 qatorni chop etadi. `x |> f(y)` = `f(x, y)`; `%>%` magrittr versiyasi. filter (qatorlar), select (ustunlar), mutate (yangi ustunlar), arrange (saralash), group_by + summarise (agregatsiya), count. Fe'llar ichida ustun nomlari tirnoqsiz; `filter` `NA` qatorlarni tashlab yuboradi.",
+            "en": "Tibble: no drop, no partial matching, strict recycling, prints types and 10 rows. `x |> f(y)` = `f(x, y)`; `%>%` is the magrittr version. filter (rows), select (columns), mutate (new columns), arrange (sort), group_by + summarise (aggregate), count. Column names unquoted inside verbs; `NA` rows dropped by `filter`."
+          }
+        }
+      ],
+      "keyTerms": [
+        {
+          "term": {
+            "uz": "Tidyverse",
+            "en": "Tidyverse"
+          },
+          "definition": {
+            "uz": "Umumiy dizaynga ega paketlar to'plami (ggplot2, dplyr, tidyr, readr, tibble, purrr, stringr, forcats, lubridate).",
+            "en": "A collection of packages sharing a design (ggplot2, dplyr, tidyr, readr, tibble, purrr, stringr, forcats, lubridate)."
+          }
+        },
+        {
+          "term": {
+            "uz": "Tibble",
+            "en": "Tibble"
+          },
+          "definition": {
+            "uz": "Tidyverse data frame'i: turlar va 10 qatorni chop etadi, `[` bilan hech qachon vektorga tushmaydi, `$` da qisman moslash yo'q, faqat uzunligi 1 ni takrorlaydi.",
+            "en": "The tidyverse data frame: prints types and 10 rows, never drops with `[`, no partial `$` matching, recycles only length 1."
+          }
+        },
+        {
+          "term": {
+            "uz": "Pipe",
+            "en": "Pipe"
+          },
+          "definition": {
+            "uz": "`x |> f(y)` (native) yoki `x %>% f(y)` (magrittr) `f(x, y)` degani; qadamlarni chapdan o'ngga zanjir qiladi.",
+            "en": "`x |> f(y)` (native) or `x %>% f(y)` (magrittr) means `f(x, y)`; chains steps left to right."
+          }
+        },
+        {
+          "term": {
+            "uz": "dplyr fe'llari (verbs)",
+            "en": "dplyr verbs"
+          },
+          "definition": {
+            "uz": "filter (qatorlar), select (ustunlar), mutate (yangi ustunlar), arrange (saralash), summarise (agregatsiya), group_by (guruh bo'yicha amallar), count.",
+            "en": "filter (rows), select (columns), mutate (new columns), arrange (sort), summarise (aggregate), group_by (per-group operations), count."
+          }
+        },
+        {
+          "term": {
+            "uz": "Tartibli ma'lumot (tidy data)",
+            "en": "Tidy data"
+          },
+          "definition": {
+            "uz": "Har bir o'zgaruvchi ustun, har bir kuzatuv qator, har bir qiymat katak bo'lgan jadval.",
+            "en": "A table where each variable is a column, each observation a row and each value a cell."
+          }
+        },
+        {
+          "term": {
+            "uz": "Niqoblash (masking)",
+            "en": "Masking"
+          },
+          "definition": {
+            "uz": "Ikki ulangan paket bir xil nomni eksport qilsa, oxirgi ulangani boshqasini yashiradi (masalan, dplyr `stats::filter` ni niqoblaydi).",
+            "en": "When two attached packages export the same name, the last attached one hides the other (e.g. dplyr masks `stats::filter`)."
+          }
+        }
+      ],
+      "exercises": [
+        {
+          "prompt": {
+            "uz": "[oson] Pipe'larsiz qayta yozing: `emp |> filter(salary > 2600) |> arrange(salary)`. U nechta qator qaytaradi va birinchisi kim?",
+            "en": "[easy] Rewrite without pipes: `emp |> filter(salary > 2600) |> arrange(salary)`. How many rows does it return and who is first?"
+          },
+          "solution": {
+            "uz": "`arrange(filter(emp, salary > 2600), salary)`. Bob (2500) olib tashlanadi, shuning uchun 4 qator; birinchisi Dan (2800), keyin Ann, Cy, Eve.",
+            "en": "`arrange(filter(emp, salary > 2600), salary)`. Bob (2500) is removed, so 4 rows; the first is Dan (2800), then Ann, Cy, Eve."
+          }
+        },
+        {
+          "prompt": {
+            "uz": "[o'rta] `emp` tibble va `d <- as.data.frame(emp)` bo'lsa, quyidagilarning sinfi (class) qanday: `emp[, 2]`, `d[, 2]`, `emp$dept`, `d[\"dept\"]`? `d$sal` va `emp$sal` nima qaytaradi?",
+            "en": "[medium] With `emp` as a tibble and `d <- as.data.frame(emp)`, what is the class of: `emp[, 2]`, `d[, 2]`, `emp$dept`, `d[\"dept\"]`? What does `d$sal` return, and `emp$sal`?"
+          },
+          "solution": {
+            "uz": "`emp[, 2]`: tibble (`\"tbl_df\" \"tbl\" \"data.frame\"`); `d[, 2]`: character vektor; `emp$dept`: character vektor; `d[\"dept\"]`: data.frame. `d$sal` qisman moslash bilan `salary` ni topadi va 5 ta maoshni qaytaradi (`[1] 3000 2500 3500 2800 4000`); `emp$sal` esa `NULL` va `Unknown or uninitialised column: sal` ogohlantirishini beradi (R da `sal` teskari tirnoq ichida chiqadi).",
+            "en": "`emp[, 2]`: tibble (`\"tbl_df\" \"tbl\" \"data.frame\"`); `d[, 2]`: character vector; `emp$dept`: character vector; `d[\"dept\"]`: data.frame. `d$sal` partially matches `salary` and returns the 5 salaries (`[1] 3000 2500 3500 2800 4000`); `emp$sal` returns `NULL` with the warning `Unknown or uninitialised column: sal` (R prints `sal` inside backticks)."
+          }
+        },
+        {
+          "prompt": {
+            "uz": "[o'rta] \"Mashqlar uchun kod\" bo'limidagi `# Exercise 3` kodi nima qaytaradi (qatorlar soni va qiymatlar)?",
+            "en": "[medium] What does the code `# Exercise 3` in the section \"Code for the exercises\" return (number of rows and the values)?"
+          },
+          "solution": {
+            "uz": "Chiqish: `[1] 2`, keyin `[1] NA  7`, keyin `[1] 1 7`. `filter` `NA` qatorni va 1 ni tashlab yuboradi, 3 va 4 qoladi. a guruhida `NA` bor, shuning uchun `na.rm = TRUE` bo'lmasa uning yig'indisi `NA`.",
+            "en": "Output: `[1] 2`, then `[1] NA  7`, then `[1] 1 7`. `filter` drops the `NA` row and the 1, leaving 3 and 4. Group a contains an `NA`, so its sum is `NA` unless `na.rm = TRUE`."
+          }
+        },
+        {
+          "prompt": {
+            "uz": "[qiyin] Nima uchun `tibble(x = 1:4, y = 1:2)` xato beradi, `data.frame(x = 1:4, y = 1:2)` esa ishlaydi va ikkinchisida `y` qanday bo'ladi?",
+            "en": "[hard] Explain why `tibble(x = 1:4, y = 1:2)` fails while `data.frame(x = 1:4, y = 1:2)` works, and what the second gives for `y`."
+          },
+          "solution": {
+            "uz": "Tibble'lar yashirin xatolarning oldini olish uchun faqat uzunligi 1 bo'lgan vektorlarni takrorlaydi: xato `Tibble columns must have compatible sizes.` (qo'shimcha: `Size 4: Existing data.`, `Size 2: Column y.`, `Only values of size one are recycled.`). `data.frame` esa `1:2` ni takrorlaydi, chunki 4 soni 2 ga karrali, shuning uchun `y` = `1 2 1 2`.",
+            "en": "Tibbles only recycle vectors of length 1 (to avoid hidden bugs): error `Tibble columns must have compatible sizes.` (followed by `Size 4: Existing data.`, `Size 2: Column y.`, `Only values of size one are recycled.`). `data.frame` recycles `1:2` because 4 is a multiple of 2, so `y` is `1 2 1 2`."
+          }
+        },
+        {
+          "prompt": {
+            "uz": "[imtihon] Diabet ma'lumotlari (`age`, `bmi`, `glucose`, `outcome` 0/1 ustunli `diab` tibble'i) bilan dplyr pipeline yozing: glucose yo'q qatorlarni olib tashlasin, `age_group` (\"<40\", \"40-60\", \">60\") qo'shsin va har bir yosh guruhi va outcome uchun bemorlar sonini va o'rtacha BMI ni o'rtacha BMI bo'yicha kamayish tartibida qaytarsin.",
+            "en": "[exam] Using the diabetes data (tibble `diab` with `age`, `bmi`, `glucose`, `outcome` 0/1), write a dplyr pipeline that removes rows with missing glucose, adds `age_group` (\"<40\", \"40-60\", \">60\"), and returns per age group and outcome the number of patients and mean BMI, sorted by mean BMI descending."
+          },
+          "solution": {
+            "uz": "`diab |> filter(!is.na(glucose)) |> mutate(age_group = case_when(age < 40 ~ \"<40\", age <= 60 ~ \"40-60\", TRUE ~ \">60\")) |> group_by(age_group, outcome) |> summarise(n = n(), mean_bmi = mean(bmi, na.rm = TRUE), .groups = \"drop\") |> arrange(desc(mean_bmi))`. Baholash g'oyasi: fe'llarning to'g'ri tartibi (filter → mutate → group_by → summarise → arrange), `case_when` shartlari yuqoridan pastga tekshiriladi, `n()`, `desc()`. `.groups = \"drop\"` natijani guruhsiz qiladi (aks holda dplyr xabar chiqaradi). Bu kod kichik sinov ma'lumotida R da ishga tushirildi.",
+            "en": "`diab |> filter(!is.na(glucose)) |> mutate(age_group = case_when(age < 40 ~ \"<40\", age <= 60 ~ \"40-60\", TRUE ~ \">60\")) |> group_by(age_group, outcome) |> summarise(n = n(), mean_bmi = mean(bmi, na.rm = TRUE), .groups = \"drop\") |> arrange(desc(mean_bmi))`. Marking idea: correct verb order (filter → mutate → group_by → summarise → arrange), `case_when` conditions checked top to bottom, `n()`, `desc()`. `.groups = \"drop\"` returns an ungrouped result (otherwise dplyr prints a message). This code was run in R on small test data."
+          }
+        }
+      ],
+      "quiz": [
+        {
+          "q": {
+            "uz": "`tb` tibble. `tb[, 1]` nima?",
+            "en": "`tb` is a tibble. What is `tb[, 1]`?"
+          },
+          "options": [
+            {
+              "uz": "vektor",
+              "en": "a vector"
+            },
+            {
+              "uz": "ro'yxat",
+              "en": "a list"
+            },
+            {
+              "uz": "bitta ustunli tibble",
+              "en": "a tibble with one column"
+            },
+            {
+              "uz": "xato",
+              "en": "an error"
+            }
+          ],
+          "correct": 2,
+          "explanation": {
+            "uz": "Tibble'lar `[` bilan hech qachon vektorga tushmaydi. `tb[[1]]`, `tb$col` yoki `pull()` ishlating.",
+            "en": "Tibbles never drop to a vector with `[`. Use `tb[[1]]`, `tb$col` or `pull()`."
+          }
+        },
+        {
+          "q": {
+            "uz": "`x |> f(y, z)` nimaga teng?",
+            "en": "`x |> f(y, z)` is equivalent to:"
+          },
+          "options": [
+            {
+              "uz": "`f(y, z, x)`",
+              "en": "`f(y, z, x)`"
+            },
+            {
+              "uz": "`f(x, y, z)`",
+              "en": "`f(x, y, z)`"
+            },
+            {
+              "uz": "`x(f(y, z))`",
+              "en": "`x(f(y, z))`"
+            },
+            {
+              "uz": "`f(y, x, z)`",
+              "en": "`f(y, x, z)`"
+            }
+          ],
+          "correct": 1,
+          "explanation": {
+            "uz": "Chap tomon birinchi argument bo'ladi.",
+            "en": "The left-hand side becomes the first argument."
+          }
+        },
+        {
+          "q": {
+            "uz": "Qaysi pipeline har bir `dept` uchun o'rtacha `salary` ni beradi?",
+            "en": "Which pipeline gives the mean `salary` for each `dept`?"
+          },
+          "options": [
+            {
+              "uz": "`df |> summarise(mean(salary)) |> group_by(dept)`",
+              "en": "`df |> summarise(mean(salary)) |> group_by(dept)`"
+            },
+            {
+              "uz": "`df |> filter(dept) |> mutate(m = mean(salary))`",
+              "en": "`df |> filter(dept) |> mutate(m = mean(salary))`"
+            },
+            {
+              "uz": "`df |> group_by(dept) |> summarise(m = mean(salary))`",
+              "en": "`df |> group_by(dept) |> summarise(m = mean(salary))`"
+            },
+            {
+              "uz": "`df |> select(dept, mean(salary))`",
+              "en": "`df |> select(dept, mean(salary))`"
+            }
+          ],
+          "correct": 2,
+          "explanation": {
+            "uz": "Avval group_by, keyin summarise har guruhni bitta qatorga yig'adi.",
+            "en": "group_by first, then summarise collapses each group to one row."
+          }
+        },
+        {
+          "q": {
+            "uz": "Tibble'da `x = c(2, NA, 5)`. `filter(t, x > 1)` nechta qator qaytaradi?",
+            "en": "A tibble has `x = c(2, NA, 5)`. How many rows does `filter(t, x > 1)` return?"
+          },
+          "options": [
+            {
+              "uz": "2",
+              "en": "2"
+            },
+            {
+              "uz": "3",
+              "en": "3"
+            },
+            {
+              "uz": "1",
+              "en": "1"
+            },
+            {
+              "uz": "xato",
+              "en": "an error"
+            }
+          ],
+          "correct": 0,
+          "explanation": {
+            "uz": "`filter` faqat sharti `TRUE` bo'lgan qatorlarni qoldiradi; `NA` qator tashlab yuboriladi.",
+            "en": "`filter` keeps only rows where the condition is TRUE; the `NA` row is dropped."
+          }
+        },
+        {
+          "q": {
+            "uz": "Qaysi fe'l yangi ustun qo'shadi?",
+            "en": "Which verb adds a new column?"
+          },
+          "options": [
+            {
+              "uz": "`mutate()`",
+              "en": "`mutate()`"
+            },
+            {
+              "uz": "`select()`",
+              "en": "`select()`"
+            },
+            {
+              "uz": "`arrange()`",
+              "en": "`arrange()`"
+            },
+            {
+              "uz": "`count()`",
+              "en": "`count()`"
+            }
+          ],
+          "correct": 0,
+          "explanation": {
+            "uz": "`mutate` ustun yaratadi yoki o'zgartiradi; `select` ustunlarni tanlaydi; `arrange` qatorlarni saralaydi.",
+            "en": "`mutate` creates or modifies columns; `select` chooses columns; `arrange` sorts rows."
+          }
+        },
+        {
+          "q": {
+            "uz": "`emp` dagi maoshlar 3000, 2500, 3500, 2800, 4000. `case_when(salary >= 2800 ~ \"mid\", salary >= 3500 ~ \"high\", .default = \"low\")` 4000 uchun nima beradi?",
+            "en": "Salaries in `emp` are 3000, 2500, 3500, 2800, 4000. What does `case_when(salary >= 2800 ~ \"mid\", salary >= 3500 ~ \"high\", .default = \"low\")` give for 4000?"
+          },
+          "options": [
+            {
+              "uz": "`\"high\"`",
+              "en": "`\"high\"`"
+            },
+            {
+              "uz": "`\"mid\"`",
+              "en": "`\"mid\"`"
+            },
+            {
+              "uz": "`\"low\"`",
+              "en": "`\"low\"`"
+            },
+            {
+              "uz": "`NA`",
+              "en": "`NA`"
+            }
+          ],
+          "correct": 1,
+          "explanation": {
+            "uz": "Shartlar yuqoridan pastga tekshiriladi va birinchi `TRUE` olinadi: 4000 `>= 2800` ga mos, shuning uchun `\"mid\"`. Shuning uchun eng qat'iy shartni birinchi yozing.",
+            "en": "Conditions are checked top to bottom and the first `TRUE` wins: 4000 satisfies `>= 2800`, so `\"mid\"`. Put the strictest condition first."
+          }
+        },
+        {
+          "q": {
+            "uz": "`emp |> count(dept)` qanday natija beradi?",
+            "en": "What does `emp |> count(dept)` return?"
+          },
+          "options": [
+            {
+              "uz": "bitta son: 5",
+              "en": "one number: 5"
+            },
+            {
+              "uz": "`dept` va `n` ustunli tibble, har bo'limga bir qator",
+              "en": "a tibble with columns `dept` and `n`, one row per department"
+            },
+            {
+              "uz": "nomli vektor",
+              "en": "a named vector"
+            },
+            {
+              "uz": "guruhlangan tibble, 5 qator",
+              "en": "a grouped tibble with 5 rows"
+            }
+          ],
+          "correct": 1,
+          "explanation": {
+            "uz": "`count(g)` = `group_by(g) |> summarise(n = n())`: HR 2, IT 3.",
+            "en": "`count(g)` = `group_by(g) |> summarise(n = n())`: HR 2, IT 3."
+          }
+        }
+      ]
+    },
+    {
+      "id": "ds-r-ggplot",
+      "title": {
+        "uz": "ggplot2: estetik moslashlar, geom'lar, facet'lar va patchwork",
+        "en": "ggplot2: aesthetic mappings, geoms, facets and patchwork"
+      },
+      "summary": {
+        "uz": "Grafika grammatikasi: ggplot(), aes() va + bilan qatlamlar, aes() ichidagi o'zgaruvchi va tashqaridagi o'zgarmas, asosiy geom'lar (geom_bar va geom_col farqi), facet_wrap, labs, mavzular, ggsave va grafiklarni patchwork bilan birlashtirish.",
+        "en": "The grammar of graphics: ggplot(), aes() and layers with +, variables inside aes() versus constants outside, the main geoms (geom_bar versus geom_col), facet_wrap, labs, themes, ggsave and combining plots with patchwork."
+      },
+      "blocks": [
+        {
+          "type": "callout",
+          "variant": "note",
+          "title": {
+            "uz": "Nega muhim va qanday so'raladi",
+            "en": "Why it matters and how it is examined"
+          },
+          "text": {
+            "uz": "**Nega muhim.** 6-ma'ruza: ggplot2 R dagi standart chizish tizimi, u \"grafika grammatikasi\" (grammar of graphics) ga asoslangan: grafik = ma'lumot + estetik moslashlar (aesthetic mappings) + geometrik qatlamlar (+ shkalalar, facet'lar, mavzu). **Imtihonda qanday so'raladi.** ggplot kodini o'qish va to'ldirish: \"bu kodda nima xato?\", \"qaysi geom ... ni chizadi?\", \"`colour` `aes()` ichidami yoki tashqarisidami?\", \"patchwork bilan ikki grafikni qanday yonma-yon qo'yasiz?\".",
+            "en": "**Why it matters.** Lecture 6: ggplot2 is the standard R plotting system, built on the \"grammar of graphics\": a plot is data + aesthetic mappings + geometric layers (+ scales, facets, theme). **How it is examined.** Reading and completing ggplot code: \"what is wrong with this code?\", \"which geom draws ...?\", \"`colour` inside or outside `aes()`?\", \"how do you put two plots side by side with patchwork?\"."
+          }
+        },
+        {
+          "type": "h3",
+          "text": {
+            "uz": "Tushuntirish",
+            "en": "Explanation"
+          }
+        },
+        {
+          "type": "code",
+          "lang": "r",
+          "code": "ggplot(data = df, mapping = aes(x = var1, y = var2, colour = group)) +\n  geom_point() +\n  labs(title = \"...\", x = \"...\", y = \"...\") +\n  theme_minimal()"
+        },
+        {
+          "type": "ul",
+          "items": [
+            {
+              "uz": "`ggplot()` ma'lumot va (ixtiyoriy) umumiy moslash bilan grafik obyektini yaratadi. Qatlamlar **`+`** bilan qo'shiladi (pipe bilan emas). `+` keyingi qatorning boshida emas, qatorning **oxirida** turishi shart.",
+              "en": "`ggplot()` creates the plot object with the data and (optionally) the global mapping. Layers are added with **`+`** (not with a pipe). The `+` must be at the **end** of a line, not at the start of the next one."
+            },
+            {
+              "uz": "ggplot bu obyekt: `p <- ggplot(...) + ...` chop etilmaguncha (`p` yoki `print(p)`) hech narsa chizmaydi. Keyin yana qo'shish mumkin: `p + geom_smooth()`.",
+              "en": "A ggplot is an object: `p <- ggplot(...) + ...` draws nothing until printed (`p` or `print(p)`). You can add more later: `p + geom_smooth()`."
+            }
+          ]
+        },
+        {
+          "type": "callout",
+          "variant": "note",
+          "title": {
+            "uz": "Ta'rif: estetik moslash (aesthetic mapping)",
+            "en": "Definition: aesthetic mapping"
+          },
+          "text": {
+            "uz": "`aes()` **o'zgaruvchini** (ustunni) vizual xususiyatga moslaydi (map): `x`, `y`, `colour`/`color`, `fill`, `size`, `shape`, `alpha`, `linetype`, `group`. Legend (izoh) avtomatik yaratiladi. Xususiyatni **o'zgarmas qiymatga** (constant) o'rnatish uchun uni `aes()` *tashqarisiga*, geom argumenti sifatida yozing: `geom_point(colour = \"blue\")`. `aes(colour = \"blue\")` yozilsa, \"blue\" matni xuddi kategoriya kabi moslanadi: nuqtalar standart birinchi rangni (qizg'ish-losos rang, `#F8766D`) oladi va \"colour\" sarlavhali, \"blue\" yozuvli legend paydo bo'ladi (R da tekshirildi).",
+            "en": "`aes()` maps a **variable** (a column) to a visual property: `x`, `y`, `colour`/`color`, `fill`, `size`, `shape`, `alpha`, `linetype`, `group`. A legend is created automatically. To set a property to a **constant**, put it *outside* `aes()`, as an argument of the geom: `geom_point(colour = \"blue\")`. Writing `aes(colour = \"blue\")` maps the constant string \"blue\" as if it were a category: points get the default first colour (a salmon red, `#F8766D`) and a legend titled \"colour\" with the entry \"blue\" (checked in R)."
+          }
+        },
+        {
+          "type": "diagram",
+          "caption": {
+            "uz": "ggplot qatlam-qatlam quriladi. Har bir `+` bitta komponent qo'shadi; `aes()` dagi `colour = factor(cyl)` umumiy bo'lgani uchun `geom_smooth` har bir silindr guruhiga alohida chiziq chizadi, `facet_wrap(~ am)` esa `am` ning har qiymati uchun alohida panel beradi.",
+            "en": "A ggplot is built layer by layer. Each `+` adds one component; because `colour = factor(cyl)` is in the global `aes()`, `geom_smooth` draws one line per cylinder group, and `facet_wrap(~ am)` gives one panel per value of `am`."
+          },
+          "svg": {
+            "uz": "<svg viewBox=\"0 0 640 280\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"ggplot grafigi qatlamlardan quriladi: data, aes, geom, facet, labs va theme\"><rect x=\"12\" y=\"14\" width=\"380\" height=\"38\" rx=\"5\" style=\"fill:var(--code-bg);stroke:var(--border)\"/><text x=\"20\" y=\"30\" font-size=\"11\" style=\"fill:var(--text-dim)\">data</text><text x=\"20\" y=\"46\" font-size=\"12\" font-family=\"monospace\" style=\"fill:var(--text)\">ggplot(mtcars,</text><text x=\"386\" y=\"30\" font-size=\"11\" text-anchor=\"end\" style=\"fill:var(--text-dim)\">qaysi jadval</text><rect x=\"12\" y=\"58\" width=\"380\" height=\"38\" rx=\"5\" style=\"fill:var(--accent-soft);stroke:var(--accent)\"/><text x=\"20\" y=\"74\" font-size=\"11\" style=\"fill:var(--text-dim)\">aes</text><text x=\"20\" y=\"90\" font-size=\"12\" font-family=\"monospace\" style=\"fill:var(--text)\">aes(wt, mpg, colour = factor(cyl))) +</text><text x=\"386\" y=\"74\" font-size=\"11\" text-anchor=\"end\" style=\"fill:var(--text-dim)\">ustun → x, y, rang</text><rect x=\"12\" y=\"102\" width=\"380\" height=\"38\" rx=\"5\" style=\"fill:var(--success-soft);stroke:var(--success)\"/><text x=\"20\" y=\"118\" font-size=\"11\" style=\"fill:var(--text-dim)\">geom</text><text x=\"20\" y=\"134\" font-size=\"12\" font-family=\"monospace\" style=\"fill:var(--text)\">geom_point() +</text><text x=\"386\" y=\"118\" font-size=\"11\" text-anchor=\"end\" style=\"fill:var(--text-dim)\">nuqtalar qatlami</text><rect x=\"12\" y=\"146\" width=\"380\" height=\"38\" rx=\"5\" style=\"fill:var(--success-soft);stroke:var(--success)\"/><text x=\"20\" y=\"162\" font-size=\"11\" style=\"fill:var(--text-dim)\">geom</text><text x=\"20\" y=\"178\" font-size=\"12\" font-family=\"monospace\" style=\"fill:var(--text)\">geom_smooth(method = &quot;lm&quot;, se = FALSE) +</text><text x=\"386\" y=\"162\" font-size=\"11\" text-anchor=\"end\" style=\"fill:var(--text-dim)\">har guruhga chiziq</text><rect x=\"12\" y=\"190\" width=\"380\" height=\"38\" rx=\"5\" style=\"fill:var(--danger-soft);stroke:var(--danger)\"/><text x=\"20\" y=\"206\" font-size=\"11\" style=\"fill:var(--text-dim)\">facet</text><text x=\"20\" y=\"222\" font-size=\"12\" font-family=\"monospace\" style=\"fill:var(--text)\">facet_wrap(~ am) +</text><text x=\"386\" y=\"206\" font-size=\"11\" text-anchor=\"end\" style=\"fill:var(--text-dim)\">am qiymatiga bitta panel</text><rect x=\"12\" y=\"234\" width=\"380\" height=\"38\" rx=\"5\" style=\"fill:var(--bg-elevated);stroke:var(--border)\"/><text x=\"20\" y=\"250\" font-size=\"11\" style=\"fill:var(--text-dim)\">labs/theme</text><text x=\"20\" y=\"266\" font-size=\"12\" font-family=\"monospace\" style=\"fill:var(--text)\">labs(colour = &quot;Cyl&quot;) + theme_minimal()</text><text x=\"386\" y=\"250\" font-size=\"11\" text-anchor=\"end\" style=\"fill:var(--text-dim)\">nomlar, ko'rinish</text><text x=\"412\" y=\"24\" font-size=\"12\" style=\"fill:var(--text-dim)\">natija (sxematik)</text><rect x=\"412\" y=\"34\" width=\"100\" height=\"20\" rx=\"0\" style=\"fill:var(--code-bg);stroke:var(--border)\"/><text x=\"462\" y=\"49\" font-size=\"11\" text-anchor=\"middle\" style=\"fill:var(--text)\">am = 0</text><rect x=\"412\" y=\"54\" width=\"100\" height=\"180\" rx=\"0\" style=\"fill:var(--bg-elevated);stroke:var(--border)\"/><circle cx=\"425.7\" cy=\"85.0\" r=\"3\" style=\"fill:var(--danger)\"/><circle cx=\"428.9\" cy=\"88.9\" r=\"3\" style=\"fill:var(--danger)\"/><circle cx=\"435.0\" cy=\"85.8\" r=\"3\" style=\"fill:var(--danger)\"/><circle cx=\"420.3\" cy=\"84.9\" r=\"3\" style=\"fill:var(--danger)\"/><line x1=\"418\" y1=\"77\" x2=\"446\" y2=\"103\" style=\"stroke:var(--danger);stroke-width:2\"/><circle cx=\"456.2\" cy=\"130.6\" r=\"3\" style=\"fill:var(--success)\"/><circle cx=\"473.9\" cy=\"150.2\" r=\"3\" style=\"fill:var(--success)\"/><circle cx=\"470.1\" cy=\"146.9\" r=\"3\" style=\"fill:var(--success)\"/><circle cx=\"465.3\" cy=\"137.4\" r=\"3\" style=\"fill:var(--success)\"/><line x1=\"448\" y1=\"127\" x2=\"476\" y2=\"153\" style=\"stroke:var(--success);stroke-width:2\"/><circle cx=\"495.2\" cy=\"198.8\" r=\"3\" style=\"fill:var(--accent)\"/><circle cx=\"492.6\" cy=\"194.4\" r=\"3\" style=\"fill:var(--accent)\"/><circle cx=\"496.1\" cy=\"186.7\" r=\"3\" style=\"fill:var(--accent)\"/><circle cx=\"498.2\" cy=\"197.0\" r=\"3\" style=\"fill:var(--accent)\"/><line x1=\"478\" y1=\"177\" x2=\"506\" y2=\"203\" style=\"stroke:var(--accent);stroke-width:2\"/><rect x=\"520\" y=\"34\" width=\"100\" height=\"20\" rx=\"0\" style=\"fill:var(--code-bg);stroke:var(--border)\"/><text x=\"570\" y=\"49\" font-size=\"11\" text-anchor=\"middle\" style=\"fill:var(--text)\">am = 1</text><rect x=\"520\" y=\"54\" width=\"100\" height=\"180\" rx=\"0\" style=\"fill:var(--bg-elevated);stroke:var(--border)\"/><circle cx=\"529.2\" cy=\"78.2\" r=\"3\" style=\"fill:var(--danger)\"/><circle cx=\"542.8\" cy=\"97.5\" r=\"3\" style=\"fill:var(--danger)\"/><circle cx=\"539.3\" cy=\"100.8\" r=\"3\" style=\"fill:var(--danger)\"/><circle cx=\"539.1\" cy=\"101.4\" r=\"3\" style=\"fill:var(--danger)\"/><line x1=\"520\" y1=\"77\" x2=\"548\" y2=\"103\" style=\"stroke:var(--danger);stroke-width:2\"/><circle cx=\"561.5\" cy=\"142.5\" r=\"3\" style=\"fill:var(--success)\"/><circle cx=\"562.7\" cy=\"145.8\" r=\"3\" style=\"fill:var(--success)\"/><circle cx=\"573.1\" cy=\"141.7\" r=\"3\" style=\"fill:var(--success)\"/><circle cx=\"555.3\" cy=\"127.6\" r=\"3\" style=\"fill:var(--success)\"/><line x1=\"550\" y1=\"127\" x2=\"578\" y2=\"153\" style=\"stroke:var(--success);stroke-width:2\"/><circle cx=\"605.2\" cy=\"199.0\" r=\"3\" style=\"fill:var(--accent)\"/><circle cx=\"597.0\" cy=\"189.6\" r=\"3\" style=\"fill:var(--accent)\"/><circle cx=\"594.2\" cy=\"188.3\" r=\"3\" style=\"fill:var(--accent)\"/><circle cx=\"590.4\" cy=\"188.1\" r=\"3\" style=\"fill:var(--accent)\"/><line x1=\"580\" y1=\"177\" x2=\"608\" y2=\"203\" style=\"stroke:var(--accent);stroke-width:2\"/><text x=\"412\" y=\"254\" font-size=\"11\" font-family=\"monospace\" style=\"fill:var(--text-dim)\">+  legend: Cyl 4 / 6 / 8</text></svg>",
+            "en": "<svg viewBox=\"0 0 640 280\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"A ggplot is built from layers: data, aes, geom, facet, labs and theme\"><rect x=\"12\" y=\"14\" width=\"380\" height=\"38\" rx=\"5\" style=\"fill:var(--code-bg);stroke:var(--border)\"/><text x=\"20\" y=\"30\" font-size=\"11\" style=\"fill:var(--text-dim)\">data</text><text x=\"20\" y=\"46\" font-size=\"12\" font-family=\"monospace\" style=\"fill:var(--text)\">ggplot(mtcars,</text><text x=\"386\" y=\"30\" font-size=\"11\" text-anchor=\"end\" style=\"fill:var(--text-dim)\">which table</text><rect x=\"12\" y=\"58\" width=\"380\" height=\"38\" rx=\"5\" style=\"fill:var(--accent-soft);stroke:var(--accent)\"/><text x=\"20\" y=\"74\" font-size=\"11\" style=\"fill:var(--text-dim)\">aes</text><text x=\"20\" y=\"90\" font-size=\"12\" font-family=\"monospace\" style=\"fill:var(--text)\">aes(wt, mpg, colour = factor(cyl))) +</text><text x=\"386\" y=\"74\" font-size=\"11\" text-anchor=\"end\" style=\"fill:var(--text-dim)\">column → x, y, colour</text><rect x=\"12\" y=\"102\" width=\"380\" height=\"38\" rx=\"5\" style=\"fill:var(--success-soft);stroke:var(--success)\"/><text x=\"20\" y=\"118\" font-size=\"11\" style=\"fill:var(--text-dim)\">geom</text><text x=\"20\" y=\"134\" font-size=\"12\" font-family=\"monospace\" style=\"fill:var(--text)\">geom_point() +</text><text x=\"386\" y=\"118\" font-size=\"11\" text-anchor=\"end\" style=\"fill:var(--text-dim)\">points layer</text><rect x=\"12\" y=\"146\" width=\"380\" height=\"38\" rx=\"5\" style=\"fill:var(--success-soft);stroke:var(--success)\"/><text x=\"20\" y=\"162\" font-size=\"11\" style=\"fill:var(--text-dim)\">geom</text><text x=\"20\" y=\"178\" font-size=\"12\" font-family=\"monospace\" style=\"fill:var(--text)\">geom_smooth(method = &quot;lm&quot;, se = FALSE) +</text><text x=\"386\" y=\"162\" font-size=\"11\" text-anchor=\"end\" style=\"fill:var(--text-dim)\">one line per group</text><rect x=\"12\" y=\"190\" width=\"380\" height=\"38\" rx=\"5\" style=\"fill:var(--danger-soft);stroke:var(--danger)\"/><text x=\"20\" y=\"206\" font-size=\"11\" style=\"fill:var(--text-dim)\">facet</text><text x=\"20\" y=\"222\" font-size=\"12\" font-family=\"monospace\" style=\"fill:var(--text)\">facet_wrap(~ am) +</text><text x=\"386\" y=\"206\" font-size=\"11\" text-anchor=\"end\" style=\"fill:var(--text-dim)\">one panel per am value</text><rect x=\"12\" y=\"234\" width=\"380\" height=\"38\" rx=\"5\" style=\"fill:var(--bg-elevated);stroke:var(--border)\"/><text x=\"20\" y=\"250\" font-size=\"11\" style=\"fill:var(--text-dim)\">labs/theme</text><text x=\"20\" y=\"266\" font-size=\"12\" font-family=\"monospace\" style=\"fill:var(--text)\">labs(colour = &quot;Cyl&quot;) + theme_minimal()</text><text x=\"386\" y=\"250\" font-size=\"11\" text-anchor=\"end\" style=\"fill:var(--text-dim)\">names, look</text><text x=\"412\" y=\"24\" font-size=\"12\" style=\"fill:var(--text-dim)\">result (schematic)</text><rect x=\"412\" y=\"34\" width=\"100\" height=\"20\" rx=\"0\" style=\"fill:var(--code-bg);stroke:var(--border)\"/><text x=\"462\" y=\"49\" font-size=\"11\" text-anchor=\"middle\" style=\"fill:var(--text)\">am = 0</text><rect x=\"412\" y=\"54\" width=\"100\" height=\"180\" rx=\"0\" style=\"fill:var(--bg-elevated);stroke:var(--border)\"/><circle cx=\"425.7\" cy=\"85.0\" r=\"3\" style=\"fill:var(--danger)\"/><circle cx=\"428.9\" cy=\"88.9\" r=\"3\" style=\"fill:var(--danger)\"/><circle cx=\"435.0\" cy=\"85.8\" r=\"3\" style=\"fill:var(--danger)\"/><circle cx=\"420.3\" cy=\"84.9\" r=\"3\" style=\"fill:var(--danger)\"/><line x1=\"418\" y1=\"77\" x2=\"446\" y2=\"103\" style=\"stroke:var(--danger);stroke-width:2\"/><circle cx=\"456.2\" cy=\"130.6\" r=\"3\" style=\"fill:var(--success)\"/><circle cx=\"473.9\" cy=\"150.2\" r=\"3\" style=\"fill:var(--success)\"/><circle cx=\"470.1\" cy=\"146.9\" r=\"3\" style=\"fill:var(--success)\"/><circle cx=\"465.3\" cy=\"137.4\" r=\"3\" style=\"fill:var(--success)\"/><line x1=\"448\" y1=\"127\" x2=\"476\" y2=\"153\" style=\"stroke:var(--success);stroke-width:2\"/><circle cx=\"495.2\" cy=\"198.8\" r=\"3\" style=\"fill:var(--accent)\"/><circle cx=\"492.6\" cy=\"194.4\" r=\"3\" style=\"fill:var(--accent)\"/><circle cx=\"496.1\" cy=\"186.7\" r=\"3\" style=\"fill:var(--accent)\"/><circle cx=\"498.2\" cy=\"197.0\" r=\"3\" style=\"fill:var(--accent)\"/><line x1=\"478\" y1=\"177\" x2=\"506\" y2=\"203\" style=\"stroke:var(--accent);stroke-width:2\"/><rect x=\"520\" y=\"34\" width=\"100\" height=\"20\" rx=\"0\" style=\"fill:var(--code-bg);stroke:var(--border)\"/><text x=\"570\" y=\"49\" font-size=\"11\" text-anchor=\"middle\" style=\"fill:var(--text)\">am = 1</text><rect x=\"520\" y=\"54\" width=\"100\" height=\"180\" rx=\"0\" style=\"fill:var(--bg-elevated);stroke:var(--border)\"/><circle cx=\"529.2\" cy=\"78.2\" r=\"3\" style=\"fill:var(--danger)\"/><circle cx=\"542.8\" cy=\"97.5\" r=\"3\" style=\"fill:var(--danger)\"/><circle cx=\"539.3\" cy=\"100.8\" r=\"3\" style=\"fill:var(--danger)\"/><circle cx=\"539.1\" cy=\"101.4\" r=\"3\" style=\"fill:var(--danger)\"/><line x1=\"520\" y1=\"77\" x2=\"548\" y2=\"103\" style=\"stroke:var(--danger);stroke-width:2\"/><circle cx=\"561.5\" cy=\"142.5\" r=\"3\" style=\"fill:var(--success)\"/><circle cx=\"562.7\" cy=\"145.8\" r=\"3\" style=\"fill:var(--success)\"/><circle cx=\"573.1\" cy=\"141.7\" r=\"3\" style=\"fill:var(--success)\"/><circle cx=\"555.3\" cy=\"127.6\" r=\"3\" style=\"fill:var(--success)\"/><line x1=\"550\" y1=\"127\" x2=\"578\" y2=\"153\" style=\"stroke:var(--success);stroke-width:2\"/><circle cx=\"605.2\" cy=\"199.0\" r=\"3\" style=\"fill:var(--accent)\"/><circle cx=\"597.0\" cy=\"189.6\" r=\"3\" style=\"fill:var(--accent)\"/><circle cx=\"594.2\" cy=\"188.3\" r=\"3\" style=\"fill:var(--accent)\"/><circle cx=\"590.4\" cy=\"188.1\" r=\"3\" style=\"fill:var(--accent)\"/><line x1=\"580\" y1=\"177\" x2=\"608\" y2=\"203\" style=\"stroke:var(--accent);stroke-width:2\"/><text x=\"412\" y=\"254\" font-size=\"11\" font-family=\"monospace\" style=\"fill:var(--text-dim)\">+  legend: Cyl 4 / 6 / 8</text></svg>"
+          }
+        },
+        {
+          "type": "h4",
+          "text": {
+            "uz": "Keng tarqalgan geom'lar",
+            "en": "Common geoms"
+          }
+        },
+        {
+          "type": "table",
+          "headers": {
+            "uz": [
+              "Geom",
+              "Nima kerak",
+              "Grafik"
+            ],
+            "en": [
+              "Geom",
+              "Needs",
+              "Plot"
+            ]
+          },
+          "rows": [
+            {
+              "uz": [
+                "`geom_point()`",
+                "x, y",
+                "nuqtali diagramma (`geom_jitter()` tasodifiy shovqin qo'shadi)"
+              ],
+              "en": [
+                "`geom_point()`",
+                "x, y",
+                "scatterplot (`geom_jitter()` adds random noise)"
+              ]
+            },
+            {
+              "uz": [
+                "`geom_line()`",
+                "x, y",
+                "chiziq (x tartibida tutashtiradi), masalan vaqt qatori"
+              ],
+              "en": [
+                "`geom_line()`",
+                "x, y",
+                "line (connects in x order), e.g. time series"
+              ]
+            },
+            {
+              "uz": [
+                "`geom_smooth(method = \"lm\")`",
+                "x, y",
+                "ishonch oralig'i polosasi bilan trend chizig'i (standart usul: loess/gam)"
+              ],
+              "en": [
+                "`geom_smooth(method = \"lm\")`",
+                "x, y",
+                "trend line with confidence band (default method: loess/gam)"
+              ]
+            },
+            {
+              "uz": [
+                "`geom_histogram(bins = 30)` yoki `binwidth = 5`",
+                "x",
+                "gistogramma (hisoblar); zichlik shkalasi uchun `aes(y = after_stat(density))`"
+              ],
+              "en": [
+                "`geom_histogram(bins = 30)` or `binwidth = 5`",
+                "x",
+                "histogram (counts); `aes(y = after_stat(density))` for density scale"
+              ]
+            },
+            {
+              "uz": [
+                "`geom_density()`",
+                "x",
+                "yadroviy zichlik"
+              ],
+              "en": [
+                "`geom_density()`",
+                "x",
+                "kernel density"
+              ]
+            },
+            {
+              "uz": [
+                "`geom_boxplot()`",
+                "x (kategorik), y",
+                "guruhlar bo'yicha boxplotlar"
+              ],
+              "en": [
+                "`geom_boxplot()`",
+                "x (categorical), y",
+                "boxplots by group"
+              ]
+            },
+            {
+              "uz": [
+                "`geom_bar()`",
+                "faqat x",
+                "qatorlarni **sanaydigan** ustunli diagramma (stat = \"count\")"
+              ],
+              "en": [
+                "`geom_bar()`",
+                "x only",
+                "bar chart that **counts** rows (stat = \"count\")"
+              ]
+            },
+            {
+              "uz": [
+                "`geom_col()`",
+                "x va y",
+                "balandligi y bilan berilgan ustunlar (allaqachon yig'ilgan)"
+              ],
+              "en": [
+                "`geom_col()`",
+                "x and y",
+                "bars with heights given by y (already summarised)"
+              ]
+            },
+            {
+              "uz": [
+                "`geom_hline(yintercept = 0)`, `geom_vline()`, `geom_abline()`, `geom_text(aes(label = v))`",
+                "—",
+                "yordamchi chiziqlar, yozuvlar"
+              ],
+              "en": [
+                "`geom_hline(yintercept = 0)`, `geom_vline()`, `geom_abline()`, `geom_text(aes(label = v))`",
+                "—",
+                "reference lines, labels"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "`ggplot(aes(...))` da berilgan estetikalar barcha qatlamlarga tegishli; bitta geom ichidagi estetikalar faqat o'sha qatlamga tegishli; geom boshqa `data` dan ham foydalanishi mumkin. `geom_smooth()` usulsiz chaqirilsa, 1000 dan kam kuzatuvda loess ishlatadi va buni xabar qiladi: `geom_smooth() using method = 'loess' and formula = 'y ~ x'`.",
+            "en": "Aesthetics given in `ggplot(aes(...))` apply to all layers; aesthetics inside one geom apply only to that layer; a geom can also use different `data`. Called without a method, `geom_smooth()` uses loess for fewer than 1000 observations and says so: `geom_smooth() using method = 'loess' and formula = 'y ~ x'`."
+          }
+        },
+        {
+          "type": "h4",
+          "text": {
+            "uz": "Facet'lar, shkalalar, mavzular, saqlash",
+            "en": "Facets, scales, themes, saving"
+          }
+        },
+        {
+          "type": "ul",
+          "items": [
+            {
+              "uz": "`facet_wrap(~ var)`: `var` ning har bir qiymatiga bitta panel; `facet_grid(rows ~ cols)`: ikki o'zgaruvchi bo'yicha to'r.",
+              "en": "`facet_wrap(~ var)`: one panel per value of `var`; `facet_grid(rows ~ cols)`: a grid by two variables."
+            },
+            {
+              "uz": "`labs(title, subtitle, x, y, colour, caption)`; `xlim()`, `scale_x_log10()`, `scale_colour_manual(values = c(...))`, `scale_fill_brewer()`; `coord_flip()`.",
+              "en": "`labs(title, subtitle, x, y, colour, caption)`; `xlim()`, `scale_x_log10()`, `scale_colour_manual(values = c(...))`, `scale_fill_brewer()`; `coord_flip()`."
+            },
+            {
+              "uz": "Mavzular (themes): `theme_minimal()`, `theme_bw()`, `theme_classic()`; `theme(legend.position = \"bottom\")`.",
+              "en": "Themes: `theme_minimal()`, `theme_bw()`, `theme_classic()`; `theme(legend.position = \"bottom\")`."
+            },
+            {
+              "uz": "`ggsave(\"plot.png\", p, width = 7, height = 5)` (standart holatda oxirgi grafikni saqlaydi; o'lcham berilmasa joriy oyna o'lchamini oladi va `Saving 7 x 7 in image` deb yozadi).",
+              "en": "`ggsave(\"plot.png\", p, width = 7, height = 5)` (default: the last plot; without a size it uses the current device size and prints `Saving 7 x 7 in image`)."
+            }
+          ]
+        },
+        {
+          "type": "h4",
+          "text": {
+            "uz": "patchwork",
+            "en": "patchwork"
+          }
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "**patchwork** paketi ggplot obyektlarini operatorlar bilan birlashtiradi: `p1 + p2` (yonma-yon), `p1 | p2` (yonma-yon), `p1 / p2` (ustma-ust), `(p1 | p2) / p3` (ikkitasi tepada, bittasi pastda), `p1 + p2 + plot_layout(ncol = 1)`, `+ plot_annotation(title = \"...\", tag_levels = \"A\")`. U faqat ggplot obyektlari bilan ishlaydi (base grafiklar bilan emas; ular uchun `par(mfrow)` dan foydalaning).",
+            "en": "The **patchwork** package combines ggplot objects with operators: `p1 + p2` (side by side), `p1 | p2` (side by side), `p1 / p2` (stacked), `(p1 | p2) / p3` (two on top, one below), `p1 + p2 + plot_layout(ncol = 1)`, `+ plot_annotation(title = \"...\", tag_levels = \"A\")`. It works only with ggplot objects (not base plots; for those use `par(mfrow)`)."
+          }
+        },
+        {
+          "type": "diagram",
+          "caption": {
+            "uz": "patchwork operatorlari: `|` yonma-yon, `/` ustma-ust, qavslar avval guruhlaydi (xuddi arifmetikadagi kabi).",
+            "en": "patchwork operators: `|` side by side, `/` stacked, parentheses group first (as in arithmetic)."
+          },
+          "svg": {
+            "uz": "<svg viewBox=\"0 0 610 240\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"patchwork operatorlari: | yonma-yon, / ustma-ust, qavslar bilan guruhlash\"><text x=\"20\" y=\"24\" font-size=\"14\" font-family=\"monospace\" style=\"fill:var(--text)\">p1 | p2</text><text x=\"20\" y=\"42\" font-size=\"12\" style=\"fill:var(--text-dim)\">yonma-yon (p1 + p2 ham)</text><rect x=\"20\" y=\"54\" width=\"82\" height=\"120\" rx=\"4\" style=\"fill:var(--accent-soft);stroke:var(--accent)\"/><text x=\"61.0\" y=\"119.0\" font-size=\"14\" text-anchor=\"middle\" font-family=\"monospace\" style=\"fill:var(--text)\">p1</text><rect x=\"108\" y=\"54\" width=\"82\" height=\"120\" rx=\"4\" style=\"fill:var(--accent-soft);stroke:var(--accent)\"/><text x=\"149.0\" y=\"119.0\" font-size=\"14\" text-anchor=\"middle\" font-family=\"monospace\" style=\"fill:var(--text)\">p2</text><text x=\"220\" y=\"24\" font-size=\"14\" font-family=\"monospace\" style=\"fill:var(--text)\">p1 / p2</text><text x=\"220\" y=\"42\" font-size=\"12\" style=\"fill:var(--text-dim)\">ustma-ust</text><rect x=\"220\" y=\"54\" width=\"170\" height=\"57\" rx=\"4\" style=\"fill:var(--accent-soft);stroke:var(--accent)\"/><text x=\"305.0\" y=\"87.5\" font-size=\"14\" text-anchor=\"middle\" font-family=\"monospace\" style=\"fill:var(--text)\">p1</text><rect x=\"220\" y=\"117\" width=\"170\" height=\"57\" rx=\"4\" style=\"fill:var(--accent-soft);stroke:var(--accent)\"/><text x=\"305.0\" y=\"150.5\" font-size=\"14\" text-anchor=\"middle\" font-family=\"monospace\" style=\"fill:var(--text)\">p2</text><text x=\"420\" y=\"24\" font-size=\"14\" font-family=\"monospace\" style=\"fill:var(--text)\">(p1 | p2) / p3</text><text x=\"420\" y=\"42\" font-size=\"12\" style=\"fill:var(--text-dim)\">ikkitasi tepada, bittasi pastda</text><rect x=\"420\" y=\"54\" width=\"82\" height=\"57\" rx=\"4\" style=\"fill:var(--accent-soft);stroke:var(--accent)\"/><text x=\"461.0\" y=\"87.5\" font-size=\"14\" text-anchor=\"middle\" font-family=\"monospace\" style=\"fill:var(--text)\">p1</text><rect x=\"508\" y=\"54\" width=\"82\" height=\"57\" rx=\"4\" style=\"fill:var(--accent-soft);stroke:var(--accent)\"/><text x=\"549.0\" y=\"87.5\" font-size=\"14\" text-anchor=\"middle\" font-family=\"monospace\" style=\"fill:var(--text)\">p2</text><rect x=\"420\" y=\"117\" width=\"170\" height=\"57\" rx=\"4\" style=\"fill:var(--accent-soft);stroke:var(--accent)\"/><text x=\"505.0\" y=\"150.5\" font-size=\"14\" text-anchor=\"middle\" font-family=\"monospace\" style=\"fill:var(--text)\">p3</text><text x=\"20\" y=\"204\" font-size=\"12\" font-family=\"monospace\" style=\"fill:var(--text-dim)\">p1 + p2 + plot_layout(ncol = 1)  ≡  p1 / p2</text><text x=\"20\" y=\"224\" font-size=\"12\" font-family=\"monospace\" style=\"fill:var(--text-dim)\">+ plot_annotation(title = \"...\", tag_levels = \"A\")  →  A, B, C</text></svg>",
+            "en": "<svg viewBox=\"0 0 610 240\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"patchwork operators: | side by side, / stacked, parentheses to group\"><text x=\"20\" y=\"24\" font-size=\"14\" font-family=\"monospace\" style=\"fill:var(--text)\">p1 | p2</text><text x=\"20\" y=\"42\" font-size=\"12\" style=\"fill:var(--text-dim)\">side by side (also p1 + p2)</text><rect x=\"20\" y=\"54\" width=\"82\" height=\"120\" rx=\"4\" style=\"fill:var(--accent-soft);stroke:var(--accent)\"/><text x=\"61.0\" y=\"119.0\" font-size=\"14\" text-anchor=\"middle\" font-family=\"monospace\" style=\"fill:var(--text)\">p1</text><rect x=\"108\" y=\"54\" width=\"82\" height=\"120\" rx=\"4\" style=\"fill:var(--accent-soft);stroke:var(--accent)\"/><text x=\"149.0\" y=\"119.0\" font-size=\"14\" text-anchor=\"middle\" font-family=\"monospace\" style=\"fill:var(--text)\">p2</text><text x=\"220\" y=\"24\" font-size=\"14\" font-family=\"monospace\" style=\"fill:var(--text)\">p1 / p2</text><text x=\"220\" y=\"42\" font-size=\"12\" style=\"fill:var(--text-dim)\">stacked</text><rect x=\"220\" y=\"54\" width=\"170\" height=\"57\" rx=\"4\" style=\"fill:var(--accent-soft);stroke:var(--accent)\"/><text x=\"305.0\" y=\"87.5\" font-size=\"14\" text-anchor=\"middle\" font-family=\"monospace\" style=\"fill:var(--text)\">p1</text><rect x=\"220\" y=\"117\" width=\"170\" height=\"57\" rx=\"4\" style=\"fill:var(--accent-soft);stroke:var(--accent)\"/><text x=\"305.0\" y=\"150.5\" font-size=\"14\" text-anchor=\"middle\" font-family=\"monospace\" style=\"fill:var(--text)\">p2</text><text x=\"420\" y=\"24\" font-size=\"14\" font-family=\"monospace\" style=\"fill:var(--text)\">(p1 | p2) / p3</text><text x=\"420\" y=\"42\" font-size=\"12\" style=\"fill:var(--text-dim)\">two on top, one below</text><rect x=\"420\" y=\"54\" width=\"82\" height=\"57\" rx=\"4\" style=\"fill:var(--accent-soft);stroke:var(--accent)\"/><text x=\"461.0\" y=\"87.5\" font-size=\"14\" text-anchor=\"middle\" font-family=\"monospace\" style=\"fill:var(--text)\">p1</text><rect x=\"508\" y=\"54\" width=\"82\" height=\"57\" rx=\"4\" style=\"fill:var(--accent-soft);stroke:var(--accent)\"/><text x=\"549.0\" y=\"87.5\" font-size=\"14\" text-anchor=\"middle\" font-family=\"monospace\" style=\"fill:var(--text)\">p2</text><rect x=\"420\" y=\"117\" width=\"170\" height=\"57\" rx=\"4\" style=\"fill:var(--accent-soft);stroke:var(--accent)\"/><text x=\"505.0\" y=\"150.5\" font-size=\"14\" text-anchor=\"middle\" font-family=\"monospace\" style=\"fill:var(--text)\">p3</text><text x=\"20\" y=\"204\" font-size=\"12\" font-family=\"monospace\" style=\"fill:var(--text-dim)\">p1 + p2 + plot_layout(ncol = 1)  ≡  p1 / p2</text><text x=\"20\" y=\"224\" font-size=\"12\" font-family=\"monospace\" style=\"fill:var(--text-dim)\">+ plot_annotation(title = \"...\", tag_levels = \"A\")  →  A, B, C</text></svg>"
+          }
+        },
+        {
+          "type": "h3",
+          "text": {
+            "uz": "Ishlangan misollar",
+            "en": "Worked examples"
+          }
+        },
+        {
+          "type": "code",
+          "lang": "r",
+          "code": "library(ggplot2)\nlibrary(patchwork)\np1 <- ggplot(mtcars, aes(x = wt, y = mpg, colour = factor(cyl))) +\n  geom_point(size = 2) +\n  geom_smooth(method = \"lm\", se = FALSE) +\n  labs(title = \"Fuel use vs weight\", x = \"Weight (1000 lb)\", y = \"Miles per gallon\",\n       colour = \"Cylinders\")\np2 <- ggplot(mtcars, aes(x = factor(cyl), y = mpg)) +\n  geom_boxplot(fill = \"lightblue\") +\n  labs(x = \"Cylinders\", y = \"mpg\")\np3 <- ggplot(mtcars, aes(x = mpg)) +\n  geom_histogram(binwidth = 2, colour = \"white\") +\n  facet_wrap(~ am)\n(p1 | p2) / p3 + plot_annotation(title = \"mtcars overview\", tag_levels = \"A\")"
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "`geom_smooth()` using formula = 'y ~ x'"
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "Konsolda faqat shu xabar chiqadi, grafik esa oynada chiziladi: tepada A (silindrlar bo'yicha 3 rangli nuqtalar va har guruhga bitta regressiya chizig'i) va B (4, 6, 8 uchun uchta och ko'k quti), pastda C (`am` = 0 va 1 uchun ikki panelli gistogramma). `factor(cyl)` ishlatiladi, chunki `cyl` sonli (4, 6, 8): son sifatida moslansa, 3 ta alohida rang o'rniga uzluksiz rang gradiyenti bo'ladi, boxplot esa diskret x talab qiladi. `colour = factor(cyl)` umumiy `aes` da bo'lgani uchun `geom_smooth` **har bir guruhga bitta chiziq** chizadi.",
+            "en": "The console shows only this message; the plot is drawn in the window: on top A (points in 3 colours by cylinders and one regression line per group) and B (three light-blue boxes for 4, 6, 8), below C (a histogram with two panels for `am` = 0 and 1). `factor(cyl)` is used because `cyl` is numeric (4, 6, 8): mapped as a number it would give a continuous colour gradient instead of 3 distinct colours, and a boxplot needs a discrete x. With `colour = factor(cyl)` in the global `aes`, `geom_smooth` fits **one line per group**."
+          }
+        },
+        {
+          "type": "code",
+          "lang": "r",
+          "code": "counts <- data.frame(city = c(\"MI\", \"RM\", \"TO\"), n = c(12, 7, 4))\nggplot(counts, aes(x = city, y = n)) + geom_col()       # heights given\ndf <- data.frame(city = c(\"MI\", \"MI\", \"RM\", \"TO\", \"MI\"))\nggplot(df, aes(x = city)) + geom_bar()                   # counts the rows of df"
+        },
+        {
+          "type": "p",
+          "text": {
+            "uz": "Birinchi grafikda balandliklar 12, 7, 4 (ustundan olinadi); ikkinchisida `geom_bar` qatorlarni sanaydi: MI 3, RM 1, TO 1. `geom_bar` ga y berish (`ggplot(counts, aes(city, n)) + geom_bar()`) xato beradi: `stat_count() must only have an x or y aesthetic`; o'rniga `geom_col()` yoki `geom_bar(stat = \"identity\")`.",
+            "en": "In the first plot the heights are 12, 7, 4 (taken from the column); in the second `geom_bar` counts the rows: MI 3, RM 1, TO 1. Giving `geom_bar` a y (`ggplot(counts, aes(city, n)) + geom_bar()`) is an error: `stat_count() must only have an x or y aesthetic`; use `geom_col()` or `geom_bar(stat = \"identity\")` instead."
+          }
+        },
+        {
+          "type": "h3",
+          "text": {
+            "uz": "Mashqlar uchun kod",
+            "en": "Code for the exercises"
+          }
+        },
+        {
+          "type": "code",
+          "lang": "r",
+          "code": "# Exercise 2\nggplot(mtcars, aes(x = hp, y = mpg))\n  + geom_point(aes(colour = \"red\"))\n  |> labs(title = \"HP vs MPG\")"
+        },
+        {
+          "type": "h3",
+          "text": {
+            "uz": "Keng tarqalgan xatolar",
+            "en": "Common mistakes"
+          }
+        },
+        {
+          "type": "ul",
+          "items": [
+            {
+              "uz": "O'zgarmaslarni `aes()` ichiga, o'zgaruvchilarni `aes()` tashqarisiga yozish (`geom_point(colour = cyl)` xato beradi: `object 'cyl' not found`).",
+              "en": "Constants inside `aes()`; variables outside `aes()` (`geom_point(colour = cyl)` fails: `object 'cyl' not found`)."
+            },
+            {
+              "uz": "`+` ni qator boshiga qo'yish yoki qatlamlar orasida `|>` / `%>%` ishlatish.",
+              "en": "`+` at the start of a line, or `|>` / `%>%` between layers."
+            },
+            {
+              "uz": "Oldindan hisoblangan balandliklar bilan `geom_bar(aes(x, y))`: `geom_col` (yoki `geom_bar(stat = \"identity\")`) ishlating.",
+              "en": "`geom_bar(aes(x, y))` with precomputed heights: use `geom_col` (or `geom_bar(stat = \"identity\")`)."
+            },
+            {
+              "uz": "Sonli kodni (cyl, oy) `factor()` siz rangga moslash.",
+              "en": "Mapping a numeric code (cyl, month) to colour without `factor()`."
+            },
+            {
+              "uz": "Base grafiklarni patchwork bilan birlashtirishga urinish.",
+              "en": "Trying to combine base plots with patchwork."
+            }
+          ]
+        },
+        {
+          "type": "callout",
+          "variant": "tip",
+          "title": {
+            "uz": "Yodda tuting",
+            "en": "Remember"
+          },
+          "text": {
+            "uz": "`ggplot(data, aes(...)) + geom_*() + labs() + theme_*()`. O'zgaruvchilar `aes()` ichida, o'zgarmaslar tashqarida. `geom_bar` sanaydi, `geom_col` y ni ishlatadi; kichik ko'paytmalar (small multiples) uchun `facet_wrap(~ v)`. patchwork: `|` yoki `+` yonma-yon, `/` ustma-ust.",
+            "en": "`ggplot(data, aes(...)) + geom_*() + labs() + theme_*()`. Variables in `aes()`, constants outside. `geom_bar` counts, `geom_col` uses y; `facet_wrap(~ v)` for small multiples. patchwork: `|` or `+` side by side, `/` stacked."
+          }
+        }
+      ],
+      "keyTerms": [
+        {
+          "term": {
+            "uz": "Grafika grammatikasi (grammar of graphics)",
+            "en": "Grammar of graphics"
+          },
+          "definition": {
+            "uz": "Grafikni komponentlardan qurish g'oyasi: ma'lumot + estetik moslashlar + geom qatlamlari (+ shkalalar, facet'lar, koordinatalar, mavzu). ggplot2 shunga asoslangan.",
+            "en": "The idea of building a plot from components: data + aesthetic mappings + geom layers (+ scales, facets, coordinates, theme). ggplot2 is built on it."
+          }
+        },
+        {
+          "term": {
+            "uz": "Estetik moslash (aesthetic mapping)",
+            "en": "Aesthetic mapping"
+          },
+          "definition": {
+            "uz": "ggplot2 da `aes()` ma'lumot o'zgaruvchilarini vizual xususiyatlarga bog'laydi (x, y, colour, fill, size, shape); o'zgarmaslar `aes()` tashqarisiga yoziladi.",
+            "en": "In ggplot2, `aes()` links data variables to visual properties (x, y, colour, fill, size, shape); constants go outside `aes()`."
+          }
+        },
+        {
+          "term": {
+            "uz": "Geom",
+            "en": "Geom"
+          },
+          "definition": {
+            "uz": "Ma'lumotni chizadigan ggplot2 qatlam turi: `geom_point`, `geom_line`, `geom_bar`, `geom_col`, `geom_histogram`, `geom_boxplot`...",
+            "en": "A ggplot2 layer type that draws the data: `geom_point`, `geom_line`, `geom_bar`, `geom_col`, `geom_histogram`, `geom_boxplot`..."
+          }
+        },
+        {
+          "term": {
+            "uz": "Facet",
+            "en": "Facet"
+          },
+          "definition": {
+            "uz": "ggplot2 dagi kichik ko'paytmalar: `facet_wrap(~ v)` yoki `facet_grid(r ~ c)` bilan har guruhga bitta panel.",
+            "en": "Small multiples in ggplot2: one panel per group with `facet_wrap(~ v)` or `facet_grid(r ~ c)`."
+          }
+        },
+        {
+          "term": {
+            "uz": "patchwork",
+            "en": "patchwork"
+          },
+          "definition": {
+            "uz": "ggplot obyektlarini birlashtiradigan paket: `p1 | p2` yonma-yon, `p1 / p2` ustma-ust.",
+            "en": "Package that combines ggplot objects: `p1 | p2` side by side, `p1 / p2` stacked."
+          }
+        }
+      ],
+      "exercises": [
+        {
+          "prompt": {
+            "uz": "[oson] Qaysi geom: (a) bitta sonli o'zgaruvchining taqsimoti; (b) xom qatorlardan kategorik o'zgaruvchining hisoblari; (c) ustunda allaqachon hisoblangan ustun balandliklari; (d) guruh bo'yicha sonli o'zgaruvchi; (e) vaqt qatori?",
+            "en": "[easy] Which geom for: (a) the distribution of one numeric variable; (b) counts of a categorical variable from raw rows; (c) bar heights already computed in a column; (d) a numeric variable by group; (e) a time series?"
+          },
+          "solution": {
+            "uz": "(a) `geom_histogram` yoki `geom_density`; (b) `geom_bar`; (c) `geom_col`; (d) `geom_boxplot` (yoki `geom_violin`); (e) `geom_line`.",
+            "en": "(a) `geom_histogram` or `geom_density`; (b) `geom_bar`; (c) `geom_col`; (d) `geom_boxplot` (or `geom_violin`); (e) `geom_line`."
+          }
+        },
+        {
+          "prompt": {
+            "uz": "[o'rta] \"Mashqlar uchun kod\" bo'limidagi `# Exercise 2` kodidagi xatolarni toping.",
+            "en": "[medium] Find the errors in the code `# Exercise 2` in the section \"Code for the exercises\"."
+          },
+          "solution": {
+            "uz": "(1) `+` qator boshida: birinchi qator to'liq buyruq, shuning uchun bo'sh grafik (faqat o'qlar) chop etiladi va yolg'iz `+ geom_point(...)` xato beradi: `Cannot use + with a single argument. Did you accidentally put + on a new line?`. `+` ni har bir qatorning oxiriga qo'ying. (2) `aes()` ichidagi `colour = \"red\"` o'zgarmasni moslaydi: nuqtalar qizil emas (standart palitra rangi) va keraksiz legend paydo bo'ladi; `geom_point(colour = \"red\")` yozing. (3) Qatlamlar `|>` bilan emas, `+` bilan qo'shiladi; bu yerda `|>` bilan boshlanadigan qator R da hatto sintaksis xatosi (`unexpected '|>'`), shuning uchun `source()` bilan ishga tushirilgan skript umuman bajarilmaydi. To'g'risi: `ggplot(mtcars, aes(x = hp, y = mpg)) + geom_point(colour = \"red\") + labs(title = \"HP vs MPG\")` (har `+` qator oxirida).",
+            "en": "(1) `+` at the start of a line: the first line is a complete statement, so an empty plot (axes only) is printed and `+ geom_point(...)` alone fails: `Cannot use + with a single argument. Did you accidentally put + on a new line?`. Put `+` at the end of each line. (2) `colour = \"red\"` inside `aes()` maps a constant: points are not red (default palette colour) and a useless legend appears; write `geom_point(colour = \"red\")`. (3) Layers are added with `+`, not `|>`; here a line starting with `|>` is even a syntax error in R (`unexpected '|>'`), so a script run with `source()` does not run at all. Correct: `ggplot(mtcars, aes(x = hp, y = mpg)) + geom_point(colour = \"red\") + labs(title = \"HP vs MPG\")` (each `+` at a line end)."
+          }
+        },
+        {
+          "prompt": {
+            "uz": "[o'rta] `ggplot(df, aes(x, y, colour = g)) + geom_point() + geom_smooth(method = \"lm\")` va `ggplot(df, aes(x, y)) + geom_point(aes(colour = g)) + geom_smooth(method = \"lm\")` ning farqi nimada?",
+            "en": "[medium] What is the difference between `ggplot(df, aes(x, y, colour = g)) + geom_point() + geom_smooth(method = \"lm\")` and `ggplot(df, aes(x, y)) + geom_point(aes(colour = g)) + geom_smooth(method = \"lm\")`?"
+          },
+          "solution": {
+            "uz": "Birinchisida `colour = g` umumiy: nuqtalar ranglanadi va `geom_smooth` har guruhga bitta regressiya chizig'i chizadi. Ikkinchisida rang faqat nuqtalarga tegishli; `geom_smooth` barcha ma'lumotga bitta chiziq moslaydi.",
+            "en": "In the first, `colour = g` is global: points are coloured and `geom_smooth` draws one regression line per group. In the second, colour only applies to the points; `geom_smooth` fits a single line to all the data."
+          }
+        },
+        {
+          "prompt": {
+            "uz": "[imtihon] `iris` ma'lumotlari bilan kod yozing: p1 = `Species` bo'yicha ranglangan `Petal.Length` ning `Sepal.Length` ga qarshi nuqtali diagrammasi; p2 = har tur (species) uchun alohida panelli `Sepal.Width` gistogrammalari; keyin patchwork bilan p1 ni tepaga, p2 ni pastga joylab, `iris.png` sifatida saqlang.",
+            "en": "[exam] Using the `iris` dataset, write code for: p1 = scatterplot of `Petal.Length` vs `Sepal.Length` coloured by `Species`; p2 = histograms of `Sepal.Width` with one panel per species; then combine them with p1 on top and p2 below using patchwork, and save as `iris.png`."
+          },
+          "solution": {
+            "uz": "`library(ggplot2); library(patchwork); p1 <- ggplot(iris, aes(x = Sepal.Length, y = Petal.Length, colour = Species)) + geom_point(); p2 <- ggplot(iris, aes(x = Sepal.Width)) + geom_histogram(bins = 15) + facet_wrap(~ Species); p <- p1 / p2; ggsave(\"iris.png\", p, width = 8, height = 8)`. \"y ning x ga qarshi\" degani: y = `Petal.Length`, x = `Sepal.Length`. Kod R da ishga tushirildi va fayl yaratildi.",
+            "en": "`library(ggplot2); library(patchwork); p1 <- ggplot(iris, aes(x = Sepal.Length, y = Petal.Length, colour = Species)) + geom_point(); p2 <- ggplot(iris, aes(x = Sepal.Width)) + geom_histogram(bins = 15) + facet_wrap(~ Species); p <- p1 / p2; ggsave(\"iris.png\", p, width = 8, height = 8)`. \"y vs x\" means y = `Petal.Length`, x = `Sepal.Length`. The code was run in R and the file was created."
+          }
+        }
+      ],
+      "quiz": [
+        {
+          "q": {
+            "uz": "`ggplot(df, aes(x, y)) + geom_point(aes(colour = \"blue\"))` nima beradi?",
+            "en": "`ggplot(df, aes(x, y)) + geom_point(aes(colour = \"blue\"))` gives:"
+          },
+          "options": [
+            {
+              "uz": "ko'k nuqtalar, legendsiz",
+              "en": "blue points, no legend"
+            },
+            {
+              "uz": "xato",
+              "en": "an error"
+            },
+            {
+              "uz": "standart birinchi palitra rangidagi nuqtalar va \"blue\" yozuvli legend",
+              "en": "points in the default first palette colour, with a legend entry \"blue\""
+            },
+            {
+              "uz": "ko'k nuqtalar va legend",
+              "en": "blue points with a legend"
+            }
+          ],
+          "correct": 2,
+          "explanation": {
+            "uz": "`aes()` ichida \"blue\" ma'lumot qiymati (kategoriya) sifatida qaraladi. O'zgarmaslarni tashqariga yozing: `geom_point(colour = \"blue\")`.",
+            "en": "Inside `aes()`, \"blue\" is treated as a data value (a category). Set constants outside: `geom_point(colour = \"blue\")`."
+          }
+        },
+        {
+          "q": {
+            "uz": "Ma'lumotda har kategoriyaga bitta qator va hisoblar ustuni `n` bor. Qaysi geom?",
+            "en": "Your data already has one row per category with a column `n` of counts. Which geom?"
+          },
+          "options": [
+            {
+              "uz": "`geom_bar(aes(x = cat))`",
+              "en": "`geom_bar(aes(x = cat))`"
+            },
+            {
+              "uz": "`geom_histogram(aes(x = n))`",
+              "en": "`geom_histogram(aes(x = n))`"
+            },
+            {
+              "uz": "`geom_col(aes(x = cat, y = n))`",
+              "en": "`geom_col(aes(x = cat, y = n))`"
+            },
+            {
+              "uz": "`geom_point(aes(x = cat))`",
+              "en": "`geom_point(aes(x = cat))`"
+            }
+          ],
+          "correct": 2,
+          "explanation": {
+            "uz": "`geom_col` y ni ustun balandligi sifatida ishlatadi; `geom_bar` qatorlarni sanaydi.",
+            "en": "`geom_col` uses y as the bar height; `geom_bar` counts rows."
+          }
+        },
+        {
+          "q": {
+            "uz": "ggplot2 da qatlamlar qanday birlashtiriladi?",
+            "en": "How are layers combined in ggplot2?"
+          },
+          "options": [
+            {
+              "uz": "`|>` bilan",
+              "en": "with `|>`"
+            },
+            {
+              "uz": "`+` bilan",
+              "en": "with `+`"
+            },
+            {
+              "uz": "`%>%` bilan",
+              "en": "with `%>%`"
+            },
+            {
+              "uz": "`ggplot()` ichida `,` bilan",
+              "en": "with `,` inside `ggplot()`"
+            }
+          ],
+          "correct": 1,
+          "explanation": {
+            "uz": "ggplot2 `+` dan foydalanadi, u har bir qatorning oxiriga qo'yiladi.",
+            "en": "ggplot2 uses `+`, placed at the end of each line."
+          }
+        },
+        {
+          "q": {
+            "uz": "patchwork da `p1 / p2` qanday joylashtiradi?",
+            "en": "With patchwork, `p1 / p2` places:"
+          },
+          "options": [
+            {
+              "uz": "p1 ni p2 ning chap tomoniga",
+              "en": "p1 left of p2"
+            },
+            {
+              "uz": "p1 ni p2 ning ustiga",
+              "en": "p1 above p2"
+            },
+            {
+              "uz": "p2 ni p1 ichiga",
+              "en": "p2 inside p1"
+            },
+            {
+              "uz": "p1 ni p2 ga bo'ladi (xato)",
+              "en": "p1 divided by p2 (error)"
+            }
+          ],
+          "correct": 1,
+          "explanation": {
+            "uz": "`/` vertikal ustma-ust qo'yadi; `|` (yoki `+`) yonma-yon qo'yadi.",
+            "en": "`/` stacks vertically; `|` (or `+`) places side by side."
+          }
+        },
+        {
+          "q": {
+            "uz": "Qaysi chaqiruv `species` ning har bir qiymatiga bitta panel yaratadi?",
+            "en": "Which call creates one panel per value of `species`?"
+          },
+          "options": [
+            {
+              "uz": "`aes(panel = species)`",
+              "en": "`aes(panel = species)`"
+            },
+            {
+              "uz": "`facet_wrap(~ species)`",
+              "en": "`facet_wrap(~ species)`"
+            },
+            {
+              "uz": "`group_by(species)`",
+              "en": "`group_by(species)`"
+            },
+            {
+              "uz": "`par(mfrow = species)`",
+              "en": "`par(mfrow = species)`"
+            }
+          ],
+          "correct": 1,
+          "explanation": {
+            "uz": "`facet_wrap(~ var)` (yoki `facet_grid(rows ~ cols)`).",
+            "en": "`facet_wrap(~ var)` (or `facet_grid(rows ~ cols)`)."
+          }
+        },
+        {
+          "q": {
+            "uz": "`ggplot(mtcars, aes(wt, mpg, colour = cyl)) + geom_point()` da (`cyl` sonli) rang qanday bo'ladi?",
+            "en": "In `ggplot(mtcars, aes(wt, mpg, colour = cyl)) + geom_point()` (`cyl` is numeric), what does the colour look like?"
+          },
+          "options": [
+            {
+              "uz": "3 ta alohida rang va diskret legend",
+              "en": "3 distinct colours with a discrete legend"
+            },
+            {
+              "uz": "uzluksiz rang gradiyenti (colourbar)",
+              "en": "a continuous colour gradient (a colourbar)"
+            },
+            {
+              "uz": "hamma nuqta bir xil rangda",
+              "en": "all points the same colour"
+            },
+            {
+              "uz": "xato: rang faktor bo'lishi kerak",
+              "en": "an error: colour must be a factor"
+            }
+          ],
+          "correct": 1,
+          "explanation": {
+            "uz": "Sonli o'zgaruvchi uzluksiz shkalaga moslanadi. 3 ta alohida rang uchun `colour = factor(cyl)` yozing.",
+            "en": "A numeric variable is mapped to a continuous scale. For 3 distinct colours write `colour = factor(cyl)`."
+          }
+        },
+        {
+          "q": {
+            "uz": "`p <- ggplot(mtcars, aes(wt, mpg)) + geom_point()` bajarildi. Nima sodir bo'ladi?",
+            "en": "`p <- ggplot(mtcars, aes(wt, mpg)) + geom_point()` is run. What happens?"
+          },
+          "options": [
+            {
+              "uz": "grafik darhol chiziladi",
+              "en": "the plot is drawn immediately"
+            },
+            {
+              "uz": "hech narsa chizilmaydi: obyekt `p` ga saqlanadi, `p` yoki `print(p)` uni chizadi",
+              "en": "nothing is drawn: the object is stored in `p`, and `p` or `print(p)` draws it"
+            },
+            {
+              "uz": "xato, chunki `+` qator oxirida emas",
+              "en": "an error, because `+` is not at a line end"
+            },
+            {
+              "uz": "grafik `Rplots.png` ga saqlanadi",
+              "en": "the plot is saved to `Rplots.png`"
+            }
+          ],
+          "correct": 1,
+          "explanation": {
+            "uz": "ggplot bu obyekt; u chop etilganda chiziladi. Shuning uchun keyin `p + geom_smooth()` qo'shish mumkin.",
+            "en": "A ggplot is an object; it is drawn when printed. That is why you can later add `p + geom_smooth()`."
+          }
+        }
+      ]
+    }
+  ]
 }
